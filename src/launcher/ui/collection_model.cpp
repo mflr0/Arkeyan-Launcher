@@ -205,6 +205,49 @@ namespace launcher_ui
         return launcher_files::WriteAtomic(datadir::FromText(file), text);
     }
 
+    // A hat's name in the launcher's language (the catalogue's "hat_names", English when that language has none),
+    // else its number.
+    std::string HatText(uint16_t hat)
+    {
+        if (hat == 0)
+            return Tr("no hat");
+        std::string name = collection::Catalogue::Get().HatName(hat, i18n::Current());
+        return name.empty() ? Tf("hat {}", hat) : name;
+    }
+
+    // The hat each game that takes the figure shows (the games that show none left out), one line per hat:
+    // "Giants: Pirate Hat", "All games: ..." when every one of them shows the same.
+    std::string HatsText(const collection::Figure& f)
+    {
+        std::vector<std::pair<uint16_t, std::string>> lines; // hat, games
+        size_t taking = 0, showing = 0;
+        for (const collection::Game& game : collection::Catalogue::Get().Games())
+        {
+            if (f.toy == nullptr || !collection::Catalogue::Get().Accepts(game.id, f.type))
+                continue;
+            taking++;
+            uint16_t hat = figures::HatFor(f.stats, game.id);
+            // A game shows only the hats it has: its catalogue list, Spyro's Adventure the ones of its year.
+            bool has = game.hats.empty() ? hat <= 45 && !collection::Catalogue::Get().HatName(hat).empty()
+                                         : game.hats.count(hat) != 0;
+            if (hat == 0 || !has)
+                continue;
+            showing++;
+            auto line = std::find_if(lines.begin(), lines.end(), [&](const auto& l) { return l.first == hat; });
+            if (line == lines.end())
+                lines.push_back({ hat, ShortGameName(game.id) });
+            else
+                line->second += ", " + ShortGameName(game.id);
+        }
+        std::string text;
+        for (const auto& [hat, games] : lines)
+            text += (text.empty() ? "" : "\n") +
+                    Tf("{}: {}",
+                        lines.size() == 1 && showing == taking && taking > 1 ? std::string(Tr("All games")) : games,
+                        HatText(hat));
+        return text;
+    }
+
     std::string ShortGameName(const std::string& game)
     {
         if (const char* name = GameName(game, GameNameForm::Short)) // the launcher's games (game_names.h)
@@ -805,8 +848,14 @@ namespace launcher_ui
             stats.giantsExperience = edited.giantsExperience;
         if (edited.swapForceExperience != base.swapForceExperience)
             stats.swapForceExperience = edited.swapForceExperience;
-        if (edited.hat != base.hat)
-            stats.hat = edited.hat;
+        // A hat given in the editor changes several slots at once (figures::SetHatFor): they go together.
+        if (!figures::SameHats(edited, base))
+        {
+            stats.ssaHat = edited.ssaHat;
+            stats.giantsHat = edited.giantsHat;
+            stats.swapForceHat = edited.swapForceHat;
+            stats.superChargersHat = edited.superChargersHat;
+        }
         if (edited.gold != base.gold)
             stats.gold = edited.gold;
         if (edited.heroPoints != base.heroPoints)

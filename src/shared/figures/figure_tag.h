@@ -48,10 +48,12 @@ namespace figures
         uint8_t sequence = 0;          // 0x09, which area is newer
         uint16_t upgrades = 0;         // 0x10, bit field of bought upgrades and the chosen path
         uint8_t platforms = 0;         // 0x13, consoles the figure was used on (2 = Xbox 360)
-        uint16_t ssaHat = 0; // 0x14, the first area's hat: Spyro's Adventure's own (it has hats too); kept as it is
-        // unless a caller changes it
-        uint16_t hat = 0; // the hat Giants shows: extra area +0x05 if set, else ssaHat. Changing it writes the
-        // extra area only, so Spyro's Adventure keeps its own hat
+        // The hat slots, one per year of hats (docs/runtime/host/figures.md, "Hats"): a figure wears one hat, kept in the
+        // slot of its year, and each game reads the slots it knows in its own order. HatFor / SetHatFor do what a game does.
+        uint16_t ssaHat = 0; // 0x14: a hat of 2011 (1-45); SuperChargers' trophies keep their villains here instead
+        uint8_t giantsHat = 0; // extra area +0x05: a hat of 2012 (46-96)
+        uint8_t swapForceHat = 0; // extra area +0x0C: a hat of 2013 or 2014 (97-253)
+        uint8_t superChargersHat = 0; // extra area +0x0E: a hat of 2015 (260-280), minus 256
         uint8_t extraSequence = 0; // the extra area's sequence number (0 without one)
         uint32_t swapForceExperience =
             0; // extra area +0x08 (LE32): Swap Force's part (levels 16-20, up to 101000) [V];
@@ -169,6 +171,17 @@ namespace figures
         stats.swapForceExperience = gearbits < MaxGearbits ? gearbits : MaxGearbits;
     }
 
+    // SuperChargers' racing trophies (Sky 3500, Land 3501, Sea 3502) keep the villains they captured in the first area's
+    // 0x14 (FigureStats::ssaHat's low byte), in both copies: bit i, the trophy's i-th racing villain (the catalogue's
+    // racing_villains) [V: runs race1-11 of 2026-11-25, docs/runtime/host/figures.md "SuperChargers' trophies": each bit
+    // unlocks that villain at Racing's driver select, a captured one races]. The Kaos Trophy needs none (Kaos comes with it).
+    constexpr int TrophyVillainCount = 4;
+    inline uint8_t TrophyVillains(const FigureStats& stats) { return uint8_t(stats.ssaHat & 0x0F); }
+    inline void SetTrophyVillains(FigureStats& stats, uint8_t captured)
+    {
+        stats.ssaHat = uint16_t((stats.ssaHat & ~0x0F) | (captured & 0x0F));
+    }
+
     // Imaginators' creation crystals (toy types 680-689, one per element; the variant's low byte is the crystal's shape)
     // [V: the owner's dumps, docs/runtime/host/figures.md "Imaginators' crystals"]. The trap's pair of 21 data blocks
     // (A from block 8, B from 36, packed without trailers), the trap's three checksums except that 0x0A covers 16 blocks
@@ -260,6 +273,18 @@ namespace figures
     // it as that game would: with cap 10 only the first area's part changes, with cap 15 the first two (Swap Force's stays).
     uint32_t ExperienceFor(const FigureStats& stats, int cap);
     void SetExperienceFor(FigureStats& stats, int cap, uint32_t experience);
+
+    // The hat a game shows (0: none): the first set slot of those it reads, in its order [V]. `game` is a catalogue id
+    // ("ssa" to "imaginators"); another id reads every slot, newest first.
+    uint16_t HatFor(const FigureStats& stats, const std::string& game);
+    // What that game does when its player gives the figure `hat` (0: none): the slots it reads are cleared and the hat goes
+    // into the slot of its year [V: Swap Force's own writes]; the slots it does not know stay as they are.
+    void SetHatFor(FigureStats& stats, const std::string& game, uint16_t hat);
+    inline bool SameHats(const FigureStats& a, const FigureStats& b)
+    {
+        return a.ssaHat == b.ssaHat && a.giantsHat == b.giantsHat && a.swapForceHat == b.swapForceHat &&
+               a.superChargersHat == b.superChargersHat;
+    }
 
     constexpr uint16_t MaxGold = 65000;
 
