@@ -327,6 +327,15 @@ namespace
             std::string origin = write("ssa", "toy_eruptor_hud", 0xFF0000FFu);
             std::string artwork = write("giants", "artworks/eruptor", 0xFF00FF00u);
             std::string newest = write("trapteam", "9_0_eruptor", 0xFFFF0000u);
+            // The hats' icons (#299): a game's portraits/hats, as the discs name them, the newest game's first; none for
+            // a hat no disc has an icon of.
+            EXPECT(collection::HatIconPath(6).empty() && collection::HatIconPath(47).empty());
+            std::string olderHat = write("swapforce", "hats/haticon_pirate_materials", 0xFF0000FFu);
+            collection::ForgetPictureFolders();
+            EXPECT(same(collection::HatIconPath(6), olderHat));
+            std::string newerHat = write("superchargers", "hats/haticon_pirate_materials", 0xFF00FF00u);
+            collection::ForgetPictureFolders();
+            EXPECT(same(collection::HatIconPath(6), newerHat) && collection::HatIconPath(266).empty());
             auto everywhere = [&](const std::string& expected, uint32_t color) {
                 for (const char* game : { "ssa", "giants", "swapforce", "trapteam" })
                 {

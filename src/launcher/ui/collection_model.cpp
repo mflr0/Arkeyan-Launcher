@@ -217,7 +217,7 @@ namespace launcher_ui
 
     // The hat each game that takes the figure shows (the games that show none left out), one line per hat:
     // "Giants: Pirate Hat", "All games: ..." when every one of them shows the same.
-    std::string HatsText(const collection::Figure& f)
+    std::vector<std::pair<uint16_t, std::string>> HatLines(const collection::Figure& f)
     {
         std::vector<std::pair<uint16_t, std::string>> lines; // hat, games
         size_t taking = 0, showing = 0;
@@ -239,12 +239,18 @@ namespace launcher_ui
             else
                 line->second += ", " + ShortGameName(game.id);
         }
+        for (auto& [hat, games] : lines)
+            games = Tf("{}: {}",
+                lines.size() == 1 && showing == taking && taking > 1 ? std::string(Tr("All games")) : games,
+                HatText(hat));
+        return lines;
+    }
+
+    std::string HatsText(const collection::Figure& f)
+    {
         std::string text;
-        for (const auto& [hat, games] : lines)
-            text += (text.empty() ? "" : "\n") +
-                    Tf("{}: {}",
-                        lines.size() == 1 && showing == taking && taking > 1 ? std::string(Tr("All games")) : games,
-                        HatText(hat));
+        for (const auto& [hat, line] : HatLines(f))
+            text += (text.empty() ? "" : "\n") + line;
         return text;
     }
 

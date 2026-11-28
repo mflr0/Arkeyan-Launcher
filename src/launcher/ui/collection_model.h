@@ -45,6 +45,8 @@ namespace launcher_ui
     // What the figure sheet's Hats row says: the hat each game that takes the figure shows, one line per hat ("Giants:
     // Pirate Hat"; "All games: ..." when every one of them shows the same); empty when none shows one.
     std::string HatsText(const collection::Figure& f);
+    // The same, line by line, with the hat each line names.
+    std::vector<std::pair<uint16_t, std::string>> HatLines(const collection::Figure& f);
 
     // "Spyro's Adventure" for "ssa": the game's name without the series' prefix; the id itself if unknown.
     std::string ShortGameName(const std::string& game);
