@@ -18,6 +18,7 @@
   "portraits": { "materials": [
     { "archive": "archives/toycollectionimages.pak", "folder": "materialinstances\\toycollection\\" },
     { "archive": "archives/collectibleicons.pak", "folder": "materialinstances\\haticon_ufo_materials" } ] },
+  "hats": { "materials": [ { "archive": "archives/collectibleicons.pak", "folder": "materialinstances\\haticon_" } ] },
   "artworks": { "materials": [
     { "archive": "archives/faceoffportraitsimages.pak", "folder": "materialinstances\\portrait_faceoff\\",
       "ending": "_fullscreen_materials.igz" },

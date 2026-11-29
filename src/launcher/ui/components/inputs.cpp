@@ -290,7 +290,7 @@ namespace ui
         return true;
     }
 
-    bool SelectOption(const char* label, bool selected, bool disabled)
+    bool SelectOption(const char* label, bool selected, bool disabled, ImTextureRef picture)
     {
         // ImGui's highlight is square: it is left out and drawn rounded under the row's text, with a check on the chosen row.
         ImDrawList* draw = ImGui::GetWindowDrawList();
@@ -308,7 +308,15 @@ namespace ui
         State state = ItemState(disabled);
         ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
         const float mid = std::round((min.y + max.y) / 2);
-        DrawText(draw, ImVec2(min.x + space::S, std::round(mid - CapMiddle(TextStyle::Body))),
+        float textX = min.x + space::S;
+        if (picture.GetTexID() != ImTextureID_Invalid)
+        {
+            const float side = std::round(height::Small - 2 * space::XS);
+            draw->AddImage(
+                picture, ImVec2(textX, std::round(mid - side / 2)), ImVec2(textX + side, std::round(mid + side / 2)));
+            textX += side + space::XS;
+        }
+        DrawText(draw, ImVec2(textX, std::round(mid - CapMiddle(TextStyle::Body))),
             Col(disabled ? color::Dim : color::Ink), label, LabelEnd(label));
         if (selected)
             DrawIcon(

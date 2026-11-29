@@ -268,6 +268,7 @@ namespace collection
         }
 
         m_hatNames = std::move(hatNames);
+        ReadMap(root["hat_icons"], m_hatIcons);
         for (Toy& toy : toys)
         {
             auto same =
@@ -296,6 +297,12 @@ namespace collection
             return {};
         auto name = names->second.find(language);
         return name != names->second.end() && !name->second.empty() ? name->second : names->second.at("en");
+    }
+
+    std::string Catalogue::HatIcon(uint16_t hat) const
+    {
+        auto icon = m_hatIcons.find(hat);
+        return icon != m_hatIcons.end() ? icon->second : std::string();
     }
 
     const Toy* Catalogue::Find(uint16_t type) const

@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <map>
 #include <ctime>
 #include <fmt/format.h>
 #include <imgui_internal.h> // the key owners, the popup stack
@@ -160,7 +161,10 @@ namespace launcher_ui
         }
 
         // A two-column table of facts: the name dim, the value as text.
-        void FactRows(const char* id, const std::vector<std::pair<std::string, std::string>>& rows)
+        // `pictures`: for a row whose value has several lines, a small picture before each line (the hats' icons; a null one
+        // leaves the line as it is).
+        void FactRows(const char* id, const std::vector<std::pair<std::string, std::string>>& rows,
+            const std::map<size_t, std::vector<ImTextureRef>>& pictures = {})
         {
             ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(ui::space::XS, ui::space::XS));
             ImGui::PushStyleColor(ImGuiCol_TableBorderLight, LauncherTheme::Rgb(ui::color::Hairline));
@@ -168,8 +172,9 @@ namespace launcher_ui
             {
                 ImGui::TableSetupColumn("name", ImGuiTableColumnFlags_WidthFixed, 2 * ui::height::Main);
                 ImGui::TableSetupColumn("value", ImGuiTableColumnFlags_WidthStretch);
-                for (const auto& [name, value] : rows)
+                for (size_t row = 0; row < rows.size(); row++)
                 {
+                    const auto& [name, value] = rows[row];
                     ImGui::TableNextRow();
                     ImGui::TableSetColumnIndex(0);
                     // The name on the value's baseline (the value is Body, the name Caption).
@@ -177,7 +182,29 @@ namespace launcher_ui
                                          ui::Baseline(ui::TextStyle::Caption));
                     ui::Text(ui::TextStyle::Caption, name.c_str(), ui::color::Dim);
                     ImGui::TableSetColumnIndex(1);
-                    ui::Text(ui::TextStyle::Body, value.c_str(), ui::color::Ink);
+                    auto lines = pictures.find(row);
+                    if (lines == pictures.end())
+                    {
+                        ui::Text(ui::TextStyle::Body, value.c_str(), ui::color::Ink);
+                        continue;
+                    }
+                    size_t start = 0;
+                    for (size_t line = 0; start <= value.size(); line++)
+                    {
+                        size_t end = value.find('\n', start);
+                        std::string text =
+                            value.substr(start, end == std::string::npos ? std::string::npos : end - start);
+                        if (line < lines->second.size() && lines->second[line].GetTexID() != ImTextureID_Invalid)
+                        {
+                            const float side = ImGui::GetTextLineHeight();
+                            ImGui::Image(lines->second[line], ImVec2(side, side));
+                            ImGui::SameLine(0, ui::space::XS);
+                        }
+                        ui::Text(ui::TextStyle::Body, text.c_str(), ui::color::Ink);
+                        if (end == std::string::npos)
+                            break;
+                        start = end + 1;
+                    }
                 }
                 ImGui::EndTable();
             }
@@ -301,6 +328,7 @@ namespace launcher_ui
     void CollectionPage::DrawDetails(const Figure& f)
     {
         std::vector<std::pair<std::string, std::string>> rows;
+        std::map<size_t, std::vector<ImTextureRef>> pictures;
         if (collection::HasProgress(f) && f.state == figures::AreaState::Valid)
         {
             std::string nickname = figures::NicknameUtf8(f.stats);
@@ -308,8 +336,15 @@ namespace launcher_ui
             rows.push_back({ Tr("Hero points"),
                 Tf("{} · {} upgrades", f.stats.heroPoints,
                     std::popcount(uint16_t(collection::EditorBits(f.stats.upgrades, f.stats.wowPow) & 0x07FF))) });
-            if (std::string hats = HatsText(f); !hats.empty())
-                rows.push_back({ Tr("Hats"), hats });
+            if (std::vector<std::pair<uint16_t, std::string>> hats = HatLines(f); !hats.empty())
+            {
+                std::string text;
+                std::vector<ImTextureRef> icons;
+                for (const auto& [hat, line] : hats)
+                    text += (text.empty() ? "" : "\n") + line, icons.push_back(HatPicture(hat));
+                rows.push_back({ Tr("Hats"), text });
+                pictures[rows.size() - 1] = std::move(icons);
+            }
         }
         std::string games;
         int count = 0;
@@ -336,7 +371,7 @@ namespace launcher_ui
             rows.push_back({ Tr("Bottom file"), (card.first == &f ? card.second : card.first)->file });
         size_t backups = Backups(f.path).size();
         rows.push_back({ Tr("Backups"), backups == 0 ? std::string(Tr("None yet")) : fmt::format("{}", backups) });
-        FactRows("##details", rows);
+        FactRows("##details", rows, pictures);
     }
 
     void CollectionPage::OpenEdit(const Figure& f)
@@ -989,10 +1024,21 @@ namespace launcher_ui
                     {
                         if (ui::SelectOption(Tr("No hat"), worn == 0))
                             figures::SetHatFor(m_edit, m_model.gameId, 0);
+                        // Each hat with its icon when an installed game's disc has it (clipped: only the rows shown
+                        // ask for theirs).
+                        std::vector<uint16_t> numbers;
                         for (const auto& [number, name] : game->hats)
-                            if (ui::SelectOption(
-                                    fmt::format("{}##hat{}", HatText(number), number).c_str(), worn == number))
-                                figures::SetHatFor(m_edit, m_model.gameId, number);
+                            numbers.push_back(number);
+                        ImGuiListClipper clipper;
+                        clipper.Begin(int(numbers.size()));
+                        while (clipper.Step())
+                            for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
+                            {
+                                const uint16_t number = numbers[size_t(i)];
+                                if (ui::SelectOption(fmt::format("{}##hat{}", HatText(number), number).c_str(),
+                                        worn == number, false, HatPicture(number)))
+                                    figures::SetHatFor(m_edit, m_model.gameId, number);
+                            }
                         ui::EndSelect();
                     }
                 }

@@ -781,6 +781,22 @@ namespace collection
         return found != game->kindPictures.end() ? FirstCached(*game, { found->second }) : std::string();
     }
 
+    std::string HatIconPath(uint16_t hat)
+    {
+        const Catalogue& catalogue = Catalogue::Get();
+        std::string icon = catalogue.HatIcon(hat);
+        if (icon.empty())
+            return {};
+        std::vector<const Game*> newest;
+        for (const Game& game : catalogue.Games())
+            newest.push_back(&game);
+        std::stable_sort(newest.begin(), newest.end(), [](const Game* a, const Game* b) { return a->year > b->year; });
+        for (const Game* game : newest)
+            if (std::string path = FirstCached(*game, { "hats/" + icon }); !path.empty())
+                return path;
+        return {};
+    }
+
     namespace
     {
         enum class PictureKind

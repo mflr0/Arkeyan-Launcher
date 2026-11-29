@@ -48,6 +48,11 @@ namespace collection
     // empty when that game has none cached.
     std::string GameKindPicturePath(const std::string& gameId, Category category);
 
+    // A hat's icon (the catalogue's "hat_icons", read from a disc that has it: art::HatFolder), from the newest game's
+    // folder that has it; empty when no installed game's has (Swap Force's disc has the hats up to 154, SuperChargers'
+    // all of them).
+    std::string HatIconPath(uint16_t hat);
+
     // --- Which game's pictures (the player's choice; docs/runtime/host/figures.md, "Which picture") ----------------------
 
     // Kept in the collection folder's pictures/pictures.json with the player's own pictures (pictures/<type>-<variant>.png),
