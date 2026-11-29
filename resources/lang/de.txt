@@ -374,6 +374,7 @@ Game data damaged: using the disc image.	Spieldaten beschädigt: Das Disc-Abbild
 Game data damaged: {}	Spieldaten beschädigt: {}
 Game files	Spieldateien
 Game installed: press PLAY	Spiel installiert: Drücke SPIELEN
+{} is installed, but some movies or loading screens may show black. Reinstall it from its settings to try again.	{} ist installiert, aber manche Videos oder Ladebildschirme können schwarz bleiben. Installiere es in seinen Einstellungen neu, um es erneut zu versuchen.
 Game kit not found. Put the skylanders-kit folder next to Arkeyan Launcher, then press Retry.	Spiel-Kit nicht gefunden. Lege den Ordner skylanders-kit neben Arkeyan Launcher und drücke Erneut versuchen.
 Game language	Spielsprache
 Game log	Spiel-Log

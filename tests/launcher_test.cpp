@@ -189,6 +189,21 @@ namespace
         progress.Apply("@done /games/x/SSARecomp.exe", 400);
         EXPECT(progress.done == 7 && progress.total == 9 && progress.runtime == "/games/x/SSARecomp.exe" &&
                progress.steps[1].endedAt == 400);
+        // A short movie pass that still installed the game: the launcher says so in its own words.
+        InstallProgress warned;
+        warned.Apply("@warn only 900 MB free on the game drive; about 5 GB are needed", 100);
+        EXPECT(!warned.moviesIncomplete && warned.log.size() == 1);
+        warned.Apply(
+            "@warn movies-incomplete the movie pass (timed out) collected 6 of 7 required run-time shaders", 200);
+        warned.Apply("@done /games/x/SSARecomp.exe", 300);
+        EXPECT(warned.moviesIncomplete && warned.runtime == "/games/x/SSARecomp.exe" && warned.log.size() == 2);
+        InstallProgress lookalike;
+        lookalike.Apply("@warn movies-incompleteness", 100);
+        EXPECT(!lookalike.moviesIncomplete);
+        ui::Toasts toasts;
+        toasts.Push("installed, with a warning", ui::ToastKind::Warning);
+        toasts.Push("installed", ui::ToastKind::Success);
+        EXPECT(toasts.Items().size() == 2 && toasts.Items()[0].until == 0 && toasts.Items()[1].until != 0);
 
         LauncherConfig config;
         RecordInstalledGame(config, "abc", (scratch / "missing").string(), "1");

@@ -544,7 +544,13 @@ namespace launcher_ui
             // What the install wrote, for the file check at the next starts.
             m_integrity.WriteGameList(GameInstallFolder(m_s->installSha), datadir::FromText(progress.runtime));
             std::erase_if(m_findings, [&](const IntegrityFinding& finding) { return finding.id == m_s->game.id; });
-            Toast(Tr("Game installed: press PLAY"), ui::ToastKind::Success);
+            if (progress.moviesIncomplete)
+                Toast(Tf("{} is installed, but some movies or loading screens may show black. Reinstall it from its "
+                         "settings to try again.",
+                          m_s->game.name),
+                    ui::ToastKind::Warning);
+            else
+                Toast(Tr("Game installed: press PLAY"), ui::ToastKind::Success);
             m_s->installView = false;
             RefreshInstall();
         }

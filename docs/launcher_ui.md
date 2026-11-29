@@ -360,8 +360,8 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 | | |
 |---|---|
 | When | A short message after an action or a job: done, copied, failed. |
-| API | `App::Toast(text, ui::ToastKind::{Info, Success, Error})` (`Toast(text, true)` is an error); the class `ui::Toasts` (`Push`, `Draw(bottomInset, maxTextWidth)`, `HasFocus`, `NextWakeMs`, `Clear`). |
-| States | Bottom right, above the band, newest at the bottom, at most 4. Info (an i, the accent ring) and Success (a check, the green ring) go by themselves (2.5 to 6 s); an Error (a crossed circle, the red ring) stays until closed: a click, or with the keyboard and pad in use it takes the focus (its ring, the A key cap in place of its cross) and A, B, Enter or Escape close it, the focus going back to the page. |
+| API | `App::Toast(text, ui::ToastKind::{Info, Success, Error, Warning})` (`Toast(text, true)` is an error); the class `ui::Toasts` (`Push`, `Draw(bottomInset, maxTextWidth)`, `HasFocus`, `NextWakeMs`, `Clear`). |
+| States | Bottom right, above the band, newest at the bottom, at most 4. Info (an i, the accent ring) and Success (a check, the green ring) go by themselves (2.5 to 6 s); an Error (a crossed circle, the red ring) and a Warning (a warning sign, the amber ring: done, but something to know) stay until closed: a click, or with the keyboard and pad in use it takes the focus (its ring, the A key cap in place of its cross) and A, B, Enter or Escape close it, the focus going back to the page. |
 
 ### KeyButton
 | | |

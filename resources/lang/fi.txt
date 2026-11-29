@@ -377,6 +377,7 @@ Game data damaged: using the disc image.	Pelin tiedot vioittuneet: käytetään 
 Game data damaged: {}	Pelin tiedot vioittuneet: {}
 Game files	Pelitiedostot
 Game installed: press PLAY	Peli asennettu: paina PELAA
+{} is installed, but some movies or loading screens may show black. Reinstall it from its settings to try again.	{} on asennettu, mutta jotkin videot tai latausruudut voivat näkyä mustina. Asenna se uudelleen sen asetuksista yrittääksesi uudelleen.
 Game kit not found. Put the skylanders-kit folder next to Arkeyan Launcher, then press Retry.	Pelikittiä ei löytynyt. Laita skylanders-kit-kansio samaan kansioon kuin Arkeyan Launcher ja paina Yritä uudelleen.
 Game language	Pelin kieli
 Game log	Pelin loki

@@ -68,7 +68,8 @@ namespace ui
     {
         Info,
         Success,
-        Error
+        Error,
+        Warning // done, but something to know: stays until closed, as an Error
     };
     class Toasts
     {
