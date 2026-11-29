@@ -407,6 +407,8 @@ HD textures removed	Texturas HD eliminadas
 HD textures stopped	Texturas HD detenidas
 HID portals	Portales HID
 Hat	Sombrero
+Hats	Sombreros
+{}: {}	{}: {}
 Hero points	Puntos de héroe
 Hidden achievement	Logro oculto
 Hide details	Ocultar detalles
@@ -1058,7 +1060,7 @@ yesterday	ayer
 {} · type {} · variant {:04X}	{} · tipo {} · variante {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} de juego
-{} · {} · {} upgrades	{} · {} · {} mejoras
+{} · {} upgrades	{} · {} mejoras
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{}%

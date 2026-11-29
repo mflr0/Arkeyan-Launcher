@@ -496,7 +496,7 @@ namespace launcher_ui
         {
             figures::SetTotalExperience(high.stats, figures::LevelExperience[figures::MaxLevelGiants - 1]);
             high.stats.gold = 40000;
-            high.stats.hat = 6;
+            high.stats.giantsHat = 6;
             high.stats.upgrades = 0x0645;
             collection::WriteStats(eruptor, high.stats);
             collection::Touch(eruptor, "giants");

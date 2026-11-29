@@ -1710,14 +1710,18 @@ void EditChecks()
     edited.gold = 100;
     saved = MergeEditedStats(now, base, edited, "Splash", "Gill");
     EXPECT(saved.gold == 100 && saved.playSeconds == 4200 && figures::NicknameUtf8(saved) == "Gill");
-    // Edited for Giants (level 15 and a hat): Giants' part and the hat are saved, Spyro's Adventure's own hat stays.
+    // Edited for Giants (level 15) and a hat given in Trap Team: the hat goes as the game gives one (the slots it reads
+    // cleared, the hat in its year's slot) over the one the game gave meanwhile (#299); the game's gold stays.
     now.ssaHat = 4;
-    now.hat = 4;
     edited = base;
     figures::SetExperienceFor(edited, figures::LevelCap("giants"), figures::LevelExperience[14]);
-    edited.hat = 6;
+    figures::SetHatFor(edited, "trapteam", 249);
     saved = MergeEditedStats(now, base, edited, "Splash", "Splash");
-    EXPECT(figures::TotalExperience(saved) == 96500 && saved.hat == 6 && saved.ssaHat == 4 && saved.gold == 2600);
+    EXPECT(figures::TotalExperience(saved) == 96500 && saved.swapForceHat == 249 && saved.ssaHat == 0 &&
+           figures::HatFor(saved, "trapteam") == 249 && saved.gold == 2600);
+    edited = base;
+    edited.gold = 7;
+    EXPECT(MergeEditedStats(now, base, edited, "Splash", "Splash").ssaHat == 4); // no hat given: the game's stays
     // Edited for Spyro's Adventure (cap 10): its part only; a figure Giants took to level 15 keeps those levels.
     figures::FigureStats high = base;
     figures::SetTotalExperience(high, 96500);
@@ -1750,6 +1754,30 @@ void EditChecks()
         edited.upgrades, edited.wowPow);
     saved = MergeEditedStats(now, base, edited, "Splash", "Splash");
     EXPECT(saved.wowPow == 1 && saved.upgrades == now.upgrades);
+
+    // The sheet's Hats row: the hat each game that takes the figure shows, by name (#299).
+    collection::Figure eruptor;
+    eruptor.type = 9;
+    eruptor.toy = collection::Catalogue::Get().Find(9);
+    eruptor.stats.giantsHat =
+        6; // a hat of 2011 in Giants' slot, as the library wrote before: Spyro's Adventure reads none
+    EXPECT(launcher_ui::HatsText(eruptor) == "Giants, Swap Force, Trap Team, SuperChargers, Imaginators: Pirate Hat");
+    figures::SetHatFor(eruptor.stats, "trapteam", 249);
+    EXPECT(launcher_ui::HatsText(eruptor) == "Trap Team, SuperChargers, Imaginators: Ice Cream Hat");
+    eruptor.stats = {};
+    eruptor.stats.ssaHat = 6;
+    EXPECT(launcher_ui::HatsText(eruptor) == "All games: Pirate Hat");
+    eruptor.stats.superChargersHat = 10;
+    EXPECT(launcher_ui::HatsText(eruptor) == "Spyro's Adventure, Giants, Swap Force, Trap Team: Pirate "
+                                             "Hat\nSuperChargers, Imaginators: Tomb Buggy Skullcap");
+    eruptor.stats = {};
+    EXPECT(launcher_ui::HatsText(eruptor).empty() && launcher_ui::HatText(0) == "no hat" &&
+           launcher_ui::HatText(47) == "hat 47");
+    i18n::SetLanguage("fr");
+    EXPECT(launcher_ui::HatText(249) == "Chapeau glacé" && launcher_ui::HatText(266) == "Tomb Buggy Skullcap");
+    eruptor.stats.swapForceHat = 249;
+    EXPECT(launcher_ui::HatsText(eruptor) == "Trap Team, SuperChargers, Imaginators\u00a0: Chapeau glacé");
+    i18n::SetLanguage("en");
 
     EXPECT(GameUpdateSummary({}) == "Arkeyan Launcher is up to date.");
     EXPECT(GameUpdateSummary({ "Skylanders: Giants" }) ==

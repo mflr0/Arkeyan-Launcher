@@ -84,7 +84,21 @@ namespace collection
         Category category = Category::Core;
         std::string game; // id of the game it first came with
         VariantKind edition = VariantKind::Base; // the toy type itself is special (Legendary Bash, Dark Spyro)
+        std::string swapType; // [SwapForce] a half's movement ("climber", "flyer"...): JSON "swap_type"
+        uint8_t battleClass =
+            0; // [Imaginators] a Sensei's (figures::BattleClassName, 1-10; 11 Kaos'): JSON "battle_class"
+        std::string
+            elementIcon; // the element icon of a toy outside the ten elements (Kaos: "kaos"): JSON "element_icon"
+        std::string ride; // [SuperChargers] a vehicle's terrain, a SuperCharger's vehicle's: "land", "sea", "sky"
+        bool villainVehicle = false; // [SuperChargers] a racing villain's vehicle: JSON "villain_vehicle"
+        // [SuperChargers] a racing trophy's villains, in the order of the bits the trophy keeps them by
+        // (figures::TrophyVillains: bit i, the i-th): JSON "racing_villains".
+        std::vector<uint16_t> racingVillains;
         std::vector<Variant> variants;
+
+        // [SuperChargers] a racing villain or its vehicle: no toy of its own. The game plays it only in a race, from a
+        // trophy that captured it (racingVillains); placed alone it is not playable, or crashes the game (issue #165).
+        bool FromTrophy() const { return category == Category::Villain || villainVehicle; }
     };
 
     // A place on the portal as the game's menus show it (docs/runtime/host/toybox_ux.md section 4): Player 1, Magic item...
@@ -93,6 +107,10 @@ namespace collection
         std::string id; // "p1", "p2", "item", "adventure", "trap", "vehicle1"
         int player = 0; // 1, 2 for a player's seats; 0 for shared ones
         std::vector<Category> accepts; // the toy families that go there
+
+        // A toy of those families, but never a racing villain's vehicle: SuperChargers crashes once one arrives
+        // outside a race (issue #135).
+        bool Takes(const Toy& toy) const;
     };
 
     // A villain a trap can hold (Trap Team): the game's own table. Its pictures are "<id>_villaincaptured" and
@@ -105,6 +123,14 @@ namespace collection
         int vault = 0; // its place in the game's villain vault
     };
 
+    // One figure in the box of a game's starter pack: a toy and its variant (0: the toy's standard one). A swapper is
+    // listed by its top.
+    struct StarterFigure
+    {
+        uint16_t type = 0;
+        uint16_t variant = 0;
+    };
+
     struct Game
     {
         std::string id, name;
@@ -112,6 +138,8 @@ namespace collection
         std::vector<uint16_t> accepts; // toy types the game reads, in the game's order
         std::vector<std::string> acceptsGames; // ...or every toy that first came with these games
         std::vector<uint16_t> rejects; // platform exclusions, overriding accepts and acceptsGames
+        // The figures in the box of the game's starter pack. JSON: "starter", "112" or "32:0x1801", as `portraits`.
+        std::vector<StarterFigure> starter;
         std::map<uint16_t, std::string> names; // the game's internal character names (SSA: portraits)
         std::map<uint16_t, std::string> images; // other toys' pictures among the game's UI images
         // One picture per toy family among the game's UI images (SSA's magic item, location and sidekick icons): the
@@ -127,7 +155,8 @@ namespace collection
         // types), each drawn in place on one shared square frame, on transparency, to be joined (icons.h, SwapperPicture). Keyed as `portraits`; files of
         // the "artworks" subfolder. JSON: "halves".
         std::map<uint32_t, std::string> halves;
-        // The hats the game has, by the number a figure stores (0: none), with their English names. JSON: "hats".
+        // The hats the game can show, by their number (0: none; one numbering for every game, figures.md "Hats"), with
+        // their English names. JSON "hats": the numbers, named by the catalogue's "hat_names".
         std::map<uint16_t, std::string> hats;
         std::vector<Villain>
             villains; // JSON "villains": Trap Team's 46, from its own table (tools/trapteam_catalogue.py)
@@ -167,6 +196,10 @@ namespace collection
 
         VariantInfo Describe(const Toy* toy, uint16_t variant) const;
 
+        // A hat's name in a language ("fr"; the launcher's language codes), else its English name; empty for a number no
+        // game has. JSON "hat_names": number to {language: name}.
+        std::string HatName(uint16_t hat, const std::string& language = "en") const;
+
         // What a game makes of a figure (docs/runtime/host/collection.md, "What each game reads"): whether it reads the toy,
         // and which variant it sees. A game tells apart only the decorations of its own years or before (Spyro's
         // Adventure none: the toy type only; Giants the 49 its disc defines, and shows a later repose as Series 2); any other
@@ -187,6 +220,7 @@ namespace collection
     private:
         std::vector<Toy> m_toys;
         std::vector<Game> m_games;
+        std::map<uint16_t, std::map<std::string, std::string>> m_hatNames;
     };
 
     // A toy's "base" entry is its standard figure under the id it is sold with (Jet-Vac 0x1000, Scratch 0x2000, Legendary

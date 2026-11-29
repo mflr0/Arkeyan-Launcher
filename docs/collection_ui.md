@@ -182,12 +182,15 @@ At the first visit to the page (`CollectionPage::Open`):
   Show in folder, then Reset to new... and Delete... (red menu rows: a danger dialog asks first, the focus on Cancel;
   backed up first; Delete goes to the trash); "Level 10 (15)" with a ProgressBar to the next level, gold and play time,
   last played (`ui::FormatWhen`); **Details** (a Ghost button with a chevron; open by default in a window 800 points high or
-  more): nickname, hero points, hat and upgrades, the games it plays in, toy type and variant, file and origin, backups.
+  more): nickname, hero points and upgrades, **Hats** (the hat each game that takes the figure shows, by name: "Giants:
+  Pirate Hat", one line per hat, "All games: ..." when every one shows the same; `HatsText`), the games it plays in, toy
+  type and variant, file and origin, backups.
   A swapper adds "Change the bottom" / "Change the top"; a figure held by a game, the Danger hold button "Mark as not in use".
 - **Edit** (a view of the same Modal, titled "Edit", Cancel and Save bottom right; B goes back to the sheet): one column of
   settings rows (`ui::BeginSettings`: label and hint left, the control right), the name in the lists (empty: the toy's name) and, for a figure that keeps them, the level in
   the portal's game (Spyro's Adventure 1-10 on its own part of the experience, so a figure Giants took to 15 keeps those
-  levels; Giants 1-15 on the first two parts of the experience; Swap Force 1-20, the game's own table), experience, Giants' **hat picker** (52 names, a Select), gold, hero points (text fields that take digits), the nickname the game shows.
+  levels; Giants 1-15 on the first two parts of the experience; Swap Force 1-20, the game's own table), experience, the **hat picker** of the portal's game (Giants and later: that game's
+  hats by name, a Select; the hat is given as that game gives one, `figures::SetHatFor`), gold, hero points (text fields that take digits), the nickname the game shows.
   Save re-reads the figure and writes only the fields changed (a game may have played it meanwhile); a name alone
   writes no stats (and makes no backup).
 - **Add a figure** (a Modal, Large): a game Select (the six games), a SearchField, a **Type** Select (as the bar's), one card per

@@ -408,6 +408,8 @@ HD textures removed	HD-texturerna är borttagna
 HD textures stopped	HD-texturerna stoppades
 HID portals	HID-portaler
 Hat	Hatt
+Hats	Hattar
+{}: {}	{}: {}
 Hero points	Hjältepoäng
 Hidden achievement	Dold prestation
 Hide details	Dölj detaljer
@@ -1059,7 +1061,7 @@ yesterday	igår
 {} · type {} · variant {:04X}	{} · typ {} · variant {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} spelad
-{} · {} · {} upgrades	{} · {} · {} uppgraderingar
+{} · {} upgrades	{} · {} uppgraderingar
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{} %
