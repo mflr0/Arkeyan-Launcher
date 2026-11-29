@@ -865,6 +865,36 @@ namespace launcher_ui
             path, MergeEditedStats(now.stats, base, edited, figures::NicknameUtf8(base), nickname), error);
     }
 
+    std::string UpgradeTextGame(
+        const std::string& selected, uint16_t type, const std::function<bool(std::string_view game)>& installed)
+    {
+        const collection::Catalogue& catalogue = collection::Catalogue::Get();
+        if (catalogue.Accepts(selected, type))
+            return selected;
+        const collection::Game* newest = nullptr;
+        for (const collection::Game& game : catalogue.Games())
+            if (catalogue.Accepts(game.id, type) && installed(game.id) &&
+                (newest == nullptr || game.year > newest->year))
+                newest = &game;
+        return newest != nullptr ? newest->id : selected;
+    }
+
+    std::vector<SheetUpgradeGroup> SheetUpgrades(const collection::UpgradeTable& table, uint16_t bits)
+    {
+        std::vector<SheetUpgradeGroup> groups;
+        for (collection::UpgradePath path : collection::UpgradeGroups(table))
+        {
+            SheetUpgradeGroup group{ path, {} };
+            for (size_t i = 0; i < table.upgrades.size(); i++)
+                if (const collection::Upgrade& upgrade = table.upgrades[i];
+                    upgrade.path == path && collection::UpgradeShown(table, bits, upgrade))
+                    group.upgrades.push_back({ i, collection::UpgradeBought(table, bits, upgrade) });
+            if (!group.upgrades.empty())
+                groups.push_back(std::move(group));
+        }
+        return groups;
+    }
+
     figures::FigureStats MergeEditedStats(const figures::FigureStats& now, const figures::FigureStats& base,
         const figures::FigureStats& edited, const std::string& baseNickname, const std::string& nickname)
     {
@@ -891,6 +921,8 @@ namespace launcher_ui
             stats.upgrades = edited.upgrades;
         if (edited.wowPow != base.wowPow)
             stats.wowPow = edited.wowPow;
+        if (edited.otherPathUpgrades != base.otherPathUpgrades)
+            stats.otherPathUpgrades = edited.otherPathUpgrades;
         if (nickname != baseNickname)
             figures::SetNicknameUtf8(stats, nickname);
         return stats;

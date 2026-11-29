@@ -398,7 +398,7 @@ namespace launcher_ui
             "57-manage-menu", "58-figure-menu", "59-put-on-menu", "60-focus-card", "61-focus-seat", "62-trap-sheet",
             "63-trap-edit", "collection-bottom", "64-trapteam-greyed", "65-unknown-type", "66-unknown-named",
             "67-missing-figure", "68-seat-restored", "69-picture-menu", "70-add-for-trap-seat", "71-select-mode",
-            "72-select-delete", "73-trophy-sheet", "74-trophy-edit" };
+            "72-select-delete", "73-trophy-sheet", "74-trophy-edit", "75-sheet-upgrades", "76-edit-upgrades" };
     }
 
     const char* CollectionPage::TestShotName(int step) { return Shots[std::clamp(step, 0, int(std::size(Shots)) - 1)]; }
@@ -545,6 +545,7 @@ namespace launcher_ui
         m_closeFilters = true;
         m_testMenu = 0;
         m_testScrollBottom = false;
+        m_testScrollSheet = false;
         auto figureOf = [&](uint16_t type) -> std::string {
             for (const Figure& figure : m_model.figures)
                 if (figure.type == type && !collection::UntouchedStarter(figure) && figure.level > 1)
@@ -842,6 +843,15 @@ namespace launcher_ui
                 if (figure.type == 3500)
                     OpenFigure(figure.path);
             if (const Figure* figure = step == 55 ? m_model.Find(m_figure) : nullptr)
+                OpenEdit(*figure);
+            break;
+        case 56: // Giants: Gill Grunt's sheet at the end of its Details (the upgrades by group), then Edit's upgrades
+        case 57:
+            SelectPortalGame("giants");
+            OpenFigure(figureOf(14));
+            m_details = true;
+            m_testScrollSheet = true;
+            if (const Figure* figure = step == 57 ? m_model.Find(m_figure) : nullptr)
                 OpenEdit(*figure);
             break;
         case 44: // the shelf scrolled to its very end

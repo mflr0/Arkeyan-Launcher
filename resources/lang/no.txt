@@ -1050,7 +1050,6 @@ yesterday	i går
 {} · type {} · variant {:04X}	{} · type {} · variant {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} spilt
-{} · {} upgrades	{} · {} oppgraderinger
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{} %
@@ -1292,3 +1291,6 @@ Moved to the trash: {}	Flyttet til papirkurven: {}
 skipped, in use: {}	hoppet over, i bruk: {}
 skipped, nothing to reset: {}	hoppet over, ingenting å tilbakestille: {}
 Couldn't change {} of them: {}	{} kunne ikke endres: {}
+Soul Gem	Sjelestein
+Shield	Skjold
+Weapon	Våpen

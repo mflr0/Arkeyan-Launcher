@@ -31,10 +31,13 @@ and words, a sheet with three main actions. The look is dorydev's: the colours, 
   the alternate decos, with the ids Giants reads), and the later games' from public lists; ArkeyanRuntime's
   `docs/runtime/host/collection.md` ("The games' own toy tables") has the sources. Variants of kind `base` are the
   plain figure as sold with a non-zero id (named after the toy).
-- **Upgrades.** `collection::Upgrades(toy, game, language)` (`shared/collection/upgrades.h`) gives what each bit of a
-  figure's upgrade field means, with the game's own names, descriptions and prices in English or French; the texts
-  are read from the player's disc when it is checked (`<data>/<Game>/upgrades.json`, part `art::Upgrades`), else a
-  plain list ("Upgrade 1"...). ArkeyanRuntime's `docs/runtime/host/figures.md` ("Upgrades") has the bit layout.
+- **Upgrades.** `collection::Upgrades(toy, game, language, variant)` (`shared/collection/upgrades.h`) gives every
+  upgrade of a toy in all six games, group by group (basic, the two paths, the Soul Gem, the Wow Pow of the figure's
+  year; a SuperChargers vehicle's shield and weapon levels), with the game's own names, descriptions and prices in every
+  language its disc has (English, then the disc's first language, when the launcher's is missing); the texts are read
+  from the player's disc when it is checked (`<data>/<Game>/upgrades.json`, part `art::Upgrades`), else a plain list
+  ("Upgrade 1"...). Which game's texts: `UpgradeTextGame`, the one in the selector when it reads the figure, else the
+  newest installed game that does. ArkeyanRuntime's `docs/runtime/host/figures.md` ("Upgrades") has the bit layout.
 - **Level names for presence.** The same disc check reads all six games' localized level names into
   `<data>/<Game>/levels.json` (`art::LevelNames`, included in `art::All`). The file maps complete runtime identifiers
   to names by text language and has its own reader version stamp. Unknown or empty names are omitted, preserving
@@ -214,10 +217,12 @@ At the first visit to the page (`CollectionPage::Open`):
   Show in folder, then Reset to new... and Delete... (red menu rows: a danger dialog asks first, the focus on Cancel;
   backed up first; Delete goes to the trash); "Level 10 (15)" with a ProgressBar to the next level, gold and play time,
   last played (`ui::FormatWhen`); **Details** (a Ghost button with a chevron; open by default in a window 800 points high or
-  more): nickname, hero points and upgrades, **Hats** (the hat each game that takes the figure shows, by name: "Giants:
+  more): nickname, hero points, **Hats** (the hat each game that takes the figure shows, by name: "Giants:
   Pirate Hat", one line per hat, "All games: ..." when every one shows the same, each line with the hat's icon when an installed game's disc has it: Swap
   Force's up to 154, SuperChargers' all; `HatLines`, `collection::HatIconPath`), the games it plays in, toy
-  type and variant, file and origin, backups.
+  type and variant, file and origin, backups; then **Upgrades** (`DrawUpgradeList`, `SheetUpgrades`): one list per
+  group under its title (the game's word when the disc has one), each upgrade's name with a check when it is bought and
+  its description under it, only the chosen path's once a path is chosen, no prices.
   A swapper adds "Change the bottom" / "Change the top"; a figure held by a game, the Danger hold button "Mark as not in use".
 - **Edit** (a view of the same Modal, titled "Edit", Cancel and Save bottom right; B goes back to the sheet): one column of
   settings rows (`ui::BeginSettings`: label and hint left, the control right), the name in the lists (empty: the toy's name) and, for a figure that keeps them, the level in
@@ -254,11 +259,12 @@ At the first visit to the page (`CollectionPage::Open`):
   keep the round portraits. Shot `41-giants-variant-sheet` shows a Series 2 Eruptor.
 - **Chevrons** are drawn, never typed: a Button's `trailing` icon (`ui::Icon::ChevronDown` / `ChevronUp`: Details, Put on the
   portal, Manage, Filters) and the Selects' own.
-- **Upgrades in Edit** (2026-10-26): `DrawUpgradeEditor`: the toy's upgrades by name (`collection::Upgrades`), the same
-  columns, rules and words as the Toy Box (`collection::ToggleUpgrade`...), All / None, the focused one's description;
-  the Edit fields scroll above the Save row. Save writes `upgrades` and Giants' Wow Pow (`wowPow`, the extra area's +0x06 bit 0, where Giants writes it when
-  Persephone sells it; the sheet works on `collection::EditorBits`, the field with bit 10 for the Wow Pow) only when they changed
-  (`MergeEditedStats`). The sheet shows a name once, and "Never" under Last played for a figure no game has written.
+- **Upgrades in Edit** (2026-10-26; one list per group 2026-11-29): `DrawUpgradeEditor`: the toy's upgrades by name
+  (`collection::Upgrades`), the same groups, rules and words as the Toy Box (`collection::ToggleUpgrade`...): one list
+  per group under its title, each a box with its price beside it and its description under it, the other path greyed
+  (not in SuperChargers and Imaginators, which keep both), All / None; the Edit fields scroll above the Save row. Save
+  writes `upgrades`, the Wow Pow (`wowPow`, the extra area's +0x06 bit 0) and the other path's (`otherPathUpgrades`,
+  +0x06 bits 1-3) only when they changed (`MergeEditedStats`; the editors work on `collection::EditorBits`). The sheet shows a name once, and "Never" under Last played for a figure no game has written.
 - **Texts** (2026-10-26): one short sentence per help line, no path or file name in running text, no help when the
   label is clear, errors as what happened then what to do. The intro of Add a figure, the Edit sheet's backup note,
   the empty-state bodies and the portal selector's tooltip were removed; the rules are in `launcher_ui.md`, "Writing".
@@ -353,7 +359,9 @@ At the first visit to the page (`CollectionPage::Open`):
   to a folder holding the discs' cached pictures to see them (else the drawn icons). `62-trapteam-greyed` shows figures
   from several games with Trap Team selected, sorted by name, including the later figures greyed on the main shelf.
   `71-select-mode` shows select mode with every card picked and some hidden by a filter, `72-select-delete` its question.
-  `73-trophy-sheet` is a Sky Trophy's sheet with the villains it captured, `74-trophy-edit` its Edit.
+  `73-trophy-sheet` is a Sky Trophy's sheet with the villains it captured, `74-trophy-edit` its Edit. `75-sheet-upgrades`
+  and `76-edit-upgrades` show Gill Grunt's upgrades in Giants (the end of the sheet's Details, then of Edit), from a
+  scratch `SKYLANDERS_DATA` holding Giants' `upgrades.json` when it has one.
 - `ArkeyanLauncherTest`'s `select` review (issue #187): the bar's Select, a tick and an untick, a Shift range, Select all
   keeping a pick the search hides, one question deleting every pick and emptying its seat, the pad's X on a card and B.
 - End to end with the real game: seats prepared by the launcher, the game started with the same

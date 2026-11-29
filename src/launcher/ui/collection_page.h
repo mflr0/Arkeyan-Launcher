@@ -182,6 +182,8 @@ namespace launcher_ui
         void DrawChangeHalf();
         void ChangeHalf(const collection::Figure& keep, const collection::Figure& replacement);
         void DrawUpgradeEditor(const collection::Figure& figure);
+        void DrawUpgradeList(const collection::Figure& figure);
+        std::string UpgradeGame(const collection::Figure& figure) const; // UpgradeTextGame for this figure
         void OpenEdit(const collection::Figure& figure);
         void DeleteFigure(const std::string& path);
         void DrawAdd();
@@ -316,6 +318,7 @@ namespace launcher_ui
         int m_testMenu =
             0; // the screenshot test opens a menu on its own: 1 Manage's, 2 the figure sheet's, 3 its Put on the portal
         bool m_testScrollBottom = false; // the screenshot test shows the shelf's last row and its bottom spacing
+        bool m_testScrollSheet = false; // the screenshot test shows the end of the sheet or of Edit (the upgrades)
         int m_hoverSeat = -1; // the seat under the mouse this frame
         int m_focusSeat = -1; // focus this seat next frame (the screenshot test),
         bool m_focusCard = false; // or the shelf's first card

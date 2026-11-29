@@ -1050,7 +1050,6 @@ yesterday	igår
 {} · type {} · variant {:04X}	{} · typ {} · variant {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} spelad
-{} · {} upgrades	{} · {} uppgraderingar
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{} %
@@ -1292,3 +1291,6 @@ Moved to the trash: {}	Flyttade till papperskorgen: {}
 skipped, in use: {}	hoppade över, används: {}
 skipped, nothing to reset: {}	hoppade över, inget att nollställa: {}
 Couldn't change {} of them: {}	{} kunde inte ändras: {}
+Soul Gem	Själsjuvel
+Shield	Sköld
+Weapon	Vapen

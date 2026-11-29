@@ -656,6 +656,7 @@ namespace figures
             stats.superChargersHat = extra[0x0E];
             stats.swapForceExperience = Le32(extra + 8);
             stats.wowPow = extra[6] & 1;
+            stats.otherPathUpgrades = extra[6] >> 1 & 7;
         }
         return AreaState::Valid;
     }
@@ -733,7 +734,8 @@ namespace figures
         // A hat of 2012 or later lives in the extra area too.
         bool writeExtra = newestExtra >= 0 || !ExtraBlank(extraA) || !ExtraBlank(extraB) ||
                           stats.giantsExperience != 0 || stats.giantsHat != 0 || stats.swapForceHat != 0 ||
-                          stats.superChargersHat != 0 || stats.swapForceExperience != 0 || stats.wowPow != 0;
+                          stats.superChargersHat != 0 || stats.swapForceExperience != 0 || stats.wowPow != 0 ||
+                          stats.otherPathUpgrades != 0;
 
         uint8_t* a = area;
         a[0] = uint8_t(stats.experience);
@@ -788,7 +790,7 @@ namespace figures
             extra[0x0C] = stats.swapForceHat;
             extra[0x0E] = stats.superChargersHat;
             Put32(extra + 8, stats.swapForceExperience);
-            extra[6] = uint8_t((extra[6] & 0xFE) | (stats.wowPow & 1));
+            extra[6] = uint8_t((extra[6] & 0xF0) | (stats.wowPow & 1) | (stats.otherPathUpgrades & 7) << 1);
             uint8_t sequence = newestExtra >= 0 ? extra[2] : stats.extraSequence;
             for (int i = 0; i < 2; i++)
             {

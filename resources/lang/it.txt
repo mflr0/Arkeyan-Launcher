@@ -1049,7 +1049,6 @@ yesterday	ieri
 {} · type {} · variant {:04X}	{} · tipo {} · variante {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} di gioco
-{} · {} upgrades	{} · {} potenziamenti
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{}%
@@ -1291,3 +1290,6 @@ Moved to the trash: {}	Spostate nel cestino: {}
 skipped, in use: {}	saltate, in uso: {}
 skipped, nothing to reset: {}	saltate, niente da riportare a nuovo: {}
 Couldn't change {} of them: {}	Impossibile modificarne {}: {}
+Soul Gem	Gemma dell'anima
+Shield	Scudo
+Weapon	Arma
