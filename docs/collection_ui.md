@@ -214,12 +214,16 @@ At the first visit to the page (`CollectionPage::Open`):
   Show in folder, then Reset to new... and Delete... (red menu rows: a danger dialog asks first, the focus on Cancel;
   backed up first; Delete goes to the trash); "Level 10 (15)" with a ProgressBar to the next level, gold and play time,
   last played (`ui::FormatWhen`); **Details** (a Ghost button with a chevron; open by default in a window 800 points high or
-  more): nickname, hero points, hat and upgrades, the games it plays in, toy type and variant, file and origin, backups.
+  more): nickname, hero points and upgrades, **Hats** (the hat each game that takes the figure shows, by name: "Giants:
+  Pirate Hat", one line per hat, "All games: ..." when every one shows the same, each line with the hat's icon when an installed game's disc has it: Swap
+  Force's up to 154, SuperChargers' all; `HatLines`, `collection::HatIconPath`), the games it plays in, toy
+  type and variant, file and origin, backups.
   A swapper adds "Change the bottom" / "Change the top"; a figure held by a game, the Danger hold button "Mark as not in use".
 - **Edit** (a view of the same Modal, titled "Edit", Cancel and Save bottom right; B goes back to the sheet): one column of
   settings rows (`ui::BeginSettings`: label and hint left, the control right), the name in the lists (empty: the toy's name) and, for a figure that keeps them, the level in
   the portal's game (Spyro's Adventure 1-10 on its own part of the experience, so a figure Giants took to 15 keeps those
-  levels; Giants 1-15 on the first two parts of the experience; Swap Force 1-20, the game's own table), experience, Giants' **hat picker** (52 names, a Select), gold, hero points (text fields that take digits), the nickname the game shows.
+  levels; Giants 1-15 on the first two parts of the experience; Swap Force 1-20, the game's own table), experience, the **hat picker** of the portal's game (Giants and later: that game's
+  hats by name, each with its icon as on the sheet, a Select; the hat is given as that game gives one, `figures::SetHatFor`), gold, hero points (text fields that take digits), the nickname the game shows.
   Save re-reads the figure and writes only the fields changed (a game may have played it meanwhile); a name alone
   writes no stats (and makes no backup).
 - **A racing trophy's villains** (#256, SuperChargers' Sky, Land and Sea Trophies): the sheet's "Captured" row names the
@@ -338,8 +342,8 @@ At the first visit to the page (`CollectionPage::Open`):
 - Screenshots: `SKY_LAUNCHER_TEST_COLLECTION=1` with `SKY_LAUNCHER_SHOTS=<dir>` seeds a scratch `SKY_COLLECTION` (it
   refuses without it) and writes `20-collection` to `61-focus-seat`: the shelf, choosing for Player 1 and for the Magic
   item, the Water filter, the sheet, its Details, the delete dialog, Edit, Add a figure (a later game), Manage (trash,
-  backups), the live portal (`SKY_LAUNCHER_TEST_FAKE_LOCKS=1`), after a delete, Giants' portal, a level-15 Eruptor and
-  its Edit with the hat picker, Add a LightCore, a search with no match, a seat nothing goes on, Swap Force's portal with a
+  backups), the live portal (`SKY_LAUNCHER_TEST_FAKE_LOCKS=1`), after a delete, Giants' portal, a level-15 Eruptor with its
+  Details (the Hats row) and its Edit with the hat picker, Add a LightCore, a search with no match, a seat nothing goes on, Swap Force's portal with a
   swapper on Player 1, the swapper's sheet, Change the bottom, choosing for Player 1, and a Giants toy's versions (the plain toy, then the versions Giants tells apart, no
   second row with the toy's own name), then the smart search (an element, a level, a typo: `47-` to `49-`), the Filters panel
   (`50-`), the tags with a count (`51-`) and a sort (`52-`), the menus open (`57-` Manage's, `58-` the sheet's, `59-` Put on the portal) and the

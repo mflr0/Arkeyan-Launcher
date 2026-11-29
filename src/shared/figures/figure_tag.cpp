@@ -302,6 +302,73 @@ namespace figures
             SetTotalExperience(stats, experience);
     }
 
+    namespace
+    {
+        // The hat slots by year: 0 the first area's (2011), 1 Giants' (2012), 2 Swap Force's (2013 and 2014), 3
+        // SuperChargers' (2015, stored minus 256).
+        constexpr uint16_t SuperChargersHatOffset = 256;
+
+        uint16_t HatInSlot(const FigureStats& stats, int slot)
+        {
+            switch (slot)
+            {
+            case 0: return stats.ssaHat;
+            case 1: return stats.giantsHat;
+            case 2: return stats.swapForceHat;
+            default: return stats.superChargersHat != 0 ? uint16_t(stats.superChargersHat + SuperChargersHatOffset) : 0;
+            }
+        }
+
+        void PutHatInSlot(FigureStats& stats, int slot, uint16_t hat)
+        {
+            switch (slot)
+            {
+            case 0: stats.ssaHat = hat; break;
+            case 1: stats.giantsHat = uint8_t(hat); break;
+            case 2: stats.swapForceHat = uint8_t(hat); break;
+            default: stats.superChargersHat = hat >= SuperChargersHatOffset ? uint8_t(hat - SuperChargersHatOffset) : 0;
+            }
+        }
+
+        int HatYearSlot(uint16_t hat) { return hat <= 45 ? 0 : hat <= 96 ? 1 : hat <= 0xFF ? 2 : 3; }
+
+        // The slots each game reads, first to last [V: runs with a figure holding a different hat in each slot,
+        // docs/runtime/host/figures.md "Hats"]. -1 ends a list.
+        const int* HatReadOrder(const std::string& game)
+        {
+            static constexpr int Ssa[] = { 0, -1 };
+            static constexpr int Giants[] = { 0, 1, -1 };
+            static constexpr int SwapForce[] = { 2, 1, 0, -1 };
+            static constexpr int TrapTeam[] = { 0, 2, 1, -1 };
+            static constexpr int Newest[] = { 3, 2, 1, 0, -1 };
+            if (game == "ssa")
+                return Ssa;
+            if (game == "giants")
+                return Giants;
+            if (game == "swapforce")
+                return SwapForce;
+            if (game == "trapteam")
+                return TrapTeam;
+            return Newest;
+        }
+    }
+
+    uint16_t HatFor(const FigureStats& stats, const std::string& game)
+    {
+        for (const int* slot = HatReadOrder(game); *slot >= 0; slot++)
+            if (uint16_t hat = HatInSlot(stats, *slot))
+                return hat;
+        return 0;
+    }
+
+    void SetHatFor(FigureStats& stats, const std::string& game, uint16_t hat)
+    {
+        for (const int* slot = HatReadOrder(game); *slot >= 0; slot++)
+            PutHatInSlot(stats, *slot, 0);
+        if (hat != 0)
+            PutHatInSlot(stats, HatYearSlot(hat), hat);
+    }
+
     void SetTotalExperience(FigureStats& stats, uint32_t total)
     {
         total = std::min(total, MaxBaseExperience + MaxGiantsExperience + MaxSwapForceExperience);
@@ -564,7 +631,6 @@ namespace figures
         stats.upgrades = Le16(a + 0x10);
         stats.platforms = a[0x13];
         stats.ssaHat = Le16(a + 0x14);
-        stats.hat = stats.ssaHat;
         memcpy(stats.owner.data(), a + 0x18, stats.owner.size());
         for (size_t i = 0; i < 16; i++)
         {
@@ -585,8 +651,9 @@ namespace figures
             stats.extraSequence = extra[2];
             if (a[0x16] & 1)
                 stats.giantsExperience = Le16(extra + 3);
-            if (extra[5] != 0)
-                stats.hat = extra[5];
+            stats.giantsHat = extra[5];
+            stats.swapForceHat = extra[0x0C];
+            stats.superChargersHat = extra[0x0E];
             stats.swapForceExperience = Le32(extra + 8);
             stats.wowPow = extra[6] & 1;
         }
@@ -663,10 +730,10 @@ namespace figures
         uint8_t extraA[ExtraSize], extraB[ExtraSize];
         PackExtra(plain, ExtraBlocks[0], extraA);
         PackExtra(plain, ExtraBlocks[1], extraB);
-        // A hat only Giants shows (not the first area's own) needs the extra area too.
+        // A hat of 2012 or later lives in the extra area too.
         bool writeExtra = newestExtra >= 0 || !ExtraBlank(extraA) || !ExtraBlank(extraB) ||
-                          stats.giantsExperience != 0 || (stats.hat != 0 && stats.hat != stats.ssaHat) ||
-                          stats.swapForceExperience != 0 || stats.wowPow != 0;
+                          stats.giantsExperience != 0 || stats.giantsHat != 0 || stats.swapForceHat != 0 ||
+                          stats.superChargersHat != 0 || stats.swapForceExperience != 0 || stats.wowPow != 0;
 
         uint8_t* a = area;
         a[0] = uint8_t(stats.experience);
@@ -717,9 +784,9 @@ namespace figures
         if (writeExtra)
         {
             Put16(extra + 3, stats.giantsExperience);
-            // The extra area's hat changes only when Giants would show another one (0 there means the first area's).
-            if (stats.hat != (extra[5] != 0 ? extra[5] : stats.ssaHat))
-                extra[5] = uint8_t(std::min<uint16_t>(stats.hat, 0xFF));
+            extra[5] = stats.giantsHat;
+            extra[0x0C] = stats.swapForceHat;
+            extra[0x0E] = stats.superChargersHat;
             Put32(extra + 8, stats.swapForceExperience);
             extra[6] = uint8_t((extra[6] & 0xFE) | (stats.wowPow & 1));
             uint8_t sequence = newestExtra >= 0 ? extra[2] : stats.extraSequence;

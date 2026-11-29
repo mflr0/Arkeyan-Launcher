@@ -148,6 +148,18 @@ namespace collection
                 return false;
             toys.push_back(std::move(toy));
         }
+        std::map<uint16_t, std::map<std::string, std::string>> hatNames = m_hatNames;
+        for (const auto& [key, names] : root["hat_names"].Members())
+        {
+            uint16_t hat = uint16_t(strtoul(key.c_str(), nullptr, 0));
+            for (const auto& [language, name] : names.Members())
+                hatNames[hat][language] = name.AsString();
+            if (hat == 0 || hatNames[hat]["en"].empty())
+            {
+                error = "hat " + key + " needs a number and an English name";
+                return false;
+            }
+        }
         std::vector<Game> games;
         for (const Json& item : root["games"].Items())
         {
@@ -217,7 +229,20 @@ namespace collection
             }
             ReadMap(item["names"], game.names);
             ReadMap(item["images"], game.images);
-            ReadMap(item["hats"], game.hats);
+            // The game's hat numbers, named by "hat_names" (a catalogue of before 2026-11-28 gives them as a map of names).
+            if (item["hats"].IsObject())
+                ReadMap(item["hats"], game.hats);
+            for (const Json& entry : item["hats"].Items())
+            {
+                uint16_t hat = uint16_t(entry.AsInt());
+                auto named = hatNames.find(hat);
+                if (named == hatNames.end())
+                {
+                    error = "hat " + std::to_string(hat) + " of " + game.id + " has no name in \"hat_names\"";
+                    return false;
+                }
+                game.hats[hat] = named->second.at("en");
+            }
             for (const auto& [key, value] : item["kind_pictures"].Members())
             {
                 Category category = ParseCategory(key);
@@ -242,6 +267,8 @@ namespace collection
             games.push_back(std::move(game));
         }
 
+        m_hatNames = std::move(hatNames);
+        ReadMap(root["hat_icons"], m_hatIcons);
         for (Toy& toy : toys)
         {
             auto same =
@@ -261,6 +288,21 @@ namespace collection
                 m_games.push_back(std::move(game));
         }
         return true;
+    }
+
+    std::string Catalogue::HatName(uint16_t hat, const std::string& language) const
+    {
+        auto names = m_hatNames.find(hat);
+        if (names == m_hatNames.end())
+            return {};
+        auto name = names->second.find(language);
+        return name != names->second.end() && !name->second.empty() ? name->second : names->second.at("en");
+    }
+
+    std::string Catalogue::HatIcon(uint16_t hat) const
+    {
+        auto icon = m_hatIcons.find(hat);
+        return icon != m_hatIcons.end() ? icon->second : std::string();
     }
 
     const Toy* Catalogue::Find(uint16_t type) const

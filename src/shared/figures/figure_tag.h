@@ -48,10 +48,12 @@ namespace figures
         uint8_t sequence = 0;          // 0x09, which area is newer
         uint16_t upgrades = 0;         // 0x10, bit field of bought upgrades and the chosen path
         uint8_t platforms = 0;         // 0x13, consoles the figure was used on (2 = Xbox 360)
-        uint16_t ssaHat = 0; // 0x14, the first area's hat: Spyro's Adventure's own (it has hats too); kept as it is
-        // unless a caller changes it
-        uint16_t hat = 0; // the hat Giants shows: extra area +0x05 if set, else ssaHat. Changing it writes the
-        // extra area only, so Spyro's Adventure keeps its own hat
+        // The hat slots, one per year of hats (docs/runtime/host/figures.md, "Hats"): a figure wears one hat, kept in the
+        // slot of its year, and each game reads the slots it knows in its own order. HatFor / SetHatFor do what a game does.
+        uint16_t ssaHat = 0; // 0x14: a hat of 2011 (1-45); SuperChargers' trophies keep their villains here instead
+        uint8_t giantsHat = 0; // extra area +0x05: a hat of 2012 (46-96)
+        uint8_t swapForceHat = 0; // extra area +0x0C: a hat of 2013 or 2014 (97-253)
+        uint8_t superChargersHat = 0; // extra area +0x0E: a hat of 2015 (260-280), minus 256
         uint8_t extraSequence = 0; // the extra area's sequence number (0 without one)
         uint32_t swapForceExperience =
             0; // extra area +0x08 (LE32): Swap Force's part (levels 16-20, up to 101000) [V];
@@ -271,6 +273,18 @@ namespace figures
     // it as that game would: with cap 10 only the first area's part changes, with cap 15 the first two (Swap Force's stays).
     uint32_t ExperienceFor(const FigureStats& stats, int cap);
     void SetExperienceFor(FigureStats& stats, int cap, uint32_t experience);
+
+    // The hat a game shows (0: none): the first set slot of those it reads, in its order [V]. `game` is a catalogue id
+    // ("ssa" to "imaginators"); another id reads every slot, newest first.
+    uint16_t HatFor(const FigureStats& stats, const std::string& game);
+    // What that game does when its player gives the figure `hat` (0: none): the slots it reads are cleared and the hat goes
+    // into the slot of its year [V: Swap Force's own writes]; the slots it does not know stay as they are.
+    void SetHatFor(FigureStats& stats, const std::string& game, uint16_t hat);
+    inline bool SameHats(const FigureStats& a, const FigureStats& b)
+    {
+        return a.ssaHat == b.ssaHat && a.giantsHat == b.giantsHat && a.swapForceHat == b.swapForceHat &&
+               a.superChargersHat == b.superChargersHat;
+    }
 
     constexpr uint16_t MaxGold = 65000;
 

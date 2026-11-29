@@ -242,6 +242,8 @@ namespace launcher_ui
         // The villain a trap holds (its stored id, 1-46), 0 for an empty trap or any other figure.
         static uint16_t HeldVillain(const collection::Figure& figure);
         void DrawFitted(ImDrawList* draw, const FigureIconTexture& picture, ImVec2 at, float box); // centred in `box`
+        // A hat's icon from an installed game's disc (collection::HatIconPath): null until read, and when no disc has it.
+        ImTextureRef HatPicture(uint16_t hat);
         // A swapper (Swap Force) is one card: the top stands for it, the bottom is drawn small at its corner.
         collection::Card CardOf(const collection::Figure& figure) const;
         bool Busy(const collection::Figure& figure) const { return CardOf(figure).Busy(); }

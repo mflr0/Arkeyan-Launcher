@@ -402,6 +402,8 @@ HD textures removed	HD-textures verwijderd
 HD textures stopped	HD-textures gestopt
 HID portals	HID-portals
 Hat	Hoed
+Hats	Hoeden
+{}: {}	{}: {}
 Hero points	Heldenpunten
 Hidden achievement	Verborgen prestatie
 Hide details	Details verbergen
@@ -1047,7 +1049,7 @@ yesterday	gisteren
 {} · type {} · variant {:04X}	{} · type {} · variant {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} gespeeld
-{} · {} · {} upgrades	{} · {} · {} upgrades
+{} · {} upgrades	{} · {} upgrades
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{}%

@@ -403,6 +403,8 @@ HD textures removed	HD-teksturene er fjernet
 HD textures stopped	HD-teksturene stoppet
 HID portals	HID-portaler
 Hat	Hatt
+Hats	Hatter
+{}: {}	{}: {}
 Hero points	Heltepoeng
 Hidden achievement	Skjult prestasjon
 Hide details	Skjul detaljer
@@ -1048,7 +1050,7 @@ yesterday	i går
 {} · type {} · variant {:04X}	{} · type {} · variant {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} spilt
-{} · {} · {} upgrades	{} · {} · {} oppgraderinger
+{} · {} upgrades	{} · {} oppgraderinger
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{} %

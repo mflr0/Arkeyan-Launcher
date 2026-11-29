@@ -402,6 +402,8 @@ HD textures removed	Texturas HD removidas
 HD textures stopped	Texturas HD interrompidas
 HID portals	Portais HID
 Hat	Chapéu
+Hats	Chapéus
+{}: {}	{}: {}
 Hero points	Pontos de herói
 Hidden achievement	Conquista oculta
 Hide details	Ocultar detalhes
@@ -1047,7 +1049,7 @@ yesterday	ontem
 {} · type {} · variant {:04X}	{} · tipo {} · variante {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} jogado
-{} · {} · {} upgrades	{} · {} · {} melhorias
+{} · {} upgrades	{} · {} melhorias
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{}%

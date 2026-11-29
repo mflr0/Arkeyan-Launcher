@@ -155,7 +155,8 @@ namespace collection
         // types), each drawn in place on one shared square frame, on transparency, to be joined (icons.h, SwapperPicture). Keyed as `portraits`; files of
         // the "artworks" subfolder. JSON: "halves".
         std::map<uint32_t, std::string> halves;
-        // The hats the game has, by the number a figure stores (0: none), with their English names. JSON: "hats".
+        // The hats the game can show, by their number (0: none; one numbering for every game, figures.md "Hats"), with
+        // their English names. JSON "hats": the numbers, named by the catalogue's "hat_names".
         std::map<uint16_t, std::string> hats;
         std::vector<Villain>
             villains; // JSON "villains": Trap Team's 46, from its own table (tools/trapteam_catalogue.py)
@@ -195,6 +196,13 @@ namespace collection
 
         VariantInfo Describe(const Toy* toy, uint16_t variant) const;
 
+        // A hat's name in a language ("fr"; the launcher's language codes), else its English name; empty for a number no
+        // game has. JSON "hat_names": number to {language: name}.
+        std::string HatName(uint16_t hat, const std::string& language = "en") const;
+        // The hat's icon, as the discs that have it name its material ("haticon_pirate_materials", lower case: the file
+        // art::HatFolder holds), empty when none has one. JSON "hat_icons": number to name.
+        std::string HatIcon(uint16_t hat) const;
+
         // What a game makes of a figure (docs/runtime/host/collection.md, "What each game reads"): whether it reads the toy,
         // and which variant it sees. A game tells apart only the decorations of its own years or before (Spyro's
         // Adventure none: the toy type only; Giants the 49 its disc defines, and shows a later repose as Series 2); any other
@@ -215,6 +223,8 @@ namespace collection
     private:
         std::vector<Toy> m_toys;
         std::vector<Game> m_games;
+        std::map<uint16_t, std::map<std::string, std::string>> m_hatNames;
+        std::map<uint16_t, std::string> m_hatIcons;
     };
 
     // A toy's "base" entry is its standard figure under the id it is sold with (Jet-Vac 0x1000, Scratch 0x2000, Legendary

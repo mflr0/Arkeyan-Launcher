@@ -382,6 +382,18 @@ namespace launcher_ui
             DrawFitted(draw, type, ImVec2(at.x, at.y + size + ui::space::XXS), size);
     }
 
+    ImTextureRef CollectionPage::HatPicture(uint16_t hat)
+    {
+        std::string key = fmt::format("{}hat {}", FigurePictureKey, hat);
+        auto [found, added] = m_icons->textures.try_emplace(key);
+        if (added)
+            m_app.m_pictures.Request(key, [hat] {
+                std::string path = collection::HatIconPath(hat);
+                return path.empty() ? DecodedPicture{} : FromImage(collection::LoadPng(path));
+            });
+        return found->second.texture != nullptr ? Ref(found->second.texture) : ImTextureRef();
+    }
+
     void CollectionPage::DrawFitted(ImDrawList* draw, const FigureIconTexture& picture, ImVec2 at, float box)
     {
         float scale = std::min(box / picture.width, box / picture.height), w = picture.width * scale,
