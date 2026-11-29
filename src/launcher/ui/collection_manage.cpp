@@ -501,7 +501,7 @@ namespace launcher_ui
         {
             figures::SetTotalExperience(high.stats, figures::LevelExperience[figures::MaxLevelGiants - 1]);
             high.stats.gold = 40000;
-            high.stats.hat = 6;
+            high.stats.giantsHat = 6;
             high.stats.upgrades = 0x0645;
             collection::WriteStats(eruptor, high.stats);
             collection::Touch(eruptor, "giants");
@@ -638,7 +638,7 @@ namespace launcher_ui
             TestSetSeats({ eruptor, figureOf(14), "" }); // the test's two games share SKY_SAVE_DIR, so one session file
             break;
         }
-        case 15: // Giants: a figure at level 15 with a hat, its sheet and its Edit (the hat picker)
+        case 15: // Giants: a figure at level 15 with a hat, its sheet (Details open: the Hats row) and its Edit (the hat picker)
         case 16:
         {
             SelectPortalGame("giants");
@@ -647,6 +647,7 @@ namespace launcher_ui
                 if (figure.type == 9 && figure.level == figures::MaxLevelGiants)
                     eruptor = figure.path;
             OpenFigure(eruptor);
+            m_details = step == 15;
             if (const Figure* figure = step == 16 ? m_model.Find(m_figure) : nullptr)
                 OpenEdit(*figure);
             break;

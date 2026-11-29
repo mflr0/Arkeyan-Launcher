@@ -495,7 +495,7 @@ maximum level	niveau maximum
 {} to level {}	{} avant le niveau {}
 {} · {}	{} · {}
 {} · {} played	{} · {} de jeu
-{} · {} · {} upgrades	{} · {} · {} améliorations
+{} · {} upgrades	{} · {} améliorations
  (replaces {})	 (remplace {})
 0 to {}	0 à {}
 1 to {}	1 à {}
@@ -600,6 +600,8 @@ Giants	Géants
 Glow in the Dark	Phosphorescent
 Gold	Or
 Hat	Chapeau
+Hats	Chapeaux
+{}: {}	{} : {}
 Hero points	Points de héros
 Villain	Méchant
 The one this trap holds	Celui que ce piège contient

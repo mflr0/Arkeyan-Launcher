@@ -38,7 +38,8 @@ namespace ui
     };
     bool BeginSelect(const char* id, const char* preview, const SelectOptions& options = {});
     float SelectWidth(const char* longest); // a select as narrow as can show `longest` uncut
-    bool SelectOption(const char* label, bool selected, bool disabled = false);
+    // `picture`: a small picture before the label (a hat's icon), kept square in the row's height.
+    bool SelectOption(const char* label, bool selected, bool disabled = false, ImTextureRef picture = {});
     void EndSelect();
 
     // A switch: on (accent) or off, its label after it ("##id" for none: a settings row's label is the row's).

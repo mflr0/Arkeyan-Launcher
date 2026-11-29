@@ -403,6 +403,8 @@ HD textures removed	HD-tekstuurit poistettu
 HD textures stopped	HD-tekstuurit pysähtyivät
 HID portals	HID-portaalit
 Hat	Hattu
+Hats	Hatut
+{}: {}	{}: {}
 Hero points	Sankaripisteet
 Hidden achievement	Piilotettu saavutus
 Hide details	Piilota tiedot
@@ -1048,7 +1050,7 @@ yesterday	eilen
 {} · type {} · variant {:04X}	{} · tyyppi {} · variantti {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · pelattu {}
-{} · {} · {} upgrades	{} · {} · päivityksiä {}
+{} · {} upgrades	{} · päivityksiä {}
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{} %

@@ -61,6 +61,10 @@ namespace collection
     // The battle class's icon (figures::BattleClassName, 1-10: a Sensei's, a made creation crystal's; 11: Kaos'), empty
     // for 0.
     std::string ClassIconPath(const std::string& gameId, int battleClass);
+    // A hat's icon (the catalogue's "hat_icons", read from a disc that has it: art::HatFolder), from the newest game's
+    // folder that has it; empty when no installed game's has (Swap Force's disc has the hats up to 154, SuperChargers'
+    // all of them).
+    std::string HatIconPath(uint16_t hat);
 
     // --- Which game's pictures (the player's choice; docs/runtime/host/figures.md, "Which picture") ----------------------
 

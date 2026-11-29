@@ -400,6 +400,8 @@ HD textures removed	HD-Texturen entfernt
 HD textures stopped	HD-Texturen gestoppt
 HID portals	HID-Portale
 Hat	Hut
+Hats	Hüte
+{}: {}	{}: {}
 Hero points	Heldenpunkte
 Hidden achievement	Verborgener Erfolg
 Hide details	Details ausblenden
@@ -1045,7 +1047,7 @@ yesterday	gestern
 {} · type {} · variant {:04X}	{} · Typ {} · Variante {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} gespielt
-{} · {} · {} upgrades	{} · {} · {} Verbesserungen
+{} · {} upgrades	{} · {} Verbesserungen
 {} · {} · ~{} min	{} · {} · ~{} Min.
 {} · ~{} min	{} · ~{} Min.
 {}%	{} %

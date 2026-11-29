@@ -307,7 +307,7 @@ namespace ui
         return true;
     }
 
-    bool SelectOption(const char* label, bool selected, bool disabled)
+    bool SelectOption(const char* label, bool selected, bool disabled, ImTextureRef picture)
     {
         // ImGui's highlight is square and left out: drawn rounded, as a menu's, with a check at the right of the chosen row.
         ImDrawList* draw = ImGui::GetWindowDrawList();
@@ -329,10 +329,18 @@ namespace ui
             draw->AddRectFilled(
                 min, max, Col(state.pressed ? color::RaisedPressed : color::RaisedHover), radius::Control);
         const float mid = std::round((min.y + max.y) / 2);
+        float textX = min.x + space::S;
+        if (picture.GetTexID() != ImTextureID_Invalid)
+        {
+            const float side = std::round(height::Small - 2 * space::XS);
+            draw->AddImage(
+                picture, ImVec2(textX, std::round(mid - side / 2)), ImVec2(textX + side, std::round(mid + side / 2)));
+            textX += side + space::XS;
+        }
         const float room =
-            max.x - min.x - 2 * space::S - (selected ? icon::Small + space::XS : 0); // the check's, when there is one
+            max.x - textX - space::S - (selected ? icon::Small + space::XS : 0); // the check's, when there is one
         const std::string text = Ellipsize(std::string(label, LabelEnd(label)).c_str(), room);
-        DrawText(draw, ImVec2(min.x + space::S, std::round(mid - CapMiddle(TextStyle::Body))),
+        DrawText(draw, ImVec2(textX, std::round(mid - CapMiddle(TextStyle::Body))),
             Col(disabled ? color::Dim : color::Ink), text.c_str());
         if (selected)
             DrawIcon(draw, Icon::Check, ImVec2(std::round(max.x - space::S - icon::Small / 2), mid), icon::Small,

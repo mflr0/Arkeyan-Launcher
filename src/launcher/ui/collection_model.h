@@ -38,6 +38,15 @@ namespace launcher_ui
     int SeatFirstSlot(const collection::Game& game, size_t seat);
     int SlotSeat(const collection::Game& game, int slot);
 
+    // A hat's name in the launcher's language (English when that language has none), "hat 7" for a number no game has,
+    // "no hat" for 0.
+    std::string HatText(uint16_t hat);
+    // What the figure sheet's Hats row says: the hat each game that takes the figure shows, one line per hat ("Giants:
+    // Pirate Hat"; "All games: ..." when every one of them shows the same); empty when none shows one.
+    std::string HatsText(const collection::Figure& f);
+    // The same, line by line, with the hat each line names.
+    std::vector<std::pair<uint16_t, std::string>> HatLines(const collection::Figure& f);
+
     // "Spyro's Adventure" for "ssa": the game's name without the series' prefix; the id itself if unknown.
     std::string ShortGameName(const std::string& game);
     // "Skylanders: Giants": titles, headers and messages (the short name is for chips, filters and a select's rows).
