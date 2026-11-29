@@ -5,8 +5,11 @@
 #include "lux_images.h"
 #include "../collection/catalogue.h"
 #include "../collection/datadir.h"
+#include "../collection/upgrades.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
+#include <cctype>
+#include <charconv>
 #include <charconv>
 #include <cctype>
 #include <cstring>
@@ -21,15 +24,38 @@ namespace art
 {
     namespace
     {
-        // Where each entry of a toy's upgrade list goes [V] (both games' menus): 4 basic upgrades, 3 for each path, the
-        // Soul Gem, the Wow Pow (Giants, Series 2; bit 10 of the editors' bits, collection::EditorBits): { bit, path, index
-        // in the price list }.
+        // Where each entry of a toy's upgrade list goes [V] (the games' menus): { bit in the editors' bits
+        // (collection::EditorBits), group (collection::UpgradePath), index in the price list }. A Skylander's 12: 4 basic
+        // upgrades, 3 for each path, the Soul Gem, the Wow Pow (a repose figure's, bit 10). A swapper half's 8 (Swap Force
+        // and later): 3 basic, 2 for each path, the Soul Gem, one after the other from bit 2 [V: Swap Force's menu].
         struct Slot
         {
             int bit, path, price;
         };
         constexpr Slot Slots[] = { { 2, 0, 0 }, { 3, 0, 1 }, { 4, 0, 2 }, { 5, 0, 3 }, { 6, 1, 4 }, { 7, 1, 5 },
             { 8, 1, 6 }, { 6, 2, 4 }, { 7, 2, 5 }, { 8, 2, 6 }, { 9, 3, 7 }, { 10, 4, 8 } };
+        constexpr Slot HalfSlots[] = { { 2, 0, 0 }, { 3, 0, 1 }, { 4, 0, 2 }, { 5, 1, 3 }, { 6, 1, 4 }, { 5, 2, 3 },
+            { 6, 2, 4 }, { 7, 3, 5 } };
+        // The prices when the disc's own table is not read (Trap Team: not found in its data [?]): Giants'
+        // Minion_UpgradeCosts, and a half's as Swap Force's halves have them (their character data, [V]).
+        constexpr int Prices[] = { 500, 700, 900, 1200, 1700, 2200, 3000, 4000, 5000 };
+        constexpr int HalfPrices[] = { 300, 800, 1000, 1500, 2000, 3500 };
+
+        // The disc's language names (Alchemy's packs, Lux's text folders) as the two-letter codes the texts are keyed by.
+        std::string LanguageCode(std::string name)
+        {
+            std::transform(
+                name.begin(), name.end(), name.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+            static const std::pair<const char*, const char*> Codes[] = { { "english", "en" }, { "eng", "en" },
+                { "french", "fr" }, { "fre", "fr" }, { "german", "de" }, { "ger", "de" }, { "spanish", "es" },
+                { "spa", "es" }, { "italian", "it" }, { "ita", "it" }, { "dutch", "nl" }, { "dut", "nl" },
+                { "portuguese", "pt" }, { "por", "pt" }, { "swedish", "sv" }, { "swe", "sv" }, { "norwegian", "no" },
+                { "nor", "no" }, { "danish", "da" }, { "dan", "da" }, { "finnish", "fi" }, { "fin", "fi" } };
+            for (const auto& [from, to] : Codes)
+                if (name == from)
+                    return to;
+            return name.size() == 2 ? name : std::string(); // Swap Force and later name their files by the code itself
+        }
 
         uint32_t Be32(const std::vector<uint8_t>& b, size_t at)
         {
@@ -60,23 +86,33 @@ namespace art
                     out += char(0x80 | (c & 0x3F));
         }
 
+        // The texts by language code, the empty ones left out.
         collection::Json Texts(const std::map<std::string, std::string>& byLanguage)
         {
             collection::Json out = collection::Json::Object();
             for (const auto& [language, text] : byLanguage)
-                out.Set(language, text);
+                if (!text.empty())
+                    out.Set(language, text);
             return out;
+        }
+
+        collection::Json Item(
+            int bit, int path, int price, collection::Json name, collection::Json description, int year = -1)
+        {
+            collection::Json item = collection::Json::Object();
+            item.Set("bit", bit);
+            item.Set("path", path);
+            item.Set("price", price);
+            item.Set("name", std::move(name));
+            item.Set("description", std::move(description));
+            if (year >= 0)
+                item.Set("year", year);
+            return item;
         }
 
         collection::Json Entry(int index, int price, collection::Json name, collection::Json description)
         {
-            collection::Json item = collection::Json::Object();
-            item.Set("bit", Slots[index].bit);
-            item.Set("path", Slots[index].path);
-            item.Set("price", price);
-            item.Set("name", std::move(name));
-            item.Set("description", std::move(description));
-            return item;
+            return Item(Slots[index].bit, Slots[index].path, price, std::move(name), std::move(description));
         }
 
         // Writes `file` to `out` (a temporary file renamed over).
@@ -94,30 +130,43 @@ namespace art
 
         // --- Giants [Alchemy] -----------------------------------------------------------------------------------------
 
-        // An archive read whole, and its level.bld parsed.
+        // An archive, read from the disc as its entries are asked for.
         struct Archive
         {
-            std::vector<uint8_t> bytes;
             std::optional<alchemy::IgaArchive> iga;
 
             bool Open(const Disc& disc, const std::string& path)
             {
-                bytes = ReadAll(disc, path);
-                iga = alchemy::IgaArchive::Open(
-                    [this](uint64_t offset, size_t count, uint8_t* out) {
-                        if (offset + count > bytes.size())
-                            return false;
-                        memcpy(out, bytes.data() + offset, count);
-                        return true;
-                    },
-                    bytes.size());
+                uint64_t size = disc.size(path);
+                iga = size == 0
+                          ? std::nullopt
+                          : alchemy::IgaArchive::Open([&disc, path](uint64_t offset, size_t count,
+                                                          uint8_t* out) { return disc.read(path, offset, count, out); },
+                                size);
                 return iga.has_value();
             }
 
             std::optional<alchemy::IgzFile> Entry(const std::string& name) const
             {
-                std::optional<size_t> index = iga ? iga->Find(name) : std::nullopt;
+                if (!iga)
+                    return std::nullopt;
+                std::optional<size_t> index = iga->Find(name);
                 return index ? alchemy::IgzFile::Parse(iga->Read(*index)) : std::nullopt;
+            }
+
+            // The entries whose name (lower case, '/' separators) ends with `suffix`.
+            std::vector<size_t> Ending(std::string_view suffix) const
+            {
+                std::vector<size_t> out;
+                for (size_t i = 0; iga && i < iga->Count(); i++)
+                {
+                    std::string name = iga->Name(i);
+                    std::transform(name.begin(), name.end(), name.begin(),
+                        [](unsigned char c) { return c == '\\' ? '/' : char(std::tolower(c)); });
+                    if (name.ends_with(suffix))
+                        out.push_back(i);
+                }
+                return out;
             }
         };
 
@@ -141,8 +190,12 @@ namespace art
             std::vector<uint64_t> Items(uint64_t set) const
             {
                 std::vector<uint64_t> out;
-                std::optional<uint64_t> list = At(z.Word(set, 6)), data = list ? At(z.Word(*list, 5)) : std::nullopt;
-                for (uint32_t i = 0; data && i < z.Word(*list, 2) && i < 4096; i++)
+                std::optional<uint64_t> list = At(z.Word(set, 6));
+                std::optional<uint64_t> data = list ? At(z.Word(*list, 5)) : std::nullopt;
+                if (!list || !data)
+                    return out;
+                const uint32_t count = z.Word(*list, 2);
+                for (uint32_t i = 0; i < count && i < 4096; i++)
                     if (std::optional<uint64_t> item = At(z.Be32(*data + 4 * i)))
                         out.push_back(*item);
                 return out;
@@ -169,8 +222,9 @@ namespace art
                 const std::vector<uint8_t>& b = pak.Bytes();
                 if (!block || *block + size > b.size())
                     break;
+                const size_t start = *block, end = start + size;
                 std::string text;
-                for (size_t i = *block; i + 1 < *block + size; i += 2)
+                for (size_t i = start; i + 1 < end; i += 2)
                 {
                     uint32_t c = uint32_t(b[i]) << 8 | b[i + 1];
                     if (c >= 0xD800 && c <= 0xDBFF && i + 3 < *block + size)
@@ -195,24 +249,36 @@ namespace art
             return out;
         }
 
-        int GiantsUpgrades(const collection::Json& manifest, const Disc& disc, collection::Json& toys)
+        // Giants and Trap Team [Alchemy]: each toy's archive calls the macro that defines it ("Portal - Define Minion";
+        // Trap Team's "Portal - Define - Minion", and "Portal - Define - Swap Force Bottom" for a swapper's legs) with
+        // its upgrades' names and descriptions as string sets, in the order of `Slots` (a swapper half's: `HalfSlots`,
+        // Trap Team's "upgrade 1, 2, 3, 4a, 5a, 4b, 5b, soul gem"), and its paths' names and descriptions. An upgrade
+        // with no name in any language is one the game does not have (Trap Team leaves some Wow Pows empty). The
+        // prices: global.bld's Minion_UpgradeCosts (Giants); Trap Team's table is not found, so its prices are Giants' [?].
+        int MinionUpgrades(const collection::Json& manifest, const Disc& disc, collection::Json& toys)
         {
             // The prices: global.bld's ScriptSet of ValueInfo (value at word 8).
-            std::vector<int> prices;
+            std::vector<int> prices(std::begin(Prices), std::end(Prices));
+            if (const collection::Json& costs = manifest["costs"]; costs.IsObject())
             {
                 Archive global;
-                const collection::Json& costs = manifest["costs"];
                 std::optional<alchemy::IgzFile> level =
                     global.Open(disc, costs["archive"].AsString()) ? global.Entry("level.bld") : std::nullopt;
                 if (!level)
                     return 0;
                 Script script(*level);
+                prices.clear();
                 if (std::optional<uint64_t> set = script.Set(costs["set"].AsString()))
                     for (uint64_t value : script.Items(*set))
                         prices.push_back(int(level->Word(value, 8)));
+                if (prices.size() != std::size(Prices))
+                    return 0;
             }
-            if (prices.size() != 9)
-                return 0;
+            std::vector<std::string> macroNames;
+            for (const collection::Json& name : manifest["macros"].Items())
+                macroNames.push_back(name.AsString());
+            if (macroNames.empty())
+                macroNames.push_back("Portal - Define Minion");
 
             int count = 0;
             for (const auto& [type, path] : manifest["archives"].Members())
@@ -239,15 +305,17 @@ namespace art
                             out[language] = texts[index];
                     return Texts(out);
                 };
-                // The toy's "Portal - Define Minion" call: its parameters that are references (a string or a set).
+                // The toy's defining call: its parameters that are references (a string or a set).
                 std::map<std::string, uint64_t> params;
                 for (uint64_t op : script.objects)
                 {
                     if (z->TypeName(op) != "OpMacroParameter" || (z->Word(op, 6) & 0x80000000) != 0)
                         continue;
                     std::optional<uint64_t> macro = script.At(z->Word(op, 14)), value = script.At(z->Word(op, 12));
-                    if (!macro || script.Text(z->Word(*macro, 2)) != "Portal - Define Minion" || !value ||
-                        z->TypeName(*value) != "RHSReferenceStack")
+                    if (!macro ||
+                        std::find(macroNames.begin(), macroNames.end(), script.Text(z->Word(*macro, 2))) ==
+                            macroNames.end() ||
+                        !value || z->TypeName(*value) != "RHSReferenceStack")
                         continue;
                     if (std::optional<uint64_t> target = script.At(z->Word(*value, 12)))
                         params[script.Text(z->Word(op, 7))] = *target;
@@ -256,10 +324,19 @@ namespace art
                     continue;
                 std::vector<uint64_t> names = script.Items(params["unlock names"]),
                                       descriptions = script.Items(params["unlock descriptions"]);
+                const bool half = names.size() == std::size(HalfSlots);
+                const Slot* slots = half ? HalfSlots : Slots;
+                const size_t slotCount = half ? std::size(HalfSlots) : std::size(Slots);
                 collection::Json entry = collection::Json::Object(), list = collection::Json::Array(),
                                  paths = collection::Json::Array();
-                for (size_t i = 0; i < names.size() && i < descriptions.size() && i < std::size(Slots); i++)
-                    list.Push(Entry(int(i), prices[size_t(Slots[i].price)], text(names[i]), text(descriptions[i])));
+                for (size_t i = 0; i < names.size() && i < descriptions.size() && i < slotCount; i++)
+                {
+                    const Slot& slot = slots[i];
+                    int price = half ? HalfPrices[slot.price] : prices[size_t(slot.price)];
+                    collection::Json name = text(names[i]);
+                    if (!name.Members().empty())
+                        list.Push(Item(slot.bit, slot.path, price, std::move(name), text(descriptions[i])));
+                }
                 for (int k = 1; k <= 2; k++)
                 {
                     std::string prefix = "upgrade path " + std::to_string(k);
@@ -374,7 +451,7 @@ namespace art
             return count;
         }
 
-        // --- Imaginators [Alchemy] ------------------------------------------------------------------------------------
+        // --- Swap Force and later [Alchemy] ----------------------------------------------------------------------------
 
         // A list object's members (file offsets): igObjectList, igNameList... keep their count at word 2 and their data at
         // word 5; an igNameList's members are { name pointer, hash } pairs (`stride` 8).
@@ -387,13 +464,58 @@ namespace art
             return out;
         }
 
-        // The creation parts' names by part id (docs/runtime/host/figures.md, "The parts' names"). The trackers' file
-        // (LooseData/CollectibleTrackers.igz) has a root list of objects and a name list (ONAM) naming each of them, in the
-        // same order; a CCYOSLootCollectibleTracker keeps its part id (the id a crystal's recipe stores) at word 36. Each
-        // language's file (CollectibleTrackers_<code>.lng) is one igLocalizedStringDataList of { text (word 2), object
-        // (word 3), field (word 4) }: the object and the field are external names, 0x80000000 | an index in the EXNM
-        // pairs { file, name } (TSTR indices) whose file word has the top bit (objects) or not (fields). The tracker's
-        // "CCYOSLootCollectibleTracker::_name" text is the part's name.
+        // The objects a file names (file offset -> name): its root list (ROOT) and its name list (ONAM) hold them in the
+        // same order.
+        std::map<uint64_t, std::string> NamedObjects(const alchemy::IgzFile& z)
+        {
+            std::map<uint64_t, std::string> out;
+            std::vector<uint32_t> root = z.RecordWords("ROOT"), names = z.RecordWords("ONAM");
+            std::optional<uint64_t> rootList = root.empty() ? std::nullopt : z.Pointer(root[0]);
+            std::optional<uint64_t> nameList = names.empty() ? std::nullopt : z.Pointer(names[0]);
+            if (!rootList || !nameList)
+                return out;
+            std::vector<uint64_t> objects = ListItems(z, *rootList), named = ListItems(z, *nameList, 8);
+            for (size_t i = 0; i < objects.size() && i < named.size(); i++)
+            {
+                std::optional<uint64_t> object = z.Pointer(z.Be32(objects[i])), name = z.Pointer(z.Be32(named[i]));
+                if (object && name)
+                    out[*object] = z.String(*name);
+            }
+            return out;
+        }
+
+        // A language's file (<name>_<code>.lng): one igLocalizedStringDataList of { text (word 2), object (word 3), field
+        // (word 4) }; the object and the field are external names, 0x80000000 | an index in the EXNM pairs { file, name }
+        // (TSTR indices) whose file word has the top bit (objects) or not (fields). (object name, field) -> text.
+        std::map<std::pair<std::string, std::string>, std::string> LngTexts(const alchemy::IgzFile& lng)
+        {
+            std::map<std::pair<std::string, std::string>, std::string> out;
+            std::vector<uint32_t> pairs = lng.RecordWords("EXNM"), lngRoot = lng.RecordWords("ROOT");
+            const std::vector<std::string>& strings = lng.StringTable();
+            std::vector<std::string> objectNames, fieldNames;
+            for (size_t i = 0; i + 1 < pairs.size(); i += 2)
+                (pairs[i] & 0x80000000 ? objectNames : fieldNames)
+                    .push_back(pairs[i + 1] < strings.size() ? strings[pairs[i + 1]] : std::string());
+            std::optional<uint64_t> top = lngRoot.empty() ? std::nullopt : lng.Pointer(lngRoot[0]);
+            std::vector<uint64_t> lists = top ? ListItems(lng, *top) : std::vector<uint64_t>();
+            std::optional<uint64_t> list = lists.empty() ? std::nullopt : lng.Pointer(lng.Be32(lists[0]));
+            for (uint64_t item : list ? ListItems(lng, *list) : std::vector<uint64_t>())
+            {
+                std::optional<uint64_t> data = lng.Pointer(lng.Be32(item));
+                if (!data || lng.TypeName(*data) != "igLocalizedStringData")
+                    continue;
+                uint32_t objectIndex = lng.Word(*data, 3) & 0xFFFFFF, fieldIndex = lng.Word(*data, 4) & 0xFFFFFF;
+                std::optional<uint64_t> text = lng.Pointer(lng.Word(*data, 2));
+                if (text && objectIndex < objectNames.size() && fieldIndex < fieldNames.size())
+                    out[{ objectNames[objectIndex], fieldNames[fieldIndex] }] = lng.String(*text);
+            }
+            return out;
+        }
+
+        // The creation parts' names by part id (docs/runtime/host/figures.md, "The parts' names") [Imaginators]. The
+        // trackers' file (LooseData/CollectibleTrackers.igz): a CCYOSLootCollectibleTracker keeps its part id (the id a
+        // crystal's recipe stores) at word 36; its "CCYOSLootCollectibleTracker::_name" text in each language's file
+        // (CollectibleTrackers_<code>.lng) is the part's name.
         int ImaginatorsParts(const collection::Json& manifest, const Disc& disc, collection::Json& parts)
         {
             Archive archive;
@@ -402,20 +524,10 @@ namespace art
             std::optional<alchemy::IgzFile> trackers = archive.Entry(manifest["trackers"].AsString());
             if (!trackers)
                 return 0;
-            const alchemy::IgzFile& z = *trackers;
-            std::vector<uint32_t> root = z.RecordWords("ROOT"), names = z.RecordWords("ONAM");
-            std::optional<uint64_t> rootList = root.empty() ? std::nullopt : z.Pointer(root[0]);
-            std::optional<uint64_t> nameList = names.empty() ? std::nullopt : z.Pointer(names[0]);
-            if (!rootList || !nameList)
-                return 0;
-            std::vector<uint64_t> objects = ListItems(z, *rootList), named = ListItems(z, *nameList, 8);
             std::map<std::string, uint32_t> idByName;
-            for (size_t i = 0; i < objects.size() && i < named.size(); i++)
-            {
-                std::optional<uint64_t> object = z.Pointer(z.Be32(objects[i])), name = z.Pointer(z.Be32(named[i]));
-                if (object && name && z.TypeName(*object) == "CCYOSLootCollectibleTracker")
-                    idByName[z.String(*name)] = z.Word(*object, 36);
-            }
+            for (const auto& [object, name] : NamedObjects(*trackers))
+                if (trackers->TypeName(object) == "CCYOSLootCollectibleTracker")
+                    idByName[name] = trackers->Word(object, 36);
 
             const std::string prefix = manifest["texts"].AsString(), field = "CCYOSLootCollectibleTracker::_name";
             std::map<uint32_t, std::map<std::string, std::string>> texts;
@@ -432,32 +544,334 @@ namespace art
                 std::optional<alchemy::IgzFile> lng = alchemy::IgzFile::Parse(archive.iga->Read(entry));
                 if (!lng)
                     continue;
-                std::vector<uint32_t> pairs = lng->RecordWords("EXNM"), lngRoot = lng->RecordWords("ROOT");
-                const std::vector<std::string>& strings = lng->StringTable();
-                std::vector<std::string> objectNames, fieldNames;
-                for (size_t i = 0; i + 1 < pairs.size(); i += 2)
-                    (pairs[i] & 0x80000000 ? objectNames : fieldNames)
-                        .push_back(pairs[i + 1] < strings.size() ? strings[pairs[i + 1]] : std::string());
-                std::optional<uint64_t> top = lngRoot.empty() ? std::nullopt : lng->Pointer(lngRoot[0]);
-                std::vector<uint64_t> lists = top ? ListItems(*lng, *top) : std::vector<uint64_t>();
-                std::optional<uint64_t> list = lists.empty() ? std::nullopt : lng->Pointer(lng->Be32(lists[0]));
-                for (uint64_t item : list ? ListItems(*lng, *list) : std::vector<uint64_t>())
-                {
-                    std::optional<uint64_t> data = lng->Pointer(lng->Be32(item));
-                    if (!data || lng->TypeName(*data) != "igLocalizedStringData")
-                        continue;
-                    uint32_t objectIndex = lng->Word(*data, 3) & 0xFFFFFF, fieldIndex = lng->Word(*data, 4) & 0xFFFFFF;
-                    std::optional<uint64_t> text = lng->Pointer(lng->Word(*data, 2));
-                    if (!text || objectIndex >= objectNames.size() || fieldIndex >= fieldNames.size() ||
-                        fieldNames[fieldIndex] != field)
-                        continue;
-                    if (auto id = idByName.find(objectNames[objectIndex]); id != idByName.end())
-                        texts[id->second][language] = lng->String(*text);
-                }
+                for (const auto& [key, text] : LngTexts(*lng))
+                    if (key.second == field)
+                        if (auto id = idByName.find(key.first); id != idByName.end())
+                            texts[id->second][language] = text;
             }
             for (const auto& [id, byLanguage] : texts)
                 parts.Set(std::to_string(id), Texts(byLanguage));
             return int(texts.size());
+        }
+
+        // A character's upgrade tree as Swap Force and the later games keep it (its character data's
+        // CSkillsUpgradeComponentData) [V: every hero's data on the three discs]: a list of groups (CSkillsUpgradePath:
+        // the basic upgrades, the two paths, the Soul Gem, then one per Wow Pow, a CSkillUpgradeWowpow with its year
+        // code), each a list of skills (CSkillUpgrade) with their price. Objects are named; the texts are keyed by
+        // (object name, field) in each language's file.
+        struct Skill
+        {
+            std::string name;
+            int price = 0, year = -1;
+            bool wowPow = false;
+        };
+        struct Group
+        {
+            std::string name;
+            std::vector<Skill> skills;
+        };
+        using Localized = std::map<std::pair<std::string, std::string>, std::map<std::string, std::string>>;
+
+        // The upgrades.json entry of a tree. The groups by place: 0 basic (bits 2-5), 1 and 2 the paths (bits 6-8), 3 the
+        // Soul Gem (bit 9; a second skill there is a Sensei's Sky-Chi, bit 10 [?]), 4 and on the Wow Pows (bit 10, one a
+        // figure year). A swapper half (3 basic upgrades, 2 per path) packs them from bit 2: basic 2-4, paths 5-6, the
+        // Soul Gem 7 (HalfSlots).
+        std::optional<collection::Json> TreeEntry(const std::vector<Group>& groups, const Localized& texts)
+        {
+            if (groups.size() < 4 || groups[0].skills.empty())
+                return std::nullopt;
+            // A field by its class: SuperChargers and Imaginators keep the description on CUpgrade, the skill's base.
+            auto text = [&](const std::string& object, const std::string& field) {
+                auto found = texts.find({ object, field });
+                if (found == texts.end() && field.starts_with("CSkillUpgrade::"))
+                    found = texts.find({ object, "CUpgrade::" + field.substr(15) });
+                std::map<std::string, std::string> kept;
+                if (found != texts.end())
+                    for (const auto& [language, value] : found->second)
+                        if (!value.empty() && value[0] != '[') // "[Description Missing]"
+                            kept[language] = value;
+                return Texts(kept);
+            };
+            const bool half = groups[0].skills.size() == 3 && groups[1].skills.size() == 2;
+            collection::Json entry = collection::Json::Object(), list = collection::Json::Array(),
+                             paths = collection::Json::Array(), names = collection::Json::Object();
+            for (size_t g = 0; g < groups.size(); g++)
+            {
+                const Group& group = groups[g];
+                int path = g < 4 ? int(g) : 4;
+                if (g == 1 || g == 2)
+                {
+                    collection::Json one = collection::Json::Object();
+                    one.Set("name", text(group.name, "igNamedObject::_name"));
+                    one.Set("description", text(group.name, "CSkillsUpgradePath::_description"));
+                    paths.Push(std::move(one));
+                }
+                else if (g <= 4)
+                    names.Set(std::to_string(path), text(group.name, "igNamedObject::_name"));
+                for (size_t i = 0; i < group.skills.size(); i++)
+                {
+                    const Skill& skill = group.skills[i];
+                    int bit = g == 0   ? 2 + int(i)
+                              : g <= 2 ? (half ? 5 : 6) + int(i)
+                              : g == 3 ? (half ? 7 : 9) + int(i)
+                                       : collection::UpgradeWowPowBit;
+                    if ((g == 0 && i >= 4) || (g >= 1 && g <= 2 && i >= 3) || (g == 3 && i >= (half ? 1u : 2u)) ||
+                        (g >= 4 && !skill.wowPow))
+                        continue;
+                    list.Push(Item(bit, path, skill.price, text(skill.name, "CSkillUpgrade::_skillName"),
+                        text(skill.name, "CSkillUpgrade::_upgradeDescription"), skill.wowPow ? skill.year : -1));
+                }
+            }
+            entry.Set("paths", std::move(paths));
+            entry.Set("groups", std::move(names));
+            entry.Set("upgrades", std::move(list));
+            return entry;
+        }
+
+        // Swap Force's character data is text ("igx": XML objects of `<var>`s and `<listitem>`s). Each object by its
+        // name: its class, its values and references (a reference "this.Name" or "File.Name" kept as "Name"), its list.
+        struct IgxObject
+        {
+            std::string type;
+            std::map<std::string, std::string> vars;
+            std::vector<std::string> items;
+        };
+
+        std::string IgxAttribute(std::string_view tag, std::string_view name)
+        {
+            std::string key = " " + std::string(name) + "=\"";
+            size_t at = tag.find(key);
+            if (at == std::string_view::npos)
+                return {};
+            at += key.size();
+            size_t end = tag.find('"', at);
+            std::string_view raw = tag.substr(at, end == std::string_view::npos ? std::string_view::npos : end - at);
+            std::string out;
+            for (size_t i = 0; i < raw.size(); i++)
+            {
+                static const std::pair<std::string_view, char> Entities[] = { { "&amp;", '&' }, { "&lt;", '<' },
+                    { "&gt;", '>' }, { "&quot;", '"' }, { "&apos;", '\'' } };
+                bool replaced = false;
+                for (const auto& [entity, c] : Entities)
+                    if (raw.substr(i, entity.size()) == entity)
+                    {
+                        out += c;
+                        i += entity.size() - 1;
+                        replaced = true;
+                        break;
+                    }
+                if (!replaced)
+                    out += raw[i];
+            }
+            return out;
+        }
+
+        // A whole decimal number, else `fallback`.
+        int Number(const std::string& text, int fallback)
+        {
+            int value = fallback;
+            auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
+            return error == std::errc() && end == text.data() + text.size() ? value : fallback;
+        }
+
+        std::string IgxReference(const std::string& ref)
+        {
+            size_t dot = ref.find('.');
+            return dot == std::string::npos ? ref : ref.substr(dot + 1);
+        }
+
+        std::map<std::string, IgxObject> IgxObjects(const std::vector<uint8_t>& bytes)
+        {
+            std::map<std::string, IgxObject> out;
+            std::string_view text(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+            IgxObject* current = nullptr;
+            for (size_t at = text.find('<'); at != std::string_view::npos; at = text.find('<', at + 1))
+            {
+                size_t end = text.find('>', at);
+                if (end == std::string_view::npos)
+                    break;
+                std::string_view tag = text.substr(at, end - at + 1);
+                if (tag.starts_with("<object "))
+                {
+                    current = &out[IgxAttribute(tag, "refname")];
+                    current->type = IgxAttribute(tag, "type");
+                }
+                else if (tag.starts_with("</object"))
+                    current = nullptr;
+                else if (current != nullptr && tag.starts_with("<var "))
+                {
+                    std::string value = IgxAttribute(tag, "value");
+                    current->vars[IgxAttribute(tag, "name")] =
+                        value.empty() ? IgxReference(IgxAttribute(tag, "ref")) : value;
+                }
+                else if (current != nullptr && tag.starts_with("<listitem "))
+                    current->items.push_back(IgxReference(IgxAttribute(tag, "ref")));
+                at = end;
+            }
+            return out;
+        }
+
+        std::optional<collection::Json> SwapForceTree(const Archive& archive)
+        {
+            std::vector<size_t> data = archive.Ending("_characterdata.igx");
+            if (data.size() != 1)
+                return std::nullopt;
+            std::map<std::string, IgxObject> objects = IgxObjects(archive.iga->Read(data[0]));
+            // The texts: "<name>_characterdata_<code>.igx", igLocalizedString objects { _string, _object, _field }.
+            std::string base = archive.iga->Name(data[0]);
+            base = base.substr(0, base.size() - 4);
+            std::transform(
+                base.begin(), base.end(), base.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+            Localized texts;
+            for (size_t entry = 0; entry < archive.iga->Count(); entry++)
+            {
+                std::string name = archive.iga->Name(entry);
+                std::transform(
+                    name.begin(), name.end(), name.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+                if (name.size() != base.size() + 7 || !name.starts_with(base + "_") || !name.ends_with(".igx"))
+                    continue;
+                const std::string language = LanguageCode(name.substr(base.size() + 1, 2));
+                for (const auto& [ref, object] : IgxObjects(archive.iga->Read(entry)))
+                    if (object.type == "igLocalizedString" && object.vars.contains("_object") &&
+                        object.vars.contains(
+                            "_field")) // the field is "metafield.<Class>::<name>", kept as "<Class>::<name>"
+                    {
+                        auto value = object.vars.find("_string");
+                        texts[{ object.vars.at("_object"), object.vars.at("_field") }][language] =
+                            value != object.vars.end() ? value->second : std::string();
+                    }
+            }
+            auto at = [&](const std::string& name) -> const IgxObject* {
+                auto found = objects.find(name);
+                return found != objects.end() ? &found->second : nullptr;
+            };
+            auto var = [](const IgxObject* object, const char* name) -> std::string {
+                if (object == nullptr)
+                    return {};
+                auto found = object->vars.find(name);
+                return found != object->vars.end() ? found->second : std::string();
+            };
+            for (const auto& [name, object] : objects)
+            {
+                if (object.type != "CSkillsUpgradeComponentData")
+                    continue;
+                const IgxObject* list = at(var(&object, "_upgrades"));
+                if (list == nullptr)
+                    continue;
+                std::vector<Group> groups;
+                for (const std::string& groupName : list->items)
+                {
+                    Group group{ groupName, {} };
+                    if (const IgxObject* skills = at(var(at(groupName), "_skills")))
+                        for (const std::string& skillName : skills->items)
+                        {
+                            const IgxObject* skill = at(skillName);
+                            std::string year = var(skill, "_yearCode");
+                            group.skills.push_back({ skillName, Number(var(skill, "_cost"), 0), Number(year, -1),
+                                skill != nullptr && skill->type == "CSkillUpgradeWowpow" });
+                        }
+                    groups.push_back(std::move(group));
+                }
+                return TreeEntry(groups, texts);
+            }
+            return std::nullopt;
+        }
+
+        // SuperChargers' and Imaginators' character data: the same objects in binary IGZ. A skill's price is its word 4,
+        // a Wow Pow's year code its word 13 [V: every hero's data on both discs].
+        std::optional<collection::Json> LaterTree(const Archive& archive)
+        {
+            std::vector<size_t> data = archive.Ending("_characterdata.igz");
+            if (data.size() != 1)
+                return std::nullopt;
+            std::optional<alchemy::IgzFile> parsed = alchemy::IgzFile::Parse(archive.iga->Read(data[0]));
+            if (!parsed)
+                return std::nullopt;
+            const alchemy::IgzFile& z = *parsed;
+            std::map<uint64_t, std::string> names = NamedObjects(z);
+            std::string base = archive.iga->Name(data[0]);
+            base = base.substr(0, base.size() - 4);
+            std::transform(
+                base.begin(), base.end(), base.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+            Localized texts;
+            for (size_t entry = 0; entry < archive.iga->Count(); entry++)
+            {
+                std::string name = archive.iga->Name(entry);
+                std::transform(
+                    name.begin(), name.end(), name.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+                if (name.size() != base.size() + 7 || !name.starts_with(base + "_") || !name.ends_with(".lng"))
+                    continue;
+                std::optional<alchemy::IgzFile> lng = alchemy::IgzFile::Parse(archive.iga->Read(entry));
+                if (!lng)
+                    continue;
+                const std::string language = LanguageCode(name.substr(base.size() + 1, 2));
+                for (auto& [key, text] : LngTexts(*lng))
+                    texts[key][language] = text;
+            }
+            // The object a word points to, when it is of `type`.
+            auto pointee = [&](uint64_t object, int from, int to, const char* type) -> std::optional<uint64_t> {
+                for (int i = from; i <= to; i++)
+                    if (std::optional<uint64_t> target = z.Pointer(z.Word(object, i));
+                        target && z.TypeName(*target) == type)
+                        return target;
+                return std::nullopt;
+            };
+            auto members = [&](uint64_t list) {
+                std::vector<uint64_t> out;
+                for (uint64_t item : ListItems(z, list))
+                    if (std::optional<uint64_t> member = z.Pointer(z.Be32(item)))
+                        out.push_back(*member);
+                return out;
+            };
+            for (uint64_t object : z.ObjectOffsets())
+            {
+                if (z.TypeName(object) != "CSkillsUpgradeComponentData")
+                    continue;
+                std::optional<uint64_t> list = pointee(object, 2, 12, "CSkillsUpgradePathList");
+                if (!list)
+                    continue;
+                std::vector<Group> groups;
+                for (uint64_t path : members(*list))
+                {
+                    Group group{ names[path], {} };
+                    if (std::optional<uint64_t> skills = pointee(path, 2, 8, "CSkillUpgradeList"))
+                        for (uint64_t skill : members(*skills))
+                        {
+                            bool wowPow = z.TypeName(skill) == "CSkillUpgradeWowpow";
+                            group.skills.push_back(
+                                { names[skill], int(z.Word(skill, 4)), wowPow ? int(z.Word(skill, 13)) : -1, wowPow });
+                        }
+                    groups.push_back(std::move(group));
+                }
+                return TreeEntry(groups, texts);
+            }
+            return std::nullopt;
+        }
+
+        // Swap Force, SuperChargers, Imaginators: each toy's archive (the manifest's "archives") holds its character data.
+        int TreeUpgrades(const collection::Json& manifest, const Disc& disc, collection::Json& toys)
+        {
+            const bool text = manifest["reader"].AsString() == "igx";
+            std::map<std::string, std::optional<collection::Json>> read; // by archive: alternate toys share one
+            int count = 0;
+            for (const auto& [type, path] : manifest["archives"].Members())
+            {
+                auto found = read.find(path.AsString());
+                if (found == read.end())
+                {
+                    Archive archive;
+                    std::optional<collection::Json> entry;
+                    if (archive.Open(disc, path.AsString()))
+                        entry = text ? SwapForceTree(archive) : LaterTree(archive);
+                    found = read.emplace(path.AsString(), std::move(entry)).first;
+                }
+                if (const std::optional<collection::Json>& tree = found->second; tree)
+                {
+                    toys.Set(type, *tree);
+                    count++;
+                }
+            }
+            return count;
         }
 
         // --- Level display names -------------------------------------------------------------------------------------
@@ -920,9 +1334,11 @@ namespace art
         std::string_view game, const collection::Json& manifest, const Disc& disc, const std::filesystem::path& out)
     {
         collection::Json toys = collection::Json::Object();
-        int count = manifest.Has("archives") ? GiantsUpgrades(manifest, disc, toys)
-                    : manifest.Has("stream") ? SsaUpgrades(manifest, disc, toys)
-                                             : 0;
+        const std::string reader = manifest["reader"].AsString();
+        int count = reader == "igx" || reader == "igz" ? TreeUpgrades(manifest, disc, toys)
+                    : manifest.Has("archives")         ? MinionUpgrades(manifest, disc, toys)
+                    : manifest.Has("stream")           ? SsaUpgrades(manifest, disc, toys)
+                                                       : 0;
         if (count == 0)
             return 0;
         collection::Json file = collection::Json::Object();
@@ -930,6 +1346,8 @@ namespace art
         file.Set("game", std::string(game));
         file.Set("about",
             "Read from the player's own disc (docs/runtime/host/figures.md, \"Upgrades\"). Game text: never share it.");
+        if (manifest["keeps_other_path"].AsBool())
+            file.Set("keeps_other_path", true);
         file.Set("toys", std::move(toys));
         return WriteFile(file, out) ? count : 0;
     }

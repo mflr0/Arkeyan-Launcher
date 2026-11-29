@@ -1870,13 +1870,20 @@ void EditChecks()
     edited = base;
     edited.gold = 5;
     EXPECT(MergeEditedStats(now, base, edited, "Splash", "Splash").upgrades == 0x0004);
-    // Giants' Wow Pow: the Edit sheet's bit 10 goes to the figure's own place (FigureStats::wowPow), not the field.
+    // The Wow Pow and the other path's upgrades: the Edit sheet's bits 10-13 go to the figure's extra area
+    // (FigureStats::wowPow, otherPathUpgrades), not the field.
     edited = base;
-    collection::StoreEditorBits(
-        uint16_t(collection::EditorBits(edited.upgrades, edited.wowPow) | 1 << collection::UpgradeWowPowBit),
-        edited.upgrades, edited.wowPow);
+    collection::UpgradeTable plainTable = collection::Upgrades(*collection::Catalogue::Get().Find(14), "giants", "en");
+    collection::StoreEditorBits(plainTable,
+        uint16_t(collection::EditorBits(plainTable, edited) | 1 << collection::UpgradeWowPowBit |
+                 5 << collection::UpgradeOtherPathBit),
+        edited);
     saved = MergeEditedStats(now, base, edited, "Splash", "Splash");
-    EXPECT(saved.wowPow == 1 && saved.upgrades == now.upgrades);
+    EXPECT(saved.wowPow == 1 && saved.otherPathUpgrades == 5 && saved.upgrades == now.upgrades);
+    edited = base;
+    edited.gold = 7;
+    now.otherPathUpgrades = 3;
+    EXPECT(MergeEditedStats(now, base, edited, "Splash", "Splash").otherPathUpgrades == 3); // the game's stays
 
     // The sheet's Hats row: the hat each game that takes the figure shows, by name (#299).
     collection::Figure eruptor;
@@ -2675,6 +2682,55 @@ static void SceneChecks(const std::filesystem::path& scratch)
         TestSetEnv("SKYLANDERS_DATA", saved.c_str());
 }
 
+// The sheet's and Edit's upgrades (#305): which game's texts, and what the sheet lists for a figure with a chosen path
+// and without (a made-up upgrades.json in a scratch data folder: invented words, no game text).
+void UpgradeSheetChecks(const std::filesystem::path& scratch)
+{
+    const char* dataBefore = getenv("SKYLANDERS_DATA");
+    std::string saved = dataBefore != nullptr ? dataBefore : "";
+    TestSetEnv("SKYLANDERS_DATA", (scratch / "upgrade-data").string().c_str());
+    // The selector's game when it reads the toy; else the newest installed game that does; else the selector's.
+    auto none = [](std::string_view) { return false; };
+    auto giantsOnly = [](std::string_view game) { return game == "giants"; };
+    auto every = [](std::string_view) { return true; };
+    EXPECT(launcher_ui::UpgradeTextGame("giants", 14, none) == "giants");
+    EXPECT(launcher_ui::UpgradeTextGame("ssa", 100, giantsOnly) == "giants"); // Jet-Vac: a Giants character
+    EXPECT(launcher_ui::UpgradeTextGame("ssa", 100, every) == "imaginators");
+    EXPECT(launcher_ui::UpgradeTextGame("ssa", 100, none) == "ssa");
+    std::filesystem::path file = collection::UpgradeFile("giants");
+    std::filesystem::create_directories(file.parent_path());
+    std::ofstream(file) << R"json({"format": 1, "game": "giants", "toys": {"14": {
+        "paths": [{"name": {"en": "Left way"}}, {"name": {"en": "Right way"}}],
+        "upgrades": [{"bit": 2, "path": 0, "price": 500, "name": {"en": "Alpha"}, "description": {"en": "Does alpha. More."}},
+                     {"bit": 3, "path": 0, "price": 700, "name": {"en": "Beta"}, "description": {}},
+                     {"bit": 6, "path": 1, "price": 1700, "name": {"en": "Gamma"}, "description": {}},
+                     {"bit": 7, "path": 1, "price": 2200, "name": {"en": "Delta"}, "description": {}},
+                     {"bit": 6, "path": 2, "price": 1700, "name": {"en": "Epsilon"}, "description": {}},
+                     {"bit": 9, "path": 3, "price": 4000, "name": {"en": "Zeta"}, "description": {}},
+                     {"bit": 10, "path": 4, "price": 5000, "name": {"en": "Eta"}, "description": {}, "year": 1}]}}})json";
+    collection::UpgradeTable table =
+        collection::Upgrades(*collection::Catalogue::Get().Find(14), "giants", "en", 0x1801);
+    EXPECT(table.fromDisc && table.upgrades.size() == 7);
+    // No path chosen: both paths listed, only Alpha bought.
+    std::vector<launcher_ui::SheetUpgradeGroup> groups = launcher_ui::SheetUpgrades(table, 0x0004);
+    EXPECT(groups.size() == 5 && groups[0].upgrades.size() == 2 && groups[0].upgrades[0].bought &&
+           !groups[0].upgrades[1].bought && groups[1].path == collection::UpgradePath::First &&
+           groups[2].path == collection::UpgradePath::Second);
+    // The second path chosen, its upgrade and the Wow Pow bought: the first path is left out.
+    groups = launcher_ui::SheetUpgrades(table, 0x0447);
+    EXPECT(groups.size() == 4 && groups[1].path == collection::UpgradePath::Second && groups[1].upgrades.size() == 1 &&
+           groups[1].upgrades[0].bought && groups[3].path == collection::UpgradePath::WowPow &&
+           groups[3].upgrades[0].bought);
+    EXPECT(collection::UpgradeLine(table.upgrades[0].description, "en") == "Does alpha");
+    // A figure that is not a repose has no Wow Pow to list.
+    EXPECT(collection::Upgrades(*collection::Catalogue::Get().Find(14), "giants", "en", 0).upgrades.size() == 6);
+    std::filesystem::remove(file);
+    if (saved.empty())
+        TestUnsetEnv("SKYLANDERS_DATA");
+    else
+        TestSetEnv("SKYLANDERS_DATA", saved.c_str());
+}
+
 int AchievementChecks()
 {
     int before = g_failures;
@@ -3237,6 +3293,7 @@ static int RunChecks(int argc, char** argv)
     PictureChecks(scratch);
     HoldChecks();
     EditChecks();
+    UpgradeSheetChecks(scratch);
     PortalChecks(scratch);
     InstallChecks(scratch, noDisc ? "synthetic.iso" : iso.string());
     g_failures += ShellChecks(scratch);

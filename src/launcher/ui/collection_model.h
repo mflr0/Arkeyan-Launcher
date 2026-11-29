@@ -4,8 +4,10 @@
 // of the game's next session, and what changes on disk while a game runs (docs/collection_ui.md).
 #include "shared/collection/collection.h"
 #include "shared/collection/search.h"
+#include "shared/collection/upgrades.h"
 #include "shared/toybox_link.h"
 #include <cstdint>
+#include <functional>
 #include <future>
 #include <string>
 #include <string_view>
@@ -70,6 +72,25 @@ namespace launcher_ui
     // only the fields the player changed (`edited`, and the nickname from `baseNickname` to `nickname`).
     figures::FigureStats MergeEditedStats(const figures::FigureStats& now, const figures::FigureStats& base,
         const figures::FigureStats& edited, const std::string& baseNickname, const std::string& nickname);
+
+    // The game whose upgrade texts the sheet and Edit show for a toy: the one picked in the selector when it reads the
+    // toy, else the newest game that reads it and is installed (`installed`), else the selector's.
+    std::string UpgradeTextGame(
+        const std::string& selected, uint16_t type, const std::function<bool(std::string_view game)>& installed);
+
+    // The sheet's Upgrades block: the groups in order, each with the upgrades it shows (collection::UpgradeShown: once a
+    // path is chosen only that path's), each marked bought or not. A group with nothing to show is left out.
+    struct SheetUpgrade
+    {
+        size_t index = 0; // into the table's upgrades
+        bool bought = false;
+    };
+    struct SheetUpgradeGroup
+    {
+        collection::UpgradePath path = collection::UpgradePath::Basic;
+        std::vector<SheetUpgrade> upgrades;
+    };
+    std::vector<SheetUpgradeGroup> SheetUpgrades(const collection::UpgradeTable& table, uint16_t bits);
 
     // Re-read immediately before saving; an unreadable or damaged figure is never rebuilt from the editor's old copy.
     bool SaveEditedStats(const std::string& path, const figures::FigureStats& base, const figures::FigureStats& edited,

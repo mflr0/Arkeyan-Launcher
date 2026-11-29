@@ -495,7 +495,6 @@ maximum level	niveau maximum
 {} to level {}	{} avant le niveau {}
 {} · {}	{} · {}
 {} · {} played	{} · {} de jeu
-{} · {} upgrades	{} · {} améliorations
  (replaces {})	 (remplace {})
 0 to {}	0 à {}
 1 to {}	1 à {}
@@ -1321,3 +1320,6 @@ Moved to the trash: {}	Mises à la corbeille : {}
 skipped, in use: {}	ignorées, en cours d'utilisation : {}
 skipped, nothing to reset: {}	ignorées, rien à remettre à neuf : {}
 Couldn't change {} of them: {}	{} n'ont pas pu être modifiées : {}
+Soul Gem	Gemme d'âme
+Shield	Bouclier
+Weapon	Arme

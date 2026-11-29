@@ -1049,7 +1049,6 @@ yesterday	ayer
 {} · type {} · variant {:04X}	{} · tipo {} · variante {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} de juego
-{} · {} upgrades	{} · {} mejoras
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{}%
@@ -1291,3 +1290,6 @@ Moved to the trash: {}	Movidas a la papelera: {}
 skipped, in use: {}	omitidas, en uso: {}
 skipped, nothing to reset: {}	omitidas, nada que restablecer: {}
 Couldn't change {} of them: {}	No se pudieron cambiar {}: {}
+Soul Gem	Gema del alma
+Shield	Escudo
+Weapon	Arma

@@ -1049,7 +1049,6 @@ yesterday	i går
 {} · type {} · variant {:04X}	{} · type {} · variant {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} spillet
-{} · {} upgrades	{} · {} opgraderinger
 {} · {} · ~{} min	{} · {} · ~{} min.
 {} · ~{} min	{} · ~{} min.
 {}%	{}%
@@ -1291,3 +1290,6 @@ Moved to the trash: {}	Lagt i papirkurven: {}
 skipped, in use: {}	sprunget over, i brug: {}
 skipped, nothing to reset: {}	sprunget over, intet at nulstille: {}
 Couldn't change {} of them: {}	{} kunne ikke ændres: {}
+Soul Gem	Sjælejuvel
+Shield	Skjold
+Weapon	Våben

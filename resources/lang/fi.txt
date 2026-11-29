@@ -1050,7 +1050,6 @@ yesterday	eilen
 {} · type {} · variant {:04X}	{} · tyyppi {} · variantti {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · pelattu {}
-{} · {} upgrades	{} · päivityksiä {}
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{} %
@@ -1292,3 +1291,6 @@ Moved to the trash: {}	Siirretty roskakoriin: {}
 skipped, in use: {}	ohitettu, käytössä: {}
 skipped, nothing to reset: {}	ohitettu, ei nollattavaa: {}
 Couldn't change {} of them: {}	{} ei voitu muuttaa: {}
+Soul Gem	Sielukivi
+Shield	Kilpi
+Weapon	Ase

@@ -1047,7 +1047,6 @@ yesterday	gestern
 {} · type {} · variant {:04X}	{} · Typ {} · Variante {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} gespielt
-{} · {} upgrades	{} · {} Verbesserungen
 {} · {} · ~{} min	{} · {} · ~{} Min.
 {} · ~{} min	{} · ~{} Min.
 {}%	{} %
@@ -1289,3 +1288,6 @@ Moved to the trash: {}	In den Papierkorb gelegt: {}
 skipped, in use: {}	übersprungen, in Gebrauch: {}
 skipped, nothing to reset: {}	übersprungen, nichts zurückzusetzen: {}
 Couldn't change {} of them: {}	{} konnten nicht geändert werden: {}
+Soul Gem	Seelenstein
+Shield	Schild
+Weapon	Waffe
