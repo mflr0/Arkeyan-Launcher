@@ -240,7 +240,9 @@ GameRunResult RunGame(
         result.error = Tr("Couldn't start the game: the file is missing");
         return result;
     }
-    std::vector<std::string> arguments{ runtime, iso };
+    std::vector<std::string> arguments{ runtime };
+    if (!iso.empty())
+        arguments.push_back(iso);
     arguments.insert(arguments.end(), extraArguments.begin(), extraArguments.end());
     SDL_Process* process = Spawn(arguments, result.error);
     if (process == nullptr)
@@ -288,8 +290,11 @@ GameLaunch PrepareGameLaunch(
     }
     // The video settings of this game are what the runtime reads from [video] (game_settings.h); its keys it reads from
     // [input] and the game's own [<game>.input] (game_keys.h).
-    ApplyGameVideo(config, game.id);
-    MigrateInput(config);
+    if (game.platform == GamePlatform::Xbox360)
+    {
+        ApplyGameVideo(config, game.id);
+        MigrateInput(config);
+    }
     if (!SaveLauncherConfig(configPath, config))
     {
         launch.runtime.clear();
@@ -308,6 +313,8 @@ GameLaunch PrepareGameLaunch(
         if (std::string value = setting(section, key); !value.empty())
             launch.variables.emplace_back(variable, value);
     };
+    if (game.platform == GamePlatform::Wii)
+        launch.variables.emplace_back("SKY_SETTINGS", configPath);
     pass("SKY_PORTAL", "portal", "mode");
     // [portal] place is the older list of figures to start on the portal; once the seats moved to the session file
     // ([collection] moved) a left-over one would put its figures back over the seats the player chose.
@@ -418,7 +425,10 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
         SDL_WriteIO(log, head.data(), head.size());
         SDL_FlushIO(log);
     }
-    std::vector<const char*> argv{ launch.runtime.c_str(), iso.c_str(), nullptr };
+    std::vector<const char*> argv{ launch.runtime.c_str() };
+    if (const GameInfo* info = FindGame(game); info == nullptr || info->platform == GamePlatform::Xbox360)
+        argv.push_back(iso.c_str());
+    argv.push_back(nullptr);
     SDL_PropertiesID properties = SDL_CreateProperties();
     SDL_SetPointerProperty(properties, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, argv.data());
     SDL_SetNumberProperty(properties, SDL_PROP_PROCESS_CREATE_STDIN_NUMBER, SDL_PROCESS_STDIO_NULL);

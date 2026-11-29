@@ -15,7 +15,7 @@
 **Play Skylanders natively on Windows PC, macOS, Linux and the Steam Deck.** Arkeyan Launcher turns your own Xbox 360
 disc of *Spyro's Adventure*, *Giants*, *Swap Force*, *Trap Team*, *SuperChargers* or *Imaginators* into a real PC game, by
 static recompilation: no emulator, sharper than the console at up to 60 FPS, your figures on a virtual portal (or your
-real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. Drop your disc image on
+real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii game *SuperChargers Racing* uses an RVZ disc image. Drop your disc image on
 the window, click INSTALL, then PLAY. Formerly Skylauncher: it updates itself to this version.
 
 <p align="center"><a href="https://github.com/mflr0/Arkeyan-Launcher/releases/latest"><b>Download</b></a> ·
@@ -50,8 +50,7 @@ on your computer.
 - **Each system's own graphics**: Direct3D 12 on Windows (or Vulkan, a choice in each game's settings), Metal on macOS,
   Vulkan on Linux.
 
-Coming later: online co-op, frame generation, custom texture packs, and SuperChargers Racing, Cloud Patrol and Lost
-Islands.
+Coming later: online co-op, frame generation, custom texture packs, Cloud Patrol and Lost Islands.
 
 ## The games
 
@@ -62,6 +61,7 @@ Islands.
 | Swap Force | ✅ | ✅ | ✅ | The tutorial, the first area of the story and the two-player arenas; 158 of 195 zones in an automatic tour |
 | Trap Team | ✅ | ✅ | ⚠️ not tested yet | The tutorial, the first chapters and the Academy, a villain captured and kept in its trap; 53 of 56 levels in an automatic tour |
 | SuperChargers | ✅ | ✅ | ✅ (Steam Deck) | The opening and the Academy, a vehicle on the portal |
+| SuperChargers Racing (Wii) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming: the game is not finished yet |
 | Imaginators | ✅ | ✅ | ⚠️ not tested yet | The opening and the hub |
 
 ✅ means played on a real computer of that kind, by the author or by players; each one has its evidence (an issue or a
@@ -85,7 +85,8 @@ Known so far: `1430:0150` (Wii, Wii U, PlayStation, PC), `1430:1F17` (Xbox 360),
 
 ## Tested
 
-Every release is checked before it ships, on the six games:
+Every release is checked before it ships, on the six Xbox 360 games. Racing has synthetic launcher checks;
+its gameplay and real-disc installation still need testing:
 
 - **A clean install of each game** from the release's own kit, then its first level played by a script in a real window
   (movies on, figures on the virtual portal, frames captured).
@@ -100,7 +101,7 @@ Every release is checked before it ships, on the six games:
 
 ## What you need
 
-- Your own copy of *Skylanders: Spyro's Adventure*, *Skylanders: Giants*, *Skylanders: Swap Force*, *Skylanders: Trap Team*, *Skylanders: SuperChargers* or *Skylanders: Imaginators* for Xbox 360, as a disc image (`.iso`).
+- Your own copy of *Skylanders: Spyro's Adventure*, *Skylanders: Giants*, *Skylanders: Swap Force*, *Skylanders: Trap Team*, *Skylanders: SuperChargers* or *Skylanders: Imaginators* for Xbox 360, as a disc image (`.iso`), or *Skylanders SuperChargers Racing* for Wii (`.rvz`, Europe).
 - Windows 10 or 11 (64-bit), a Mac with Apple Silicon, or a Linux PC (below).
 - Apple Silicon Mac required (M1 or later).
 - An internet connection the first time: INSTALL downloads the game tools (about 30 to 40 MB) and the compiler.
@@ -118,7 +119,7 @@ Every release is checked before it ships, on the six games:
 
 ## Supported discs
 
-Xbox 360 discs only.
+The six main games use Xbox 360 discs (`.iso`). SuperChargers Racing uses a Wii disc (`.rvz`).
 
 | Game | Regions | Languages |
 |---|---|---|
@@ -127,6 +128,7 @@ Xbox 360 discs only.
 | Swap Force | USA, Australia, Europe | English, French, Spanish, Italian |
 | Trap Team | Europe, USA | English, German, French, Dutch |
 | SuperChargers | Europe | English, German, French, Dutch |
+| SuperChargers Racing (Wii) | Europe (`SKNP52`) | Not checked yet |
 | Imaginators | Europe, USA | French, Dutch |
 
 Another edition whose game code is the same as a supported one (only the disc's header differs: another region, media ID or version) is accepted as that edition. Any other edition is refused with a message. If you have one, click **Find my edition** under that message: the game tools read your disc and copy a short report (its IDs, region, languages and fingerprints, and which addresses of the game they found in it). Open a [New disc edition](https://github.com/mflr0/Arkeyan-Launcher/issues/new?template=new_disc_edition.yml) issue and paste it. Never attach the disc image or game files.
@@ -139,7 +141,7 @@ Another edition whose game code is the same as a supported one (only the disc's 
      reports a trojan such as `Bearfoos`, read [Windows Defender alerts](#windows-defender-alerts).
    - **Mac:** `ArkeyanLauncher-macOS.dmg`. The app is not notarized: the first time, macOS blocks it; go to System Settings > Privacy & Security and choose Open Anyway (macOS 14 and earlier: right-click the app and choose Open).
    - **Linux:** `ArkeyanLauncher-x86_64.AppImage`, after `chmod +x`.
-2. Drop your `.iso` on the window, or click the button to choose it. The disc is checked.
+2. Select the game, then drop your `.iso` (`.rvz` for Racing) on the window, or click the button to choose it. The disc is checked.
 3. Click **INSTALL**. The game is built from your disc, once: a few minutes (2 to 4 on an Apple Silicon Mac, more on a
    slower computer).
 4. Click **PLAY**.

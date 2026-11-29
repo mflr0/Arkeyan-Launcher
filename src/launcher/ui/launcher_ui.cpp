@@ -150,7 +150,10 @@ namespace launcher_ui
 
     std::string ChooseIsoDialog(SDL_Window* window, const GameInfo& game, const std::string& previous)
     {
-        static const SDL_DialogFileFilter filters[] = { { "Xbox 360 disc image (.iso)", "iso" } };
+        const SDL_DialogFileFilter filters[] = {
+            game.platform == GamePlatform::Wii ? SDL_DialogFileFilter{ Tr("Wii disc image (.rvz)"), "rvz" }
+                                               : SDL_DialogFileFilter{ Tr("Xbox 360 disc image (.iso)"), "iso" }
+        };
         struct Result
         {
             std::atomic<bool> done{ false };
@@ -285,7 +288,7 @@ namespace launcher_ui
             GameSourceCheck result = CheckGameSource(image, game, report);
             TitleMetadata metadata;
             LauncherAssets::Provider art;
-            if (result.status == GameSourceStatus::Ok)
+            if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Xbox360)
             {
                 report(0.96f, Tr("Reading the title and icon"));
                 DiscFileSystem disc;
@@ -308,6 +311,8 @@ namespace launcher_ui
                     gamemusic::Extract(game.id, image, builder, kitVersion);
                 }
             }
+            if (game.platform == GamePlatform::Wii)
+                art.Init(game.id);
             {
                 std::lock_guard lock(mutex);
                 check = std::move(result);
@@ -322,7 +327,7 @@ namespace launcher_ui
     void VerifyJob::StartScenes(const std::string& image, const std::string& game)
     {
         StopScenes();
-        if (art::ScenesRead(game))
+        if (game == "racing" || art::ScenesRead(game))
             return;
         stopScenes = false;
         scenes = std::thread([this, image, game] {
@@ -2649,7 +2654,10 @@ namespace launcher_ui
         ImGui::SetCursorScreenPos(ImVec2(left, play.running ? pillY + (ui::height::Small - ui::type::Body) / 2
                                                             : pillY + ui::height::Small + ui::space::M));
         if (play.noDisc)
-            ui::Text(ui::TextStyle::Body, Tr("Or drop your .iso on this window. It stays on this computer."),
+            ui::Text(ui::TextStyle::Body,
+                m_s->game.platform == GamePlatform::Wii
+                    ? Tr("Or drop your .rvz on this window. It stays on this computer.")
+                    : Tr("Or drop your .iso on this window. It stays on this computer."),
                 ui::color::InkSoft, leftW);
         else if (play.installing)
             ui::Text(ui::TextStyle::Body, Tr("You can set up your portal while you wait."), ui::color::InkSoft, leftW);
@@ -4902,18 +4910,22 @@ namespace launcher_ui
                         SDL_SetWindowSize(m_window, w, h);
                 }
             const GameInfo* game = FindGame(m_testGameTabs.c_str());
-            if (game == nullptr || m_testStep >= int(std::size(Tabs)))
+            const int first = game != nullptr && game->platform == GamePlatform::Wii ? 5 : 0;
+            if (game == nullptr || m_testStep >= int(std::size(Tabs)) - first)
             {
                 m_running = false;
                 return;
             }
             SelectGame(*game);
             const std::string video = GameVideoSection(m_testGameTabs);
-            m_config[video]["upscaler"] = "fsr3";
-            m_config[video]["fsr_frame_generation"] = "on";
+            if (game->platform == GamePlatform::Xbox360)
+            {
+                m_config[video]["upscaler"] = "fsr3";
+                m_config[video]["fsr_frame_generation"] = "on";
+            }
             m_page = Page::GameSettings;
-            m_gameTab = Tabs[m_testStep].first;
-            m_testShot = fmt::format("tabs-{}-{:02}-{}", m_testGameTabs, m_testStep, Tabs[m_testStep].second);
+            m_gameTab = Tabs[m_testStep + first].first;
+            m_testShot = fmt::format("tabs-{}-{:02}-{}", m_testGameTabs, m_testStep, Tabs[m_testStep + first].second);
             m_testAt = now + 600;
             return;
         }
@@ -5241,12 +5253,12 @@ std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& con
         { "swapforce", GameName("swapforce", GameNameForm::Short), 0xFF55A8, true },
         { "trapteam", GameName("trapteam", GameNameForm::Short), 0x6DF0B4, true },
         { "superchargers", GameName("superchargers", GameNameForm::Short), 0xFF8A5C, true },
-        { "racing", GameName("racing", GameNameForm::Short), 0xE85D75, false },
+        { "racing", GameName("racing", GameNameForm::Short), 0xFF8A5C, true },
         { "imaginators", GameName("imaginators", GameNameForm::Short), 0xB49BFF, true },
         { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), 0x7FD4FF, false },
         { "lostislands", GameName("lostislands", GameNameForm::Short), 0x7BD88F, false },
     };
-    (void)config; // every console game but SuperChargers Racing is shown, then the phone games, coming later; an old
+    (void)config; // every console game is shown, then the phone games, coming later; an old
     // experimental_superchargers line is ignored
     return catalog;
 }

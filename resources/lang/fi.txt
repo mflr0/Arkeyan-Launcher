@@ -1456,3 +1456,12 @@ Stay	Jää
 No figures for this game in your collection.	Kokoelmassasi ei ole hahmoja tähän peliin.
 Couldn't change the portal figures. Try again.	Portaalin hahmoja ei voitu vaihtaa. Yritä uudelleen.
 Couldn't read a figure; choose your figures again in the room.	Hahmoa ei voitu lukea; valitse hahmosi uudelleen huoneessa.
+
+# Wii discs
+Choose a Wii disc image (.rvz).	Valitse Wii-levykuva (.rvz).
+another game	toinen peli
+This disc edition isn't supported yet. Choose another edition.	Tätä versiota ei vielä tueta. Valitse toinen versio.
+Your own copy, as an .rvz	Oma kopiosi .rvz-muodossa
+Wii disc image (.rvz)	Wii-levykuva (.rvz)
+Xbox 360 disc image (.iso)	Xbox 360 -levykuva (.iso)
+Or drop your .rvz on this window. It stays on this computer.	Tai pudota .rvz tähän ikkunaan. Se pysyy tällä tietokoneella.

@@ -584,8 +584,8 @@ shells, the toast kinds.)
 The launcher opens on Home, the menu page (the ARKEYAN LAUNCHER title goes back to it): empty for now, with "Report a bug" (a new
 GitHub issue) and the GitHub link bottom right. The launcher's own language is in Settings > Launcher > Language
 (`docs/translations.md`); the game's text and voice languages are in that game's settings (Language tab). The game shown last is selected in the sidebar (`[launcher] game=`); the other is one click away.
-1. Left sidebar (grey, fixed width) - the seven games as full-width rows (Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers
-   and Imaginators enabled; SuperChargers Racing "Coming later"; an old `[launcher] experimental_superchargers` line is ignored), then Collection and Settings at the bottom. Each enabled row shows its game's icon
+1. Left sidebar (grey, fixed width) - the seven games as full-width rows (Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers,
+   SuperChargers Racing and Imaginators enabled; an old `[launcher] experimental_superchargers` line is ignored), then Collection and Settings at the bottom. Each enabled row shows its game's icon
    and its live state (every game's disc is checked at start-up, one after the other: "A game's states"); the
    selected game's row has the bar while its Play page is open. Rows are reachable with the keyboard and the pad like the others.
 2. Play (no tabs) - a hero over the disc's background, with continuous dark shades on the left and bottom.
@@ -1367,7 +1367,7 @@ first stop with its ring.
 shoots one game at a time ("A game running"): `running-1-game`, `running-2-other`, `running-3-ended`.
 `SKY_LAUNCHER_TEST_GAMETABS=<game>` shoots every tab of that game's settings, FSR 3 and frame generation on so their rows show
 (`tabs-<game>-<NN>-<tab>`; `SKY_LAUNCHER_LANGUAGE` the language, `SKY_LAUNCHER_TEST_SIZE=1280x1650` a window tall enough for the Video tab).
-`SKY_LAUNCHER_TEST_KEYS=1` shoots each game's Keyboard tab (`keys-<game>` for the six games; `SKY_LAUNCHER_LANGUAGE=fr` for the French ones).
+`SKY_LAUNCHER_TEST_KEYS=1` shoots each game's Keyboard tab (`keys-<game>` for the six Xbox 360 games; `SKY_LAUNCHER_LANGUAGE=fr` for the French ones).
 `SKY_LAUNCHER_TEST_PAD=1` shoots each game's Controller tab with a few buttons given other jobs (`pad-ssa`, `pad-giants`, `pad-swapforce`)
 and Swap Force's Game tab with Nightmare from the start on (`game-swapforce`).
 `SKY_LAUNCHER_TEST_LOGO=1` shoots each game's page (`logo-ssa`, `logo-giants`, `logo-swapforce`) from the art already cached in
@@ -1472,3 +1472,11 @@ is open. A code change asks the host to copy it again once. Details keeps **Tunn
 (name or IP); DNS runs on the `Discovery` worker and the resolved endpoint joins the same code. Its caption explains
 that a tunnel such as playit.gg supplies an address and port. The launcher uses no server for the room.
 See [Online co-op](online.md) for the transport and virtual network or tunnel setup.
+
+## SuperChargers Racing
+
+Racing appears after SuperChargers. It accepts Wii RVZ images and uses SuperChargers' colours and cached art, with the
+drawn fallback when that art is unavailable. Its settings tabs are Disc, Saves and Game; the shared portal and collection
+remain available. Xbox image checks, copied data, portable exports, HD textures and Xbox runtime settings are hidden.
+The source, install and runtime contracts and missing art are listed in [install.md](install.md#superchargers-racing-wii).
+`SKY_LAUNCHER_TEST_GAMETABS=racing` captures its three tabs; the pad walk includes its Play page and those tabs.

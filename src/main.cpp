@@ -129,7 +129,7 @@ int main(int argc, char** argv)
     }
     for (const auto& [name, value] : launch.variables)
         SetGameVariable(name.c_str(), value.c_str());
-    GameRunResult run = RunGame(launch.runtime, chosen);
+    GameRunResult run = RunGame(launch.runtime, game->platform == GamePlatform::Wii ? std::string() : chosen);
     // The game's own menu (F3) writes [<game>.video] and [<game>.audio] itself, and they win over [video]: nothing is copied back.
     if (!run.started)
     {

@@ -33,7 +33,7 @@ namespace LauncherTheme
             return SwapForceStyle;
         if (game != nullptr && strcmp(game, "trapteam") == 0)
             return TrapTeamStyle;
-        if (game != nullptr && strcmp(game, "superchargers") == 0)
+        if (game != nullptr && (strcmp(game, "superchargers") == 0 || strcmp(game, "racing") == 0))
             return SuperChargersStyle;
         if (game != nullptr && strcmp(game, "imaginators") == 0)
             return ImaginatorsStyle;
@@ -380,8 +380,9 @@ namespace launcher_ui
         ImGui::Dummy(ImVec2(0, ui::space::M));
         const char* titles[] = { Tr("Choose your disc"), Tr("Install"), Tr("Play") };
         const std::string install = Tf("About {} min, {} GB", InstallMinutesFor(m_s->game.id), InstallGigabytes);
-        const char* notes[] = { Tr("Your own copy, as an .iso"), install.c_str(),
-            Tr("Controller, keyboard, real or virtual portal") };
+        const char* notes[] = { m_s->game.platform == GamePlatform::Wii ? Tr("Your own copy, as an .rvz")
+                                                                        : Tr("Your own copy, as an .iso"),
+            install.c_str(), Tr("Controller, keyboard, real or virtual portal") };
         for (int i = 0; i < 3; i++)
             ui::GuideStep(i + 1, titles[i], notes[i], ImGui::GetContentRegionAvail().x, i == 0);
         ui::EndCard();

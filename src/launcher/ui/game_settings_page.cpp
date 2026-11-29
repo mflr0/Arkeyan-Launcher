@@ -77,9 +77,21 @@ namespace launcher_ui
 
         static const char* const Tabs[] = { N_("Video"), N_("Keyboard"), N_("Controller"), N_("Sound"), N_("Language"),
             N_("Disc"), N_("Saves"), N_("Game"), N_("Online") };
-        int tab = int(m_gameTab);
-        DrawTabBar(Tabs, int(std::size(Tabs)), &tab);
-        m_gameTab = GameTab(tab);
+        if (m_s->game.platform == GamePlatform::Wii)
+        {
+            static const char* const WiiTabs[] = { N_("Disc"), N_("Saves"), N_("Game") };
+            if (m_gameTab < GameTab::Disc || m_gameTab > GameTab::Game)
+                m_gameTab = GameTab::Disc;
+            int tab = int(m_gameTab) - int(GameTab::Disc);
+            DrawTabBar(WiiTabs, int(std::size(WiiTabs)), &tab);
+            m_gameTab = GameTab(tab + int(GameTab::Disc));
+        }
+        else
+        {
+            int tab = int(m_gameTab);
+            DrawTabBar(Tabs, int(std::size(Tabs)), &tab);
+            m_gameTab = GameTab(tab);
+        }
         BeginCard("##gamesettings", ImVec2(0, 0), ImGuiChildFlags_AutoResizeY);
         switch (m_gameTab)
         {
@@ -452,7 +464,10 @@ namespace launcher_ui
             const GameInfo* other = nullptr;
             switch (m_s->disc)
             {
-            case DiscState::Ready: DrawDiscCheck(); break;
+            case DiscState::Ready:
+                if (m_s->game.platform == GamePlatform::Xbox360)
+                    DrawDiscCheck();
+                break;
             case DiscState::Verifying: ui::StatusPill(ui::Status::Busy, (m_s->verify.Stage() + "...").c_str()); break;
             case DiscState::Failed:
                 ui::StatusPill(ui::Status::Error, SlotStatus(m_s).text.c_str());
@@ -497,9 +512,11 @@ namespace launcher_ui
                     Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
             ui::Text(ui::TextStyle::Caption, Tr("The file stays where it is."), ui::color::Dim);
-            DrawCheckAgain();
+            if (m_s->game.platform == GamePlatform::Xbox360)
+                DrawCheckAgain();
         }
-        DrawGameData();
+        if (m_s->game.platform == GamePlatform::Xbox360)
+            DrawGameData();
     }
 
     // Reads the verified disc again (its kept result forgotten): after the drive had trouble, or a copy was repaired.
@@ -650,6 +667,8 @@ namespace launcher_ui
     // written in the background.
     void App::DrawPortableExport()
     {
+        if (m_s->game.platform == GamePlatform::Wii)
+            return;
         {
             std::lock_guard lock(g_portableMutex);
             if (!g_portableFolder.empty())

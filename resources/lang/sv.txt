@@ -1456,3 +1456,12 @@ Stay	Stanna
 No figures for this game in your collection.	Inga figurer för det här spelet i din samling.
 Couldn't change the portal figures. Try again.	Det gick inte att byta portalfigurer. Försök igen.
 Couldn't read a figure; choose your figures again in the room.	Det gick inte att läsa en figur; välj dina figurer igen i rummet.
+
+# Wii discs
+Choose a Wii disc image (.rvz).	Välj en Wii-skivavbild (.rvz).
+another game	ett annat spel
+This disc edition isn't supported yet. Choose another edition.	Den här utgåvan stöds inte ännu. Välj en annan utgåva.
+Your own copy, as an .rvz	Din egen kopia som .rvz
+Wii disc image (.rvz)	Wii-skivavbild (.rvz)
+Xbox 360 disc image (.iso)	Xbox 360-skivavbild (.iso)
+Or drop your .rvz on this window. It stays on this computer.	Eller dra din .rvz till det här fönstret. Den stannar på den här datorn.

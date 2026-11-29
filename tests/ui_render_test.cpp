@@ -120,7 +120,8 @@ int UiRenderChecks(const std::filesystem::path& scratch)
                     expect(
                         ImGui::CalcTextSize(label.c_str()).x <= room, "the full translated requirement fits the card");
                 }
-                expect(found, "each catalogue game has figures checked");
+                // A game that only reads other games' toys (SuperChargers Racing) has none of its own.
+                expect(found || !game.acceptsGames.empty(), "each catalogue game has figures checked");
             }
             ui::PopText();
         }

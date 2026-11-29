@@ -36,7 +36,8 @@ namespace launcher_ui
 
     bool App::HdTexturesWanted(const GameSlot& slot) const
     {
-        return ParseBool(SettingGet(m_config, slot.game.id, "hd_textures", "0"));
+        return slot.game.platform == GamePlatform::Xbox360 &&
+               ParseBool(SettingGet(m_config, slot.game.id, "hd_textures", "0"));
     }
 
     std::filesystem::path App::HdTexturesFolder() const

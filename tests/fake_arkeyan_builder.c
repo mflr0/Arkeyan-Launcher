@@ -205,7 +205,16 @@ int main(int argc, char** argv)
 
     char path[4096];
     MAKE_DIR(out);
-    snprintf(path, sizeof(path), "%s/%s", out, GAME);
+    const char* built_name = GAME;
+    if (strstr(iso, ".rvz") != NULL)
+    {
+#if defined(_WIN32)
+        built_name = "Skylanders SuperChargers Racing.exe";
+#else
+        built_name = "Skylanders SuperChargers Racing";
+#endif
+    }
+    snprintf(path, sizeof(path), "%s/%s", out, built_name);
     FILE* game = fopen(path, "wb");
     if (game == NULL)
     {

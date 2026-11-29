@@ -6,7 +6,8 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
 
 ## The flow
 
-1. The player drops the ISO; the launcher verifies it (`CheckGameSource`) and keeps the SHA-256 of its `default.xex`.
+1. The player drops their disc image; the launcher verifies it (`CheckGameSource`). Xbox 360 uses the SHA-256 of
+   `default.xex`; SuperChargers Racing uses the Wii disc ID from the RVZ header.
 2. No game built for that disc, and no runtime set up by hand (below): **INSTALL** replaces PLAY, with one line
    saying the game is built from the disc, about 10 minutes and 6 GB, and internet is needed once for the compiler
    (`InstallMinutes`, `InstallGigabytes` in `game_install.h`).
@@ -44,7 +45,7 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
    (Settings button on its Play page) > Game has **Reinstall** (held a second), **Remove game** and
    **Game files**. Arkeyan-Builder is incremental, so a reinstall is quick when little changed.
 
-**HD textures (0.9.2; every game since 0.9.4).** With `[<game>] hd_textures=1` (Game settings > Video > Textures > Use HD textures, off by default), an install or an update adds `--hd-textures auto` to the build, and the checklist ends with a
+**HD textures (0.9.2; every Xbox 360 game since 0.9.4).** With `[<game>] hd_textures=1` (Game settings > Video > Textures > Use HD textures, off by default), an install or an update adds `--hd-textures auto` to the build, and the checklist ends with a
 ninth row, **Making the HD textures** (`hdtextures`, weighted like a fifth of an install), expected from the start
 (`InstallProgress::hdTextures`). The kit must know the option: `InstallKit::hdTextures` is true when its builder's file holds the text
 `--hd-textures` (its usage line), so the kit 0.9.1 and later; with an older kit the install does not ask for it and the row is
@@ -57,7 +58,42 @@ Cancel stops only the process the launcher started: SIGTERM then SIGKILL after 3
 Arkeyan-Builder runs in a job object, so the compilers it started stop with it (also when the launcher is closed).
 Arkeyan-Builder's output is also written to `install.log` in the game folder. `SKY_LAUNCHER_BUILD_JOBS=N` passes `--jobs N`.
 
-## Three games: Spyro's Adventure, Giants and Swap Force (kit 0.5.0; Swap Force since the kit that lists it)
+## Games
+
+The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers Racing and Imaginators,
+in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz` image.
+
+### SuperChargers Racing (Wii)
+
+- Game ID and settings section: `racing`; title and built executable: `Skylanders SuperChargers Racing` (plus `.app` on
+  macOS or `.exe` on Windows). The supported disc ID is `SKNP52` (Europe). Another Racing region is reported as an
+  unsupported edition; offering an Xbox disc for Racing, or Racing's RVZ for an Xbox game, reports the wrong game.
+- The launcher reads at most `0xD8` bytes: `RVZ\x01`, the second header's Wii disc type and its uncompressed `0x80`-byte
+  disc-header copy at file offset `0x58`. It reads the six-character ID there and checks the Wii signature. No RVZ
+  decompression or Xbox executable reading is involved. The layout follows the public
+  [WIA and RVZ format description](https://github.com/dolphin-emu/dolphin/blob/master/docs/WiaAndRvz.md).
+  This identifies the disc edition; it does not verify the compressed contents. The kit validates the disc further.
+- INSTALL uses the same kit selection and `Arkeyan-Builder --iso <disc.rvz> --out <game folder> --kit <kit>`, progress,
+  failure, retry and `@done` handling. The kit must list `racing` in `kit.txt`. The install identity is `rvz-SKNP52`
+  (`[install.rvz-SKNP52]`), rather than an XEX hash. The launcher remembers the image in `[racing] iso=`.
+- The built app starts **without arguments**, with `SKY_SETTINGS` pointing to the saved settings. The original RVZ
+  remains required. The built game lives in `<data>/Racing/`, or `<games folder>/Racing/`; player data stays in
+  `<data>/Racing/`. Saves and `nand/` live in `Racing/saves/`, under the active profile when selected, or under
+  `SKY_SAVE_DIR` when overridden. The virtual portal's seats are written to that saves folder's `portal.txt`.
+- Racing's settings offer Disc, Saves and Game. Xbox video, keys, audio, language and online settings, XEX metadata,
+  achievements extraction, full image checks, copied game data, portable exports and HD textures are skipped or hidden.
+  The shared collection and portal pages remain available, using SuperChargers' figure compatibility and seats,
+  including the Wii vehicles.
+- Racing reuses SuperChargers' colours and cached logo, backdrop and title icon when the player has already supplied
+  that game's disc. Without that cache the launcher uses its drawn fallback. Racing's own logo, backdrop, portraits,
+  menu music and app icon extraction are still missing; no game art is shipped. Gameplay and a real Racing kit install
+  still need validation with the player's disc on each supported system.
+- Synthetic coverage lives in `RacingChecks` in `tests/launcher_test.cpp`: header bounds and malformed data, supported
+  and unsupported IDs, cross-platform refusal, registry, collection, settings, paths, builder success/failure and a
+  subprocess that verifies an argument-free launch. `SKY_LAUNCHER_TEST_GAMETABS=racing` captures the three settings
+  pages; the pad walk includes Racing's Play, Disc, Saves and Game pages.
+
+### Xbox 360 installation
 
 The sidebar lists the three games as playable. Each has its own folder in the data folder (`SSA/`, `Giants/`, `SwapForce/`,
 the name `datadir::GameFolderName` gives), its own remembered disc (`[ssa] iso=`, `[giants] iso=`, `[swapforce] iso=`), its own
@@ -243,7 +279,7 @@ a **plan** that only measures, then the run), the window is `ui/uninstall_page.c
 | Arkeyan Launcher | the `.app` (macOS), the `.exe` (Windows), the AppImage (Linux), and the `.old` an update left beside it |
 | **Only with the box "Also delete my saves and my figures"** | the saves (`saves/`, `saves-backup/`, `portal.txt`), the games' `figures/` and `textures/`, and the collection: the figures (`.sky`, `.bin`, `.dmp`), `.lock`, `collection.json`, `backups/` and `trash/` |
 
-**What is never removed**: the disc images (a path `[<game>] iso=` remembers, and any `.iso` / `.xiso` file, wherever it is, even in a game's folder:
+**What is never removed**: the disc images (a path `[<game>] iso=` remembers, and any `.iso` / `.xiso` / `.rvz` file, wherever it is, even in a game's folder:
 the folder stays around it and the result says so); a game the player moved out of its folder (the settings' `[install.*] runtime=` is outside the games'
 folders: said, not touched); other files in the data folder or in the figure folder (said as "Other files in the figures folder stay"); the
 older-layout folders of before 0.3.1, which the first start moved (`datadir::MigrateOnce`); the data folder itself unless it is empty at the end;
