@@ -225,6 +225,9 @@ namespace launcher_ui
         {
             if (f.toy == nullptr || !collection::Catalogue::Get().Accepts(game.id, f.type))
                 continue;
+            // The Wii game reads the figures but shows no hats.
+            if (const GameInfo* info = FindGame(game.id); info != nullptr && info->platform == GamePlatform::Wii)
+                continue;
             taking++;
             uint16_t hat = figures::HatFor(f.stats, game.id);
             // A game shows only the hats it has: its catalogue list, Spyro's Adventure the ones of its year.
