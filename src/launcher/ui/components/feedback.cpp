@@ -214,8 +214,8 @@ namespace ui
         ImGui::Dummy(ImVec2(w + label, h));
         Track(min, max);
         if (fraction > 0) // a whole cap at both ends, even when nearly empty
-            ImGui::GetWindowDrawList()->AddRectFilled(min,
-                ImVec2(min.x + std::max(w * std::min(fraction, 1.0f), BarH), max.y), Col(color::AccentFill), BarH / 2);
+            ImGui::GetWindowDrawList()->AddRectFilled(
+                min, ImVec2(min.x + std::max(w * std::min(fraction, 1.0f), BarH), max.y), Col(Ctx().accent), BarH / 2);
         if (showPercent)
         {
             PushText(TextStyle::Caption);
@@ -237,12 +237,12 @@ namespace ui
             // Still: short dashes along the whole track, which no one reads as a percentage.
             for (float x = min.x; x + BarH < max.x; x += 3 * BarH)
                 draw->AddRectFilled(
-                    ImVec2(x, min.y), ImVec2(x + 1.5f * BarH, max.y), Col(color::AccentFill, 0.7f), BarH / 2);
+                    ImVec2(x, min.y), ImVec2(x + 1.5f * BarH, max.y), Col(Ctx().accent, 0.7f), BarH / 2);
             return;
         }
         const float band = w * 0.3f, from = min.x - band + (w + band) * Phase(motion::Spin * 2);
         draw->PushClipRect(min, max, true);
-        draw->AddRectFilled(ImVec2(from, min.y), ImVec2(from + band, max.y), Col(color::AccentFill), BarH / 2);
+        draw->AddRectFilled(ImVec2(from, min.y), ImVec2(from + band, max.y), Col(Ctx().accent), BarH / 2);
         draw->PopClipRect();
     }
 
@@ -255,22 +255,22 @@ namespace ui
 
     // ---- Toasts ----------------------------------------------------------------------------------------------------
 
+    static bool Stays(ToastKind kind) { return kind == ToastKind::Error || kind == ToastKind::Warning; }
+
     void Toasts::Push(std::string text, ToastKind kind)
     {
-        // Long enough to read: 5 s, more for a long message, up to 8 s. An error stays until it is closed.
+        // Long enough to read: 5 s, more for a long message, up to 8 s. An error or a warning stays until it is closed.
         const uint64_t now = SDL_GetTicks();
         const uint64_t readMs = std::clamp<uint64_t>(5000 + 45 * (text.size() > 40 ? text.size() - 40 : 0), 5000, 8000);
-        const uint64_t until = kind == ToastKind::Error ? 0 : now + readMs;
+        const uint64_t until = Stays(kind) ? 0 : now + readMs;
         for (Item& item : m_items)
             if (item.text == text) // the same words again: the one already shown, kept longer
             {
                 if (kind == ToastKind::Error || item.kind == ToastKind::Error)
-                {
                     item.kind = ToastKind::Error;
-                    item.until = 0;
-                }
-                else
-                    item.until = until;
+                else if (kind == ToastKind::Warning)
+                    item.kind = ToastKind::Warning;
+                item.until = Stays(item.kind) ? 0 : until;
                 return;
             }
         m_items.push_back({ std::move(text), kind, until, ++m_serial });
@@ -302,17 +302,18 @@ namespace ui
         float bottom = display.y - space::L - bottomInset;
         int closed = -1;
         bool closedByNav = false;
-        // The newest error takes the keyboard and pad focus once, when they are in use.
+        // The newest error or warning takes the keyboard and pad focus once, when they are in use.
         const Item* newestError = nullptr;
         for (const Item& item : m_items)
-            if (item.kind == ToastKind::Error)
+            if (Stays(item.kind))
                 newestError = &item;
         PushText(TextStyle::Body);
         for (size_t i = m_items.size(); i-- > 0;)
         {
             const Item& item = m_items[i];
-            const bool error = item.kind == ToastKind::Error;
-            const unsigned tone = error                             ? color::Danger
+            const bool error = Stays(item.kind); // closed by hand
+            const unsigned tone = item.kind == ToastKind::Error     ? color::Danger
+                                  : item.kind == ToastKind::Warning ? color::Warning
                                   : item.kind == ToastKind::Success ? color::Success
                                                                     : color::Info;
             const ImVec2 text = ImGui::CalcTextSize(item.text.c_str(), nullptr, false, maxTextWidth);
@@ -365,7 +366,8 @@ namespace ui
                 radius::Card - 1, 0, 2.0f);
             const float mid = (min.y + max.y) / 2, textTop = std::round(mid - text.y / 2);
             DrawIcon(draw,
-                error                             ? Icon::Error
+                item.kind == ToastKind::Error     ? Icon::Error
+                : item.kind == ToastKind::Warning ? Icon::Warning
                 : item.kind == ToastKind::Success ? Icon::Check
                                                   : Icon::Info,
                 ImVec2(min.x + padX + icon / 2, std::round(textTop + ImGui::GetFontSize() / 2)), icon,

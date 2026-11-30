@@ -189,13 +189,13 @@ namespace launcher_ui
             const std::vector<BackupRow> backups = Backups(figure.path); // a copy: Restore below reloads them
             if (backups.empty())
                 continue;
-            any = true;
-            const bool open = m_backupsOf == figure.path;
+            bool open = m_backupsOf == figure.path;
             const std::string count =
                 backups.size() == 1 ? Tf("{} backup", backups.size()) : Tf("{} backups", backups.size());
-            ui::ListRowOptions options;
-            options.trailing = count.c_str();
-            options.selected = open;
+            ui::DisclosureOptions options;
+            options.summary = count.c_str();
+            options.divider = any;
+            any = true;
             // An opened figure's copies (and their Restore buttons) are under its row: the row goes to the top, so they show.
             if (open && m_backupsScrolled != figure.path)
             {
@@ -203,12 +203,15 @@ namespace launcher_ui
                 ImGui::SetScrollHereY(0.0f);
             }
             ImGui::PushID(figure.path.c_str());
-            if (ui::ListRow(Name(figure).c_str(), options))
-                m_backupsOf = open ? std::string() : figure.path;
-            ImGui::PopID();
-            if (!open)
+            const bool wasOpen = open;
+            const bool unfolded = ui::BeginDisclosure("##fold", Name(figure).c_str(), &open, options);
+            if (open != wasOpen)
+                m_backupsOf = open ? figure.path : std::string();
+            if (!unfolded)
+            {
+                ImGui::PopID();
                 continue;
-            ImGui::Indent(ui::space::S - ui::space::XXS); // the copies' labels on the rows' titles' edge
+            }
             if (ui::BeginSettings("##backups"))
             {
                 for (const BackupRow& backup : backups)
@@ -220,8 +223,7 @@ namespace launcher_ui
                     restore.hold = true;
                     restore.disabled = !Writable(figure);
                     restore.tooltip = Tr("Hold to put this copy back.");
-                    ui::AlignRight(ui::ButtonWidth(Tr("Restore"), restore) + ui::space::S -
-                                   ui::space::XXS); // the rows' trailing edge
+                    ui::AlignRight(ui::ButtonWidth(Tr("Restore"), restore));
                     if (ui::Button(Tr("Restore"), restore))
                     {
                         std::string error;
@@ -234,7 +236,8 @@ namespace launcher_ui
                 }
                 ui::EndSettings();
             }
-            ImGui::Unindent(ui::space::S - ui::space::XXS);
+            ui::EndDisclosure();
+            ImGui::PopID();
         }
         if (!any)
             ui::EmptyState(ui::Icon::Info, Tr("No backups yet."));
@@ -277,8 +280,6 @@ namespace launcher_ui
                 OpenFolder(std::filesystem::path(std::u8string(path.begin(), path.end())));
             }
         }
-        ImGui::Dummy(ImVec2(0, ui::space::XS));
-        ui::Text(ui::TextStyle::Caption, collection::Folder().c_str(), ui::color::Dim);
     }
 
     void CollectionPage::DrawUnknown()
@@ -301,8 +302,10 @@ namespace launcher_ui
                     field.hint = Tr("Its name");
                     ui::TextField("##unknownname", m_unknownName, sizeof(m_unknownName), field);
                     ui::SettingRow(Tr("Type"));
+                    ui::ButtonOptions save;
+                    save.kind = ui::ButtonKind::Primary;
                     ui::SelectOptions type;
-                    type.width = ui::height::SettingControl - ui::ButtonWidth(Tr("Save")) - ui::space::XS;
+                    type.width = ImGui::GetContentRegionAvail().x - ui::ButtonWidth(Tr("Save"), save) - ui::space::XS;
                     if (ui::BeginSelect("##unknowntype",
                             m_unknownCategory < 0 ? Tr("Choose a type")
                                                   : CategoryLabel(collection::Category(m_unknownCategory)).c_str(),
@@ -316,8 +319,6 @@ namespace launcher_ui
                         ui::EndSelect();
                     }
                     ImGui::SameLine(0, ui::space::XS);
-                    ui::ButtonOptions save;
-                    save.kind = ui::ButtonKind::Primary;
                     save.disabled = Trimmed(m_unknownName).empty() || m_unknownCategory < 0;
                     if (ui::Button(Tr("Save"), save))
                     {
@@ -396,7 +397,8 @@ namespace launcher_ui
             "52-sort-name", "53-all-swappers", "54-mixed-swapper-sheet", "55-add-swapper-versions", "56-add-no-match",
             "57-manage-menu", "58-figure-menu", "59-put-on-menu", "60-focus-card", "61-focus-seat", "62-trap-sheet",
             "63-trap-edit", "collection-bottom", "64-trapteam-greyed", "65-unknown-type", "66-unknown-named",
-            "67-missing-figure", "68-seat-restored", "69-picture-menu" };
+            "67-missing-figure", "68-seat-restored", "69-picture-menu", "70-add-for-trap-seat", "71-select-mode",
+            "72-select-delete", "73-trophy-sheet", "74-trophy-edit", "75-sheet-upgrades", "76-edit-upgrades" };
     }
 
     const char* CollectionPage::TestShotName(int step) { return Shots[std::clamp(step, 0, int(std::size(Shots)) - 1)]; }
@@ -489,6 +491,9 @@ namespace launcher_ui
         // A Water Trap holding an evolved villain (shots 62 and 63).
         if (std::string trap = collection::Create(211, 0x3002); !trap.empty())
             collection::SetTrapVillain(trap, 9, true);
+        // A Sky Trophy that captured Chef Pepper Jack and Cap'n Cluck (shots 73 and 74).
+        if (std::string trophy = collection::Create(3500); !trophy.empty())
+            collection::SetTrophyVillains(trophy, 0x05);
         // Level 15 and a hat (Giants' part of the figure): Giants shows 15, Spyro's Adventure 10.
         std::string eruptor = collection::Create(9);
         Figure high;
@@ -532,12 +537,15 @@ namespace launcher_ui
         m_details = false;
         m_confirm.clear();
         m_choosing = -1;
+        StopSelecting();
+        m_searchChoosing = m_allGames = false;
         m_filter = ShelfFilter{};
         m_search[0] = 0;
         m_addSearch[0] = 0;
         m_closeFilters = true;
         m_testMenu = 0;
         m_testScrollBottom = false;
+        m_testScrollSheet = false;
         auto figureOf = [&](uint16_t type) -> std::string {
             for (const Figure& figure : m_model.figures)
                 if (figure.type == type && !collection::UntouchedStarter(figure) && figure.level > 1)
@@ -828,6 +836,24 @@ namespace launcher_ui
                 OpenEdit(*figure);
             break;
         }
+        case 54: // SuperChargers: a Sky Trophy's sheet with the villains it captured, then its Edit (one switch each)
+        case 55:
+            SelectPortalGame("superchargers");
+            for (const Figure& figure : m_model.figures)
+                if (figure.type == 3500)
+                    OpenFigure(figure.path);
+            if (const Figure* figure = step == 55 ? m_model.Find(m_figure) : nullptr)
+                OpenEdit(*figure);
+            break;
+        case 56: // Giants: Gill Grunt's sheet at the end of its Details (the upgrades by group), then Edit's upgrades
+        case 57:
+            SelectPortalGame("giants");
+            OpenFigure(figureOf(14));
+            m_details = true;
+            m_testScrollSheet = true;
+            if (const Figure* figure = step == 57 ? m_model.Find(m_figure) : nullptr)
+                OpenEdit(*figure);
+            break;
         case 44: // the shelf scrolled to its very end
             m_testScrollBottom = true;
             break;
@@ -854,6 +880,21 @@ namespace launcher_ui
         case 50: // the sheet's "Figure picture" menu, open
             OpenFigure(figureOf(14));
             m_testMenu = 4;
+            break;
+        case 51: // Trap Team: the Trap seat's + opens Add a figure on traps only, "Fits Trap"
+            for (size_t i = 0; m_model.Game() != nullptr && i < m_model.Game()->seats.size(); i++)
+                if (m_model.Game()->seats[i].id == "trap")
+                    OpenAdd(int(i));
+            break;
+        case 52: // select mode: every card picked, then a filter hides some of them ("Picked: 9 (6 hidden)")
+        case 53: // and the one question for the whole batch
+            Rebuild(); // the shelf of this step's filters
+            StartSelecting("");
+            PickAll();
+            if (step == 52)
+                m_filter.element = int(collection::Element::Water);
+            else
+                m_batchConfirm = "delete";
             break;
         case 46:
         case 47:

@@ -1,6 +1,7 @@
 // Player profiles in the window (launcher/profiles.h, docs/profiles.md): the active profile's environment and settings, the
 // settings file split between the computer and the player, and a game's settings handed back after it ran.
 #include "launcher/ui/launcher_app.h"
+#include "launcher/ui/components/avatar.h"
 #include "launcher/profiles.h"
 #include "shared/collection/datadir.h"
 #include "shared/collection/catalogue.h"
@@ -168,21 +169,16 @@ namespace launcher_ui
                 found = m_avatars.emplace(path, LoadArt(m_renderer, path, false)).first;
             if (found->second)
             {
-                draw->AddImageRounded(ImTextureRef(ImTextureID(found->second.texture)),
-                    ImVec2(center.x - radius, center.y - radius), ImVec2(center.x + radius, center.y + radius),
-                    found->second.uv0, found->second.uv1, IM_COL32_WHITE, radius);
+                ui::Avatar(draw, center, radius,
+                    { .picture = ImTextureRef(ImTextureID(found->second.texture)),
+                        .hasPicture = true,
+                        .uv0 = found->second.uv0,
+                        .uv1 = found->second.uv1 });
                 return;
             }
         }
-        const unsigned color = ProfileColor(profile);
-        draw->AddCircleFilled(center, radius, ui::Col(color));
         const std::string initials = profiles::Initials(ProfileName(profile));
-        const float size = radius * 0.8f;
-        ImGui::PushFont(ui::Ctx().fonts.title, size);
-        const ImVec2 extent = ImGui::CalcTextSize(initials.c_str());
-        draw->AddText(ImVec2(center.x - extent.x / 2, center.y - extent.y / 2), ui::Col(ui::InkOn(color, 0x14141A)),
-            initials.c_str());
-        ImGui::PopFont();
+        ui::Avatar(draw, center, radius, { .color = ProfileColor(profile), .initials = initials.c_str() });
     }
 
     void App::DrawProfileButton()
@@ -192,16 +188,36 @@ namespace launcher_ui
         const float avatar = 34;
         ui::ListRowOptions row;
         row.subtitle = Tr("Change profile");
+        // An open room takes the subtitle (no row of its own: the games keep their room) and the row opens its page.
+        const bool room = RoomOpen();
+        std::string roomLine;
+        ui::Status roomState = ui::Status::Warning;
+        if (room)
+        {
+            const auto& status = m_online.preview ? *m_online.preview : m_online.lobby.Get();
+            roomLine = RoomStatusText(status);
+            roomState = status.localReady && status.remoteReady ? ui::Status::Success
+                        : status.haveRemote                     ? ui::Status::Info
+                                                                : ui::Status::Warning;
+            row.subtitle = roomLine.c_str();
+            row.status = &roomState;
+            row.selected = m_page == Page::Online;
+        }
         row.chevron = true;
         row.width = SidebarW - 2 * ui::space::S;
         row.imageWidth = avatar;
         row.leadWidth = avatar + ui::space::S;
         row.image = [&](ImDrawList* draw, ImVec2 at, ImVec2 size) {
             const ImVec2 center(at.x + size.x / 2, at.y + size.y / 2);
-            draw->AddCircle(center, avatar / 2 + 2.5f, ui::Col(ProfileColor(active)), 0, 2.0f);
+            ui::AvatarRing(draw, center, avatar / 2, ProfileColor(active));
             DrawAvatar(draw, center, avatar / 2, active);
         };
-        if (ui::ListRow((ProfileName(active) + "##profile").c_str(), row) || m_testOpenProfileMenu)
+        const bool pressed = ui::ListRow((ProfileName(active) + "##profile").c_str(), row);
+        if (room)
+            ui::Tooltip(Tf("Room · {}", ShortGameName(m_online.game)).c_str());
+        if (pressed && room && !m_testOpenProfileMenu)
+            OpenRoomPage();
+        else if (pressed || m_testOpenProfileMenu)
             ui::OpenMenu("##profiles");
         m_testOpenProfileMenu = false;
         if (ui::BeginMenu("##profiles"))
@@ -218,11 +234,8 @@ namespace launcher_ui
                 OpenProfileEditor({});
             if (ui::MenuItem(Tr("Edit my profile"), { ui::Icon::None }))
                 OpenProfileEditor(m_profiles.active);
-            if (ui::MenuItem(Tr("Manage profiles"), { ui::Icon::Gear }))
-            {
-                GoTo(Page::Settings);
-                m_tab = SettingsTab::Profiles;
-            }
+            if (ui::MenuItem(Tr("Manage profiles..."), { ui::Icon::Gear }))
+                m_profilesOpen = true;
             ui::EndMenu();
         }
     }
@@ -333,66 +346,75 @@ namespace launcher_ui
         const ImVec2 at = ImGui::GetCursorScreenPos();
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const ImVec2 center(at.x + big / 2 + 4, at.y + big / 2 + 4);
-        draw->AddCircle(center, big / 2 + 4, ui::Col(ProfileColor(preview)), 0, 3.0f);
+        ui::AvatarRing(draw, center, big / 2, ProfileColor(preview));
         if (!editor.picture.empty())
         {
             auto found = m_avatars.find(editor.picture);
             if (found == m_avatars.end())
                 found = m_avatars.emplace(editor.picture, LoadArt(m_renderer, editor.picture, false)).first;
             if (found->second)
-                draw->AddImageRounded(ImTextureRef(ImTextureID(found->second.texture)),
-                    ImVec2(center.x - big / 2, center.y - big / 2), ImVec2(center.x + big / 2, center.y + big / 2),
-                    found->second.uv0, found->second.uv1, IM_COL32_WHITE, big / 2);
+                ui::Avatar(draw, center, big / 2,
+                    { .picture = ImTextureRef(ImTextureID(found->second.texture)),
+                        .hasPicture = true,
+                        .uv0 = found->second.uv0,
+                        .uv1 = found->second.uv1 });
         }
         else
             DrawAvatar(draw, center, big / 2, preview);
         ImGui::SetCursorScreenPos(ImVec2(at.x + big + ui::space::L, at.y));
         ImGui::BeginGroup();
-        ui::Text(ui::TextStyle::Caption, Tr("Nickname"), ui::color::InkSoft);
-        ui::TextField("##profilename", editor.name, sizeof(editor.name), { .hint = Tr("Player 1"), .width = 300 });
-        ImGui::Dummy(ImVec2(0, ui::space::XS));
-        ui::Text(ui::TextStyle::Caption, Tr("Picture"), ui::color::InkSoft);
-        if (ui::Button(Tr("Import an image..."), { .icon = ui::Icon::Folder }))
-            if (std::string chosen = ChoosePicture(m_window); !chosen.empty())
-            {
-                const std::filesystem::path scratch = profiles::Folder() / ".picture.png";
-                if (SquarePicture(chosen, scratch))
+        if (ui::BeginSettings("##profilefields"))
+        {
+            ui::SettingRow(Tr("Nickname"));
+            ui::TextField("##profilename", editor.name, sizeof(editor.name), { .hint = Tr("Player 1") });
+            ui::SettingRow(Tr("Picture"));
+            const bool canClear = preview.hasPicture || !editor.picture.empty();
+            const ui::ButtonOptions import{ .icon = ui::Icon::Folder }, clear{ .kind = ui::ButtonKind::Ghost };
+            ui::AlignRight(ui::ButtonWidth(Tr("Import an image..."), import) +
+                           (canClear ? ui::space::S + ui::ButtonWidth(Tr("Initials"), clear) : 0));
+            if (ui::Button(Tr("Import an image..."), import))
+                if (std::string chosen = ChoosePicture(m_window); !chosen.empty())
                 {
-                    m_avatars.erase(datadir::Text(scratch));
-                    editor.picture = datadir::Text(scratch);
-                    editor.removePicture = false;
+                    const std::filesystem::path scratch = profiles::Folder() / ".picture.png";
+                    if (SquarePicture(chosen, scratch))
+                    {
+                        m_avatars.erase(datadir::Text(scratch));
+                        editor.picture = datadir::Text(scratch);
+                        editor.removePicture = false;
+                    }
+                    else
+                        Toast(Tr("Couldn't read this image"), ui::ToastKind::Error);
                 }
-                else
-                    Toast(Tr("Couldn't read this image"), ui::ToastKind::Error);
+            if (canClear)
+            {
+                ImGui::SameLine(0, ui::space::S);
+                if (ui::Button(Tr("Initials"), clear))
+                    editor.picture.clear(), editor.removePicture = true;
             }
-        if (preview.hasPicture || !editor.picture.empty())
-        {
-            ImGui::SameLine(0, ui::space::S);
-            if (ui::Button(Tr("Initials"), { .kind = ui::ButtonKind::Ghost }))
-                editor.picture.clear(), editor.removePicture = true;
-        }
-        ImGui::Dummy(ImVec2(0, ui::space::XS));
-        ui::Text(ui::TextStyle::Caption, Tr("Color"), ui::color::InkSoft);
-        for (int color = 0; color < 10; color++)
-        {
-            if (color > 0)
-                ImGui::SameLine(0, ui::space::XS);
-            ImGui::PushID(color);
-            const ImVec2 dot = ImGui::GetCursorScreenPos();
-            if (ui::Hit("##colour", ImVec2(24, 24)))
-                editor.color = color;
-            ui::FocusRingIf(ui::ItemState(), ui::radius::Control);
-            const ImVec2 c(dot.x + 12, dot.y + 12);
-            draw->AddCircleFilled(c, 10, ui::Col(collection::ElementRgb(collection::Element(color))));
-            if (editor.color == color)
-                draw->AddCircle(c, 12.5f, ui::Col(0xFFFFFF), 0, 2.0f);
-            ImGui::PopID();
+            ui::SettingRow(Tr("Color"));
+            const float top = ImGui::GetCursorPosY();
+            ImGui::SetCursorPosY(top + (ui::height::Normal - ui::SwatchSize) / 2);
+            ui::AlignRight(ui::SwatchesWidth(10));
+            for (int color = 0; color < 10; color++)
+            {
+                if (color > 0)
+                    ImGui::SameLine(0, ui::space::XS);
+                ImGui::PushID(color);
+                if (ui::Swatch("##colour", collection::ElementRgb(collection::Element(color)), editor.color == color))
+                    editor.color = color;
+                ImGui::PopID();
+            }
+            ImGui::SetCursorPosY(top); // as high as a control, for the label centred on it
+            ImGui::Dummy(ImVec2(0, ui::height::Normal));
+            ui::EndSettings();
         }
         ImGui::EndGroup();
         ImGui::SetCursorScreenPos(ImVec2(at.x, std::max(ImGui::GetCursorScreenPos().y, at.y + big + 8) + ui::space::M));
         const bool named = !preview.name.empty();
-        const ui::ModalResult result = ui::ModalActions(
-            &open, named ? (existing != nullptr ? Tr("Save") : Tr("Create the profile")) : nullptr, Tr("Cancel"));
+        const char* confirm = existing != nullptr ? Tr("Save") : Tr("Create the profile");
+        if (m_testPadWalk)
+            m_drawn["profile-confirm"] = confirm != nullptr ? "shown" : "hidden";
+        const ui::ModalResult result = ui::ModalActions(&open, confirm, Tr("Cancel"), ui::ModalKind::Normal, named);
         ui::EndModal();
         if (result == ui::ModalResult::Confirm && named)
         {
@@ -424,49 +446,49 @@ namespace launcher_ui
         editor.open = open && result == ui::ModalResult::None;
     }
 
-    void App::DrawProfilesTab()
+    void App::DrawProfiles()
     {
+        if (!ui::BeginModal("##profilesdialog", Tr("Profiles"), &m_profilesOpen, ui::ModalSize::Medium))
+        {
+            DrawProfileEditor(); // opened by itself, from the profile menu
+            return;
+        }
         // Every profile: its picture, its pseudo, its last game; Edit, and Remove (never the last one, never while a game runs).
         const bool running = !m_session.Running().empty();
-        ui::SectionHeader(Tr("Profiles"), Tr("Each has its own Toy Box, saves, keys and achievements."), false);
+        ui::Text(ui::TextStyle::Caption, Tr("Each has its own Toy Box, saves, keys and achievements."), ui::color::Dim);
+        ImGui::Dummy(ImVec2(0, ui::space::XS));
+        const float avatar = 40, left = ImGui::GetCursorScreenPos().x;
+        if (ui::BeginSettings("##profilelist"))
         {
+            ImGui::Indent(avatar + ui::space::M); // the labels' column starts after the avatars
             for (const profiles::Profile& profile : m_profiles.profiles)
             {
-                ImGui::PushID(profile.id.c_str());
-                const ImVec2 at = ImGui::GetCursorScreenPos();
-                const float avatar = 40;
-                ImGui::Dummy(ImVec2(avatar, avatar));
-                DrawAvatar(
-                    ImGui::GetWindowDrawList(), ImVec2(at.x + avatar / 2, at.y + avatar / 2), avatar / 2, profile);
-                ImGui::SameLine(0, ui::space::M);
-                ImGui::BeginGroup();
                 const bool active = profile.id == m_profiles.active;
-                ui::Text(ui::TextStyle::Body,
-                    (active ? Tf("{} (active)", ProfileName(profile)) : ProfileName(profile)).c_str(), ui::color::Ink,
-                    0, true);
                 const GameInfo* last = profile.lastGame.empty() ? nullptr : FindGame(profile.lastGame);
-                ui::Text(ui::TextStyle::Caption,
+                ui::SettingRow((active ? Tf("{} (active)", ProfileName(profile)) : ProfileName(profile)).c_str(),
                     last != nullptr ? Tf("Last played: {}", GameName(last->id, GameNameForm::Short)).c_str()
-                                    : Tr("Not played yet"),
-                    ui::color::InkSoft);
-                ImGui::EndGroup();
-                ImGui::SameLine();
-                const float buttons = ui::ButtonWidth(Tr("Edit")) + ui::space::S + ui::ButtonWidth(Tr("Remove"));
-                ImGui::SetCursorPosX(ImGui::GetContentRegionMax().x - buttons);
+                                    : Tr("Not played yet"));
+                DrawAvatar(ImGui::GetWindowDrawList(),
+                    ImVec2(left + avatar / 2, ImGui::GetCursorScreenPos().y + ui::height::Normal / 2.0f), avatar / 2,
+                    profile);
+                ImGui::PushID(profile.id.c_str());
+                const ui::ButtonOptions remove{ .kind = ui::ButtonKind::Ghost,
+                    // The first profile is the data from before profiles, where it always was: it stays.
+                    .disabled = profile.First() || running };
+                ui::AlignRight(ui::ButtonWidth(Tr("Edit")) + ui::space::S + ui::ButtonWidth(Tr("Remove"), remove));
                 if (ui::Button(Tr("Edit")))
                     OpenProfileEditor(profile.id);
                 ImGui::SameLine(0, ui::space::S);
-                // The first profile is the data from before profiles, where it always was: it stays.
-                ImGui::BeginDisabled(profile.First() || running);
-                if (ui::Button(Tr("Remove"), { .kind = ui::ButtonKind::Ghost }))
+                if (ui::Button(Tr("Remove"), remove))
                     m_profileToRemove = profile.id;
-                ImGui::EndDisabled();
                 ImGui::PopID();
-                ImGui::Dummy(ImVec2(0, ui::space::XS));
             }
-            if (ui::Button(Tr("Add a profile"), { .icon = ui::Icon::Plus }))
-                OpenProfileEditor({});
+            ImGui::Unindent(avatar + ui::space::M);
+            ui::EndSettings();
         }
+        ImGui::Dummy(ImVec2(0, ui::space::XS));
+        if (ui::Button(Tr("Add a profile"), { .icon = ui::Icon::Plus }))
+            OpenProfileEditor({});
         if (const profiles::Profile* gone = m_profiles.Find(m_profileToRemove))
         {
             bool open = true;
@@ -487,10 +509,15 @@ namespace launcher_ui
             if (!open || result != ui::ModalResult::None)
                 m_profileToRemove.clear();
         }
+        DrawProfileEditor(); // inside this dialog, so that B returns to it
+        ui::ModalActions(&m_profilesOpen, nullptr, Tr("Close"));
+        ui::EndModal();
+        if (!m_profilesOpen)
+            m_profileToRemove.clear();
     }
 
     // SKY_LAUNCHER_TEST_PROFILES (with SKY_LAUNCHER_SHOTS, scratch data): a second profile made, the sidebar, the profile menu,
-    // the new profile editor, the switch to the second profile, and Settings > Profiles.
+    // the new profile editor, the switch to the second profile, and the profiles dialog.
     void App::TestProfilesScript(uint64_t now)
     {
         switch (m_testStep)
@@ -519,9 +546,8 @@ namespace launcher_ui
             m_testShot = "profiles-04-switched";
             break;
         case 4:
-            m_page = Page::Settings;
-            m_tab = SettingsTab::Profiles;
-            m_testShot = "profiles-05-settings";
+            m_profilesOpen = true;
+            m_testShot = "profiles-05-manage";
             break;
         default: m_running = false; return;
         }

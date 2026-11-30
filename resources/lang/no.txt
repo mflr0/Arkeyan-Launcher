@@ -74,7 +74,6 @@ Anisotropic 16x	Anisotropisk 16x
 Anisotropic 2x	Anisotropisk 2x
 Anisotropic 4x	Anisotropisk 4x
 Anisotropic 8x	Anisotropisk 8x
-Anonymous: your names are removed. Save it, then add it to a GitHub issue.	Anonymt: navnene dine er fjernet. Lagre den, og legg den ved en GitHub-sak.
 Appears once the game's disc is checked.	Vises når spillets plate er kontrollert.
 Apr	apr.
 Arkeyan Launcher can't remove itself from here: delete it by hand.	Arkeyan Launcher kan ikke fjerne seg selv herfra: slett den manuelt.
@@ -169,13 +168,10 @@ Choose your {} disc image	Velg diskbildet for {}
 Choose...	Velg...
 Chrome	Krom
 Circle	Sirkel
-Clean up	Rydd opp
 Clear all	Fjern alle
 Clear caches	Tøm hurtigbuffere
 Clear search and filters	Fjern søk og filtre
 Clear the figures	Fjern figurene
-Clearing caches frees {}.	Å tømme hurtigbuffere frigjør {}.
-Clearing caches frees {}; deleting saves and data frees {} more.	Å tømme hurtigbuffere frigjør {}; å slette lagringer og data frigjør {} til.
 Click or turn the wheel	Klikk eller drei hjulet
 Click, then press a mouse button or turn the wheel (Escape cancels).	Klikk, og trykk deretter en museknapp eller drei hjulet (Escape avbryter).
 Click: put it on {}	Klikk: sett den på {}
@@ -248,6 +244,11 @@ Couldn't write to the game folder.	Kunne ikke skrive til spillmappen.
 Create	Opprett
 Create the profile	Opprett profilen
 Create the {} starter pack	Opprett startpakken for {}
+No {} Skylanders yet	Ingen Skylanders fra {} ennå
+Create starter pack	Opprett startpakken
+The starter pack is in your collection	Startpakken er i samlingen din
+Already in your collection	Allerede i samlingen din
+Couldn't create the starter pack	Kunne ikke opprette startpakken
 Create {}	Opprett {}
 Created {}	Opprettet {}
 Creation Crystals	Creation Crystals
@@ -266,7 +267,6 @@ Delete	Slett
 Delete saves and data	Slett lagringer og data
 Delete...	Slett...
 Deleted figures are kept 30 days.	Slettede figurer beholdes i 30 dager.
-Deleting saves and data frees {}.	Å slette lagringer og data frigjør {}.
 Designed by dorydev, made by mflr0, UI/UX by Gumelia.	Designet av dorydev, laget av mflr0, UI/UX av Gumelia.
 Desktop shortcut	Skrivebordssnarvei
 Desktop shortcuts	Skrivebordssnarveier
@@ -274,7 +274,6 @@ Details	Detaljer
 Difficulty	Vanskelighetsgrad
 Disc	Plate
 Disc checked	Plate kontrollert
-Disc image	Diskbilde
 Disc not found	Fant ikke platen
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Dobler spillets teksturer fra platen din. Ca. {} diskplass, noen minutter.
 Down	Ned
@@ -286,7 +285,6 @@ Drag Arkeyan Launcher to Applications, replacing the old one.	Dra Arkeyan Launch
 Drift (vehicle)	Drifting (kjøretøy)
 Drop figure files or a folder on the window.	Slipp figurfiler eller en mappe på vinduet.
 Drop to 30 FPS when needed	Gå ned til 30 FPS ved behov
-Dump textures	Dump teksturer
 Duplicate	Dupliser
 Duplicated: 	Duplisert: 
 Each has its own Toy Box, saves, keys and achievements.	Hver har sin egen Toy Box, egne lagringer, taster og prestasjoner.
@@ -335,7 +333,6 @@ Finishing	Fullfører
 Fire	Ild
 Flocked	Flokket
 Folders	Mapper
-For pack makers: saves the textures as DDS files.	For pakkeskapere: lagrer teksturene som DDS-filer.
 For {}	For {}
 Forward side button	Fremre sideknapp
 Found	Funnet
@@ -372,7 +369,6 @@ Width	Bredde
 Height	Høyde
 {} or more	{} eller mer
 Game	Spill
-Game art comes from your own disc.	Spillgrafikken kommer fra din egen plate.
 Game data	Spilldata
 Game data copies	Kopier av spilldata
 Game data damaged	Spilldata skadet
@@ -381,6 +377,7 @@ Game data damaged: using the disc image.	Spilldata skadet: bruker diskbildet.
 Game data damaged: {}	Spilldata skadet: {}
 Game files	Spillfiler
 Game installed: press PLAY	Spillet er installert: trykk SPILL
+{} is installed, but some movies or loading screens may show black. Reinstall it from its settings to try again.	{} er installert, men noen filmer eller lasteskjermer kan bli svarte. Installer spillet på nytt fra innstillingene for å prøve igjen.
 Game kit not found. Put the skylanders-kit folder next to Arkeyan Launcher, then press Retry.	Fant ikke spillpakken. Legg mappen skylanders-kit ved siden av Arkeyan Launcher, og trykk Prøv igjen.
 Game language	Spillspråk
 Game log	Spilllogg
@@ -401,7 +398,6 @@ GitHub says: {}	GitHub sier: {}
 Glow in the Dark	Glow in the Dark
 Gold	Gull
 Greek	Gresk
-Custom texture packs	Egne teksturpakker
 Use HD textures	Bruk HD-teksturer
 HD textures ready	HD-teksturene er klare
 HD textures removed	HD-teksturene er fjernet
@@ -457,6 +453,8 @@ They are made when the game is installed.	De lages når spillet installeres.
 It plays on {} without the launcher or the disc image, with the same saves and settings as the installed game. It never updates: to update it, export it again. Up to {}.	Det kan spilles på {} uten launcheren eller diskbildet, med samme lagringer og innstillinger som det installerte spillet. Det oppdateres aldri: eksporter det på nytt for å oppdatere. Opptil {}.
 Item or adventure	Gjenstand
 Its evolved look	Det utviklede utseendet
+Captured	Fanget
+Captured: it races in Racing	Fanget: den kjører i racingmodus
 Its name	Navnet
 Jan	jan.
 Japanese	Japansk
@@ -477,7 +475,6 @@ Last played	Sist spilt
 Last played: {}	Sist spilt: {}
 Later	Senere
 Later games	Senere spill
-Launcher	Launcher
 Launcher settings	Launcher-innstillinger
 Left	Venstre
 Left Alt	Venstre Alt
@@ -488,7 +485,6 @@ Left click: attack 1. Right click: attack 2. The game keeps the pointer.	Venstre
 Legendary	Legendarisk
 Level in {}	Nivå i {}
 Level {}	Nivå {}
-Library	Bibliotek
 Licenses	Lisenser
 Life	Liv
 Light	Lys
@@ -509,7 +505,6 @@ Magic item	Gjenstand
 Making the HD textures	Lager HD-teksturene
 Making the HD textures. You can keep using the launcher; the game waits.	Lager HD-teksturene. Du kan fortsette å bruke launcheren; spillet venter.
 Manage	Administrer
-Manage profiles	Administrer profiler
 Mar	mars
 Mark as not in use	Merk som ikke i bruk
 Mark as not in use · {}	Merk som ikke i bruk · {}
@@ -536,7 +531,6 @@ My Team	Mitt lag
 Name	Navn
 Name (optional)	Navn (valgfritt)
 Name this toy	Gi denne figuren et navn
-Name, element, game, level...	Navn, element, spill, nivå...
 Named: shown at the next start	Navngitt: vises ved neste start
 Native PC ports	Native PC-porter
 Native PC ports of Skylanders. No game code or art: it comes from your disc.	Native PC-porter av Skylanders. Ingen spillkode eller grafikk: alt kommer fra platen din.
@@ -580,7 +574,6 @@ Not enough space: {} needed, {} free.	Ikke nok plass: {} trengs, {} ledig.
 Not for this game	Annet spill
 Not for {}	Ikke for {}
 Not in the catalog. Name one to show it.	Ikke i katalogen. Gi den et navn for å vise den.
-Not installed yet	Ikke installert ennå
 Not needed: the game plays from its copied data.	Ikke nødvendig: spillet kjører fra de kopierte dataene.
 Not now	Ikke nå
 Not played yet	Ikke spilt ennå
@@ -598,7 +591,6 @@ Older folders	Eldre mapper
 On	På
 On its own	På egen hånd
 On the portal	På portalen
-On the portal for	På portalen for
 On the portal in {}: read-only	På portalen i {}: skrivebeskyttet
 On the wheel	På hjulet
 On the wheel: {}	På hjulet: {}
@@ -610,7 +602,6 @@ Open logs folder	Åpne loggmappen
 Open the Toy Box	Åpne Toy Box
 Open the folder	Åpne mappen
 Opening the disc image	Åpner diskbildet
-Opens a new issue on GitHub	Åpner en ny sak på GitHub
 Opens the Toy Box when the game asks for a figure.	Åpner Toy Box når spillet ber om en figur.
 Keep a copy of real toys	Behold en kopi av ekte figurer
 Play each toy you put on the portal later, without it.	Spill senere med hver figur du setter på portalen, uten den.
@@ -699,7 +690,6 @@ Repair builds the game again from your disc.	Reparer bygger spillet på nytt fra
 Repair downloads the game tools again.	Reparer laster ned spillverktøyene på nytt.
 Repair needs the disc of {}	Reparer krever platen til {}
 Repair the copy	Reparer kopien
-Replaces the game's textures with your pack.	Erstatter spillets teksturer med pakken din.
 Report	Rapporter
 Report a bug	Rapporter en feil
 Report a problem	Rapporter et problem
@@ -731,7 +721,6 @@ Same	Samme
 Same as text	Samme som tekst
 Save	Lagre
 Save as...	Lagre som...
-Save backups	Sikkerhetskopier av lagringer
 Save to Desktop	Lagre på skrivebordet
 Saved	Lagret
 Saved gamepad (not connected)	Lagret håndkontroll (ikke tilkoblet)
@@ -769,6 +758,11 @@ Skylanders, Spyro and Activision are trademarks of Activision Publishing, Inc. T
 Some figures are marked as in use, but their game is not running.	Noen figurer er merket som i bruk, men spillet deres kjører ikke.
 Something went wrong while {}.	Noe gikk galt under {}.
 Sort: {}	Sorter: {}
+Sort by	Sorter etter
+Show only	Vis bare
+Category	Kategori
+Minis	Minier
+Sort and filter	Sorter og filtrer
 Space	Mellomrom
 Speakers	Høyttalere
 Special Power / Back	Spesialkraft / Tilbake
@@ -782,7 +776,6 @@ Stopping keeps the files already copied.	Å stoppe beholder filene som allerede 
 Stopping...	Stopper...
 Strong	Sterk
 SuperChargers	SuperChargers
-Support	Støtte
 Swap Force bottoms	Swap Force-underdeler
 Swap Force tops	Swap Force-overdeler
 Swapper	Swapper
@@ -795,7 +788,6 @@ Test	Test
 Test the portal	Test portalen
 Testing...	Tester...
 Texture filtering	Teksturfiltrering
-Custom packs folder	Mappe for egne pakker
 That's a folder: choose the disc image (.iso).	Det er en mappe: velg diskbildet (.iso).
 The 3D scene at the console's size.	3D-scenen i konsollens størrelse.
 The HD textures stopped before they were made.	HD-teksturene stoppet før de ble laget.
@@ -871,7 +863,6 @@ Total	Totalt
 Touchpad	Berøringsflate
 Toy	Figur
 Toy Box	Toy Box
-Toy Box keys	Taster for Toy Box
 Toy type {}	Figurtype {}
 Translating the game code	Oversetter spillkoden
 Translating the shaders	Oversetter shaderne
@@ -996,6 +987,8 @@ no hat	uten hatt
 nothing yet	ingenting ennå
 only what {} reads	bare det {} leser
 owned x{}	har x{}
+owned	har
+not owned	har ikke
 plays as {0} in {1}	som {0} i {1}
 plays as {}	som {}
 portal	portal
@@ -1061,7 +1054,6 @@ yesterday	i går
 {} · type {} · variant {:04X}	{} · type {} · variant {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} spilt
-{} · {} upgrades	{} · {} oppgraderinger
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{} %
@@ -1084,6 +1076,11 @@ Virtual	Virtuell
 Shield {}	Skjold {}
 Weapon {}	Våpen {}
 Level {} ({})	Nivå {} ({})
+Giant	Giant
+Trap Master	Trap Master
+SuperCharger	SuperCharger
+Sensei	Sensei
+Mini	Mini
 {} figure	{} figur
 {} figures	{} figurer
 Knight	Ridder
@@ -1111,7 +1108,6 @@ Real figure · on the portal	Ekte figur · på portalen
 Start a game first	Start et spill først
 The Toy Box in its own window, to keep beside the game	Toy Box i et eget vindu, ved siden av spillet
 The other seats: in the Toy Box window	De andre plassene: i Toy Box-vinduet
-The Toy Box window opens each time you play	Toy Box-vinduet åpnes hver gang du spiller
 The game cannot read this figure there	Spillet kan ikke lese denne figuren der
 The game did not find this figure	Spillet fant ikke denne figuren
 The game has no virtual portal now	Spillet har ingen virtuell portal nå
@@ -1197,9 +1193,6 @@ The disc image of {} is damaged	Diskbildet til {} er skadet
 Reset to defaults	Tilbakestill til standard
 Hold to reset every key of this game.	Hold inne for å tilbakestille alle taster for dette spillet.
 Hold to reset every button of this game.	Hold inne for å tilbakestille alle knapper for dette spillet.
-Use the global setting	Bruk den globale innstillingen
-Use the default	Bruk standard
-Dimmed values follow Launcher settings.	Nedtonede verdier følger Launcher-innstillinger.
 Games use these unless their own settings change them.	Spillene bruker disse, med mindre deres egne innstillinger endrer dem.
 Buttons	Knapper
 Stats / Info	Statistikk / Info
@@ -1465,3 +1458,51 @@ Your own copy, as an .rvz	Din egen kopi som .rvz
 Wii disc image (.rvz)	Wii-platebilde (.rvz)
 Xbox 360 disc image (.iso)	Xbox 360-platebilde (.iso)
 Or drop your .rvz on this window. It stays on this computer.	Eller dra .rvz-filen til dette vinduet. Den blir på denne datamaskinen.
+Search {} figure	Søk i {} figur
+Search {} figures	Søk i {} figurer
+Back to the common setting	Tilbake til den felles innstillingen
+A dot marks what was changed for this game.	En prikk markerer det som er endret for dette spillet.
+Sound and language	Lyd og språk
+Repair or uninstall	Reparer eller avinstaller
+Get started	Kom i gang
+Choose a disc	Velg en plate
+Drop an .iso here, or choose it.	Slipp en .iso her, eller velg den.
+1. Choose a disc   2. Install   3. Play	1. Velg en plate   2. Installer   3. Spill
+Save the report	Lagre rapporten
+Open GitHub	Åpne GitHub
+Anonymous: your names are removed.	Anonymt: navnene dine fjernes.
+Attach the saved report to the issue.	Legg den lagrede rapporten ved issuet.
+See what the report contains	Se hva rapporten inneholder
+General	Generelt
+Help	Hjelp
+Keys for all games	Taster for alle spill
+Toy Box shortcuts	Snarveier til Toy Box
+Manage profiles...	Administrer profiler...
+Folder	Mappe
+Caches	Hurtigbuffere
+Saves and data	Lagringer og data
+Frees {}.	Frigjør {}.
+Fits {}	Passer på {}
+Use the default	Bruk standard
+That file is not a disc the launcher can use	Den filen er ikke en plate launcheren kan bruke
+
+# Collection: select mode (several figures reset or deleted at once)
+Pick several figures to reset or delete them	Velg flere figurer som skal tilbakestilles eller slettes
+Click: tick · Shift-click: tick a range	Klikk: huk av · Skift-klikk: huk av et område
+Done	Ferdig
+Tick	Huk av
+Picked: {} ({} hidden)	Valgt: {} ({} skjult)
+Picked: {}	Valgt: {}
+Select all	Velg alle
+Reset {} figures to new? Level, gold and upgrades are lost.	Tilbakestill {} figurer til nye? Nivå, gull og oppgraderinger går tapt.
+Move {} figures to the trash? They stay there for 30 days.	Flytt {} figurer til papirkurven? De blir der i 30 dager.
+One is on the portal for the next start: its spot empties.	Én står på portalen ved neste start: plassen dens blir tom.
+{} are on the portal for the next start: their spots empty.	{} står på portalen ved neste start: plassene deres blir tomme.
+Reset to new: {}	Tilbakestilt til ny: {}
+Moved to the trash: {}	Flyttet til papirkurven: {}
+skipped, in use: {}	hoppet over, i bruk: {}
+skipped, nothing to reset: {}	hoppet over, ingenting å tilbakestille: {}
+Couldn't change {} of them: {}	{} kunne ikke endres: {}
+Soul Gem	Sjelestein
+Shield	Skjold
+Weapon	Våpen

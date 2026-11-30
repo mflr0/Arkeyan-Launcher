@@ -71,7 +71,6 @@ Anisotropic 16x	Anisotrop 16x
 Anisotropic 2x	Anisotrop 2x
 Anisotropic 4x	Anisotrop 4x
 Anisotropic 8x	Anisotrop 8x
-Anonymous: your names are removed. Save it, then add it to a GitHub issue.	Anonym: Deine Namen werden entfernt. Speichere ihn und hänge ihn an ein GitHub-Issue.
 Appears once the game's disc is checked.	Erscheint, sobald die Disc des Spiels geprüft ist.
 Apr	Apr.
 Arkeyan Launcher can't remove itself from here: delete it by hand.	Arkeyan Launcher kann sich hier nicht selbst entfernen: Lösche ihn von Hand.
@@ -166,13 +165,10 @@ Choose your {} disc image	Wähle dein Disc-Abbild von {}
 Choose...	Wählen...
 Chrome	Chrom
 Circle	Kreis
-Clean up	Aufräumen
 Clear all	Alle entfernen
 Clear caches	Caches leeren
 Clear search and filters	Suche und Filter zurücksetzen
 Clear the figures	Figuren entfernen
-Clearing caches frees {}.	Caches leeren gibt {} frei.
-Clearing caches frees {}; deleting saves and data frees {} more.	Caches leeren gibt {} frei; Spielstände und Daten löschen gibt {} mehr frei.
 Click or turn the wheel	Klicken oder Rad drehen
 Click, then press a mouse button or turn the wheel (Escape cancels).	Klicke, dann drücke eine Maustaste oder drehe das Rad (Esc bricht ab).
 Click: put it on {}	Klick: auf {} stellen
@@ -245,6 +241,11 @@ Couldn't write to the game folder.	Schreiben in den Spielordner nicht möglich.
 Create	Erstellen
 Create the profile	Profil erstellen
 Create the {} starter pack	Starterpaket für {} erstellen
+No {} Skylanders yet	Noch keine Skylanders aus {}
+Create starter pack	Starterpaket erstellen
+The starter pack is in your collection	Das Starterpaket ist in deiner Sammlung
+Already in your collection	Schon in deiner Sammlung
+Couldn't create the starter pack	Das Starterpaket konnte nicht erstellt werden
 Create {}	{} erstellen
 Created {}	{} erstellt
 Creation Crystals	Kreationskristalle
@@ -263,7 +264,6 @@ Delete	Löschen
 Delete saves and data	Spielstände und Daten löschen
 Delete...	Löschen...
 Deleted figures are kept 30 days.	Gelöschte Figuren bleiben 30 Tage erhalten.
-Deleting saves and data frees {}.	Spielstände und Daten löschen gibt {} frei.
 Designed by dorydev, made by mflr0, UI/UX by Gumelia.	Entworfen von dorydev, gebaut von mflr0, UI/UX von Gumelia.
 Desktop shortcut	Desktop-Verknüpfung
 Desktop shortcuts	Desktop-Verknüpfungen
@@ -271,7 +271,6 @@ Details	Details
 Difficulty	Schwierigkeit
 Disc	Disc
 Disc checked	Disc geprüft
-Disc image	Disc-Abbild
 Disc not found	Disc nicht gefunden
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Verdoppelt die Texturen des Spiels von deiner Disc. Etwa {} Speicher, ein paar Minuten.
 Down	Runter
@@ -283,7 +282,6 @@ Drag Arkeyan Launcher to Applications, replacing the old one.	Ziehe Arkeyan Laun
 Drift (vehicle)	Driften (Fahrzeug)
 Drop figure files or a folder on the window.	Ziehe Figurendateien oder einen Ordner auf das Fenster.
 Drop to 30 FPS when needed	Bei Bedarf auf 30 FPS senken
-Dump textures	Texturen sichern
 Duplicate	Duplizieren
 Duplicated: 	Dupliziert: 
 Each has its own Toy Box, saves, keys and achievements.	Jedes hat seine eigene Toy Box, Spielstände, Tasten und Erfolge.
@@ -332,7 +330,6 @@ Finishing	Abschluss
 Fire	Feuer
 Flocked	Beflockt
 Folders	Ordner
-For pack makers: saves the textures as DDS files.	Für Pack-Ersteller: sichert die Texturen als DDS-Dateien.
 For {}	Für {}
 Forward side button	Seitentaste vorn
 Found	Gefunden
@@ -369,7 +366,6 @@ Width	Breite
 Height	Höhe
 {} or more	{} oder mehr
 Game	Spiel
-Game art comes from your own disc.	Die Spielgrafik stammt von deiner eigenen Disc.
 Game data	Spieldaten
 Game data copies	Spieldaten-Kopien
 Game data damaged	Spieldaten beschädigt
@@ -378,6 +374,7 @@ Game data damaged: using the disc image.	Spieldaten beschädigt: Das Disc-Abbild
 Game data damaged: {}	Spieldaten beschädigt: {}
 Game files	Spieldateien
 Game installed: press PLAY	Spiel installiert: Drücke SPIELEN
+{} is installed, but some movies or loading screens may show black. Reinstall it from its settings to try again.	{} ist installiert, aber manche Videos oder Ladebildschirme können schwarz bleiben. Installiere es in seinen Einstellungen neu, um es erneut zu versuchen.
 Game kit not found. Put the skylanders-kit folder next to Arkeyan Launcher, then press Retry.	Spiel-Kit nicht gefunden. Lege den Ordner skylanders-kit neben Arkeyan Launcher und drücke Erneut versuchen.
 Game language	Spielsprache
 Game log	Spiel-Log
@@ -398,7 +395,6 @@ GitHub says: {}	GitHub sagt: {}
 Glow in the Dark	Leuchtet im Dunkeln
 Gold	Gold
 Greek	Griechisch
-Custom texture packs	Eigene Texturpakete
 Use HD textures	HD-Texturen verwenden
 HD textures ready	HD-Texturen fertig
 HD textures removed	HD-Texturen entfernt
@@ -454,6 +450,8 @@ They are made when the game is installed.	Sie werden beim Installieren des Spiel
 It plays on {} without the launcher or the disc image, with the same saves and settings as the installed game. It never updates: to update it, export it again. Up to {}.	Es läuft auf {} ohne den Launcher und ohne Disc-Abbild, mit denselben Spielständen und Einstellungen wie das installierte Spiel. Es wird nie aktualisiert: Exportiere es erneut, um es zu aktualisieren. Bis zu {}.
 Item or adventure	Item
 Its evolved look	Sein entwickeltes Aussehen
+Captured	Gefangen
+Captured: it races in Racing	Gefangen: er fährt im Rennmodus
 Its name	Sein Name
 Jan	Jan.
 Japanese	Japanisch
@@ -474,7 +472,6 @@ Last played	Zuletzt gespielt
 Last played: {}	Zuletzt gespielt: {}
 Later	Später
 Later games	Spätere Spiele
-Launcher	Launcher
 Launcher settings	Launcher-Einstellungen
 Left	Links
 Left Alt	Alt links
@@ -485,7 +482,6 @@ Left click: attack 1. Right click: attack 2. The game keeps the pointer.	Linkskl
 Legendary	Legendär
 Level in {}	Stufe in {}
 Level {}	Stufe {}
-Library	Bibliothek
 Licenses	Lizenzen
 Life	Leben
 Light	Licht
@@ -506,7 +502,6 @@ Magic item	Item
 Making the HD textures	HD-Texturen werden erstellt
 Making the HD textures. You can keep using the launcher; the game waits.	HD-Texturen werden erstellt. Du kannst den Launcher weiter nutzen; das Spiel wartet.
 Manage	Verwalten
-Manage profiles	Profile verwalten
 Mar	März
 Mark as not in use	Als nicht benutzt markieren
 Mark as not in use · {}	Als nicht benutzt markieren · {}
@@ -533,7 +528,6 @@ My Team	Mein Team
 Name	Name
 Name (optional)	Name (optional)
 Name this toy	Figur benennen
-Name, element, game, level...	Name, Element, Spiel, Stufe...
 Named: shown at the next start	Benannt: wird beim nächsten Start angezeigt
 Native PC ports	Native PC-Ports
 Native PC ports of Skylanders. No game code or art: it comes from your disc.	Native PC-Ports von Skylanders. Kein Spielcode und keine Grafik: Alles stammt von deiner Disc.
@@ -577,7 +571,6 @@ Not enough space: {} needed, {} free.	Nicht genug Platz: {} nötig, {} frei.
 Not for this game	Passt nicht
 Not for {}	Nicht für {}
 Not in the catalog. Name one to show it.	Nicht im Katalog. Gib einen Namen ein, um sie anzuzeigen.
-Not installed yet	Noch nicht installiert
 Not needed: the game plays from its copied data.	Nicht nötig: Das Spiel läuft von seinen kopierten Daten.
 Not now	Nicht jetzt
 Not played yet	Noch nicht gespielt
@@ -595,7 +588,6 @@ Older folders	Ältere Ordner
 On	An
 On its own	Von selbst
 On the portal	Auf dem Portal
-On the portal for	Auf dem Portal für
 On the portal in {}: read-only	Auf dem Portal in {}: schreibgeschützt
 On the wheel	Auf dem Rad
 On the wheel: {}	Auf dem Rad: {}
@@ -607,7 +599,6 @@ Open logs folder	Log-Ordner öffnen
 Open the Toy Box	Toy Box öffnen
 Open the folder	Ordner öffnen
 Opening the disc image	Disc-Abbild wird geöffnet
-Opens a new issue on GitHub	Öffnet ein neues Issue auf GitHub
 Opens the Toy Box when the game asks for a figure.	Öffnet die Toy Box, wenn das Spiel nach einer Figur fragt.
 Keep a copy of real toys	Kopie echter Figuren behalten
 Play each toy you put on the portal later, without it.	Spiele jede Figur, die du auf das Portal stellst, später auch ohne sie.
@@ -696,7 +687,6 @@ Repair builds the game again from your disc.	Reparieren baut das Spiel neu aus d
 Repair downloads the game tools again.	Reparieren lädt die Spiel-Tools erneut.
 Repair needs the disc of {}	Reparieren braucht die Disc von {}
 Repair the copy	Kopie reparieren
-Replaces the game's textures with your pack.	Ersetzt die Texturen des Spiels durch dein Pack.
 Report	Melden
 Report a bug	Fehler melden
 Report a problem	Problem melden
@@ -728,7 +718,6 @@ Same	Gleich
 Same as text	Wie der Text
 Save	Speichern
 Save as...	Speichern unter...
-Save backups	Sicherungen der Spielstände
 Save to Desktop	Auf dem Desktop speichern
 Saved	Gespeichert
 Saved gamepad (not connected)	Gespeichertes Gamepad (nicht verbunden)
@@ -766,6 +755,11 @@ Skylanders, Spyro and Activision are trademarks of Activision Publishing, Inc. T
 Some figures are marked as in use, but their game is not running.	Einige Figuren sind als benutzt markiert, aber ihr Spiel läuft nicht.
 Something went wrong while {}.	Beim Vorgang „{}“ ist etwas schiefgelaufen.
 Sort: {}	Sortierung: {}
+Sort by	Sortieren nach
+Show only	Nur anzeigen
+Category	Kategorie
+Minis	Minis
+Sort and filter	Sortieren und filtern
 Space	Leertaste
 Speakers	Lautsprecher
 Special Power / Back	Spezialkraft / Zurück
@@ -779,7 +773,6 @@ Stopping keeps the files already copied.	Beim Stoppen bleiben die schon kopierte
 Stopping...	Wird gestoppt...
 Strong	Stark
 SuperChargers	SuperChargers
-Support	Support
 Swap Force bottoms	Swap-Force-Unterteile
 Swap Force tops	Swap-Force-Oberteile
 Swapper	Swapper
@@ -792,7 +785,6 @@ Test	Test
 Test the portal	Portal testen
 Testing...	Teste...
 Texture filtering	Texturfilterung
-Custom packs folder	Ordner für eigene Pakete
 That's a folder: choose the disc image (.iso).	Das ist ein Ordner: Wähle das Disc-Abbild (.iso).
 The 3D scene at the console's size.	Die 3D-Szene in der Größe der Konsole.
 The HD textures stopped before they were made.	Die HD-Texturen wurden gestoppt, bevor sie fertig waren.
@@ -868,7 +860,6 @@ Total	Gesamt
 Touchpad	Touchpad
 Toy	Figur
 Toy Box	Toy Box
-Toy Box keys	Toy-Box-Tasten
 Toy type {}	Figurentyp {}
 Translating the game code	Spielcode wird übersetzt
 Translating the shaders	Shader werden übersetzt
@@ -993,6 +984,8 @@ no hat	kein Hut
 nothing yet	noch nichts
 only what {} reads	nur was {} liest
 owned x{}	im Besitz x{}
+owned	im Besitz
+not owned	nicht im Besitz
 plays as {0} in {1}	spielt als {0} in {1}
 plays as {}	spielt als {}
 portal	Portal
@@ -1058,7 +1051,6 @@ yesterday	gestern
 {} · type {} · variant {:04X}	{} · Typ {} · Variante {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · {} gespielt
-{} · {} upgrades	{} · {} Verbesserungen
 {} · {} · ~{} min	{} · {} · ~{} Min.
 {} · ~{} min	{} · ~{} Min.
 {}%	{} %
@@ -1081,6 +1073,11 @@ Virtual	Virtuell
 Shield {}	Schild {}
 Weapon {}	Waffe {}
 Level {} ({})	Stufe {} ({})
+Giant	Giant
+Trap Master	Fallenmeister
+SuperCharger	SuperCharger
+Sensei	Sensei
+Mini	Mini
 {} figure	{} Figur
 {} figures	{} Figuren
 Knight	Ritter
@@ -1108,7 +1105,6 @@ Real figure · on the portal	Echte Figur · auf dem Portal
 Start a game first	Starte zuerst ein Spiel
 The Toy Box in its own window, to keep beside the game	Die Toy Box in einem eigenen Fenster, neben dem Spiel
 The other seats: in the Toy Box window	Die anderen Plätze: im Toy-Box-Fenster
-The Toy Box window opens each time you play	Das Toy-Box-Fenster öffnet sich bei jedem Spielstart
 The game cannot read this figure there	Das Spiel kann diese Figur dort nicht lesen
 The game did not find this figure	Das Spiel hat diese Figur nicht gefunden
 The game has no virtual portal now	Das Spiel hat gerade kein virtuelles Portal
@@ -1194,9 +1190,6 @@ The disc image of {} is damaged	Das Disc-Abbild von {} ist beschädigt
 Reset to defaults	Auf Standard zurücksetzen
 Hold to reset every key of this game.	Halte gedrückt, um alle Tasten dieses Spiels zurückzusetzen.
 Hold to reset every button of this game.	Halte gedrückt, um alle Controller-Tasten dieses Spiels zurückzusetzen.
-Use the global setting	Globale Einstellung verwenden
-Use the default	Standard verwenden
-Dimmed values follow Launcher settings.	Abgeblendete Werte folgen den Launcher-Einstellungen.
 Games use these unless their own settings change them.	Die Spiele nutzen diese, außer ihre eigenen Einstellungen ändern sie.
 Buttons	Tasten
 Stats / Info	Werte / Info
@@ -1462,3 +1455,51 @@ Your own copy, as an .rvz	Ihre eigene Kopie als .rvz
 Wii disc image (.rvz)	Wii-Abbild (.rvz)
 Xbox 360 disc image (.iso)	Xbox-360-Abbild (.iso)
 Or drop your .rvz on this window. It stays on this computer.	Oder ziehen Sie Ihre .rvz in dieses Fenster. Sie bleibt auf diesem Computer.
+Search {} figure	{} Figur durchsuchen
+Search {} figures	{} Figuren durchsuchen
+Back to the common setting	Zurück zur gemeinsamen Einstellung
+A dot marks what was changed for this game.	Ein Punkt markiert, was für dieses Spiel geändert wurde.
+Sound and language	Ton und Sprache
+Repair or uninstall	Reparieren oder deinstallieren
+Get started	Erste Schritte
+Choose a disc	Disc wählen
+Drop an .iso here, or choose it.	Ziehe eine .iso hierher oder wähle sie aus.
+1. Choose a disc   2. Install   3. Play	1. Disc wählen   2. Installieren   3. Spielen
+Save the report	Bericht speichern
+Open GitHub	GitHub öffnen
+Anonymous: your names are removed.	Anonym: Deine Namen werden entfernt.
+Attach the saved report to the issue.	Den gespeicherten Bericht an das Issue anhängen.
+See what the report contains	Inhalt des Berichts ansehen
+General	Allgemein
+Help	Hilfe
+Keys for all games	Tasten für alle Spiele
+Toy Box shortcuts	Toy-Box-Kurzbefehle
+Manage profiles...	Profile verwalten...
+Folder	Ordner
+Caches	Caches
+Saves and data	Spielstände und Daten
+Frees {}.	Gibt {} frei.
+Fits {}	Passt auf {}
+Use the default	Standard verwenden
+That file is not a disc the launcher can use	Diese Datei ist keine Disc, die der Launcher verwenden kann
+
+# Collection: select mode (several figures reset or deleted at once)
+Pick several figures to reset or delete them	Mehrere Figuren zum Zurücksetzen oder Löschen auswählen
+Click: tick · Shift-click: tick a range	Klick: abhaken · Umschalt-Klick: einen Bereich abhaken
+Done	Fertig
+Tick	Abhaken
+Picked: {} ({} hidden)	Ausgewählt: {} ({} ausgeblendet)
+Picked: {}	Ausgewählt: {}
+Select all	Alle auswählen
+Reset {} figures to new? Level, gold and upgrades are lost.	{} Figuren auf neu zurücksetzen? Stufe, Gold und Verbesserungen gehen verloren.
+Move {} figures to the trash? They stay there for 30 days.	{} Figuren in den Papierkorb legen? Dort bleiben sie 30 Tage.
+One is on the portal for the next start: its spot empties.	Eine steht beim nächsten Start auf dem Portal: ihr Platz wird frei.
+{} are on the portal for the next start: their spots empty.	{} stehen beim nächsten Start auf dem Portal: ihre Plätze werden frei.
+Reset to new: {}	Auf neu zurückgesetzt: {}
+Moved to the trash: {}	In den Papierkorb gelegt: {}
+skipped, in use: {}	übersprungen, in Gebrauch: {}
+skipped, nothing to reset: {}	übersprungen, nichts zurückzusetzen: {}
+Couldn't change {} of them: {}	{} konnten nicht geändert werden: {}
+Soul Gem	Seelenstein
+Shield	Schild
+Weapon	Waffe

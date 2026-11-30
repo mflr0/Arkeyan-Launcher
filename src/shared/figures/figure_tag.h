@@ -60,8 +60,11 @@ namespace figures
         // never counted by Spyro's Adventure or Giants
         uint16_t villain = 0; // read-only compatibility view of TrapStats::selectedVillain; never a character field
         bool villainEvolved = false; // read-only compatibility view of the selected villain's evolved flag (traps only)
-        uint8_t wowPow = 0; // Giants' Wow Pow bought (Series 2 figures), 0 or 1: extra area +0x06 bit 0, where the
-        // game writes it when Persephone sells it [V] (figures.md, "Upgrades")
+        uint8_t wowPow =
+            0; // the Wow Pow bought (a repose figure's; a Sensei's Sky-Chi), 0 or 1: extra area +0x06 bit 0,
+        // where Giants writes it when Persephone sells it [V] (figures.md, "Upgrades")
+        uint8_t otherPathUpgrades = 0; // extra area +0x06 bits 1-3: the path not chosen's three upgrades, which
+        // SuperChargers and Imaginators keep when the path changes (figures.md, "Upgrades")
         std::array<uint8_t, 8> owner{}; // 0x18, the first owner's id, written by the title
         std::u16string nickname; // 0x20 and 0x40, 16 UTF-16 code units, zero padded
         Date lastPlaced; // 0x50

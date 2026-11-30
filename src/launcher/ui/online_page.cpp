@@ -1273,7 +1273,7 @@ namespace launcher_ui
         case Action::Settings: OpenOnlineTab(); break;
         case Action::Update: GoTo(Page::Play); break;
         case Action::Launcher:
-            m_tab = SettingsTab::Launcher;
+            m_tab = SettingsTab::General; // its updates
             GoTo(Page::Settings);
             break;
         case Action::Collection: OpenRoomPicker(); break;

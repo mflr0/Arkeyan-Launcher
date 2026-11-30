@@ -2,7 +2,7 @@
 
 The launcher shows the same figures as the game and the Toy Box: ArkeyanRuntime's collection library (option A of
 `figures_overlap.md`, now done). **One model for both apps** (ArkeyanRuntime's `docs/runtime/host/toybox_ux.md`, the
-2026-10-26 redesign): the portal's seats on top, the shelf below (every figure once, favorites first), the same cards
+2026-10-26 redesign): the portal's seats on top, the shelf below (every figure once, in the sort's sections), the same cards
 and words, a sheet with three main actions. The look is dorydev's: the colours, fonts and widgets are untouched
 (`launcher_theme.h`).
 
@@ -31,10 +31,13 @@ and words, a sheet with three main actions. The look is dorydev's: the colours, 
   the alternate decos, with the ids Giants reads), and the later games' from public lists; ArkeyanRuntime's
   `docs/runtime/host/collection.md` ("The games' own toy tables") has the sources. Variants of kind `base` are the
   plain figure as sold with a non-zero id (named after the toy).
-- **Upgrades.** `collection::Upgrades(toy, game, language)` (`shared/collection/upgrades.h`) gives what each bit of a
-  figure's upgrade field means, with the game's own names, descriptions and prices in English or French; the texts
-  are read from the player's disc when it is checked (`<data>/<Game>/upgrades.json`, part `art::Upgrades`), else a
-  plain list ("Upgrade 1"...). ArkeyanRuntime's `docs/runtime/host/figures.md` ("Upgrades") has the bit layout.
+- **Upgrades.** `collection::Upgrades(toy, game, language, variant)` (`shared/collection/upgrades.h`) gives every
+  upgrade of a toy in all six games, group by group (basic, the two paths, the Soul Gem, the Wow Pow of the figure's
+  year; a SuperChargers vehicle's shield and weapon levels), with the game's own names, descriptions and prices in every
+  language its disc has (English, then the disc's first language, when the launcher's is missing); the texts are read
+  from the player's disc when it is checked (`<data>/<Game>/upgrades.json`, part `art::Upgrades`), else a plain list
+  ("Upgrade 1"...). Which game's texts: `UpgradeTextGame`, the one in the selector when it reads the figure, else the
+  newest installed game that does. ArkeyanRuntime's `docs/runtime/host/figures.md` ("Upgrades") has the bit layout.
 - **Level names for presence.** The same disc check reads all six games' localized level names into
   `<data>/<Game>/levels.json` (`art::LevelNames`, included in `art::All`). The file maps complete runtime identifiers
   to names by text language and has its own reader version stamp. Unknown or empty names are omitted, preserving
@@ -100,19 +103,35 @@ At the first visit to the page (`CollectionPage::Open`):
   slot *i* (`WriteSeats`) and reads it back (`ReadSeats`): a figure goes to its slot's seat when it fits, else to the
   first seat that takes it (as the Toy Box does). The seats are per game (`catalogue.json` `games[].seats`):
   SuperChargers and Imaginators also have a Trap seat (a trap gives a boost in SuperChargers, gold in Imaginators), and
-  their `rejects` keep Clown Cruiser and Barrel Blaster off their vehicle seats. Swap Force's
+  their `rejects` keep the Wii-only toys off their seats: Clown Cruiser and Barrel Blaster, and their drivers Hammer
+  Slam Bowser and Turbo Charge Donkey Kong (neither disc defines them). A vehicle seat never takes a racing villain's
+  vehicle (Toaster Bomber and the 13 others, `villain_vehicle` in the catalogue; #256): SuperChargers crashes when one
+  comes outside a race. `SeatTakes` is the library's `Seat::Takes`, so the Toy Box and the Collection agree. Swap Force's
   portal has six slots (see "Swappers"): `SeatFirstSlot` and `SlotSeat` map the seats to them.
 - **While the game runs** the seats are read-only here, with a **Toy Box window** button beside "<game> is running": the Toy
   Box window is this page, live, the seats changed through the game (`toybox_window.md`).
-- **Which games**: over the seats, "On the portal for" and a Select ("Spyro's Adventure", as narrow as the longest name, with a
+- **Which games**: beside the title, a Select ("Spyro's Adventure", as narrow as the longest name, with a
   tooltip) lists the games that can start with prepared seats,
   those the launcher has a runtime for (`SessionFile` not empty): Spyro's Adventure, Giants (Player 1, Player 2, Item or
   adventure) and Swap Force (Player 1, Player 2, Magic item, Adventure). The page opens on the game chosen in the sidebar
   when it is one of them.
-- **Placing, two steps**: click a seat (A on it, or LT / RT), it lights up and the bar says "Choose a figure for Player 1 ·
+- **One row of seats, or two** (#190): the seats share the page's width on one row while every seat's name fits beside
+  its picture, with room for the X (measured in the launcher's language, at the window's width); else two rows, the
+  players' seats first (players and vehicles), then the shared ones (item, adventure, trap), each row sharing the width
+  (`launcher/ui/seat_rows.h`). Imaginators' seven seats take two; Spyro's Adventure's four take two in a narrow
+  window. Only the drawing order changes: a seat keeps its index (the session file, dragging, LT / RT).
+- **Placing, two steps**: click a seat (A on it, or LT / RT), it lights up and a banner in the bar's place says "Choose a figure for Player 1 ·
   only what Spyro's Adventure reads"; the shelf then shows only what goes there and the game reads; click a figure: it
   goes on the seat ("Player 1: Splash's"), and the choosing ends. Click the seat again, Cancel, B or Escape stops
   choosing. Dragging a card onto a seat also works; a figure already on the other seat moves (it is on one seat only).
+- **An empty seat's `+`** (#258): its own `ui::Hit` over the picture (after the tile's, which allows the overlap, like the
+  X; tooltip "Add a figure") opens Add a figure for that seat (`OpenAdd(seat)`, `m_addSeat`); the rest of the tile still
+  chooses. The figure **Create** makes there goes straight onto the seat and Add a figure closes; one the seat refuses
+  (`Refusal`) stays off it, with the footer's "Put it on ..." as before. Add a figure opened any other way puts nothing
+  on a seat. The pad's X on a focused empty seat does the same. The list opens on what the seat takes (#254): the Type
+  Select's first row "Fits <seat>" (`m_addFits`, `SeatTakes`), chosen; "All types" and the single types below it widen
+  it. Every opening resets the type: from a seat "Fits <seat>", from anywhere else All types. Check:
+  `ArkeyanLauncherTest`'s `seat-add` review, the screenshot `70-add-for-trap-seat`.
 - **Dragging** (#181, as the game's Toy Box): the figure's picture follows the pointer, a little transparent; the seats
   that would refuse it are greyed out, with the rule of the toast a drop would show (`CollectionPage::Refusal`, shared
   with `PutOn`), and the seat under the pointer is outlined. A tile dragged onto an empty seat moves there; a player onto
@@ -148,31 +167,49 @@ At the first visit to the page (`CollectionPage::Open`):
   the bar.
 - **The seats** (above).
 - **The bar** (2026-10-27, the Toy Box's too, same words and order; `docs/runtime/host/toybox_ux.md` of the game's repo
-  holds the design): the **search field** first and wide ("Name, element, game, level..."), then the **order** (a Select,
-  "Sort: Recent": Recent, Name, Level, Element, Game; it is not a filter, so it is no chip and Clear all keeps it), then one
-  **Filters** button ("Filters · 2" when two are on) opening a small panel of three Selects, **Element**, **Works in** (the toys a game
-  reads: Giants reads every Spyro's Adventure toy, Spyro's Adventure no Giants toy) and **Type** (the types the collection has), and **Clear all**.
+  holds the design): the **search field** first and wide ("Search 20 figures"), then one **Sort and filter**
+  button (its tooltip) that says the sort and how many filters are on ("Sort: Element (2)"), as wide as its longest text.
+  It opens a small panel: **Sort by** (a Select), a divider, **Show only** over three Selects, **Element**, **Works in**
+  (the toys a game reads: Giants reads every Spyro's Adventure toy, Spyro's Adventure no Giants toy) and **Type** (the
+  types the collection has), then **Clear all** (it keeps the sort). Works in starts on the shown game: the shelf hides
+  what it can't take; All games shows those too, dimmed, to manage them. Last, **Select** (issue #187): select mode,
+  below.
   Under the bar, only when something is on, the **tags**: one filter Chip per filter (a check; a click turns it off), **Clear
   all**, and the count at the right ("12 figures", "1 figure"; French "12 figurines"). Nothing matches: an EmptyState "No figure
   matches" with "Clear search and filters"; an empty collection: an EmptyState with "Add a figure" and, under it, "Create the <game> starter pack" (the game chosen: its starter pack's figures).
+- **The starter pack's banner**, between the seats and the search: while the player has figures but no character that
+  first came with the game chosen (`collection::OffersStarterPack`: a Giant is none for Swap Force; nor a trap, an item,
+  a vehicle, a sidekick in Giants), a card says "No Swap Force Skylanders yet", what the box holds, and has **Create
+  starter pack**. Not with a real portal plugged in, nor while choosing for a seat. It makes only what is missing
+  (`collection::CreateStarterPack`; each game's box is the catalogue's `starter`) and leaves the portal as it is, then a
+  toast: "The starter pack is in your collection".
 - **The smart search** (`collection::SearchMatches`, shared with the game): the words all have to match; a name
   (label, nickname, toy, version, file), an element ("fire", "feu"), a game ("giants", "swap force"), a type ("item",
   "objet", "adventure", "mini", "swapper"), a version ("legendary", "lightcore"), "level 10" / "niveau 10"; case and
   accents do not matter, English and French both always work, and one typo is tolerated in a word of 5 letters or more
   ("giatns"). A swapper is found by either half and stays one card.
-- **Sort** (the Select of the bar): Recent (the default: favorites first, then what the game took, then by element), Name, Level (highest
-  first), Element, Game. The other four ignore favorites. `ShelfFilter::sort`.
-- **The shelf** (`CollectionModel::Shelf`, `collection::Group` Smart for the portal's game): every figure once,
-  favorites first, then the ones that game took (newest first), then by element; "Unknown toys" follow it.
-  Figures the selected game cannot read stay in their usual places for every sort, greyed, with "Not for <game>"
+- **Sort** (`ShelfFilter::sort`, `CollectionPage::ChangeSort`): Game (the default), Recent, Element, Category, Name,
+  Level (highest first), Favorites. Saved for the launcher alone, with each profile's collection
+  (`collection::GetSort("launcher")`; the Toy Box has its own).
+- **The shelf** (`CollectionModel::Shelf`, `collection::Shelf`): every figure once. Game, Element and Category cut it
+  into titled sections (`ui::SectionHeader`: the title and the count; none foldable, none empty); the other sorts are one
+  shelf, untitled. Game: the chosen game's section first, then the release order, a re-release with the game it came
+  out with. Element: the menus' order, then the toys without one, by family. Category: Skylanders (Giants, swappers,
+  Trap Masters, SuperChargers, Senseis included), Minis, Creation Crystals, Traps, Vehicles, Magic Items, Adventure
+  Packs, Trophies, Villains. In a section, and in Recent: favorites first, then the ones that game took (newest first),
+  then by element. "Unknown toys" follow.
+  Figures the selected game cannot read stay in their usual places and sections for every sort, greyed, with "Not for <game>"
   in the existing state line. Clicking one shows the existing incompatibility toast and leaves the seats unchanged;
   right click still opens its sheet. The saved `fold_foreign` setting has no effect on this shelf.
   The untouched starters the game made on its own
   are left out (Manage > Tidy). A card: the picture, the name (the label, else the toy's name with the game's nickname:
-  "Gill Grunt (Splash)"), the level line for the portal's game, the star, the variant's name, P1/P2/"On" for the seats,
-  and a "Toy" badge left of the star on a real toy's copy (`Figure::realCopy`, Settings > Controls > Portal of Power >
-  Keep a copy of real toys); its sheet says that changes made here go to the toy the next time it is placed.
-  The Toy Box draws the same card.
+  "Gill Grunt (Splash)"; the version is in it), the level line for the portal's game with the type's title first
+  ("Giant · Level 15", `collection::LevelText`; each piece translated), the element icon top left (a disc in the element's
+  colour until a disc gives the icons, `collection::ElementIconPath`) with the type icon under it when there is one (a
+  swapper's bottom movement, a Giant, a Trap Master, a Sensei's or a made crystal's class: `TypeIconPath`,
+  `ClassIconPath`), and top right P1/P2/"On" for the seats, then the star, with a "Toy" badge left of it on a real toy's
+  copy (`Figure::realCopy`, Settings > Controls > Portal of Power > Keep a copy of real toys); its sheet says that changes
+  made here go to the toy the next time it is placed. The Toy Box draws the same card.
 - **The sheet** (a click on a card when no seat is being chosen, right click, X, F2): the picture with its element and
   type, in a Modal (Large, titled with the figure's name, the cross at the top right; B and Escape close it); the version,
   where it sits (a status pill "On Player 1 at the next start of Spyro's Adventure") or which game holds it (a warning
@@ -182,10 +219,12 @@ At the first visit to the page (`CollectionPage::Open`):
   Show in folder, then Reset to new... and Delete... (red menu rows: a danger dialog asks first, the focus on Cancel;
   backed up first; Delete goes to the trash); "Level 10 (15)" with a ProgressBar to the next level, gold and play time,
   last played (`ui::FormatWhen`); **Details** (a Ghost button with a chevron; open by default in a window 800 points high or
-  more): nickname, hero points and upgrades, **Hats** (the hat each game that takes the figure shows, by name: "Giants:
+  more): nickname, hero points, **Hats** (the hat each game that takes the figure shows, by name: "Giants:
   Pirate Hat", one line per hat, "All games: ..." when every one shows the same, each line with the hat's icon when an installed game's disc has it: Swap
   Force's up to 154, SuperChargers' all; `HatLines`, `collection::HatIconPath`), the games it plays in, toy
-  type and variant, file and origin, backups.
+  type and variant, file and origin, backups; then **Upgrades** (`DrawUpgradeList`, `SheetUpgrades`): one list per
+  group under its title (the game's word when the disc has one), each upgrade's name with a check when it is bought and
+  its description under it, only the chosen path's once a path is chosen, no prices.
   A swapper adds "Change the bottom" / "Change the top"; a figure held by a game, the Danger hold button "Mark as not in use".
 - **Edit** (a view of the same Modal, titled "Edit", Cancel and Save bottom right; B goes back to the sheet): one column of
   settings rows (`ui::BeginSettings`: label and hint left, the control right), the name in the lists (empty: the toy's name) and, for a figure that keeps them, the level in
@@ -194,26 +233,40 @@ At the first visit to the page (`CollectionPage::Open`):
   hats by name, each with its icon as on the sheet, a Select; the hat is given as that game gives one, `figures::SetHatFor`), gold, hero points (text fields that take digits), the nickname the game shows.
   Save re-reads the figure and writes only the fields changed (a game may have played it meanwhile); a name alone
   writes no stats (and makes no backup).
-- **Add a figure** (a Modal, Large): a game Select (the six games), a SearchField, a **Type** Select (as the bar's), one card per
-  character with an "owned x2" Badge; the toys the game reads first, then "Later games" labelled "needs Giants" (a
-  SectionHeader each, with its count). Every category keeps the full "needs <game>" label; the grid's minimum card width
-  fits the longest requirement in the current language. A side Card lists the versions as ListRows (the picture in `image`, "owned x2" as `trailing`)
+- **A racing trophy's villains** (#256, SuperChargers' Sky, Land and Sea Trophies): the sheet's "Captured" row names the
+  villains the trophy holds ("None yet"), and its Edit has one switch per villain it can capture (the catalogue's
+  `racing_villains`, four each), "Captured: it races in Racing"; Save writes them (`collection::SetTrophyVillains`). In
+  the game, Racing's driver select offers a captured villain with its own vehicle; the Kaos Trophy brings Kaos with no
+  switch. The racing villains and their vehicles are no toys: Add a figure never offers them and the shelf never shows a
+  dump of one (`Toy::FromTrophy`, the library's `List`). Check: `ArkeyanLauncherTest`'s `trophy` review, the screenshots
+  `73-trophy-sheet` and `74-trophy-edit`.
+- **Add a figure** (a Modal, Large): a game Select (the six games), a SearchField, a **Type** Select (as the bar's, led by
+  "Fits <seat>" when opened from a seat's `+`), one wide
+  card per character, as the Toy Box's: the element and type icons in a column, the picture, the name with the versions'
+  "+3" badge, then "Trap Master · owned x2" ("not owned", "owned"). The toys the game reads first, under "Works in <game>",
+  in the Toy Box's sections (each element, Kaos, then Minis, Traps, Vehicles, Creation Crystals, Magic Items, Adventure
+  Packs, Trophies), then "Later games" in one section, each card labelled "needs Giants" in place of the owned line until that
+  game is installed, then with the owned line as above (a SectionHeader each, with its count). Every category keeps the full "needs <game>" label; the grid's minimum card width
+  fits the longest requirement in the current language. The side Card starts with the toy's picture, its name and
+  "Fire · Giant". A side Card lists the versions as ListRows (the picture in `image`, "owned x2" as `trailing`)
   (the plain toy under its own name, then the variants the chosen game tells apart and the same-tag editions: a variant the game plays
   as the plain toy is not a row, `Catalogue::Read`); the plain toy makes the figure under the id the toy is sold with, and the
   toy's own entry in the catalogue (its `base` kind) is never a second row; the footer holds the optional name, "Put it on Player 1" after a Create, and Close then Create at the right (the dialog stays open after a Create, to make another). A toy with
-  versions has a "+3" badge on its card; the panel is titled "Versions", each row with its picture (the toy's own when
-  it has none) and its kind (an unknown kind from a newer `catalogue.json` shows as "Other"); the search also matches
+  versions has a "+3" badge on its card; the panel's list is titled "Versions", each row with its picture (the toy's own when
+  it has none), its kind (an unknown kind from a newer `catalogue.json` shows as "Other") and the game it came with
+  ("Series · Giants", `Catalogue::Origin`; a same-tag edition, the toy's own game); the search also matches
   the versions' names ("polar" finds Whirlwind, with Polar Whirlwind chosen).
   The picture of the sheet and of each version row is `collection::BestPicturePath` (the variant's own artwork when the
   game has one; Giants: 99, about 1000x960), fitted into its box by `CollectionPage::DrawPicture`; the shelf's cards
   keep the round portraits. Shot `41-giants-variant-sheet` shows a Series 2 Eruptor.
 - **Chevrons** are drawn, never typed: a Button's `trailing` icon (`ui::Icon::ChevronDown` / `ChevronUp`: Details, Put on the
   portal, Manage, Filters) and the Selects' own.
-- **Upgrades in Edit** (2026-10-26): `DrawUpgradeEditor`: the toy's upgrades by name (`collection::Upgrades`), the same
-  columns, rules and words as the Toy Box (`collection::ToggleUpgrade`...), All / None, the focused one's description;
-  the Edit fields scroll above the Save row. Save writes `upgrades` and Giants' Wow Pow (`wowPow`, the extra area's +0x06 bit 0, where Giants writes it when
-  Persephone sells it; the sheet works on `collection::EditorBits`, the field with bit 10 for the Wow Pow) only when they changed
-  (`MergeEditedStats`). The sheet shows a name once, and "Never" under Last played for a figure no game has written.
+- **Upgrades in Edit** (2026-10-26; one list per group 2026-11-29): `DrawUpgradeEditor`: the toy's upgrades by name
+  (`collection::Upgrades`), the same groups, rules and words as the Toy Box (`collection::ToggleUpgrade`...): one list
+  per group under its title, each a box with its price beside it and its description under it, the other path greyed
+  (not in SuperChargers and Imaginators, which keep both), All / None; the Edit fields scroll above the Save row. Save
+  writes `upgrades`, the Wow Pow (`wowPow`, the extra area's +0x06 bit 0) and the other path's (`otherPathUpgrades`,
+  +0x06 bits 1-3) only when they changed (`MergeEditedStats`; the editors work on `collection::EditorBits`). The sheet shows a name once, and "Never" under Last played for a figure no game has written.
 - **Texts** (2026-10-26): one short sentence per help line, no path or file name in running text, no help when the
   label is clear, errors as what happened then what to do. The intro of Add a figure, the Edit sheet's backup note,
   the empty-state bodies and the portal selector's tooltip were removed; the rules are in `launcher_ui.md`, "Writing".
@@ -244,12 +297,24 @@ At the first visit to the page (`CollectionPage::Open`):
   picture from a disc: SSA's potion, compass and paw icons), else `figures::GenerateIcon` (a shape, the element's colour, the
   variant's badge, initials for characters, and the Toy Box's mark for items, packs and sidekicks:
   `collection::KindGlyph`). Never an empty square.
+- **Select mode** (issue #187; `CollectionPage::StartSelecting`, `CollectionModel::DeleteCards` / `ResetCards`): opened
+  by the bar's **Select**, the pad's X on a card, or a Ctrl-click (Cmd-click on a Mac) on a card, which it ticks. A click
+  or A ticks or unticks a card (a swapper is one card), Shift-click ticks the range from the last one in the shelf's order,
+  **Select all** (Ctrl+A) every card the search and the filters show. Picks a later search or filter hides stay picked:
+  the bar under the shelf says so ("Picked: 7 (2 hidden)"), then Select all; Reset to new..., Delete..., Done on the
+  right. No sheet, drag or favorite star meanwhile; the star's corner holds the tick. One danger question for the batch
+  (the focus on Cancel), with how many sit on the portal for the next start: Delete empties their spots, as a single
+  delete does. A figure a game uses, or one with nothing to reset, is skipped; one toast says how many changed and how
+  many were skipped and why. The mode ends after the action, with Done, X, B or Escape (before anything else B does), or
+  when a seat is chosen for.
 - **Gamepad** (`docs/launcher_ui.md`, "Navigation model"): the d-pad moves in reading order (the seats, the bar, the
   tags, the shelf), A chooses (a seat: choose for it; a card: put it on the seat being chosen for, else its sheet), B goes back
-  (closes the overlay one step, stops choosing, clears the search; then to Home), X opens the sheet (on a seat with a figure:
-  takes it off), Y the search, LT / RT choose for the previous/next seat, LB / RB the main page before and after. Cards scrolled out of view aren't drawn; Manage and
+  (closes the overlay one step, leaves select mode, stops choosing, clears the search; then to Home), X on a card starts
+  select mode (Done in it; the sheet while choosing for a seat, and F2 on the keyboard; on a seat with a figure: takes it
+  off; on an empty seat: Add a figure for it), Y the search, LT / RT choose for the previous/next seat, LB / RB the main page before and after. Cards scrolled out of view aren't drawn; Manage and
   the sheet read the trash and the backups once per change of the collection. While a pad is in use a **PadLegend** closes the
-  page (LB RB Pages, X Take it off or Figure sheet, Y Search, LT RT Other seat, A Select, B Back), and a card's tooltip shows under the pointer only.
+  page (LB RB Pages, X Take it off, Add a figure, Select or Figure sheet, Y Search, LT RT Other seat, A Select, B Back;
+  in select mode X Done, A Tick, B Leave), and a card's tooltip shows under the pointer only.
   Settings pages (the launcher's and each game's) end with a PadLegend (A Select, B Back) under their scrolling column, and
   every dialog (`ui::EndModal`) with one (A Select, B Close).
 
@@ -267,6 +332,8 @@ At the first visit to the page (`CollectionPage::Open`):
   for the old one keeps the old bytes), Import size limit and a write that dies half-way, same-serial Import, Export that
   never overwrites, nickname and label rules, names (reserved, long, case-only), Tidy keeping the seated starter, and sixteen
   processes taking one lock (exactly one wins). `CollectionChecks` adds the lock of a live process that is not the game.
+- `ArkeyanLauncherTest` (`StarterPackChecks`, issue #247): each game's pack is its own box; the banner's rule (an empty
+  collection, another game's figure, a real portal, choosing for a seat, a character of the game).
 - `ArkeyanLauncherTest` (`CollectionChecks`): library, migration (originals intact, second pass copies none), stats,
   backups, restore, reset, duplicate, trash, import dedupe, JSON locks (live, stale), seats and `portal.txt`, live
   refresh, settings move, unknown toy naming, icons for every catalogue toy (and the family's mark on items and packs),
@@ -276,7 +343,9 @@ At the first visit to the page (`CollectionPage::Open`):
   values, changing games, and refusing an incompatible seat without changing `portal.txt`), the card's level ("Level 10"), and
   that Giants and Swap Force can be prepared but not the games without a runtime, **the swapper cards** (a swapper once on the
   shelf whichever half a search or a filter matches, one seat and two lines of `portal.txt` for it, a bottom first in the
-  file still one seat, Change the bottom, Delete and Undelete of both halves, a lone half deleted alone). Seat X: 12 of 12. Everything runs in a scratch
+  file still one seat, Change the bottom, Delete and Undelete of both halves, a lone half deleted alone), **select
+  mode's batches** (a swapper by either half and its seat emptied, a figure in use and an item with nothing to reset
+  skipped and counted). Seat X: 12 of 12. Everything runs in a scratch
   folder (`SKY_COLLECTION`, `SKY_SAVE_DIR`, `SKY_MIGRATE_FROM` set by the test).
 - Screenshots: `SKY_LAUNCHER_TEST_COLLECTION=1` with `SKY_LAUNCHER_SHOTS=<dir>` seeds a scratch `SKY_COLLECTION` (it
   refuses without it) and writes `20-collection` to `61-focus-seat`: the shelf, choosing for Player 1 and for the Magic
@@ -291,6 +360,12 @@ At the first visit to the page (`CollectionPage::Open`):
   to see them all), `54-mixed-swapper-sheet` and `55-add-swapper-versions` are written. Set `SKYLANDERS_DATA`
   to a folder holding the discs' cached pictures to see them (else the drawn icons). `62-trapteam-greyed` shows figures
   from several games with Trap Team selected, sorted by name, including the later figures greyed on the main shelf.
+  `71-select-mode` shows select mode with every card picked and some hidden by a filter, `72-select-delete` its question.
+  `73-trophy-sheet` is a Sky Trophy's sheet with the villains it captured, `74-trophy-edit` its Edit. `75-sheet-upgrades`
+  and `76-edit-upgrades` show Gill Grunt's upgrades in Giants (the end of the sheet's Details, then of Edit), from a
+  scratch `SKYLANDERS_DATA` holding Giants' `upgrades.json` when it has one.
+- `ArkeyanLauncherTest`'s `select` review (issue #187): the bar's Select, a tick and an untick, a Shift range, Select all
+  keeping a pick the search hides, one question deleting every pick and emptying its seat, the pad's X on a card and B.
 - End to end with the real game: seats prepared by the launcher, the game started with the same
   `SKY_COLLECTION`/`SKY_SAVE_DIR`, no `SKY_PORTAL_PLACE`: its log says which figures it took and the launcher shows the
   locks while it runs and the stats after.
@@ -334,6 +409,7 @@ every player seat of that game (the in-game quick swap wheel, hold Tab or View) 
 | Collection cards and seats, bottom inset, half chooser, Add a figure | `CollectionPage::Icon` / `DrawIcon` → `PortraitPath`, then `figures::GenerateIcon` |
 | Game-page portal panel, figure sheet and version rows | `DrawPicture` → `BestPicturePath`, then `DrawIcon` |
 | Swappers on cards, seats, sheets and Add a figure | `DrawSwapper` → `SwapperPicture`; incomplete art → individual top and bottom icons |
+| A trap holding a villain, on cards, seats and its sheet | `DrawIcon` / `DrawPicture` with `HeldVillain` → `TrapPicture`: the trap's picture with the villain's small at its bottom, centred |
 | In-game Toy Box, including its wheel | `collection::Portrait` / `Icon` / `PortraitPath`; large views use `BestPicturePath`, pairs use `SwapperPicture` |
 | Library icons at any size and disc-image callers | `PortraitPath`, including `DiscImagePath` |
 | Individual swapper halves | `HalfPicturePath` and the other picture APIs share the half → whole → generated order |

@@ -16,6 +16,8 @@ namespace launcher_report
         std::string computerName; // the machine's name ("MacBook-Pro.local"); empty when unknown
         std::string homeFolder;   // the account's home path (/Users/alice, C:\Users\alice, /home/alice)
         std::string isoFolder;    // the folder holding the chosen disc image
+        std::vector<std::string>
+            otherFolders; // the other folders launcher.ini names (each game's disc, the Games folder)
         std::string gamesFolder; // the Games folder ([launcher] games=, another drive's path); empty: the data folder
     };
 
@@ -26,6 +28,13 @@ namespace launcher_report
 
     // This machine's identity, with the disc image the launcher was given (empty: none).
     Identity CurrentIdentity(const std::string& iso);
+    // A text to paste in public (a game's log): redacted, the folders of the disc images it quotes included, and every
+    // folder of an external drive (its name is often the player's).
+    std::string Anonymous(const std::string& text, Identity identity);
+    // The folders launcher.ini names (each game's disc, the Games folder, a kit elsewhere), added to what is redacted.
+    void AddSettingsFolders(Identity& identity, const std::filesystem::path& settingsFile);
+    // Rewrites a log as Anonymous gives it, its time kept. True when it changed; a log that can't be rewritten stays whole.
+    bool AnonymiseFile(const std::filesystem::path& file, const Identity& identity);
 
     struct Versions
     {
@@ -48,7 +57,7 @@ namespace launcher_report
             runtimeFolder; // <data>/SSA: Arkeyan.log (SSARecomp.log from older kits), install.log, install-logs/
         std::filesystem::path logFolder; // <data>/logs: skylauncher-game.log, migration.log
         std::filesystem::path settingsFile; // <data>/launcher.ini
-        GameLog lastRun; // the last run's log (LastGameLog); empty: the newest in the two folders above
+        GameLog lastRun; // the run's log (only a game: it has none); empty: the newest in the two folders above
         Versions versions;
         std::string iso;
         std::string userName, computerName, homeFolder; // for the redaction

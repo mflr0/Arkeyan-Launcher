@@ -44,8 +44,8 @@ Collection's add flow while keeping the room open. Each player brings their own 
 brings the shared figures. The guest's figures occupy Player 2's seats in the game. The connection (good, fair or slow,
 the round trip and the input delay) appears once the guest is in; the host's frame rate and game languages head the room.
 Beside **Start** (host only) and **Leave**, one sentence says what the room waits for. **Leave** closes the room.
-Back, sidebar navigation and LB/RB keep it open, including when browsing another game, Collection or Settings. The **Room** row under the profile returns to the room's game and Online page; its second line
-shows waiting, connecting, friend present, readiness or starting. A refused guest leaves a notice in the host's room.
+Back, sidebar navigation and LB/RB keep it open, including when browsing another game, Collection or Settings. While a room is open, the profile row in the sidebar shows the room instead of "Change profile" and returns to
+the room's game and Online page; that line shows waiting, connecting, friend present, readiness or starting. A refused guest leaves a notice in the host's room.
 
 Away from the room, toasts announce a friend joining, becoming ready or leaving, the host starting, and a room ending
 with its reason. The room keeps polling on every page; a session started by the host launches from any page.

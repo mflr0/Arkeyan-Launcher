@@ -36,7 +36,6 @@ Dec	déc.
 \n- {} (media ID {:08X}, version {})	\n- {} (ID du média {:08X}, version {})
 Can't read the disc image ({}).{}	Impossible de lire l'image disque ({}).{}
 Test	Tester
-Custom packs folder	Dossier des packs personnalisés
 The copy failed	La copie a échoué
 The disc image isn't there. Choose it again.	L'image disque est introuvable. Choisissez-la à nouveau.
 That's a folder: choose the disc image (.iso).	C'est un dossier : choisissez l'image disque (.iso).
@@ -89,8 +88,6 @@ Choose disc	Choisir le disque
 Choose...	Choisir...
 Choose your {} disc image	Choisissez l'image disque de {}
 Clear caches	Vider les caches
-Clearing caches frees {}.	Vider les caches libère {}.
-Clearing caches frees {}; deleting saves and data frees {} more.	Vider les caches libère {} ; supprimer sauvegardes et données en libère {} de plus.
 Choose a key to change it.	Choisissez une touche pour la modifier.
 Close	Fermer
 Coming later	Bientôt
@@ -131,20 +128,15 @@ Couldn't create the shortcut	Impossible de créer le raccourci
 Create	Créer
 Credits	Crédits
 Data folder	Dossier de données
-Clean up	Nettoyage
 Delete saves and data	Supprimer sauvegardes et données
-Deleting saves and data frees {}.	Supprimer sauvegardes et données libère {}.
 Frees {}. Saves and settings are kept.	Libère {}. Les sauvegardes et les réglages sont gardés.
 Desktop shortcut	Raccourci sur le bureau
 Disc	Disque
-Disc image	Image disque
 Disc not found	Disque introuvable
 Downloading Arkeyan Launcher	Téléchargement d'Arkeyan Launcher
 Downloading the game tools	Téléchargement des outils du jeu
 Downloading tools	Téléchargement des outils
-Dump textures	Extraire les textures
 Stopping keeps the files already copied.	Arrêter garde les fichiers déjà copiés.
-Game art comes from your own disc.	Les images viennent de votre propre disque.
 Finding default.xex	Recherche de default.xex
 Fingerprinting default.xex (SHA-256)	Calcul de l'empreinte de default.xex (SHA-256)
 Finishing	Finalisation
@@ -185,6 +177,7 @@ Game	Jeu
 Game data	Données du jeu
 Game data damaged	Données du jeu endommagées
 Game installed: press PLAY	Jeu installé : appuyez sur JOUER
+{} is installed, but some movies or loading screens may show black. Reinstall it from its settings to try again.	{} est installé, mais certaines vidéos ou certains écrans de chargement peuvent rester noirs. Réinstallez-le depuis ses réglages pour réessayer.
 Game log copied	Journal du jeu copié
 Game settings	Réglages du jeu
 Game text	Textes du jeu
@@ -192,7 +185,6 @@ Game uninstalled	Jeu désinstallé
 Game voices	Voix du jeu
 Gamepad	Manette
 GitHub says: {}	GitHub répond : {}
-Custom texture packs	Packs de textures personnalisés
 HID portals	Portails HID
 Hide details	Masquer
 Hold to rebuild the game.	Maintenez pour reconstruire le jeu.
@@ -206,7 +198,6 @@ INSTALLATION INTERRUPTED	INSTALLATION INTERROMPUE
 INSTALLATION STOPPED	INSTALLATION ARRÊTÉE
 INSTALLING THE GAME	INSTALLATION DU JEU
 The test failed	Le test a échoué
-Toy Box keys	Commandes Toy Box
 UPDATING THE GAME	MISE À JOUR DU JEU
 INSTALLING...	INSTALLATION...
 The install stops and can resume later.	L'installation s'arrête ; vous pourrez la reprendre.
@@ -220,11 +211,9 @@ Interrupted: {} of {} copied	Interrompue : {} sur {} copiés
 Keep installing	Continuer l'installation
 Keyboard	Clavier
 Keyboard bindings reset	Touches du clavier réinitialisées
-Library	Bibliothèque
 Language	Langue
 Last checked {}	Dernière vérification : {}
 Later	Plus tard
-Launcher	Launcher
 Licenses	Licences
 Linking the game	Assemblage du jeu
 Log copied	Journal copié
@@ -257,7 +246,6 @@ Open logs folder	Dossier des journaux
 Auto-open Toy Box	Toy Box automatique
 Game files	Fichiers du jeu
 Opening the disc image	Ouverture de l'image disque
-Opens a new issue on GitHub	Ouvre un nouveau ticket sur GitHub
 Original resolution	Résolution d'origine
 The 3D scene at the console's size.	La scène 3D à la taille de la console.
 Edge smoothing	Lissage des bords
@@ -293,7 +281,6 @@ Remove	Retirer
 Remove the copy	Supprimer la copie
 The file stays where it is.	Le fichier reste en place.
 Repair the copy	Réparer la copie
-Replaces the game's textures with your pack.	Remplace les textures du jeu par celles de votre pack.
 Report	Signaler
 Report a bug	Signaler un bug
 Report a problem	Signaler un problème
@@ -331,7 +318,6 @@ Retry	Réessayer
 {} can't be verified, so it wasn't installed	{} ne peut pas être vérifié : rien n'a été installé
 {} points outside its GitHub release, so it wasn't installed	{} pointe en dehors de sa release GitHub : rien n'a été installé
 Save as...	Enregistrer sous...
-Save backups	Copies de secours des sauvegardes
 Saved gamepad (not connected)	Manette enregistrée (non connectée)
 Saves	Sauvegardes
 Saves and data deleted	Sauvegardes et données supprimées
@@ -357,7 +343,6 @@ Arkeyan Launcher {} is installed. Restart to use it.	Arkeyan Launcher {} est ins
 Something went wrong while {}.	Un problème est survenu pendant l'étape « {} ».
 Starting the installer	Démarrage de l'installateur
 Stop	Arrêter
-Support	Assistance
 System default	Langue du système
 Test the portal	Tester le portail
 Testing...	Test en cours...
@@ -426,7 +411,6 @@ The disc image is damaged. Copy the disc again.	L'image disque est endommagée. 
 The disc image is incomplete. Copy the disc again.	L'image disque est incomplète. Copiez à nouveau le disque.
 This disc image is {}, not {}.	Cette image disque est celle de {}, pas de {}.
 This game has no folder.	Ce jeu n'a pas de dossier.
-Anonymous: your names are removed. Save it, then add it to a GitHub issue.	Anonyme : vos noms sont retirés. Enregistrez-le, puis joignez-le à une issue GitHub.
 This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	C'est {}, mais cette version du disque n'est pas encore prise en charge (ID du média {:08X}, version {}).\n\nPrises en charge :{}
 This key is used by another action	Cette touche est déjà utilisée par une autre action
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	On dirait le disque {} de {}, mais il est endommagé ou modifié. Copiez à nouveau le disque.
@@ -467,7 +451,6 @@ What's new in {}	Nouveautés de {}
 Widescreen	Écran large
 Without a real portal, the game uses its virtual one (the Toy Box).	Sans vrai portail, le jeu utilise son portail virtuel (la Toy Box).
 Working	En cours
-For pack makers: saves the textures as DDS files.	Pour les créateurs de packs : enregistre les textures en DDS.
 Wrong disc	Mauvais disque
 Xbox One / Series	Xbox One / Series
 Xbox portal	Portail Xbox
@@ -513,7 +496,6 @@ maximum level	niveau maximum
 {} to level {}	{} avant le niveau {}
 {} · {}	{} · {}
 {} · {} played	{} · {} de jeu
-{} · {} upgrades	{} · {} améliorations
  (replaces {})	 (remplace {})
 0 to {}	0 à {}
 1 to {}	1 à {}
@@ -529,8 +511,6 @@ Later games	Jeux suivants
 Move to the trash	Mettre à la corbeille
 Move {} to the trash? It stays there for 30 days.	Mettre {} à la corbeille ? Elle y reste 30 jours.
 Name	Nom
-Name, element, game, level...	Nom, élément, jeu, niveau...
-On the portal for	Sur le portail pour
 No figures yet. Add one, or drop your figure files on the window.	Aucune figurine. Ajoutez-en une, ou déposez vos fichiers de figurines sur la fenêtre.
 Reset	Réinitialiser
 Restore a backup...	Restaurer une copie de secours...
@@ -627,6 +607,8 @@ Villain	Méchant
 The one this trap holds	Celui que ce piège contient
 Evolved	Évolué
 Its evolved look	Son apparence évoluée
+Captured	Capturés
+Captured: it races in Racing	Capturé : il court en mode Course
 {} · Evolved	{} · Évolué
 Hold if its game has quit.	Maintenez si son jeu est fermé.
 Hold to delete it for good.	Maintenez pour la supprimer pour de bon.
@@ -700,6 +682,11 @@ Silver	Argent
 Skylanders	Skylanders
 Standard	Standard
 Create the {} starter pack	Créer le starter pack {}
+No {} Skylanders yet	Aucun Skylander de {} pour l'instant
+Create starter pack	Créer le starter pack
+The starter pack is in your collection	Le starter pack est dans votre collection
+Already in your collection	Déjà dans votre collection
+Couldn't create the starter pack	Impossible de créer le starter pack
 SuperChargers	SuperChargers
 Swap Force bottoms	Swap Force (bas)
 Swap Force tops	Swap Force (haut)
@@ -739,6 +726,8 @@ needs {}	demande {}
 no hat	sans chapeau
 only what {} reads	seulement ce que {} lit
 owned x{}	possédé x{}
+owned	possédé
+not owned	non possédé
 the collection's index can't be written	l'index de la collection ne peut pas être écrit
 tidied	rangée
 Not available for {} yet	Pas encore disponible pour {}
@@ -757,6 +746,11 @@ Not available for {} yet	Pas encore disponible pour {}
 {}: {} taken off	{} : {} retirée
 Filters	Filtres
 Sort: {}	Tri : {}
+Sort by	Trier par
+Show only	Afficher seulement
+Category	Catégorie
+Minis	Minis
+Sort and filter	Trier et filtrer
 Clear all	Tout effacer
 Versions	Versions
 Change...	Changer...
@@ -778,7 +772,7 @@ On its own	Seul
 No other bottom to take.	Pas d'autre bas à prendre.
 No other top to take.	Pas d'autre haut à prendre.
 Couldn't change it: 	Impossible de le changer : 
-Changed	Changé
+Changed	Modifié
 UPDATE	MISE À JOUR
 Play without updating	Jouer sans mettre à jour
 {} · {} · ~{} min	{} · {} · ~{} min
@@ -945,7 +939,6 @@ yesterday	hier
 On the portal	Sur le portail
 Live	En direct
 {} · empty	{} · libre
-Not installed yet	Pas encore installé
 Installing · {}	Installation · {}
 Ready · {} played	Prêt · {} de jeu
 Show the game	Afficher le jeu
@@ -1055,7 +1048,7 @@ Edit my profile	Modifier mon profil
 Edit profile	Modifier le profil
 New profile	Nouveau profil
 Nickname	Surnom
-Picture	Photo
+Picture	Image
 Import an image...	Importer une image...
 Initials	Initiales
 Color	Couleur
@@ -1063,7 +1056,6 @@ Create the profile	Créer le profil
 Couldn't read this image	Impossible de lire cette image
 Welcome, {}	Bienvenue, {}
 Profiles	Profils
-Manage profiles	Gérer les profils
 Each has its own Toy Box, saves, keys and achievements.	Chacun a sa Toy Box, ses sauvegardes, ses touches et ses succès.
 {} (active)	{} (actif)
 Not played yet	Pas encore joué
@@ -1112,6 +1104,11 @@ Virtual	Virtuel
 Shield {}	Bouclier {}
 Weapon {}	Arme {}
 Level {} ({})	Niveau {} ({})
+Giant	Géant
+Trap Master	Maître des pièges
+SuperCharger	SuperCharger
+Sensei	Sensei
+Mini	Mini
 {} figure	{} figurine
 {} figures	{} figurines
 Knight	Chevalier
@@ -1139,7 +1136,6 @@ Real figure · on the portal	Vraie figurine · sur le portail
 Start a game first	Lancez d’abord un jeu
 The Toy Box in its own window, to keep beside the game	La Toy Box dans sa propre fenêtre, à garder à côté du jeu
 The other seats: in the Toy Box window	Les autres places : dans la fenêtre Toy Box
-The Toy Box window opens each time you play	La fenêtre Toy Box s’ouvre à chaque partie
 The game cannot read this figure there	Le jeu ne peut pas lire cette figurine ici
 The game did not find this figure	Le jeu n’a pas trouvé cette figurine
 The game has no virtual portal now	Le jeu n’a pas de portail virtuel pour l’instant
@@ -1226,10 +1222,7 @@ The disc image of {} is damaged	L'image disque de {} est endommagée
 Reset to defaults	Valeurs par défaut
 Hold to reset every key of this game.	Maintenez pour réinitialiser toutes les touches de ce jeu.
 Hold to reset every button of this game.	Maintenez pour réinitialiser tous les boutons de ce jeu.
-Use the global setting	Utiliser le réglage global
-Use the default	Utiliser la valeur par défaut
-Dimmed values follow Launcher settings.	Les valeurs grisées suivent les Réglages du launcher.
-Games use these unless their own settings change them.	Les jeux les utilisent, sauf si leurs propres réglages les changent.
+Games use these unless their own settings change them.	Tous les jeux les utilisent, sauf ceux qui ont leurs propres réglages.
 Buttons	Boutons
 Stats / Info	Stats / Infos
 
@@ -1246,7 +1239,7 @@ Toy Box in the game: {}, or {} on a controller.	Toy Box en jeu : {}, ou {} sur 
 
 # Figure pictures (Settings > Launcher > Collection, the figure sheet).
 Figure pictures	Images des figurines
-Which game's pictures the figures show.	Le jeu dont les figurines prennent les images.
+Which game's pictures the figures show.	Le jeu d'où viennent les images des figurines.
 Original game	Jeu d'origine
 Newest game	Jeu le plus récent
 Figure picture	Image de la figurine
@@ -1494,3 +1487,51 @@ Your own copy, as an .rvz	Votre exemplaire au format .rvz
 Wii disc image (.rvz)	Image de disque Wii (.rvz)
 Xbox 360 disc image (.iso)	Image de disque Xbox 360 (.iso)
 Or drop your .rvz on this window. It stays on this computer.	Ou déposez votre .rvz sur cette fenêtre. Il reste sur cet ordinateur.
+Search {} figure	Rechercher parmi {} figurine
+Search {} figures	Rechercher parmi {} figurines
+Back to the common setting	Reprendre le réglage commun
+A dot marks what was changed for this game.	Un point signale les réglages propres à ce jeu.
+Sound and language	Son et langue
+Repair or uninstall	Réparer ou désinstaller
+Get started	Pour commencer
+Choose a disc	Choisir un disque
+Drop an .iso here, or choose it.	Déposez un .iso ici ou choisissez-le.
+1. Choose a disc   2. Install   3. Play	1. Choisir un disque   2. Installer   3. Jouer
+Save the report	Enregistrer le rapport
+Open GitHub	Ouvrir GitHub
+Anonymous: your names are removed.	Anonyme : vos noms sont retirés.
+Attach the saved report to the issue.	Joignez le rapport enregistré à l'issue GitHub.
+See what the report contains	Voir ce que contient le rapport
+General	Général
+Help	Aide
+Keys for all games	Touches pour tous les jeux
+Toy Box shortcuts	Raccourcis de la Toy Box
+Manage profiles...	Gérer les profils...
+Folder	Dossier
+Caches	Caches
+Saves and data	Sauvegardes et données
+Frees {}.	Libère {}.
+Fits {}	Va sur {}
+Use the default	Utiliser la valeur par défaut
+That file is not a disc the launcher can use	Ce fichier n'est pas un disque que le launcher peut utiliser
+
+# Collection: select mode (several figures reset or deleted at once)
+Pick several figures to reset or delete them	Choisir plusieurs figurines à remettre à neuf ou à supprimer
+Click: tick · Shift-click: tick a range	Clic : cocher · Maj-clic : cocher une plage
+Done	Terminé
+Tick	Cocher
+Picked: {} ({} hidden)	Choisies : {} ({} masquées)
+Picked: {}	Choisies : {}
+Select all	Tout choisir
+Reset {} figures to new? Level, gold and upgrades are lost.	Remettre {} figurines à neuf ? Niveau, or et améliorations seront perdus.
+Move {} figures to the trash? They stay there for 30 days.	Mettre {} figurines à la corbeille ? Elles y restent 30 jours.
+One is on the portal for the next start: its spot empties.	Une est sur le portail au prochain lancement : sa place se vide.
+{} are on the portal for the next start: their spots empty.	{} sont sur le portail au prochain lancement : leurs places se vident.
+Reset to new: {}	Remises à neuf : {}
+Moved to the trash: {}	Mises à la corbeille : {}
+skipped, in use: {}	ignorées, en cours d'utilisation : {}
+skipped, nothing to reset: {}	ignorées, rien à remettre à neuf : {}
+Couldn't change {} of them: {}	{} n'ont pas pu être modifiées : {}
+Soul Gem	Gemme d'âme
+Shield	Bouclier
+Weapon	Arme

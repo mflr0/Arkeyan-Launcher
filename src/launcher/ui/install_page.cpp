@@ -100,6 +100,13 @@ namespace launcher_ui
         return slot.disc == DiscState::Ready && slot.installed.runtime.empty() && slot.ownRuntime.empty();
     }
 
+    bool App::GameInstalled(std::string_view id) const
+    {
+        return std::any_of(m_slots.begin(), m_slots.end(), [&](const auto& slot) {
+            return slot->game.id == id && (!slot->installed.runtime.empty() || !slot->ownRuntime.empty());
+        });
+    }
+
     bool App::UpdateAvailable() const { return UpdateAvailable(*m_s); }
 
     bool App::UpdateAvailable(const GameSlot& slot) const
@@ -537,7 +544,13 @@ namespace launcher_ui
             // What the install wrote, for the file check at the next starts.
             m_integrity.WriteGameList(GameInstallFolder(m_s->installSha), datadir::FromText(progress.runtime));
             std::erase_if(m_findings, [&](const IntegrityFinding& finding) { return finding.id == m_s->game.id; });
-            Toast(Tr("Game installed: press PLAY"), ui::ToastKind::Success);
+            if (progress.moviesIncomplete)
+                Toast(Tf("{} is installed, but some movies or loading screens may show black. Reinstall it from its "
+                         "settings to try again.",
+                          m_s->game.name),
+                    ui::ToastKind::Warning);
+            else
+                Toast(Tr("Game installed: press PLAY"), ui::ToastKind::Success);
             m_s->installView = false;
             RefreshInstall();
         }
@@ -1071,7 +1084,7 @@ namespace launcher_ui
                      : name == "control-home"     ? Page::Home
                      : name == "control-settings" ? Page::Settings
                                                   : Page::Play;
-            m_gameTab = GameTab::Game;
+            ShowGameTab(GameTab::Manage, GameSection::Repair);
             m_testStep++;
             settledFrames = 0;
             m_testBegan = now + 200;
@@ -1165,7 +1178,7 @@ namespace launcher_ui
             break;
         case 6:
             m_page = Page::GameSettings;
-            m_gameTab = GameTab::Game;
+            ShowGameTab(GameTab::Manage, GameSection::Repair);
             m_testAt = now + 400;
             break;
         case 7:

@@ -8,11 +8,11 @@
 
 namespace ui
 {
-    // A row of words, the selected one bold with an accent line under it. LB / RB (the pad's bumpers) change tab, and their
+    // A row of words, the selected one bold with an accent line under it. LT / RT (the pad's triggers) change tab, and their
     // key caps show at the row's ends while a pad is in use.
     struct TabsOptions
     {
-        bool bumpers = true;       // LB / RB change tab
+        bool bumpers = true;       // LT / RT change tab
         bool focusSelected = false; // the selected tab takes the keyboard and pad focus this frame
         bool showFocus = false;     // and shows its ring
     };
@@ -21,20 +21,20 @@ namespace ui
         None,
         Click,
         Bumper
-    }; // Bumper: by LB / RB
+    }; // Bumper: by LT / RT
     TabChange Tabs(const char* id, std::span<const char* const> labels, int* current, const TabsOptions& options = {});
 
     // Two to four exclusive choices side by side, in one track (a short list that fits: "30 / 60", "Grid / List").
     bool Segmented(
         const char* id, std::span<const char* const> labels, int* current, float width = 0, bool disabled = false);
 
-    // A closed box with the chosen value and a chevron; its list opens under it. Between BeginSelect (true while open) and
-    // EndSelect, one SelectOption per choice: the chosen one has a check.
+    // A closed box with the chosen value and a chevron; its list, as wide as the box, opens under it, or above
+    // when it does not fit below. Between BeginSelect (true while open) and EndSelect, one SelectOption per choice
+    // (height::Normal): the chosen one has a check at its right.
     struct SelectOptions
     {
         float width = -1; // < 0: the available width
         bool disabled = false;
-        bool inherited = false; // the value comes from elsewhere (the global layout): the closed box's text dimmed
     };
     bool BeginSelect(const char* id, const char* preview, const SelectOptions& options = {});
     float SelectWidth(const char* longest); // a select as narrow as can show `longest` uncut

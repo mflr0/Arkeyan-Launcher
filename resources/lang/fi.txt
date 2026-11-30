@@ -74,7 +74,6 @@ Anisotropic 16x	Anisotrooppinen 16x
 Anisotropic 2x	Anisotrooppinen 2x
 Anisotropic 4x	Anisotrooppinen 4x
 Anisotropic 8x	Anisotrooppinen 8x
-Anonymous: your names are removed. Save it, then add it to a GitHub issue.	Anonyymi: nimesi poistetaan. Tallenna raportti ja liitä se GitHub-issueen.
 Appears once the game's disc is checked.	Näkyy, kun pelin levy on tarkistettu.
 Apr	huhti
 Arkeyan Launcher can't remove itself from here: delete it by hand.	Arkeyan Launcher ei voi poistaa itseään täältä: poista se käsin.
@@ -169,13 +168,10 @@ Choose your {} disc image	Valitse pelin {} levykuva
 Choose...	Valitse...
 Chrome	Chrome
 Circle	Ympyrä
-Clean up	Siivoa
 Clear all	Tyhjennä kaikki
 Clear caches	Tyhjennä välimuistit
 Clear search and filters	Tyhjennä haku ja suodattimet
 Clear the figures	Poista hahmot
-Clearing caches frees {}.	Välimuistien tyhjennys vapauttaa {}.
-Clearing caches frees {}; deleting saves and data frees {} more.	Välimuistien tyhjennys vapauttaa {}; tallennusten ja tietojen poisto vapauttaa {} lisää.
 Click or turn the wheel	Klikkaa tai pyöritä rullaa
 Click, then press a mouse button or turn the wheel (Escape cancels).	Klikkaa ja paina hiiren painiketta tai pyöritä rullaa (Escape peruu).
 Click: put it on {}	Klikkaa: aseta paikalle {}
@@ -248,6 +244,11 @@ Couldn't write to the game folder.	Pelikansioon ei voitu kirjoittaa.
 Create	Luo
 Create the profile	Luo profiili
 Create the {} starter pack	Luo pelin {} aloituspaketti
+No {} Skylanders yet	Ei vielä Skylandereita pelistä {}
+Create starter pack	Luo aloituspaketti
+The starter pack is in your collection	Aloituspaketti on kokoelmassasi
+Already in your collection	Jo kokoelmassasi
+Couldn't create the starter pack	Aloituspakettia ei voitu luoda
 Create {}	Luo: {}
 Created {}	Luotu: {}
 Creation Crystals	Luomiskristallit
@@ -266,7 +267,6 @@ Delete	Poista
 Delete saves and data	Poista tallennukset ja tiedot
 Delete...	Poista...
 Deleted figures are kept 30 days.	Poistetut hahmot säilyvät 30 päivää.
-Deleting saves and data frees {}.	Tallennusten ja tietojen poisto vapauttaa {}.
 Designed by dorydev, made by mflr0, UI/UX by Gumelia.	Suunnittelu: dorydev, toteutus: mflr0, UI/UX: Gumelia.
 Desktop shortcut	Työpöydän pikakuvake
 Desktop shortcuts	Työpöydän pikakuvakkeet
@@ -274,7 +274,6 @@ Details	Tiedot
 Difficulty	Vaikeustaso
 Disc	Levy
 Disc checked	Levy tarkistettu
-Disc image	Levykuva
 Disc not found	Levyä ei löytynyt
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Kaksinkertaistaa pelin tekstuurit levyltäsi. Noin {} levytilaa, muutama minuutti.
 Down	Alas
@@ -286,7 +285,6 @@ Drag Arkeyan Launcher to Applications, replacing the old one.	Vedä Arkeyan Laun
 Drift (vehicle)	Drift (ajoneuvo)
 Drop figure files or a folder on the window.	Pudota hahmotiedostot tai kansio ikkunaan.
 Drop to 30 FPS when needed	Laske 30 FPS:ään tarvittaessa
-Dump textures	Vie tekstuurit
 Duplicate	Monista
 Duplicated: 	Monistettu: 
 Each has its own Toy Box, saves, keys and achievements.	Jokaisella on oma Toy Box, tallennukset, näppäimet ja saavutukset.
@@ -335,7 +333,6 @@ Finishing	Viimeistellään
 Fire	Tuli
 Flocked	Samettinen
 Folders	Kansiot
-For pack makers: saves the textures as DDS files.	Pakettien tekijöille: tallentaa tekstuurit DDS-tiedostoina.
 For {}	Pelille {}
 Forward side button	Etusivupainike
 Found	Löytyi
@@ -372,7 +369,6 @@ Width	Leveys
 Height	Korkeus
 {} or more	{} tai enemmän
 Game	Peli
-Game art comes from your own disc.	Pelin grafiikka tulee omalta levyltäsi.
 Game data	Pelin tiedot
 Game data copies	Pelitietojen kopiot
 Game data damaged	Pelin tiedot vioittuneet
@@ -381,6 +377,7 @@ Game data damaged: using the disc image.	Pelin tiedot vioittuneet: käytetään 
 Game data damaged: {}	Pelin tiedot vioittuneet: {}
 Game files	Pelitiedostot
 Game installed: press PLAY	Peli asennettu: paina PELAA
+{} is installed, but some movies or loading screens may show black. Reinstall it from its settings to try again.	{} on asennettu, mutta jotkin videot tai latausruudut voivat näkyä mustina. Asenna se uudelleen sen asetuksista yrittääksesi uudelleen.
 Game kit not found. Put the skylanders-kit folder next to Arkeyan Launcher, then press Retry.	Pelikittiä ei löytynyt. Laita skylanders-kit-kansio samaan kansioon kuin Arkeyan Launcher ja paina Yritä uudelleen.
 Game language	Pelin kieli
 Game log	Pelin loki
@@ -401,7 +398,6 @@ GitHub says: {}	GitHub sanoo: {}
 Glow in the Dark	Glow in the Dark
 Gold	Kulta
 Greek	kreikka
-Custom texture packs	Omat tekstuuripaketit
 Use HD textures	Käytä HD-tekstuureja
 HD textures ready	HD-tekstuurit valmiit
 HD textures removed	HD-tekstuurit poistettu
@@ -457,6 +453,8 @@ They are made when the game is installed.	Ne tehdään, kun peli asennetaan.
 It plays on {} without the launcher or the disc image, with the same saves and settings as the installed game. It never updates: to update it, export it again. Up to {}.	Se toimii ilman käynnistintä tai levykuvaa (alusta: {}), samoilla tallennuksilla ja asetuksilla kuin asennettu peli. Se ei päivity: päivitä viemällä se uudelleen. Enintään: {}.
 Item or adventure	Esine
 Its evolved look	Sen kehittynyt ulkoasu
+Captured	Vangitut
+Captured: it races in Racing	Vangittu: se kilpailee kilpa-ajotilassa
 Its name	Sen nimi
 Jan	tammi
 Japanese	japani
@@ -477,7 +475,6 @@ Last played	Viimeksi pelattu
 Last played: {}	Viimeksi pelattu: {}
 Later	Myöhemmin
 Later games	Myöhemmät pelit
-Launcher	Launcher
 Launcher settings	Launcher-asetukset
 Left	Vasen
 Left Alt	Vasen Alt
@@ -488,7 +485,6 @@ Left click: attack 1. Right click: attack 2. The game keeps the pointer.	Vasen k
 Legendary	Legendaarinen
 Level in {}	Taso pelissä {}
 Level {}	Taso {}
-Library	Kirjasto
 Licenses	Lisenssit
 Life	Elo
 Light	Valo
@@ -509,7 +505,6 @@ Magic item	Esine
 Making the HD textures	Tehdään HD-tekstuureja
 Making the HD textures. You can keep using the launcher; the game waits.	Tehdään HD-tekstuureja. Voit jatkaa käynnistimen käyttöä; peli odottaa.
 Manage	Hallitse
-Manage profiles	Hallitse profiileja
 Mar	maalis
 Mark as not in use	Merkitse vapaaksi
 Mark as not in use · {}	Merkitse vapaaksi · {}
@@ -536,7 +531,6 @@ My Team	Oma tiimi
 Name	Nimi
 Name (optional)	Nimi (valinnainen)
 Name this toy	Nimeä tämä lelu
-Name, element, game, level...	Nimi, elementti, peli, taso...
 Named: shown at the next start	Nimetty: näkyy seuraavassa käynnistyksessä
 Native PC ports	Natiivit PC-portit
 Native PC ports of Skylanders. No game code or art: it comes from your disc.	Skylandersin natiivit PC-portit. Ei pelikoodia eikä grafiikkaa: ne tulevat levyltäsi.
@@ -580,7 +574,6 @@ Not enough space: {} needed, {} free.	Tilaa ei ole tarpeeksi: tarvitaan {}, vapa
 Not for this game	Ei tälle pelille
 Not for {}	Ei pelille {}
 Not in the catalog. Name one to show it.	Ei luettelossa. Nimeä se, niin se näkyy.
-Not installed yet	Ei vielä asennettu
 Not needed: the game plays from its copied data.	Ei tarvita: peli toimii kopioiduilla tiedoillaan.
 Not now	Ei nyt
 Not played yet	Ei vielä pelattu
@@ -598,7 +591,6 @@ Older folders	Vanhemmat kansiot
 On	Päällä
 On its own	Omillaan
 On the portal	Portaalissa
-On the portal for	Portaalissa pelille
 On the portal in {}: read-only	Portaalissa pelissä {}: vain luku
 On the wheel	Pyörässä
 On the wheel: {}	Pyörässä: {}
@@ -610,7 +602,6 @@ Open logs folder	Avaa lokikansio
 Open the Toy Box	Avaa Toy Box
 Open the folder	Avaa kansio
 Opening the disc image	Avataan levykuvaa
-Opens a new issue on GitHub	Avaa uuden issuen GitHubissa
 Opens the Toy Box when the game asks for a figure.	Avaa Toy Boxin, kun peli pyytää hahmoa.
 Keep a copy of real toys	Säilytä kopio oikeista hahmoista
 Play each toy you put on the portal later, without it.	Pelaa myöhemmin jokaisella portaalille asettamallasi hahmolla ilman sitä.
@@ -699,7 +690,6 @@ Repair builds the game again from your disc.	Korjaus rakentaa pelin uudelleen le
 Repair downloads the game tools again.	Korjaus lataa pelityökalut uudelleen.
 Repair needs the disc of {}	Korjaus tarvitsee pelin {} levyn
 Repair the copy	Korjaa kopio
-Replaces the game's textures with your pack.	Korvaa pelin tekstuurit omalla paketillasi.
 Report	Raportoi
 Report a bug	Ilmoita virheestä
 Report a problem	Ilmoita ongelmasta
@@ -731,7 +721,6 @@ Same	Sama
 Same as text	Sama kuin teksti
 Save	Tallenna
 Save as...	Tallenna nimellä...
-Save backups	Tallennuskopiot
 Save to Desktop	Tallenna työpöydälle
 Saved	Tallennettu
 Saved gamepad (not connected)	Tallennettu peliohjain (ei kytketty)
@@ -769,6 +758,11 @@ Skylanders, Spyro and Activision are trademarks of Activision Publishing, Inc. T
 Some figures are marked as in use, but their game is not running.	Joitakin hahmoja on merkitty käytössä oleviksi, mutta niiden peli ei ole käynnissä.
 Something went wrong while {}.	Jokin meni pieleen vaiheessa: {}.
 Sort: {}	Lajittelu: {}
+Sort by	Lajitteluperuste
+Show only	Näytä vain
+Category	Luokka
+Minis	Minit
+Sort and filter	Lajittele ja suodata
 Space	Välilyönti
 Speakers	Kaiuttimet
 Special Power / Back	Erikoisvoima / Takaisin
@@ -782,7 +776,6 @@ Stopping keeps the files already copied.	Pysäyttäminen säilyttää jo kopioid
 Stopping...	Pysäytetään...
 Strong	Voimakas
 SuperChargers	SuperChargers
-Support	Tuki
 Swap Force bottoms	Swap Force -alaosat
 Swap Force tops	Swap Force -yläosat
 Swapper	Swapper
@@ -795,7 +788,6 @@ Test	Testaa
 Test the portal	Testaa portaali
 Testing...	Testataan...
 Texture filtering	Tekstuurien suodatus
-Custom packs folder	Omien pakettien kansio
 That's a folder: choose the disc image (.iso).	Tämä on kansio: valitse levykuva (.iso).
 The 3D scene at the console's size.	3D-kuva konsolin koossa.
 The HD textures stopped before they were made.	HD-tekstuurit pysähtyivät ennen valmistumista.
@@ -871,7 +863,6 @@ Total	Yhteensä
 Touchpad	Kosketuslevy
 Toy	Lelu
 Toy Box	Toy Box
-Toy Box keys	Toy Boxin näppäimet
 Toy type {}	Lelun tyyppi {}
 Translating the game code	Käännetään pelikoodia
 Translating the shaders	Käännetään varjostimia
@@ -996,6 +987,8 @@ no hat	ei hattua
 nothing yet	ei vielä mitään
 only what {} reads	vain se, mitä {} lukee
 owned x{}	omistettu x{}
+owned	omistettu
+not owned	ei omistettu
 plays as {0} in {1}	nimellä {0} pelissä {1}
 plays as {}	pelataan nimellä {}
 portal	portaali
@@ -1061,7 +1054,6 @@ yesterday	eilen
 {} · type {} · variant {:04X}	{} · tyyppi {} · variantti {:04X}
 {} · {}	{} · {}
 {} · {} played	{} · pelattu {}
-{} · {} upgrades	{} · päivityksiä {}
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{} %
@@ -1084,6 +1076,11 @@ Virtual	Virtuaali
 Shield {}	Kilpi {}
 Weapon {}	Ase {}
 Level {} ({})	Taso {} ({})
+Giant	Giant
+Trap Master	Ansamestari
+SuperCharger	SuperCharger
+Sensei	Sensei
+Mini	Mini
 {} figure	{} hahmo
 {} figures	{} hahmoa
 Knight	Ritari
@@ -1111,7 +1108,6 @@ Real figure · on the portal	Oikea hahmo · portaalissa
 Start a game first	Käynnistä ensin peli
 The Toy Box in its own window, to keep beside the game	Toy Box omassa ikkunassaan, pelin vieressä
 The other seats: in the Toy Box window	Muut paikat: Toy Box -ikkunassa
-The Toy Box window opens each time you play	Toy Box -ikkuna avautuu aina kun pelaat
 The game cannot read this figure there	Peli ei voi lukea tätä hahmoa siinä
 The game did not find this figure	Peli ei löytänyt tätä hahmoa
 The game has no virtual portal now	Pelillä ei ole nyt virtuaaliportaalia
@@ -1197,9 +1193,6 @@ The disc image of {} is damaged	Pelin {} levykuva on vioittunut
 Reset to defaults	Palauta oletukset
 Hold to reset every key of this game.	Pidä pohjassa nollataksesi tämän pelin kaikki näppäimet.
 Hold to reset every button of this game.	Pidä pohjassa nollataksesi tämän pelin kaikki painikkeet.
-Use the global setting	Käytä yleistä asetusta
-Use the default	Käytä oletusta
-Dimmed values follow Launcher settings.	Himmennetyt arvot seuraavat Launcher-asetuksia.
 Games use these unless their own settings change them.	Pelit käyttävät näitä, elleivät niiden omat asetukset muuta niitä.
 Buttons	Painikkeet
 Stats / Info	Tilastot / Tiedot
@@ -1465,3 +1458,51 @@ Your own copy, as an .rvz	Oma kopiosi .rvz-muodossa
 Wii disc image (.rvz)	Wii-levykuva (.rvz)
 Xbox 360 disc image (.iso)	Xbox 360 -levykuva (.iso)
 Or drop your .rvz on this window. It stays on this computer.	Tai pudota .rvz tähän ikkunaan. Se pysyy tällä tietokoneella.
+Search {} figure	Hae {} hahmosta
+Search {} figures	Hae {} hahmosta
+Back to the common setting	Palaa yhteiseen asetukseen
+A dot marks what was changed for this game.	Piste merkitsee tätä peliä varten muutetut asetukset.
+Sound and language	Ääni ja kieli
+Repair or uninstall	Korjaa tai poista asennus
+Get started	Aloita
+Choose a disc	Valitse levy
+Drop an .iso here, or choose it.	Pudota .iso tähän tai valitse se.
+1. Choose a disc   2. Install   3. Play	1. Valitse levy   2. Asenna   3. Pelaa
+Save the report	Tallenna raportti
+Open GitHub	Avaa GitHub
+Anonymous: your names are removed.	Nimetön: nimesi poistetaan.
+Attach the saved report to the issue.	Liitä tallennettu raportti issueen.
+See what the report contains	Katso, mitä raportti sisältää
+General	Yleiset
+Help	Ohje
+Keys for all games	Kaikkien pelien näppäimet
+Toy Box shortcuts	Toy Boxin pikanäppäimet
+Manage profiles...	Hallitse profiileja...
+Folder	Kansio
+Caches	Välimuistit
+Saves and data	Tallennukset ja tiedot
+Frees {}.	Vapauttaa {}.
+Fits {}	Sopii paikalle: {}
+Use the default	Käytä oletusta
+That file is not a disc the launcher can use	Tiedosto ei ole levy, jota launcher voi käyttää
+
+# Collection: select mode (several figures reset or deleted at once)
+Pick several figures to reset or delete them	Valitse useita hahmoja nollattavaksi tai poistettavaksi
+Click: tick · Shift-click: tick a range	Klikkaa: merkitse · Vaihto-klikkaa: merkitse väli
+Done	Valmis
+Tick	Merkitse
+Picked: {} ({} hidden)	Valittu: {} ({} piilossa)
+Picked: {}	Valittu: {}
+Select all	Valitse kaikki
+Reset {} figures to new? Level, gold and upgrades are lost.	Nollataanko {} hahmoa uudeksi? Taso, kulta ja päivitykset menetetään.
+Move {} figures to the trash? They stay there for 30 days.	Siirretäänkö {} hahmoa roskakoriin? Ne säilyvät siellä 30 päivää.
+One is on the portal for the next start: its spot empties.	Yksi on portaalilla seuraavassa käynnistyksessä: sen paikka tyhjenee.
+{} are on the portal for the next start: their spots empty.	{} on portaalilla seuraavassa käynnistyksessä: niiden paikat tyhjenevät.
+Reset to new: {}	Nollattu uudeksi: {}
+Moved to the trash: {}	Siirretty roskakoriin: {}
+skipped, in use: {}	ohitettu, käytössä: {}
+skipped, nothing to reset: {}	ohitettu, ei nollattavaa: {}
+Couldn't change {} of them: {}	{} ei voitu muuttaa: {}
+Soul Gem	Sielukivi
+Shield	Kilpi
+Weapon	Ase

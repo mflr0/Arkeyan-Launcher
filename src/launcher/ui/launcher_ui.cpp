@@ -14,6 +14,7 @@
 #include "launcher/problem_report.h"
 #include "launcher/single_instance.h"
 #include "launcher/ui/launcher_app.h"
+#include "launcher/ui/components/cards.h"
 #include "shared/collection/datadir.h"
 #include "shared/embedded_fonts.h"
 #include "assets/launcher_assets.h"
@@ -148,7 +149,8 @@ namespace launcher_ui
 
     ImTextureRef Ref(SDL_Texture* texture) { return ImTextureRef(ImTextureID(intptr_t(texture))); }
 
-    std::string ChooseIsoDialog(SDL_Window* window, const GameInfo& game, const std::string& previous)
+    std::string ChooseIsoDialog(
+        SDL_Window* window, const GameInfo& game, const std::string& previous, const char* prompt = nullptr)
     {
         const SDL_DialogFileFilter filters[] = {
             game.platform == GamePlatform::Wii ? SDL_DialogFileFilter{ Tr("Wii disc image (.rvz)"), "rvz" }
@@ -164,7 +166,7 @@ namespace launcher_ui
         SDL_SetPointerProperty(
             properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, const_cast<SDL_DialogFileFilter*>(filters));
         SDL_SetNumberProperty(properties, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, 1);
-        std::string title = Tf("Choose your {} disc image", game.name);
+        std::string title = prompt != nullptr ? prompt : Tf("Choose your {} disc image", game.name);
         SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, title.c_str());
         SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
         if (!previous.empty())
@@ -512,7 +514,12 @@ namespace launcher_ui
         m_github = CreateGitHubMarkTexture(m_renderer, 128);
         m_discord = CreateMarkTexture(m_renderer, 128, DiscordMark());
         if (!ToyboxWindow()) // the window shows what the game reads, from the game itself
+        {
             m_portal.Start();
+            if (m_shots
+                    .empty()) // what older launchers and games started without this one left (not in screenshot runs)
+                CleanGameLogsInBackground(datadir::FromText(m_configPath));
+        }
         return true;
     }
 
@@ -583,6 +590,7 @@ namespace launcher_ui
         m_launchPending = false;
         if (FindEnabledGame(game.id, m_config) == nullptr)
             return;
+        CancelCaptures(); // a key waited for belongs to the game shown
         m_s = &SlotFor(game);
         SeedGameVideo(m_config, game.id);
         SetActiveGame(game.id);
@@ -657,6 +665,27 @@ namespace launcher_ui
         m_s = shown;
         SetActiveGame(m_s->game.id);
         RunDiscChecks();
+        // A disc given on Home names no game: the one it holds is taken without asking.
+        if (!m_homeDisc.empty())
+        {
+            if (m_s->discPath != m_homeDisc)
+                m_homeDisc.clear(); // the player went on to something else
+            else if (m_s->disc != DiscState::Verifying)
+            {
+                const std::string given = m_homeDisc;
+                m_homeDisc.clear();
+                if (m_s->disc == DiscState::Failed && m_s->check.status == GameSourceStatus::WrongGame &&
+                    FindEnabledGame(m_s->check.otherGame, m_config) != nullptr)
+                    UseDiscForOtherGame();
+                else if (m_s->disc == DiscState::Failed)
+                {
+                    // The player never chose this game for that file: it goes back to the disc it had.
+                    Toast(Tr("That file is not a disc the launcher can use"), ui::ToastKind::Error);
+                    if (SettingGet(m_config, m_s->game.id, "iso") != given)
+                        StartGameDisc();
+                }
+            }
+        }
     }
 
     void App::Shutdown()
@@ -938,8 +967,10 @@ namespace launcher_ui
                 Toast(Tr("Wait for the installation to finish"));
             else if (event.drop.data != nullptr)
             {
+                m_homeDisc = m_page == Page::Home ? event.drop.data : "";
                 CloseOnlineForDisc();
-                GoTo(Page::Play);
+                CancelCaptures();
+                m_page = Page::Play;
                 StartVerify(event.drop.data);
             }
             break;
@@ -980,7 +1011,9 @@ namespace launcher_ui
                 usable.h);
         }
 
-        SDL_SetWindowMinimumSize(m_window, int(WindowMinW * m_uiScale), int(WindowMinH * m_uiScale));
+        const bool toybox = ToyboxWindow(); // its own minimum (toybox_window.cpp): it sits beside the game
+        SDL_SetWindowMinimumSize(
+            m_window, int((toybox ? 640 : WindowMinW) * m_uiScale), int((toybox ? 480 : WindowMinH) * m_uiScale));
         if (resize && !(SDL_GetWindowFlags(m_window) & SDL_WINDOW_FULLSCREEN))
         {
             int w = int(WindowW * m_uiScale), h = int(WindowH * m_uiScale);
@@ -1184,6 +1217,11 @@ namespace launcher_ui
         UpdatePresence(now);
         if (!ended)
             return;
+        if (m_shots.empty()) // before a crash's dialog offers them
+        {
+            WaitGameLogs();
+            CleanGameLogs(datadir::FromText(m_configPath));
+        }
         // The game writes its own section of its settings file (the F3 menu): read it again, or the next save here would put
         // back the values from before the game (a profile's own file is handed back to launcher.ini and the profile's).
         if (GameSettingsPath() == m_configPath)
@@ -1584,9 +1622,17 @@ namespace launcher_ui
         m_columnAt = ImGui::GetCursorScreenPos();
         m_columnWidth = width;
         const float legendH = m_columnLegend ? ui::height::Normal + ImGui::GetStyle().ItemSpacing.y : 0;
+        // alwaysScrollbar keeps the bar's room (the card is as wide on every tab), but nothing to scroll shows no bar.
+        const bool hideBar = alwaysScrollbar && !m_columnScrolls;
+        if (hideBar)
+            for (ImGuiCol part : { ImGuiCol_ScrollbarBg, ImGuiCol_ScrollbarGrab, ImGuiCol_ScrollbarGrabHovered,
+                     ImGuiCol_ScrollbarGrabActive })
+                ImGui::PushStyleColor(part, IM_COL32(0, 0, 0, 0));
         ui::BeginRoomyChild(id, ImVec2(width, ImGui::GetContentRegionAvail().y + below - Bleed - legendH),
             ImGuiChildFlags_NavFlattened,
             ImGuiWindowFlags_NoBackground | (alwaysScrollbar ? ImGuiWindowFlags_AlwaysVerticalScrollbar : 0), Bleed);
+        if (hideBar)
+            ImGui::PopStyleColor(4);
         ImGui::SetScrollX(0.0f);
         m_columnBelow = below;
     }
@@ -1594,12 +1640,25 @@ namespace launcher_ui
     void App::EndPageColumn()
     {
         ImGui::Dummy(ImVec2(0, m_columnBelow));
+        m_columnScrolls = ImGui::GetScrollMaxY() > 0.5f;
         ui::EndRoomyChild();
         if (m_columnLegend)
-        {
-            ImGui::SetCursorScreenPos(ImVec2(m_columnAt.x, ImGui::GetCursorScreenPos().y));
-            ui::PageLegend(Tr("Back"), m_columnWidth, true);
-        }
+            DrawFootLegend();
+    }
+
+    void App::DrawFootLegend()
+    {
+        // At the window's foot, edge to edge over the page's padding, as on Home and a game's page. It adds nothing to
+        // the page's content: the page never scrolls for it.
+        ImGuiWindow* window = ImGui::GetCurrentWindow();
+        const ImVec2 cursor = window->DC.CursorPos, content = window->DC.CursorMaxPos;
+        const ImVec2 at = ImGui::GetWindowPos(), size = ImGui::GetWindowSize();
+        ImGui::PushClipRect(at, ImVec2(at.x + size.x, at.y + size.y), false);
+        ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + size.y - ui::height::Normal));
+        ui::PageLegend(Tr("Back"), size.x, true);
+        ImGui::PopClipRect();
+        window->DC.CursorPos = cursor;
+        window->DC.CursorMaxPos = content;
     }
 
     void App::BeginCard(const char* id, ImVec2 size, ImGuiChildFlags flags)
@@ -1838,7 +1897,8 @@ namespace launcher_ui
             if (c == entry.name || c[-1] == ' ')
                 letters[letters[0] == 0 ? 0 : 1] = *c;
         const ImVec2 extent = ImGui::CalcTextSize(letters);
-        draw->AddText(ImVec2(centre.x - extent.x / 2, centre.y - extent.y / 2), Rgb(BadgeInk), letters);
+        const unsigned ink = entry.enabled ? ui::InkOn(entry.accent, BadgeInk) : BadgeInk;
+        draw->AddText(ImVec2(centre.x - extent.x / 2, centre.y - extent.y / 2), Rgb(ink), letters);
         ImGui::PopFont();
     }
 
@@ -1899,20 +1959,6 @@ namespace launcher_ui
             // Who plays (profiles_page.cpp).
             ImGui::SetCursorScreenPos(ImVec2(left - ui::space::S, y + ui::type::Caption + ui::space::M));
             DrawProfileButton();
-            if (RoomOpen())
-            {
-                const auto& status = m_online.preview ? *m_online.preview : m_online.lobby.Get();
-                const std::string title = Tf("Room · {}", ShortGameName(m_online.game));
-                const std::string subtitle = RoomStatusText(status);
-                ui::ListRowOptions options;
-                options.subtitle = subtitle.c_str();
-                options.selected = m_page == Page::Online;
-                options.dot = status.localReady && status.remoteReady ? ui::color::Success
-                              : status.haveRemote                     ? ui::color::Info
-                                                                      : ui::color::Warning;
-                if (ui::ListRow(title.c_str(), options))
-                    OpenRoomPage();
-            }
             y = ImGui::GetCursorScreenPos().y + ui::space::S;
             ui::PushText(ui::TextStyle::Caption, true);
             ui::DrawText(draw, ImVec2(left, y), ui::Col(ui::color::Dim), Tr("YOUR GAMES"));
@@ -1922,23 +1968,27 @@ namespace launcher_ui
 
         // The games scroll in their own list between the header and the footer (Collection, Settings), which never move.
         const float footer = 2 * ui::height::Normal + ui::space::XXS;
+        float listH;
         {
             const ImVec2 listAt = ImGui::GetCursorScreenPos();
-            const float listH = std::max(ui::height::Large,
+            listH = std::max(ui::height::Large,
                 ImGui::GetWindowPos().y + ImGui::GetWindowHeight() - ui::space::L - footer - ui::space::S - listAt.y);
             ImGui::BeginChild("##games", ImVec2(SidebarW - 2 * ui::space::S, listH), ImGuiChildFlags_NavFlattened,
                 ImGuiWindowFlags_NoScrollbar);
         }
         // The games: only those with a runtime can be selected. The ones not out yet fold into one row under them.
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, ui::space::XXS));
-        std::vector<const LauncherGameEntry*> later;
+        std::vector<const LauncherGameEntry*> shown, later;
         for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
+            (entry.enabled && FindGame(entry.id) != nullptr ? shown : later).push_back(&entry);
+        // In the smallest window the games' rows give up a few points each, so Coming later is never half under the edge.
+        const size_t rowCount = shown.size() + (later.empty() ? 0 : 1);
+        const float rowsH = listH - (later.empty() ? 0.0f : ui::height::Normal) - float(rowCount) * ui::space::XXS;
+        const float gameRowH = std::clamp(std::floor(rowsH / float(std::max<size_t>(shown.size(), 1))),
+            ui::height::Normal + ui::space::XXS, ui::height::Large);
+        for (const LauncherGameEntry* game : shown)
         {
-            if (!entry.enabled || FindGame(entry.id) == nullptr)
-            {
-                later.push_back(&entry);
-                continue;
-            }
+            const LauncherGameEntry& entry = *game;
             ImGui::PushID(entry.id);
             // Every game has its slot: its icon and disc state show here, not just the shown one's.
             GameSlot* slot = &SlotFor(*FindGame(entry.id));
@@ -1957,6 +2007,7 @@ namespace launcher_ui
             options.status = &status;
             options.statusIcon = IconOf(line.state);
             options.leadWidth = GameLogoW;
+            options.exactHeight = gameRowH;
             options.note = version.empty() ? nullptr : version.c_str();
             options.selected = selected;
             options.selectedColor = ReadableAccent(entry.id, 3.0f); // the game's colour, bright enough on the sidebar
@@ -2010,6 +2061,8 @@ namespace launcher_ui
                 }
         }
         ImGui::PopStyleVar();
+        if (m_testPadWalk) // folded, every game and Coming later show without scrolling
+            m_drawn["sidebar-fit"] = ImGui::GetScrollMaxY() > 0.5f ? "cut" : "whole";
         ImGui::EndChild();
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, ui::space::XXS));
 
@@ -2042,8 +2095,8 @@ namespace launcher_ui
         ImGui::PopStyleColor();
     }
 
-    // The launcher's menu, opened by the ARKEYAN LAUNCHER title: the games as a library (a card each, with its art from the
-    // player's disc), the games still to come under them, the project's links bottom right.
+    // The launcher's menu: what to do next, the games as a card each (its art from the player's disc), then the games still
+    // to come and the project's links.
     // "Update all" at the right of the Home title when two or more games have an update: one click updates them one after the
     // other. While it runs the game and its progress show in its place, with Cancel.
     void App::DrawUpdateAll(ImVec2 right)
@@ -2105,123 +2158,182 @@ namespace launcher_ui
         const ImVec2 origin = ImGui::GetCursorScreenPos();
         const float width = ImGui::GetContentRegionAvail().x;
 
-        // The page's title, its line under it (XS), the cards a section's air (L) below.
-        float top = origin.y;
-        ui::PushText(ui::TextStyle::Display);
-        ui::DrawText(draw, origin, ui::Col(ui::color::Ink), Tr("Library"));
-        ui::PopText();
-        top += ui::type::Display + ui::space::XS;
-        ui::PushText(ui::TextStyle::Body);
-        ui::DrawText(draw, ImVec2(origin.x, top), ui::Col(ui::color::Dim), Tr("Game art comes from your own disc."));
-        ui::PopText();
-        top += ui::type::Body + ui::space::L;
-        ImGui::SetCursorScreenPos(ImVec2(origin.x, top));
-        DrawUpdateAll(ImVec2(origin.x + width, origin.y));
-
-        // The playable games: a card each, the game's painting behind its logo, its state at the bottom.
         std::vector<const LauncherGameEntry*> playable, later;
         for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
             (entry.enabled && FindGame(entry.id) != nullptr ? playable : later).push_back(&entry);
-        const float gap = ui::space::L;
-        // Two games a row: room for the logo and the text.
-        constexpr size_t Columns = 2;
+
+        // The play times are files: read when Home opens, the profile changes or a game starts or stops.
+        const int frame = ImGui::GetFrameCount();
+        if (frame != m_homeFrame + 1 || m_homeRunning != m_session.Running() || m_homeProfile != m_profiles.active)
+        {
+            m_homeProfile = m_profiles.active;
+            m_homeRunning = m_session.Running();
+            m_homeLast = nullptr;
+            m_homePlay = {};
+            for (const LauncherGameEntry* entry : playable)
+                if (const std::filesystem::path folder = progress::Folder(entry->id); !folder.empty())
+                    if (const progress::PlayTime play = progress::ReadPlayTime(folder);
+                        play.lastEnd > m_homePlay.lastEnd)
+                    {
+                        m_homePlay = play;
+                        m_homeLast = FindGame(entry->id);
+                    }
+        }
+        m_homeFrame = frame;
+
+        // The top block: the game played last, else an installed one (the shown game first), else how to start.
+        GameSlot* next = m_homeLast != nullptr ? &SlotFor(*m_homeLast) : nullptr;
+        const bool played = next != nullptr;
+        if (!played && !m_s->installed.runtime.empty())
+            next = m_s;
+        if (next == nullptr)
+            for (const LauncherGameEntry* entry : playable)
+                if (GameSlot& slot = SlotFor(*FindGame(entry->id)); !slot.installed.runtime.empty())
+                {
+                    next = &slot;
+                    break;
+                }
+        // What is installed is known once the disc is read: no "Get started" in the meantime.
+        if (next == nullptr)
+            for (const LauncherGameEntry* entry : playable)
+                if (GameSlot& slot = SlotFor(*FindGame(entry->id)); SlotStatus(&slot).state == SlotState::Checking)
+                {
+                    next = &slot;
+                    break;
+                }
+        const SlotLine nextLine = next != nullptr ? SlotStatus(next) : SlotLine{};
+        const char* heading = next == nullptr ? Tr("Get started") : played ? Tr("Continue") : nextLine.text.c_str();
+        std::string first, second;
+        ui::ButtonOptions action;
+        action.kind = ui::ButtonKind::Primary;
+        action.size = ui::Size::Large;
+        std::string label;
+        if (next == nullptr)
+        {
+            first = Tr("Drop an .iso here, or choose it.");
+            second = Tr("1. Choose a disc   2. Install   3. Play");
+            label = Tr("Choose a disc");
+            action.icon = ui::Icon::Disc;
+        }
+        else
+        {
+            first = GameName(next->game.id);
+            if (played)
+                second = Tf("{} played", FormatPlayTime(m_homePlay.totalSeconds)) + " \xC2\xB7 " +
+                         Tf("Last played: {}", FormatLastPlayed(m_homePlay.lastEnd, int64_t(std::time(nullptr))));
+            label = nextLine.button;
+            action.disabled = !nextLine.buttonEnabled;
+            action.icon = next->disc != DiscState::Ready ? ui::Icon::Disc
+                          : NeedsInstall(*next)          ? ui::Icon::Download
+                          : UpdateAvailable(*next)       ? ui::Icon::Update
+                                                         : ui::Icon::Play;
+        }
+        ui::BannerOptions banner;
+        banner.heading = heading;
+        banner.title = first.c_str();
+        banner.detail = second.c_str();
+        banner.bigTitle = next != nullptr;
+        banner.action = label.c_str();
+        banner.actionId = "##home-main";
+        banner.button = action;
+        DrawUpdateAll(ImVec2(origin.x + width, origin.y));
+        const bool act = ui::Banner(origin, width, banner);
+        if (!action.disabled)
+            TakeFocus(FocusTo::Page);
+        if (act && next == nullptr)
+        {
+            if (Installing()) // as a dropped disc: the install is using this game's
+            {
+                Toast(Tr("Wait for the installation to finish"));
+                return;
+            }
+            const std::string path = ChooseIsoDialog(m_window, m_s->game, "", Tr("Choose a disc"));
+            if (!path.empty())
+            {
+                m_homeDisc = path;
+                GoTo(Page::Play);
+                StartVerify(path);
+            }
+            return;
+        }
+        if (act)
+        {
+            if (next != m_s)
+                SelectGame(next->game);
+            GoTo(Page::Play);
+            // The game page's main action (DrawPlayAction).
+            if (m_s->disc == DiscState::Verifying)
+                return; // its first visit reads the disc
+            if (m_s->disc != DiscState::Ready)
+                Browse();
+            else if (NeedsInstall() || UpdateAvailable())
+                StartInstall();
+            else
+                PlayNow();
+            return;
+        }
+        const float top = origin.y + ui::BannerBlockHeight();
+        ImGui::SetCursorScreenPos(ImVec2(origin.x, top));
+
+        // The playable games: a card each, the game's painting behind its logo or short name, its state at the bottom.
+        const float gap = ui::space::M;
+        constexpr size_t Columns = 3;
         const size_t rows = std::max<size_t>((playable.size() + Columns - 1) / Columns, 1);
         const float cardW = (width - gap * float(Columns - 1)) / float(Columns);
         const float legendH = PlayBandH(); // the pad legend's band at the foot, as on the game page
-        const float below = ui::space::XL + ui::SizeOf(ui::TextStyle::Caption) + 3 * ui::height::Normal +
-                            legendH; // the coming-later row and the links
-        const float cardH = std::min(
-            cardW * 0.5f, (size.y - origin.y - below - ui::height::Large - gap * float(rows - 1)) / float(rows));
+        // The coming-later row, the links and the legend.
+        const float below = ui::space::L + ui::type::Caption + ui::space::XS + ui::BadgeSize("M").y + ui::space::S +
+                            ui::height::Normal + ui::space::M + legendH;
+        const float cardH = std::min(cardW * 0.75f, (size.y - top - below - gap * float(rows - 1)) / float(rows));
         const ImVec2 row = ImGui::GetCursorScreenPos();
-        // Every card says the game's full name, all at one size: the largest at which the longest fits (never cut, never
-        // the short name on one card and the full name on another). A card without the disc's logo shows the short name in
-        // its place, like a logo's big word, at one size too.
-        float nameSize = ui::type::Title, logoNameSize = ui::type::Display;
+        // One name a card: the disc's logo, else the short name like a logo's big word, all at one size.
+        float logoNameSize = ui::type::Display;
         for (const LauncherGameEntry* entry : playable)
-        {
-            nameSize = std::min(nameSize,
-                ui::FitSize(ui::Ctx().fonts.bold, ui::type::Title, GameName(entry->id), cardW - 2 * ui::space::L));
-            logoNameSize = std::min(logoNameSize, ui::FitSize(ui::Ctx().fonts.title, ui::type::Display,
-                                                      GameName(entry->id, GameNameForm::Short), cardW * 0.84f));
-        }
+            logoNameSize =
+                std::min(logoNameSize, ui::GameCardNameSize(GameName(entry->id, GameNameForm::Short), cardW));
+        const ImVec2 cardSize(cardW, cardH);
         for (size_t i = 0; i < playable.size(); i++)
         {
             const LauncherGameEntry& entry = *playable[i];
-            const ImVec2 at(row.x + float(i % Columns) * (cardW + gap), row.y + float(i / Columns) * (cardH + gap)),
-                end(at.x + cardW, at.y + cardH);
-            ImGui::SetCursorScreenPos(at);
+            const ImVec2 at(row.x + float(i % Columns) * (cardW + gap), row.y + float(i / Columns) * (cardH + gap));
             ImGui::PushID(entry.id);
-            const bool pressed = ui::Hit("##card", ImVec2(cardW, cardH));
-            const bool hovered = ImGui::IsItemHovered();
-            const ui::State state = ui::ItemState();
-            if (pressed)
+            const ui::GameCardState state = ui::GameCardButton("##card", at, cardSize);
+            if (state.pressed)
             {
                 if (std::string_view(entry.id) != m_s->game.id)
                     SelectGame(*FindGame(entry.id));
                 GoTo(Page::Play);
             }
-            if (std::string_view(entry.id) == m_s->game.id) // the page's first focus: the game shown last
+            if (action.disabled && std::string_view(entry.id) == m_s->game.id) // the main action can't take the focus
                 TakeFocus(FocusTo::Page);
-            if (hovered)
-                ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
             ImGui::PopID();
 
             const GameStyle& style = StyleOf(entry.id);
-            ui::SoftShadow(
-                draw, at, end, ui::radius::Panel, ui::space::XS, ui::space::S, ui::elevation::Raised.shadowAlpha);
+            ui::GameCardOptions card;
             if (const ArtTexture* art = CachedArt(entry.id, LauncherAssets::Role::HeroBackground, 640))
             {
-                float w, h;
-                SDL_GetTextureSize(art->texture, &w, &h);
-                float scale = std::max(cardW / w, cardH / h), u = cardW / (w * scale), v = cardH / (h * scale);
-                draw->AddImageRounded(Ref(art->texture), at, end, ImVec2((1 - u) / 2, (1 - v) / 2),
-                    ImVec2((1 + u) / 2, (1 + v) / 2), ui::Col(0xFFFFFF, hovered ? 1.0f : 0.88f), ui::radius::Panel);
-                draw->AddRectFilled(at, end, ui::Col(ui::color::Scrim, ArtDim), ui::radius::Panel);
+                card.art = Ref(art->texture);
+                SDL_GetTextureSize(art->texture, &card.artSize.x, &card.artSize.y);
+                card.artDim = ArtDim;
             }
-            else
-            {
-                // Not read yet: the game's colours, as its buttons have them.
-                ui::GradientRect(draw, at, end, Rgb(style.bottom), Rgb(style.outline), ui::radius::Panel);
-            }
-            // The bottom fades to dark for the name; the logo sits in the upper part.
-            ui::GradientRect(draw, ImVec2(at.x, at.y + cardH * 0.45f), end, ui::Col(ui::color::Scrim, 0),
-                ui::Col(ui::color::Scrim, 0.92f), ui::radius::Panel, ImDrawFlags_RoundCornersBottom);
-            // The logo above the name and the state: what the text takes at the foot is left out of its box.
-            const float textH = ui::space::L + ui::PillHeight + ui::space::XS + nameSize + ui::space::S;
-            const float logoTop = at.y + ui::space::S, logoH = std::max(0.0f, cardH - textH - ui::space::S);
+            // Until it is read: the game's colours, as its buttons have them.
+            card.fillTop = Rgb(style.bottom);
+            card.fillBottom = Rgb(style.outline);
+            card.hoverEdge = Rgb(style.glow);
             if (const ArtTexture* logo = CachedArt(entry.id, LauncherAssets::Role::Logo, 640))
-                DrawLogo(draw, *logo, ImVec2(at.x + cardW * 0.12f, logoTop), ImVec2(cardW * 0.76f, logoH));
-            else
-            {
-                // The short name in the title font, at the row's size.
-                const char* word = GameName(entry.id, GameNameForm::Short);
-                ImGui::PushFont(ui::Ctx().fonts.title, logoNameSize);
-                const ImVec2 text = ImGui::CalcTextSize(word);
-                draw->AddText(
-                    ImVec2(at.x + (cardW - text.x) / 2, logoTop + (logoH - text.y) / 2), ui::Col(ui::color::Ink), word);
-                ImGui::PopFont();
-            }
-            GameSlot* slot = &SlotFor(*FindGame(entry.id));
-            const SlotLine line = SlotStatus(slot);
-            // The full name, at the row's size, and under it (XS) the state in a word and a shape; the card's padding (L) at
-            // the left and the foot.
-            const float pillTop = end.y - ui::space::L - ui::PillHeight;
-            ImGui::PushFont(ui::Ctx().fonts.bold, nameSize);
-            draw->AddText(ImVec2(at.x + ui::space::L, pillTop - ui::space::XS - nameSize), ui::Col(ui::color::Ink),
-                GameName(entry.id));
-            ImGui::PopFont();
-            ImGui::SetCursorScreenPos(ImVec2(at.x + ui::space::L, pillTop));
-            ui::StatusPill(StatusOf(line.state), line.text.c_str(), IconOf(line.state));
+                card.logo = [&, logo](ImVec2 logoAt, ImVec2 logoSize) { DrawLogo(draw, *logo, logoAt, logoSize); };
+            card.name = GameName(entry.id, GameNameForm::Short);
+            card.nameSize = logoNameSize;
+            const SlotLine line = SlotStatus(&SlotFor(*FindGame(entry.id)));
+            card.state = line.text.c_str();
+            card.status = StatusOf(line.state);
+            card.stateIcon = IconOf(line.state);
+            ui::DrawGameCard(at, cardSize, state, card);
             if (m_testSidebar)
                 m_drawn[std::string("home:") + entry.id] = line.text;
-            // Under the pointer: the game's own colour around the card.
-            draw->AddRect(at, end, hovered ? Rgb(style.glow) : ui::Col(ui::color::Ink, 0.11f), ui::radius::Panel, 0,
-                hovered ? ui::stroke::Selection : ui::stroke::Hairline);
-            if (state.focused) // around the card (its state pill is the last item drawn)
-                ui::FocusRing(at, end, ui::radius::Panel);
         }
-        // The games still to come, a section's air (XL) below: their names, in their colours, quietly.
-        const float laterTop = row.y + float(rows) * cardH + gap * float(rows - 1) + ui::space::XL;
+        // The games still to come, a section's air (L) below: their names, in their colours, quietly.
+        const float laterTop = row.y + float(rows) * cardH + gap * float(rows - 1) + ui::space::L;
         ui::PushText(ui::TextStyle::Caption, true);
         ui::DrawText(draw, ImVec2(row.x, laterTop), ui::Col(ui::color::Dim), Tr("COMING LATER"));
         ui::PopText();
@@ -2239,18 +2351,17 @@ namespace launcher_ui
             ui::Badge(later[i]->name, ui::Mix(ui::color::Surface, later[i]->accent, 0.35f), ui::color::Ink);
         }
 
-        // The project's links, bottom right: Report a bug, the Discord mark and the GitHub mark.
+        // The project's links, bottom right: Report a problem, the Discord mark and the GitHub mark.
         const float mark = ui::HeightOf(ui::Size::Normal);
         ui::ButtonOptions report;
         report.overArt = true;
-        report.icon = ui::Icon::External; // a web page, as About's links
-        report.tooltip = Tr("Opens a new issue on GitHub");
-        const float reportW = ui::ButtonWidth(Tr("Report a bug"), report);
-        const ImVec2 iconAt(size.x - ui::space::XL - mark, size.y - legendH - ui::space::XL - mark);
+        report.icon = ui::Icon::Warning;
+        const float reportW = ui::ButtonWidth(Tr("Report a problem"), report);
+        const ImVec2 iconAt(size.x - ui::space::XL - mark, size.y - legendH - ui::space::M - mark);
         const ImVec2 discordAt(iconAt.x - ui::space::S - mark, iconAt.y);
         ImGui::SetCursorScreenPos(ImVec2(discordAt.x - ui::space::S - reportW, iconAt.y));
-        if (ui::Button(Tr("Report a bug"), report))
-            SDL_OpenURL((std::string(Project) + "/issues/new").c_str());
+        if (ui::Button(Tr("Report a problem"), report))
+            OpenProblemReport();
         ImGui::SetCursorScreenPos(discordAt);
         ui::IconButtonOptions discord;
         discord.overArt = true;
@@ -2401,7 +2512,7 @@ namespace launcher_ui
         else
             ui::HeroHeading(draw, titleAt, ImVec2(titleW, titleH), "Skylanders", shortName);
 
-        std::string status = play.noDisc ? Tr("Not installed yet") : play.running ? Tr("Playing now") : play.slot.text;
+        std::string status = play.running ? Tr("Playing now") : play.slot.text;
         if (play.running)
         {
             const uint64_t now = SDL_GetTicks();
@@ -2443,7 +2554,7 @@ namespace launcher_ui
             ui::Text(ui::TextStyle::Body, status.c_str(), ui::color::InkSoft, -1);
         }
         else
-            ui::StatusLine(play.noDisc ? ui::Status::Warning : StatusOf(play.slot.state), status.c_str(), leftW,
+            ui::StatusLine(StatusOf(play.slot.state), status.c_str(), leftW,
                 IconOf(play.slot.state)); // the sidebar's and Home's icon
         if (onlineMode != online::Mode::Solo)
         {
@@ -2541,7 +2652,7 @@ namespace launcher_ui
             m_drawn["hero-pickers"] = running ? "hidden" : "shown";
         if (!running)
         {
-            // These are the same device choices and portal settings as the previous page.
+            // These are the same device choices as in Settings.
             const std::string device = CurrentDevice();
             const std::string deviceName = device == "auto"       ? Tr("Automatic")
                                            : device == "keyboard" ? Tr("Keyboard")
@@ -2555,16 +2666,6 @@ namespace launcher_ui
             picker.tooltip = pickerTip.c_str();
             const float pickerW = std::min(ui::PillWidth(pickerId.c_str(), picker), ControllerW);
             picker.width = pickerW;
-            const launcher_portal::Status portal = m_testPortal ? *m_testPortal : m_portal.Current();
-            const std::string portalId =
-                std::string(portal.connected ? Tr("Portal") : Tr("Virtual portal")) + "##portal";
-            const std::string portalTip = portal.Line() + "\n" + Tr(strings::PortalTip);
-            ui::PillOptions portalPill;
-            portalPill.icon = ui::IconOf(ui::Status::Success);
-            portalPill.iconColor = ui::ColorOf(ui::Status::Success);
-            portalPill.trailing = ui::Icon::ChevronDown;
-            portalPill.overArt = true;
-            portalPill.tooltip = portalTip.c_str();
             // The controller picker: what the game listens to, a menu of the choices above it (the pad icon says what it picks, the
             // tooltip says it in words).
             ImGui::SetCursorScreenPos(ImVec2(left, pillY));
@@ -2592,20 +2693,6 @@ namespace launcher_ui
                         SetDevice(value);
                 }
                 ui::EndMenu();
-            }
-            // The portal's state, in a word and a shape: a real portal plugged in, or not (the game then has its virtual one).
-            {
-                ImGui::SetCursorScreenPos(ImVec2(left + pickerW + ui::space::S, pillY));
-                if (ui::Pill(portalId.c_str(), portalPill))
-                {
-                    m_tab = SettingsTab::Controls;
-                    GoTo(Page::Settings);
-                }
-                if (m_testInstall)
-                {
-                    const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
-                    m_drawn["install-portal-rect"] = fmt::format("{},{},{},{}", min.x, min.y, max.x, max.y);
-                }
             }
         }
     }
@@ -2711,7 +2798,9 @@ namespace launcher_ui
     void App::DrawPlayDiscActions(const PlayState& play, ImVec2 at, float leftW, float pillY)
     {
         const float left = at.x;
-        if (play.ready && !play.detailed && !play.installing && !play.running && !m_s->fromCopy)
+        // A good disc is changed in the game's settings; the main button chooses one when there is none.
+        const bool otherDisc = play.ready && !play.detailed && !play.installing && !play.running && DiscDamaged(*m_s);
+        if (otherDisc)
         {
             ImGui::SetCursorScreenPos(ImVec2(left, at.y));
             if (ui::Button(
@@ -2734,7 +2823,7 @@ namespace launcher_ui
         }
         if (play.ready && !play.detailed && !m_s->fromCopy && m_s->copy.state == gamedata::State::Damaged)
         {
-            ImGui::SetCursorScreenPos(ImVec2(left, at.y + ui::height::Normal));
+            ImGui::SetCursorScreenPos(ImVec2(left, otherDisc ? at.y + ui::height::Normal : at.y));
             ui::StatusPill(ui::Status::Error, Tr("Game data damaged: using the disc image."));
         }
     }
@@ -2823,7 +2912,7 @@ namespace launcher_ui
         ui::Tooltip(Tr(strings::PortalTip));
     }
 
-    // Settings > Controls: the controller, the global layout every game inherits (controls_page.cpp), the portal.
+    // Settings > Controls: the controller, then what every game inherits (controls_page.cpp).
     void App::DrawControls()
     {
         const std::string current = CurrentDevice();
@@ -2848,12 +2937,17 @@ namespace launcher_ui
             ui::EndSettings();
         }
         DrawGlobalControls();
+    }
 
-        ui::SectionHeader(Tr("Portal of Power"));
+    void App::DrawPortalTab()
+    {
+        ui::SectionHeader(Tr("Portal of Power"), nullptr, false);
+        DrawPortalStatus();
         if (ui::BeginSettings("##portal"))
         {
             ui::SettingRow(Tr("Portal"), nullptr);
             SettingSelect("##portal", "portal", "mode", PortalChoices, 0);
+            DrawPortalTest();
             ui::SettingRow(Tr("Auto-open Toy Box"), Tr("Opens the Toy Box when the game asks for a figure."));
             bool autoOpen = ParseBool(SettingGet(m_config, "portal", "toybox_auto_open", "1"));
             if (ui::Toggle("##toyboxautoopen", &autoOpen))
@@ -2863,7 +2957,6 @@ namespace launcher_ui
             bool keepCopies = ParseBool(SettingGet(m_config, "portal", "keep_real_copies", "0"));
             if (ui::Toggle("##keeprealcopies", &keepCopies))
                 Set("portal", "keep_real_copies", keepCopies ? "1" : "0");
-            DrawPortalTest();
             ui::EndSettings();
         }
         DrawPortalResult();
@@ -2897,8 +2990,7 @@ namespace launcher_ui
         ImGui::Dummy(ImVec2(0, ui::space::XXS));
         if (change != ui::TabChange::None)
         {
-            m_capturing = nullptr;
-            m_toyboxPadCapturing = nullptr;
+            CancelCaptures();
             m_s->saveBackupsLoaded = m_s->dataSizesLoaded =
                 false; // the saves and the folders may have changed since the tab was open
         }
@@ -2935,31 +3027,35 @@ namespace launcher_ui
         ImGui::Dummy(ImVec2(0, ui::space::XS));
     }
 
-    // The launcher's settings, apart from any game's: the controller (all games read the same), the launcher
-    // itself, support and About. Each game has its own settings page (game_settings_page.cpp).
+    // The launcher's settings, apart from any game's: the launcher itself, the controls all games share, the portal and
+    // help. Each game has its own settings page (game_settings_page.cpp).
     void App::DrawSettings()
     {
         // A centred column: settings read badly when they stretch across a wide window.
         BeginSettingsPage("##settingscolumn", Tr("Launcher settings"), false);
 
-        static const char* const Tabs[] = { N_("Controls"), N_("Launcher"), N_("Support"), N_("About"),
-            N_("Profiles") };
+        static const char* const Tabs[] = { N_("General"), N_("Controls"), N_("Portal"), N_("Help") };
         int tab = int(m_tab);
         DrawTabBar(Tabs, int(std::size(Tabs)), &tab);
-        m_tab = m_uninstalled ? SettingsTab::Launcher
+        m_tab = m_uninstalled ? SettingsTab::General
                               : SettingsTab(tab); // once uninstalled the window shows the result only
         BeginCard("##settings", ImVec2(0, 0), ImGuiChildFlags_AutoResizeY);
         switch (m_tab)
         {
+        case SettingsTab::General: DrawLauncherTab(); break;
         case SettingsTab::Controls: DrawControls(); break;
-        case SettingsTab::Launcher: DrawLauncherTab(); break;
-        case SettingsTab::Support: DrawSupport(); break;
-        case SettingsTab::About: DrawAbout(); break;
-        case SettingsTab::Profiles: DrawProfilesTab(); break;
+        case SettingsTab::Portal: DrawPortalTab(); break;
+        case SettingsTab::Help:
+            DrawSupport();
+            ui::SectionHeader(Tr("About"));
+            ImGui::PushID("##about");
+            DrawAbout();
+            ImGui::PopID();
+            break;
         }
         EndCard();
-        if (m_testUninstall && m_testScrollEnd)
-            ImGui::SetScrollHereY(1.0f); // the screenshot test shows the bottom of the tab
+        if (m_testScrollEnd)
+            ImGui::SetScrollHereY(1.0f); // the screenshot tests show the bottom of the tab
         EndSettingsPage();
     }
 
@@ -2997,16 +3093,22 @@ namespace launcher_ui
         }
         ui::SectionHeader(Tr("Collection"));
         DrawFigurePictures();
-        ui::SectionHeader(Tr("Data folder"), Tr(strings::DataFolderHint));
+        ui::SectionHeader(Tr("Folders"));
         const std::string dataPath = datadir::Text(LauncherDataFolder()); // in the tooltip, not in the text
         ui::ButtonOptions folder;
         folder.icon = ui::Icon::Folder;
         folder.tooltip = dataPath.c_str();
-        if (ui::Button(Tr("Show in folder"), folder))
+        folder.width = -1; // the control column's, as the selects
+        if (ui::BeginSettings("##datafolder"))
         {
-            std::error_code error;
-            std::filesystem::create_directories(LauncherDataFolder(), error);
-            OpenFolder(LauncherDataFolder());
+            ui::SettingRow(Tr("Data folder"), Tr(strings::DataFolderHint));
+            if (ui::Button(Tr("Show in folder"), folder))
+            {
+                std::error_code error;
+                std::filesystem::create_directories(LauncherDataFolder(), error);
+                OpenFolder(LauncherDataFolder());
+            }
+            ui::EndSettings();
         }
         ImGui::PushID("##gamesfolder"); // its Show in folder is not the data folder's
         DrawGamesFolder();
@@ -3112,8 +3214,17 @@ namespace launcher_ui
 
     void App::DrawSupport() { DrawLogs(); }
 
+    void App::CancelCaptures()
+    {
+        m_capturing = nullptr;
+        m_mouseCapturing = nullptr;
+        m_toyboxCapturing = nullptr;
+        m_toyboxPadCapturing = nullptr;
+    }
+
     void App::GoTo(Page page)
     {
+        CancelCaptures();
         if (page != Page::Play)
             m_launchPending = false;
         if (m_uninstalled)
@@ -3133,7 +3244,7 @@ namespace launcher_ui
         RequestFocus(FocusTo::Page);
     }
 
-    // B / Escape when nothing else took it, one step back: out of the uninstall list (the Launcher tab stays), out of a game's
+    // B / Escape when nothing else took it, one step back: out of the uninstall list (the General tab stays), out of a game's
     // settings or achievements to its page, out of any other page to Home, and on Home to the sidebar.
     void App::Back()
     {
@@ -3274,7 +3385,7 @@ namespace launcher_ui
         ui::NewFrame(SDL_GetTicks());
         // On the dark panels the game's glow reads as a ring, a tab bar or a switch only when bright enough: a dark one (Trap
         // Team's red) is lightened toward white until it reaches 4.5:1 on the panels.
-        ui::Ctx().accent = m_page == Page::Play || m_page == Page::GameSettings ? ReadableAccent(m_s->game.id) : Accent;
+        ui::Ctx().accent = m_page == Page::Play || GameSubPage(m_page) ? ReadableAccent(m_s->game.id) : Accent;
         ui::Ctx().reduceMotion = ReduceMotion();
         // The shown game's menu theme plays on its page only; it fades out when a game starts.
         m_music.Update(gamemusic::Playback{ .game = m_s != nullptr ? m_s->game.id : std::string(),
@@ -3370,7 +3481,7 @@ namespace launcher_ui
             DrawWhatsNew();
             DrawDowngrade();
             DrawIntegrity();
-            DrawProfileEditor();
+            DrawProfiles();
             DrawProblemReport();
             DrawRoomPicker();
             DrawRoomLeave();
@@ -3491,8 +3602,8 @@ namespace launcher_ui
                         const std::string& label = ui::Ctx().testNavigationLabels[id];
                         showSubmitted |= label == Tr("Show the game");
                         expect(label.find("##controller") == std::string::npos &&
-                                   label.find("##portal") == std::string::npos && label != "##gamesettings",
-                            "no controller, portal or settings picker in navigation");
+                                   label.find("##hero-portal-link") == std::string::npos && label != "##gamesettings",
+                            "no controller picker, portal link or settings button in navigation");
                     }
                     expect(showSubmitted == (m_drawn["hero-show"] == "shown"),
                         "Show is submitted only with a game window");
@@ -3539,1655 +3650,6 @@ namespace launcher_ui
             SDL_DestroySurface(rgba);
         }
         SDL_DestroySurface(surface);
-    }
-
-    // The states the sidebar test puts on a built, verified game by hand: the sidebar's line, the main button's label.
-    struct StateCase
-    {
-        const char* name;
-        const char* text;
-        const char* button; // as drawn: an unpressable one has " (off)"
-        void (*setup)(GameSlot&);
-    };
-    static const StateCase StateCases[] = {
-        { "no-disc", "Needs your disc", "Choose disc", [](GameSlot& slot) { slot.disc = DiscState::None; } },
-        { "checking", "Checking your disc", "CHECKING... (off)",
-            [](GameSlot& slot) {
-                slot.disc = DiscState::Verifying;
-                slot.verify.done = false;
-            } },
-        { "disc-gone", "Disc not found", "Choose disc",
-            [](GameSlot& slot) {
-                slot.disc = DiscState::Failed;
-                slot.check.status = GameSourceStatus::NotFound;
-            } },
-        { "unreadable", "Can't read the disc", "Choose disc",
-            [](GameSlot& slot) {
-                slot.disc = DiscState::Failed;
-                slot.check.status = GameSourceStatus::Unreadable;
-            } },
-        { "wrong-disc", "Wrong disc", "Choose disc",
-            [](GameSlot& slot) {
-                slot.disc = DiscState::Failed;
-                slot.check.status = GameSourceStatus::WrongGame;
-            } },
-        { "unknown-release", "Unknown release", "Choose disc",
-            [](GameSlot& slot) {
-                slot.disc = DiscState::Failed;
-                slot.check.status = GameSourceStatus::WrongVersion;
-            } },
-        { "not-a-game-disc", "Not a game disc", "Choose disc",
-            [](GameSlot& slot) {
-                slot.disc = DiscState::Failed;
-                slot.check.status = GameSourceStatus::NotXboxDisc;
-            } },
-        { "ready-to-install", "Ready to install", "INSTALL", [](GameSlot& slot) { slot.installed.runtime.clear(); } },
-        { "update-available", "Update available", "UPDATE",
-            [](GameSlot& slot) { slot.installed.gameVersion = "0.0.1"; } },
-        { "ready", "Ready to play", "PLAY", [](GameSlot&) {} },
-    };
-
-    // The kit follows the launcher (SKY_LAUNCHER_TEST_KIT, with SKY_LAUNCHER_BASE_PATH holding an old kit and SKY_LAUNCHER_UPDATE_URL a
-    // fake release of the launcher's own tag, its kit asset being the fake kit "kit-new"; both games' iso= for "old" and "giants"):
-    //  old       INSTALL with a kit next to the launcher from an older release: the kit of the launcher's release is fetched
-    //            first, and it is the one that builds the game;
-    //  giants    INSTALL of Giants with a kit that does not build it (no giants in games=): the right kit first;
-    //  updates   the game updates (TestUpdatesScript): a release that bumps Giants only;
-    //  offline   the same with no release to reach;
-    //  integrity the file check (TestIntegrityScript).
-    void App::TestKitScript(uint64_t now)
-    {
-        const GameInfo& ssa = *FindGame("ssa");
-        const GameInfo& giants = *FindGame("giants");
-        if (m_testKit == "updates" || m_testKit == "offline")
-        {
-            TestUpdatesScript(now);
-            return;
-        }
-        if (m_testKit == "integrity")
-        {
-            TestIntegrityScript(now);
-            return;
-        }
-        GameSlot& slot = SlotFor(m_testKit == "giants" ? giants : ssa);
-        auto expect = [&](bool ok, const char* what) {
-            if (!ok)
-            {
-                fprintf(stderr, "FAIL kit step %d (%s): %s (line \"%s\")\n", m_testStep, m_testKit.c_str(), what,
-                    SlotStatus(&slot).text.c_str());
-                m_testFailures++;
-            }
-        };
-        const std::string tag = "v" + LauncherVersion();
-        if (m_testBegan == 0)
-            m_testBegan = now;
-        if (now - m_testBegan > 120000)
-        {
-            fprintf(stderr, "kit script: install error \"%s\", kit error \"%s\"\n", InstallSnapshot(slot).error.c_str(),
-                slot.kitError.c_str());
-            expect(false, "timeout");
-            m_running = false;
-            return;
-        }
-        switch (m_testStep)
-        {
-        case 0: // the discs checked in the background
-            m_page = Page::Play;
-            if (m_testBegan == now)
-            {
-                SelectGame(giants);
-                SelectGame(ssa);
-                return;
-            }
-            if (SlotFor(ssa).disc == DiscState::Verifying || SlotFor(giants).disc == DiscState::Verifying)
-                return;
-            expect(slot.disc == DiscState::Ready, "the disc is ready");
-            m_s = &slot;
-            SetActiveGame(slot.game.id);
-            RefreshInstall();
-            expect(slot.kit && !slot.kit->chosen && slot.kit->tag.empty() && slot.kit->version == "old",
-                "the kit next to the launcher is in use");
-            expect(
-                m_testKit == "old" ? KitOlderThanLauncher(*slot.kit, LauncherVersion()) : !slot.kit->Builds("giants"),
-                "and it is not the one for this game");
-            expect(KitNeedsFetch(slot), "so INSTALL fetches the right kit first");
-            m_testStep++;
-            break;
-        case 1: // INSTALL: the download comes first, and the old kit never runs
-            StartInstall();
-            expect(slot.kitUsed && slot.kitDownload.Running() && !slot.installer.Running(),
-                "the tools are downloaded before anything is built");
-            expect(SlotStatus(&slot).text.rfind("Downloading tools", 0) == 0, "the sidebar says Downloading tools");
-            m_testStep++;
-            break;
-        case 2:
-            if (slot.installer.Running() || slot.kitDownload.Running() || slot.installView)
-                return;
-            expect(slot.kit && slot.kit->version == "kit-new" && slot.kit->tag == tag && slot.kit->Builds(slot.game.id),
-                "the downloaded kit is the one in use");
-            expect(slot.kit && FindInstalledGame(m_config, slot.check.xexSha256).kitVersion == "kit-new",
-                "the game was built by it");
-            expect(!slot.installed.runtime.empty(), "and is there");
-            expect(SettingGet(m_config, "update", "kit_fetched") == tag, "the fetch is remembered");
-            m_running = false;
-            break;
-        }
-    }
-
-    // The game updates (SKY_LAUNCHER_TEST_KIT=updates, SKY_LAUNCHER_BASE_PATH holding a kit that builds both games at SSA 0.9.0 and
-    // Giants 0.8.0, SKY_LAUNCHER_UPDATE_URL a fake release whose notes bump Giants to 0.8.1 only, its kit being "kit-new"):
-    // both games built from the kit at hand, then the check as made at every start: SSA stays PLAY, Giants shows UPDATE, nothing
-    // is downloaded meanwhile, "Play without updating" gives PLAY back, UPDATE fetches the kit and rebuilds Giants only.
-    // "offline" has no release to reach: the check fails without a word.
-    void App::TestUpdatesScript(uint64_t now)
-    {
-        const GameInfo& ssa = *FindGame("ssa");
-        const GameInfo& giants = *FindGame("giants");
-        GameSlot& a = SlotFor(ssa);
-        GameSlot& g = SlotFor(giants);
-        const bool offline = m_testKit == "offline";
-        auto expect = [&](bool ok, const char* what) {
-            if (!ok)
-            {
-                fprintf(stderr, "FAIL updates step %d (%s): %s (Giants \"%s\")\n", m_testStep, m_testKit.c_str(), what,
-                    SlotStatus(&g).text.c_str());
-                m_testFailures++;
-            }
-        };
-        auto shoot = [&](const char* name, uint64_t wait = 500) {
-            m_toasts.Clear(); // the install's "Game installed" would sit on the banner
-            m_testShot = fmt::format("{:02}-{}", m_testStep, name);
-            m_testAt = now + wait;
-        };
-        auto busy = [](GameSlot& slot) {
-            return slot.installer.Running() || slot.kitDownload.Running() || slot.installView;
-        };
-        auto toolsLine = [&](GameSlot& slot) { return SlotStatus(&slot).text.rfind("Downloading tools", 0) == 0; };
-        const std::string next = [] {
-            SemVer v = ParseSemVer(LauncherVersion());
-            return fmt::format("v{}.{}.{}", v.major, v.minor, v.patch + 1);
-        }();
-        if (m_testBegan == 0)
-            m_testBegan = now;
-        if (now - m_testBegan > 240000)
-        {
-            expect(false, "timeout");
-            m_running = false;
-            return;
-        }
-        switch (m_testStep)
-        {
-        case 0: // the discs checked in the background
-            m_page = Page::Play;
-            if (m_testBegan == now)
-            {
-                if (!offline)
-                    SelectGame(giants);
-                SelectGame(ssa);
-                return;
-            }
-            if (a.disc == DiscState::Verifying || (!offline && g.disc == DiscState::Verifying))
-                return;
-            expect(a.disc == DiscState::Ready && (offline || g.disc == DiscState::Ready), "the discs are ready");
-            m_testStep = offline ? 20 : 1;
-            break;
-        case 1: // both games built from the kit at hand (no download: it is not older than the launcher)
-            SelectGame(ssa);
-            StartInstall();
-            expect(!a.kitUsed && a.installer.Running(), "the kit at hand builds Spyro's Adventure");
-            m_testStep++;
-            break;
-        case 2:
-            if (busy(a))
-                return;
-            expect(!a.installed.runtime.empty() && a.installed.gameVersion == "0.9.0",
-                "Spyro's Adventure is built, at 0.9.0");
-            SelectGame(giants);
-            StartInstall();
-            expect(!g.kitUsed && g.installer.Running(), "and Giants");
-            m_testStep++;
-            break;
-        case 3:
-            if (busy(g))
-                return;
-            expect(!g.installed.runtime.empty() && g.installed.gameVersion == "0.8.0" && GameVersion(g) == "0.8.0",
-                "Giants is built, at 0.8.0");
-            expect(m_gameUpdates.empty() && !UpdateAvailable(g) && SlotStatus(&g).button == std::string("PLAY"),
-                "nothing is offered before a check");
-            SelectGame(giants);
-            shoot("giants-built");
-            break;
-        case 4: // the check made at every start
-            StartUpdateCheck(false);
-            m_testStep++;
-            break;
-        case 5:
-            if (m_updates.Busy() || m_updateWasBusy)
-                return;
-            expect(m_gameUpdates.size() == 2, "the release's games line was read");
-            expect(UpdateAvailable(g) && !UpdateAvailable(a), "Giants only has an update");
-            expect(SlotStatus(&g).button == std::string("UPDATE") && SlotStatus(&a).button == std::string("PLAY"),
-                "UPDATE for Giants, PLAY for the other");
-            expect(!toolsLine(g) && !toolsLine(a) && !std::filesystem::exists(DownloadedKitsFolder()),
-                "no kit is downloaded in the background");
-            expect(m_updates.Snapshot().launcherNewer, "the launcher's own update is still offered");
-            {
-                GameSlot& unbuilt = SlotFor(*FindGame("swapforce"));
-                m_gameUpdates.push_back({ unbuilt.game.id, "0.5.9", "v9.9.9" });
-                expect(GameVersion(unbuilt) == "0.5.9", "a game not built and with no kit shows the release's version");
-                m_gameUpdates.pop_back();
-            }
-            SelectGame(giants);
-            shoot("giants-update");
-            break;
-        case 6: // "Play without updating"
-            m_testPlayWithout = true;
-            m_testStep++;
-            break;
-        case 7:
-            expect(g.skipUpdate && !UpdateAvailable(g) && SlotStatus(&g).button == std::string("PLAY"),
-                "Play without updating gives PLAY back");
-            shoot("giants-play-without");
-            break;
-        case 8:
-            g.skipUpdate = false;
-            SelectGame(ssa);
-            shoot("ssa-up-to-date");
-            break;
-        case 9: // UPDATE: the kit first, then the rebuild
-            SelectGame(giants);
-            expect(UpdateAvailable(g) && KitNeedsFetch(g), "UPDATE needs the release's kit");
-            SDL_SetEnvironmentVariable(
-                SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_DELAY", "0.15", true); // slow enough for a shot of the card
-            StartInstall();
-            expect(g.kitUsed && g.kitDownload.Running() && g.kitTag == next,
-                "UPDATE fetches the kit of the release the game names");
-            shoot("giants-updating", 1500);
-            break;
-        case 10:
-            if (busy(g))
-                return;
-            expect(g.kit && g.kit->tag == next && SettingGet(m_config, "update", "kit_fetched") == next,
-                "the new kit is in use");
-            expect(g.installed.gameVersion == "0.8.1" && !UpdateAvailable(g) &&
-                       SlotStatus(&g).button == std::string("PLAY"),
-                "Giants is at 0.8.1 and PLAY again");
-            expect(FindInstalledGame(m_config, a.check.xexSha256).kitVersion != "kit-new" &&
-                       a.installed.gameVersion == "0.9.0",
-                "Spyro's Adventure was not rebuilt");
-            shoot("giants-updated");
-            break;
-        case 11: // "Update all" on Home: both games get an older build, the release names the versions the kit gives
-        {
-            for (GameSlot* slot : { &a, &g })
-            {
-                SelectGame(slot->game);
-                RecordInstalledGame(
-                    m_config, slot->check.xexSha256, slot->installed.runtime, slot->installed.kitVersion, "0.1.0");
-                RefreshInstall();
-            }
-            m_gameUpdates = { { ssa.id, "0.9.0", next }, { giants.id, "0.8.1", next } };
-            expect(GamesToUpdate() == 2 && !UpdatingAll(), "two games have an update");
-            m_page = Page::Home;
-            shoot("home-update-all");
-            break;
-        }
-        case 12: // one click: Spyro's Adventure first, then Giants; Home stays shown
-            StartUpdateAll();
-            expect(UpdatingAll() && m_updateAll.total == 2 && m_updateAll.current == ssa.id && a.installer.Running(),
-                "Spyro's Adventure starts first");
-            expect(!g.installer.Running() && m_page == Page::Home, "the second waits, the page stays");
-            shoot("home-updating-all", 700);
-            break;
-        case 13:
-            if (UpdatingAll() || busy(a) || busy(g))
-                return;
-            expect(a.installed.gameVersion == "0.9.0" && g.installed.gameVersion == "0.8.1" && GamesToUpdate() == 0,
-                "both games are updated, one after the other");
-            expect(m_updateAll.started == 2 && m_updateAll.failed == 0 && m_page == Page::Home,
-                "none failed, still on Home");
-            shoot("home-updated-all");
-            break;
-        case 14: // Cancel stops the running one and the one waiting
-            for (GameSlot* slot : { &a, &g })
-            {
-                SelectGame(slot->game);
-                RecordInstalledGame(
-                    m_config, slot->check.xexSha256, slot->installed.runtime, slot->installed.kitVersion, "0.1.0");
-                RefreshInstall();
-            }
-            SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_DELAY", "0.5", true);
-            StartUpdateAll();
-            expect(UpdatingAll() && a.installer.Running(), "a second run starts");
-            shoot("home-updating-again",
-                1500); // the shot is taken once the first build has run a moment; the step moves on after it
-            break;
-        case 15:
-            CancelUpdateAll();
-            expect(m_updateAll.queue.empty(), "Cancel empties the queue");
-            m_testStep++;
-            break;
-        case 16: // a cancelled build leaves its card (interrupted), which is not "busy": only the running jobs are waited for
-            if (UpdatingAll() || a.installer.Running() || g.installer.Running() || a.kitDownload.Running() ||
-                g.kitDownload.Running())
-                return;
-            expect(GamesToUpdate() == 2 && !g.installer.Running() && g.installed.gameVersion == "0.1.0",
-                "cancelled: nothing more starts, both still old");
-            shoot("home-cancelled");
-            break;
-        case 17: m_running = false; break;
-        case 20: // offline
-            StartUpdateCheck(false);
-            m_testStep++;
-            break;
-        case 21:
-            if (m_updates.Busy() || m_updateWasBusy)
-                return;
-            expect(!m_updates.Snapshot().checked && m_gameUpdates.empty() && BannerHeight() == 0 &&
-                       m_toasts.Items().empty(),
-                "offline: nothing is said");
-            expect(!UpdateAvailable(a) && !std::filesystem::exists(DownloadedKitsFolder()),
-                "and nothing is offered or downloaded");
-            shoot("offline");
-            break;
-        default: m_running = false; break;
-        }
-    }
-
-    // The sidebar's line through an install and an update (SKY_LAUNCHER_TEST_SIDEBAR, with a [launcher] kit= that is the fake
-    // kit and both games' iso=): Spyro's Adventure ready, installing at 0, 50 and 100 %, Giants shown meanwhile (the other
-    // game's line), ready, an update available, updating at 0, 50 and 100 %, then a build that fails. Each shot "<nn>-<state>"
-    // is checked against the line the sidebar draws (m_testFailures).
-    void App::TestSidebarScript(uint64_t now)
-    {
-        const GameInfo& ssa = *FindGame("ssa");
-        const GameInfo& giants = *FindGame("giants");
-        GameSlot& a = SlotFor(ssa);
-        auto expect = [&](bool ok, const char* what) {
-            if (!ok)
-            {
-                fprintf(
-                    stderr, "FAIL sidebar step %d: %s (line \"%s\")\n", m_testStep, what, SlotStatus(&a).text.c_str());
-                m_testFailures++;
-            }
-        };
-        auto line = [&] { return SlotStatus(&a).text; };
-        auto starts = [&](const char* prefix) { return line().rfind(prefix, 0) == 0; };
-        auto env = [](const char* name, const char* value) {
-            SDL_SetEnvironmentVariable(SDL_GetEnvironment(), name, value, true);
-        };
-        auto shoot = [&](const char* name, uint64_t wait = 300) {
-            m_testShot = fmt::format("{:02}-{}", m_testStep, name);
-            m_testAt = now + wait;
-        };
-        auto percent = [&] { return MakeInstallChecklist(InstallSnapshot(a), now).overall; };
-        if (m_testBegan == 0)
-            m_testBegan = now;
-        if (now - m_testBegan > 300000)
-        {
-            expect(false, "timeout");
-            m_running = false;
-            return;
-        }
-        switch (m_testStep)
-        {
-        case 0: // both discs checked in the background
-            m_page = Page::Play;
-            if (m_testBegan == now)
-            {
-                SelectGame(giants);
-                SelectGame(ssa);
-                return;
-            }
-            if (a.disc == DiscState::Verifying || SlotFor(giants).disc == DiscState::Verifying)
-                return;
-            expect(a.disc == DiscState::Ready, "SSA's disc is ready");
-            m_testSha = a.check.xexSha256;
-            env("FAKE_ARKEYAN_BUILDER_DELAY", "0.08");
-            env("FAKE_ARKEYAN_BUILDER_HOLD", "2");
-            expect(line() == "Ready to install", "a verified disc with no build is not ready to play");
-            shoot("before-install", 600);
-            break;
-        case 1: // INSTALL: the line follows the install from its first moment
-            StartInstall();
-            expect(starts("Installing") && SlotStatus(&a).progress >= 0 && !SlotStatus(&a).buttonEnabled &&
-                       SlotStatus(&a).button == std::string("INSTALLING..."),
-                "Installing at the start");
-            shoot("installing-0", 20);
-            break;
-        case 2:
-            if (percent() < 0.5f)
-                return;
-            expect(starts("Installing") || starts("Finishing"), "Installing at 50 %");
-            shoot("installing-50", 20);
-            break;
-        case 3: // the other game is shown: SSA's line goes on in the sidebar
-            SelectGame(giants);
-            expect(m_s != &a && (starts("Installing") || starts("Finishing")), "SSA's line while Giants is shown");
-            shoot("installing-other-game", 300);
-            break;
-        case 4: // back on SSA, held at the end of the last step
-            SelectGame(ssa);
-            if (percent() < 0.99f)
-                return;
-            expect(starts("Finishing") && SlotStatus(&a).progress >= 0.99f, "Finishing at 100 %");
-            shoot("installing-100", 20);
-            break;
-        case 5:
-            if (a.installer.Running() || a.installView)
-                return;
-            expect(!a.installed.runtime.empty() && line() == "Ready to play", "Ready to play once built");
-            shoot("ready", 4000);
-            break;
-        case 6: // the release publishes a newer version of the game than the one built: an update
-            m_config["install." + m_testSha]["version"] = "0.0.1";
-            m_gameUpdates = { { a.game.id, "99.0.0", "v99.0.0" } };
-            RefreshInstall();
-            expect(line() == "Update available", "Update available");
-            shoot("update-available", 400);
-            break;
-        case 7:
-            StartInstall();
-            expect(starts("Updating") && SlotStatus(&a).progress >= 0 &&
-                       SlotStatus(&a).button == std::string("UPDATING..."),
-                "Updating at the start");
-            shoot("updating-0", 20);
-            break;
-        case 8:
-            if (percent() < 0.5f)
-                return;
-            expect(starts("Updating") || starts("Finishing"), "Updating at 50 %");
-            shoot("updating-50", 20);
-            break;
-        case 9:
-            if (percent() < 0.99f)
-                return;
-            expect(starts("Finishing") && SlotStatus(&a).progress >= 0.99f, "Finishing at 100 % of an update");
-            shoot("updating-100", 20);
-            break;
-        case 10:
-            if (a.installer.Running() || a.installView)
-                return;
-            expect(line() == "Ready to play", "Ready to play after the update");
-            env("FAKE_ARKEYAN_BUILDER_HOLD", "0");
-            env("FAKE_ARKEYAN_BUILDER_FAIL", "compile");
-            m_config["install." + m_testSha]["kit"] = "0.0.0-old";
-            RefreshInstall();
-            StartInstall();
-            m_testStep++;
-            break;
-        case 11:
-            if (a.installer.Running())
-                return;
-            expect(line() == "Update failed" && SlotStatus(&a).button == std::string("PLAY"),
-                "Update failed, the build still there");
-            shoot("update-failed", 400);
-            break;
-        default:
-        {
-            // Every other state is put on the slot by hand, two steps each: the Play page (the sidebar's line and the main
-            // button are checked against what was drawn), then Home (the card's line).
-            constexpr int First = 12, Cases = int(std::size(StateCases)), Toasts = First + 2 * Cases;
-            if (m_testStep < Toasts)
-            {
-                int n = (m_testStep - First) / 2;
-                const StateCase& state = StateCases[n];
-                if ((m_testStep - First) % 2 == 0)
-                {
-                    if (n > 0)
-                        expect(m_drawn["home:ssa"] == StateCases[n - 1].text, "Home's card says the same");
-                    if (n == 0)
-                        m_testBuilt = a.installed.runtime;
-                    a.disc = DiscState::Ready;
-                    a.check.status = GameSourceStatus::Ok;
-                    a.installView = false;
-                    a.verify.done = true;
-                    a.installed.runtime = m_testBuilt;
-                    a.installed.kitVersion = a.kit ? a.kit->version : "";
-                    // The release publishes version 99 of the game: only the state that built an older one is offered it.
-                    m_gameUpdates = { { a.game.id, "99.0.0", "v99.0.0" } };
-                    a.installed.gameVersion = "99.0.0";
-                    state.setup(a);
-                    m_page = Page::Play;
-                    expect(line() == state.text, state.name);
-                    shoot(fmt::format("{}-play", state.name).c_str(), 400);
-                }
-                else
-                {
-                    expect(m_drawn["sidebar:ssa"] == state.text, "the sidebar draws the state");
-                    expect(m_drawn["button"] == state.button, "the main button draws the state");
-                    m_page = Page::Home;
-                    shoot(fmt::format("{}-home", state.name).c_str(), 400);
-                }
-                break;
-            }
-            if (m_testStep == Toasts)
-            {
-                expect(m_drawn["home:ssa"] == StateCases[Cases - 1].text, "Home's card says the same");
-                a.verify.done = true;
-                m_page = Page::Play;
-                Toast(Tr("Game installed: press PLAY"), ui::ToastKind::Success);
-                Toast(Tr("Log copied"), ui::ToastKind::Success);
-                Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
-                Toast(Tf("Saves restored from {}", "2026-10-26 09:30"), ui::ToastKind::Success);
-                shoot("toasts-stacked", 400);
-                break;
-            }
-            if (m_testStep == Toasts + 1)
-            {
-                expect(m_toasts.Items().size() == 4 && m_toasts.Items()[2].kind == ui::ToastKind::Error,
-                    "four messages, one an error");
-                m_testAt = now + 8500; // the others have gone by themselves (a message stays 5 to 8 s: feedback.cpp)
-                m_testShot = fmt::format("{:02}-toasts-error-kept", m_testStep);
-                break;
-            }
-            if (m_testStep == Toasts + 2)
-            {
-                expect(m_toasts.Items().size() == 1 && m_toasts.Items()[0].kind == ui::ToastKind::Error,
-                    "only the error is left (it stays until closed)");
-                m_toasts.Clear();
-            }
-            SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_FAIL");
-            m_running = false;
-            break;
-        }
-        }
-    }
-
-    // Keyboard and pad navigation (SKY_LAUNCHER_TEST_NAV): keys go to ImGui as a player's would, a shot after each group.
-    // Switching games in place: both games' discs are checked and their builds made (the fake kit) while the window
-    // stays, the state of each is kept, and PLAY returns the shown game and its own build.
-    void App::TestSwitchScript(uint64_t now)
-    {
-        const GameInfo& ssa = *FindGame("ssa");
-        const GameInfo& giants = *FindGame("giants");
-        GameSlot& a = SlotFor(ssa);
-        GameSlot& g = SlotFor(giants);
-        auto expect = [&](bool ok, const char* what) {
-            if (!ok)
-            {
-                fprintf(stderr, "FAIL switch step %d: %s\n", m_testStep, what);
-                m_testFailures++;
-            }
-        };
-        auto folderOf = [](const std::string& runtime) {
-            return std::filesystem::path(runtime).parent_path().filename().string();
-        };
-        if (m_testBegan == 0)
-            m_testBegan = now;
-        if (now - m_testBegan > 300000)
-        {
-            expect(false, "timeout");
-            m_running = false;
-            return;
-        }
-        switch (m_testStep)
-        {
-        case 0: // Spyro's Adventure first: its disc is checked in the background
-            if (m_testBegan == now)
-            {
-                SelectGame(ssa);
-                expect(a.started && m_s == &a && a.disc == DiscState::Verifying, "SSA's check started");
-                return;
-            }
-            if (a.disc == DiscState::Verifying)
-                return;
-            expect(a.disc == DiscState::Ready && !a.check.xexSha256.empty(), "SSA's disc is ready");
-            m_testSha = a.check.xexSha256;
-            m_testPath = a.discPath;
-            m_testStep++;
-            break;
-        case 1: // Giants: the window stays, its content is Giants', SSA's state is untouched
-            SelectGame(giants);
-            expect(m_s == &g && g.disc == DiscState::Verifying, "Giants shown at once, its check running");
-            expect(a.disc == DiscState::Ready && a.check.xexSha256 == m_testSha && a.discPath == m_testPath,
-                "SSA's state kept");
-            expect(
-                SettingGet(m_config, "launcher", "game") == "giants" && ActiveGame() == "giants", "Giants remembered");
-            m_testStep++;
-            break;
-        case 2:
-            if (g.disc == DiscState::Verifying)
-                return;
-            expect(g.disc == DiscState::Ready && !g.check.xexSha256.empty() && g.check.xexSha256 != m_testSha,
-                "Giants' disc is its own");
-            expect(g.discPath != m_testPath &&
-                       a.assets.Get(LauncherAssets::Role::Logo).path != g.assets.Get(LauncherAssets::Role::Logo).path,
-                "each game keeps its own disc and art");
-            expect(NeedsInstall(), "Giants needs its install");
-            StartInstall(); // Giants' build, in the background
-            expect(Installing(), "Giants installing");
-            m_testStep++;
-            break;
-        case 3: // back to SSA while Giants installs: SSA is not installing, its state is as left
-            SelectGame(ssa);
-            expect(m_s == &a && a.disc == DiscState::Ready && a.check.xexSha256 == m_testSha, "SSA back, as it was");
-            expect(!Installing() && AnyInstalling() && NeedsInstall(), "the install belongs to Giants");
-            m_testStep++;
-            break;
-        case 4: // (the progress card goes once the poll has recorded the build)
-            if (AnyInstalling() || g.installView)
-                return;
-            expect(!g.installed.runtime.empty() && a.installed.runtime.empty(), "Giants built, SSA not");
-            m_testRuntime[1] = g.installed.runtime;
-            StartInstall(); // SSA's build
-            m_testStep++;
-            break;
-        case 5:
-            if (AnyInstalling() || a.installView)
-                return;
-            expect(!a.installed.runtime.empty() && a.installed.runtime != g.installed.runtime,
-                "SSA built, in its own place");
-            expect(folderOf(a.installed.runtime) == datadir::GameFolderName("ssa") &&
-                       folderOf(g.installed.runtime) == datadir::GameFolderName("giants"),
-                "each build is in its game's folder");
-            m_testRuntime[0] = a.installed.runtime;
-            m_testStep++;
-            break;
-        case 6: // PLAY on each game: its disc, its build, its id
-            SelectGame(ssa);
-            expect(!NeedsInstall() && !Installing(), "SSA ready to play");
-            PlayNow();
-            expect(!m_running && &ChosenGame() == &ssa && ChosenRuntime() == m_testRuntime[0] && a.chosen == m_testPath,
-                "PLAY on SSA runs SSA");
-            m_running = true;
-            SelectGame(giants);
-            PlayNow();
-            expect(
-                !m_running && &ChosenGame() == &giants && ChosenRuntime() == m_testRuntime[1] && g.chosen == g.discPath,
-                "PLAY on Giants runs Giants");
-            expect(a.chosen == m_testPath && a.chosenRuntime == m_testRuntime[0], "SSA's choice kept");
-            m_testStep++;
-            break;
-        }
-    }
-
-    // The X on every seat (players, item, adventure), pressed three ways: the mouse on the X, Delete on the focused seat, and the
-    // pad's X on it. Each try puts the seats back, presses, and checks that this seat alone is empty. Four steps per try.
-    void App::TestSeatXScript(uint64_t now)
-    {
-        constexpr int Modes = 3, StepsPerTry = 4;
-        std::vector<std::string> seats = m_s->collection->TestSeats();
-        if (m_testStep == 0)
-        {
-            m_page = Page::Collection;
-            m_s->collection->Seed();
-            m_testAt = now + 600;
-            return;
-        }
-        if (m_testStep == 1) // the seeded seats, once the page has loaded them
-        {
-            m_testSeats = seats;
-            if (std::count_if(seats.begin(), seats.end(), [](const std::string& seat) { return !seat.empty(); }) != 4)
-            {
-                fprintf(stderr, "FAIL seat X: the seeded collection has no figure on every seat\n");
-                m_testFailures++;
-                m_running = false;
-            }
-            m_testAt = now + 300;
-            return;
-        }
-        int tries = int(m_testSeats.size()) * Modes, step = m_testStep - 2, seat = step / StepsPerTry / Modes,
-            mode = step / StepsPerTry % Modes;
-        if (step / StepsPerTry >= tries)
-        {
-            m_running = false;
-            return;
-        }
-        static const char* const ModeNames[Modes] = { "mouse", "keyboard", "pad" };
-        ImGuiIO& io = ImGui::GetIO();
-        switch (step % StepsPerTry)
-        {
-        case 0: // every seat occupied again
-            m_s->collection->TestSetSeats(m_testSeats);
-            break;
-        case 1: // the pointer on the X, or the focus on the seat
-            if (mode == 0)
-            {
-                ImVec2 at = m_s->collection->TestCrossAt(size_t(seat));
-                if (at.x < 0)
-                {
-                    fprintf(stderr, "FAIL seat X: seat %d has no X on screen\n", seat);
-                    m_testFailures++;
-                }
-                io.AddMousePosEvent(at.x, at.y);
-            }
-            else
-                m_s->collection->TestFocusSeat(size_t(seat));
-            break;
-        case 2: // the press
-            if (mode == 0)
-            {
-                io.AddMouseButtonEvent(0, true);
-                io.AddMouseButtonEvent(0, false);
-            }
-            else
-            {
-                ImGuiKey key = mode == 1 ? ImGuiKey_Delete : ImGuiKey_GamepadFaceLeft;
-                io.AddKeyEvent(key, true);
-                io.AddKeyEvent(key, false);
-            }
-            break;
-        case 3: // only this seat is empty
-        {
-            bool ok = seats.size() == m_testSeats.size();
-            for (size_t i = 0; ok && i < seats.size(); i++)
-                ok = int(i) == seat ? seats[i].empty() : seats[i] == m_testSeats[i];
-            if (!ok)
-            {
-                fprintf(stderr, "FAIL seat X: seat %d by %s did not take its figure off\n", seat, ModeNames[mode]);
-                m_testFailures++;
-            }
-            else
-                printf("seat X: seat %d by %s: taken off\n", seat, ModeNames[mode]);
-            break;
-        }
-        }
-        m_testAt = now + 500;
-    }
-
-    void App::TestNavScript(uint64_t now)
-    {
-        // A key is pressed and released, unless Hold (down only) or Release (up only) wraps it.
-        constexpr int Hold = 0x10000, Release = 0x20000;
-        static const std::vector<int> Steps[] = {
-            {}, // 40: the game page
-            { ImGuiKey_Escape, ImGuiKey_Escape }, // 41: B: Home; B again: the ring on the game's row in the sidebar
-            { ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow,
-                ImGuiKey_DownArrow, ImGuiKey_DownArrow }, // 42: down: past the five other games and Coming later
-            { ImGuiKey_Space }, // 43: A: Collection, the ring on Add a figure
-            { ImGuiKey_GamepadFaceUp }, // 44: Y: the search box takes the keyboard
-            { ImGuiKey_Escape }, // 45: B: out of the search
-            { ImGuiKey_UpArrow }, // 46: up: to the seats, above the bar
-            { ImGuiKey_Space }, // 47: A: choosing for that seat (lit, the bar says so)
-            { ImGuiKey_DownArrow, ImGuiKey_DownArrow,
-                ImGuiKey_DownArrow }, // 48: down: Cancel (choosing), the search's row, the shelf's first row
-            { ImGuiKey_Space }, // 49: A: it goes on the seat, the choosing ends
-            { ImGuiKey_GamepadFaceLeft }, // 50: X: the focused card's sheet
-            { ImGuiKey_GamepadFaceRight, ImGuiKey_GamepadFaceRight,
-                ImGuiKey_GamepadFaceRight }, // 51: B, B: closed, back to Home; B: the game's row
-            // (a frame late: in the next step, downs would move the grid)
-            { ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow,
-                ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_Space,
-                ImGuiKey_GamepadR2 }, // 52: down to Settings, A, RT: Settings > Launcher
-            { ImGuiKey_Escape }, // 53: Escape: back to Home
-        };
-        // Where each step's keys must have led (checked when the next step begins): the sidebar's rows, the collection, the
-        // settings; a step that went elsewhere would open what the next keys press (a file chooser: the run would wait).
-        auto expect = [&](bool ok, const char* what) {
-            if (!ok)
-            {
-                fprintf(stderr, "FAIL nav step %d: %s\n", 39 + m_testStep, what);
-                m_testFailures++;
-            }
-        };
-        if (m_testBegan == 0)
-            m_testBegan = now;
-        if (now - m_testBegan > 120000)
-        {
-            expect(false, "timeout");
-            m_running = false;
-            return;
-        }
-        switch (m_testStep)
-        {
-        case 2: expect(m_page == Page::Home, "B on the game page goes to Home"); break;
-        case 4: expect(m_page == Page::Collection, "A on the sidebar's Collection row opens the collection"); break;
-        case 12: expect(m_page == Page::Home, "B, B close the sheet and the collection"); break;
-        case 13:
-            expect(m_page == Page::Settings && m_tab == SettingsTab::Launcher, "Settings, then RT: its Launcher tab");
-            break;
-        case 14: expect(m_page == Page::Home, "Escape leaves Settings for Home"); break;
-        default: break;
-        }
-        if (m_testStep >= int(std::size(Steps)))
-        {
-            m_running = false;
-            return;
-        }
-        if (m_testStep == 0)
-        {
-            m_page = Page::Play;
-            m_s->collection->Seed();
-            if (m_s->disc == DiscState::None && !m_testDrop.empty())
-                StartVerify(m_testDrop);
-            if (m_s->disc == DiscState::Ready || m_s->disc == DiscState::Failed || m_testDrop.empty())
-                m_testAt = now + 500;
-            return;
-        }
-        // ImGui's input queue spreads the events over frames, in order.
-        ImGuiIO& io = ImGui::GetIO();
-        bool holding = false;
-        for (int step : Steps[m_testStep])
-        {
-            ImGuiKey key = ImGuiKey(step & 0xFFFF);
-            if (!(step & Release))
-                io.AddKeyEvent(key, true);
-            if (!(step & Hold))
-                io.AddKeyEvent(key, false);
-            holding = holding || (step & Hold) != 0;
-        }
-        // A pressed key takes two frames of the queue, and an idle window draws few: 100 ms a key past five.
-        m_testAt = now + (holding ? 1500 : 600) + 100 * uint64_t(std::max(0, int(Steps[m_testStep].size()) - 5));
-    }
-
-    // The action button's states (SKY_LAUNCHER_TEST_BUTTONS, with a [launcher] kit= that is the fake kit and both games'
-    // iso=): for each game INSTALL, under the pointer, pressed, focused, the settings under the
-    // pointer, disabled, installing, then PLAY and PLAY under the pointer; then each game in the smallest window, at 150 %
-    // and at 200 %. Shots "<game>-<step>-<state>".
-    void App::TestButtonsScript(uint64_t now)
-    {
-        static const char* const Games[] = { "ssa", "giants" };
-        constexpr int PerGame = 9, Extras = 3;
-        ImGuiIO& io = ImGui::GetIO();
-        int game = m_testStep / PerGame, step = m_testStep % PerGame;
-        if (m_testStep >= 2 * PerGame)
-        {
-            // The window's extremes, PLAY on each game.
-            int extra = (m_testStep - 2 * PerGame) / 2;
-            game = (m_testStep - 2 * PerGame) % 2;
-            if (extra >= Extras)
-            {
-                m_running = false;
-                return;
-            }
-            static const char* const Names[] = { "small", "scale150", "scale200" };
-            static const float Scales[] = { 1, 1.5f, 2 };
-            SelectGame(*FindGame(Games[game]));
-            io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
-            m_testUiScale = m_uiScale = Scales[extra];
-            float w = extra == 0 ? WindowMinW : WindowW, h = extra == 0 ? WindowMinH : WindowH;
-            SDL_SetWindowSize(m_window, int(w * m_uiScale), int(h * m_uiScale));
-            m_testShot = fmt::format("{}-{:02}-{}", Games[game], PerGame + extra, Names[extra]);
-            m_testAt = now + 1500;
-            return;
-        }
-        GameSlot& slot = SlotFor(*FindGame(Games[game]));
-        auto shoot = [&](const char* name, uint64_t wait = 300) {
-            m_testShot = fmt::format("{}-{:02}-{}", Games[game], step, name);
-            m_testAt = now + wait;
-        };
-        auto pointAt = [&](ImVec2 at) { io.AddMousePosEvent(at.x, at.y); };
-        auto pointAway = [&] { io.AddMousePosEvent(-FLT_MAX, -FLT_MAX); };
-        switch (step)
-        {
-        case 0:
-            if (m_s != &slot || !slot.started)
-                SelectGame(slot.game); // its remembered disc checked
-            m_page = Page::Play;
-            pointAway();
-            if (slot.disc == DiscState::Ready && !Installing() && !slot.installView)
-                shoot("install", 600);
-            break;
-        case 1:
-            pointAt(m_testMainAt);
-            shoot("hover");
-            break;
-        case 2:
-            io.AddMouseButtonEvent(ImGuiMouseButton_Left, true);
-            shoot("pressed");
-            break;
-        case 3:
-            // Released away from the button (no click), then the focus as the keyboard or the pad puts it.
-            pointAway();
-            io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
-            m_focusTo = FocusTo::Page;
-            m_focusShow = true;
-            shoot("focused");
-            break;
-        case 4:
-            ImGui::SetNavCursorVisible(false); // as the mouse hides it
-            pointAt(m_testGearAt);
-            shoot("settings-hover");
-            break;
-        case 5:
-            pointAway();
-            m_testButtonsOff = true;
-            shoot("disabled");
-            break;
-        case 6:
-            m_testButtonsOff = false;
-            if (!Installing() && !slot.installView)
-            {
-                SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_DELAY", "0.03", true);
-                StartInstall();
-            }
-            else if (Installing() && MakeInstallChecklist(InstallSnapshot(), now).overall >= 0.4f)
-                shoot("installing", 50);
-            break;
-        case 7:
-            if (!Installing() && !slot.installView)
-                shoot("play", 4000); // after the "installed" toast
-            break;
-        case 8:
-            pointAt(m_testMainAt);
-            shoot("play-hover");
-            m_testAt = now + 300;
-            break;
-        }
-    }
-
-    // Screens of the screenshot test, each captured once it has settled.
-    // The three model screens (docs/polish_audit.md): Home, the game page and its Keyboard tab, as a player finds them: Spyro's
-    // Adventure's disc (SKY_LAUNCHER_TEST_DROP) verified and its game built (by hand: the runtime is not run), Giants opened
-    // with no disc, Swap Force not opened yet. With a pad (SKY_LAUNCHER_TEST_SCREENS=pad) the focus is on each page's first
-    // stop, its ring shown; with the mouse, no ring. SKY_LAUNCHER_LANGUAGE and SKY_LAUNCHER_TEST_SIZE set the rest;
-    // SKY_LAUNCHER_TEST_SCALE=2 draws them at twice the density (a Retina screen's), the same layout.
-    void App::TestScreensScript(uint64_t now)
-    {
-        if (m_testScreens ==
-            4) // the portal test's two results and the game page's chip with an Xbox 360 portal (0.9.5)
-        {
-            GameSlot& ssa = SlotFor(*FindGame("ssa"));
-            // The original Wii portal on Linux, which opens and does not answer; then an Xbox 360 portal that answers
-            // beside a Wii portal the system won't open.
-            static const char* const silent =
-                "{\"kind\":\"hid\",\"vid\":\"1430\",\"pid\":\"0150\",\"product\":\"Spyro Porta\",\"opened\":true,"
-                "\"status\":\"error: write failed (Protocol error)\",\"write\":\"\",\"methods\":{\"hid-write\":\"R: "
-                "error: write failed "
-                "(Protocol error); S: not tried\",\"usb-control\":\"R: error: no 'R' answer within 1 s; S: not "
-                "tried\"}}\n{\"done\":true,\"count\":1}\n";
-            static const char* const found =
-                "{\"kind\":\"usb\",\"vid\":\"1430\",\"pid\":\"1f17\",\"product\":\"Xbox 360 "
-                "portal\",\"opened\":true,\"status\":\"ok\","
-                "\"id\":\"01 28\",\"model\":\"Spyro's Adventure portal (Xbox "
-                "360)\",\"verdict\":\"works\",\"verdict_reason\":\"\"}\n"
-                "{\"kind\":\"hid\",\"vid\":\"1430\",\"pid\":\"0150\",\"product\":\"Spyro Porta\",\"opened\":false,"
-                "\"status\":\"error: cannot open (Permission denied)\"}\n{\"done\":true,\"count\":2}\n";
-            static const char* const shots[] = { "portal-not-answering", "portal-found", "portal-chip" };
-            switch (m_testStep)
-            {
-            case 0:
-                if (ssa.disc == DiscState::None)
-                {
-                    SelectGame(*FindGame("ssa"));
-                    if (!m_testDrop.empty())
-                        StartVerify(m_testDrop);
-                }
-                [[fallthrough]];
-            case 1:
-                if (ssa.disc == DiscState::Verifying)
-                    return;
-                ssa.installed.runtime = "fixture"; // the Test button on (once the disc check is done: it sets the slot)
-                m_page = Page::Settings;
-                m_tab = SettingsTab::Controls;
-                m_probe.result = ParsePortalProbe(m_testStep == 0 ? silent : found);
-                m_probe.ran = true;
-                m_probe.done = true;
-                break;
-            case 2:
-                if (ssa.disc == DiscState::Verifying)
-                    return;
-                ssa.installed.runtime = "test-built";
-                ssa.installed.gameVersion = "99.0.0";
-                m_testPortal = launcher_portal::Status{ true, true, "Xbox 360 portal" };
-                m_page = Page::Play;
-                break;
-            default: m_running = false; return;
-            }
-            m_testShot = shots[m_testStep];
-            m_testAt = now + (m_testStep == 2 ? 2200 : 900);
-            return;
-        }
-        if (m_testScreens == 3) // the changed Settings and Collection screens, without a release request or a game
-        {
-            m_page = Page::Settings;
-            m_tab = SettingsTab::Controls;
-            static const char* const shots[] = { "controls", "toybox-info", "update-one", "update-several", "support",
-                "about", "edit", "unknown-type", "unknown-named", "missing-figure" };
-            switch (m_testStep)
-            {
-            case 0: break;
-            case 1: break; // the Toy Box row: its hint is a line under its label (no info icon)
-            case 2:
-            case 3:
-            {
-                m_tab = SettingsTab::Launcher;
-                GameSlot& giants = SlotFor(*FindGame("giants"));
-                giants.disc = DiscState::Ready;
-                giants.installed.runtime = "fixture";
-                giants.installed.gameVersion = "0.0.1";
-                m_gameUpdates = { { "giants", "1.0.0", "v1.0.0" } };
-                if (m_testStep == 3)
-                {
-                    GameSlot& ssa = SlotFor(*FindGame("ssa"));
-                    ssa.disc = DiscState::Ready;
-                    ssa.installed.runtime = "fixture";
-                    ssa.installed.gameVersion = "0.0.1";
-                    m_gameUpdates.push_back({ "ssa", "1.0.0", "v1.0.0" });
-                }
-                m_updateDoneNote = GameUpdateNote();
-                const std::string expected =
-                    m_testStep == 2
-                        ? Tf("Arkeyan Launcher is up to date. An update is available for {}.", "Skylanders: Giants")
-                        : Tf("Arkeyan Launcher is up to date. {} game updates available.", 2);
-                if (m_updateDoneNote != expected)
-                {
-                    fprintf(stderr, "FAIL update summary: wrong game or count\n");
-                    m_testFailures++;
-                }
-                break;
-            }
-            case 4: m_tab = SettingsTab::Support; break;
-            case 5: m_tab = SettingsTab::About; break;
-            case 6:
-            case 7:
-            case 8:
-                m_page = Page::Collection;
-                m_s->collection->Seed();
-                m_s->collection->TestScreen(m_testStep == 6 ? 7 : m_testStep == 7 ? 46 : 47);
-                break;
-            case 9:
-                m_page = Page::Collection;
-                m_s->collection->TestScreen(48);
-                break;
-            default:
-                m_s->collection->TestScreen(49);
-                m_running = false;
-                return;
-            }
-            m_testShot = std::string("issues-") + shots[m_testStep];
-            m_testAt = now + 900;
-            return;
-        }
-        const bool pad = m_testScreens == 2;
-        auto shoot = [&](const char* name, Page page, uint64_t wait) {
-            m_page = page;
-            m_gameTab = GameTab::Keyboard;
-            m_focusTo = FocusTo::Page;
-            m_focusShow = pad;
-            ImGui::SetNavCursorVisible(pad);
-            m_testShot = fmt::format("screen-{}", name);
-            m_testAt = now + wait;
-        };
-        GameSlot& ssa = SlotFor(*FindGame("ssa"));
-        switch (m_testStep)
-        {
-        case 0:
-            if (const char* scale = LauncherEnv("SKY_LAUNCHER_TEST_SCALE"); scale != nullptr && std::atof(scale) > 0)
-            {
-                int w = int(WindowW), h = int(WindowH);
-                if (const char* size = LauncherEnv("SKY_LAUNCHER_TEST_SIZE"))
-                    std::sscanf(size, "%dx%d", &w, &h);
-                m_testUiScale = m_uiScale = float(std::atof(scale));
-                SDL_SetWindowSize(m_window, int(float(w) * m_uiScale), int(float(h) * m_uiScale));
-            }
-            SelectGame(*FindGame("giants"));
-            SelectGame(*FindGame("ssa"));
-            if (ssa.disc == DiscState::None && !m_testDrop.empty())
-                StartVerify(m_testDrop);
-            m_page = Page::Play;
-            m_testStep = 1;
-            return;
-        case 1:
-            if (ssa.disc == DiscState::Verifying)
-                return;
-            ssa.installed.runtime = "test-built";
-            ssa.installed.gameVersion = "99.0.0";
-            shoot("home", Page::Home, 600);
-            break;
-        case 2: shoot("game", Page::Play, 2200); break; // the logo has fallen
-        case 3: shoot("keys", Page::GameSettings, 600); break;
-        default: m_running = false; break;
-        }
-    }
-
-    // One game at a time (SKY_LAUNCHER_TEST_RUNNING, with SKY_LAUNCHER_RUNTIME a stand-in game that runs a few seconds and exits
-    // with 3, and SKY_LAUNCHER_TEST_DROP Spyro's Adventure's disc): PLAY starts it and the window stays; its button says Running,
-    // a second PLAY starts nothing, another game's button waits for it; once it stops (a crash: its exit code is told) PLAY is
-    // back. Shots: running-1-game, running-2-other, running-3-ended.
-    void App::TestRunningScript(uint64_t now)
-    {
-        GameSlot& ssa = SlotFor(*FindGame("ssa"));
-        GameSlot& giants = SlotFor(*FindGame("giants"));
-        auto expect = [&](bool ok, const char* what) {
-            if (!ok)
-            {
-                fprintf(stderr, "FAIL running step %d: %s (running \"%s\")\n", m_testStep, what,
-                    m_session.Running().c_str());
-                m_testFailures++;
-            }
-        };
-        auto shoot = [&](const char* name) {
-            m_page = Page::Play;
-            m_testShot = fmt::format("running-{}", name);
-            m_testAt = now + 600;
-        };
-        if (const char* mode = LauncherEnv("SKY_LAUNCHER_TEST_RUNNING");
-            mode != nullptr && std::string_view(mode) == "controls")
-        {
-            switch (m_testStep)
-            {
-            case 0:
-                m_startGames = true;
-                SelectGame(*FindGame("giants"));
-                SelectGame(*FindGame("ssa"));
-                ssa.disc = DiscState::Ready;
-                ssa.discPath = "--fake-game";
-                ssa.installed.runtime = LauncherEnv("SKY_LAUNCHER_RUNTIME");
-                ssa.installed.gameVersion = "99.0.0";
-                m_testBegan = now;
-                {
-                    std::string error;
-                    m_session.Start("ssa", { ssa.installed.runtime, {}, {} }, "--fake-game", error);
-                }
-                expect(m_session.Ours() && m_session.Running() == "ssa", "the fake game starts");
-                shoot("control-started");
-                return;
-            case 1:
-                if (now - m_testBegan > 10000)
-                {
-                    expect(false, "the fake game's ready file appears");
-                    m_running = false;
-                    return;
-                }
-                if (!std::filesystem::exists(LauncherEnv("SKY_FAKE_GAME_READY")))
-                    return;
-                if (now - m_testBegan < 1400)
-                    return;
-                expect(m_drawn["sidebar:ssa"] == "Running" && m_drawn["hero-main"] == "Stop",
-                    "the sidebar runs and STOP is enabled");
-                expect(m_drawn["hero-show"] == "hidden", "a windowless process has no Show button");
-                expect(m_drawn["hero-gear"] == "hidden" && m_drawn["hero-pickers"] == "hidden",
-                    "running has no settings or device pickers");
-                expect(m_drawn["hero-status"].starts_with("Playing now · ") &&
-                           m_drawn["hero-status"] != Tf("Playing now · {} this session", "0:00"),
-                    "session time advances from the process start");
-                expect(m_session.Stop(now), "STOP requests the owned process's end");
-                shoot("control-stopping");
-                return;
-            case 2:
-                if (m_session.Ours() && now - m_testBegan < 15000)
-                {
-                    expect(m_drawn["hero-main"] == "Stop (off)" && m_drawn["hero-status"] == Tr("Stopping..."),
-                        "STOP is disabled while stopping");
-                    return;
-                }
-                expect(m_session.Running().empty(), "the fake game stops");
-                expect(m_drawn["sidebar:ssa"] == "Ready to play" && m_drawn["hero-main"] == "PLAY",
-                    "the page and sidebar return to ready");
-                expect(SlotStatus(&giants).buttonEnabled, "other games can start again");
-                expect(!m_drawn.count("stopped"), "a requested stop has no crash dialog");
-                shoot("control-ready");
-                return;
-            default: m_running = false; return;
-            }
-        }
-        switch (m_testStep)
-        {
-        case 0:
-            m_startGames = true;
-            SelectGame(*FindGame("giants"));
-            SelectGame(*FindGame("ssa"));
-            if (ssa.disc == DiscState::None && !m_testDrop.empty())
-                StartVerify(m_testDrop);
-            m_page = Page::Play;
-            m_testBegan = now;
-            m_testStep = 1;
-            return;
-        case 1:
-        {
-            if (ssa.disc == DiscState::Verifying)
-                return;
-            expect(ssa.disc == DiscState::Ready, "the disc is checked");
-            ssa.installed.runtime = "test-built"; // built by hand: SKY_LAUNCHER_RUNTIME is what runs
-            PlayNow();
-            PlayNow(); // a double click: still one game
-            const SlotLine line = SlotStatus(&ssa);
-            expect(m_session.Running() == "ssa" && m_session.Ours(), "PLAY starts the game, the window stays");
-            expect(line.state == SlotState::Running && line.button == "Running" && !line.buttonEnabled &&
-                       line.text == "Running",
-                "its button says Running, off");
-            expect(!m_toasts.Items().empty() && m_toasts.Items().back().text == "Spyro's Adventure is running",
-                "the second PLAY is refused");
-            m_toasts.Clear();
-            shoot("1-game");
-            return;
-        }
-        case 2:
-        {
-            SelectGame(*FindGame("giants"));
-            const SlotLine line = SlotStatus(&giants);
-            expect(line.button == "Spyro's Adventure is running" && !line.buttonEnabled, "another game waits for it");
-            shoot("2-other");
-            return;
-        }
-        case 3:
-            if (m_session.Ours())
-            {
-                if (now - m_testBegan > 30000)
-                {
-                    expect(false, "the stand-in game stops");
-                    m_running = false;
-                }
-                return;
-            }
-            expect(m_session.Running().empty(), "nothing runs once it stopped");
-            expect(m_drawn["stopped"] == "ssa 3", "its crash is told");
-            SelectGame(*FindGame("ssa"));
-            expect(SlotStatus(&ssa).button == "PLAY" && SlotStatus(&ssa).buttonEnabled &&
-                       SlotStatus(&giants).buttonEnabled,
-                "PLAY is back");
-            shoot("3-ended");
-            return;
-        default: m_running = false; return;
-        }
-    }
-
-    void App::TestScript()
-    {
-        if (m_shots.empty() || m_testAt != 0)
-            return;
-        uint64_t now = SDL_GetTicks();
-        if (LauncherEnv("SKY_LAUNCHER_TEST_ONLINE_UI"))
-        {
-            TestOnlineScript(now);
-            return;
-        }
-        if (m_testPadWalk)
-        {
-            TestPadWalkScript(now);
-            return;
-        }
-        if (m_testProfiles)
-        {
-            TestProfilesScript(now);
-            return;
-        }
-        if (m_testExperimental)
-        {
-            // A later game (SKY_LAUNCHER_TEST_EXPERIMENTAL=<id>, "1": SuperChargers): Home, its page with its disc
-            // (SKY_LAUNCHER_TEST_DROP) verified first, in the game's own look, then Home again with its card.
-            const GameInfo* game = FindGame(m_testExperimentalGame);
-            uint64_t settle = 400;
-            switch (game != nullptr ? m_testStep : 99)
-            {
-            case 0:
-                m_page = Page::Home;
-                m_testShot = m_testExperimentalGame + "-01-home";
-                break;
-            case 1:
-                SelectGame(*game);
-                m_page = Page::Play;
-                if (!m_testDrop.empty())
-                {
-                    if (m_s->disc == DiscState::None)
-                        StartVerify(m_testDrop);
-                    if (m_s->disc != DiscState::Ready && m_s->disc != DiscState::Failed)
-                        return; // asked again next frame
-                    settle = 1500; // the art loads after the check
-                }
-                m_testShot = m_testExperimentalGame + "-02-page";
-                break;
-            case 2:
-                m_page = Page::Home;
-                m_testShot = m_testExperimentalGame + "-03-home";
-                break;
-            default: m_running = false; return;
-            }
-            m_testAt = now + settle;
-            return;
-        }
-        if (m_testHdTex)
-        {
-            TestHdTexturesScript(now);
-            return;
-        }
-        if (m_testHero)
-        {
-            TestHeroScript(now);
-            return;
-        }
-        if (m_testInstall)
-        {
-            TestInstallScript(now);
-            return;
-        }
-        if (m_testUpdate)
-        {
-            TestUpdateScript(now);
-            return;
-        }
-        if (m_testUninstall)
-        {
-            TestUninstallScript(now);
-            return;
-        }
-        if (m_testScreens != 0)
-        {
-            TestScreensScript(now);
-            return;
-        }
-        if (m_testRunning)
-        {
-            TestRunningScript(now);
-            return;
-        }
-        if (m_testPad)
-        {
-            // Each game's Controller tab (SKY_LAUNCHER_TEST_PAD): with a few buttons given other jobs, to see the rows; Swap Force's
-            // Game tab has the Nightmare option (a second shot).
-            static const char* const Games[] = { "ssa", "giants", "swapforce" };
-            if (m_testStep >= int(std::size(Games)) + 1)
-            {
-                m_running = false;
-                return;
-            }
-            if (m_testStep < int(std::size(Games)))
-            {
-                SelectGame(*FindGame(Games[m_testStep]));
-                SetPadTarget(m_config, Games[m_testStep], 5, 1); // RB does B's job
-                SetPadTarget(m_config, Games[m_testStep], 6, -1); // LT is off
-                m_config[GameInputSection(Games[m_testStep])]["rumble_p2"] = "low";
-                m_page = Page::GameSettings;
-                m_gameTab = GameTab::Controller;
-                m_testShot = fmt::format("pad-{}", Games[m_testStep]);
-            }
-            else
-            {
-                SelectGame(*FindGame("swapforce"));
-                m_config["swapforce"]["nightmare_from_start"] = "1";
-                m_page = Page::GameSettings;
-                m_gameTab = GameTab::Game;
-                m_testShot = "game-swapforce";
-            }
-            m_testAt = now + 600;
-            return;
-        }
-        if (!m_testGameTabs.empty())
-        {
-            // Each tab of one game's settings, FSR 3 and frame generation on so their rows show (set SKY_LAUNCHER_LANGUAGE for the
-            // language, SKY_LAUNCHER_TEST_SIZE=<w>x<h> a window tall enough for the longest tab). Shots "tabs-<game>-<NN>-<tab>".
-            static const std::pair<GameTab, const char*> Tabs[] = { { GameTab::Video, "video" },
-                { GameTab::Keyboard, "keyboard" }, { GameTab::Controller, "controller" }, { GameTab::Sound, "sound" },
-                { GameTab::Language, "language" }, { GameTab::Disc, "disc" }, { GameTab::Saves, "saves" },
-                { GameTab::Game, "game" } };
-            if (m_testStep == 0)
-                if (const char* size = LauncherEnv("SKY_LAUNCHER_TEST_SIZE"))
-                {
-                    int w = 0, h = 0;
-                    if (std::sscanf(size, "%dx%d", &w, &h) == 2)
-                        SDL_SetWindowSize(m_window, w, h);
-                }
-            const GameInfo* game = FindGame(m_testGameTabs.c_str());
-            const int first = game != nullptr && game->platform == GamePlatform::Wii ? 5 : 0;
-            if (game == nullptr || m_testStep >= int(std::size(Tabs)) - first)
-            {
-                m_running = false;
-                return;
-            }
-            SelectGame(*game);
-            const std::string video = GameVideoSection(m_testGameTabs);
-            if (game->platform == GamePlatform::Xbox360)
-            {
-                m_config[video]["upscaler"] = "fsr3";
-                m_config[video]["fsr_frame_generation"] = "on";
-            }
-            m_page = Page::GameSettings;
-            m_gameTab = Tabs[m_testStep + first].first;
-            m_testShot = fmt::format("tabs-{}-{:02}-{}", m_testGameTabs, m_testStep, Tabs[m_testStep + first].second);
-            m_testAt = now + 600;
-            return;
-        }
-        if (m_testKeys)
-        {
-            // Each game's Keyboard tab (set SKY_LAUNCHER_LANGUAGE for the language of the shots; SKY_LAUNCHER_TEST_SIZE=<w>x<h> a
-            // taller window to see the Mouse section), then Settings > Portal and its Toy Box keys.
-            static const char* const Games[] = { "ssa", "giants", "swapforce", "trapteam", "superchargers",
-                "imaginators" };
-            if (m_testStep == 0)
-                if (const char* size = LauncherEnv("SKY_LAUNCHER_TEST_SIZE"))
-                {
-                    int w = 0, h = 0;
-                    if (std::sscanf(size, "%dx%d", &w, &h) == 2)
-                        SDL_SetWindowSize(m_window, w, h);
-                }
-            if (m_testStep == int(std::size(Games)))
-            {
-                m_page = Page::Settings;
-                m_tab = SettingsTab::Controls;
-                m_testShot = "keys-toybox";
-                m_testAt = now + 600;
-                return;
-            }
-            if (m_testStep > int(std::size(Games)))
-            {
-                m_running = false;
-                return;
-            }
-            SelectGame(*FindGame(Games[m_testStep]));
-            m_page = Page::GameSettings;
-            m_gameTab = GameTab::Keyboard;
-            m_testShot = fmt::format("keys-{}", Games[m_testStep]);
-            m_testAt = now + 600;
-            return;
-        }
-        if (m_testChests)
-        {
-            TestChestsScript(now);
-            return;
-        }
-        if (m_testAchievements)
-        {
-            // The shown game's page with its disc verified and some progress, then its achievements (SKY_LAUNCHER_TEST_DROP names the disc;
-            // SKYLANDERS_DATA a scratch folder: the progress is written there).
-            switch (m_testStep)
-            {
-            case 0:
-                m_page = Page::Play;
-                m_testShot = "achievements-0-checking";
-                m_testAt = now + 300;
-                break;
-            case 1:
-                if (m_s->disc == DiscState::None && !m_testDrop.empty())
-                    StartVerify(m_testDrop);
-                if (m_s->disc == DiscState::Ready || m_s->disc == DiscState::Failed || m_testDrop.empty())
-                {
-                    // Six unlocks on different days, 12 h 34 of play, last played a moment ago.
-                    achievements::List list = achievements::ReadCache(AchievementCacheFolder(m_s->game.id), "en");
-                    const int64_t nowTime = int64_t(std::time(nullptr));
-                    for (size_t i = 0; i < list.items.size() && i < 6; i++)
-                        progress::WriteUnlock(progress::Folder(m_s->game.id), list.items[i * 2 % list.items.size()].id,
-                            nowTime - int64_t(i) * 86400 * 3 - 600);
-                    progress::WritePlayTime(
-                        progress::Folder(m_s->game.id), { 12 * 3600 + 34 * 60 + 20, nowTime - 90, 9 });
-                    RefreshProgress(true);
-                    m_testShot = "achievements-1-game";
-                    m_testAt = now + 1500;
-                }
-                break;
-            case 2:
-                GoTo(Page::Achievements);
-                m_testShot = "achievements-2-list";
-                m_testAt = now + 900;
-                break;
-            case 3:
-                m_testShot = "achievements-3-end";
-                m_testAt = now + 700;
-                break;
-            default: m_running = false;
-            }
-            return;
-        }
-        if (m_testLogo)
-        {
-            // Each game's page, once its logo has settled (SKY_LAUNCHER_TEST_SIZE sets the window).
-            static const char* const Games[] = { "ssa", "giants", "swapforce" };
-            if (m_testStep >= int(std::size(Games)))
-            {
-                m_running = false;
-                return;
-            }
-            SelectGame(*FindGame(Games[m_testStep]));
-            m_page = Page::Play;
-            m_testShot = fmt::format("logo-{}", Games[m_testStep]);
-            m_testAt = now + 2200;
-            return;
-        }
-        if (m_testButtons)
-        {
-            TestButtonsScript(now);
-            return;
-        }
-        if (m_testGallery)
-        {
-            TestGalleryScript(now);
-            return;
-        }
-        if (m_testNav)
-        {
-            TestNavScript(now);
-            return;
-        }
-        if (m_testSidebar)
-        {
-            TestSidebarScript(now);
-            return;
-        }
-        if (!m_testKit.empty())
-        {
-            TestKitScript(now);
-            return;
-        }
-        if (m_testSwitch)
-        {
-            TestSwitchScript(now);
-            return;
-        }
-        if (m_testCopy)
-        {
-            TestCopyScript(now);
-            return;
-        }
-        if (m_testSeatX)
-        {
-            TestSeatXScript(now);
-            return;
-        }
-        if (m_testCollection)
-        {
-            // The collection's screens, in the scratch collection SKY_COLLECTION names.
-            if (m_testStep >= CollectionPage::TestShotCount())
-                m_running = false;
-            else
-            {
-                if (m_testStep == 0)
-                    m_s->collection->Seed();
-                m_page = Page::Collection;
-                m_s->collection->TestScreen(m_testStep);
-                m_testAt = now + 700;
-            }
-            return;
-        }
-        switch (m_testStep)
-        {
-        case 0:
-            m_page = Page::Play;
-            m_testAt = now + 600;
-            break;
-        case 1:
-            if (m_s->disc == DiscState::None && !m_testDrop.empty())
-                StartVerify(m_testDrop);
-            if (m_s->disc == DiscState::Ready || m_s->disc == DiscState::Failed || m_testDrop.empty())
-                m_testAt = now + 400;
-            break;
-        case 2:
-            m_page = Page::GameSettings;
-            m_gameTab = GameTab::Video;
-            m_testAt = now + 400;
-            break;
-        case 3:
-            m_page = Page::Settings;
-            m_tab = SettingsTab::Controls;
-            m_testAt = now + 400;
-            break;
-        case 4:
-            // A few figures to show, in the test's own collection: characters, a legendary, a sidekick, an item and an
-            // adventure pack; some sit on the next session's seats.
-            m_s->collection->Seed();
-            m_page = Page::Collection;
-            m_s->collection->TestScreen(0);
-            m_testAt = now + 600;
-            break;
-        case 5:
-            m_page = Page::Home;
-            m_testAt = now + 400;
-            break;
-        case 6:
-            m_page = Page::Collection;
-            m_s->collection->TestScreen(3);
-            m_testAt = now + 600;
-            break;
-        case 7:
-            m_s->collection->TestScreen(6);
-            m_testAt = now + 600;
-            break;
-        case 8:
-            m_page = Page::Play;
-            m_testControllers = true;
-            m_testAt = now + 500;
-            break;
-        case 9:
-            m_page = Page::GameSettings;
-            m_gameTab = GameTab::Language;
-            m_testAt = now + 400;
-            break;
-        case 10:
-            m_gameTab = GameTab::Disc;
-            m_testAt = now + 400;
-            break;
-        case 11:
-            m_gameTab = GameTab::Saves;
-            m_testAt = now + 400;
-            break;
-        case 12:
-            m_gameTab = GameTab::Game;
-            m_testAt = now + 400;
-            break;
-        case 13:
-            m_page = Page::Settings;
-            m_tab = SettingsTab::Launcher;
-            m_testAt = now + 400;
-            break;
-        case 14:
-            // The verified image moved away: INSTALL says so instead of failing later.
-            m_page = Page::Play;
-            if (m_s->disc == DiscState::Ready)
-            {
-                m_s->discPath += ".moved";
-                StartInstall();
-            }
-            m_testAt = now + 400;
-            break;
-        case 15:
-            // The logo falling in, early in its fall (it eases out: most of the way is done in the first third): the disc put
-            // back, the page entered again.
-            if (m_s->discPath.ends_with(".moved"))
-            {
-                m_s->discPath.resize(m_s->discPath.size() - 6);
-                m_s->disc = DiscState::Ready;
-                m_s->check.status = GameSourceStatus::Ok;
-            }
-            m_page = Page::Play;
-            m_lastPage = Page::Home;
-            m_testAt = now + uint64_t(LogoDropMs / 8);
-            break;
-        case 16: // the launcher's Support and About tabs, and the problem report over Support
-            m_page = Page::Settings;
-            m_tab = SettingsTab::Support;
-            m_testAt = now + 400;
-            break;
-        case 17:
-            m_tab = SettingsTab::About;
-            m_testAt = now + 400;
-            break;
-        case 18:
-            m_tab = SettingsTab::Support;
-            OpenProblemReport();
-            m_testAt = now + 500;
-            break;
-        default: m_running = false; break;
-        }
     }
 
 }
@@ -5247,14 +3709,16 @@ void LauncherTheme::Apply(ImGuiStyle& style)
 std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& config)
 {
     // The names are game_names.h's (the short one: the sidebar's rows).
+    // A badge is its game's colour; Imaginators takes its card's deep blue, apart from Spyro's Adventure's sky blue.
     static const LauncherGameEntry catalog[] = {
-        { "ssa", GameName("ssa", GameNameForm::Short), 0x6BBAFF, true },
-        { "giants", GameName("giants", GameNameForm::Short), 0xFFC65C, true },
-        { "swapforce", GameName("swapforce", GameNameForm::Short), 0xFF55A8, true },
-        { "trapteam", GameName("trapteam", GameNameForm::Short), 0x6DF0B4, true },
-        { "superchargers", GameName("superchargers", GameNameForm::Short), 0xFF8A5C, true },
-        { "racing", GameName("racing", GameNameForm::Short), 0xFF8A5C, true },
-        { "imaginators", GameName("imaginators", GameNameForm::Short), 0xB49BFF, true },
+        { "ssa", GameName("ssa", GameNameForm::Short), LauncherTheme::SpyrosAdventureStyle.glow, true },
+        { "giants", GameName("giants", GameNameForm::Short), LauncherTheme::GiantsStyle.glow, true },
+        { "swapforce", GameName("swapforce", GameNameForm::Short), LauncherTheme::SwapForceStyle.glow, true },
+        { "trapteam", GameName("trapteam", GameNameForm::Short), LauncherTheme::TrapTeamStyle.glow, true },
+        { "superchargers", GameName("superchargers", GameNameForm::Short), LauncherTheme::SuperChargersStyle.glow,
+            true },
+        { "racing", GameName("racing", GameNameForm::Short), LauncherTheme::SuperChargersStyle.glow, true },
+        { "imaginators", GameName("imaginators", GameNameForm::Short), LauncherTheme::ImaginatorsStyle.bottom, true },
         { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), 0x7FD4FF, false },
         { "lostislands", GameName("lostislands", GameNameForm::Short), 0x7BD88F, false },
     };

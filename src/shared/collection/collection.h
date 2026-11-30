@@ -101,8 +101,12 @@ namespace collection
     // figure's own level is above the game's cap (a figure Giants took to 15, shown in Spyro's Adventure); "New" for a
     // character never played; "Unreadable" for a damaged one; empty for toys without progress. French with `french`.
     // A creation crystal shows its class and level instead ("Ninja · Level 14", "Virtual · ..." when made here without the
-    // factory signature), "Ready to create" when blank.
+    // factory signature), "Ready to create" when blank. A figure with a category title has it before its level
+    // ("Giant · Level 15").
     std::string LevelText(const Figure& figure, const std::string& game, bool french = false);
+    // The title a card shows before the level ("Giant", "Swapper", "Trap Master", "SuperCharger", "Sensei", "Mini"),
+    // empty for the other categories. French with `french`.
+    std::string CategoryTitle(Category category, bool french = false);
     // An Imaginators toy made here, without its factory signature (Figure::missingSignature): the port plays it, a real
     // game refuses it. By language code ("en", "fr", "de", "it", "es", "nl"; English otherwise).
     const char* VirtualToyText(const std::string& language);
@@ -121,7 +125,10 @@ namespace collection
 
     // Reads one dump (and its metadata and lock). False if it is not a 1 KB tag image.
     bool Read(const std::string& path, Figure& figure);
-    // Every dump of the folder that passes the filter, by category, element, toy type, variant, file name.
+    // The figure a dump's image holds (toy, edition, progress), with none of the collection's metadata.
+    Figure FigureOf(const FigureData& tag);
+    // Every dump of the folder that passes the filter, by category, element, toy type, variant, file name. Never a toy
+    // that comes with a trophy (Toy::FromTrophy).
     std::vector<Figure> List(const Filter& filter = {});
 
     // A new never-played swapper: both halves, linked (the toy types of a top and a bottom, 2000-2015 and 1000-1015; a
@@ -142,6 +149,27 @@ namespace collection
     // Returns how many.
     int CreateMissing(const std::vector<uint16_t>& types);
 
+    // --- The starter pack of a game (Game::starter) ----------------------------------------------------------------------
+
+    // The variant a figure of the pack is made with: its own, else the toy's standard one.
+    uint16_t StarterVariant(const StarterFigure& starter);
+    // What the box holds, by name, for a button or a banner ("Wash Buckler", a swapper without its half).
+    std::vector<std::string> StarterPackNames(const std::string& game);
+    // Whether `figures` hold a character that first came with the game: a toy that one of its players' places takes
+    // (not a vehicle, not a swapper's bottom alone). The untouched starters do not count.
+    bool HasCharacterOf(const std::string& game, const std::vector<Figure>& figures);
+    // Whether the game's starter pack is offered: it has one, the player has no character of the game, and no real
+    // portal is in use (those players play with their own toys).
+    bool OffersStarterPack(const std::string& game, const std::vector<Figure>& figures, bool realPortal);
+    struct StarterPackResult
+    {
+        int made = 0; // figures created (a swapper counts once)
+        int failed = 0; // figures that could not be created
+    };
+    // Creates the figures of the game's pack that `figures` lack (the same toy and variant; a swapper by its top; the
+    // untouched starters do not count). The portal is left as it is.
+    StarterPackResult CreateStarterPack(const std::string& game, const std::vector<Figure>& figures);
+
     // Writes progress into the dump (both areas, docs/runtime/host/figures.md). Refused while another process uses it.
     bool WriteStats(const std::string& path, const figures::FigureStats& stats, std::string* error = nullptr);
     // Trap Team: makes `villain` (1-46) the trap's selected villain and sets whether it is evolved, keeping the other
@@ -158,6 +186,9 @@ namespace collection
     // SuperChargers: a vehicle's gearbits (figures::SetGearbits), the rest of the dump kept. Refused for another toy, or a
     // vehicle the game never used (its first use writes the fields the gearbits sit beside).
     bool SetGearbits(const std::string& path, uint32_t gearbits, std::string* error = nullptr);
+    // SuperChargers: the villains a racing trophy captured (figures::SetTrophyVillains, bit i its i-th racing villain),
+    // the rest of the dump kept. Refused for another toy, a damaged trophy, or while another process uses it.
+    bool SetTrophyVillains(const std::string& path, uint8_t captured, std::string* error = nullptr);
     // Renames the dump (and its metadata and backups). `file` is a bare file name; the extension is kept if missing.
     bool Rename(const std::string& path, const std::string& file, std::string* error = nullptr);
 
@@ -190,6 +221,44 @@ namespace collection
     // half (it has a partner) is copied with the other half and the two copies are linked; the path is the copy of the half
     // asked for.
     std::string Duplicate(const std::string& path, std::string* error = nullptr);
+
+    // --- Copies of real toys ([portal] keep_real_copies; docs/runtime/host/collection.md "Copies of real toys") -----------
+
+    // A dump linked to a real toy by its toy type and serial ("real" in its collection.json entry): the image both sides
+    // held at the last sync, and the blocks sent to the toy that it did not confirm. The toy's image as first read is kept
+    // in originals/, never pruned or deleted. Blocks are compared one by one, block 0 and the sector trailers aside: a
+    // block that differs is the toy's change when the copy still holds the synced one, the copy's when the toy does (or
+    // the toy never confirmed it), and both changed when neither does.
+    enum class RealSide
+    {
+        New, // no copy linked yet: one made from the toy
+        Same, // nothing changed
+        ToyAhead, // the toy was played elsewhere: the copy took its image (backed up first)
+        CopyAhead, // the copy was played: the toy's image backed up, `write` names the blocks it lacks
+        Both // both were played: nothing changes until ChooseRealCopy
+    };
+    struct RealCopy
+    {
+        std::string path; // the copy; empty when there is none (a bad tag, a copy another program uses, a disk error)
+        RealSide side = RealSide::New;
+        FigureData image{}; // what the game plays (Both: the copy as it is)
+        uint64_t write = 0; // bit n: block n of `image` to send to the toy
+    };
+    // The backups of a real toy's copy kept by the syncs.
+    constexpr size_t RealBackups = 5;
+    // The toy read whole, just put on a real portal: its copy found or made, and synced.
+    RealCopy SyncRealCopy(const FigureData& toy, std::string* error = nullptr);
+    // Both changed: the player keeps the toy's progress (`keepToy`) or the copy's. The side replaced is backed up first.
+    RealCopy ChooseRealCopy(const std::string& path, const FigureData& toy, bool keepToy, std::string* error = nullptr);
+    // The game wrote the copy (the first 1 KB of the dump, no backup).
+    bool WriteRealCopy(const std::string& path, const FigureData& image);
+    // A block of `image` sent to the toy: read back the same (`confirmed`), or not (the next sync sends it again).
+    bool RealCopyWritten(const std::string& path, const FigureData& image, int block, bool confirmed);
+    // originals/<toy type>-<serial>.sky: the toy's image the first time it was read.
+    std::string RealOriginalPath(const FigureData& toy);
+    // A swapper's half among the copies in play (`onPortal`): it and the other half there become one card (Pair) when
+    // neither has a partner yet. Returns the other half's path; empty when nothing was linked.
+    std::string PairRealHalves(const std::string& path, const std::vector<std::string>& onPortal);
 
     // --- Swappers: two dumps, one card (docs/runtime/host/collection.md "Swappers") ------------------------------------------
 
@@ -300,6 +369,10 @@ namespace collection
 
         bool operator==(const View&) const = default;
     };
+    // The shelf's sort (a SortId, search.h) as each app ("game", "launcher") last left it; empty until it is changed.
+    std::string GetSort(const std::string& app);
+    bool SetSort(const std::string& app, const std::string& id);
+
     View GetView(const std::string& game, const std::string& app);
     bool SetView(const std::string& game, const std::string& app, const View& view);
 

@@ -21,6 +21,7 @@
 #include <filesystem>
 #include <fmt/format.h>
 #include <map>
+#include <set>
 
 namespace launcher_ui
 {
@@ -90,9 +91,10 @@ namespace launcher_ui
 
     bool SeatAccepts(const collection::Seat& seat, const collection::Figure& figure)
     {
-        return figure.toy != nullptr &&
-               std::find(seat.accepts.begin(), seat.accepts.end(), figure.toy->category) != seat.accepts.end();
+        return figure.toy != nullptr && SeatTakes(seat, *figure.toy);
     }
+
+    bool SeatTakes(const collection::Seat& seat, const collection::Toy& toy) { return seat.Takes(toy); }
 
     std::vector<std::string> ReadSeats(const collection::Game& game, const std::string& file)
     {
@@ -604,6 +606,13 @@ namespace launcher_ui
         return game != nullptr && !SessionFile(*game).empty() && RunningGame() != gameId;
     }
 
+    bool CollectionModel::ShowsStarterBanner(bool realPortal, bool choosing) const
+    {
+        const bool owns = std::any_of(figures.begin(), figures.end(),
+            [](const collection::Figure& figure) { return !collection::UntouchedStarter(figure); });
+        return owns && !choosing && collection::OffersStarterPack(gameId, figures, realPortal);
+    }
+
     bool CollectionModel::Incompatible(const collection::Figure& figure) const
     {
         return figure.toy != nullptr && !gameId.empty() && !collection::Catalogue::Get().Accepts(gameId, figure.type);
@@ -690,6 +699,14 @@ namespace launcher_ui
 
     bool CollectionModel::Delete(const std::string& path, std::string* error)
     {
+        if (!Remove(path, error))
+            return false;
+        Load();
+        return true;
+    }
+
+    bool CollectionModel::Remove(const std::string& path, std::string* error)
+    {
         if (OnlineSessionRunning())
         {
             if (error)
@@ -716,8 +733,68 @@ namespace launcher_ui
             }
             return false;
         }
-        Load();
         return true;
+    }
+
+    collection::Card CollectionModel::CardAt(const std::string& path) const
+    {
+        const collection::Figure* figure = Find(path);
+        if (figure == nullptr)
+            return {};
+        return collection::CardOf(figures, size_t(figure - figures.data()));
+    }
+
+    BatchResult CollectionModel::DeleteCards(const std::vector<std::string>& paths)
+    {
+        BatchResult result;
+        std::set<std::string> seen; // a swapper picked by both halves counts once
+        for (const std::string& path : paths)
+        {
+            const collection::Card card = CardAt(path);
+            if (card.first == nullptr || !seen.insert(card.first->path).second)
+                continue;
+            if (card.Busy() || OnlineSessionRunning() || (SeatOf(card.first->path) >= 0 && !CanEditSeats()))
+            {
+                result.inUse++;
+                continue;
+            }
+            // Copied first: the halves point into `figures`, which stays as it is until the Load at the end.
+            std::vector<std::string> halves;
+            for (const collection::Figure* half : card.Halves())
+                halves.push_back(half->path);
+            std::string error;
+            bool removed = true;
+            for (const std::string& half : halves)
+                removed = removed && Remove(half, &error);
+            if (removed)
+                result.done++;
+            else if (result.failed++ == 0)
+                result.error = error;
+        }
+        Load();
+        return result;
+    }
+
+    BatchResult CollectionModel::ResetCards(const std::vector<std::string>& paths)
+    {
+        BatchResult result;
+        std::set<std::string> seen; // a swapper picked by both halves counts once
+        for (const std::string& path : paths)
+        {
+            const collection::Card card = CardAt(path);
+            if (card.first == nullptr || !seen.insert(card.first->path).second)
+                continue;
+            if (card.Busy() || OnlineSessionRunning())
+                result.inUse++;
+            else if (!collection::HasProgress(*card.first))
+                result.unchanged++;
+            else if (std::string error; collection::ResetToNew(card.first->path, &error))
+                result.done++;
+            else if (result.failed++ == 0)
+                result.error = error;
+        }
+        Load();
+        return result;
     }
 
     bool CollectionModel::DeleteCard(const std::string& path, std::string* error)
@@ -763,6 +840,8 @@ namespace launcher_ui
                     (*hidden)++; // the game made it on its own: not the player's (Manage > Tidy)
                 continue;
             }
+            if (filter.fitsGame && filter.game.empty() && Incompatible(figure))
+                continue;
             const collection::Toy* toy = figure.toy;
             if (filter.seat >= 0)
             {
@@ -797,7 +876,7 @@ namespace launcher_ui
         std::vector<collection::Figure> sorting = shown;
         for (collection::Figure& figure : sorting)
             figure.uses = { { "", figure.LastUsedIn(gameId), 0 } };
-        return collection::Shelf(sorting, filter.sort, "");
+        return collection::Shelf(sorting, filter.sort, "", gameId);
     }
 
     std::vector<std::string> CollectionModel::OnPortal() const
@@ -847,6 +926,36 @@ namespace launcher_ui
             path, MergeEditedStats(now.stats, base, edited, figures::NicknameUtf8(base), nickname), error);
     }
 
+    std::string UpgradeTextGame(
+        const std::string& selected, uint16_t type, const std::function<bool(std::string_view game)>& installed)
+    {
+        const collection::Catalogue& catalogue = collection::Catalogue::Get();
+        if (catalogue.Accepts(selected, type))
+            return selected;
+        const collection::Game* newest = nullptr;
+        for (const collection::Game& game : catalogue.Games())
+            if (catalogue.Accepts(game.id, type) && installed(game.id) &&
+                (newest == nullptr || game.year > newest->year))
+                newest = &game;
+        return newest != nullptr ? newest->id : selected;
+    }
+
+    std::vector<SheetUpgradeGroup> SheetUpgrades(const collection::UpgradeTable& table, uint16_t bits)
+    {
+        std::vector<SheetUpgradeGroup> groups;
+        for (collection::UpgradePath path : collection::UpgradeGroups(table))
+        {
+            SheetUpgradeGroup group{ path, {} };
+            for (size_t i = 0; i < table.upgrades.size(); i++)
+                if (const collection::Upgrade& upgrade = table.upgrades[i];
+                    upgrade.path == path && collection::UpgradeShown(table, bits, upgrade))
+                    group.upgrades.push_back({ i, collection::UpgradeBought(table, bits, upgrade) });
+            if (!group.upgrades.empty())
+                groups.push_back(std::move(group));
+        }
+        return groups;
+    }
+
     figures::FigureStats MergeEditedStats(const figures::FigureStats& now, const figures::FigureStats& base,
         const figures::FigureStats& edited, const std::string& baseNickname, const std::string& nickname)
     {
@@ -873,6 +982,8 @@ namespace launcher_ui
             stats.upgrades = edited.upgrades;
         if (edited.wowPow != base.wowPow)
             stats.wowPow = edited.wowPow;
+        if (edited.otherPathUpgrades != base.otherPathUpgrades)
+            stats.otherPathUpgrades = edited.otherPathUpgrades;
         if (nickname != baseNickname)
             figures::SetNicknameUtf8(stats, nickname);
         return stats;
