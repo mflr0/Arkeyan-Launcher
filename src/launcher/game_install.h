@@ -161,6 +161,8 @@ struct InstallProgress
     bool startFailed =
         false; // the installer never started (the kit, the folder): `error` is in the launcher's language
     std::string runtime; // @done
+    // "@warn movies-incomplete": built, but the movie pass ended short (some movies or a loading screen may be black)
+    bool moviesIncomplete = false;
     std::string action; // the current step's last @log line
     bool hdTextures = false; // the build was asked for the HD textures: their step is expected after the others
     unsigned threads = 0, jobs = 0; // this machine's threads and compilers, for the time left; 0: the table's machine

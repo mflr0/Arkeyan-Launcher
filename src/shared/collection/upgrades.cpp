@@ -1,10 +1,14 @@
-// See upgrades.h. The file's format (written by art/game_text.cpp):
-//   { "format": 1, "game": "giants", "toys": { "16": {
+// See upgrades.h. The file's format (written by art/game_text.cpp; every text keyed by the disc's language codes):
+//   { "format": 1, "game": "giants", "keeps_other_path": false, "toys": { "16": {
 //       "paths": [ { "name": { "en": ..., "fr": ... }, "description": { ... } }, { ... } ],
-//       "upgrades": [ { "bit": 2, "path": 0, "price": 500, "name": { "en": ..., "fr": ... }, "description": { ... } }, ... ] } } }
+//       "groups": { "0": { "en": "Basic Upgrades" }, "3": { ... } },   (optional: the groups the disc names)
+//       "upgrades": [ { "bit": 2, "path": 0, "price": 500, "name": { ... }, "description": { ... } }, ...,
+//                     { "bit": 10, "path": 4, "price": 5000, "year": 1, ... } ] } } }
 #include "upgrades.h"
 #include "datadir.h"
 #include "json.h"
+#include <algorithm>
+#include <charconv>
 #include <fstream>
 #include <map>
 #include <memory>
@@ -13,11 +17,6 @@
 
 namespace collection
 {
-    namespace
-    {
-        bool BitOn(uint16_t bits, const Upgrade& upgrade) { return (bits >> upgrade.bit & 1) != 0; }
-    }
-
     namespace
     {
         // Toy types a game defines as another's alternate ("Portal - Define Alt Character", Giants' Init_Setup.bld [V]):
@@ -59,11 +58,70 @@ namespace collection
             return table;
         }
 
+        // SuperChargers' vehicles [V] (figures.md, "SuperChargers' vehicles"): the garage's two gauges, five levels each,
+        // one bit a level. The game names no level.
+        UpgradeTable Vehicle(const std::string& language)
+        {
+            UpgradeTable table;
+            table.vehicle = true;
+            const std::string level = language == "fr" ? "Niveau " : "Level ";
+            for (int gauge = 0; gauge < 2; gauge++)
+                for (int i = 0; i < 5; i++)
+                    table.upgrades.push_back({ gauge * 5 + i, gauge == 0 ? UpgradePath::Shield : UpgradePath::Weapon, 0,
+                        level + std::to_string(i + 1), {} });
+            return table;
+        }
+
+        // The text in `language`, else English, else the first language the disc has.
         std::string Text(const Json& texts, const std::string& language)
         {
-            const Json& wanted = texts[language];
-            return wanted.IsString() && !wanted.AsString().empty() ? wanted.AsString() : texts["en"].AsString();
+            for (const std::string& code : { language, std::string("en") })
+                if (const Json& wanted = texts[code]; wanted.IsString() && !wanted.AsString().empty())
+                    return wanted.AsString();
+            for (const auto& [code, text] : texts.Members())
+                if (text.IsString() && !text.AsString().empty())
+                    return text.AsString();
+            return {};
         }
+
+        bool IsPath(const Upgrade& upgrade)
+        {
+            return upgrade.path == UpgradePath::First || upgrade.path == UpgradePath::Second;
+        }
+
+        // The paths' first bit: 6 (a swapper half's: 5). A path upgrade's place in its path is its bit minus that.
+        int PathFirstBit(const UpgradeTable& table)
+        {
+            int first = 16;
+            for (const Upgrade& upgrade : table.upgrades)
+                if (IsPath(upgrade))
+                    first = std::min(first, upgrade.bit);
+            return first == 16 ? 6 : first;
+        }
+
+        // How many upgrades a path has (3; a half: 2).
+        int PathLength(const UpgradeTable& table)
+        {
+            int length = 0;
+            for (const Upgrade& upgrade : table.upgrades)
+                length += upgrade.path == UpgradePath::First ? 1 : 0;
+            return std::max(length, 1);
+        }
+
+        // A path upgrade's bit for `bits`: on the chosen path its own; on the other one 11 + its place in a game that keeps
+        // both, else none (-1); before a path is chosen, none either.
+        int PathBit(const UpgradeTable& table, uint16_t bits, const Upgrade& upgrade)
+        {
+            int chosen = ChosenPath(bits);
+            if (chosen == 0)
+                return -1;
+            if (chosen == int(upgrade.path))
+                return upgrade.bit;
+            return table.keepsOtherPath ? UpgradeOtherPathBit + upgrade.bit - PathFirstBit(table) : -1;
+        }
+
+        // The bits of the editors' value that are upgrades (the rest is kept as it was).
+        uint16_t UpgradeMask(const UpgradeTable& table) { return table.vehicle ? 0x03FF : 0x3FFF; }
 
         // A parsed file (upgrades.json, parts.json), read again when it changes.
         std::shared_ptr<const Json> Load(const std::filesystem::path& path)
@@ -122,8 +180,10 @@ namespace collection
         return {};
     }
 
-    UpgradeTable Upgrades(const Toy& toy, const std::string& game, const std::string& language)
+    UpgradeTable Upgrades(const Toy& toy, const std::string& game, const std::string& language, int variant)
     {
+        if (figures::IsVehicleType(toy.type))
+            return Vehicle(language);
         std::shared_ptr<const Json> file = Load(UpgradeFile(game));
         const Json* entry = nullptr;
         if (file != nullptr)
@@ -134,94 +194,147 @@ namespace collection
             return Plain(language);
         UpgradeTable table;
         table.fromDisc = true;
+        table.keepsOtherPath = (*file)["keeps_other_path"].AsBool();
+        const bool repose = variant >= 0 && (variant >> 11 & 1) != 0;
         for (const Json& item : (*entry)["upgrades"].Items())
-            table.upgrades.push_back({ int(item["bit"].AsInt()), UpgradePath(item["path"].AsInt()),
-                int(item["price"].AsInt()), Text(item["name"], language), Text(item["description"], language) });
+        {
+            Upgrade upgrade{ int(item["bit"].AsInt()), UpgradePath(item["path"].AsInt()), int(item["price"].AsInt()),
+                Text(item["name"], language), Text(item["description"], language),
+                item.Has("year") ? int(item["year"].AsInt()) : -1 };
+            if (upgrade.path == UpgradePath::WowPow && variant >= 0 &&
+                (!repose || (upgrade.year >= 0 && upgrade.year != (variant >> 12 & 0xF))))
+                continue;
+            table.upgrades.push_back(std::move(upgrade));
+        }
         const std::vector<Json>& paths = (*entry)["paths"].Items();
         for (size_t i = 0; i < 2 && i < paths.size(); i++)
         {
             table.pathNames[i] = Text(paths[i]["name"], language);
             table.pathDescriptions[i] = Text(paths[i]["description"], language);
         }
+        for (const auto& [group, names] : (*entry)["groups"].Members())
+        {
+            int index = -1;
+            std::from_chars(group.data(), group.data() + group.size(), index);
+            if (index >= 0 && index < UpgradeGroupCount)
+                table.groupNames[index] = Text(names, language);
+        }
         return table;
     }
 
-    bool UpgradeBought(uint16_t bits, const Upgrade& upgrade)
+    std::vector<UpgradePath> UpgradeGroups(const UpgradeTable& table)
     {
-        if (!(bits >> upgrade.bit & 1))
-            return false;
-        if (upgrade.path != UpgradePath::First && upgrade.path != UpgradePath::Second)
-            return true;
-        return (bits >> UpgradePathChosenBit & 1) &&
-               bool(bits >> UpgradePathSecondBit & 1) == (upgrade.path == UpgradePath::Second);
+        std::vector<UpgradePath> groups;
+        for (const Upgrade& upgrade : table.upgrades)
+            if (std::find(groups.begin(), groups.end(), upgrade.path) == groups.end())
+                groups.push_back(upgrade.path);
+        return groups;
     }
 
-    bool UpgradeGreyed(uint16_t bits, const Upgrade& upgrade)
+    int ChosenPath(uint16_t bits)
     {
-        if (upgrade.path != UpgradePath::First && upgrade.path != UpgradePath::Second)
-            return false;
-        return (bits >> UpgradePathChosenBit & 1) &&
-               bool(bits >> UpgradePathSecondBit & 1) != (upgrade.path == UpgradePath::Second);
+        return !(bits >> UpgradePathChosenBit & 1) ? 0 : (bits >> UpgradePathSecondBit & 1) ? 2 : 1;
     }
 
-    uint16_t ToggleUpgrade(uint16_t bits, const Upgrade& upgrade)
+    bool UpgradeBought(const UpgradeTable& table, uint16_t bits, const Upgrade& upgrade)
     {
-        if (upgrade.path == UpgradePath::First || upgrade.path == UpgradePath::Second)
+        int bit = IsPath(upgrade) ? PathBit(table, bits, upgrade) : upgrade.bit;
+        return bit >= 0 && (bits >> bit & 1) != 0;
+    }
+
+    bool UpgradeGreyed(const UpgradeTable& table, uint16_t bits, const Upgrade& upgrade)
+    {
+        int chosen = ChosenPath(bits);
+        return IsPath(upgrade) && !table.keepsOtherPath && chosen != 0 && chosen != int(upgrade.path);
+    }
+
+    bool UpgradeShown(const UpgradeTable&, uint16_t bits, const Upgrade& upgrade)
+    {
+        int chosen = ChosenPath(bits);
+        return !IsPath(upgrade) || chosen == 0 || chosen == int(upgrade.path);
+    }
+
+    uint16_t ToggleUpgrade(const UpgradeTable& table, uint16_t bits, const Upgrade& upgrade)
+    {
+        if (table.vehicle)
         {
-            // A path that is not the chosen one: choose it (its bought upgrades are the ones already marked) and buy this one.
-            bool active = (bits >> UpgradePathChosenBit & 1) &&
-                          bool(bits >> UpgradePathSecondBit & 1) == (upgrade.path == UpgradePath::Second);
-            if (!active)
-            {
-                bits |= 1 << UpgradePathChosenBit;
-                bits = upgrade.path == UpgradePath::Second ? bits | (1 << UpgradePathSecondBit)
-                                                           : bits & ~(1 << UpgradePathSecondBit);
-                return bits | (1 << upgrade.bit);
-            }
+            // Levels are bought in order: a level brings the ones below it, giving one back gives back the ones above.
+            int first = upgrade.path == UpgradePath::Shield ? 0 : 5, level = upgrade.bit - first;
+            uint16_t gauge = uint16_t(0x1F << first), lower = uint16_t(((1 << level) - 1) << first);
+            return (bits >> upgrade.bit & 1) ? uint16_t(bits & ~(gauge & ~lower))
+                                             : uint16_t(bits | lower | (1 << upgrade.bit));
         }
-        uint16_t mask = uint16_t(1 << upgrade.bit);
-        if (BitOn(bits, upgrade))
-            return bits & ~mask;
-        return (bits & ~mask) | (1 << upgrade.bit);
+        if (IsPath(upgrade) && ChosenPath(bits) != int(upgrade.path))
+        {
+            // Choose this path, as the game does: a game that keeps both paths swaps their upgrades (the new path's come
+            // from bits 11-13, the old one's go there); the others keep bits 6-8, so the bought ones move to the new path.
+            if (table.keepsOtherPath && ChosenPath(bits) != 0)
+            {
+                const int first = PathFirstBit(table);
+                const uint16_t mask = uint16_t((1 << PathLength(table)) - 1);
+                uint16_t chosenPath = uint16_t(bits >> first & mask),
+                         otherPath = uint16_t(bits >> UpgradeOtherPathBit & mask);
+                bits = uint16_t((bits & ~(mask << first) & ~(mask << UpgradeOtherPathBit)) | otherPath << first |
+                                chosenPath << UpgradeOtherPathBit);
+            }
+            bits |= 1 << UpgradePathChosenBit;
+            bits = upgrade.path == UpgradePath::Second ? bits | (1 << UpgradePathSecondBit)
+                                                       : bits & ~(1 << UpgradePathSecondBit);
+            return bits | (1 << upgrade.bit);
+        }
+        return bits ^ uint16_t(1 << upgrade.bit);
     }
 
-    uint16_t AllUpgrades(uint16_t bits, const UpgradeTable& table)
+    uint16_t AllUpgrades(const UpgradeTable& table, uint16_t bits)
     {
-        bool second = (bits >> UpgradePathChosenBit & 1) && (bits >> UpgradePathSecondBit & 1);
+        int chosen = ChosenPath(bits) == 0 ? 1 : ChosenPath(bits);
         for (const Upgrade& upgrade : table.upgrades)
         {
-            if (upgrade.path == UpgradePath::First || upgrade.path == UpgradePath::Second)
+            if (IsPath(upgrade))
             {
-                if ((upgrade.path == UpgradePath::Second) != second)
-                    continue;
                 bits |= 1 << UpgradePathChosenBit;
-                if (second)
+                if (chosen == 2)
                     bits |= 1 << UpgradePathSecondBit;
+                if (int(upgrade.path) != chosen)
+                {
+                    if (table.keepsOtherPath)
+                        bits |= 1 << (UpgradeOtherPathBit + upgrade.bit - PathFirstBit(table));
+                    continue;
+                }
             }
             bits |= 1 << upgrade.bit;
         }
         return bits;
     }
 
-    uint16_t NoUpgrades(uint16_t bits) { return bits & ~0x0FFF; }
+    uint16_t NoUpgrades(const UpgradeTable& table, uint16_t bits) { return bits & ~UpgradeMask(table); }
 
-    uint16_t EditorBits(uint16_t field, uint8_t wowPow)
+    uint16_t EditorBits(const UpgradeTable& table, const figures::FigureStats& stats)
     {
-        return uint16_t((field & ~(1 << UpgradeWowPowBit)) | (wowPow & 1) << UpgradeWowPowBit);
+        if (table.vehicle)
+            return stats.upgrades;
+        return uint16_t((stats.upgrades & 0x03FF) | (stats.wowPow & 1) << UpgradeWowPowBit |
+                        (stats.otherPathUpgrades & 7) << UpgradeOtherPathBit);
     }
 
-    void StoreEditorBits(uint16_t bits, uint16_t& field, uint8_t& wowPow)
+    void StoreEditorBits(const UpgradeTable& table, uint16_t bits, figures::FigureStats& stats)
     {
-        constexpr uint16_t GiantsField = 3 << UpgradeWowPowBit; // bits 10-11 of the field: not the editors'
-        wowPow = uint8_t(bits >> UpgradeWowPowBit & 1);
-        field = uint16_t((bits & ~GiantsField) | (field & GiantsField));
+        constexpr uint16_t Field = 0x03FF; // the field's upgrade bits; 10-15 are not upgrades (Giants' count at 10-11)
+        if (table.vehicle)
+        {
+            stats.upgrades = uint16_t((bits & Field) | (stats.upgrades & ~Field));
+            return;
+        }
+        stats.upgrades = uint16_t((bits & Field) | (stats.upgrades & ~Field));
+        stats.wowPow = uint8_t(bits >> UpgradeWowPowBit & 1);
+        stats.otherPathUpgrades = uint8_t(bits >> UpgradeOtherPathBit & 7);
     }
 
-    int BoughtCount(uint16_t bits, const UpgradeTable& table)
+    int BoughtCount(const UpgradeTable& table, uint16_t bits)
     {
         int count = 0;
         for (const Upgrade& upgrade : table.upgrades)
-            count += UpgradeBought(bits, upgrade) ? 1 : 0;
+            count += UpgradeBought(table, bits, upgrade) ? 1 : 0;
         return count;
     }
 

@@ -1,6 +1,6 @@
 #pragma once
 
-// The Collection page: the portal at the next start (the seats of the chosen game), the bar (search, Filters), the shelf (every figure once, favorites first), the figure sheet, Add a figure and Manage
+// The Collection page: the portal at the next start (the seats of the chosen game), the bar (search, Sort and filter), the shelf (every figure once, in the sort's sections), the figure sheet, Add a figure and Manage
 // (docs/collection_ui.md). The figures are the shared collection's (ArkeyanRuntime's library); the
 // look is the launcher's. Drawn by App's widgets (a friend), in collection_page.cpp, collection_figure.cpp,
 // collection_add.cpp and collection_manage.cpp.
@@ -12,6 +12,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -27,6 +28,9 @@ namespace launcher_ui
     std::string CategoryLabel(collection::Category category);   // the type's name in the launcher's language
     std::string KindLabel(collection::VariantKind kind);        // the version's name in the launcher's language
     bool French();                                              // the launcher shows French
+    // An Add a figure version row's second line, "Series · Giants": its kind and the game it came with. Version 0 is the
+    // toy itself, version i its variants[i - 1].
+    std::string VersionSubtitle(const collection::Toy& toy, size_t version);
     // The library's level, seat, sort and count texts in the launcher's language (the library words them in English and French).
     std::string LevelLabel(const collection::Figure& figure, const std::string& game);
     std::string CardLevelLabel(const collection::Card& card, const std::string& game);
@@ -95,20 +99,24 @@ namespace launcher_ui
         std::vector<toyboxlink::Seat> TestLiveSeats() const { return m_model.liveSeats; }
 
         void Draw();
-        void OpenAdd();
+        void OpenAdd(int seat = -1); // Add a figure; from an empty seat's +: what it makes goes on that seat
         void DrawHeroPortal(ImVec2 at, ImVec2 size, bool live);
         void TestHeroPortal(bool installing, bool running);
         // The pictures come from the disc once it is verified: drop the cached textures.
         void ClearIcons();
         // Another player profile became active: its Toy Box and its seats are read again.
-        void ProfileChanged() { Reload(); }
+        void ProfileChanged()
+        {
+            LoadSort();
+            Reload();
+        }
         // A dropped file or folder: figure dumps join the collection. False if it holds none (a disc image).
         bool Drop(const std::string& path);
         std::string Folder() const;
         // B / Escape belongs to the page: an overlay is open, a seat is being chosen for, or a search is typed.
         bool TakesBack() const
         {
-            return m_overlay != Overlay::None || m_choosing >= 0 || m_search[0] != 0 || m_swapFrom >= 0;
+            return m_overlay != Overlay::None || m_choosing >= 0 || m_search[0] != 0 || m_swapFrom >= 0 || m_selecting;
         }
 
         // SKY_LAUNCHER_TEST_SEATX: the X of every seat, pressed by mouse, keyboard and pad (App::TestSeatXScript).
@@ -150,7 +158,13 @@ namespace launcher_ui
         void TakeOff(size_t seat);
         void Choose(int seat); // the next card picked goes on this seat; -1: stop choosing
         void DrawBar();
+        // The starter pack of the game chosen: the banner above the shelf, and its creation (the empty state's too).
+        void DrawStarterBanner();
+        bool RealPortalInUse() const;
+        void CreateStarterPack();
         void DrawFilters(int active);
+        void LoadSort();
+        void ChangeSort(collection::Sort sort); // the player's choice: saved, the shelf back to its top
         void DrawTags();
         void ClearFilters();
         int FoundCount() const;
@@ -169,15 +183,22 @@ namespace launcher_ui
         void DrawChangeHalf();
         void ChangeHalf(const collection::Figure& keep, const collection::Figure& replacement);
         void DrawUpgradeEditor(const collection::Figure& figure);
+        void DrawUpgradeList(const collection::Figure& figure);
+        std::string UpgradeGame(const collection::Figure& figure) const; // UpgradeTextGame for this figure
         void OpenEdit(const collection::Figure& figure);
         void DeleteFigure(const std::string& path);
         void DrawAdd();
         void DrawAddFilters();
         int FirstAddMatchingVersion(const collection::Toy& toy, const std::string& search) const;
         bool MatchesAddToy(const collection::Toy& toy, const std::string& search) const;
+        const collection::Seat* AddSeat() const; // the seat of the + Add a figure opened from, else null
         int CountAddOwned(uint16_t type, int variant, const std::string& edition) const;
         const collection::Toy* DrawAddGrid(ImVec2 size, const std::string& search);
         bool DrawAddToy(const collection::Toy& toy, int pass, float cell, const std::string& search);
+        // A card's caption: what a later game's toy needs (pass 1) until that game is installed, else the category and
+        // how many are owned.
+        bool AddToyNeedsGame(const collection::Toy& toy, int pass) const;
+        std::string AddToyLine(const collection::Toy& toy, int pass) const;
         void DrawAddVersions(const collection::Toy* chosen, float listH);
         void DrawAddFooter(const collection::Toy* chosen);
         void CreateAddFigure(const collection::Toy* chosen, const std::string& versionName);
@@ -188,12 +209,25 @@ namespace launcher_ui
         void DrawUnknown();
         void DrawTidy();
         void HandleShortcuts();
+        // Select mode: the cards picked for one Reset or Delete, kept while a search or a filter hides them.
+        void StartSelecting(const std::string& path); // and picks that card (empty: none)
+        void StopSelecting();
+        void Pick(const std::string& path, bool range); // a click: ticks or unticks; `range`: ticks from the last one
+        void PickAll(); // every card shown
+        std::string PickKey(const collection::Figure& figure) const
+        {
+            return CardOf(figure).first->path;
+        } // a swapper by its top
+        void DrawSelectBar();
+        void DrawBatchConfirm();
+        void RunBatch(bool reset);
+        // `villain`: the one a trap holds (HeldVillain), drawn small over the trap's picture (collection::TrapPicture).
         void DrawIcon(ImDrawList* draw, const collection::Toy* toy, collection::VariantKind kind, ImVec2 at, float size,
-            bool large, uint16_t variant = 0);
+            bool large, uint16_t variant = 0, uint16_t villain = 0);
         // The best picture of a toy (its variant's artwork when the game has one, else a portrait), fitted into the square
         // `box` at `at` and centred; the drawn icon when there is none.
         void DrawPicture(ImDrawList* draw, const collection::Toy* toy, collection::VariantKind kind, uint16_t variant,
-            ImVec2 at, float box);
+            ImVec2 at, float box, uint16_t villain = 0);
         // A swapper's picture, its two halves joined as the game's swap screen shows them (shared/collection/icons.h,
         // SwapperPicture), fitted into the square `box` at `at` and centred. False when a half has no such picture from
         // a disc: the caller draws the top's picture with the bottom small in a corner (DrawBottom).
@@ -201,8 +235,15 @@ namespace launcher_ui
             const collection::Toy* bottom, uint16_t bottomVariant, ImVec2 at, float box);
         bool DrawSwapper(ImDrawList* draw, const collection::Card& card, ImVec2 at, float box);
         // The picture's texture once the loader read it (pending and empty until then), asked for on the first call.
-        const FigureIconTexture& Icon(
-            const collection::Toy* toy, collection::VariantKind kind, bool large, uint16_t variant);
+        const FigureIconTexture& Icon(const collection::Toy* toy, collection::VariantKind kind, bool large,
+            uint16_t variant, uint16_t villain = 0);
+        // A card's top left corner, as the Toy Box's: `toy`'s element icon at `at` (a disc in its colour until a disc
+        // with icons is read), and below it the type icon of `typed` (a swapper's bottom: its movement), or the class of
+        // a made creation crystal (`battleClass`), when there is one.
+        void DrawCornerIcons(ImDrawList* draw, const collection::Toy* toy, const collection::Toy* typed,
+            int battleClass, ImVec2 at, float size);
+        // The villain a trap holds (its stored id, 1-46), 0 for an empty trap or any other figure.
+        static uint16_t HeldVillain(const collection::Figure& figure);
         void DrawFitted(ImDrawList* draw, const FigureIconTexture& picture, ImVec2 at, float box); // centred in `box`
         // A hat's icon from an installed game's disc (collection::HatIconPath): null until read, and when no disc has it.
         ImTextureRef HatPicture(uint16_t hat);
@@ -211,7 +252,8 @@ namespace launcher_ui
         bool Busy(const collection::Figure& figure) const { return CardOf(figure).Busy(); }
         // Busy, but not by the game whose portal the Toy Box window shows: that game moves its own figures between seats.
         bool SeatBusy(const collection::Figure& figure) const;
-        void DrawLiveLine(); // the Toy Box window's line over the seats: the game, live or waiting, Open with the game
+        void DrawLiveLine(ImVec2 at,
+            float room); // the Toy Box window's line over the seats: the game, live or waiting, Open with the game
         void DrawRealSeat(ImDrawList* draw, size_t seat, ImVec2 at, ImVec2 end); // a real toy on the portal (read only)
         void DrawBottom(ImDrawList* draw, const collection::Figure& bottom, ImVec2 at, float size);
         void CloseOverlay();
@@ -260,9 +302,14 @@ namespace launcher_ui
         std::vector<collection::Figure> m_list;
         std::vector<collection::Section> m_sections;
         int m_hiddenStarters = 0;
-        ShelfFilter m_filter; // Element, Game, Type, Sort (the search is m_search)
+        bool m_starterBanner = false; // Rebuild: CollectionModel::ShowsStarterBanner
+        std::string m_starterNames; // what the box of the game's starter pack holds
+        ShelfFilter m_filter; // Sort, Element, Works in, Type (the search is m_search)
         char m_search[64] = {};
-        bool m_openFilters = false; // the screenshot test opens the Filters panel, and closes it at the next screen
+        bool m_searchChoosing = false; // the search is shown in the choose banner's place
+        bool m_allGames = false; // Works in > All games: also what the shown game can't take
+        bool m_openFilters =
+            false; // the screenshot test opens the Sort and filter panel, and closes it at the next screen
         bool m_closeFilters = false;
         bool m_focusSearch = false; // Y, F3: the search box takes the keyboard next frame
         int m_choosing = -1; // the seat the next card goes on (a seat clicked, A, LT / RT); -1: browsing
@@ -271,6 +318,7 @@ namespace launcher_ui
         int m_testMenu =
             0; // the screenshot test opens a menu on its own: 1 Manage's, 2 the figure sheet's, 3 its Put on the portal
         bool m_testScrollBottom = false; // the screenshot test shows the shelf's last row and its bottom spacing
+        bool m_testScrollSheet = false; // the screenshot test shows the end of the sheet or of Edit (the upgrades)
         int m_hoverSeat = -1; // the seat under the mouse this frame
         int m_focusSeat = -1; // focus this seat next frame (the screenshot test),
         bool m_focusCard = false; // or the shelf's first card
@@ -279,6 +327,11 @@ namespace launcher_ui
         std::string m_selected; // the card with the focus
         std::string m_toggleFavourite; // the card whose star was clicked this frame (HandleShortcuts applies it)
         std::string m_hovered; // the card under the mouse or the focus (X: its sheet)
+        bool m_selecting = false;
+        std::set<std::string> m_picked;
+        std::string m_pickAnchor; // the last card ticked: Shift-click ticks from it
+        int m_pickedGeneration = -1; // m_picked lost the figures gone since
+        std::string m_batchConfirm; // "reset", "delete": the question asked over the shelf
 
         // The overlays.
         Overlay m_overlay = Overlay::None;
@@ -298,9 +351,11 @@ namespace launcher_ui
         uint16_t m_addToy = 0xFFFF;
         int m_addVersion = 0; // 0: standard, else 1 + an index in the toy's variants
         int m_addCategory = -1;
+        bool m_addFits = false; // the list holds only what m_addSeat takes ("Fits <seat>")
         char m_addSearch[64] = {};
         char m_addLabel[64] = {};
         std::string m_created; // the figure Add a figure just made
+        int m_addSeat = -1; // Add a figure opened from this seat's +, -1: from elsewhere
         int m_diskGeneration = -1;
         std::vector<collection::TrashEntry> m_trash;
         std::vector<std::string> m_trashNames; // the figure each trashed dump is (by m_trash's order)

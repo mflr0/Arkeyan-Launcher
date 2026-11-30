@@ -95,6 +95,12 @@ namespace launcher_ui
                 app.CaptureToyboxPad(lost);
                 expect(app.m_toyboxPadCapturing == nullptr && app.m_config["input"]["pad_wheel"] == "a",
                     "losing focus cancels without changing the binding");
+                begin(4);
+                press(SDL_GAMEPAD_BUTTON_BACK);
+                expect(app.m_toyboxPadCapturing != nullptr, "Clear the figures takes two buttons");
+                press(SDL_GAMEPAD_BUTTON_EAST);
+                expect(app.m_config["input"]["pad_toybox_clear"] == "back+b" && app.m_toyboxPadCapturing == nullptr,
+                    "Clear the figures stores its two buttons");
                 expect(LoadLauncherConfig(LauncherConfigPath())["input"]["pad_menu"] == "lt+rt",
                     "the capture saves the settings file");
                 return failures == 0 ? 0 : 1;
@@ -425,6 +431,285 @@ namespace launcher_ui
                 page.MoveSeat(2, 0);
                 expect(page.m_model.seats[0] == gill && page.m_model.seats[2] == anvil && page.m_swapFrom < 0,
                     "a seat that refuses the figure keeps its own");
+            }
+            else if (mode == "add-later")
+            {
+                // A later game's figure reads "needs Giants" until Giants is installed, then as the game's own do.
+                page.OpenAdd();
+                const collection::Toy* giantsToy = nullptr;
+                for (const collection::Toy& toy : collection::Catalogue::Get().Toys())
+                    if (toy.game == "giants" && !collection::Catalogue::Get().Accepts("ssa", toy.type))
+                    {
+                        giantsToy = &toy;
+                        break;
+                    }
+                expect(giantsToy != nullptr, "a Giants toy that Spyro's Adventure does not read");
+                if (giantsToy == nullptr)
+                    return 1;
+                const std::string needs = AddToyRequirement(*giantsToy);
+                expect(page.AddToyLine(*giantsToy, 1) == needs, "not installed: the card says what it needs");
+                app.SlotFor(*FindGame("giants")).installed.runtime = (root / "giants-runtime").string();
+                const std::string line = page.AddToyLine(*giantsToy, 1);
+                expect(line != needs && line.ends_with("not owned"), "installed: the card shows what is owned");
+                expect(page.AddToyLine(*giantsToy, 0).ends_with("not owned"), "a game's own figure is unchanged");
+            }
+            else if (mode == "sort")
+            {
+                // One button for the sort and the filters; the sort is saved and Clear all keeps it.
+                expect(
+                    !collection::Create(14).empty() && !collection::Create(200).empty(), "synthetic figures created");
+                page.Reload();
+                app.Frame();
+                app.Frame();
+                expect(page.m_filter.sort == collection::Sort::Game && !page.m_sections.empty() &&
+                           page.m_sections[0].kind == collection::Section::Kind::Game,
+                    "by game until the player picks a sort");
+                auto buttons = [&] {
+                    std::vector<uint32_t> found;
+                    for (const auto& [id, label] : ui::Ctx().testNavigationLabels)
+                        if (label.find("###sortandfilter") != std::string::npos)
+                            found.push_back(id);
+                    return found;
+                };
+                const std::vector<uint32_t> button = buttons();
+                expect(button.size() == 1, "one Sort and filter button");
+                page.ChangeSort(collection::Sort::Category);
+                app.Frame();
+                app.Frame();
+                expect(collection::GetSort("launcher") == "category" && collection::GetSort("game").empty(),
+                    "the sort is saved for the launcher alone");
+                expect(!page.m_sections.empty() && page.m_sections[0].kind == collection::Section::Kind::Category,
+                    "the sections follow the sort");
+                expect(buttons() == button, "the button keeps its id, so the focus, whatever it says");
+                if (button.size() == 1)
+                {
+                    ImGui::ActivateItemByID(button[0]);
+                    app.Frame();
+                    app.Frame();
+                    expect(ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId), "the button opens the panel");
+                }
+                page.m_filter.element = int(collection::Element::Water);
+                page.ClearFilters();
+                expect(page.m_filter.element < 0 && page.m_filter.sort == collection::Sort::Category,
+                    "Clear all keeps the sort");
+                page.m_filter.sort = collection::Sort::Game;
+                page.Open();
+                expect(page.m_filter.sort == collection::Sort::Category, "the sort comes back when the page opens");
+                expect(collection::SetSort("launcher", "name"), "another profile's sort");
+                page.ProfileChanged();
+                expect(page.m_filter.sort == collection::Sort::Name, "another profile brings its own sort");
+            }
+            else if (mode == "trophy")
+            {
+                // A racing trophy's Edit (#256): one switch per villain it can capture, Save writes them. Add a figure
+                // offers the trophies, never a racing villain or its vehicle (a trophy brings them).
+                const std::string trophy = collection::Create(3500);
+                expect(!trophy.empty(), "synthetic trophy created");
+                page.Reload();
+                page.OpenFigure(trophy);
+                const collection::Figure* figure = page.m_model.Find(trophy);
+                expect(figure != nullptr, "the trophy is on the shelf");
+                if (figure == nullptr)
+                    return 1;
+                page.OpenEdit(*figure);
+                app.Frame();
+                items.clear();
+                app.Frame();
+                const uint32_t first = item("##captured0"), fourth = item("##captured3");
+                expect(first != 0 && fourth != 0 && item("##captured4") == 0, "one switch per villain, four");
+                ImGui::ActivateItemByID(first);
+                app.Frame();
+                ImGui::ActivateItemByID(fourth);
+                app.Frame();
+                items.clear();
+                app.Frame();
+                const uint32_t save = item("Save");
+                expect(save != 0, "Save submitted");
+                ImGui::ActivateItemByID(save);
+                app.Frame();
+                app.Frame();
+                collection::Figure read;
+                expect(collection::Read(trophy, read) && figures::TrophyVillains(read.stats) == 0x09,
+                    "Save writes the villains captured");
+                expect(!page.m_editing, "and closes the Edit");
+                page.m_addFits = false;
+                page.m_addCategory = -1;
+                const collection::Catalogue& catalogue = collection::Catalogue::Get();
+                expect(!page.MatchesAddToy(*catalogue.Find(3440), "") &&
+                           !page.MatchesAddToy(*catalogue.Find(3470), "") &&
+                           page.MatchesAddToy(*catalogue.Find(3500), ""),
+                    "Add a figure: the trophies, never their villains");
+            }
+            else if (mode == "seat-add")
+            {
+                // An empty seat's + opens Add a figure for that seat, and the figure made there goes straight onto it;
+                // the rest of the seat still chooses among the shelf's figures; the pad's X on an empty seat opens it too.
+                const std::string gill = collection::Create(14), anvil = collection::Create(200),
+                                  pack = collection::Create(300);
+                expect(!gill.empty() && !anvil.empty() && !pack.empty(), "synthetic figures created");
+                page.Reload();
+                page.PutOn(0, gill);
+                page.PutOn(2, anvil);
+                page.PutOn(3, pack);
+                expect(page.m_model.seats.size() == 4 && page.m_model.seats[1].empty() && page.m_model.seats[3] == pack,
+                    "only Player 2's seat is empty");
+                app.Frame();
+                items.clear();
+                app.Frame();
+                uint32_t plus = 0;
+                for (const auto& [id, label] : ui::Ctx().testNavigationLabels)
+                    if (label == "##seat-add")
+                        plus = plus == 0 ? id : uint32_t(-1);
+                expect(plus != 0 && plus != uint32_t(-1), "one + for the one empty seat");
+                std::vector<uint32_t> seats;
+                for (uint32_t id : items)
+                    if (ui::Ctx().testNavigationLabels[id] == "##seat")
+                        seats.push_back(id);
+                expect(seats.size() == 4, "four seats");
+                if (plus != 0 && plus != uint32_t(-1))
+                {
+                    ImGui::ActivateItemByID(plus);
+                    app.Frame();
+                    app.Frame();
+                }
+                expect(page.m_overlay == CollectionPage::Overlay::Add && page.m_addSeat == 1 && page.m_choosing < 0,
+                    "the + opens Add a figure for its seat");
+                const collection::Toy* spyroToy = collection::Catalogue::Get().Find(16);
+                const collection::Toy* itemToy = collection::Catalogue::Get().Find(201);
+                expect(spyroToy != nullptr && itemToy != nullptr, "catalogue toys");
+                if (spyroToy == nullptr || itemToy == nullptr)
+                    return 1;
+                expect(page.m_addFits && page.m_addCategory < 0 && page.MatchesAddToy(*spyroToy, "") &&
+                           !page.MatchesAddToy(*itemToy, ""),
+                    "the + lists only what its seat takes");
+                page.m_addFits = false;
+                expect(page.MatchesAddToy(*itemToy, ""), "All types widens the list");
+                // An item made from Player 2's + does not go there: Add a figure stays, offering the seat it fits.
+                page.m_addVersion = 0;
+                page.CreateAddFigure(itemToy, itemToy->name);
+                expect(page.m_model.seats[1].empty() && page.m_overlay == CollectionPage::Overlay::Add &&
+                           !page.m_created.empty(),
+                    "a figure the seat refuses stays off it");
+                page.CreateAddFigure(spyroToy, spyroToy->name);
+                const std::string made = page.m_created.empty() ? page.m_model.seats[1] : std::string();
+                expect(!made.empty() && page.m_model.Find(made) != nullptr && page.m_model.Find(made)->type == 16,
+                    "the figure made from the + is on its seat");
+                expect(
+                    page.m_overlay == CollectionPage::Overlay::None && page.m_addSeat < 0, "and Add a figure closes");
+                // From the header's Add a figure, a new figure stays off the portal.
+                page.TakeOff(1);
+                page.m_addCategory = int(collection::Category::Trap);
+                page.OpenAdd();
+                expect(!page.m_addFits && page.m_addCategory < 0 && page.MatchesAddToy(*itemToy, ""),
+                    "Add a figure from the header opens on every type");
+                page.CreateAddFigure(spyroToy, spyroToy->name);
+                expect(page.m_model.seats[1].empty() && page.m_overlay == CollectionPage::Overlay::Add,
+                    "Add a figure from the header puts nothing on a seat");
+                page.m_overlay = CollectionPage::Overlay::None;
+                app.Frame();
+                items.clear();
+                app.Frame();
+                // The rest of the seat: choosing for it, as before.
+                if (seats.size() == 4)
+                {
+                    ImGui::ActivateItemByID(seats[1]);
+                    app.Frame();
+                    app.Frame();
+                }
+                expect(page.m_choosing == 1 && page.m_overlay == CollectionPage::Overlay::None,
+                    "the rest of the seat chooses for it");
+                page.Choose(-1);
+                // The pad: X on the focused empty seat (the test's pad keys count with no pad plugged in).
+                app.m_testPadInput = true;
+                page.TestFocusSeat(1);
+                app.Frame();
+                app.Frame();
+                ImGui::GetIO().AddKeyEvent(ImGuiKey_GamepadFaceLeft, true);
+                app.Frame();
+                ImGui::GetIO().AddKeyEvent(ImGuiKey_GamepadFaceLeft, false);
+                app.Frame();
+                expect(page.m_overlay == CollectionPage::Overlay::Add && page.m_addSeat == 1,
+                    "the pad's X on an empty seat opens Add a figure for it");
+            }
+            else if (mode == "select")
+            {
+                // Select mode (issue #187): the bar's Select or the pad's X on a card; A ticks and unticks, Shift a range
+                // in the shelf's order, Select all what the search shows and keeps what it hides; one question deletes
+                // every pick and empties its seat; B leaves.
+                const std::string gill = collection::Create(14), spyro = collection::Create(16),
+                                  anvil = collection::Create(200);
+                expect(!gill.empty() && !spyro.empty() && !anvil.empty(), "synthetic figures created");
+                page.Reload();
+                page.PutOn(0, gill);
+                app.Frame();
+                items.clear();
+                app.Frame();
+                const uint32_t select = item("Select");
+                expect(select != 0, "the bar's Select button");
+                if (select != 0)
+                {
+                    ImGui::ActivateItemByID(select);
+                    app.Frame();
+                    app.Frame();
+                }
+                expect(page.m_selecting && page.m_picked.empty() && page.TakesBack(), "Select starts the mode");
+                page.Pick(gill, false);
+                page.Pick(spyro, false);
+                page.Pick(spyro, false);
+                expect(page.m_picked == std::set<std::string>{ gill }, "a press ticks, a second one unticks");
+                std::vector<std::string> order;
+                for (const collection::Section& section : page.m_sections)
+                    for (size_t index : section.items)
+                        order.push_back(page.PickKey(page.m_list[index]));
+                expect(order.size() == 3, "three cards on the shelf");
+                if (order.size() == 3)
+                {
+                    page.StartSelecting(order[0]);
+                    page.Pick(order[2], true);
+                    expect(page.m_picked.size() == 3, "Shift ticks the range between");
+                }
+                page.StartSelecting(gill);
+                const collection::Toy* anvilToy = collection::Catalogue::Get().Find(200);
+                expect(anvilToy != nullptr, "catalogue toy");
+                if (anvilToy == nullptr)
+                    return 1;
+                snprintf(page.m_search, sizeof(page.m_search), "%s", anvilToy->name.c_str());
+                app.Frame();
+                page.PickAll();
+                expect((page.m_picked == std::set<std::string>{ gill, anvil }), "Select all keeps the hidden pick");
+                page.m_search[0] = 0;
+                page.m_batchConfirm = "delete";
+                app.Frame();
+                items.clear();
+                app.Frame();
+                const uint32_t move = item("Move to the trash");
+                expect(move != 0, "one question for the batch");
+                if (move != 0)
+                {
+                    ImGui::ActivateItemByID(move);
+                    app.Frame();
+                    app.Frame();
+                }
+                expect(page.m_model.Find(gill) == nullptr && page.m_model.Find(anvil) == nullptr &&
+                           page.m_model.Find(spyro) != nullptr && page.m_model.seats[0].empty() && !page.m_selecting,
+                    "both picks go to the trash, the seat empties, the mode ends");
+                // The pad: X on the focused card starts the mode on it, B leaves.
+                app.m_testPadInput = true;
+                page.m_focusCard = true;
+                app.Frame();
+                app.Frame();
+                ImGui::GetIO().AddKeyEvent(ImGuiKey_GamepadFaceLeft, true);
+                app.Frame();
+                ImGui::GetIO().AddKeyEvent(ImGuiKey_GamepadFaceLeft, false);
+                app.Frame();
+                expect(page.m_selecting && page.m_picked == std::set<std::string>{ spyro }, "X picks the focused card");
+                ImGui::GetIO().AddKeyEvent(ImGuiKey_GamepadFaceRight, true);
+                app.Frame();
+                ImGui::GetIO().AddKeyEvent(ImGuiKey_GamepadFaceRight, false);
+                app.Frame();
+                expect(!page.m_selecting && page.m_overlay == CollectionPage::Overlay::None &&
+                           app.m_page == Page::Collection,
+                    "B leaves the mode, not the page");
             }
             ui::Ctx().testHeld = 0;
             ui::Ctx().testNavigationItems = nullptr;

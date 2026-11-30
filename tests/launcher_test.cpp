@@ -23,6 +23,7 @@
 #include "launcher/ui/launcher_app.h"
 #include "launcher/ui/launcher_ui.h"
 #include "launcher/ui/collection_model.h"
+#include "launcher/ui/collection_page.h"
 #include "launcher/ui/hold_confirm.h"
 #include "shared/figures/figure_icons.h"
 #include "shared/vfs.h"
@@ -188,6 +189,21 @@ namespace
         progress.Apply("@done /games/x/SSARecomp.exe", 400);
         EXPECT(progress.done == 7 && progress.total == 9 && progress.runtime == "/games/x/SSARecomp.exe" &&
                progress.steps[1].endedAt == 400);
+        // A short movie pass that still installed the game: the launcher says so in its own words.
+        InstallProgress warned;
+        warned.Apply("@warn only 900 MB free on the game drive; about 5 GB are needed", 100);
+        EXPECT(!warned.moviesIncomplete && warned.log.size() == 1);
+        warned.Apply(
+            "@warn movies-incomplete the movie pass (timed out) collected 6 of 7 required run-time shaders", 200);
+        warned.Apply("@done /games/x/SSARecomp.exe", 300);
+        EXPECT(warned.moviesIncomplete && warned.runtime == "/games/x/SSARecomp.exe" && warned.log.size() == 2);
+        InstallProgress lookalike;
+        lookalike.Apply("@warn movies-incompleteness", 100);
+        EXPECT(!lookalike.moviesIncomplete);
+        ui::Toasts toasts;
+        toasts.Push("installed, with a warning", ui::ToastKind::Warning);
+        toasts.Push("installed", ui::ToastKind::Success);
+        EXPECT(toasts.Items().size() == 2 && toasts.Items()[0].until == 0 && toasts.Items()[1].until != 0);
 
         LauncherConfig config;
         RecordInstalledGame(config, "abc", (scratch / "missing").string(), "1");
@@ -394,6 +410,20 @@ namespace
             fs::remove(lower);
             EXPECT(same(collection::HalfPicturePath(*top), whole) && same(collection::HalfPicturePath(*bottom), whole));
             fs::remove(whole);
+            // A Magic Trap holding Chompy Mage: the trap's picture with the villain's at its bottom, centred.
+            if (const auto* trap = catalogue.Find(210); trap != nullptr)
+            {
+                std::string trapPicture = write("trapteam", "210_12290", 0xFFFF0000u);
+                EXPECT(collection::TrapPicture(*trap, 0x3002, 1, trapPicture).Empty()); // no villain picture yet
+                write("trapteam", "1001_villaincaptured", 0xFF00FF00u);
+                collection::ForgetPictureFolders();
+                EXPECT(collection::TrapPicture(*trap, 0x3002, 0, trapPicture).Empty());
+                auto held = collection::TrapPicture(*trap, 0x3002, 1, trapPicture);
+                EXPECT(held.width == 8 && held.rgba.size() == 64 && held.rgba[5 * 8 + 3] == 0xFF00FF00u &&
+                       held.rgba[6 * 8 + 4] == 0xFF00FF00u && held.rgba[0] == 0xFFFF0000u);
+            }
+            else
+                EXPECT(!"no Magic Trap in the catalogue");
             for (const auto* toy : { top, bottom, catalogue.Find(100) })
             {
                 bool fromDisc = true;
@@ -456,7 +486,8 @@ namespace
                    !catalogue.Accepts("trapteam", 3440));
         }
 
-        // SuperChargers and Imaginators take a trap on its own seat, and refuse Clown Cruiser and Barrel Blaster.
+        // SuperChargers and Imaginators take a trap on its own seat, and refuse the Wii-only toys: Clown Cruiser, Barrel
+        // Blaster and their drivers.
         for (const char* id : { "superchargers", "imaginators" })
         {
             const collection::Game* game = catalogue.FindGame(id);
@@ -469,7 +500,33 @@ namespace
                 trapSeat = trapSeat || (seat.id == "trap" && launcher_ui::SeatAccepts(seat, trap));
             }
             EXPECT(trapSeat && catalogue.Accepts(id, 210));
+            // Add a figure from Player 1's +: every family the seat takes, nothing else.
+            const collection::Seat* p1 = nullptr;
+            for (size_t i = 0; game != nullptr && i < game->seats.size(); i++)
+                if (game->seats[i].id == "p1")
+                    p1 = &game->seats[i];
+            const collection::Toy* core = catalogue.Find(16);
+            const collection::Toy* giant = nullptr;
+            for (const collection::Toy& toy : catalogue.Toys())
+                if (toy.category == collection::Category::Giant && giant == nullptr)
+                    giant = &toy;
+            EXPECT(p1 != nullptr && core != nullptr && giant != nullptr && catalogue.Find(210) != nullptr);
+            if (p1 != nullptr && core != nullptr && giant != nullptr && catalogue.Find(210) != nullptr)
+                EXPECT(launcher_ui::SeatTakes(*p1, *core) && launcher_ui::SeatTakes(*p1, *giant) &&
+                       !launcher_ui::SeatTakes(*p1, *catalogue.Find(210)));
+            // Vehicle 1 takes Shark Tank, never a racing villain's vehicle (Toaster Bomber): the game crashes once one
+            // arrives outside a race.
+            const collection::Seat* v1 = nullptr;
+            for (size_t i = 0; game != nullptr && i < game->seats.size(); i++)
+                if (game->seats[i].id == "vehicle1")
+                    v1 = &game->seats[i];
+            const collection::Toy* tank = catalogue.Find(3225);
+            const collection::Toy* bomber = catalogue.Find(3470);
+            EXPECT(v1 != nullptr && tank != nullptr && bomber != nullptr);
+            if (v1 != nullptr && tank != nullptr && bomber != nullptr)
+                EXPECT(launcher_ui::SeatTakes(*v1, *tank) && !launcher_ui::SeatTakes(*v1, *bomber));
             EXPECT(!catalogue.Accepts(id, 3233) && !catalogue.Accepts(id, 3240));
+            EXPECT(!catalogue.Accepts(id, 3423) && !catalogue.Accepts(id, 3424));
         }
 
         // Migration: copied, never moved; a second pass copies nothing.
@@ -581,6 +638,16 @@ namespace
         seats = launcher_ui::ReadSeats(ssa, session);
         EXPECT(seats[0] == spyro && seats[2] == anvil);
         EXPECT(launcher_ui::ShortGameName("ssa") == "Spyro's Adventure");
+        // Add a figure's versions say the game each came with (issue #196): Eruptor's Series 2 is Giants', its Volcanic
+        // deco Swap Force's; Crystal Clear Wham-Shell, a same-tag edition, is Spyro's Adventure's.
+        {
+            const collection::Toy& eruptor = *catalogue.Find(9);
+            const collection::Toy& whamShell = *catalogue.Find(13);
+            EXPECT(launcher_ui::VersionSubtitle(eruptor, 0) == "Standard · Spyro's Adventure");
+            EXPECT(launcher_ui::VersionSubtitle(eruptor, 1) == "Series · Giants");
+            EXPECT(launcher_ui::VersionSubtitle(eruptor, 3) == "Alternate deco · Swap Force");
+            EXPECT(launcher_ui::VersionSubtitle(whamShell, 2) == "Crystal Clear · Spyro's Adventure");
+        }
 
         launcher_ui::CollectionModel model;
         model.Load();
@@ -812,7 +879,7 @@ namespace
                 for (size_t i : section.items)
                     paths.insert(shown[i].path);
             }
-            EXPECT(!shelf.empty() && shelf[0].kind == collection::Section::Kind::Shelf && hidden >= 0);
+            EXPECT(!shelf.empty() && shelf[0].kind == collection::Section::Kind::Game && hidden >= 0); // by game
             EXPECT(total == shown.size() && paths.size() == shown.size() &&
                    shown.size() + size_t(hidden) == model.figures.size());
             EXPECT(!shelf[0].items.empty() && shown[shelf[0].items[0]].favourite);
@@ -825,6 +892,11 @@ namespace
             model.Shelf(forPlayer, shown);
             EXPECT(!shown.empty() && std::all_of(shown.begin(), shown.end(),
                                          [](const collection::Figure& f) { return collection::HasProgress(f); }));
+            launcher_ui::ShelfFilter fits;
+            fits.fitsGame = true;
+            model.Shelf(fits, shown);
+            EXPECT(std::none_of(
+                shown.begin(), shown.end(), [&](const collection::Figure& f) { return model.Incompatible(f); }));
             launcher_ui::ShelfFilter water;
             water.element = int(collection::Element::Water);
             model.Shelf(water, shown);
@@ -923,10 +995,20 @@ namespace
                     launcher_ui::ShelfFilter filter;
                     filter.sort = collection::Sort(sort);
                     auto sections = mixed.Shelf(filter, shown);
-                    EXPECT(sections.size() == 1 && sections[0].kind == collection::Section::Kind::Shelf);
                     if (sections.empty())
+                    {
+                        EXPECT(!sections.empty());
                         continue;
-                    const auto& items = sections[0].items;
+                    }
+                    const std::string id = collection::SortId(filter.sort);
+                    const bool titled = id == "game" || id == "element" || id == "category";
+                    std::vector<size_t> items;
+                    for (const collection::Section& section : sections)
+                    {
+                        EXPECT((section.kind != collection::Section::Kind::Shelf) == titled);
+                        EXPECT(section.kind != collection::Section::Kind::Foreign); // greyed in its own section
+                        items.insert(items.end(), section.items.begin(), section.items.end());
+                    }
                     EXPECT(items.size() == 6 && std::set<size_t>(items.begin(), items.end()).size() == 6);
                     EXPECT(shown[0].LastUsedIn("trapteam") == "2026-10-28" && shown[0].LastUsedIn("").empty());
                     if (filter.sort == collection::Sort::Recent)
@@ -938,11 +1020,22 @@ namespace
                             names.push_back(collection::Fold(shown[i].DisplayName()));
                         EXPECT(std::is_sorted(names.begin(), names.end()));
                     }
-                    if (filter.sort == collection::Sort::Level || filter.sort == collection::Sort::Game)
+                    if (filter.sort == collection::Sort::Level)
                         EXPECT(items == std::vector<size_t>({ 0, 1, 2, 3, 4, 5 }));
+                    if (filter.sort == collection::Sort::Game)
+                    {
+                        // The chosen game first, then the release order, each with its title.
+                        EXPECT(sections.size() == 6 && sections[0].game == "trapteam");
+                        EXPECT(items == std::vector<size_t>({ 3, 0, 1, 2, 4, 5 }));
+                    }
+                    if (id == "category")
+                        EXPECT(sections.size() == 1 && sections[0].value == int(collection::Category::Core) &&
+                               items[0] == 5); // one family: favorites first
                 }
             }
+            EXPECT(collection::ParseSort("category") != collection::ParseSort("recent")); // the new sort
             launcher_ui::ShelfFilter filter;
+            EXPECT(filter.sort == collection::Sort::Game); // the default
             filter.game = "trapteam";
             mixed.Shelf(filter, shown);
             EXPECT(shown.size() == 4 &&
@@ -1200,9 +1293,73 @@ namespace
                    swap.Find(blast.bottom) != nullptr);
             // Deleting a half on its own deletes only it.
             EXPECT(swap.Delete(lone, &error2) && swap.Find(lone) == nullptr && swap.Find(blast.top) != nullptr);
+
+            // Select mode (issue #187): one Reset or Delete over the picked cards. What a game uses, or an item with
+            // nothing to reset, is skipped and counted; a swapper goes whole and leaves its seat.
+            const collection::SwapperPaths picked = collection::CreateSwapper(2005, 1005);
+            const std::string hero = collection::Create(14), anvil = collection::Create(200),
+                              held = collection::Create(19);
+            swap.Load();
+            EXPECT(swap.SetSeat(0, picked.top) && swap.SeatOf(picked.top) == 0);
+            if (otherPid > 0)
+                std::ofstream(held + ".lock") << fmt::format("{{ \"game\": \"ssa\", \"pid\": {} }}", otherPid);
+            swap.Load();
+            launcher_ui::BatchResult reset = swap.ResetCards({ hero, anvil, held });
+            EXPECT(reset.done == 1 + (otherPid > 0 ? 0 : 1) && reset.unchanged == 1 &&
+                   reset.inUse == (otherPid > 0 ? 1 : 0) && reset.failed == 0);
+            trashBefore = collection::Trash().size();
+            launcher_ui::BatchResult removed = swap.DeleteCards({ picked.bottom, hero, held, "missing.sky" });
+            const int heldGone = otherPid > 0 ? 0 : 1;
+            EXPECT(removed.done == 2 + heldGone && removed.inUse == 1 - heldGone && removed.failed == 0);
+            EXPECT(swap.Find(picked.top) == nullptr && swap.Find(picked.bottom) == nullptr &&
+                   swap.Find(hero) == nullptr && (swap.Find(held) != nullptr) == (otherPid > 0));
+            EXPECT(collection::Trash().size() == trashBefore + 3 + size_t(heldGone) && swap.SeatOf(picked.top) < 0 &&
+                   launcher_ui::ReadSeats(sf, session)[0].empty());
+            collection::BreakLock(held);
+            EXPECT(swap.DeleteCards({ anvil }).done == 1 && swap.Find(anvil) == nullptr);
         }
         printf("Collection: library, migration, locks, seats, live refresh and icons checked\n");
     }
+}
+
+// The starter pack (issue #247): each game's own box, and the banner while the player has no character of the game.
+// Runs after SweepChecks, in its collection folder; the figures it makes go to the trash.
+static void StarterPackChecks()
+{
+    const collection::Catalogue& catalogue = collection::Catalogue::Get();
+    for (const collection::Game& game : catalogue.Games())
+    {
+        if (game.id == "racing")
+            continue; // the Wii game offers no starter pack
+        EXPECT(!game.starter.empty());
+        for (const collection::StarterFigure& starter : game.starter)
+        {
+            const collection::Toy* toy = catalogue.Find(starter.type);
+            const collection::Game* origin =
+                toy != nullptr ? catalogue.Origin(*toy, collection::StarterVariant(starter)) : nullptr;
+            EXPECT(origin != nullptr && origin->id == game.id); // not Spyro's Adventure's box in every game
+        }
+    }
+
+    launcher_ui::CollectionModel model;
+    model.gameId = "swapforce";
+    EXPECT(!model.ShowsStarterBanner(false, false)); // an empty collection: the empty state's button
+    collection::Figure giant, swapper;
+    const std::string giantPath = collection::Create(112);
+    EXPECT(collection::Read(giantPath, giant));
+    model.figures = { giant };
+    EXPECT(model.ShowsStarterBanner(false, false)); // a Giant is no Swap Force character
+    EXPECT(!model.ShowsStarterBanner(true, false)); // a real portal
+    EXPECT(!model.ShowsStarterBanner(false, true)); // choosing for a seat
+    const collection::SwapperPaths made = collection::CreateSwapper(2015, 1015);
+    EXPECT(collection::Read(made.top, swapper));
+    model.figures = { giant, swapper };
+    EXPECT(!model.ShowsStarterBanner(false, false));
+    model.gameId = "imaginators";
+    EXPECT(model.ShowsStarterBanner(false, false)); // the game chosen decides
+    for (const std::string& path : { giantPath, made.top, made.bottom })
+        EXPECT(collection::Delete(path));
+    printf("Collection: starter packs checked\n");
 }
 
 // The Collection bug sweep (issue #9) on the shared library: backups that follow the figure, atomic writes, names, imports,
@@ -1756,13 +1913,20 @@ void EditChecks()
     edited = base;
     edited.gold = 5;
     EXPECT(MergeEditedStats(now, base, edited, "Splash", "Splash").upgrades == 0x0004);
-    // Giants' Wow Pow: the Edit sheet's bit 10 goes to the figure's own place (FigureStats::wowPow), not the field.
+    // The Wow Pow and the other path's upgrades: the Edit sheet's bits 10-13 go to the figure's extra area
+    // (FigureStats::wowPow, otherPathUpgrades), not the field.
     edited = base;
-    collection::StoreEditorBits(
-        uint16_t(collection::EditorBits(edited.upgrades, edited.wowPow) | 1 << collection::UpgradeWowPowBit),
-        edited.upgrades, edited.wowPow);
+    collection::UpgradeTable plainTable = collection::Upgrades(*collection::Catalogue::Get().Find(14), "giants", "en");
+    collection::StoreEditorBits(plainTable,
+        uint16_t(collection::EditorBits(plainTable, edited) | 1 << collection::UpgradeWowPowBit |
+                 5 << collection::UpgradeOtherPathBit),
+        edited);
     saved = MergeEditedStats(now, base, edited, "Splash", "Splash");
-    EXPECT(saved.wowPow == 1 && saved.upgrades == now.upgrades);
+    EXPECT(saved.wowPow == 1 && saved.otherPathUpgrades == 5 && saved.upgrades == now.upgrades);
+    edited = base;
+    edited.gold = 7;
+    now.otherPathUpgrades = 3;
+    EXPECT(MergeEditedStats(now, base, edited, "Splash", "Splash").otherPathUpgrades == 3); // the game's stays
 
     // The sheet's Hats row: the hat each game that takes the figure shows, by name (#299).
     collection::Figure eruptor;
@@ -1800,6 +1964,34 @@ void EditChecks()
            "Arkeyan Launcher est à jour. 2 mises à jour de jeux disponibles.");
     i18n::SetLanguage("en");
 
+    // A card's level line: the category title first, each piece in the launcher's language.
+    {
+        const auto& toys = collection::Catalogue::Get().Toys();
+        auto giant = std::find_if(toys.begin(), toys.end(),
+            [](const collection::Toy& toy) { return toy.category == collection::Category::Giant; });
+        auto crystal = std::find_if(toys.begin(), toys.end(),
+            [](const collection::Toy& toy) { return toy.category == collection::Category::CreationCrystal; });
+        EXPECT(giant != toys.end() && crystal != toys.end());
+        collection::Figure figure;
+        figure.toy = &*giant;
+        figure.type = giant->type;
+        figure.state = figures::AreaState::Valid;
+        figure.level = 15;
+        collection::Figure made;
+        made.toy = &*crystal;
+        made.type = crystal->type;
+        made.state = figures::AreaState::Valid;
+        made.level = 14;
+        made.battleClass = 4; // Ninja
+        made.missingSignature = true;
+        EXPECT(launcher_ui::LevelLabel(figure, "giants") == "Giant \xC2\xB7 Level 15");
+        i18n::SetLanguage("fr");
+        EXPECT(launcher_ui::LevelLabel(figure, "giants") == "G\xC3\xA9"
+                                                            "ant \xC2\xB7 Niveau 15");
+        EXPECT(launcher_ui::LevelLabel(made, "imaginators") == "Virtuel \xC2\xB7 Ninja \xC2\xB7 Niveau 14");
+        i18n::SetLanguage("en");
+    }
+
     using launcher_ui::Trimmed;
     EXPECT(Trimmed("   ").empty() && Trimmed("").empty() && Trimmed("\t Splash's  ") == "Splash's" &&
            Trimmed("A b") == "A b");
@@ -1813,6 +2005,7 @@ int SettingsChecks(const std::filesystem::path& scratch); // tests/settings_test
 int I18nChecks(); // tests/i18n_test.cpp
 int UninstallChecks(const std::filesystem::path& scratch); // tests/uninstall_test.cpp
 int TextFitChecks(); // tests/text_fit_test.cpp
+int SeatRowsChecks(); // tests/seat_rows_test.cpp
 int UiRenderChecks(const std::filesystem::path& scratch); // tests/ui_render_test.cpp
 int NavigationChecks(); // tests/navigation_test.cpp
 int AccentChecks(const std::filesystem::path& scratch); // tests/accent_test.cpp, in a process of its own
@@ -2372,6 +2565,16 @@ static void PadWalkChecks(const std::filesystem::path& scratch, const std::strin
             views = std::atoi(line.c_str() + 9);
     }
     EXPECT(views == 63);
+    // The smallest window: the sidebar fits.
+    const std::string smallWindow = "SKY_LAUNCHER_TEST_SIZE=1024x680 SKY_LAUNCHER_TEST_PADWALK_VIEW=01- " + command;
+    EXPECT(std::system(smallWindow.c_str()) == 0);
+    std::ifstream smallOut(root / "out.txt");
+    while (std::getline(smallOut, line))
+    {
+        if (line.find("FAIL") != std::string::npos)
+            fprintf(stderr, "%s\n", line.c_str());
+        EXPECT(line.find("FAIL") == std::string::npos);
+    }
     printf("Pad walk: %d views, every control reached, B and LB / RB checked\n", views);
 }
 
@@ -2518,6 +2721,55 @@ static void SceneChecks(const std::filesystem::path& scratch)
     TestSetEnv("SKYLANDERS_DATA", (scratch / "scenes-data").string().c_str());
     EXPECT(art::CachedScene("ssa", art::SceneNames("ssa").front()).empty() && !art::ScenesRead("ssa") &&
            art::ScenesRead("nothing"));
+    if (saved.empty())
+        TestUnsetEnv("SKYLANDERS_DATA");
+    else
+        TestSetEnv("SKYLANDERS_DATA", saved.c_str());
+}
+
+// The sheet's and Edit's upgrades (#305): which game's texts, and what the sheet lists for a figure with a chosen path
+// and without (a made-up upgrades.json in a scratch data folder: invented words, no game text).
+void UpgradeSheetChecks(const std::filesystem::path& scratch)
+{
+    const char* dataBefore = getenv("SKYLANDERS_DATA");
+    std::string saved = dataBefore != nullptr ? dataBefore : "";
+    TestSetEnv("SKYLANDERS_DATA", (scratch / "upgrade-data").string().c_str());
+    // The selector's game when it reads the toy; else the newest installed game that does; else the selector's.
+    auto none = [](std::string_view) { return false; };
+    auto giantsOnly = [](std::string_view game) { return game == "giants"; };
+    auto every = [](std::string_view) { return true; };
+    EXPECT(launcher_ui::UpgradeTextGame("giants", 14, none) == "giants");
+    EXPECT(launcher_ui::UpgradeTextGame("ssa", 100, giantsOnly) == "giants"); // Jet-Vac: a Giants character
+    EXPECT(launcher_ui::UpgradeTextGame("ssa", 100, every) == "imaginators");
+    EXPECT(launcher_ui::UpgradeTextGame("ssa", 100, none) == "ssa");
+    std::filesystem::path file = collection::UpgradeFile("giants");
+    std::filesystem::create_directories(file.parent_path());
+    std::ofstream(file) << R"json({"format": 1, "game": "giants", "toys": {"14": {
+        "paths": [{"name": {"en": "Left way"}}, {"name": {"en": "Right way"}}],
+        "upgrades": [{"bit": 2, "path": 0, "price": 500, "name": {"en": "Alpha"}, "description": {"en": "Does alpha. More."}},
+                     {"bit": 3, "path": 0, "price": 700, "name": {"en": "Beta"}, "description": {}},
+                     {"bit": 6, "path": 1, "price": 1700, "name": {"en": "Gamma"}, "description": {}},
+                     {"bit": 7, "path": 1, "price": 2200, "name": {"en": "Delta"}, "description": {}},
+                     {"bit": 6, "path": 2, "price": 1700, "name": {"en": "Epsilon"}, "description": {}},
+                     {"bit": 9, "path": 3, "price": 4000, "name": {"en": "Zeta"}, "description": {}},
+                     {"bit": 10, "path": 4, "price": 5000, "name": {"en": "Eta"}, "description": {}, "year": 1}]}}})json";
+    collection::UpgradeTable table =
+        collection::Upgrades(*collection::Catalogue::Get().Find(14), "giants", "en", 0x1801);
+    EXPECT(table.fromDisc && table.upgrades.size() == 7);
+    // No path chosen: both paths listed, only Alpha bought.
+    std::vector<launcher_ui::SheetUpgradeGroup> groups = launcher_ui::SheetUpgrades(table, 0x0004);
+    EXPECT(groups.size() == 5 && groups[0].upgrades.size() == 2 && groups[0].upgrades[0].bought &&
+           !groups[0].upgrades[1].bought && groups[1].path == collection::UpgradePath::First &&
+           groups[2].path == collection::UpgradePath::Second);
+    // The second path chosen, its upgrade and the Wow Pow bought: the first path is left out.
+    groups = launcher_ui::SheetUpgrades(table, 0x0447);
+    EXPECT(groups.size() == 4 && groups[1].path == collection::UpgradePath::Second && groups[1].upgrades.size() == 1 &&
+           groups[1].upgrades[0].bought && groups[3].path == collection::UpgradePath::WowPow &&
+           groups[3].upgrades[0].bought);
+    EXPECT(collection::UpgradeLine(table.upgrades[0].description, "en") == "Does alpha");
+    // A figure that is not a repose has no Wow Pow to list.
+    EXPECT(collection::Upgrades(*collection::Catalogue::Get().Find(14), "giants", "en", 0).upgrades.size() == 6);
+    std::filesystem::remove(file);
     if (saved.empty())
         TestUnsetEnv("SKYLANDERS_DATA");
     else
@@ -3007,7 +3259,8 @@ static int RunChecks(int argc, char** argv)
         EXPECT(SaveLauncherConfig(ini, config));
         launcher_ui::App app(*FindGame("racing"), ini, config);
         app.Run();
-        for (const char* name : { "tabs-racing-00-disc.png", "tabs-racing-01-saves.png", "tabs-racing-02-game.png" })
+        for (const char* name : { "tabs-racing-00-manage.png", "tabs-racing-01-disc.png", "tabs-racing-02-saves.png",
+                 "tabs-racing-03-repair.png" })
             EXPECT(std::filesystem::is_regular_file(root / "shots" / name));
         return g_failures == 0 ? 0 : 1;
     }
@@ -3245,6 +3498,7 @@ static int RunChecks(int argc, char** argv)
     {
         CollectionChecks(scratch);
         SweepChecks(scratch);
+        StarterPackChecks();
         return g_failures == 0 ? 0 : 1;
     }
     if (skyenv::Get("SKY_LAUNCHER_TEST_TOYBOX_ONLY") != nullptr) // only the Toy Box window's link (quick to rerun)
@@ -3287,11 +3541,13 @@ static int RunChecks(int argc, char** argv)
         return g_failures == 0 ? 0 : 1;
     CollectionChecks(scratch);
     SweepChecks(scratch);
+    StarterPackChecks();
     if (skyenv::Get("SKY_LAUNCHER_TEST_AUDIT_ONLY") != nullptr)
         return g_failures == 0 ? 0 : 1;
     PictureChecks(scratch);
     HoldChecks();
     EditChecks();
+    UpgradeSheetChecks(scratch);
     PortalChecks(scratch);
     RacingChecks(scratch, std::filesystem::absolute(argv[0]).string());
     InstallChecks(scratch, noDisc ? "synthetic.iso" : iso.string());
@@ -3331,6 +3587,7 @@ static int RunChecks(int argc, char** argv)
     g_failures += ToyboxLinkChecks(scratch / "toybox-link");
     g_failures += I18nChecks();
     g_failures += TextFitChecks();
+    g_failures += SeatRowsChecks();
     g_failures += UiRenderChecks(scratch / "ui-render");
     g_failures += NavigationChecks();
     g_failures += AccentChecksInChild(argv[0], scratch);
@@ -3470,8 +3727,8 @@ static int RunChecks(int argc, char** argv)
         g_failures += LevelNameDiscChecks();
     if (noDisc)
     {
-        for (const char* mode :
-            { "backups", "sheet", "drag", "pictures", "notes", "migration", "catalogue", "data", "uninstall", "paths" })
+        for (const char* mode : { "backups", "sheet", "drag", "trophy", "seat-add", "add-later", "sort", "pictures",
+                 "notes", "migration", "catalogue", "data", "uninstall", "paths", "select" })
         {
             const std::string root = (scratch / "review-ui" / mode).string();
             const char* arguments[] = { argv[0], "--review-ui", root.c_str(), mode, nullptr };
@@ -3635,6 +3892,10 @@ static int RunChecks(int argc, char** argv)
         EXPECT(provider.Get(LauncherAssets::Role::TitleIcon).valid &&
                LauncherAssets::Cached(id, LauncherAssets::Role::Logo).valid);
         EXPECT(found.portraits >= minimumPortraits);
+        // The cards' element icons, which the collection then finds (a disc in the element's colour until then).
+        const int icons = art::Extract(id, art::ReadFrom(gameDisc), {}, art::Icons).icons;
+        printf("  %s: %d card icons\n", id, icons);
+        EXPECT(icons >= 8 && !collection::ElementIconPath(id, collection::Element::Fire).empty());
         // The scenes of the launcher's backgrounds: every one of the manifest's is on the disc, read once.
         auto scenesBegan = Clock::now();
         art::ExtractScenes(id, art::ReadFrom(gameDisc));
@@ -3729,6 +3990,26 @@ static int RunChecks(int argc, char** argv)
         EXPECT(doomTop != nullptr && !collection::PortraitPath("swapforce", *doomTop).empty());
         EXPECT(
             std::filesystem::exists(scratch / "art-data" / "SwapForce" / "portraits")); // the data folder is SwapForce/
+        // A swapper's movement icon as the game's HUD shows it: the black symbol on the yellow hexagon.
+        for (const char* name : { "swap_climber", "swap_bouncer", "swap_teleporter" })
+        {
+            collection::Image icon =
+                collection::LoadPng((art::IconFolder("swapforce") / (std::string(name) + ".png")).string());
+            size_t opaque = 0, yellow = 0, black = 0;
+            for (uint32_t pixel : icon.rgba)
+            {
+                if ((pixel >> 24) < 128)
+                    continue;
+                const uint32_t r = pixel & 0xFF, g = pixel >> 8 & 0xFF, b = pixel >> 16 & 0xFF;
+                opaque++;
+                yellow += r > 140 && g > 120 && b < 120;
+                black += r < 64 && g < 64 && b < 64;
+            }
+            printf("  swapforce: %s %dx%d, %zu opaque, %zu yellow, %zu black\n", name, icon.width, icon.height, opaque,
+                yellow, black);
+            EXPECT(!icon.Empty() && opaque * 10 >= icon.rgba.size() * 4 && yellow * 10 >= opaque * 3 &&
+                   black * 20 >= opaque);
+        }
     }
     if (const char* imaginatorsIso = skyenv::Get("SKY_LAUNCHER_TEST_IMAGINATORS_ISO"); imaginatorsIso != nullptr)
     {
@@ -3745,6 +4026,29 @@ static int RunChecks(int argc, char** argv)
         printf("  imaginators: logo %ux%u, %zu of %zu pixels of the words' band opaque\n", logo.width, logo.height,
             solid, band);
         EXPECT(band > 0 && solid * 100 >= band * 98);
+        // A Sensei's class icon is the badge's glyph alone: nothing of the badge's lit rim past the dark ring around the
+        // glyph, nor of the frame's grey highlight inside it (an arc at the top left).
+        EXPECT(art::Extract("imaginators", art::ReadFrom(gameDisc), {}, art::Icons).icons >= 11);
+        for (const char* name : { "class_ninja", "class_knight", "class_sorcerer", "class_quickshot" })
+        {
+            collection::Image icon =
+                collection::LoadPng((art::IconFolder("imaginators") / (std::string(name) + ".png")).string());
+            size_t rim = 0, glyph = 0, arc = 0;
+            for (int y = 0; y < icon.height; y++)
+                for (int x = 0; x < icon.width; x++)
+                {
+                    if ((icon.rgba[size_t(y) * icon.width + x] >> 24) <= 32)
+                        continue;
+                    const float dx = float(x) + 0.5f - float(icon.width) / 2,
+                                dy = float(y) + 0.5f - float(icon.height) / 2;
+                    const float distance = std::sqrt(dx * dx + dy * dy) / (float(icon.width) / 2);
+                    (distance > 0.64f ? rim : glyph)++;
+                    arc += distance >= 0.49f && dx < 0 && dy < 0 && std::fabs(dx - dy) < float(icon.width) / 5;
+                }
+            printf("  imaginators: %s %dx%d, %zu glyph, %zu rim and %zu arc pixels\n", name, icon.width, icon.height,
+                glyph, rim, arc);
+            EXPECT(!icon.Empty() && glyph > 100 && rim == 0 && arc < 60);
+        }
     }
     if (dataBefore.empty())
         TestUnsetEnv("SKYLANDERS_DATA");

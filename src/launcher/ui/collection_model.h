@@ -4,8 +4,10 @@
 // of the game's next session, and what changes on disk while a game runs (docs/collection_ui.md).
 #include "shared/collection/collection.h"
 #include "shared/collection/search.h"
+#include "shared/collection/upgrades.h"
 #include "shared/toybox_link.h"
 #include <cstdint>
+#include <functional>
 #include <future>
 #include <string>
 #include <string_view>
@@ -24,6 +26,8 @@ namespace launcher_ui
 
     // Whether a figure can sit on the seat. Unknown toys must be identified before seating.
     bool SeatAccepts(const collection::Seat& seat, const collection::Figure& figure);
+    // Whether the seat takes the toy's family (Add a figure's "Fits <seat>").
+    bool SeatTakes(const collection::Seat& seat, const collection::Toy& toy);
 
     // One path per seat of `game` (empty: a free seat), from the session file: a figure goes to the seat of its slot when
     // it fits there, else to the first free seat that takes it, as the game's Toy Box does. Paths of the old figure
@@ -72,6 +76,25 @@ namespace launcher_ui
     figures::FigureStats MergeEditedStats(const figures::FigureStats& now, const figures::FigureStats& base,
         const figures::FigureStats& edited, const std::string& baseNickname, const std::string& nickname);
 
+    // The game whose upgrade texts the sheet and Edit show for a toy: the one picked in the selector when it reads the
+    // toy, else the newest game that reads it and is installed (`installed`), else the selector's.
+    std::string UpgradeTextGame(
+        const std::string& selected, uint16_t type, const std::function<bool(std::string_view game)>& installed);
+
+    // The sheet's Upgrades block: the groups in order, each with the upgrades it shows (collection::UpgradeShown: once a
+    // path is chosen only that path's), each marked bought or not. A group with nothing to show is left out.
+    struct SheetUpgrade
+    {
+        size_t index = 0; // into the table's upgrades
+        bool bought = false;
+    };
+    struct SheetUpgradeGroup
+    {
+        collection::UpgradePath path = collection::UpgradePath::Basic;
+        std::vector<SheetUpgrade> upgrades;
+    };
+    std::vector<SheetUpgradeGroup> SheetUpgrades(const collection::UpgradeTable& table, uint16_t bits);
+
     // Re-read immediately before saving; an unreadable or damaged figure is never rebuilt from the editor's old copy.
     bool SaveEditedStats(const std::string& path, const figures::FigureStats& base, const figures::FigureStats& edited,
         const std::string& nickname, std::string* error);
@@ -87,11 +110,21 @@ namespace launcher_ui
         int category = -1;     // a collection::Category
         std::string
             text; // the smart search (collection::SearchMatches): names, elements, games, types, versions, levels
-        collection::Sort sort = collection::Sort::Recent;
+        collection::Sort sort = collection::DefaultSort;
+        bool fitsGame = false; // with no `game`: without the toys the shown game can't take
         int seat = -1; // choosing for this seat of the model's game: only what goes there and the game reads
     };
 
     bool OnlineSessionRunning();
+    // What one Reset or Delete over the picked cards did (select mode, docs/collection_ui.md).
+    struct BatchResult
+    {
+        int done = 0;
+        int inUse = 0; // skipped: a game uses it, or it sits on a seat that can't change now
+        int unchanged = 0; // skipped: nothing to reset (an item, a trap...)
+        int failed = 0;
+        std::string error; // the first failure's reason
+    };
 
     class CollectionModel
     {
@@ -130,6 +163,9 @@ namespace launcher_ui
         std::vector<std::string> LeftoverLocks() const;
         bool CanEditSeats() const;
         bool Incompatible(const collection::Figure& figure) const;
+        // The banner that offers the game's starter pack above the shelf (collection::OffersStarterPack): not for an
+        // empty collection (its empty state offers the pack), nor while choosing a figure for a seat.
+        bool ShowsStarterBanner(bool realPortal, bool choosing) const;
         // Puts the figure on the seat (taking it off any other seat), or clears the seat with an empty path, and writes
         // the session file. False when the seats cannot be changed now or the game cannot read the figure.
         bool SetSeat(size_t seat, const std::string& path);
@@ -142,12 +178,18 @@ namespace launcher_ui
         bool Delete(const std::string& path, std::string* error);
         // A swapper's card: both halves go to the trash.
         bool DeleteCard(const std::string& path, std::string* error);
+        // DeleteCard on each card (a swapper by either half), skipping the busy ones; the collection is read once, at the
+        // end. Paths no longer in the collection are left out of the counts.
+        BatchResult DeleteCards(const std::vector<std::string>& paths);
+        // collection::ResetToNew on each card's figure (a swapper's top, as its sheet does), skipping the busy ones and
+        // those with nothing to reset (collection::HasProgress).
+        BatchResult ResetCards(const std::vector<std::string>& paths);
         // collection::Tidy that leaves the figures on a seat alone, then reloads. Returns how many moved.
         int Tidy();
         std::vector<std::string> OnPortal() const; // the seated paths
-        // The figures the page shows, into `shown`, cut by collection::Group's shelf for Game(): every figure once,
-        // favorites first, then what the game took (newest first), then by element (Sort::Recent; the other sorts ignore
-        // favorites); incompatible figures keep their normal place, unknown toys follow the shelf. Choosing for a seat
+        // The figures the page shows, into `shown`, cut by collection::Shelf: every figure once, in titled sections
+        // (Game, the shown game's first; Element; Category) or one shelf (the other sorts). Incompatible figures keep
+        // their normal place and section, unknown toys follow the shelf. Choosing for a seat
         // leaves out incompatible figures. The untouched starters the game made on its own
         // are left out unless seated; `hidden` (optional) counts them.
         std::vector<collection::Section> Shelf(
@@ -166,6 +208,8 @@ namespace launcher_ui
         static std::string SignatureOf(const std::string& gameId, const std::string& folder);
         std::string Signature() const { return SignatureOf(gameId, sourceFolder); }
         void LoadLive(); // seats and liveSeats from the link
+        bool Remove(const std::string& path, std::string* error); // Delete without the reload
+        collection::Card CardAt(const std::string& path) const; // the card a figure belongs to; first null: not found
         void Adopt(std::vector<collection::Figure> read, std::vector<std::string> readSeats, std::string signature);
         std::string m_signature;
         uint64_t m_nextPoll = 0;

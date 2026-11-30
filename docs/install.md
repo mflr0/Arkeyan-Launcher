@@ -39,7 +39,9 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
    - **across a restart**: `[install.<sha256>] state=running|failed` and `pid=` are kept in `launcher.ini` while an install
      runs or after it failed. Next start, with the disc verified, the card comes back with the steps read from
      `install.log` ("Installation interrupted", **Resume**; Resume waits for an Arkeyan-Builder that is still running).
-4. `@done <path>` and exit code 0: the path is saved for that disc and PLAY appears. On Windows SDL cannot report the
+4. `@done <path>` and exit code 0: the path is saved for that disc and PLAY appears. After `@warn movies-incomplete`
+   (the movie pass ended short, for a game whose kit allows it), the toast that ends the install is a warning that stays:
+   "<game> is installed, but some movies or loading screens may show black. Reinstall it from its settings to try again." On Windows SDL cannot report the
    exit code of a process started without a console window, so there `@done` alone means success.
 5. When the release publishes a newer version of the game than the one built (the games line of its notes, `docs/updates.md`), the Play page's button is **UPDATE**, with the update's line and a small link **Play without updating** under it; the game's settings
    (Settings button on its Play page) > Game has **Reinstall** (held a second), **Remove game** and

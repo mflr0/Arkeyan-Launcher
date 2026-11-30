@@ -468,6 +468,13 @@ void InstallProgress::Apply(std::string_view line, uint64_t now)
         error = rest;
         log.emplace_back(fmt::format("error: {}", rest));
     }
+    else if (event("@warn", rest))
+    {
+        constexpr std::string_view movies = "movies-incomplete";
+        if (rest.starts_with(movies) && (rest.size() == movies.size() || rest[movies.size()] == ' '))
+            moviesIncomplete = true;
+        log.emplace_back(line);
+    }
     else if (event("@done", rest))
     {
         runtime = rest;

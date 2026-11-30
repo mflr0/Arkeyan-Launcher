@@ -33,6 +33,19 @@ namespace launcher_ui
         return list;
     }
 
+    // A racing trophy's villains (SuperChargers): the ones it can capture, in the order of their bits
+    // (figures::TrophyVillains). Empty for any other toy or a damaged trophy.
+    std::vector<const collection::Toy*> TrophyVillainsOf(const Figure& f)
+    {
+        std::vector<const collection::Toy*> list;
+        if (f.toy == nullptr || f.state == figures::AreaState::Damaged)
+            return list;
+        for (size_t i = 0; i < f.toy->racingVillains.size() && i < size_t(figures::TrophyVillainCount); i++)
+            if (const collection::Toy* villain = collection::Catalogue::Get().Find(f.toy->racingVillains[i]))
+                list.push_back(villain);
+        return list;
+    }
+
     float OverlayBody(float chrome, float least, float most)
     {
         return std::clamp(ImGui::GetIO().DisplaySize.y - 2 * ui::space::XL - chrome - ui::ModalLegendHeight(), least,
@@ -112,6 +125,7 @@ namespace launcher_ui
         if (!ui::BeginModal("##overlay", title.c_str(), &open, ui::ModalSize::Large))
         {
             m_overlay = Overlay::None;
+            m_addSeat = -1;
             m_editing = false;
             m_confirm.clear();
             m_manageFresh = true;
@@ -138,6 +152,7 @@ namespace launcher_ui
         if (!open && m_overlay != Overlay::None) // the cross, B or Escape
         {
             m_overlay = Overlay::None;
+            m_addSeat = -1;
             m_editing = false;
             m_confirm.clear();
         }
@@ -210,6 +225,34 @@ namespace launcher_ui
             }
             ImGui::PopStyleColor();
             ImGui::PopStyleVar();
+        }
+
+        // An upgrade group's title: the game's own word when the disc has one, else ours.
+        std::string UpgradeGroupTitle(const collection::UpgradeTable& table, collection::UpgradePath path)
+        {
+            using collection::UpgradePath;
+            switch (path)
+            {
+            case UpgradePath::First: return table.pathNames[0];
+            case UpgradePath::Second: return table.pathNames[1];
+            case UpgradePath::Shield: return Tr("Shield");
+            case UpgradePath::Weapon: return Tr("Weapon");
+            default: break;
+            }
+            if (const std::string& own = table.groupNames[int(path)]; !own.empty())
+                return own;
+            return path == UpgradePath::Basic     ? std::string(Tr("Basic"))
+                   : path == UpgradePath::SoulGem ? std::string(Tr("Soul Gem"))
+                                                  : std::string("Wow Pow");
+        }
+
+        // An upgrade's name for display: a vehicle's levels are numbered in the launcher's language.
+        std::string UpgradeTitle(
+            const collection::UpgradeTable& table, const collection::Upgrade& upgrade, const std::string& language)
+        {
+            if (table.vehicle)
+                return Tf("Level {}", upgrade.bit % 5 + 1);
+            return collection::UpgradeName(upgrade.name, language);
         }
 
         // A number typed as digits, clamped.
@@ -296,6 +339,14 @@ namespace launcher_ui
                 if (villain->id == f.stats.villain + figures::VillainResourceBase)
                     rows.push_back(
                         { Tr("Villain"), f.stats.villainEvolved ? Tf("{} · Evolved", villain->name) : villain->name });
+        if (const std::vector<const collection::Toy*> villains = TrophyVillainsOf(f); !villains.empty())
+        {
+            std::string captured;
+            for (size_t i = 0; i < villains.size(); i++)
+                if ((figures::TrophyVillains(f.stats) >> i & 1) != 0)
+                    captured += (captured.empty() ? "" : ", ") + villains[i]->name;
+            rows.push_back({ Tr("Captured"), captured.empty() ? std::string(Tr("None yet")) : captured });
+        }
         if (collection::HasProgress(f) && f.state == figures::AreaState::Valid)
             rows.push_back(
                 { Tr("Gold"), Tf("{} · {} played", ui::FormatNumber(f.stats.gold), PlayTime(f.stats.playSeconds)) });
@@ -333,9 +384,7 @@ namespace launcher_ui
         {
             std::string nickname = figures::NicknameUtf8(f.stats);
             rows.push_back({ Tr("Nickname"), nickname.empty() ? std::string(Tr("None")) : nickname });
-            rows.push_back({ Tr("Hero points"),
-                Tf("{} · {} upgrades", f.stats.heroPoints,
-                    std::popcount(uint16_t(collection::EditorBits(f.stats.upgrades, f.stats.wowPow) & 0x07FF))) });
+            rows.push_back({ Tr("Hero points"), ui::FormatNumber(f.stats.heroPoints) });
             if (std::vector<std::pair<uint16_t, std::string>> hats = HatLines(f); !hats.empty())
             {
                 std::string text;
@@ -372,6 +421,55 @@ namespace launcher_ui
         size_t backups = Backups(f.path).size();
         rows.push_back({ Tr("Backups"), backups == 0 ? std::string(Tr("None yet")) : fmt::format("{}", backups) });
         FactRows("##details", rows, pictures);
+        DrawUpgradeList(f);
+    }
+
+    std::string CollectionPage::UpgradeGame(const Figure& f) const
+    {
+        return UpgradeTextGame(
+            m_model.gameId, f.type, [this](std::string_view game) { return m_app.GameInstalled(game); });
+    }
+
+    // The sheet's upgrades: one list per group, each upgrade's name (a mark when it is bought) and its description
+    // under it; once a path is chosen, only that path's. No prices: those are Edit's.
+    void CollectionPage::DrawUpgradeList(const Figure& f)
+    {
+        if (f.toy == nullptr || !collection::HasProgress(f) || f.state != figures::AreaState::Valid)
+            return;
+        const std::string language = i18n::Current();
+        const collection::UpgradeTable table = collection::Upgrades(*f.toy, UpgradeGame(f), language, f.variant);
+        const uint16_t bits = collection::EditorBits(table, f.stats);
+        const std::vector<SheetUpgradeGroup> groups = SheetUpgrades(table, bits);
+        if (groups.empty())
+            return;
+        ui::SectionHeader(
+            Tr("Upgrades"), Tf("{} of {}", collection::BoughtCount(table, bits), table.upgrades.size()).c_str());
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        const float indent = ui::icon::Small + ui::space::XS;
+        for (const SheetUpgradeGroup& group : groups)
+        {
+            ui::Text(ui::TextStyle::Caption, UpgradeGroupTitle(table, group.path).c_str(), ui::color::Dim, 0, true);
+            for (const SheetUpgrade& row : group.upgrades)
+            {
+                const collection::Upgrade& upgrade = table.upgrades[row.index];
+                const ImVec2 at = ImGui::GetCursorScreenPos();
+                if (row.bought)
+                    ui::DrawIcon(draw, ui::Icon::Check,
+                        ImVec2(at.x + ui::icon::Small / 2, at.y + ImGui::GetTextLineHeight() / 2), ui::icon::Small,
+                        ui::Col(ui::color::Success));
+                ImGui::SetCursorScreenPos(ImVec2(at.x + indent, at.y));
+                ImGui::BeginGroup();
+                const float wrap = ImGui::GetContentRegionAvail().x;
+                ui::Text(ui::TextStyle::Body, UpgradeTitle(table, upgrade, language).c_str(),
+                    row.bought ? ui::color::Ink : ui::color::InkSoft, wrap);
+                if (std::string line = collection::UpgradeLine(upgrade.description, language); !line.empty())
+                    ui::Text(ui::TextStyle::Caption, line.c_str(), ui::color::Dim, wrap);
+                ImGui::EndGroup();
+                ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetItemRectMax().y + ui::space::XXS));
+                ImGui::Dummy(ImVec2(0, 0));
+            }
+            ImGui::Dummy(ImVec2(0, ui::space::XXS));
+        }
     }
 
     void CollectionPage::OpenEdit(const Figure& f)
@@ -427,7 +525,7 @@ namespace launcher_ui
                 draw, card, ImVec2(origin.x + ui::space::XS, origin.y + ui::space::XS), Picture - 2 * ui::space::XS))
         {
             DrawPicture(draw, f.toy, f.Kind(), f.variant, ImVec2(origin.x + ui::space::XS, origin.y + ui::space::XS),
-                Picture - 2 * ui::space::XS);
+                Picture - 2 * ui::space::XS, HeldVillain(f));
             if (card.Swapper())
                 DrawBottom(
                     draw, *card.second, ImVec2(origin.x + Picture * 0.66f, origin.y + Picture * 0.66f), Picture * 0.3f);
@@ -456,8 +554,7 @@ namespace launcher_ui
         if (f.toy != nullptr)
         {
             ui::ButtonOptions picture;
-            picture.size = ui::Size::Small;
-            picture.kind = ui::ButtonKind::Ghost;
+            picture.width = Picture;
             picture.trailing = ui::Icon::ChevronDown;
             if (ui::Button(Tr("Figure picture"), picture) || m_testMenu == 4)
             {
@@ -542,7 +639,7 @@ namespace launcher_ui
         more.kind = ui::ButtonKind::Secondary;
         if (ui::IconButton("##figuremore", ui::Icon::More, Tr("More actions"), more) || m_testMenu == 2)
         {
-            ui::OpenMenu("##figuremenu");
+            ui::OpenMenu("##figuremenu", { .alignRight = true });
             m_testMenu = 0;
         }
         DrawFigureMenu(f, writable);
@@ -588,14 +685,14 @@ namespace launcher_ui
         }
         ImGui::Dummy(ImVec2(0, ui::space::XXS));
         DrawFigureFacts(f);
-        ui::ButtonOptions details;
-        details.kind = ui::ButtonKind::Ghost;
-        details.trailing = m_details ? ui::Icon::ChevronUp : ui::Icon::ChevronDown;
-        if (ui::Button(Tr("Details"), details))
-            m_details = !m_details;
-        if (m_details)
+        if (ui::BeginDisclosure("##detailsfold", Tr("Details"), &m_details))
+        {
             DrawDetails(f);
+            ui::EndDisclosure();
+        }
         ImGui::EndGroup();
+        if (m_testScrollSheet)
+            ImGui::SetScrollY(ImGui::GetScrollMaxY()); // the screenshot test: the Details' end, the upgrades
         DrawConfirm(f);
     }
 
@@ -870,82 +967,79 @@ namespace launcher_ui
             m_changeKeep.clear();
     }
 
-    // The toy's upgrades by name (collection::Upgrades): the basic ones, the two paths side by side (the chosen one lit, the
-    // other greyed), the Soul Gem and the Wow Pow under the basic ones; the focused one's description below. Same rules and
-    // order as the Toy Box (collection/upgrades.h).
+    // The toy's upgrades by name (collection::Upgrades), one list per group under its title, each a box with its price
+    // beside it and its description under it; the other path greyed where the game keeps only the chosen one. Same rules
+    // as the Toy Box (collection/upgrades.h).
     void CollectionPage::DrawUpgradeEditor(const Figure& f)
     {
         if (f.toy == nullptr)
             return;
-        std::string language = i18n::Current();
-        collection::UpgradeTable table = collection::Upgrades(*f.toy, m_model.gameId, language);
+        const std::string language = i18n::Current();
+        const collection::UpgradeTable table = collection::Upgrades(*f.toy, UpgradeGame(f), language, f.variant);
         if (table.upgrades.empty())
             return;
-        // The editors' bits: the upgrade field with bit 10 = the Wow Pow, which the figure keeps in its extra area.
-        uint16_t bits = collection::EditorBits(m_edit.upgrades, m_edit.wowPow);
+        // The editors' bits: the upgrade field, then the extra area's Wow Pow and the other path's (collection::EditorBits).
+        uint16_t bits = collection::EditorBits(table, m_edit);
         auto setBits = [&](uint16_t edited) {
             bits = edited;
-            collection::StoreEditorBits(edited, m_edit.upgrades, m_edit.wowPow);
+            collection::StoreEditorBits(table, edited, m_edit);
         };
         ui::SectionHeader(
-            Tr("Upgrades"), Tf("{} of {}", collection::BoughtCount(bits, table), table.upgrades.size()).c_str());
+            Tr("Upgrades"), Tf("{} of {}", collection::BoughtCount(table, bits), table.upgrades.size()).c_str());
         ui::ButtonOptions small;
         small.size = ui::Size::Small;
         if (ui::Button(Tr("All"), small))
-            setBits(collection::AllUpgrades(bits, table));
+            setBits(collection::AllUpgrades(table, bits));
         ImGui::SameLine(0, ui::space::XS);
         if (ui::Button(Tr("None"), small))
-            setBits(collection::NoUpgrades(bits));
-        ImGui::Dummy(ImVec2(0, ui::space::XS));
-        const float columnW = (ImGui::GetContentRegionAvail().x - 2 * ui::space::S) / 3;
-        const ImVec2 origin = ImGui::GetCursorScreenPos();
-        bool chosen = (bits >> collection::UpgradePathChosenBit & 1) != 0,
-             second = (bits >> collection::UpgradePathSecondBit & 1) != 0;
-        const std::string titles[3] = { Tr("Basic"), table.pathNames[0], table.pathNames[1] };
+            setBits(collection::NoUpgrades(table, bits));
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        for (int column = 0; column < 3; column++)
+        const int chosen = collection::ChosenPath(bits);
+        for (collection::UpgradePath path : collection::UpgradeGroups(table))
         {
-            bool lit = column == 0 || (chosen && second == (column == 2));
-            PutText(draw, ImVec2(origin.x + column * (columnW + ui::space::S), origin.y), ui::TextStyle::Body, true,
-                lit ? ui::color::Info : ui::color::Dim, titles[column], columnW);
-        }
-        int rows[3] = { 0, 0, 0 };
-        float bottom = origin.y;
-        std::string hint;
-        const float header = ui::type::Body + ui::space::XS;
-        for (size_t i = 0; i < table.upgrades.size(); i++)
-        {
-            const collection::Upgrade& upgrade = table.upgrades[i];
             using collection::UpgradePath;
-            int column = upgrade.path == UpgradePath::First ? 1 : upgrade.path == UpgradePath::Second ? 2 : 0;
-            const ImVec2 at(
-                origin.x + column * (columnW + ui::space::S), origin.y + header + rows[column]++ * ui::height::Normal);
-            ImGui::SetCursorScreenPos(at);
-            bool bought = collection::UpgradeBought(bits, upgrade);
-            const bool greyed = collection::UpgradeGreyed(bits, upgrade);
-            const std::string price = Tf("{} gold", ui::FormatNumber(upgrade.price));
-            ui::PushText(ui::TextStyle::Caption);
-            const float priceW = ImGui::CalcTextSize(price.c_str()).x;
-            ui::PopText();
-            ui::PushText(ui::TextStyle::Body);
-            const std::string name = ui::Ellipsize(collection::UpgradeName(upgrade.name, language).c_str(),
-                columnW - ui::height::Mark - 2 * ui::space::S - priceW);
-            ui::PopText();
-            if (greyed)
-                ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ui::DisabledAlpha); // the other path's: it still toggles
-            if (ui::Checkbox((name + "##upgrade" + std::to_string(i)).c_str(), &bought))
-                setBits(collection::ToggleUpgrade(bits, upgrade));
-            if (ImGui::IsItemHovered() || ImGui::IsItemFocused())
-                hint = collection::UpgradeLine(upgrade.description, language);
-            PutText(draw, ImVec2(at.x + columnW - priceW, at.y + (ui::height::Mark - ui::type::Caption) / 2),
-                ui::TextStyle::Caption, false, bought ? ui::color::Info : ui::color::Dim, price, priceW);
-            if (greyed)
-                ImGui::PopStyleVar();
-            bottom = std::max(bottom, at.y + ui::height::Normal);
+            const bool lit = (path != UpgradePath::First && path != UpgradePath::Second) || chosen == 0 ||
+                             chosen == int(path) || table.keepsOtherPath;
+            ImGui::Dummy(ImVec2(0, ui::space::XXS));
+            ui::Text(ui::TextStyle::Body, UpgradeGroupTitle(table, path).c_str(),
+                lit ? ui::color::Info : ui::color::Dim, 0, true);
+            for (size_t i = 0; i < table.upgrades.size(); i++)
+            {
+                const collection::Upgrade& upgrade = table.upgrades[i];
+                if (upgrade.path != path)
+                    continue;
+                bool bought = collection::UpgradeBought(table, bits, upgrade);
+                const bool greyed = collection::UpgradeGreyed(table, bits, upgrade);
+                const std::string price = upgrade.price > 0 ? Tf("{} gold", ui::FormatNumber(upgrade.price)) : "";
+                ui::PushText(ui::TextStyle::Caption);
+                const float priceW = price.empty() ? 0 : ImGui::CalcTextSize(price.c_str()).x;
+                ui::PopText();
+                const float width = ImGui::GetContentRegionAvail().x;
+                const ImVec2 at = ImGui::GetCursorScreenPos();
+                ui::PushText(ui::TextStyle::Body);
+                const std::string name = ui::Ellipsize(UpgradeTitle(table, upgrade, language).c_str(),
+                    width - ui::height::Mark - 3 * ui::space::S - priceW);
+                ui::PopText();
+                if (greyed)
+                    ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ui::DisabledAlpha); // the other path's: it still toggles
+                if (ui::Checkbox((name + "##upgrade" + std::to_string(i)).c_str(), &bought))
+                    setBits(collection::ToggleUpgrade(table, bits, upgrade));
+                const float below = ImGui::GetCursorScreenPos().y;
+                if (!price.empty())
+                    PutText(draw, ImVec2(at.x + width - priceW, at.y + (ui::height::Mark - ui::type::Caption) / 2),
+                        ui::TextStyle::Caption, false, bought ? ui::color::Info : ui::color::Dim, price, priceW);
+                if (std::string line = collection::UpgradeLine(upgrade.description, language); !line.empty())
+                {
+                    ImGui::SetCursorScreenPos(ImVec2(at.x + ui::height::Mark + ui::space::S, below - ui::space::XXS));
+                    ui::Text(
+                        ui::TextStyle::Caption, line.c_str(), ui::color::Dim, width - ui::height::Mark - ui::space::S);
+                }
+                if (greyed)
+                    ImGui::PopStyleVar();
+                ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetCursorScreenPos().y));
+                ImGui::Dummy(ImVec2(0, ui::space::XXS));
+            }
         }
-        ImGui::SetCursorScreenPos(ImVec2(origin.x, bottom));
-        ImGui::Dummy(ImVec2(columnW, 0));
-        ui::Text(ui::TextStyle::Caption, hint.empty() ? " " : hint.c_str(), ui::color::InkSoft);
     }
 
     // Edit: the name the lists show, and for a figure that keeps them, its level, experience, gold, hero points, hat and
@@ -954,6 +1048,7 @@ namespace launcher_ui
     {
         bool stats = collection::HasProgress(f) && f.state != figures::AreaState::Damaged;
         const bool trap = IsTrap(f) && f.state != figures::AreaState::Damaged && !VillainsOf(f).empty();
+        const std::vector<const collection::Toy*> trophyVillains = TrophyVillainsOf(f);
         ui::Text(ui::TextStyle::Body,
             (f.variantInfo.name != Name(f) ? Name(f) + " · " + f.variantInfo.name : Name(f)).c_str(),
             ui::color::InkSoft);
@@ -994,6 +1089,16 @@ namespace launcher_ui
                 }
                 ui::SettingRow(Tr("Evolved"), Tr("Its evolved look"));
                 ui::Toggle("##evolved", &m_edit.villainEvolved, m_edit.villain == 0);
+            }
+            // A racing trophy: one switch per villain it can capture. A captured one races in Racing, with its vehicle.
+            for (size_t i = 0; i < trophyVillains.size(); i++)
+            {
+                const uint8_t captured = figures::TrophyVillains(m_edit);
+                bool on = (captured >> i & 1) != 0;
+                ui::SettingRow(trophyVillains[i]->name.c_str(), Tr("Captured: it races in Racing"));
+                if (ui::Toggle(fmt::format("##captured{}", i).c_str(), &on))
+                    figures::SetTrophyVillains(
+                        m_edit, uint8_t(on ? captured | (1u << i) : captured & ~(1u << i) & 0x0F));
             }
             if (stats)
             {
@@ -1060,6 +1165,8 @@ namespace launcher_ui
         }
         if (stats)
             DrawUpgradeEditor(f);
+        if (m_testScrollSheet)
+            ImGui::SetScrollY(ImGui::GetScrollMaxY()); // the screenshot test: the upgrades at the end
         ui::EndRoomyChild();
         ImGui::Dummy(ImVec2(0, ui::space::XXS));
         const ui::ModalResult result = OverlayActions(Tr("Cancel"), Tr("Save"));
@@ -1082,6 +1189,7 @@ namespace launcher_ui
                                m_edit.gold != m_editBase.gold || m_edit.heroPoints != m_editBase.heroPoints ||
                                !figures::SameHats(m_edit, m_editBase) || m_edit.upgrades != m_editBase.upgrades ||
                                m_edit.wowPow != m_editBase.wowPow ||
+                               m_edit.otherPathUpgrades != m_editBase.otherPathUpgrades ||
                                figures::NicknameUtf8(m_editBase) != Trimmed(m_nickname);
                 if (changed)
                     saved = SaveEditedStats(f.path, m_editBase, m_edit, m_nickname, &error);
@@ -1089,6 +1197,9 @@ namespace launcher_ui
             if (saved && trap && m_edit.villain != 0 &&
                 (m_edit.villain != m_editBase.villain || m_edit.villainEvolved != m_editBase.villainEvolved))
                 saved = collection::SetTrapVillain(f.path, uint8_t(m_edit.villain), m_edit.villainEvolved, &error);
+            if (saved && !trophyVillains.empty() &&
+                figures::TrophyVillains(m_edit) != figures::TrophyVillains(m_editBase))
+                saved = collection::SetTrophyVillains(f.path, figures::TrophyVillains(m_edit), &error);
             if (saved)
             {
                 Toast(Tr("Saved"), ui::ToastKind::Success);
