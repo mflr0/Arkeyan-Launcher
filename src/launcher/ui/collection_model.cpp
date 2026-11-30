@@ -30,7 +30,7 @@ namespace launcher_ui
     {
         if (FindGame(game.id) == nullptr) // no runtime of ours yet
             return {};
-        if (const char* saves = skyenv::Get("SKY_SAVE_DIR"))
+        if (const char* saves = skyenv::Get("SKY_SAVE_DIR"); saves != nullptr && *saves != '\0')
             return std::string(saves) + "/portal.txt";
         // The player's folder for the game (the profile's, else the game's own), as host/portal.cpp asks for it.
         std::filesystem::path folder = datadir::PlayerGame(game.id);
@@ -224,6 +224,9 @@ namespace launcher_ui
         for (const collection::Game& game : collection::Catalogue::Get().Games())
         {
             if (f.toy == nullptr || !collection::Catalogue::Get().Accepts(game.id, f.type))
+                continue;
+            // The Wii game reads the figures but shows no hats.
+            if (const GameInfo* info = FindGame(game.id); info != nullptr && info->platform == GamePlatform::Wii)
                 continue;
             taking++;
             uint16_t hat = figures::HatFor(f.stats, game.id);

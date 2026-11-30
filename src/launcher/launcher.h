@@ -26,6 +26,12 @@ struct GameRelease
     const char* contentSha256 = nullptr;
 };
 
+enum class GamePlatform
+{
+    Xbox360,
+    Wii
+};
+
 struct GameInfo
 {
     const char* id; // settings file section
@@ -33,6 +39,8 @@ struct GameInfo
     std::span<const GameRelease> releases;
     const char* runtime; // current executable filename
     const char* legacyRuntime = nullptr; // accepted for existing installs
+    GamePlatform platform = GamePlatform::Xbox360;
+    const char* discId = nullptr; // Wii release supported by the kit
 };
 
 // Runtime registry (launcher_games.cpp).
@@ -58,7 +66,7 @@ struct GameSourceCheck
 {
     GameSourceStatus status{};
     std::string message; // why the source can't be used, for the player
-    std::string xexSha256; // the verified default.xex (Ok only): which installed game belongs to this disc
+    std::string xexSha256; // install identity (Ok only): default.xex SHA-256 on Xbox, "rvz-<disc id>" on Wii
     std::string
         otherGame; // WrongGame, when the disc is another supported game: its id ("This disc is Spyro's Adventure")
     art::DiscLanguages languages; // the text and voice languages the disc holds (Ok only; empty lists: not known)
@@ -68,6 +76,8 @@ struct GameSourceCheck
 };
 
 std::string Sha256Hex(std::span<const uint8_t> data); // lowercase hex
+// Reads only the RVZ header and its uncompressed copy of the Wii disc header; empty if incomplete or invalid.
+std::string ReadRvzDiscId(std::span<const uint8_t> header);
 
 // Checks that `path` is a disc image of one of `game`'s known releases, or the folder of the copied game data
 // (shared/collection/game_data.h). `progress`, when set, receives

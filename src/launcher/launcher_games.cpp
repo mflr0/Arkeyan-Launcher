@@ -72,6 +72,7 @@ namespace
         { "swapforce", GameName("swapforce"), SwapForceReleases, "Skylanders Swap Force", "SSFRecomp" },
         { "trapteam", GameName("trapteam"), TrapTeamReleases, "Skylanders Trap Team", "TTRecomp" },
         { "superchargers", GameName("superchargers"), SuperChargersReleases, "Skylanders SuperChargers" },
+        { "racing", GameName("racing"), {}, "Skylanders SuperChargers Racing", nullptr, GamePlatform::Wii, "SKNP52" },
         { "imaginators", GameName("imaginators"), ImaginatorsReleases, "Skylanders Imaginators" },
     };
 }

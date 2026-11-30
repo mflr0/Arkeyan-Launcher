@@ -1453,3 +1453,12 @@ Stay	Bleiben
 No figures for this game in your collection.	Keine Figuren für dieses Spiel in deiner Sammlung.
 Couldn't change the portal figures. Try again.	Die Portalfiguren konnten nicht geändert werden. Versuche es erneut.
 Couldn't read a figure; choose your figures again in the room.	Eine Figur konnte nicht gelesen werden; wähle deine Figuren im Raum erneut aus.
+
+# Wii discs
+Choose a Wii disc image (.rvz).	Wählen Sie ein Wii-Abbild (.rvz).
+another game	ein anderes Spiel
+This disc edition isn't supported yet. Choose another edition.	Diese Ausgabe wird noch nicht unterstützt. Wählen Sie eine andere.
+Your own copy, as an .rvz	Ihre eigene Kopie als .rvz
+Wii disc image (.rvz)	Wii-Abbild (.rvz)
+Xbox 360 disc image (.iso)	Xbox-360-Abbild (.iso)
+Or drop your .rvz on this window. It stays on this computer.	Oder ziehen Sie Ihre .rvz in dieses Fenster. Sie bleibt auf diesem Computer.

@@ -101,7 +101,7 @@ namespace uninstall
             bool IsDisc(const fs::path& path) const
             {
                 std::string extension = Lower(datadir::Text(path.extension()));
-                if (extension == ".iso" || extension == ".xiso")
+                if (extension == ".iso" || extension == ".xiso" || extension == ".rvz")
                     return true;
                 std::error_code error;
                 for (const fs::path& image : m_env.discImages)

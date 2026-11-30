@@ -201,6 +201,21 @@ std::string Sha256Hex(std::span<const uint8_t> data)
     return hash.FinishHex();
 }
 
+std::string ReadRvzDiscId(std::span<const uint8_t> header)
+{
+    // RVZ: the second header begins at 0x48, with the disc header copy at its offset 0x10.
+    constexpr size_t DiscHeader = 0x58;
+    if (header.size() < DiscHeader + 0x80 || memcmp(header.data(), "RVZ\x01", 4) != 0 ||
+        ReadBE32(header.data() + 0x0C) < 0x90 || ReadBE32(header.data() + 0x48) != 2 ||
+        ReadBE32(header.data() + DiscHeader + 0x18) != 0x5D1C9EA3)
+        return {};
+    std::string id(reinterpret_cast<const char*>(header.data() + DiscHeader), 6);
+    for (char c : id)
+        if (!(c >= 'A' && c <= 'Z') && !(c >= '0' && c <= '9'))
+            return {};
+    return id;
+}
+
 GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, const GameSourceProgress& progress)
 {
     using enum GameSourceStatus;
@@ -215,8 +230,10 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
         return { NotFound, Tr("The disc image isn't there. Choose it again.") };
     // A folder is only the copy of the game data (shared/collection/game_data.h); the disc reader reads it like an image.
     const bool copy = info.type == SDL_PATHTYPE_DIRECTORY;
-    if (copy && !std::filesystem::exists(datadir::FromText(path) / gamedata::ManifestName))
-        return { Folder, Tr("That's a folder: choose the disc image (.iso).") };
+    if (copy && (game.platform == GamePlatform::Wii ||
+                    !std::filesystem::exists(datadir::FromText(path) / gamedata::ManifestName)))
+        return { Folder, game.platform == GamePlatform::Wii ? Tr("Choose a Wii disc image (.rvz).")
+                                                            : Tr("That's a folder: choose the disc image (.iso).") };
 
     report(0.10f, Tr("Opening the disc image"));
     if (!copy)
@@ -224,13 +241,33 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
         SDL_IOStream* file = SDL_IOFromFile(path.c_str(), "rb");
         if (file == nullptr)
             return { Unreadable, Tf("Can't read the disc image ({}).{}", SDL_GetError(), Tr(PermissionHint)) };
+        uint8_t header[0xD8]{};
+        const size_t read = SDL_ReadIO(file, header, sizeof header);
         SDL_CloseIO(file);
+        if (read >= 4 && memcmp(header, "RVZ\x01", 4) == 0)
+        {
+            const std::string id = ReadRvzDiscId({ header, read });
+            if (id.empty())
+                return { Damaged, Tr("The disc image is incomplete. Copy the disc again.") };
+            const GameInfo* racing = FindGame("racing");
+            const bool isRacing = id.starts_with("SKN") && id.ends_with("52");
+            if (game.platform != GamePlatform::Wii || !isRacing)
+                return { WrongGame,
+                    Tf("This disc image is {}, not {}.", isRacing ? racing->name : Tr("another game"), game.name), {},
+                    isRacing ? "racing" : "" };
+            if (game.discId == nullptr || id != game.discId)
+                return { WrongVersion, Tr("This disc edition isn't supported yet. Choose another edition.") };
+            report(1.0f, Tr("Verified"));
+            return { Ok, {}, "rvz-" + id };
+        }
     }
 
     report(0.25f, Tr("Reading the Xbox 360 disc layout"));
     DiscFileSystem disc;
     if (!disc.Open(path.c_str()))
-        return { NotXboxDisc, Tr("Not an Xbox 360 disc image, or the file is incomplete.") };
+        return { NotXboxDisc, game.platform == GamePlatform::Wii
+                                  ? Tr("Choose a Wii disc image (.rvz).")
+                                  : Tr("Not an Xbox 360 disc image, or the file is incomplete.") };
 
     report(0.42f, Tr("Finding default.xex"));
     const DiscFileSystem::Entry* entry = disc.Find("default.xex");
@@ -431,7 +468,7 @@ const char* LauncherUsage()
     return "Arkeyan Launcher [--game <id>] [--play]\n\n"
            "  --game <id>  open on that game's page: ssa (Spyro's Adventure), giants (Giants), swapforce (Swap Force), "
            "trapteam (Trap Team),\n"
-           "               superchargers (SuperChargers) or imaginators (Imaginators)\n"
+           "               superchargers (SuperChargers), racing (SuperChargers Racing) or imaginators (Imaginators)\n"
            "  --play       start the game as soon as its disc is checked (what a desktop shortcut runs)\n"
            "  --toybox <id> the Toy Box window of that game while it runs (the launcher opens it)\n"
            "  --help       show this";

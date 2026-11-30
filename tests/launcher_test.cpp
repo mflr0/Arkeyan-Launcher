@@ -440,7 +440,7 @@ namespace
 
         EXPECT(fs::path(collection::Folder()) == folder);
         const collection::Catalogue& catalogue = collection::Catalogue::Get();
-        EXPECT(catalogue.Games().size() == 6 && catalogue.Accepts("ssa", 14) &&
+        EXPECT(catalogue.Games().size() == 7 && catalogue.Accepts("ssa", 14) &&
                catalogue.FindGame("ssa")->seats.size() == 4);
         // What Add a figure offers: Trap Team lists Dark Wildfire among Wildfire's versions; SuperChargers' racing villains
         // and their vehicles work in SuperChargers and Imaginators only.
@@ -2371,7 +2371,7 @@ static void PadWalkChecks(const std::filesystem::path& scratch, const std::strin
         if (line.starts_with("padwalk: ") && line.find(" views") != std::string::npos)
             views = std::atoi(line.c_str() + 9);
     }
-    EXPECT(views == 59);
+    EXPECT(views == 63);
     printf("Pad walk: %d views, every control reached, B and LB / RB checked\n", views);
 }
 
@@ -2775,8 +2775,186 @@ static void SourceFailureChecks(const std::filesystem::path& scratch)
 
 #include "launcher_review_checks.h"
 
+static void RacingChecks(const std::filesystem::path& scratch, const std::string& self)
+{
+    namespace fs = std::filesystem;
+    using enum GameSourceStatus;
+    const GameInfo* game = FindGame("racing");
+    EXPECT(game != nullptr);
+    if (game == nullptr)
+        return;
+    const fs::path root = scratch / "racing";
+    fs::create_directories(root);
+    EXPECT(game->platform == GamePlatform::Wii && game->releases.empty() &&
+           std::string(game->runtime) == "Skylanders SuperChargers Racing" &&
+           std::string(game->name) == "Skylanders: SuperChargers Racing" && std::string(game->discId) == "SKNP52");
+    EXPECT(std::string(g_games[4].id) == "superchargers" && std::string(g_games[5].id) == "racing" &&
+           std::string(g_games[6].id) == "imaginators");
+    EXPECT(GameVideoSection("racing") == "racing.video" && datadir::GameFolderName("racing") == "Racing");
+    EXPECT(LauncherTheme::StyleOf("racing").top == LauncherTheme::SuperChargersStyle.top);
+    const auto& catalogue = collection::Catalogue::Get();
+    const collection::Game* figures = catalogue.FindGame("racing");
+    EXPECT(figures != nullptr && figures->seats.size() == catalogue.FindGame("superchargers")->seats.size());
+    EXPECT(catalogue.Accepts("racing", 14) && catalogue.Accepts("racing", 3233) && !catalogue.Accepts("racing", 601));
+
+    // Only container metadata and an invented disc-header copy: no compressed data or game files.
+    std::vector<uint8_t> header(0x124);
+    memcpy(header.data(), "RVZ\x01", 4);
+    Put32BE(header.data() + 4, 0x01000000);
+    Put32BE(header.data() + 8, 0x01000000);
+    Put32BE(header.data() + 0x0C, 0xDC);
+    Put32BE(header.data() + 0x48, 2);
+    memcpy(header.data() + 0x58, "SKNP52", 6);
+    Put32BE(header.data() + 0x70, 0x5D1C9EA3);
+    EXPECT(ReadRvzDiscId(header) == "SKNP52");
+    for (size_t length = 0; length < 0xD8; length++)
+        EXPECT(ReadRvzDiscId(std::span(header).first(length)).empty());
+    const fs::path disc = root / "synthetic disc.rvz";
+    WriteFile(disc, header);
+    auto check = CheckGameSource(disc.string(), *game);
+    EXPECT(check.status == Ok && check.xexSha256 == "rvz-SKNP52" && check.discDetails.empty());
+    for (const GameInfo& xbox : g_games)
+        if (xbox.platform == GamePlatform::Xbox360)
+        {
+            const auto wrong = CheckGameSource(disc.string(), xbox);
+            EXPECT(wrong.status == WrongGame && wrong.otherGame == "racing");
+        }
+    auto variant = header;
+    memcpy(variant.data() + 0x58, "SKNE52", 6);
+    WriteFile(root / "other-edition.rvz", variant);
+    EXPECT(CheckGameSource((root / "other-edition.rvz").string(), *game).status == WrongVersion);
+    memcpy(variant.data() + 0x58, "ABCP01", 6);
+    WriteFile(root / "wrong-game.rvz", variant);
+    EXPECT(CheckGameSource((root / "wrong-game.rvz").string(), *game).status == WrongGame);
+    for (size_t offset : { size_t(0x0C), size_t(0x48), size_t(0x58), size_t(0x70) })
+    {
+        variant = header;
+        variant[offset] = 0xFF;
+        if (offset == 0x0C)
+            Put32BE(variant.data() + offset, 0);
+        WriteFile(root / "damaged.rvz", variant);
+        EXPECT(ReadRvzDiscId(variant).empty());
+        EXPECT(CheckGameSource((root / "damaged.rvz").string(), *game).status == Damaged);
+    }
+    WriteFile(root / "truncated.rvz", std::vector<uint8_t>(header.begin(), header.begin() + 0x5E));
+    EXPECT(CheckGameSource((root / "truncated.rvz").string(), *game).status == Damaged);
+    variant = header;
+    variant[0] = 'X';
+    EXPECT(ReadRvzDiscId(variant).empty());
+    EXPECT(CheckGameSource((root / "absent.rvz").string(), *game).status == NotFound);
+    EXPECT(CheckGameSource(root.string(), *game).status == Folder);
+    WriteDiscImage(root / "xbox.iso", "default.xex", FakeXex(0x415608AB, 0x53CE7B97, 2));
+    const auto xbox = CheckGameSource((root / "xbox.iso").string(), *game);
+    EXPECT(xbox.status == WrongGame && xbox.otherGame == "ssa");
+
+    // The RVZ path goes through the same builder, progress, installed-path and recovery contracts.
+    const auto originalKit = InstallKitIn(LAUNCHER_FAKE_KIT);
+    EXPECT(originalKit.has_value());
+    const fs::path kitFolder = root / "kit";
+    fs::create_directories(kitFolder);
+    if (originalKit)
+    {
+        fs::copy_file(originalKit->builder, kitFolder / originalKit->builder.filename());
+        std::ofstream(kitFolder / "kit.txt") << "version=0.0\nbuild=racing-test\ngames=ssa,racing\n";
+        EXPECT(!originalKit->Builds("racing"));
+    }
+    const auto kit = InstallKitIn(kitFolder);
+    EXPECT(kit.has_value() && kit->Builds("racing") && !kit->Builds("giants"));
+    if (kit)
+    {
+        TestSetEnv("FAKE_ARKEYAN_BUILDER_DELAY", "0");
+        GameInstaller installer;
+        auto wait = [&] {
+            const uint64_t deadline = SDL_GetTicks() + 10000;
+            while (installer.Running() && SDL_GetTicks() < deadline)
+                SDL_Delay(5);
+            EXPECT(!installer.Running());
+            if (installer.Running())
+                installer.Cancel();
+            return installer.Snapshot();
+        };
+        EXPECT(installer.Start(kit, disc.string(), root / "built"));
+        const auto built = wait();
+        EXPECT(built.state == InstallProgress::State::Done && !built.hdTextures && !built.steps.empty());
+        EXPECT(fs::path(built.runtime).stem() == game->runtime);
+        EXPECT(ReadLogTail(root / "built" / "install.log").find(disc.string()) != std::string::npos);
+        LauncherConfig config;
+        config["racing"]["iso"] = disc.string();
+        config["video"]["fps_limit"] = "60";
+        config["racing.video"]["fps_limit"] = "30";
+        RecordInstalledGame(config, check.xexSha256, built.runtime, kit->version);
+        const fs::path ini = root / "launcher.ini";
+        EXPECT(SaveLauncherConfig(ini.string(), config));
+        EXPECT(FindInstalledGame(LoadLauncherConfig(ini.string()), check.xexSha256).runtime == built.runtime);
+        GameLaunch launch = PrepareGameLaunch(*game, config, ini.string(), built.runtime);
+        EXPECT(launch.runtime == built.runtime && launch.error.empty());
+        EXPECT(LoadLauncherConfig(ini.string())["racing"]["iso"] == disc.string());
+        EXPECT(config["video"]["fps_limit"] == "60");
+        EXPECT(std::find(launch.variables.begin(), launch.variables.end(),
+                   std::pair<std::string, std::string>{ "SKY_SETTINGS", ini.string() }) != launch.variables.end());
+        // A real subprocess refuses any argument and checks that it received the saved Racing source.
+        launch.runtime = self;
+        launch.variables.emplace_back("SKY_RACING_LAUNCH_CHECK", disc.string());
+        GameSession session({ "racing" }, [](const std::string&) { return false; });
+        std::string error;
+        EXPECT(session.Start("racing", launch, disc.string(), error));
+        std::optional<GameSession::Ended> ended;
+        const uint64_t deadline = SDL_GetTicks() + 10000;
+        while (!ended && SDL_GetTicks() < deadline)
+        {
+            ended = session.Poll(SDL_GetTicks());
+            SDL_Delay(5);
+        }
+        EXPECT(ended && ended->ours && ended->exitCode == 0);
+        TestSetEnv("FAKE_ARKEYAN_BUILDER_FAIL_STEP", "2");
+        EXPECT(installer.Start(kit, disc.string(), root / "failed"));
+        EXPECT(wait().state == InstallProgress::State::Failed);
+        TestUnsetEnv("FAKE_ARKEYAN_BUILDER_FAIL_STEP");
+        TestUnsetEnv("FAKE_ARKEYAN_BUILDER_DELAY");
+    }
+    const std::string active(ActiveGame());
+    SetActiveGame("racing");
+    EXPECT(GameInstallFolder(check.xexSha256) == GameFilesFolder("racing"));
+    EXPECT(GameDataFolder("racing").filename() == "Racing");
+    EXPECT(FoldersOf("racing").saves == savebackup::Root("racing"));
+    if (figures)
+        EXPECT(datadir::FromText(launcher_ui::SessionFile(*figures)) == savebackup::Root("racing") / "portal.txt");
+    SetActiveGame(active);
+    std::map<std::string, std::optional<std::string>> savedPaths;
+    for (const char* key : { "SKY_SAVE_DIR", "SKY_PROFILE_DIR", "SKY_GAMES_DIR" })
+    {
+        const char* value = std::getenv(key);
+        savedPaths[key] = value != nullptr ? std::optional<std::string>(value) : std::nullopt;
+        TestUnsetEnv(key);
+    }
+    EXPECT(savebackup::Root("racing") == datadir::Game("racing") / "saves");
+    const fs::path profile = root / "profile", games = root / "games", saves = root / "save-override";
+    TestSetEnv("SKY_PROFILE_DIR", profile.string().c_str());
+    TestSetEnv("SKY_GAMES_DIR", games.string().c_str());
+    EXPECT(savebackup::Root("racing") / "nand" == profile / "Racing" / "saves" / "nand");
+    EXPECT(datadir::GameFiles("racing") == games / "Racing");
+    if (figures)
+        EXPECT(datadir::FromText(launcher_ui::SessionFile(*figures)) == profile / "Racing" / "portal.txt");
+    TestSetEnv("SKY_SAVE_DIR", saves.string().c_str());
+    EXPECT(savebackup::Root("racing") / "nand" == saves / "nand");
+    if (figures)
+        EXPECT(datadir::FromText(launcher_ui::SessionFile(*figures)) == saves / "portal.txt");
+    for (const auto& [key, value] : savedPaths)
+        if (value)
+            TestSetEnv(key.c_str(), value->c_str());
+        else
+            TestUnsetEnv(key.c_str());
+    EXPECT(LauncherAssets::Cached("racing", LauncherAssets::Role::Logo).path ==
+           LauncherAssets::Cached("superchargers", LauncherAssets::Role::Logo).path);
+}
+
 static int RunChecks(int argc, char** argv)
 {
+    if (const char* expected = std::getenv("SKY_RACING_LAUNCH_CHECK"))
+    {
+        const char* settings = std::getenv("SKY_SETTINGS");
+        return argc == 1 && settings != nullptr && LoadLauncherConfig(settings)["racing"]["iso"] == expected ? 0 : 2;
+    }
     if (argc == 3 && std::string_view(argv[1]) == "--channel-switch")
     {
         ChannelSwitchChecks(std::filesystem::path(argv[2]));
@@ -2806,6 +2984,32 @@ static int RunChecks(int argc, char** argv)
     {
         std::filesystem::create_directories(argv[2]);
         return ShellChecks(std::filesystem::absolute(argv[2])) == 0 ? 0 : 1;
+    }
+    if (argc == 3 && std::string_view(argv[1]) == "--racing-pages")
+    {
+        const std::filesystem::path root = std::filesystem::absolute(argv[2]);
+        std::filesystem::create_directories(root);
+        auto set = [&](const char* key, const std::string& value) { TestSetEnv(key, value.c_str()); };
+        set("SDL_VIDEO_DRIVER", "offscreen");
+        set("SDL_AUDIO_DRIVER", "dummy");
+        set("SKYLANDERS_DATA", (root / "data").string());
+        set("SKY_LAUNCHER_DATA", (root / "launcher").string());
+        set("SKY_COLLECTION", (root / "collection").string());
+        set("SKY_SAVE_DIR", (root / "saves").string());
+        set("SKY_LAUNCHER_NO_UPDATE_CHECK", "1");
+        set("SKY_LAUNCHER_SHOTS", (root / "shots").string());
+        set("SKY_LAUNCHER_TEST_GAMETABS", "racing");
+        const std::string ini = (root / "launcher.ini").string();
+        set("SKY_LAUNCHER_INI", ini);
+        set("SKY_SETTINGS", ini);
+        LauncherConfig config;
+        config["launcher"]["music"] = "0";
+        EXPECT(SaveLauncherConfig(ini, config));
+        launcher_ui::App app(*FindGame("racing"), ini, config);
+        app.Run();
+        for (const char* name : { "tabs-racing-00-disc.png", "tabs-racing-01-saves.png", "tabs-racing-02-game.png" })
+            EXPECT(std::filesystem::is_regular_file(root / "shots" / name));
+        return g_failures == 0 ? 0 : 1;
     }
     if (argc == 2 && std::string_view(argv[1]) == "--identity-runtime")
         return 23; // synthetic executable, no game code
@@ -3089,6 +3293,7 @@ static int RunChecks(int argc, char** argv)
     HoldChecks();
     EditChecks();
     PortalChecks(scratch);
+    RacingChecks(scratch, std::filesystem::absolute(argv[0]).string());
     InstallChecks(scratch, noDisc ? "synthetic.iso" : iso.string());
     g_failures += ShellChecks(scratch);
     {
@@ -3170,7 +3375,7 @@ static int RunChecks(int argc, char** argv)
     printf("Game table: %zu game(s); \"ssa\" = %s, %zu release(s)\n", g_games.size(), game.name, game.releases.size());
     EXPECT(FindGame("unknown") == nullptr);
     const GameInfo* giants = FindGame("giants");
-    EXPECT(g_games.size() == 6 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
+    EXPECT(g_games.size() == 7 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
            giants->releases.size() == 1);
     const GameInfo* swapForce = FindGame("swapforce");
     EXPECT(swapForce != nullptr && std::string(swapForce->runtime) == "Skylanders Swap Force" &&
@@ -3215,15 +3420,16 @@ static int RunChecks(int argc, char** argv)
         }
         return count;
     };
-    EXPECT(countEnabled(shown) == 6 && FindEnabledGame("superchargers", shown) == superChargers &&
-           FindEnabledGame("imaginators", shown) == imaginators && FindEnabledGame("racing", shown) == nullptr);
+    EXPECT(countEnabled(shown) == 7 && FindEnabledGame("superchargers", shown) == superChargers &&
+           FindEnabledGame("imaginators", shown) == imaginators &&
+           FindEnabledGame("racing", shown) == FindGame("racing"));
     for (const char* old : { "0", "1" })
     {
         shown["launcher"]["experimental_superchargers"] = old;
         const std::string oldIni = (scratch / "experimental.ini").string();
         EXPECT(SaveLauncherConfig(oldIni, shown));
         const LauncherConfig loaded = LoadLauncherConfig(oldIni);
-        EXPECT(countEnabled(loaded) == 6 && FindEnabledGame("superchargers", loaded) == superChargers);
+        EXPECT(countEnabled(loaded) == 7 && FindEnabledGame("superchargers", loaded) == superChargers);
     }
     EXPECT(datadir::GameFolderName("superchargers") == "SuperChargers" &&
            datadir::GameFolderName("imaginators") == "Imaginators");
@@ -3269,6 +3475,18 @@ static int RunChecks(int argc, char** argv)
         {
             const std::string root = (scratch / "review-ui" / mode).string();
             const char* arguments[] = { argv[0], "--review-ui", root.c_str(), mode, nullptr };
+            SDL_Process* process = SDL_CreateProcess(arguments, false);
+            int code = -1;
+            EXPECT(process != nullptr);
+            if (process != nullptr)
+            {
+                EXPECT(SDL_WaitProcess(process, true, &code) && code == 0);
+                SDL_DestroyProcess(process);
+            }
+        }
+        {
+            const std::string root = (scratch / "racing-pages").string();
+            const char* arguments[] = { argv[0], "--racing-pages", root.c_str(), nullptr };
             SDL_Process* process = SDL_CreateProcess(arguments, false);
             int code = -1;
             EXPECT(process != nullptr);
@@ -3596,7 +3814,7 @@ static int RunChecks(int argc, char** argv)
 
     printf("Launcher catalog and display helpers:\n");
     auto catalog = LauncherGameCatalog();
-    EXPECT(catalog.size() == 9); // the six console games, SuperChargers Racing, Cloud Patrol and Lost Islands
+    EXPECT(catalog.size() == 9); // the seven console games, Cloud Patrol and Lost Islands
     EXPECT(std::string(catalog.front().id) == "ssa");
     EXPECT(catalog.front().enabled);
     EXPECT(std::string(catalog.front().name) == "Spyro's Adventure");
@@ -3608,7 +3826,7 @@ static int RunChecks(int argc, char** argv)
         EXPECT(entry.accent != 0);
         enabledEntries += entry.enabled ? 1 : 0;
     }
-    EXPECT(enabledEntries == 6);
+    EXPECT(enabledEntries == 7);
 
     LauncherConfig helperConfig;
     // The game reads "[ssa] language" / "voice_language" (codes); the labels name them, unknown codes stay as they are.

@@ -1455,3 +1455,12 @@ Stay	Bliv
 No figures for this game in your collection.	Ingen figurer til dette spil i din samling.
 Couldn't change the portal figures. Try again.	Kunne ikke skifte portalfigurer. Prøv igen.
 Couldn't read a figure; choose your figures again in the room.	Kunne ikke læse en figur; vælg dine figurer igen i rummet.
+
+# Wii discs
+Choose a Wii disc image (.rvz).	Vælg et Wii-diskbillede (.rvz).
+another game	et andet spil
+This disc edition isn't supported yet. Choose another edition.	Denne udgave understøttes ikke endnu. Vælg en anden udgave.
+Your own copy, as an .rvz	Din egen kopi som .rvz
+Wii disc image (.rvz)	Wii-diskbillede (.rvz)
+Xbox 360 disc image (.iso)	Xbox 360-diskbillede (.iso)
+Or drop your .rvz on this window. It stays on this computer.	Eller træk din .rvz til dette vindue. Den bliver på denne computer.

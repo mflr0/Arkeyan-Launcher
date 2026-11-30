@@ -1455,3 +1455,12 @@ Stay	Blijven
 No figures for this game in your collection.	Geen figuren voor dit spel in je collectie.
 Couldn't change the portal figures. Try again.	De portaalfiguren konden niet worden gewijzigd. Probeer het opnieuw.
 Couldn't read a figure; choose your figures again in the room.	Een figuur kon niet worden gelezen; kies je figuren opnieuw in de kamer.
+
+# Wii discs
+Choose a Wii disc image (.rvz).	Kies een Wii-schijfkopie (.rvz).
+another game	een ander spel
+This disc edition isn't supported yet. Choose another edition.	Deze editie wordt nog niet ondersteund. Kies een andere editie.
+Your own copy, as an .rvz	Uw eigen kopie als .rvz
+Wii disc image (.rvz)	Wii-schijfkopie (.rvz)
+Xbox 360 disc image (.iso)	Xbox 360-schijfkopie (.iso)
+Or drop your .rvz on this window. It stays on this computer.	Of sleep uw .rvz naar dit venster. Het bestand blijft op deze computer.

@@ -324,3 +324,11 @@ to `[<game>.video] gpu_backend` (`d3d12`, `vulkan`). The game starts that one fi
 `ArkeyanLauncherTest --gpu-backend-page <isolated run folder> <game>` (also run by `--no-disc`, in a child) draws the real
 Video tab: on Windows it writes `vulkan` through the row and checks the file; elsewhere the row is hidden and nothing is
 written. The page is captured as `shots/gpu-backend-<game>.png`.
+
+## SuperChargers Racing (Wii)
+
+`[racing] iso=` remembers the original `.rvz` image. Racing's app starts without arguments and reads that section from
+the settings file passed as `SKY_SETTINGS`. The launcher offers Disc, Saves and Game tabs, plus the shared collection
+and portal controls. Xbox video, input, audio, language and online pages and HD textures are not offered for this host.
+NAND saves live in `Racing/saves/nand/` (the active profile and `SKY_SAVE_DIR` override apply); its virtual portal reads
+`portal.txt` beside `nand/`. See [install.md](install.md#superchargers-racing-wii).

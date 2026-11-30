@@ -186,6 +186,7 @@ namespace
         // Things a careless delete would reach.
         fs::create_symlink(tree.outside / "precious-folder", tree.root / "Giants" / "linked-folder", error);
         fs::create_symlink(tree.outside / "precious.txt", tree.root / "Collection" / "linked.sky", error);
+        Put(tree.root / "SSA" / "copy-of-my-disc.RVZ", 5000);
         Put(tree.root / "SSA" / "copy-of-my-disc.iso", 5000); // a disc image in a game's folder: kept
         Put(tree.root / "notes.txt", 12); // the player's, in the data folder: kept
 
@@ -350,6 +351,7 @@ namespace
                   !Has(tree.root / "Collection" / "trash"));
         UN_EXPECT(!Has(tree.root / "Giants" / "figures") && !Has(tree.root / "Giants" / "textures"));
         UN_EXPECT(Has(tree.root / "Collection" / "notes-to-self.txt")); // not a figure: stays, and says so
+        UN_EXPECT(Has(tree.root / "SSA" / "copy-of-my-disc.RVZ"));
         UN_EXPECT(Has(tree.root / "SSA" / "copy-of-my-disc.iso")); // a disc image stays, and so does its folder
         UN_EXPECT(Has(tree.root / "notes.txt") && Has(tree.root)); // the player's file in the data folder
         UN_EXPECT(!Has(tree.root / "Giants" / "linked-folder")); // a link in a game's folder goes as a link...

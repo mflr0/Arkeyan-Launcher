@@ -185,6 +185,10 @@ namespace launcher_ui
             { "40-game-trapteam", BackTo::Home, true },
             { "41-game-superchargers", BackTo::Home, true },
             { "42-game-imaginators", BackTo::Home, true },
+            { "racing-play", BackTo::Home, true },
+            { "racing-disc", BackTo::GamePage, false },
+            { "racing-saves", BackTo::GamePage, false },
+            { "racing-game", BackTo::GamePage, false },
             { "43-trapteam-game", BackTo::GamePage, false },
             { "44-trapteam-controller", BackTo::GamePage, false },
             { "45-superchargers-game", BackTo::GamePage, false },
@@ -402,6 +406,14 @@ namespace launcher_ui
                 using Kind = filelist::Problem::Kind;
                 ShowFinding({ "ssa", "ssa-game",
                     { { Kind::Missing, "game/data.bin" }, { Kind::Changed, "game/engine.dat" } } });
+            }
+            else if (name.starts_with("racing-"))
+            {
+                game("racing");
+                GoTo(name == "racing-play" ? Page::Play : Page::GameSettings);
+                m_gameTab = name == "racing-saves"  ? GameTab::Saves
+                            : name == "racing-game" ? GameTab::Game
+                                                    : GameTab::Disc;
             }
             else if (name.starts_with("40-") || name.starts_with("41-") || name.starts_with("42-"))
             {
@@ -664,7 +676,9 @@ namespace launcher_ui
                 !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel))
             {
                 w.indexAt = m_page == Page::Settings ? int(m_tab) : int(m_gameTab);
-                const int count = m_page == Page::Settings ? 5 : int(GameTab::Online) + 1;
+                const int count = m_page == Page::Settings                  ? 5
+                                  : m_s->game.platform == GamePlatform::Wii ? int(GameTab::Game) + 1
+                                                                            : int(GameTab::Online) + 1;
                 w.stepDir = w.indexAt == count - 1 ? -1 : 1;
                 press(w.stepDir > 0 ? ImGuiKey_GamepadR2 : ImGuiKey_GamepadL2);
                 w.phase = 11;
@@ -738,6 +752,14 @@ namespace launcher_ui
             {
                 game("swapforce");
                 GoTo(Page::Play);
+            }
+            else if (name.starts_with("racing-"))
+            {
+                game("racing");
+                GoTo(name == "racing-play" ? Page::Play : Page::GameSettings);
+                m_gameTab = name == "racing-saves"  ? GameTab::Saves
+                            : name == "racing-game" ? GameTab::Game
+                                                    : GameTab::Disc;
             }
             else if (name.starts_with("40-") || name.starts_with("41-") || name.starts_with("42-"))
             {
