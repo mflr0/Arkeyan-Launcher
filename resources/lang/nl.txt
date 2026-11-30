@@ -376,6 +376,7 @@ Game data damaged: using the disc image.	Spelgegevens beschadigd: het schijfimag
 Game data damaged: {}	Spelgegevens beschadigd: {}
 Game files	Spelbestanden
 Game installed: press PLAY	Spel geïnstalleerd: druk op PLAY
+{} is installed, but some movies or loading screens may show black. Reinstall it from its settings to try again.	{} is geïnstalleerd, maar sommige filmpjes of laadschermen kunnen zwart blijven. Installeer het opnieuw via de instellingen om het nog eens te proberen.
 Game kit not found. Put the skylanders-kit folder next to Arkeyan Launcher, then press Retry.	Spelkit niet gevonden. Zet de map skylanders-kit naast Arkeyan Launcher en druk op Opnieuw proberen.
 Game language	Spelstaal
 Game log	Spellog

@@ -177,6 +177,7 @@ Game	Jeu
 Game data	Données du jeu
 Game data damaged	Données du jeu endommagées
 Game installed: press PLAY	Jeu installé : appuyez sur JOUER
+{} is installed, but some movies or loading screens may show black. Reinstall it from its settings to try again.	{} est installé, mais certaines vidéos ou certains écrans de chargement peuvent rester noirs. Réinstallez-le depuis ses réglages pour réessayer.
 Game log copied	Journal du jeu copié
 Game settings	Réglages du jeu
 Game text	Textes du jeu

@@ -255,22 +255,22 @@ namespace ui
 
     // ---- Toasts ----------------------------------------------------------------------------------------------------
 
+    static bool Stays(ToastKind kind) { return kind == ToastKind::Error || kind == ToastKind::Warning; }
+
     void Toasts::Push(std::string text, ToastKind kind)
     {
-        // Long enough to read: 5 s, more for a long message, up to 8 s. An error stays until it is closed.
+        // Long enough to read: 5 s, more for a long message, up to 8 s. An error or a warning stays until it is closed.
         const uint64_t now = SDL_GetTicks();
         const uint64_t readMs = std::clamp<uint64_t>(5000 + 45 * (text.size() > 40 ? text.size() - 40 : 0), 5000, 8000);
-        const uint64_t until = kind == ToastKind::Error ? 0 : now + readMs;
+        const uint64_t until = Stays(kind) ? 0 : now + readMs;
         for (Item& item : m_items)
             if (item.text == text) // the same words again: the one already shown, kept longer
             {
                 if (kind == ToastKind::Error || item.kind == ToastKind::Error)
-                {
                     item.kind = ToastKind::Error;
-                    item.until = 0;
-                }
-                else
-                    item.until = until;
+                else if (kind == ToastKind::Warning)
+                    item.kind = ToastKind::Warning;
+                item.until = Stays(item.kind) ? 0 : until;
                 return;
             }
         m_items.push_back({ std::move(text), kind, until, ++m_serial });
@@ -302,17 +302,18 @@ namespace ui
         float bottom = display.y - space::L - bottomInset;
         int closed = -1;
         bool closedByNav = false;
-        // The newest error takes the keyboard and pad focus once, when they are in use.
+        // The newest error or warning takes the keyboard and pad focus once, when they are in use.
         const Item* newestError = nullptr;
         for (const Item& item : m_items)
-            if (item.kind == ToastKind::Error)
+            if (Stays(item.kind))
                 newestError = &item;
         PushText(TextStyle::Body);
         for (size_t i = m_items.size(); i-- > 0;)
         {
             const Item& item = m_items[i];
-            const bool error = item.kind == ToastKind::Error;
-            const unsigned tone = error                             ? color::Danger
+            const bool error = Stays(item.kind); // closed by hand
+            const unsigned tone = item.kind == ToastKind::Error     ? color::Danger
+                                  : item.kind == ToastKind::Warning ? color::Warning
                                   : item.kind == ToastKind::Success ? color::Success
                                                                     : color::Info;
             const ImVec2 text = ImGui::CalcTextSize(item.text.c_str(), nullptr, false, maxTextWidth);
@@ -365,7 +366,8 @@ namespace ui
                 radius::Card - 1, 0, 2.0f);
             const float mid = (min.y + max.y) / 2, textTop = std::round(mid - text.y / 2);
             DrawIcon(draw,
-                error                             ? Icon::Error
+                item.kind == ToastKind::Error     ? Icon::Error
+                : item.kind == ToastKind::Warning ? Icon::Warning
                 : item.kind == ToastKind::Success ? Icon::Check
                                                   : Icon::Info,
                 ImVec2(min.x + padX + icon / 2, std::round(textTop + ImGui::GetFontSize() / 2)), icon,
