@@ -174,6 +174,17 @@ namespace
         list = MakeInstallChecklist(failed, 3000);
         SHELL_EXPECT(list.rows[0].state == RowState::Done && list.rows[4].state == RowState::Failed);
         SHELL_EXPECT(InstallFailureHeadline(list, failed) == "Something went wrong while compiling the game.");
+        // The compiler's download runs beside the disc steps, so its failure comes in the compile step.
+        for (const char* error :
+            { "@error could not download the compiler (llvm-mingw 20260922): check the internet connection",
+                "@error the downloaded compiler does not match its SHA-256 (00); it was deleted, try again" })
+        {
+            failed = Feed({ { "@step compile Compiling the game", 1000 }, { error, 2000 } });
+            failed.state = InstallProgress::State::Failed;
+            list = MakeInstallChecklist(failed, 3000);
+            SHELL_EXPECT(
+                InstallFailureHeadline(list, failed) == "Couldn't download the compiler. Check your connection.");
+        }
         // macOS, Xcode 26: the Metal shader compiler to download, its own headline (issue #67).
         failed = Feed({ { "@step toolchain Preparing the compiler", 1000 },
             { "@error the Metal shader compiler is missing: run xcodebuild -downloadComponent MetalToolchain (Xcode "

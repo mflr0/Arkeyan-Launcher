@@ -268,7 +268,9 @@ std::string InstallFailureHeadline(const InstallChecklist& list, const InstallPr
     std::string step = list.current >= 0 ? list.rows[size_t(list.current)].id : std::string();
     if (step == "kit")
         return Tr("Couldn't download the game tools. Check your connection.");
-    if (step == "toolchain" && (has("download") || has("curl") || has("http") || has("sha-256") || has("checksum")))
+    // Newer kits download the compiler beside the disc steps: its failure then comes in the compile step.
+    if (has("download the compiler") || has("downloaded compiler") ||
+        (step == "toolchain" && (has("download") || has("curl") || has("http") || has("sha-256") || has("checksum"))))
         return Tr("Couldn't download the compiler. Check your connection.");
     if (step == "disc")
         return Tr("Couldn't read the disc image. Check that it's complete.");
