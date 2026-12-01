@@ -510,7 +510,7 @@ namespace launcher_ui
                 m_testFocusView = 0; // the first view is the launcher as it opens: the focus in the sidebar
             }
         }
-        RefreshGamepads();
+        RefreshGamepads("at start");
         m_github = CreateGitHubMarkTexture(m_renderer, 128);
         m_discord = CreateMarkTexture(m_renderer, 128, DiscordMark());
         if (!ToyboxWindow()) // the window shows what the game reads, from the game itself
@@ -976,9 +976,9 @@ namespace launcher_ui
             break;
         case SDL_EVENT_GAMEPAD_ADDED:
             m_lastPadType = SDL_GetGamepadTypeForID(event.gdevice.which);
-            RefreshGamepads();
+            RefreshGamepads("one added");
             break;
-        case SDL_EVENT_GAMEPAD_REMOVED: RefreshGamepads(); break;
+        case SDL_EVENT_GAMEPAD_REMOVED: RefreshGamepads("one removed"); break;
         }
     }
 
@@ -1536,15 +1536,25 @@ namespace launcher_ui
             StartVerify(path);
     }
 
-    void App::RefreshGamepads()
+    // `why` (at start, a pad added or removed) logs one line per pad: a report then says which pads the launcher saw.
+    void App::RefreshGamepads(const char* why)
     {
         m_gamepads.clear();
-        int count = 0;
-        if (SDL_JoystickID* ids = SDL_GetGamepads(&count))
-        {
-            m_gamepads.assign(ids, ids + count);
-            SDL_free(ids);
-        }
+        const std::vector<padkey::Pad> pads = padkey::Connected(&m_gamepads);
+        if (why == nullptr)
+            return;
+        SDL_Log("launcher: gamepads (%s): %zu", why, pads.size());
+        const std::vector<std::string> keys = padkey::Keys(pads);
+        for (size_t i = 0; i < pads.size(); i++)
+            SDL_Log("launcher: gamepad %zu: %s", i + 1, padkey::Describe(m_gamepads[i], pads[i], keys[i]).c_str());
+    }
+
+    std::vector<padkey::Pad> App::GamepadList() const
+    {
+        std::vector<padkey::Pad> pads;
+        for (SDL_JoystickID id : m_gamepads)
+            pads.push_back(padkey::Read(id));
+        return pads;
     }
 
     // The pad whose button names the Keyboard tab shows: a fixed glyph style, else the chosen pad when it is connected,
@@ -1552,42 +1562,39 @@ namespace launcher_ui
     PadFamily App::PadFamilyNow() const
     {
         SDL_GamepadType type = m_lastPadType;
-        std::string chosen =
-            SettingGet(m_config, "input", "device") == "gamepad" ? SettingGet(m_config, "input", "gamepad") : "";
-        for (SDL_JoystickID id : m_gamepads)
-        {
-            char text[64];
-            SDL_GUIDToString(SDL_GetGamepadGUIDForID(id), text, sizeof(text));
-            if (!chosen.empty() && chosen == text)
-            {
-                type = SDL_GetGamepadTypeForID(id);
-                break;
-            }
-            if (type == SDL_GAMEPAD_TYPE_UNKNOWN)
-                type = SDL_GetGamepadTypeForID(id);
-        }
+        const int chosen = SettingGet(m_config, "input", "device") == "gamepad"
+                               ? padkey::Find(GamepadList(), SettingGet(m_config, "input", "gamepad"))
+                               : -1;
+        if (chosen >= 0)
+            type = SDL_GetGamepadTypeForID(m_gamepads[size_t(chosen)]);
+        else if (type == SDL_GAMEPAD_TYPE_UNKNOWN && !m_gamepads.empty())
+            type = SDL_GetGamepadTypeForID(m_gamepads.front());
         return PadFamilyFor(SettingGet(m_config, "input", "glyphs", "auto"), PadFamilyOf(type));
     }
 
-    // The device the game listens to: "auto", "keyboard" or "gamepad:<SDL GUID>" ([input] device= and gamepad=).
+    // The device the game listens to: "auto", "keyboard" or "gamepad:<pad key>" ([input] device= and gamepad=,
+    // shared/pad_key.h). Two pads of one name read "(2)" on the second.
     std::vector<std::pair<std::string, std::string>> App::DeviceOptions() const
     {
         std::vector<std::pair<std::string, std::string>> options = { { "auto", Tr("Automatic") },
             { "keyboard", Tr("Keyboard") } };
-        for (SDL_JoystickID id : m_gamepads)
-        {
-            char text[64];
-            SDL_GUIDToString(SDL_GetGamepadGUIDForID(id), text, sizeof(text));
-            const char* name = SDL_GetGamepadNameForID(id);
-            options.emplace_back(std::string("gamepad:") + text, name != nullptr ? name : Tr("Gamepad"));
-        }
+        const std::vector<padkey::Pad> pads = GamepadList();
+        const std::vector<std::string> keys = padkey::Keys(pads), labels = padkey::Labels(pads, Tr("Gamepad"));
+        for (size_t i = 0; i < pads.size(); i++)
+            options.emplace_back("gamepad:" + keys[i], labels[i]);
         return options;
     }
 
+    // An older saved value (an SDL GUID alone) reads as the key of the pad it names, so the list marks that pad.
     std::string App::CurrentDevice() const
     {
         std::string device = SettingGet(m_config, "input", "device", "auto");
-        return device == "gamepad" ? "gamepad:" + SettingGet(m_config, "input", "gamepad") : device;
+        if (device != "gamepad")
+            return device;
+        const std::string saved = SettingGet(m_config, "input", "gamepad");
+        const std::vector<padkey::Pad> pads = GamepadList();
+        const int found = padkey::Find(pads, saved);
+        return "gamepad:" + (found >= 0 ? padkey::Keys(pads)[size_t(found)] : saved);
     }
 
     std::string App::DeviceLabel() const
