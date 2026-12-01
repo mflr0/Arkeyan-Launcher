@@ -13,6 +13,7 @@
 #include "launcher/games_folder.h"
 #include "launcher/install_checklist.h"
 #include "launcher/game_music.h"
+#include "shared/pad_key.h"
 #include "launcher/game_chests.h"
 #include "launcher/game_progress.h"
 #include "launcher/game_keys.h"
@@ -901,7 +902,8 @@ namespace launcher_ui
         // The window: the game runs but never wrote its link file (a game from before the link): it needs updating.
         bool ToyboxGameWithoutLink() const;
         void OpenToyboxWindow(); // the launcher: start it for the game running, or bring it to the front
-        void RefreshGamepads();
+        void RefreshGamepads(const char* why = nullptr);
+        std::vector<padkey::Pad> GamepadList() const; // m_gamepads' pads, same order
         PadFamily PadFamilyNow() const; // whose button names the Keyboard tab shows (game_keys.h)
         ui::Glyphs PadGlyphs() const; // the same family as the pictures of its buttons (never the keyboard)
         std::vector<std::pair<std::string, std::string>> DeviceOptions() const; // value, label
