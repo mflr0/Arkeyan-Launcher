@@ -151,7 +151,9 @@ namespace collection
                 const Game* origin = catalogue.Origin(toy, figure.variant);
                 if (origin == nullptr) // a game the catalogue does not list: after those it does
                     return { int(catalogue.Games().size()), { Section::Kind::Game, 0, toy.game, {} } };
-                const int rank = origin->id == first ? -1 : int(origin - catalogue.Games().data());
+                // Newest game first: Games() is in release order.
+                const int last = int(catalogue.Games().size()) - 1;
+                const int rank = origin->id == first ? -1 : last - int(origin - catalogue.Games().data());
                 return { rank, { Section::Kind::Game, 0, origin->id, {} } };
             }
             int rank = 0;

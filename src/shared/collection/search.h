@@ -48,7 +48,7 @@ namespace collection
 
     // Group(list, Smart, ...) in the player's sort:
     //   - Game: a Section::Kind::Game per game a figure came out with (Catalogue::Origin: a re-release's own game), that
-    //     of `first` (empty: `game`) ahead, then the release order;
+    //     of `first` (empty: `game`) ahead, then newest to oldest;
     //   - Element: a Kind::Element per element in the menus' order, then a Kind::Category per family for what has none;
     //   - Category: a Kind::Category per family, named by its Category: Core (every playable character but minis),
     //     Mini, CreationCrystal, Trap, Vehicle, MagicItem, Adventure, Trophy, Villain;

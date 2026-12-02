@@ -193,8 +193,8 @@ At the first visit to the page (`CollectionPage::Open`):
   (`collection::GetSort("launcher")`; the Toy Box has its own).
 - **The shelf** (`CollectionModel::Shelf`, `collection::Shelf`): every figure once. Game, Element and Category cut it
   into titled sections (`ui::SectionHeader`: the title and the count; none foldable, none empty); the other sorts are one
-  shelf, untitled. Game: the chosen game's section first, then the release order, a re-release with the game it came
-  out with. Element: the menus' order, then the toys without one, by family. Category: Skylanders (Giants, swappers,
+  shelf, untitled. Game: newest to oldest; with a game in Works in (or "fits the game") that game's section first, a
+  re-release with the game it came out with. Element: the menus' order, then the toys without one, by family. Category: Skylanders (Giants, swappers,
   Trap Masters, SuperChargers, Senseis included), Minis, Creation Crystals, Traps, Vehicles, Magic Items, Adventure
   Packs, Trophies, Villains. In a section, and in Recent: favorites first, then the ones that game took (newest first),
   then by element. "Unknown toys" follow.

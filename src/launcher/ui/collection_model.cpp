@@ -876,7 +876,9 @@ namespace launcher_ui
         std::vector<collection::Figure> sorting = shown;
         for (collection::Figure& figure : sorting)
             figure.uses = { { "", figure.LastUsedIn(gameId), 0 } };
-        return collection::Shelf(sorting, filter.sort, "", gameId);
+        // Works in > All games puts no game first.
+        const std::string first = !filter.game.empty() ? filter.game : filter.fitsGame ? gameId : std::string();
+        return collection::Shelf(sorting, filter.sort, "", first);
     }
 
     std::vector<std::string> CollectionModel::OnPortal() const
