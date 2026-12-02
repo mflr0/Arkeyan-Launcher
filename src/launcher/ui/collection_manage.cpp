@@ -416,7 +416,7 @@ namespace launcher_ui
     {
         if (!m_opened)
             Open();
-        if (skyenv::Get("SKY_COLLECTION") == nullptr || !collection::List().empty())
+        if (arkeyanenv::Get("SKY_COLLECTION") == nullptr || !collection::List().empty())
             return;
         auto make = [](uint16_t type, uint16_t variant, uint32_t experience, uint16_t gold, const char* nickname) {
             std::string path = collection::Create(type, variant);
@@ -524,7 +524,7 @@ namespace launcher_ui
         (void)pack;
         (void)sidekick;
         (void)dark;
-        if (skyenv::Get("SKY_SAVE_DIR") != nullptr)
+        if (arkeyanenv::Get("SKY_SAVE_DIR") != nullptr)
             if (const collection::Game* game = m_model.Game())
                 WriteSeats(*game, SessionFile(*game), { gill, spyro, item, pack });
         Reload();
@@ -610,7 +610,7 @@ namespace launcher_ui
 #ifndef _WIN32
             // A game holds the figures of the seats: a lock of a live process other than this one.
             for (const std::string& seat : m_model.seats)
-                if (!seat.empty() && skyenv::Get("SKY_COLLECTION") != nullptr &&
+                if (!seat.empty() && arkeyanenv::Get("SKY_COLLECTION") != nullptr &&
                     LauncherEnv("SKY_LAUNCHER_TEST_FAKE_LOCKS") != nullptr)
                 {
                     std::ofstream lock(seat + ".lock");
@@ -623,7 +623,7 @@ namespace launcher_ui
         }
         case 13: // the game quit; deleting a figure from its sheet: back to the shelf, on the next figure
             for (const std::string& seat : m_model.seats)
-                if (!seat.empty() && skyenv::Get("SKY_COLLECTION") != nullptr)
+                if (!seat.empty() && arkeyanenv::Get("SKY_COLLECTION") != nullptr)
                     collection::BreakLock(seat);
             Reload();
             OpenFigure(figureOf(19));

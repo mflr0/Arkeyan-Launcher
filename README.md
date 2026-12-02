@@ -242,8 +242,8 @@ commands** copies both), then plug the portal in again.
   folders removed) to attach.
 - Settings (the gear) > Support > **Copy game log** copies the log to paste in the issue (or drop the `.txt` file into it).
   **Open logs folder** shows the files.
-- Everything is in one "Skylanders" folder: `%APPDATA%\Skylanders\` on Windows, `~/Library/Application Support/Skylanders/`
-  on Mac, `~/.local/share/Skylanders/` on Linux. The logs are in its `logs/` folder and in each game's folder.
+- Everything is in one "Arkeyan" folder: `%APPDATA%\Arkeyan\` on Windows, `~/Library/Application Support/Arkeyan/`
+  on Mac, `~/.local/share/Arkeyan/` on Linux ("Skylanders" before 0.10.0, renamed at the first start). The logs are in its `logs/` folder and in each game's folder.
 - If the game stops with an error, a window offers Copy log and Report.
 - Starting Arkeyan Launcher while it is already open brings its window to the front; a game's shortcut plays that game in it.
 - Updates (Arkeyan Launcher's and each game's) are looked for at every start; an offline start says nothing. Every download is checked against the release's SHA-256.

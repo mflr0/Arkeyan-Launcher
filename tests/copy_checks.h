@@ -9,7 +9,7 @@ inline void SyntheticCopyChecks(const std::filesystem::path& scratch)
     const fs::path root = scratch / "synthetic-copy";
     fs::create_directories(root);
     auto remember = [](const char* key) -> std::optional<std::string> {
-        if (const char* value = skyenv::Get(key))
+        if (const char* value = arkeyanenv::Get(key))
             return std::string(value);
         return {};
     };

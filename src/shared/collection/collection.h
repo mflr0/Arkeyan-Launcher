@@ -15,8 +15,8 @@ namespace collection
     // The collection folder, without a trailing slash: SKY_COLLECTION, else SKY_FIGURES (the old variable), else
     // DefaultFolder(). Created when first written to.
     std::string Folder();
-    // <data root>/Collection (datadir.h): ~/Library/Application Support/Skylanders/Collection on macOS,
-    // ~/.local/share/Skylanders/Collection on Linux, %APPDATA%\Skylanders\Collection on Windows.
+    // <data root>/Collection (datadir.h): ~/Library/Application Support/Arkeyan/Collection on macOS,
+    // ~/.local/share/Arkeyan/Collection on Linux, %APPDATA%\Arkeyan\Collection on Windows.
     std::string DefaultFolder();
     std::string PathOf(const std::string& file); // Folder() + "/" + file
     bool IsDumpName(const std::string& name);    // .sky, .bin, .dmp

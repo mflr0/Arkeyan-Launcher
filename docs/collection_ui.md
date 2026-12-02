@@ -44,7 +44,7 @@ and words, a sheet with three main actions. The look is dorydev's: the colours, 
   the “In a level” fallback. See [Level names from the disc](level_names.md) for sources, schema and checks.
 - Removed: `figure_file.*` and `figure_collection.*` (the old engine), replaced by `figure_tag`/`figure_crypto`/
   `figure_data` and `collection`.
-- Folder: `collection::Folder()` (`%APPDATA%\Skylanders\Collection`, `~/Library/Application Support/Skylanders/Collection`).
+- Folder: `collection::Folder()` (`%APPDATA%\Arkeyan\Collection`, `~/Library/Application Support/Arkeyan/Collection`).
   `SKY_COLLECTION` overrides it (tests, portable installs).
 
 ## Swappers (Swap Force): one card, two halves

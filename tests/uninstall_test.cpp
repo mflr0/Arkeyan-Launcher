@@ -249,9 +249,9 @@ namespace
     void LayoutChecks(const fs::path& base)
     {
         SystemDirs dirs{ "/home/p", "/win/AppData/Roaming", {} };
-        UN_EXPECT(DefaultRoot(Os::Windows, dirs) == fs::path("/win/AppData/Roaming") / "Skylanders");
-        UN_EXPECT(DefaultRoot(Os::MacOS, dirs) == fs::path("/home/p/Library/Application Support/Skylanders"));
-        UN_EXPECT(DefaultRoot(Os::Linux, dirs) == fs::path("/home/p/.local/share/Skylanders"));
+        UN_EXPECT(DefaultRoot(Os::Windows, dirs) == fs::path("/win/AppData/Roaming") / "Arkeyan");
+        UN_EXPECT(DefaultRoot(Os::MacOS, dirs) == fs::path("/home/p/Library/Application Support/Arkeyan"));
+        UN_EXPECT(DefaultRoot(Os::Linux, dirs) == fs::path("/home/p/.local/share/Arkeyan"));
 #ifdef _WIN32
         const fs::path xdg =
             "C:/xdg/data"; // absolute here: "/xdg/data" has no drive, so it counts as relative on Windows
@@ -259,9 +259,9 @@ namespace
         const fs::path xdg = "/xdg/data";
 #endif
         dirs.xdgData = xdg;
-        UN_EXPECT(DefaultRoot(Os::Linux, dirs) == xdg / "Skylanders");
+        UN_EXPECT(DefaultRoot(Os::Linux, dirs) == xdg / "Arkeyan");
         dirs.xdgData = "relative/data"; // the specification: a relative XDG_DATA_HOME is ignored
-        UN_EXPECT(DefaultRoot(Os::Linux, dirs) == fs::path("/home/p/.local/share/Skylanders"));
+        UN_EXPECT(DefaultRoot(Os::Linux, dirs) == fs::path("/home/p/.local/share/Arkeyan"));
         UN_EXPECT(DefaultRoot(Os::Windows, {}).empty() && DefaultRoot(Os::MacOS, {}).empty());
 
         UN_EXPECT(ShortcutName(Os::MacOS, "Skylanders: Giants") == "Skylanders Giants.app");
@@ -272,15 +272,24 @@ namespace
         const fs::path layout = base / "layout";
         SystemDirs here{ layout / "home", layout / "home" / "AppData" / "Roaming",
             layout / "home" / ".local" / "share" };
-        fs::path data;
+        fs::path home;
         switch (CurrentOs())
         {
-        case Os::Windows: data = here.appData / "Skylanders"; break;
-        case Os::MacOS: data = here.home / "Library" / "Application Support" / "Skylanders"; break;
-        case Os::Linux: data = here.xdgData / "Skylanders"; break;
+        case Os::Windows: home = here.appData; break;
+        case Os::MacOS: home = here.home / "Library" / "Application Support"; break;
+        case Os::Linux: home = here.xdgData; break;
         }
-        ScratchEnvironment variables(layout, data);
-        UN_EXPECT(DefaultRoot(CurrentOs(), here) == ThisMachine({}).root);
+        {
+            ScratchEnvironment variables(layout, home / "Arkeyan");
+            UN_EXPECT(DefaultRoot(CurrentOs(), here) == ThisMachine({}).root);
+        }
+        // The folder before 0.10.0, while it is there and not yet renamed: still the data folder.
+        std::error_code error;
+        fs::remove_all(home / "Arkeyan", error);
+        fs::create_directories(home / "Skylanders", error);
+        UN_EXPECT(DefaultRoot(CurrentOs(), here) == home / "Skylanders");
+        fs::create_directories(home / "Arkeyan", error);
+        UN_EXPECT(DefaultRoot(CurrentOs(), here) == home / "Arkeyan");
     }
 
     // ---- The plan and the run --------------------------------------------------------------------------------------
@@ -794,9 +803,9 @@ namespace
         UN_EXPECT(env.root == data && !env.games.empty());
         // None of its paths is in the real application folders.
         if (!home.empty())
-            for (const char* real :
-                { "/Library/Application Support/Skylanders", "/Library/Application Support/SSARecomp",
-                    "/Library/Application Support/Skylauncher", "/.local/share/Skylanders", "/.Trash" })
+            for (const char* real : { "/Library/Application Support/Arkeyan", "/Library/Application Support/Skylanders",
+                     "/Library/Application Support/SSARecomp", "/Library/Application Support/Skylauncher",
+                     "/.local/share/Arkeyan", "/.local/share/Skylanders", "/.Trash" })
                 for (const fs::path& path : { env.root, env.launcherData, env.settingsFile, env.collection, env.trash })
                     UN_EXPECT(path.string().rfind(home + real, 0) != 0);
         printf("Uninstall on this machine: scratch variables keep the launcher, the Trash and the real folders out of "

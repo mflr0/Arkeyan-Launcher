@@ -237,7 +237,7 @@ namespace
     // writes every string of the code in the language files' format, the English with an empty translation.
     void CheckLanguage(const fs::path& file, const std::set<std::string>& keys)
     {
-        const int MaxListed = skyenv::Get("SKY_LAUNCHER_TEST_I18N_ALL") != nullptr ? 100000 : 25;
+        const int MaxListed = arkeyanenv::Get("SKY_LAUNCHER_TEST_I18N_ALL") != nullptr ? 100000 : 25;
         i18n::Catalog catalog;
         std::string name = file.filename().string();
         if (!i18n::ParseCatalog(Read(file), catalog))
@@ -257,7 +257,7 @@ namespace
         }
         // SKY_LAUNCHER_TEST_I18N_MISSING_OK=1 (pull requests, tools/ci/check_pr.sh): a missing string is a warning; the other languages
         // are filled before a release (CONTRIBUTING.md), and every other check still fails.
-        const char* missingOk = skyenv::Get("SKY_LAUNCHER_TEST_I18N_MISSING_OK");
+        const char* missingOk = arkeyanenv::Get("SKY_LAUNCHER_TEST_I18N_MISSING_OK");
         const bool warnMissing = missingOk != nullptr && std::string(missingOk) == "1";
         int missing = 0;
         for (const std::string& key : keys)
@@ -303,7 +303,7 @@ int I18nChecks()
     const std::set<std::string> keys = TranslatedKeys(sources);
     I18N_EXPECT(keys.size() > 300);
     CheckNoRawText(sources);
-    if (const char* dump = skyenv::Get("SKY_LAUNCHER_TEST_I18N_DUMP"))
+    if (const char* dump = arkeyanenv::Get("SKY_LAUNCHER_TEST_I18N_DUMP"))
     {
         std::ofstream out(dump, std::ios::binary | std::ios::trunc);
         for (const std::string& key : keys)

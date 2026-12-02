@@ -1,7 +1,7 @@
 # Settings file
 
-The launcher and the game runtime share one settings file, `launcher.ini`, at the root of the "Skylanders" data folder
-(`~/Library/Application Support/Skylanders/` on macOS, `%APPDATA%\Skylanders\` on Windows, `~/.local/share/Skylanders/` on
+The launcher and the game runtime share one settings file, `launcher.ini`, at the root of the "Arkeyan" data folder
+(`~/Library/Application Support/Arkeyan/` on macOS, `%APPDATA%\Arkeyan\` on Windows, `~/.local/share/Arkeyan/` on
 Linux; docs/install.md). Lines are `[section]`, `key=value` or `# comment`. A comment stays with the section or the key it is written over when the
 launcher saves the file (a comment over a key that is removed goes with it).
 

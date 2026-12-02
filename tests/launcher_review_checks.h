@@ -2,6 +2,7 @@
 
 #include "launcher/ui/launcher_app.h"
 #include "shared/collection/datadir.h"
+#include "shared/env.h"
 #include <imgui_internal.h>
 #include <thread>
 #if !defined(_WIN32)
@@ -25,7 +26,12 @@ namespace launcher_ui
                     ++failures;
                 }
             };
-            auto set = [&](const char* name, const fs::path& value) { TestSetEnv(name, datadir::Text(value).c_str()); };
+            // Every spelling: one inherited from the parent under another name would win (shared/env.h).
+            auto set = [&](const char* name, const fs::path& value) {
+                for (const std::string& each : arkeyanenv::AllNames(name))
+                    if (!each.empty())
+                        TestSetEnv(each.c_str(), datadir::Text(value).c_str());
+            };
             fs::create_directories(root);
             for (const char* name : { "HOME", "CFFIXED_USER_HOME", "USERPROFILE" })
                 set(name, root / "home");

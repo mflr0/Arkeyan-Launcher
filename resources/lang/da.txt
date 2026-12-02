@@ -31,7 +31,7 @@
 2. Open the blocked item, then Actions > Allow on device.	2. Åbn det blokerede element, og vælg Handlinger > Tillad på enhed.
 20%	20%
 2nd Power	2. kraft
-3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Skylanders\\kit.	3. Vælg i indstillingerne for Virus- og trusselsbeskyttelse Administrer indstillinger > Udeladelser > Tilføj eller fjern udeladelser > Tilføj en udeladelse > Mappe, og vælg %APPDATA%\\Skylanders\\kit.
+3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Arkeyan\\kit.	3. Vælg i indstillingerne for Virus- og trusselsbeskyttelse Administrer indstillinger > Udeladelser > Tilføj eller fjern udeladelser > Tilføj en udeladelse > Mappe, og vælg %APPDATA%\\Arkeyan\\kit.
 30 (original)	30 (original)
 30%	30%
 4. Back here, choose Retry.	4. Kom tilbage hertil, og vælg Prøv igen.

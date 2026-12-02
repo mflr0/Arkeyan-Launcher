@@ -32,7 +32,7 @@
 2. Open the blocked item, then Actions > Allow on device.	2. Avaa estetty kohde ja valitse Toiminnot > Salli laitteella.
 20%	20 %
 2nd Power	Voima 2
-3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Skylanders\\kit.	3. Valitse Virus- ja uhkien torjunnan asetuksissa Hallitse asetuksia > Poissulkemiset > Lisää tai poista poissulkemisia > Lisää poissulkeminen > Kansio ja valitse %APPDATA%\\Skylanders\\kit.
+3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Arkeyan\\kit.	3. Valitse Virus- ja uhkien torjunnan asetuksissa Hallitse asetuksia > Poissulkemiset > Lisää tai poista poissulkemisia > Lisää poissulkeminen > Kansio ja valitse %APPDATA%\\Arkeyan\\kit.
 30 (original)	30 (alkuperäinen)
 30%	30 %
 4. Back here, choose Retry.	4. Palaa tänne ja valitse Yritä uudelleen.

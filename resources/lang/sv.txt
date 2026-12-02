@@ -32,7 +32,7 @@
 2. Open the blocked item, then Actions > Allow on device.	2. Öppna det blockerade objektet och välj Åtgärder > Tillåt på enhet.
 20%	20 %
 2nd Power	Kraft 2
-3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Skylanders\\kit.	3. Välj Hantera inställningar under Inställningar för virus- och hotskydd > Undantag > Lägg till eller ta bort undantag > Lägg till ett undantag > Mapp och välj %APPDATA%\\Skylanders\\kit.
+3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Arkeyan\\kit.	3. Välj Hantera inställningar under Inställningar för virus- och hotskydd > Undantag > Lägg till eller ta bort undantag > Lägg till ett undantag > Mapp och välj %APPDATA%\\Arkeyan\\kit.
 30 (original)	30 (original)
 30%	30 %
 4. Back here, choose Retry.	4. Tillbaka här väljer du Försök igen.

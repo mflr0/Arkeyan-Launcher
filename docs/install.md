@@ -150,16 +150,22 @@ list Swap Force makes the launcher fetch the right one first, as for Giants).
 Which runtime PLAY starts: `SKY_LAUNCHER_RUNTIME`, else the game built for this disc, else `[launcher] runtime=`, else
 the current or legacy runtime name for that game next to the launcher. A runtime set up by hand (the last two) also hides INSTALL.
 
-### One data folder, "Skylanders"
+### One data folder, "Arkeyan"
 
 The launcher, the game and Arkeyan-Builder keep everything under one root per OS, chosen by the shared `datadir` helper
 (`src/shared/collection/datadir.{h,cpp}`, copied from ArkeyanRecomp by `tools/sync_collection.sh`):
 
 | OS | Root |
 | --- | --- |
-| Windows | `%APPDATA%\Skylanders` (everything, the built game and the compiler too) |
-| macOS | `~/Library/Application Support/Skylanders` |
-| Linux | `$XDG_DATA_HOME/Skylanders`, by default `~/.local/share/Skylanders` |
+| Windows | `%APPDATA%\Arkeyan` (everything, the built game and the compiler too) |
+| macOS | `~/Library/Application Support/Arkeyan` |
+| Linux | `$XDG_DATA_HOME/Arkeyan`, by default `~/.local/share/Arkeyan` |
+
+Before 0.10.0 the folder was named "Skylanders". At its first start the launcher renames it "Arkeyan", whole, and the
+paths in `launcher.ini` follow (`datadir::MigrateOnce`, logged in `logs/migration.log`); while the rename fails (a file
+in use on Windows) "Skylanders" stays the data folder (`datadir::DefaultRoot`) and the next start tries again. Every game
+the launcher starts gets the folder in `ARKEYAN_DATA` and `SKYLANDERS_DATA` (`CreateGameEnvironment`), so a game built
+by an older kit, which knows only "Skylanders", uses it too.
 
 | Inside the root | What |
 | --- | --- |
@@ -407,9 +413,9 @@ installed.
 ## Linux
 
 The kit's zip keeps the Unix modes of `Arkeyan-Builder` and its `bin/` programs, and `InstallKitZip` restores them, so the
-AppImage runs the downloaded Arkeyan-Builder directly. The game is built in the data folder's `SSA/` (`~/.local/share/Skylanders/SSA/Skylanders Spyro's Adventure`); PLAY starts it and
+AppImage runs the downloaded Arkeyan-Builder directly. The game is built in the data folder's `SSA/` (`~/.local/share/Arkeyan/SSA/Skylanders Spyro's Adventure`); PLAY starts it and
 keeps its output in `skylauncher-game.log`, as on the other systems. Arkeyan-Builder caches its compiler (zig) in the data folder's
-`toolchains/` (`~/.local/share/Skylanders/toolchains`).
+`toolchains/` (`~/.local/share/Arkeyan/toolchains`).
 
 The real portal needs read and write access to its device node, which udev rules give the logged-in user: `/dev/hidraw*` for Wii, Wii U, PlayStation and PC portals, `/dev/bus/usb/*` for Xbox 360 and Xbox One portals (the rule takes every Activision device, `1430:1F17` and `1430:09AA` included; those also need libusb-1.0, the `libusb-1.0-0` package, which most desktops have):
 

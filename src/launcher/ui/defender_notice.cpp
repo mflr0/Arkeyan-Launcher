@@ -58,7 +58,7 @@ namespace launcher_ui
                 N_("1. Open Windows Security, then Virus & threat protection > Protection history."),
                 N_("2. Open the blocked item, then Actions > Allow on device."),
                 N_("3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove "
-                   "exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Skylanders\\kit."),
+                   "exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Arkeyan\\kit."),
                 N_("4. Back here, choose Retry."),
             };
             for (const char* step : steps)
