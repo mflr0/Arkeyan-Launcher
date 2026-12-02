@@ -63,9 +63,7 @@ namespace
     // Every spelling of a variable out of the way, so that only the system's folder decides.
     void Clear(const char* name)
     {
-        std::string first, second;
-        skyenv::OlderNames(name, first, second);
-        for (const std::string& spelling : { std::string(name), first, second })
+        for (const std::string& spelling : arkeyanenv::AllNames(name))
             if (!spelling.empty())
                 TestUnsetEnv(spelling.c_str());
     }
@@ -74,7 +72,7 @@ namespace
     {
         const fs::path data = datadir::Root();
 #ifdef _WIN32
-        ACCENT_EXPECT(data == root / "Roaming" / "Skylanders");
+        ACCENT_EXPECT(data == root / "Roaming" / "Arkeyan");
 #else
         ACCENT_EXPECT(data == root / "data");
 #endif

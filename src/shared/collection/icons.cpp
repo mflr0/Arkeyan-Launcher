@@ -419,9 +419,9 @@ namespace collection
         // working-folder lookup and, on macOS, a user database lookup).
         std::string PortraitFolder(const Game& game)
         {
-            if (const char* portraits = skyenv::Get("SKY_PORTRAITS"))
+            if (const char* portraits = arkeyanenv::Get("SKY_PORTRAITS"))
                 return std::string(portraits) + "/";
-            const char* data = skyenv::Get("SKYLANDERS_DATA");
+            const char* data = arkeyanenv::Get("SKYLANDERS_DATA");
             std::string key = game.id + "\n" + (data != nullptr ? data : "");
             if (auto found = g_portraitFolders.find(key); found != g_portraitFolders.end())
                 return found->second;

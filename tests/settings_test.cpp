@@ -909,7 +909,8 @@ namespace
     {
         const char* all[] = { "SKY_LAUNCHER_ZZ", "SKYLAUNCHER_ZZ", "SSA_LAUNCHER_ZZ", "SKY_ZZ", "SSA_ZZ", "SKY_YY",
             "SSA_YY", "SKYLAUNCHER_XX", "SKY_LAUNCHER_XX", "SSA_LAUNCHER_XX", "SKY_LAUNCHER_WW", "SKYLAUNCHER_WW",
-            "SSA_LAUNCHER_WW" };
+            "SSA_LAUNCHER_WW", "ARKEYAN_LAUNCHER_ZZ", "ARKEYAN_ZZ", "ARKEYAN_YY", "ARKEYAN_LAUNCHER_XX",
+            "ARKEYAN_LAUNCHER_WW", "ARKEYAN_VV", "SKY_VV", "SSA_VV" };
         auto clear = [&] {
             for (const char* name : all)
                 SetEnv(name, "");
@@ -924,7 +925,7 @@ namespace
         SetEnv("SKY_LAUNCHER_ZZ", "a");
         SETTINGS_EXPECT(std::string(LauncherEnv("SKY_LAUNCHER_ZZ")) == "a");
         SetEnv("SSA_ZZ", "game");
-        SETTINGS_EXPECT(std::string(skyenv::Get("SKY_ZZ")) == "game");
+        SETTINGS_EXPECT(std::string(arkeyanenv::Get("SKY_ZZ")) == "game");
 
         // A game is started with both names of everything set: the older kits read SSA_, the newer ones SKY_. The launcher's own
         // environment is left as it is.
@@ -956,6 +957,17 @@ namespace
         SETTINGS_EXPECT(own("SSA_YY") == "<unset>" && own("SKY_ZZ") == "<unset>" &&
                         own("SKY_LAUNCHER_XX") == "<unset>" &&
                         own("SSA_LAUNCHER_XX") == "<unset>"); // the launcher's own is unchanged
+        // The ARKEYAN_ names too, and the data folder under both its names: a game from a kit before 0.10.0 would
+        // otherwise use the Skylanders folder, renamed Arkeyan by the launcher.
+        SETTINGS_EXPECT(
+            var("ARKEYAN_YY") == "new" && var("ARKEYAN_ZZ") == "old" && var("ARKEYAN_LAUNCHER_XX") == "launcher");
+        const std::string data = datadir::Text(datadir::Root());
+        SETTINGS_EXPECT(!data.empty() && var("ARKEYAN_DATA") == data && var("SKYLANDERS_DATA") == data);
+        SDL_DestroyEnvironment(game);
+        SetEnv("ARKEYAN_VV", "now");
+        game = CreateGameEnvironment();
+        SETTINGS_EXPECT(game != nullptr);
+        SETTINGS_EXPECT(var("ARKEYAN_VV") == "now" && var("SKY_VV") == "now" && var("SSA_VV") == "now");
         SDL_DestroyEnvironment(game);
         // Linux under Steam (issue #22): the game gets the system's library path, never Steam's runtime folders.
         SETTINGS_EXPECT(GameLibraryPath("/steam/ubuntu12_32/steam-runtime/lib:/usr/lib", "/opt/lib") == "/opt/lib");

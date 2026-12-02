@@ -614,25 +614,22 @@ bool SaveLauncherConfig(const std::string& path, const LauncherConfig& config)
 
 namespace
 {
-    // SSA_LAUNCHER_X, SKYLAUNCHER_X and SSA_X are the older spellings of SKY_LAUNCHER_X and SKY_X.
-    std::string CurrentVariableName(const std::string& name)
+    // Every spelling of a variable of ours, the current one (ARKEYAN_X) first; any other name alone (shared/env.h).
+    // SSA_LAUNCHER_X, SKYLAUNCHER_X and SSA_X, the oldest spellings, are known by their SKY_ name.
+    std::vector<std::string> AllNamesOf(const std::string& name)
     {
-        for (const auto& [older, current] : { std::pair<const char*, const char*>{ "SSA_LAUNCHER_", "SKY_LAUNCHER_" },
+        std::string sky = name;
+        for (const auto& [older, newer] : { std::pair<const char*, const char*>{ "SSA_LAUNCHER_", "SKY_LAUNCHER_" },
                  { "SKYLAUNCHER_", "SKY_LAUNCHER_" }, { "SSA_", "SKY_" } })
             if (name.rfind(older, 0) == 0 && name.size() > strlen(older))
-                return current + name.substr(strlen(older));
-        return name;
-    }
-
-    // The current name and its older ones.
-    std::vector<std::string> AllNamesOf(const std::string& current)
-    {
-        std::string first, second;
-        skyenv::OlderNames(current, first, second);
-        std::vector<std::string> names{ current };
-        for (const std::string& name : { first, second })
-            if (!name.empty())
-                names.push_back(name);
+            {
+                sky = newer + name.substr(strlen(older));
+                break;
+            }
+        std::vector<std::string> names;
+        for (const std::string& each : arkeyanenv::AllNames(sky))
+            if (!each.empty())
+                names.push_back(each);
         return names;
     }
 }
@@ -676,12 +673,17 @@ SDL_Environment* CreateGameEnvironment(const std::vector<std::pair<std::string, 
         size_t equals = entry.find('=');
         if (equals == std::string::npos || equals == 0)
             continue;
-        std::string current = CurrentVariableName(entry.substr(0, equals));
-        if (current.rfind("SKY_", 0) == 0)
-            for (const std::string& name : AllNamesOf(current))
+        const std::vector<std::string> names = AllNamesOf(entry.substr(0, equals));
+        if (names.size() > 1)
+            for (const std::string& name : names)
                 SDL_SetEnvironmentVariable(environment, name.c_str(), entry.c_str() + equals + 1, false);
     }
     SDL_free(variables);
+    // A game from a kit before 0.10.0 would use <home>/Skylanders, renamed Arkeyan since: every game gets the folder.
+    if (SDL_GetEnvironmentVariable(environment, "ARKEYAN_DATA") == nullptr)
+        if (const std::filesystem::path root = datadir::Root(); !root.empty())
+            for (const std::string& name : AllNamesOf("ARKEYAN_DATA"))
+                SDL_SetEnvironmentVariable(environment, name.c_str(), datadir::Text(root).c_str(), true);
 #if defined(__linux__)
     if (const std::string path = GameLibraryPath(SDL_getenv("LD_LIBRARY_PATH"), SDL_getenv("SYSTEM_LD_LIBRARY_PATH"));
         path.empty())

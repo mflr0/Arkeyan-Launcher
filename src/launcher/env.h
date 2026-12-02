@@ -7,5 +7,5 @@
 // SSA_LAUNCHER_DATA (shared/env.h).
 inline const char* LauncherEnv(const char* name)
 {
-    return skyenv::Get(name, [](const char* variable) { return SDL_getenv(variable); });
+    return arkeyanenv::Get(name, [](const char* variable) { return SDL_getenv(variable); });
 }

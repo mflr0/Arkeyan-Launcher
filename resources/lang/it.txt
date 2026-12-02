@@ -31,7 +31,7 @@
 2. Open the blocked item, then Actions > Allow on device.	2. Apri l'elemento bloccato, poi Azioni > Consenti nel dispositivo.
 20%	20%
 2nd Power	2º Potere
-3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Skylanders\\kit.	3. In Impostazioni di Protezione da virus e minacce, scegli Gestisci impostazioni > Esclusioni > Aggiungi o rimuovi esclusioni > Aggiungi un'esclusione > Cartella, e seleziona %APPDATA%\\Skylanders\\kit.
+3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Arkeyan\\kit.	3. In Impostazioni di Protezione da virus e minacce, scegli Gestisci impostazioni > Esclusioni > Aggiungi o rimuovi esclusioni > Aggiungi un'esclusione > Cartella, e seleziona %APPDATA%\\Arkeyan\\kit.
 30 (original)	30 (originale)
 30%	30%
 4. Back here, choose Retry.	4. Torna qui e scegli Riprova.

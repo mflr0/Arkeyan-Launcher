@@ -42,8 +42,8 @@ struct InstallKit
 // False for a kit that says nothing about it, and for the player's own (`chosen`).
 bool KitOlderThanLauncher(const InstallKit& kit, std::string_view launcherVersion);
 
-// Where Arkeyan Launcher keeps what it makes: the "Skylanders" data folder shared with the games (datadir.h: SKYLANDERS_DATA, else
-// %APPDATA%\Skylanders on Windows, ~/Library/Application Support/Skylanders on macOS, ~/.local/share/Skylanders on Linux), or
+// Where Arkeyan Launcher keeps what it makes: the "Arkeyan" data folder shared with the games (datadir.h: ARKEYAN_DATA, else
+// %APPDATA%\Arkeyan on Windows, ~/Library/Application Support/Arkeyan on macOS, ~/.local/share/Arkeyan on Linux), or
 // SKY_LAUNCHER_DATA (tests). The built games are in <game>/ (SSA/), the downloaded kits in kit/, the compiler in toolchains/.
 std::filesystem::path LauncherDataFolder();
 std::filesystem::path DownloadedKitsFolder(); // kit/<release tag>/ folders, each holding Arkeyan-Builder

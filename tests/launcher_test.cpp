@@ -2841,7 +2841,7 @@ static void InstallCardChecks(const std::filesystem::path& scratch)
 {
     namespace fs = std::filesystem;
     uint64_t timeoutMs = 120000;
-    if (const char* value = skyenv::Get("SKY_LAUNCHER_TEST_TIMEOUT_MS"))
+    if (const char* value = arkeyanenv::Get("SKY_LAUNCHER_TEST_TIMEOUT_MS"))
         timeoutMs = std::clamp<uint64_t>(std::strtoull(value, nullptr, 10), 30000, 300000);
     auto scenario = [&](const char* language, const char* size) {
         int g_failures = 0; // Each child contributes its own result after it has finished.
@@ -3362,7 +3362,7 @@ static int RunChecks(int argc, char** argv)
     }
     // The text the windows are checked against is English, whatever language the computer is in (SKY_LAUNCHER_TEST_LANGUAGE=fr
     // only takes screenshots in another language: the text checks then fail).
-    const char* testLanguage = skyenv::Get("SKY_LAUNCHER_TEST_LANGUAGE");
+    const char* testLanguage = arkeyanenv::Get("SKY_LAUNCHER_TEST_LANGUAGE");
     SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "SKY_LAUNCHER_LANGUAGE",
         testLanguage != nullptr && *testLanguage != 0 ? testLanguage : "en", true);
     std::filesystem::path iso = noDisc ? std::filesystem::path() : std::filesystem::path(argv[1]);
@@ -3463,31 +3463,31 @@ static int RunChecks(int argc, char** argv)
         return (long long)std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start).count();
     };
 
-    if (skyenv::Get("SKY_LAUNCHER_TEST_I18N_ONLY") != nullptr) // only the languages (quick to rerun)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_I18N_ONLY") != nullptr) // only the languages (quick to rerun)
     {
         int failures = I18nChecks();
         return failures == 0 ? 0 : 1;
     }
-    if (skyenv::Get("SKY_LAUNCHER_TEST_NAVIGATION_ONLY") !=
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_NAVIGATION_ONLY") !=
         nullptr) // only the navigation model and the pad walk (quick to rerun)
     {
         int failures = NavigationChecks();
         PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
         return failures + g_failures == 0 ? 0 : 1;
     }
-    if (skyenv::Get("SKY_LAUNCHER_TEST_MUSIC_ONLY") != nullptr) // only the game music (quick to rerun)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_MUSIC_ONLY") != nullptr) // only the game music (quick to rerun)
         return MusicChecks(scratch) == 0 ? 0 : 1;
-    if (skyenv::Get("SKY_LAUNCHER_TEST_PROFILES_ONLY") != nullptr) // only the player profiles (quick to rerun)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_PROFILES_ONLY") != nullptr) // only the player profiles (quick to rerun)
         return ProfilesChecks(scratch) == 0 ? 0 : 1;
-    if (skyenv::Get("SKY_LAUNCHER_TEST_ONLINE_UI_ONLY") != nullptr)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_ONLINE_UI_ONLY") != nullptr)
         return OnlineUiChecks(scratch / "online-ui") == 0 ? 0 : 1;
-    if (skyenv::Get("SKY_LAUNCHER_TEST_ONLINE_ONLY") != nullptr) // only the online room (quick to rerun)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_ONLINE_ONLY") != nullptr) // only the online room (quick to rerun)
         return OnlineChecks(scratch / "online") == 0 ? 0 : 1;
-    if (skyenv::Get("SKY_LAUNCHER_TEST_SHELL_ONLY") != nullptr)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_SHELL_ONLY") != nullptr)
         return ShellChecks(scratch) == 0 ? 0 : 1;
-    if (skyenv::Get("SKY_LAUNCHER_TEST_SETTINGS_ONLY") != nullptr)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_SETTINGS_ONLY") != nullptr)
         return SettingsChecks(scratch / "settings") == 0 ? 0 : 1;
-    if (skyenv::Get("SKY_LAUNCHER_TEST_PERSISTENCE_ONLY") != nullptr)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_PERSISTENCE_ONLY") != nullptr)
     {
         SourceFailureChecks(scratch);
         ConfigPersistenceChecks(scratch);
@@ -3495,36 +3495,40 @@ static int RunChecks(int argc, char** argv)
         SyntheticCopyChecks(scratch);
         return g_failures == 0 ? 0 : 1;
     }
-    if (skyenv::Get("SKY_LAUNCHER_TEST_COLLECTION_ONLY") != nullptr)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_COLLECTION_ONLY") != nullptr)
     {
         CollectionChecks(scratch);
         SweepChecks(scratch);
         StarterPackChecks();
         return g_failures == 0 ? 0 : 1;
     }
-    if (skyenv::Get("SKY_LAUNCHER_TEST_TOYBOX_ONLY") != nullptr) // only the Toy Box window's link (quick to rerun)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_TOYBOX_ONLY") != nullptr) // only the Toy Box window's link (quick to rerun)
         return ToyboxLinkChecks(scratch / "toybox-link") == 0 ? 0 : 1;
-    if (skyenv::Get("SKY_LAUNCHER_TEST_INSTANCE_ONLY") != nullptr) // only one launcher per data folder (quick to rerun)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_INSTANCE_ONLY") !=
+        nullptr) // only one launcher per data folder (quick to rerun)
         return SingleInstanceChecks(scratch / "instance") == 0 ? 0 : 1;
-    if (skyenv::Get("SKY_LAUNCHER_TEST_PORTABLE_ONLY") != nullptr) // only "Export a portable copy" (quick to rerun)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_PORTABLE_ONLY") != nullptr) // only "Export a portable copy" (quick to rerun)
         return PortableChecks(scratch) == 0 ? 0 : 1;
-    if (skyenv::Get("SKY_LAUNCHER_TEST_UNINSTALL_ONLY") != nullptr) // only "Uninstall everything" (quick to rerun)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_UNINSTALL_ONLY") != nullptr) // only "Uninstall everything" (quick to rerun)
     {
         int failures = UninstallChecks(scratch);
         printf("%d failures\n", failures);
         return failures == 0 ? 0 : 1;
     }
-    if (skyenv::Get("SKY_LAUNCHER_TEST_COPY_ONLY") != nullptr) // only "Copy the game data" (quick to rerun)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_COPY_ONLY") != nullptr) // only "Copy the game data" (quick to rerun)
     {
         int failures = CopyChecks(scratch, iso.string(),
-            skyenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") != nullptr ? skyenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") : "");
+            arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") != nullptr ? arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO")
+                                                                       : "");
         printf("%d failures\n", failures);
         return failures == 0 ? 0 : 1;
     }
-    if (skyenv::Get("SKY_LAUNCHER_TEST_KIT_ONLY") != nullptr) // only "The kit follows the launcher" (quick to rerun)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_KIT_ONLY") !=
+        nullptr) // only "The kit follows the launcher" (quick to rerun)
     {
         KitFlowChecks(scratch, iso.string(),
-            skyenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") != nullptr ? skyenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") : "");
+            arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") != nullptr ? arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO")
+                                                                       : "");
         printf("%d failures\n", g_failures);
         return g_failures == 0 ? 0 : 1;
     }
@@ -3534,16 +3538,16 @@ static int RunChecks(int argc, char** argv)
     ConfigPersistenceChecks(scratch);
     FolderMigrationChecks(scratch);
     SyntheticCopyChecks(scratch);
-    if (skyenv::Get("SKY_LAUNCHER_TEST_LIFECYCLE_ONLY") != nullptr)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_LIFECYCLE_ONLY") != nullptr)
         return g_failures == 0 ? 0 : 1;
-    if (skyenv::Get("SKY_LAUNCHER_TEST_AUDIT_ONLY") == nullptr)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_AUDIT_ONLY") == nullptr)
         InstallCardChecks(scratch);
-    if (skyenv::Get("SKY_LAUNCHER_TEST_INSTALL_CARD_ONLY") != nullptr)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_INSTALL_CARD_ONLY") != nullptr)
         return g_failures == 0 ? 0 : 1;
     CollectionChecks(scratch);
     SweepChecks(scratch);
     StarterPackChecks();
-    if (skyenv::Get("SKY_LAUNCHER_TEST_AUDIT_ONLY") != nullptr)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_AUDIT_ONLY") != nullptr)
         return g_failures == 0 ? 0 : 1;
     PictureChecks(scratch);
     HoldChecks();
@@ -3784,7 +3788,7 @@ static int RunChecks(int argc, char** argv)
             art::JoinLanguages(held.voice).c_str());
         EXPECT(held.text.size() == 10 && held.voice.size() == 10);
     }
-    if (const char* europeIso = skyenv::Get("SKY_LAUNCHER_TEST_SWAPFORCE_EU_ISO");
+    if (const char* europeIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_SWAPFORCE_EU_ISO");
         europeIso != nullptr && FindGame("swapforce") != nullptr)
     {
         GameSourceCheck europe = CheckGameSource(europeIso, *FindGame("swapforce"));
@@ -3795,13 +3799,13 @@ static int RunChecks(int argc, char** argv)
     }
     // A Trap Team disc (SKY_LAUNCHER_TEST_TRAPTEAM_ISO) and the languages it holds (SKY_LAUNCHER_TEST_TRAPTEAM_LANGUAGES, "fr,nl"):
     // the text and the voices, read from the entries of its archives.
-    if (const char* trapIso = skyenv::Get("SKY_LAUNCHER_TEST_TRAPTEAM_ISO");
+    if (const char* trapIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_TRAPTEAM_ISO");
         trapIso != nullptr && FindGame("trapteam") != nullptr)
     {
         GameSourceCheck trap = CheckGameSource(trapIso, *FindGame("trapteam"));
         printf("Trap Team languages: text %s, voices %s\n", art::JoinLanguages(trap.languages.text).c_str(),
             art::JoinLanguages(trap.languages.voice).c_str());
-        const char* expected = skyenv::Get("SKY_LAUNCHER_TEST_TRAPTEAM_LANGUAGES");
+        const char* expected = arkeyanenv::Get("SKY_LAUNCHER_TEST_TRAPTEAM_LANGUAGES");
         EXPECT(trap.status == GameSourceStatus::Ok && expected != nullptr &&
                art::JoinLanguages(trap.languages.text) == expected &&
                art::JoinLanguages(trap.languages.voice) == expected);
@@ -3813,7 +3817,7 @@ static int RunChecks(int argc, char** argv)
         { std::tuple{ "SKY_LAUNCHER_TEST_SUPERCHARGERS_ISO", "superchargers", "en,de", size_t(0) },
             std::tuple{ "SKY_LAUNCHER_TEST_SUPERCHARGERS_FR_NL_ISO", "superchargers", "fr,nl", size_t(1) },
             std::tuple{ "SKY_LAUNCHER_TEST_IMAGINATORS_ISO", "imaginators", "fr,nl", size_t(0) } })
-        if (const char* later = skyenv::Get(variable))
+        if (const char* later = arkeyanenv::Get(variable))
         {
             GameSourceCheck check = CheckGameSource(later, *FindGame(id));
             printf("%s: %s, text %s, voices %s\n", id, check.message.empty() ? "verified" : check.message.c_str(),
@@ -3969,7 +3973,7 @@ static int RunChecks(int argc, char** argv)
     std::string dataBefore = getenv("SKYLANDERS_DATA") != nullptr ? getenv("SKYLANDERS_DATA") : "";
     TestSetEnv("SKYLANDERS_DATA", (scratch / "art-data").string().c_str());
     artChecks("ssa", iso.string(), 70, 38);
-    if (const char* giantsIso = skyenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO"); giantsIso != nullptr)
+    if (const char* giantsIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO"); giantsIso != nullptr)
     {
         artChecks("giants", giantsIso, 123, 45);
         // The rule for a toy: the newest cached game's picture, independent of the viewed game.
@@ -3984,7 +3988,7 @@ static int RunChecks(int argc, char** argv)
             EXPECT(collection::PortraitPath("ssa", *jetVac).ends_with("eagle.png"));
         }
     }
-    if (const char* swapIso = skyenv::Get("SKY_LAUNCHER_TEST_SWAPFORCE_ISO"); swapIso != nullptr)
+    if (const char* swapIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_SWAPFORCE_ISO"); swapIso != nullptr)
     {
         artChecks("swapforce", swapIso, 150, 39);
         // Swap Force's own toys have cached art here.
@@ -4013,7 +4017,7 @@ static int RunChecks(int argc, char** argv)
                    black * 20 >= opaque);
         }
     }
-    if (const char* imaginatorsIso = skyenv::Get("SKY_LAUNCHER_TEST_IMAGINATORS_ISO"); imaginatorsIso != nullptr)
+    if (const char* imaginatorsIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_IMAGINATORS_ISO"); imaginatorsIso != nullptr)
     {
         DiscFileSystem gameDisc;
         EXPECT(gameDisc.Open(imaginatorsIso));
@@ -4070,7 +4074,8 @@ static int RunChecks(int argc, char** argv)
     }
 
     // The Giants disc (optional: SKY_LAUNCHER_TEST_GIANTS_ISO): its own game accepts it, Spyro's Adventure says it is another game.
-    if (const char* giantsIso = skyenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO"); giantsIso != nullptr && giants != nullptr)
+    if (const char* giantsIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO");
+        giantsIso != nullptr && giants != nullptr)
     {
         printf("Giants disc image:\n");
         GameSourceCheck own = CheckGameSource(giantsIso, *giants);
@@ -4085,7 +4090,7 @@ static int RunChecks(int argc, char** argv)
         printf("The sidebar line through an install and an update:\n");
         SidebarChecks(scratch, iso.string(), giantsIso);
     }
-    if (const char* swapIso = skyenv::Get("SKY_LAUNCHER_TEST_SWAPFORCE_ISO");
+    if (const char* swapIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_SWAPFORCE_ISO");
         swapIso != nullptr && swapForce != nullptr)
     {
         printf("Swap Force disc image:\n");
@@ -4098,16 +4103,18 @@ static int RunChecks(int argc, char** argv)
         if (giants != nullptr)
             EXPECT(CheckGameSource(swapIso, *giants).status == GameSourceStatus::WrongGame);
         EXPECT(CheckGameSource(iso.string(), *swapForce).status == GameSourceStatus::WrongGame);
-        if (const char* giantsIso = skyenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO"); giantsIso != nullptr)
+        if (const char* giantsIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO"); giantsIso != nullptr)
             EXPECT(CheckGameSource(giantsIso, *swapForce).status == GameSourceStatus::WrongGame);
         printf("  accepted by its own game, refused by the others\n");
     }
     printf("The kit follows the launcher:\n");
     KitFlowChecks(scratch, iso.string(),
-        skyenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") != nullptr ? skyenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") : "");
+        arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") != nullptr ? arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO")
+                                                                   : "");
     printf("Copy the game data:\n");
     g_failures += CopyChecks(scratch, iso.string(),
-        skyenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") != nullptr ? skyenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") : "");
+        arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") != nullptr ? arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO")
+                                                                   : "");
     printf("The seats' X in the window:\n");
     SeatXChecks(scratch);
     NavChecks(scratch, iso.string());
@@ -4232,7 +4239,7 @@ static int RunChecks(int argc, char** argv)
     EXPECT(videoBack["video"]["aspect"] == "16:9" && videoBack["video"]["texture_packs"] == "0" &&
            videoBack["video"]["texture_dump"] == "1");
 
-    if (skyenv::Get("SKY_LAUNCHER_TEST_KEEP") == nullptr)
+    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_KEEP") == nullptr)
         std::filesystem::remove_all(scratch);
     printf(g_failures == 0 ? "All launcher checks passed\n" : "%d launcher check(s) failed\n", g_failures);
     return g_failures == 0 ? 0 : 1;

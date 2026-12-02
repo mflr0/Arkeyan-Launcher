@@ -38,7 +38,7 @@ namespace progress
 
     fs::path Folder(std::string_view game)
     {
-        if (const char* saves = skyenv::Get("SKY_SAVE_DIR"); saves != nullptr && *saves != '\0')
+        if (const char* saves = arkeyanenv::Get("SKY_SAVE_DIR"); saves != nullptr && *saves != '\0')
             return datadir::FromText(saves);
         return datadir::PlayerGame(game);
     }

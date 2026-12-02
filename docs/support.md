@@ -2,8 +2,8 @@
 
 ## Where the logs are
 
-In the "Skylanders" data folder (`%APPDATA%\Skylanders\` on Windows, `~/Library/Application Support/Skylanders/` on macOS,
-`~/.local/share/Skylanders/` on Linux; docs/install.md):
+In the "Arkeyan" data folder (`%APPDATA%\Arkeyan\` on Windows, `~/Library/Application Support/Arkeyan/` on macOS,
+`~/.local/share/Arkeyan/` on Linux; "Skylanders" before 0.10.0; docs/install.md):
 
 | File | Written by | What |
 | --- | --- | --- |

@@ -26,7 +26,7 @@ namespace launcher_ui
     {
         for (const char* name : ProfileVariables)
         {
-            const char* value = skyenv::Get(name);
+            const char* value = arkeyanenv::Get(name);
             m_profileEnv.emplace_back(name, value != nullptr ? std::optional<std::string>(value) : std::nullopt);
         }
         m_profiles =

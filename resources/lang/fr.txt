@@ -1068,7 +1068,7 @@ The author has submitted the launcher and its source code to Microsoft as a fals
 If Windows Defender blocks a file:	Si Windows Defender bloque un fichier :
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Ouvre Sécurité Windows, puis Protection contre les virus et menaces > Historique de protection.
 2. Open the blocked item, then Actions > Allow on device.	2. Ouvre l'élément bloqué, puis Actions > Autoriser sur l'appareil.
-3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Skylanders\\kit.	3. Dans Paramètres de protection contre les virus et menaces, choisis Gérer les paramètres > Exclusions > Ajouter ou supprimer des exclusions > Ajouter une exclusion > Dossier, puis %APPDATA%\\Skylanders\\kit.
+3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Arkeyan\\kit.	3. Dans Paramètres de protection contre les virus et menaces, choisis Gérer les paramètres > Exclusions > Ajouter ou supprimer des exclusions > Ajouter une exclusion > Dossier, puis %APPDATA%\\Arkeyan\\kit.
 4. Back here, choose Retry.	4. De retour ici, choisis Réessayer.
 Every download is checked against the release's SHA-256 before it runs, and every release is built from the public source.	Chaque téléchargement est vérifié avec le SHA-256 de la version avant de s'exécuter, et chaque version est construite à partir du code source public.
 Not now	Pas maintenant

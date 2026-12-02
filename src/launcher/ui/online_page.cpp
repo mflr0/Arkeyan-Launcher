@@ -1049,7 +1049,8 @@ namespace launcher_ui
         m_roomFigures.gameId = m_online.game;
         // A profile switch sets it with SDL_setenv_unsafe, which on Windows changes the Win32 environment that getenv
         // does not read: read it the same way.
-        const char* folder = skyenv::Get("SKY_COLLECTION", [](const char* name) { return SDL_getenv_unsafe(name); });
+        const char* folder =
+            arkeyanenv::Get("SKY_COLLECTION", [](const char* name) { return SDL_getenv_unsafe(name); });
         m_roomFigures.sourceFolder = folder && *folder ? folder : collection::Folder();
         m_roomFigures.Load();
         if (!m_online.preview)

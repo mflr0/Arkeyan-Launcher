@@ -329,13 +329,13 @@ namespace uninstall
     {
         switch (os)
         {
-        case Os::Windows: return dirs.appData.empty() ? fs::path() : dirs.appData / "Skylanders";
+        case Os::Windows: return dirs.appData.empty() ? fs::path() : datadir::DefaultRoot(dirs.appData);
         case Os::MacOS:
-            return dirs.home.empty() ? fs::path() : dirs.home / "Library" / "Application Support" / "Skylanders";
+            return dirs.home.empty() ? fs::path() : datadir::DefaultRoot(dirs.home / "Library" / "Application Support");
         case Os::Linux:
             if (dirs.xdgData.is_absolute())
-                return dirs.xdgData / "Skylanders";
-            return dirs.home.empty() ? fs::path() : dirs.home / ".local" / "share" / "Skylanders";
+                return datadir::DefaultRoot(dirs.xdgData);
+            return dirs.home.empty() ? fs::path() : datadir::DefaultRoot(dirs.home / ".local" / "share");
         }
         return {};
     }
