@@ -137,6 +137,7 @@ launch may replace a session pending recovery. A game's session save marker is c
 | `ARKEYAN_NETPLAY_PEER` | Host only: the reached guest endpoint, including its public UDP port |
 | `ARKEYAN_NETPLAY_PASSWORD` | Hex session key agreed by the room |
 | `ARKEYAN_NETPLAY_DELAY` | Agreed input delay in frames |
+| `ARKEYAN_NETPLAY_CROSS_PLATFORM` | `1` when this player allows cross-platform sessions, else unset; the game checks the systems again |
 
 After `GameSession::Poll` reports the game's end (excluding a graphics-backend restart), `FinishSession` writes every file of
 the session's `saves/` back to the host's real saves (new ones too; not the session's `portal.txt`, `online-ended.txt`

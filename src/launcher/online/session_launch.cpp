@@ -220,6 +220,11 @@ namespace online
         }
         Set(launch, "ARKEYAN_NETPLAY_PASSWORD", Hex(plan.start.sessionKey));
         Set(launch, "ARKEYAN_NETPLAY_DELAY", std::to_string(plan.start.inputDelay));
+        // The game checks the systems again with each player's own choice (the room already did).
+        std::erase_if(
+            launch.variables, [](const auto& entry) { return entry.first == "ARKEYAN_NETPLAY_CROSS_PLATFORM"; });
+        if (plan.crossPlatform)
+            Set(launch, "ARKEYAN_NETPLAY_CROSS_PLATFORM", "1");
         return true;
     }
 

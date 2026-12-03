@@ -765,6 +765,7 @@ namespace launcher_ui
         plan.settings = status.host ? room.inputs.settings : status.settings;
         plan.save = status.host ? room.inputs.save : status.save;
         plan.localFigureFiles = room.inputs.localFigureFiles;
+        plan.crossPlatform = room.inputs.hello.crossPlatform;
         std::string error;
         // A PC whose GPU holds this game under 28 FPS starts the session one scale lower; its settings stay as they are.
         const online::PerfHint pace{ room.inputs.player.fps, room.inputs.player.gpuBound };

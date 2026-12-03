@@ -1005,9 +1005,10 @@ namespace
         plan.settings.language = "fr";
         plan.save = { { "slot0/save.bin", { 'n', 'e', 'w' } }, { "portal.txt", { '0', '\n' } } };
         plan.localFigureFiles = { datadir::Text(collectionDir / "Spyro.sky") };
+        plan.crossPlatform = true;
         GameLaunch launch;
         launch.variables = { { "ARKEYAN_SAVE_DIR", "/elsewhere" }, { "ARKEYAN_PORTAL_PLACE", "x" },
-            { "ARKEYAN_VOICE_LANGUAGE", "de" } };
+            { "ARKEYAN_VOICE_LANGUAGE", "de" }, { "ARKEYAN_NETPLAY_CROSS_PLATFORM", "0" } };
         std::string error;
         ONLINE_EXPECT(PrepareSession(*game, plan, root, launch, error));
         ONLINE_EXPECT(Variable(launch, "ARKEYAN_SAVE_DIR") == datadir::Text(root / "saves"));
@@ -1023,6 +1024,7 @@ namespace
         ONLINE_EXPECT(Variable(launch, "ARKEYAN_NETPLAY_DELAY") == "3" &&
                       Variable(launch, "ARKEYAN_NETPLAY_FPS") == "60" && Variable(launch, "ARKEYAN_LANGUAGE") == "fr" &&
                       Variable(launch, "ARKEYAN_NETPLAY_SCHEDULE") == "cooperative");
+        ONLINE_EXPECT(Variable(launch, "ARKEYAN_NETPLAY_CROSS_PLATFORM") == "1");
         ONLINE_EXPECT(Variable(launch, "ARKEYAN_NETPLAY_PASSWORD").size() == 32 &&
                       Variable(launch, "ARKEYAN_NETPLAY_PASSWORD").starts_with("ab"));
         ONLINE_EXPECT(ReadText(root / "saves" / "slot0" / "save.bin") == "new");
@@ -1061,12 +1063,15 @@ namespace
         plan.host = false;
         plan.hostAddress = "2001:db8::7";
         plan.localFigureFiles = { datadir::Text(collectionDir / "Spyro.sky") };
+        plan.crossPlatform = false;
         GameLaunch guestLaunch;
+        guestLaunch.variables = { { "ARKEYAN_NETPLAY_CROSS_PLATFORM", "1" } };
         ONLINE_EXPECT(PrepareSession(*game, plan, root, guestLaunch, error));
         ONLINE_EXPECT(Variable(guestLaunch, "ARKEYAN_NETPLAY_JOIN") == "[2001:db8::7]:47641" &&
                       Variable(guestLaunch, "ARKEYAN_NETPLAY_HOST") == "<unset>");
         ONLINE_EXPECT(Variable(guestLaunch, "ARKEYAN_NETPLAY_LOCAL_PORT") == "50001" &&
                       Variable(guestLaunch, "ARKEYAN_NETPLAY_PEER") == "<unset>");
+        ONLINE_EXPECT(Variable(guestLaunch, "ARKEYAN_NETPLAY_CROSS_PLATFORM") == "<unset>");
         std::ofstream(root / "saves" / "slot0" / "save.bin", std::ios::binary | std::ios::trunc) << "guest played";
         std::ofstream(root / "figures" / "p2-0.sky", std::ios::binary | std::ios::trunc)
             << std::string(FigureDumpBytes, char(7));
