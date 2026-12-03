@@ -366,6 +366,10 @@ Designed by [dorydev](https://github.com/dorydev), made by [mflr0](https://githu
 Thank you to everyone who contributes to this project, and to the testers on the
 [Discord](https://discord.gg/UMQY4SAS3F): every report, log and test on real hardware makes it better.
 
+Thank you to [333sensation](https://github.com/333sensation) and
+[hotstreak-hub](https://github.com/333sensation/hotstreak-hub) for their help with the research on Skylanders
+SuperChargers Racing.
+
 The ports are built with [XenonRecomp](https://github.com/hedge-dev/XenonRecomp) and
 [XenosRecomp](https://github.com/hedge-dev/XenosRecomp) (hedge-dev; [squidbus's fork](https://github.com/squidbus/XenosRecomp)),
 [plume](https://github.com/renderbag/plume) (renderbag), SDL 3, Dear ImGui and FFmpeg, and adapt parts of
@@ -373,10 +377,6 @@ The ports are built with [XenonRecomp](https://github.com/hedge-dev/XenonRecomp)
 blocks of a tag and their checksums) was learned by reading the Skylanders portal code of
 [Dolphin](https://github.com/dolphin-emu/dolphin) and [RPCS3](https://github.com/RPCS3/rpcs3); none of their code is
 used. Thank you to all of them.
-
-Thank you to [333sensation](https://github.com/333sensation) and
-[hotstreak-hub](https://github.com/333sensation/hotstreak-hub) for their help with the research on Skylanders
-SuperChargers Racing.
 
 MIT license, see [LICENSE](LICENSE). The third-party components are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
