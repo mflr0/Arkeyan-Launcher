@@ -105,6 +105,13 @@ namespace launcher_ui
         constexpr float AddCardH = AddArt + 2 * ui::space::XS;
     }
 
+    bool CanCreateFor(const std::string& game, uint16_t type)
+    {
+        const collection::Game* found = collection::Catalogue::Get().FindGame(game);
+        return found == nullptr ||
+               std::find(found->rejects.begin(), found->rejects.end(), type) == found->rejects.end();
+    }
+
     float AddToyMinCell()
     {
         // The longest requirement, else room for "Trap Master · owned x2": two cards side by side in the dialog.
@@ -451,6 +458,8 @@ namespace launcher_ui
 
     void CollectionPage::CreateAddFigure(const Toy* chosen, const std::string& versionName)
     {
+        if (!CanCreateFor(m_addGame, chosen->type))
+            return;
         const collection::Variant* variant = m_addVersion > 0 ? &chosen->variants[m_addVersion - 1] : nullptr;
         std::string path;
         if (IsSwapper(*chosen))
@@ -533,7 +542,8 @@ namespace launcher_ui
         }
         ImGui::SameLine(0, ui::space::S);
         const std::string create = Tf("Create {}", ui::Ellipsize(versionName.c_str(), ui::height::SettingControl / 2));
-        const ui::ModalResult result = OverlayActions(Tr("Close"), create.c_str());
+        const ui::ModalResult result =
+            OverlayActions(Tr("Close"), create.c_str(), !CanCreateFor(m_addGame, chosen->type));
         if (result == ui::ModalResult::Cancel)
             CloseOverlay();
         else if (result == ui::ModalResult::Confirm)

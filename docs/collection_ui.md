@@ -81,6 +81,9 @@ A Swap Force swapper is two toys, a top and a bottom, each its own dump. The lib
 - **A figure that was never played** says "New: never played" and shows no "Last played" row.
 - **Add a figure** lists a swapper once, by its top ("Doom Stone", 16 of them), and **Create** makes both halves, linked;
   its versions are those of the top, the bottom of the same version when it has one.
+- **Add a figure** keeps a toy the chosen game refuses outright (its `rejects` in the catalogue: the Nintendo figures in
+  the Xbox 360 SuperChargers and Imaginators) under "Later games", with **Create** greyed out (`CanCreateFor`): such a
+  figure would never show in that game's collection.
 
 ## Migration (never loses a figure)
 
