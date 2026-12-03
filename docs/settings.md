@@ -11,14 +11,14 @@ launcher saves the file (a comment over a key that is removed goes with it).
 | --- | --- | --- | --- | --- |
 | `launcher` | `fullscreen` | `0`, `1` | The launcher window itself | n/a |
 | `launcher` | `ui_scale` | `auto`, `0.75` to `3` | The launcher's size: `auto` follows the display's scale (Windows 150 %, 200 %...); Ctrl + / Ctrl - / Ctrl 0 change it | n/a |
-| `launcher` | `language` | empty (the system's language), or a code (`en`, `fr`...) | The language of the launcher's own text, never the game's (`docs/translations.md`): a code that has no file in `resources/lang` shows English. An old `game` (follow the shown game) is read as empty and erased at the next save. The environment variable `SKY_LAUNCHER_LANGUAGE` overrides it (tests, screenshots) | n/a |
+| `launcher` | `language` | empty (the system's language), or a code (`en`, `fr`...) | The language of the launcher's own text, never the game's (`docs/translations.md`): a code that has no file in `resources/lang` shows English. An old `game` (follow the shown game) is read as empty and erased at the next save. The environment variable `ARKEYAN_LAUNCHER_LANGUAGE` overrides it (tests, screenshots) | n/a |
 | `launcher` | `reduce_motion` | `auto`, `0`, `1` | The logo's fall on the game page (`docs/launcher_ui.md`): `auto` follows the system (macOS Reduce motion, Windows animation effects), `1` never animates, `0` always does | n/a |
 | `launcher` | `game_music` | `1` (default), `0` | The game page's menu music on or off, for every game: the speaker at the page's top right (`docs/launcher_ui.md`, "Game music") | n/a |
 | `launcher` | `game_music_volume` | `0`-`100`, `50` (default) | The game music's level, for every game: Settings > Launcher and the speaker's menu. Outside the range: clamped; not a number: 50. Setting it turns `game_music` on | n/a |
 | `discord` | `presence` | `1` (default), `0` | Discord Rich Presence (Settings > Launcher > Discord > Show my activity on Discord; `src/launcher/discord_presence.cpp`, application 1570426097903083671). No game running: "In the launcher", the time since the launcher opened, the launcher's icon. A game running: line 1 the game's name; line 2 where the player is, from the runtime's `presence.txt` in the game's player folder (`level=`, `menu=`, `players=`): the level's name as the game shows it (`<data>/<Game>/levels.json`, read from the disc), else "In a level" or "In the menus"; the session's time; the large image the game's logo: the application's art asset named after the game's id, given by its permanent address on Discord's CDN (`cdn.discordapp.com/app-assets/<application>/<asset id>.png`, as Vesktop's arRPC does not resolve keys) (`ssa`, `giants`, `swapforce`, `trapteam`, `superchargers`, `imaginators`: the Wikimedia logos on a 1024 square, as Discord crops a wide picture to a square), its hover the achievements (`3/50`), the time played and the version; the small image player 1's figure as the game plays it, a real toy on a real portal too (`presence.txt`'s `toy=`, `variant=`, `toylevel=`); only for a game that names none (built before 0.9.7), the first toy that levels up in `portal.txt`, and never once a real portal was seen (below) by its picture's address on the Skylanders Fandom wiki (`src/launcher/discord_images.cpp`), its hover its name and level, else the launcher's icon (`resources/icons/arkeyan-launcher-128.png` on `main`, by address); "2 of 2" while a second player plays; buttons "Arkeyan Launcher" (GitHub) and "Discord". Credits in `THIRD_PARTY_NOTICES.md`. It ends when the launcher closes | n/a |
 | `launcher` | `runtime` | path | The game runtime to start, if not next to the launcher | n/a |
 | `launcher` | `kit` | folder | The player kit that installs the game, if not next to the launcher (`docs/install.md`) | n/a |
-| `launcher` | `games` | folder; empty or absent (default): the data folder | The Games folder (Settings > Launcher > Games folder: **Choose...**, **Show in folder**, **Use default**; hidden in portable mode, where it is ignored): every game's built game, `textures-hd/` and `gamedata/` go in `<folder>/<Game>`, the rest stays in `<data>/<Game>`. Changing it moves them (`docs/install.md`, "Games folder"). The launcher passes it to Arkeyan-Builder and the games as `SKY_GAMES_DIR` (`ApplyGamesFolder`) | yes (`SKY_GAMES_DIR`, games built by kits from 0.9.9) |
+| `launcher` | `games` | folder; empty or absent (default): the data folder | The Games folder (Settings > Launcher > Games folder: **Choose...**, **Show in folder**, **Use default**; hidden in portable mode, where it is ignored): every game's built game, `textures-hd/` and `gamedata/` go in `<folder>/<Game>`, the rest stays in `<data>/<Game>`. Changing it moves them (`docs/install.md`, "Games folder"). The launcher passes it to Arkeyan-Builder and the games as `ARKEYAN_GAMES_DIR` (`ApplyGamesFolder`) | yes (`ARKEYAN_GAMES_DIR`, games built by kits from 0.9.9) |
 | `update` | `auto_check` | `0`, `1` | Look for a new Arkeyan Launcher and for game updates at every start (default 1; `docs/updates.md`) | n/a |
 | `update` | `betas` | `0`, `1` | "Receive betas" (Settings > Launcher): offer test builds of the next version, then the final one (default 0, 1 in a test build; `docs/updates.md`, "Test builds") | n/a |
 | `update` | `last_check` | epoch seconds | When the last check ran | n/a |
@@ -29,7 +29,7 @@ launcher saves the file (a comment over a key that is removed goes with it).
 | `install.<sha256>` | `runtime` | path | The game the launcher built for the disc whose `default.xex` has this SHA-256 | n/a |
 | `install.<sha256>` | `kit` | text | The kit version it was built with | n/a |
 | `install.<sha256>` | `version` | `0.8.2` | The game's version when it was built (from the kit's `kit.txt`); UPDATE is offered when the release's games line has a higher one | n/a |
-| `install.<sha256>` | `games_folder` | `1` | Built by a kit whose builder and game read `SKY_GAMES_DIR` (0.9.9 on). Without it, the build reads `textures-hd/` and `gamedata/` in the data folder only: a move of the Games folder leaves them there | n/a |
+| `install.<sha256>` | `games_folder` | `1` | Built by a kit whose builder and game read `ARKEYAN_GAMES_DIR` (0.9.9 on). Without it, the build reads `textures-hd/` and `gamedata/` in the data folder only: a move of the Games folder leaves them there | n/a |
 | `install.<sha256>` | `state`, `pid` | `running`, `failed`; process id | An install that runs or stopped: shown again after a restart | n/a |
 | `ssa` | `iso` | path | The verified disc image | yes |
 | `ssa` | `language` | `en` `fr` `de` `es` `it` `nl` `sv` `no` `da` `fi` | Text language. For every game, empty or absent: the launcher's own language when the disc holds it (the Language tab shows it, the game is started in it; `GameLanguageToPass`), else the game's default; the same for `voice_language` | yes |
@@ -71,10 +71,10 @@ launcher saves the file (a comment over a key that is removed goes with it).
 | `<game>.input` | `pad_<button>` | a pad button, or `none` | What a pad button does in that game: `pad_rb=b` gives RB B's job (settings > Controller; "Per-game controller" below) | yes (the game's section) |
 | `<game>.input` | `rumble_p1`, `rumble_p2` | `off`, `low`, `normal` (default), `strong` | The strength of the vibration the game asks for, per player | yes (the game's section) |
 | `input` | `glyphs` | `auto` (default), `xbox360`, `xboxone`, `playstation`, `nintendo`, `keyboard` (`xbox` is read as Xbox One / Series) | The button pictures the game shows | yes |
-| `portal` | `mode` | `auto` (default), `emulated` (Virtual), `real` (`hid` and `usb` still work) | Portal of Power backend | yes (`SKY_PORTAL`) |
+| `portal` | `mode` | `auto` (default), `emulated` (Virtual), `real` (`hid` and `usb` still work) | Portal of Power backend | yes (`ARKEYAN_PORTAL`) |
 | `portal` | `toybox_auto_open` | `1` (default), `0` | The Toy Box opens by itself when the game asks for a figure | no: the game reads `launcher.ini` itself (Settings > Controls > Portal of Power) |
 | `portal` | `keep_real_copies` | `0` (default), `1` | Each toy put on a real portal keeps a copy in the collection, synced with the toy, that plays without it; the game's Toy Box asks which progress to keep when both changed | no: the game reads `launcher.ini` itself (Settings > Controls > Portal of Power) |
-| `portal` | `place` | figure file names, comma separated | Figures put on the emulated portal at start | yes (`SKY_PORTAL_PLACE`) |
+| `portal` | `place` | figure file names, comma separated | Figures put on the emulated portal at start | yes (`ARKEYAN_PORTAL_PLACE`) |
 | `collection` | `favourites` | figure file names, comma separated | Old favorites; moved once into the shared collection's `collection.json` | read once (see `collection_ui.md`) |
 | `collection` | `moved` | `1` | Set once the old favorites and `[portal] place` were moved | launcher only |
 
@@ -232,7 +232,7 @@ or Nothing. Above, the **Rumble** of Player 1 and Player 2: Off, Low, Normal, St
 - **Reset to defaults** (hold) gives the All games buttons the global layout's job back, the others their own, and the rumble
   the global level.
 - Tests: the stored lines, their precedence over nothing, the reset, the names per pad family (`tests/settings_test.cpp`,
-  `PadChecks`); screenshots with `SKY_LAUNCHER_TEST_PAD=1` (`pad-ssa`, `pad-giants`, `pad-swapforce`, and Swap Force's Game tab).
+  `PadChecks`); screenshots with `ARKEYAN_LAUNCHER_TEST_PAD=1` (`pad-ssa`, `pad-giants`, `pad-swapforce`, and Swap Force's Game tab).
 
 Keyboard actions the runtime knows: `a`, `b`, `x`, `y`, `start`, `back`, `lb`, `rb`, `lt`, `rt`, `left_up`, `left_down`,
 `left_left`, `left_right` (movement), `right_up`, `right_down`, `right_left`, `right_right` (right stick: Spyro's Adventure's Shake / Insert / Swing), `dpad_up`, `dpad_down`,
@@ -255,7 +255,7 @@ player's language where the launcher has one ("Espace", "EntrÃ©e", "Retour arriÃ
 stays SDL's English name. The sources are each game's disc, read in the running game; nothing from it is in the repository (the
 names are short words, written in the table).
 
-Verified [V] (2026-10-28) by running each game (keyboard device, `SKY_PRESS`, an emulated portal with a figure) and reading its
+Verified [V] (2026-10-28) by running each game (keyboard device, `ARKEYAN_PRESS`, an emulated portal with a figure) and reading its
 own Controls screen (pause menu: Options > Controls in Spyro's Adventure and Swap Force, Settings > Controls in Giants), in
 English and, for Spyro's Adventure, French. The Back button was pressed in play in all three.
 
@@ -266,9 +266,9 @@ English and, for Spyro's Adventure, French. The Back button was pressed in play 
 | Swap Force | Move up, down, left, right (L stick); **Jump** (A), **Attack 1** (X), **Attack 2** (B), **Attack 3** (Y), **Attack 2** (RB), **Attack 3** (LB), **Interact** (LT), **Interact** (RT), **Skylanders Stats** (Back), **Pause** (Start) | The Controls screen (Options > Controls): A "Jump", X "Attack 1", B "Attack 2", Y "Attack 3", the right shoulder "Attack 2", the left shoulder "Attack 3", both triggers "Interact", Back "Skylanders Stats", Start "Pause", left stick "Move" (French "Sauter", "Attaque 1/2/3", "Interagir", "Stats Skylanders"). Back in play opens the Skylander screen (Stats, Hats, Upgrades, Quests). The pause legend shows B as "Back" and Y as "Leaderboard". No right stick on the screen: no camera rows |
 
 **Not settled [?]**: the Controls screens are the proof for every row, and the Back button was pressed in play; the other
-buttons were not seen doing their action. In particular: the shoulders and triggers of Swap Force (`SKY_PRESS` has no `lb`,
+buttons were not seen doing their action. In particular: the shoulders and triggers of Swap Force (`ARKEYAN_PRESS` has no `lb`,
 `rb`, `lt`, `rt`, so they could not be pressed; the diagram is the proof); the direction each way of Spyro's Adventure's right
-stick ("Shake/Insert/Swing") takes (`SKY_PRESS` has no right stick); and whether Swap Force or Giants moves a camera with the
+stick ("Shake/Insert/Swing") takes (`ARKEYAN_PRESS` has no right stick); and whether Swap Force or Giants moves a camera with the
 right stick at all (their screens show none, so there are no rows). Giants' French "Infos
 Skylander" and Spyro's Adventure's "Infos du Skylander" share one English key ("Skylander Info"): the launcher shows the second.
 On the French pad names, the Back button reads "Retour" (the Xbox 360 French name), as the action "Retour" of the B button.
@@ -276,14 +276,14 @@ On the French pad names, the Back button reads "Retour" (the Xbox 360 French nam
 ## Figures
 
 The launcher and the game share one collection folder (`collection::Folder()`: `Skylanders/Collection` in the user's data
-folder, or `SKY_COLLECTION`), with `collection.json` (labels, favorites, views, trash), `<dump>.lock` (JSON written by
+folder, or `ARKEYAN_COLLECTION`), with `collection.json` (labels, favorites, views, trash), `<dump>.lock` (JSON written by
 the game while a figure is on its portal), `backups/` and `trash/`. `docs/collection_ui.md` describes the page; the
 format is ArkeyanRuntime's `docs/collection.md`. The old `figures` folder next to `launcher.ini` is copied in once, never
 changed.
 
-- The seats of the next session are `portal.txt` in the game's save folder (`SKY_SAVE_DIR`, else its preference
+- The seats of the next session are `portal.txt` in the game's save folder (`ARKEYAN_SAVE_DIR`, else its preference
   folder): the launcher writes it, the game reads it at start. `[portal] place` is no longer written (it would override
-  the session file through `SKY_PORTAL_PLACE`); `[portal] mode` still goes through `SKY_PORTAL`.
+  the session file through `ARKEYAN_PORTAL_PLACE`); `[portal] mode` still goes through `ARKEYAN_PORTAL`.
 - Before every change the library backs the figure up (newest 10 kept); a figure whose lock belongs to another live
   process is never written.
 
@@ -292,7 +292,7 @@ brackets above, which the runtime already reads.
 
 ## Progress files (written by the game, read by the launcher)
 
-Not settings: two small text files in the game's folder (`<root>/SSA`, `<root>/Giants`, `<root>/SwapForce`; `SKY_SAVE_DIR` in test runs), kept
+Not settings: two small text files in the game's folder (`<root>/SSA`, `<root>/Giants`, `<root>/SwapForce`; `ARKEYAN_SAVE_DIR` in test runs), kept
 by the game runtime and shown on the game page (`docs/launcher_ui.md`, "Achievements and play time"):
 
 | File | Lines | Meaning |
@@ -331,7 +331,7 @@ written. The page is captured as `shots/gpu-backend-<game>.png`.
 ## SuperChargers Racing (Wii)
 
 `[racing] iso=` remembers the original `.rvz` image. Racing's app starts without arguments and reads that section from
-the settings file passed as `SKY_SETTINGS`. The launcher offers Disc, Saves and Game tabs, plus the shared collection
+the settings file passed as `ARKEYAN_SETTINGS`. The launcher offers Disc, Saves and Game tabs, plus the shared collection
 and portal controls. Xbox video, input, audio, language and online pages and HD textures are not offered for this host.
-NAND saves live in `Racing/saves/nand/` (the active profile and `SKY_SAVE_DIR` override apply); its virtual portal reads
+NAND saves live in `Racing/saves/nand/` (the active profile and `ARKEYAN_SAVE_DIR` override apply); its virtual portal reads
 `portal.txt` beside `nand/`. See [install.md](install.md#superchargers-racing-wii).

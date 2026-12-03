@@ -114,7 +114,7 @@ namespace launcher_ui
 
         static void RoomBugs(const std::filesystem::path& data)
         {
-            TestSetEnv("SKY_LAUNCHER_LANGUAGE", "en");
+            TestSetEnv("ARKEYAN_LAUNCHER_LANGUAGE", "en");
             i18n::SetLanguage("en");
             using namespace online_ui_checks;
             namespace fs = std::filesystem;
@@ -537,22 +537,22 @@ namespace launcher_ui
             const fs::path destination = data / "online" / "destination.txt";
             const fs::path endedFile = session / "saves" / "online-ended.txt";
             std::vector<std::pair<std::string, std::optional<std::string>>> variables;
-            for (const char* name : { "SKYLANDERS_DATA", "SKY_LAUNCHER_DATA", "SKY_LAUNCHER_INI", "SKY_SETTINGS",
-                     "SKY_SAVE_DIR", "SKY_LAUNCHER_LANGUAGE", "SKY_COLLECTION" })
+            for (const char* name : { "ARKEYAN_DATA", "ARKEYAN_LAUNCHER_DATA", "ARKEYAN_LAUNCHER_INI",
+                     "ARKEYAN_SETTINGS", "ARKEYAN_SAVE_DIR", "ARKEYAN_LAUNCHER_LANGUAGE", "ARKEYAN_COLLECTION" })
             {
                 const char* value = SDL_getenv_unsafe(name);
                 variables.emplace_back(name, value ? std::optional<std::string>(value) : std::nullopt);
-                if (std::string_view(name) == "SKY_LAUNCHER_LANGUAGE")
+                if (std::string_view(name) == "ARKEYAN_LAUNCHER_LANGUAGE")
                 {
                     TestSetEnv(name, "en");
                     continue;
                 }
                 const fs::path path =
-                    std::string_view(name) == "SKY_LAUNCHER_INI" || std::string_view(name) == "SKY_SETTINGS"
+                    std::string_view(name) == "ARKEYAN_LAUNCHER_INI" || std::string_view(name) == "ARKEYAN_SETTINGS"
                         ? data / "launcher.ini"
-                    : std::string_view(name) == "SKY_COLLECTION" ? datadir::FromText(collection::Folder())
-                    : std::string_view(name) == "SKY_SAVE_DIR"   ? saves
-                                                                 : data;
+                    : std::string_view(name) == "ARKEYAN_COLLECTION" ? datadir::FromText(collection::Folder())
+                    : std::string_view(name) == "ARKEYAN_SAVE_DIR"   ? saves
+                                                                     : data;
                 TestSetEnv(name, datadir::Text(path).c_str());
             }
             const std::string language = i18n::Current();
@@ -704,7 +704,7 @@ namespace launcher_ui
                 "end reason is translated with vous");
             prepare(true, "timeout");
             i18n::SetLanguage("en");
-            TestSetEnv("SKY_LAUNCHER_LANGUAGE", "fr");
+            TestSetEnv("ARKEYAN_LAUNCHER_LANGUAGE", "fr");
             {
                 LauncherConfig config;
                 App app(*FindGame("ssa"), LauncherConfigPath(), config);
@@ -730,11 +730,11 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
     namespace fs = std::filesystem;
     failures = 0;
     fs::create_directories(scratch);
-    const char* original = SDL_getenv_unsafe("SKY_COLLECTION");
+    const char* original = SDL_getenv_unsafe("ARKEYAN_COLLECTION");
     const bool hadCollection = original != nullptr;
     const std::string oldCollection = original ? original : "";
     const std::string folder = datadir::Text(scratch / "collection");
-    TestSetEnv("SKY_COLLECTION", folder.c_str());
+    TestSetEnv("ARKEYAN_COLLECTION", folder.c_str());
     const auto* game = collection::Catalogue::Get().FindGame("ssa");
     Expect(game != nullptr, "catalogue game");
     if (!game)
@@ -882,9 +882,9 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
     auto missing = online::ReadRoomInputs(config, profile, *game, sha, true, portal, scratch / "absent");
     Expect(missing.error == online::InputError::None && missing.save.empty(), "first game has no saves");
     if (hadCollection)
-        TestSetEnv("SKY_COLLECTION", oldCollection.c_str());
+        TestSetEnv("ARKEYAN_COLLECTION", oldCollection.c_str());
     else
-        TestUnsetEnv("SKY_COLLECTION");
+        TestUnsetEnv("ARKEYAN_COLLECTION");
     for (int value = 1; value <= int(online::Error::Broken); ++value)
         Expect(*launcher_ui::OnlineErrorText(online::Error(value), online::Mismatch::None) != '\0',
             "room error has a sentence");

@@ -94,7 +94,7 @@ namespace savebackup
 
     fs::path Root(std::string_view game)
     {
-        if (const char* directory = arkeyanenv::Get("SKY_SAVE_DIR"); directory != nullptr && *directory != '\0')
+        if (const char* directory = arkeyanenv::Get("ARKEYAN_SAVE_DIR"); directory != nullptr && *directory != '\0')
             return datadir::FromText(directory);
 
         fs::path path = datadir::PlayerGame(game);

@@ -346,10 +346,10 @@ namespace
 #if defined(_WIN32)
             runtime += ".exe";
 #endif
-            TestSetEnv("SKY_FAKE_PROBE_CLOSED_OUTPUT", "1");
+            TestSetEnv("ARKEYAN_FAKE_PROBE_CLOSED_OUTPUT", "1");
             const auto result = RunPortalProbe(runtime.string(), 20);
             SHELL_EXPECT(!result.ran && result.error.find("too long") != std::string::npos);
-            TestUnsetEnv("SKY_FAKE_PROBE_CLOSED_OUTPUT");
+            TestUnsetEnv("ARKEYAN_FAKE_PROBE_CLOSED_OUTPUT");
         }
         PortalProbeResult none = ParsePortalProbe("{\"done\":true,\"count\":0}\n");
         SHELL_EXPECT(none.ran && none.portals.empty() && none.error.empty());
@@ -540,7 +540,7 @@ namespace
         SHELL_EXPECT(PortalStatusText(entry).starts_with("This portal is on another driver (WinUSB, libusbK...)."));
         entry.status = "error: an Xbox portal (driver xusb22): Arkeyan reaches Xbox "
                        "portals through libusb-1.0, which Windows does not have "
-                       "(SKY_LIBUSB)";
+                       "(ARKEYAN_LIBUSB)";
         SHELL_EXPECT(PortalStatusText(entry) == "Xbox portals need libusb-1.0, which Windows doesn't have.");
         // 0.9.6: Xbox 360 portals need WinUSB once; the Xbox One portal goes
         // through Windows' own Xbox driver.
@@ -550,7 +550,7 @@ namespace
         SHELL_EXPECT(PortalStatusText(entry) == "This Xbox 360 portal needs Windows' WinUSB driver, set once: "
                                                 "see the README.");
         entry.status = "error: an Xbox 360 portal on the libusbK driver, which only "
-                       "libusb-1.0.dll opens (SKY_LIBUSB): use WinUSB instead, ...";
+                       "libusb-1.0.dll opens (ARKEYAN_LIBUSB): use WinUSB instead, ...";
         SHELL_EXPECT(PortalStatusText(entry) == "This Xbox portal's driver can't be used: it needs WinUSB.");
         entry.status = "error: Windows handed the portal to no program within 3 s "
                        "(Windows.Gaming.Input.Custom)";
@@ -592,7 +592,7 @@ namespace
                 PortalStatusText(moved).find("In the first command's list, find the libusbK driver's "
                                              "oemNN.inf and put its name in the second.") != std::string::npos);
             SHELL_EXPECT(PortalDriverCommands(moved).find("delete-driver oemNN.inf") != std::string::npos);
-            // Other reasons have no commands; none of the texts names SKY_LIBUSB.
+            // Other reasons have no commands; none of the texts names ARKEYAN_LIBUSB.
             SHELL_EXPECT(PortalDriverCommands(entry).empty());
             moved.status = "error: an Xbox 360 portal on the libusbK driver, which "
                            "Arkeyan cannot open (it opens WinUSB devices): use WinUSB "
@@ -645,7 +645,7 @@ namespace
         // answers --portal-probe.
         std::filesystem::path logs = scratch / "logs";
         std::filesystem::create_directories(logs);
-        TestSetEnv("SKY_LAUNCHER_LOG_DIR", logs.string().c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_LOG_DIR", logs.string().c_str());
         std::filesystem::path script = scratch / "fake_runtime.sh";
         std::ofstream(script) << "#!/bin/sh\nif [ \"$1\" = --portal-probe ]; then echo "
                                  "'{\"kind\":\"hid\",\"vid\":\"1430\",\"pid\":\"0150\","
@@ -659,13 +659,13 @@ namespace
         SHELL_EXPECT(capture.find("out line") != std::string::npos && capture.find("err line") != std::string::npos);
         SHELL_EXPECT(capture.find("exit code 3") != std::string::npos);
         RunGame(script.string(), "disc.iso");
-        SHELL_EXPECT(std::filesystem::exists(logs / "skylauncher-game.prev.log"));
+        SHELL_EXPECT(std::filesystem::exists(logs / "arkeyan-game.prev.log"));
         // A game built by an older kit, started outside the launcher, writes
         // SSARecomp.log: it is read in place.
         // Just played: the capture is the copy, under one heading.
         std::string text = GameLogText();
         SHELL_EXPECT(text.starts_with("===== Game log: ") &&
-                     text.find(", skylauncher-game.log =====\n") != std::string::npos &&
+                     text.find(", arkeyan-game.log =====\n") != std::string::npos &&
                      text.find("out line") != std::string::npos);
         std::filesystem::last_write_time(
             logs / CaptureLogName, std::filesystem::file_time_type::clock::now() - std::chrono::hours(1));
@@ -679,8 +679,7 @@ namespace
         SHELL_EXPECT(text.find("SSARecomp.log") == std::string::npos &&
                      std::filesystem::exists(logs / runtime_names::LegacyLog));
         // One copy of a run: never the capture beside it.
-        SHELL_EXPECT(
-            text.find("skylauncher-game.log") == std::string::npos && text.find("out line") == std::string::npos);
+        SHELL_EXPECT(text.find("arkeyan-game.log") == std::string::npos && text.find("out line") == std::string::npos);
         PortalProbeResult probe = RunPortalProbe(script.string());
         SHELL_EXPECT(probe.ran && probe.portals.size() == 1 && probe.portals[0].product == "Fake");
         SHELL_EXPECT(!RunGame((scratch / "nowhere").string(), "x").started);
@@ -689,7 +688,7 @@ namespace
         std::ofstream(logs / "big.log") << "aaaa\nbbbb\ncccc\n";
         SHELL_EXPECT(
             ReadLogTail(logs / "big.log", 7) == "cccc\n" && ReadLogTail(logs / "big.log", 100) == "aaaa\nbbbb\ncccc\n");
-        TestUnsetEnv("SKY_LAUNCHER_LOG_DIR");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_LOG_DIR");
 #endif
         printf("Game run: capture of stdout and stderr, exit code, logs text and "
                "portal probe checked\n");
@@ -706,7 +705,7 @@ namespace
         namespace fs = std::filesystem;
         const fs::path root = scratch / "session";
         fs::create_directories(root / "logs");
-        TestSetEnv("SKY_LAUNCHER_LOG_DIR", (root / "logs").string().c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_LOG_DIR", (root / "logs").string().c_str());
         auto script = [&](const char* name, const std::string& body) {
             const fs::path path = root / name;
             std::ofstream(path) << "#!/bin/sh\n" << body;
@@ -723,8 +722,8 @@ namespace
         std::map<std::string, bool> marked; // the games' markers, as this test sets them
         GameSession session({ "ssa", "giants" }, [&](const std::string& game) { return marked[game]; });
         GameLaunch launch;
-        launch.runtime = script("quits.sh", "echo \"language $SKY_LANGUAGE\"\nsleep 1\nexit 0\n");
-        launch.variables = { { "SKY_LANGUAGE", "fr" } };
+        launch.runtime = script("quits.sh", "echo \"language $ARKEYAN_LANGUAGE\"\nsleep 1\nexit 0\n");
+        launch.variables = { { "ARKEYAN_LANGUAGE", "fr" } };
         std::string error;
         SHELL_EXPECT(session.Running().empty() && session.Start("ssa", launch, "disc.iso", error));
         SHELL_EXPECT(session.Running() == "ssa" && session.Ours());
@@ -780,7 +779,7 @@ namespace
         SHELL_EXPECT(!second.Start("ssa", launch, "disc.iso", error));
         ended = waitEnd(second);
         SHELL_EXPECT(ended && ended->game == "ssa" && !ended->ours && second.Running().empty());
-        TestUnsetEnv("SKY_LAUNCHER_LOG_DIR");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_LOG_DIR");
         printf("One game at a time: start, refusals, exit codes, markers and a "
                "launcher restarted while its game runs checked\n");
 #else
@@ -999,7 +998,7 @@ namespace
             !ParseRelease("<html>rate limited</html>", release, &error) && error.find("JSON") != std::string::npos);
         // Assets only from the repository owner's GitHub release downloads (a renamed
         // repository still matches).
-        if (LauncherEnv("SKY_LAUNCHER_UPDATE_URL") == nullptr)
+        if (LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL") == nullptr)
         {
             SHELL_EXPECT(TrustedAssetUrl("https://github.com/mflr0/Arkeyan-Launcher/"
                                          "releases/download/v0.8.0/SHA256SUMS",
@@ -1050,8 +1049,8 @@ namespace
 
         // Downloads: good, damaged, and a release without SHA256SUMS. Local releases
         // (file://) are the tests' own: allowed as the update tests allow them,
-        // through SKY_LAUNCHER_UPDATE_URL.
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "r1" / "latest.json").c_str());
+        // through ARKEYAN_LAUNCHER_UPDATE_URL.
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "r1" / "latest.json").c_str());
         std::string downloadError;
         auto file = DownloadVerified(release, "ArkeyanLauncher.exe", updates / "got", {}, nullptr, downloadError);
         SHELL_EXPECT(!file.empty() && ReadBytes(file) == "exe bytes" &&
@@ -1192,8 +1191,8 @@ namespace
 
         // The manager: a check against the fake latest.json, then the kit update from
         // it.
-        TestSetEnv("SKY_LAUNCHER_DATA", (updates / "data").string().c_str());
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "r1" / "latest.json").c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_DATA", (updates / "data").string().c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "r1" / "latest.json").c_str());
         UpdateManager manager;
         UpdateManager::Settings settings;
         manager.Check(settings);
@@ -1202,13 +1201,13 @@ namespace
         SHELL_EXPECT(state.checked && state.launcherNewer && state.launcher.tag == "v99.0.0" && state.games.empty() &&
                      state.phase == UpdateManager::Phase::Idle);
         MakeRelease(updates / "r4", "v0.0.1", { { "ArkeyanLauncher.exe", "x" } }, {});
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "r4" / "latest.json").c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "r4" / "latest.json").c_str());
         manager.Check(settings);
         WaitFor(manager);
         SHELL_EXPECT(manager.Snapshot().checked &&
                      manager.Snapshot().launcherNewer == IsBetaVersion(LauncherVersion()) &&
                      manager.Snapshot().downgrade == IsBetaVersion(LauncherVersion()));
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "none.json").c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "none.json").c_str());
         manager.Check(settings);
         WaitFor(manager);
         SHELL_EXPECT(!manager.Snapshot().checked && !manager.Snapshot().checkError.empty());
@@ -1219,7 +1218,7 @@ namespace
         ParseGamesLineChecks();
         const std::string withLine = "Notes.\n\n<!-- games: ssa=0.9.0 giants=0.8.2 x=? -->";
         MakeRelease(updates / "r5", "v2.0.0", { { "ArkeyanLauncher.exe", "x" } }, {}, true, withLine);
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "r5" / "latest.json").c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "r5" / "latest.json").c_str());
         settings.kitRepo = "someone/kit";
         manager.Check(settings);
         WaitFor(manager);
@@ -1227,7 +1226,7 @@ namespace
         SHELL_EXPECT(state.checked && state.games.size() == 2 && state.games[1].id == "giants" &&
                      state.games[1].version == "0.8.2" && state.games[1].kit == "v2.0.0");
         MakeRelease(updates / "r5c", "v2.0.0", { { "ArkeyanLauncher.exe", "x" } }, {});
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "r5c" / "latest.json").c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "r5c" / "latest.json").c_str());
         manager.Check(settings);
         WaitFor(manager);
         SHELL_EXPECT(manager.Snapshot().checked && manager.Snapshot().games.empty()); // a body without the line
@@ -1248,7 +1247,7 @@ namespace
             "[" + releaseJson("draft", "v99.2.0", false, true, "") + "," +
                 releaseJson("b2", "v99.1.0b2", true, false, "") + "," +
                 releaseJson("b10", "v99.1.0b10", true, false, "<!-- games: ssa=9.1.0 -->") + "," + finalJson + "]");
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "list" / "latest.json").c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "list" / "latest.json").c_str());
         settings.kitRepo = settings.repo;
         manager.Check(settings);
         WaitFor(manager);
@@ -1278,7 +1277,7 @@ namespace
         // The kit download INSTALL starts with: the release of this launcher's tag,
         // else the latest, verified, then found.
         auto setEnv = [](const char* name, const std::string& value) { TestSetEnv(name, value.c_str()); };
-        TestUnsetEnv("SKY_LAUNCHER_KIT");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_KIT");
         std::string launcherTag = "v" + LauncherVersion();
         std::string dlZip = MakeZip(updates / "dl" / KitAssetName(),
             { { "ssa-kit/", "" }, { "ssa-kit/SSABuild", "dl kit" }, { "ssa-kit/SSABuild.exe", "dl kit" },
@@ -1288,7 +1287,7 @@ namespace
         std::filesystem::copy_file(updates / "dl" / "latest.json", updates / "dl-other" / (launcherTag + ".json"));
         MakeRelease(
             updates / "dl-other", "v77.0.0", { { KitAssetName(), "wrong zip" } }, {}); // the latest: must not be used
-        setEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-other" / "latest.json"));
+        setEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-other" / "latest.json"));
         std::string kitError, kitTag;
         uint64_t lastBytes = 0;
         std::filesystem::path kitDir = DownloadKit(
@@ -1310,28 +1309,28 @@ namespace
         std::string latestZip = MakeZip(
             updates / "dl-latest" / KitAssetName(), { { "SSABuild", "latest kit" }, { "SSABuild.exe", "latest kit" } });
         MakeRelease(updates / "dl-latest", "v77.0.0", { { KitAssetName(), latestZip } }, {});
-        setEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-latest" / "latest.json"));
+        setEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-latest" / "latest.json"));
         kitDir = DownloadKit("x/y", launcherTag, updates / "data2" / "kit", {}, nullptr, kitError);
         SHELL_EXPECT(kitDir == updates / "data2" / "kit" / "v77.0.0" && ReadBytes(kitDir / "SSABuild") == "latest kit");
         // A bad hash and a SHA256SUMS without the line are refused, and nothing is
         // left behind.
         MakeRelease(updates / "dl-bad", "v78.0.0", { { KitAssetName(), latestZip } },
             { { KitAssetName(), std::string(64, 'b') } });
-        setEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-bad" / "latest.json"));
+        setEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-bad" / "latest.json"));
         kitDir = DownloadKit("x/y", launcherTag, updates / "data3" / "kit", {}, nullptr, kitError);
         SHELL_EXPECT(kitDir.empty() && kitError.find("damaged") != std::string::npos &&
                      !std::filesystem::exists(updates / "data3" / "kit" / "v78.0.0"));
         MakeRelease(updates / "dl-line", "v79.0.0", { { KitAssetName(), latestZip }, { "other.bin", "x" } }, {});
         WriteBytes(updates / "dl-line" / "SHA256SUMS", Sha("x") + "  other.bin\n");
-        setEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-line" / "latest.json"));
+        setEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-line" / "latest.json"));
         kitDir = DownloadKit("x/y", launcherTag, updates / "data3" / "kit", {}, nullptr, kitError);
         SHELL_EXPECT(kitDir.empty() && kitError.find("can't be verified") != std::string::npos);
         MakeRelease(updates / "dl-noasset", "v80.0.0", { { "ArkeyanLauncher.exe", "x" } }, {});
-        setEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-noasset" / "latest.json"));
+        setEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-noasset" / "latest.json"));
         SHELL_EXPECT(DownloadKit("x/y", launcherTag, updates / "data3" / "kit", {}, nullptr, kitError).empty() &&
                      kitError.find(KitAssetName()) != std::string::npos);
         // On a thread, as the card polls it.
-        setEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-latest" / "latest.json"));
+        setEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-latest" / "latest.json"));
         KitDownloader downloader;
         downloader.Start("x/y", launcherTag, updates / "data4" / "kit");
         for (int i = 0; i < 500 && downloader.Running(); i++)
@@ -1339,8 +1338,8 @@ namespace
         KitDownloader::Snapshot_ result = downloader.Snapshot();
         SHELL_EXPECT(result.state == KitDownloader::State::Done && result.tag == "v77.0.0" &&
                      std::filesystem::exists(result.folder / "SSABuild"));
-        TestUnsetEnv("SKY_LAUNCHER_DATA");
-        TestUnsetEnv("SKY_LAUNCHER_UPDATE_URL");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_DATA");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_UPDATE_URL");
         printf("Updater: versions, release JSON, SHA-256 check, swap with rollback, "
                "kit zip and the manager checked\n");
     }
@@ -1528,7 +1527,7 @@ namespace
             const std::string home = launcher_report::CurrentIdentity("").homeFolder;
             WriteBytes(logs / "Arkeyan.log", "[log] " + home + "/Library/Skylanders/SSA/Arkeyan.log\n");
             WriteBytes(logs / CaptureLogName, "# game ssa\n[disc] /Volumes/Alice SSD/SSA.iso\n");
-            TestSetEnv("SKY_LAUNCHER_LOG_DIR", logs.string().c_str());
+            TestSetEnv("ARKEYAN_LAUNCHER_LOG_DIR", logs.string().c_str());
             CleanGameLogsInBackground(scratch / "no-settings.ini");
             const std::string copied = GameLogText();
             SHELL_EXPECT(!copied.empty() && copied.find("Alice") == std::string::npos);
@@ -1609,6 +1608,23 @@ namespace
         SHELL_EXPECT(report.find("===== SSARecomp.log =====") == std::string::npos &&
                      report.find("===== skylauncher-game.log =====") == std::string::npos);
         SHELL_EXPECT(report.find("===== SSARecomp.prev.log =====") != std::string::npos);
+        {
+            // The capture of this launcher, newer than an older launcher's beside it, is the one quoted.
+            launcher_report::Sources fresh = sources;
+            fresh.logFolder = scratch / "reportcapture";
+            WriteBytes(fresh.logFolder / "skylauncher-game.log", "older launcher\n");
+            std::filesystem::last_write_time(fresh.logFolder / "skylauncher-game.log",
+                std::filesystem::file_time_type::clock::now() - std::chrono::minutes(5));
+            WriteBytes(fresh.logFolder / "arkeyan-game.log", "current launcher\n");
+            const std::string text = launcher_report::BuildReport(fresh);
+            SHELL_EXPECT(text.find(" (local time), arkeyan-game.log =====\ncurrent launcher\n") != std::string::npos &&
+                         text.find("older launcher") == std::string::npos);
+            SHELL_EXPECT(CaptureLog(fresh.logFolder) == fresh.logFolder / "arkeyan-game.log");
+            std::filesystem::remove(fresh.logFolder / "arkeyan-game.log");
+            SHELL_EXPECT(CaptureLog(fresh.logFolder) == fresh.logFolder / "skylauncher-game.log");
+            std::filesystem::remove(fresh.logFolder / "skylauncher-game.log");
+            SHELL_EXPECT(CaptureLog(fresh.logFolder) == fresh.logFolder / "arkeyan-game.log");
+        }
         SHELL_EXPECT(report.find("===== install.log =====") != std::string::npos);
         SHELL_EXPECT(report.find("===== install.prev.log =====") != std::string::npos);
         SHELL_EXPECT(report.find("===== install-logs/compile.txt =====") != std::string::npos);
@@ -1780,8 +1796,8 @@ namespace
             WriteBytes(folder / "SSABuild.exe", "x");
             WriteBytes(folder / "kit.txt", text);
         };
-        TestUnsetEnv("SKY_LAUNCHER_KIT");
-        setEnv("SKY_LAUNCHER_DATA", (root / "data").string());
+        TestUnsetEnv("ARKEYAN_LAUNCHER_KIT");
+        setEnv("ARKEYAN_LAUNCHER_DATA", (root / "data").string());
 
         // What a kit builds: games= in kit.txt; a kit from before 0.5.0 says nothing
         // and builds Spyro's Adventure only.
@@ -1814,7 +1830,7 @@ namespace
 
         // Next to the launcher or downloaded: the kit next to it, unless a downloaded
         // one comes from a newer release.
-        setEnv("SKY_LAUNCHER_BASE_PATH", (root / "base").string());
+        setEnv("ARKEYAN_LAUNCHER_BASE_PATH", (root / "base").string());
         kit(root / "base" / "ssa-kit-windows-x64", "version=0.3.1\nbuild=beside\n");
         auto found = FindInstallKit({});
         SHELL_EXPECT(found && found->version == "beside" && found->tag.empty() && !found->chosen);
@@ -1825,12 +1841,12 @@ namespace
         found = FindInstallKit({});
         SHELL_EXPECT(found && found->version == "beside");
         // The player's own choice wins over both, and is never called old.
-        setEnv("SKY_LAUNCHER_KIT", (root / "old").string());
+        setEnv("ARKEYAN_LAUNCHER_KIT", (root / "old").string());
         found = FindInstallKit({});
         SHELL_EXPECT(found && found->chosen && found->version == "a" && !KitOlderThanLauncher(*found, "9.0.0"));
-        TestUnsetEnv("SKY_LAUNCHER_KIT");
-        TestUnsetEnv("SKY_LAUNCHER_BASE_PATH");
-        TestUnsetEnv("SKY_LAUNCHER_DATA");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_KIT");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_BASE_PATH");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_DATA");
         printf("Kit: games=, the release it comes from, next to the launcher against "
                "downloaded, the player's own\n");
     }
@@ -1841,7 +1857,7 @@ namespace
 // a release for each of `tags`, the last one the latest; `<tag>.json` is the
 // release of that tag, as the launcher asks for its own; `gamesLine` (when not
 // empty) is the release's hidden games line, "ssa=0.9.0 giants=0.8.1". `folder`
-// is what SKY_LAUNCHER_UPDATE_URL points into. Where `zip` exists the Unix
+// is what ARKEYAN_LAUNCHER_UPDATE_URL points into. Where `zip` exists the Unix
 // modes are kept (so the kit's SSABuild runs once unpacked).
 void MakeKitRelease(const std::filesystem::path& folder, const std::vector<std::string>& tags,
     const std::filesystem::path& kitFolder, const std::string& gamesLine)

@@ -119,7 +119,7 @@ int main(int argc, char** argv)
     if (chosen.empty())
         return 0;
 
-    // A screenshot script that plays (SKY_LAUNCHER_TEST_PLAY) returns its choice: the game runs here, the window closed. PLAY
+    // A screenshot script that plays (ARKEYAN_LAUNCHER_TEST_PLAY) returns its choice: the game runs here, the window closed. PLAY
     // itself starts the game from the window, which stays (GameSession).
     GameLaunch launch = PrepareGameLaunch(*game, config, configPath, installed);
     if (launch.runtime.empty())

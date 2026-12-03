@@ -232,7 +232,7 @@ int ExportPortableTool(int argc, char** argv)
     LauncherConfig config = argc > 6 ? LoadLauncherConfig(argv[6]) : LauncherConfig();
     PortableSpec spec;
     spec.gameId = ActiveGame();
-    if (const char* id = SDL_getenv("SKY_PORTABLE_GAME"))
+    if (const char* id = SDL_getenv("ARKEYAN_PORTABLE_GAME"))
         spec.gameId = id;
     spec.source = argv[2];
     spec.runtime = datadir::FromText(argv[3]);
@@ -240,8 +240,9 @@ int ExportPortableTool(int argc, char** argv)
     if (argc > 5)
         spec.collection = datadir::FromText(argv[5]);
     spec.keys = PortableKeys(config, spec.gameId);
-    spec.info = { spec.gameId, SDL_getenv("SKY_PORTABLE_VERSION") != nullptr ? SDL_getenv("SKY_PORTABLE_VERSION") : "",
-        "", "", PortableStamp() };
+    spec.info = { spec.gameId,
+        SDL_getenv("ARKEYAN_PORTABLE_VERSION") != nullptr ? SDL_getenv("ARKEYAN_PORTABLE_VERSION") : "", "", "",
+        PortableStamp() };
     spec.name = PortableName(spec.gameId);
     const auto start = std::chrono::steady_clock::now();
     PortableResult result = ExportPortable(spec);

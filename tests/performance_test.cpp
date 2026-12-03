@@ -210,10 +210,10 @@ namespace launcher_ui
         static int Run(bool check, bool memory, bool background)
         {
             auto start = Clock::now();
-            LauncherConfig config = LoadLauncherConfig(arkeyanenv::Get("SKY_LAUNCHER_INI"));
+            LauncherConfig config = LoadLauncherConfig(arkeyanenv::Get("ARKEYAN_LAUNCHER_INI"));
             config["launcher"]["experimental_superchargers"] = "1";
             config["collection"]["moved"] = "1";
-            App app(*FindGame("ssa"), arkeyanenv::Get("SKY_LAUNCHER_INI"), config);
+            App app(*FindGame("ssa"), arkeyanenv::Get("ARKEYAN_LAUNCHER_INI"), config);
             if (!app.Init())
                 throw std::runtime_error(SDL_GetError());
             app.m_startGames = false;
@@ -526,7 +526,7 @@ namespace launcher_ui
             printf("time,picture_read_decode_ms,%.3f\n", Ms(start) / 100);
             start = Clock::now();
             for (int i = 0; i < 100; ++i)
-                SaveLauncherConfig(arkeyanenv::Get("SKY_LAUNCHER_INI"), config);
+                SaveLauncherConfig(arkeyanenv::Get("ARKEYAN_LAUNCHER_INI"), config);
             printf("time,config_save_ms,%.3f\n", Ms(start) / 100);
             return 0;
         }
@@ -538,8 +538,9 @@ int main(int argc, char** argv)
     try
     {
         const auto scratch = std::filesystem::current_path() / ".scratch";
-        for (const char* name : { "HOME", "CFFIXED_USER_HOME", "SKY_LAUNCHER_INI", "SKY_SETTINGS", "SKY_LAUNCHER_DATA",
-                 "SKYLANDERS_DATA", "SKY_COLLECTION", "SKY_SAVE_DIR", "SKY_LAUNCHER_DESKTOP" })
+        for (const char* name :
+            { "HOME", "CFFIXED_USER_HOME", "ARKEYAN_LAUNCHER_INI", "ARKEYAN_SETTINGS", "ARKEYAN_LAUNCHER_DATA",
+                "ARKEYAN_DATA", "ARKEYAN_COLLECTION", "ARKEYAN_SAVE_DIR", "ARKEYAN_LAUNCHER_DESKTOP" })
         {
             if (!arkeyanenv::Get(name) || !*arkeyanenv::Get(name))
                 throw std::runtime_error("scratch environment required");
@@ -549,7 +550,7 @@ int main(int argc, char** argv)
             if (relative.empty() || *relative.begin() == "..")
                 throw std::runtime_error("paths must stay under the clone's scratch folder");
         }
-        for (auto [name, value] : { std::pair{ "SKY_LAUNCHER_NO_UPDATE_CHECK", "1" },
+        for (auto [name, value] : { std::pair{ "ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1" },
                  { "SDL_VIDEO_DRIVER", "offscreen" }, { "SDL_AUDIO_DRIVER", "dummy" } })
             if (!arkeyanenv::Get(name) || std::string(arkeyanenv::Get(name)) != value)
                 throw std::runtime_error("offscreen, dummy audio and updates disabled required");

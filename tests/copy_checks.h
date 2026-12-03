@@ -19,11 +19,11 @@ inline void SyntheticCopyChecks(const std::filesystem::path& scratch)
         else
             TestUnsetEnv(key);
     };
-    const auto previousData = remember("SKYLANDERS_DATA");
-    const auto previousLauncher = remember("SKY_LAUNCHER_DATA");
-    const auto previousSpace = remember("SKY_LAUNCHER_COPY_FREE_BYTES");
-    TestSetEnv("SKYLANDERS_DATA", (root / "data").string().c_str());
-    TestSetEnv("SKY_LAUNCHER_DATA", (root / "data").string().c_str());
+    const auto previousData = remember("ARKEYAN_DATA");
+    const auto previousLauncher = remember("ARKEYAN_LAUNCHER_DATA");
+    const auto previousSpace = remember("ARKEYAN_LAUNCHER_COPY_FREE_BYTES");
+    TestSetEnv("ARKEYAN_DATA", (root / "data").string().c_str());
+    TestSetEnv("ARKEYAN_LAUNCHER_DATA", (root / "data").string().c_str());
     const GameInfo& game = *FindGame("ssa");
     const auto folder = gamedata::Folder(game.id);
     const auto image = root / "synthetic.iso";
@@ -44,12 +44,12 @@ inline void SyntheticCopyChecks(const std::filesystem::path& scratch)
     };
     auto pick = PickGameSource(game, image.string());
     EXPECT(!pick.copied && pick.path == image.string() && pick.copy.state == gamedata::State::None);
-    TestSetEnv("SKY_LAUNCHER_COPY_FREE_BYTES", "1");
+    TestSetEnv("ARKEYAN_LAUNCHER_COPY_FREE_BYTES", "1");
     job.Start(game, image.string(), "synthetic-hash");
     auto result = finish();
     EXPECT(result.outcome == Outcome::NotEnoughSpace && result.available == 1 && result.needed > 4096);
     EXPECT(CopyFailureText(result).starts_with("Not enough space:") && !fs::exists(folder / "payload.bin"));
-    TestUnsetEnv("SKY_LAUNCHER_COPY_FREE_BYTES");
+    TestUnsetEnv("ARKEYAN_LAUNCHER_COPY_FREE_BYTES");
 
     job.Start(game, image.string(), "synthetic-hash", true);
     result = finish();
@@ -82,9 +82,9 @@ inline void SyntheticCopyChecks(const std::filesystem::path& scratch)
     EXPECT(result.outcome == Outcome::Failed && result.error == "couldn't open the disc image");
     EXPECT(CopyFailureText(result).find(result.error) != std::string::npos);
     EXPECT(gamedata::Inspect(folder).state == gamedata::State::Complete);
-    restore("SKYLANDERS_DATA", previousData);
-    restore("SKY_LAUNCHER_DATA", previousLauncher);
-    restore("SKY_LAUNCHER_COPY_FREE_BYTES", previousSpace);
+    restore("ARKEYAN_DATA", previousData);
+    restore("ARKEYAN_LAUNCHER_DATA", previousLauncher);
+    restore("ARKEYAN_LAUNCHER_COPY_FREE_BYTES", previousSpace);
     printf("Synthetic copy: worker reuse, cancellation/resume, source fallback, repair, space and failure messages "
            "checked\n");
 }

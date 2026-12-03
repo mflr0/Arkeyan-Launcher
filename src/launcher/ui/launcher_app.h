@@ -487,7 +487,7 @@ namespace launcher_ui
         std::string Run();
         const GameInfo& ChosenGame() const { return m_s->game; } // the game that was shown when Run returned
         const std::string& ChosenRuntime() const { return m_s->chosenRuntime; }
-        int TestFailures() const { return m_testFailures; } // SKY_LAUNCHER_TEST_SWITCH: the checks that failed
+        int TestFailures() const { return m_testFailures; } // ARKEYAN_LAUNCHER_TEST_SWITCH: the checks that failed
         // What a game is doing, in a few words, for the sidebar and Home: the same state the game page draws, read from
         // the game's own slot. `progress` is 0..1 while it installs or updates.
         struct SlotLine
@@ -661,7 +661,6 @@ namespace launcher_ui
         void DrawPortableDialog();
         void DrawGameController();
         void DrawUpdateAll(ImVec2 right);
-        void DrawDataActions();
         void CreateShortcut();
         void DrawHdTextures(); // the Video tab's "Use HD textures" row: the switch
         void TestHdTexturesScript(uint64_t now);
@@ -725,7 +724,7 @@ namespace launcher_ui
         void DrawProblemReport();
         void DrawToast();
         void DrawQuitPrompt();
-        // SKY_LAUNCHER_TEST_GALLERY (gallery.cpp): every component in every state, page by page, in place of the window's pages.
+        // ARKEYAN_LAUNCHER_TEST_GALLERY (gallery.cpp): every component in every state, page by page, in place of the window's pages.
         void DrawGallery();
         void TestGalleryScript(uint64_t now);
 
@@ -1096,8 +1095,8 @@ namespace launcher_ui
         void StartToyboxLink();
         void PollToyboxLink(); // the window: the link's state, the game's answers, a raise request, the end
         void DrawToyboxPage(); // the window: the Collection page over the whole window
-        // SKY_LAUNCHER_TEST_TOYBOX="<s>:put <seat> <file>|<s>:off <seat>|<s>:choose <seat>|<s>:shot <name>|<s>:quit", times in
-        // seconds after the game answered; shots in SKY_LAUNCHER_TOYBOX_SHOTS (toybox_window.cpp).
+        // ARKEYAN_LAUNCHER_TEST_TOYBOX="<s>:put <seat> <file>|<s>:off <seat>|<s>:choose <seat>|<s>:shot <name>|<s>:quit", times in
+        // seconds after the game answered; shots in ARKEYAN_LAUNCHER_TOYBOX_SHOTS (toybox_window.cpp).
         struct ToyboxStep
         {
             double at = 0;
@@ -1129,20 +1128,20 @@ namespace launcher_ui
         } m_un;
         bool m_portableAsk = false; // the portable copy's message is open
         bool m_uninstalled = false; // done: the window only shows the result and quits
-        bool m_testUninstall = false; // SKY_LAUNCHER_TEST_UNINSTALL: the uninstall screens
-        bool m_testKeys = false; // SKY_LAUNCHER_TEST_KEYS: each game's Keyboard tab, one shot each
+        bool m_testUninstall = false; // ARKEYAN_LAUNCHER_TEST_UNINSTALL: the uninstall screens
+        bool m_testKeys = false; // ARKEYAN_LAUNCHER_TEST_KEYS: each game's Keyboard tab, one shot each
         std::string
-            m_testGameTabs; // SKY_LAUNCHER_TEST_GAMETABS=<game>: each tab of that game's settings, one shot each
+            m_testGameTabs; // ARKEYAN_LAUNCHER_TEST_GAMETABS=<game>: each tab of that game's settings, one shot each
         int m_testScreens =
-            0; // SKY_LAUNCHER_TEST_SCREENS: Home, the game page and its Keyboard tab; 1 with the mouse, 2 with a pad, 3 issue checks
+            0; // ARKEYAN_LAUNCHER_TEST_SCREENS: Home, the game page and its Keyboard tab; 1 with the mouse, 2 with a pad, 3 issue checks
         bool m_testPadInput =
-            false; // SKY_LAUNCHER_TEST_INPUT=pad (or SCREENS=pad): any script's shots as with a pad (its legends, the ring)
+            false; // ARKEYAN_LAUNCHER_TEST_INPUT=pad (or SCREENS=pad): any script's shots as with a pad (its legends, the ring)
         int m_testFocusView = -1; // the page and tab the last pad focus was given on
-        bool m_testPad = false; // SKY_LAUNCHER_TEST_PAD: each game's Controller tab, and Swap Force's Game tab
-        bool m_testRunning = false; // SKY_LAUNCHER_TEST_RUNNING: one game at a time (TestRunningScript)
-        bool m_testHero = false; // SKY_LAUNCHER_TEST_HERO: four display fixtures, no game or install started
+        bool m_testPad = false; // ARKEYAN_LAUNCHER_TEST_PAD: each game's Controller tab, and Swap Force's Game tab
+        bool m_testRunning = false; // ARKEYAN_LAUNCHER_TEST_RUNNING: one game at a time (TestRunningScript)
+        bool m_testHero = false; // ARKEYAN_LAUNCHER_TEST_HERO: four display fixtures, no game or install started
         bool m_testPadWalk =
-            false; // SKY_LAUNCHER_TEST_PADWALK: every page and dialog walked with the pad (pad_walk.cpp)
+            false; // ARKEYAN_LAUNCHER_TEST_PADWALK: every page and dialog walked with the pad (pad_walk.cpp)
         struct PadWalk
         {
             int view = -1, phase = 0, wait = 0, moves = 0, direction = 0, indexAt = -1, pagesStep = 0, stepDir = 0;
@@ -1169,12 +1168,12 @@ namespace launcher_ui
         int m_heroNavCase = 0, m_heroNavPhase = -1, m_heroNavWarmup = 0, m_heroNavMoves = 0, m_heroNavDirection = 0;
         uint32_t m_heroNavFrom = 0;
         bool m_testAchievements =
-            false; // SKY_LAUNCHER_TEST_ACHIEVEMENTS: the shown game's page with its play time, then its achievements
-        bool m_testChests = false; // SKY_LAUNCHER_TEST_CHESTS: the Chests page's screenshots (chests_page.cpp)
+            false; // ARKEYAN_LAUNCHER_TEST_ACHIEVEMENTS: the shown game's page with its play time, then its achievements
+        bool m_testChests = false; // ARKEYAN_LAUNCHER_TEST_CHESTS: the Chests page's screenshots (chests_page.cpp)
         bool m_testHdTex =
-            false; // SKY_LAUNCHER_TEST_HDTEX=<game>: the HD textures switch on a built game (TestHdTexturesScript)
+            false; // ARKEYAN_LAUNCHER_TEST_HDTEX=<game>: the HD textures switch on a built game (TestHdTexturesScript)
         bool m_testLogo =
-            false; // SKY_LAUNCHER_TEST_LOGO: each game's page with its logo (from the art already read), one shot each
+            false; // ARKEYAN_LAUNCHER_TEST_LOGO: each game's page with its logo (from the art already read), one shot each
         bool m_testScrollEnd = false; // the uninstall screenshots: scroll the settings column to its end
         uint64_t m_testHoldAt = 0; // when the test pressed the hold button (it holds it down for the screenshots)
 
@@ -1203,43 +1202,44 @@ namespace launcher_ui
         ui::Toasts m_toasts; // newest last; drawn at the bottom right, upwards
         std::vector<ImVec4> m_stars; // x, y (0..1), radius, phase
 
-        // Screenshot test (SKY_LAUNCHER_SHOTS, SKY_LAUNCHER_TEST_DROP): drives the screens without a player.
+        // Screenshot test (ARKEYAN_LAUNCHER_SHOTS, ARKEYAN_LAUNCHER_TEST_DROP): drives the screens without a player.
         std::string m_shots, m_testDrop;
         bool m_testUpdate =
-            false; // SKY_LAUNCHER_TEST_UPDATE: the update screens (SKY_LAUNCHER_UPDATE_URL names a fake release)
+            false; // ARKEYAN_LAUNCHER_TEST_UPDATE: the update screens (ARKEYAN_LAUNCHER_UPDATE_URL names a fake release)
         bool m_testReal =
-            false; // SKY_LAUNCHER_TEST_INSTALL=real: the real kit, a screenshot every SKY_LAUNCHER_TEST_EVERY seconds
-        bool m_testInstall = false; // SKY_LAUNCHER_TEST_INSTALL: the install screens instead
-        bool m_testCollection = false; // SKY_LAUNCHER_TEST_COLLECTION: the collection's screens instead
-        bool m_testSeatX = false; // SKY_LAUNCHER_TEST_SEATX: the X on every seat, by mouse, keyboard and pad
+            false; // ARKEYAN_LAUNCHER_TEST_INSTALL=real: the real kit, a screenshot every ARKEYAN_LAUNCHER_TEST_EVERY seconds
+        bool m_testInstall = false; // ARKEYAN_LAUNCHER_TEST_INSTALL: the install screens instead
+        bool m_testCollection = false; // ARKEYAN_LAUNCHER_TEST_COLLECTION: the collection's screens instead
+        bool m_testSeatX = false; // ARKEYAN_LAUNCHER_TEST_SEATX: the X on every seat, by mouse, keyboard and pad
         std::vector<std::string> m_testSeats; // the seats the SEATX script restores before each try
         std::string m_testBuilt; // the sidebar test's built game, put back between the states it sets by hand
         std::map<std::string, std::string>
             m_drawn; // while testing: what the sidebar, Home and the main button drew ("sidebar:ssa", "home:ssa", "button")
         bool m_testExperimental =
-            false; // SKY_LAUNCHER_TEST_EXPERIMENTAL=<id> (or the older _TRAPTEAM): a later game's page and Home card
+            false; // ARKEYAN_LAUNCHER_TEST_EXPERIMENTAL=<id> (or the older _TRAPTEAM): a later game's page and Home card
         std::string m_testExperimentalGame;
         bool m_testProfiles =
-            false; // SKY_LAUNCHER_TEST_PROFILES: the profile button, its menu, the editor, a switch, the profiles dialog
+            false; // ARKEYAN_LAUNCHER_TEST_PROFILES: the profile button, its menu, the editor, a switch, the profiles dialog
         bool m_testOpenProfileMenu = false;
         void TestProfilesScript(uint64_t now);
         bool m_testSidebar =
-            false; // SKY_LAUNCHER_TEST_SIDEBAR: the sidebar's line through an install and an update (fake kit)
+            false; // ARKEYAN_LAUNCHER_TEST_SIDEBAR: the sidebar's line through an install and an update (fake kit)
         bool m_testCopy =
-            false; // SKY_LAUNCHER_TEST_COPY: copying the game data, playing from it, the wrong-disc button
+            false; // ARKEYAN_LAUNCHER_TEST_COPY: copying the game data, playing from it, the wrong-disc button
         std::string
-            m_testKit; // SKY_LAUNCHER_TEST_KIT: "old", "giants", "updates" or "offline": the kit that follows the launcher, the game updates (fake release)
-        bool m_testSwitch = false; // SKY_LAUNCHER_TEST_SWITCH: both games' slots, a switch back and forth, PLAY on each
+            m_testKit; // ARKEYAN_LAUNCHER_TEST_KIT: "old", "giants", "updates" or "offline": the kit that follows the launcher, the game updates (fake release)
+        bool m_testSwitch =
+            false; // ARKEYAN_LAUNCHER_TEST_SWITCH: both games' slots, a switch back and forth, PLAY on each
         int m_testFailures = 0;
         uint64_t m_testBegan = 0;
         std::string m_testSha, m_testPath, m_testRuntime[2];
-        bool m_testNav = false; // SKY_LAUNCHER_TEST_NAV: keyboard and pad navigation, keys sent to ImGui
+        bool m_testNav = false; // ARKEYAN_LAUNCHER_TEST_NAV: keyboard and pad navigation, keys sent to ImGui
         bool m_testControllers = false; // open the controller menu (its screenshot)
         std::optional<launcher_portal::Status>
-            m_testPortal; // the portal screenshots' chip (SKY_LAUNCHER_TEST_SCREENS=portal)
-        bool m_testButtons = false; // SKY_LAUNCHER_TEST_BUTTONS: the action button's states, both games
+            m_testPortal; // the portal screenshots' chip (ARKEYAN_LAUNCHER_TEST_SCREENS=portal)
+        bool m_testButtons = false; // ARKEYAN_LAUNCHER_TEST_BUTTONS: the action button's states, both games
         bool m_testButtonsOff = false; // its "disabled" shot: the main button drawn disabled
-        bool m_testGallery = false; // SKY_LAUNCHER_TEST_GALLERY: the component gallery (gallery.cpp)
+        bool m_testGallery = false; // ARKEYAN_LAUNCHER_TEST_GALLERY: the component gallery (gallery.cpp)
         int m_galleryPage = 0; // the gallery's page shown
         std::string m_testShot; // the next shot's name, for scripts that name their own
         float m_testUiScale = 0; // > 0: the UI scale, whatever the display (the button test)

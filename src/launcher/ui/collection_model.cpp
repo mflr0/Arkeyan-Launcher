@@ -31,7 +31,7 @@ namespace launcher_ui
     {
         if (FindGame(game.id) == nullptr) // no runtime of ours yet
             return {};
-        if (const char* saves = arkeyanenv::Get("SKY_SAVE_DIR"); saves != nullptr && *saves != '\0')
+        if (const char* saves = arkeyanenv::Get("ARKEYAN_SAVE_DIR"); saves != nullptr && *saves != '\0')
             return std::string(saves) + "/portal.txt";
         // The player's folder for the game (the profile's, else the game's own), as host/portal.cpp asks for it.
         std::filesystem::path folder = datadir::PlayerGame(game.id);

@@ -30,14 +30,14 @@ ninja -C build ArkeyanLauncher ArkeyanLauncherTest
 tools/check_format.sh          # tools/check_format.sh --fix formats for you (clang-format 23: pip install clang-format==23.1.4)
 ```
 To hunt memory bugs, build the tests with the sanitizers (the checks run them too):
-`cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSKY_SANITIZE=ON`. Every build also checks the
+`cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DARKEYAN_SANITIZE=ON`. Every build also checks the
 standard library's bounds (`std::vector` indexes...): a wrong index stops the launcher instead of reading other memory.
 
 New behaviour needs a test in `tests/`. A bug fix should come with a test that fails without it when that's possible.
 Try your build in **portable mode**, never on your real data: an empty `portable.txt` next to the launcher (on macOS
 next to the `.app`) keeps its settings, games, saves and figures in a `data` folder beside it
-([docs/install.md](docs/install.md)). `SKY_LAUNCHER_NO_UPDATE_CHECK=1` stops it from looking for updates.
-`SKY_LAUNCHER_WINDOW_TITLE` replaces the window's title, to tell a test build from your own.
+([docs/install.md](docs/install.md)). `ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1` stops it from looking for updates.
+`ARKEYAN_LAUNCHER_WINDOW_TITLE` replaces the window's title, to tell a test build from your own.
 
 ## Code
 - C++20, the style in `.clang-format` (4 spaces, braces on their own line, 120 columns). The checks cover it.

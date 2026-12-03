@@ -339,7 +339,7 @@ namespace launcher_ui
         if (!loaded)
         {
             loaded = true;
-            if (const char* script = LauncherEnv("SKY_LAUNCHER_TEST_TOYBOX"))
+            if (const char* script = LauncherEnv("ARKEYAN_LAUNCHER_TEST_TOYBOX"))
             {
                 std::stringstream items(script);
                 std::string item;
@@ -379,7 +379,7 @@ namespace launcher_ui
     {
         if (m_toyboxShot.empty() || m_pictures.Pending()) // a picture asked for in this frame: the next one
             return;
-        const char* folder = LauncherEnv("SKY_LAUNCHER_TOYBOX_SHOTS");
+        const char* folder = LauncherEnv("ARKEYAN_LAUNCHER_TOYBOX_SHOTS");
         SDL_Surface* surface = folder != nullptr ? SDL_RenderReadPixels(m_renderer, nullptr) : nullptr;
         if (surface != nullptr)
         {

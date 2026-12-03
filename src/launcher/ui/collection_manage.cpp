@@ -405,18 +405,18 @@ namespace launcher_ui
 
     bool CollectionPage::TestPad()
     {
-        const char* mode = LauncherEnv("SKY_LAUNCHER_TEST_COLLECTION");
+        const char* mode = LauncherEnv("ARKEYAN_LAUNCHER_TEST_COLLECTION");
         return mode != nullptr && std::string_view(mode) == "pad";
     }
 
     int CollectionPage::TestShotCount() { return int(std::size(Shots)); }
 
-    // Figures in the scratch collection only: SKY_COLLECTION must name it (and SKY_SAVE_DIR the seats' folder).
+    // Figures in the scratch collection only: ARKEYAN_COLLECTION must name it (and ARKEYAN_SAVE_DIR the seats' folder).
     void CollectionPage::Seed()
     {
         if (!m_opened)
             Open();
-        if (arkeyanenv::Get("SKY_COLLECTION") == nullptr || !collection::List().empty())
+        if (arkeyanenv::Get("ARKEYAN_COLLECTION") == nullptr || !collection::List().empty())
             return;
         auto make = [](uint16_t type, uint16_t variant, uint32_t experience, uint16_t gold, const char* nickname) {
             std::string path = collection::Create(type, variant);
@@ -477,9 +477,9 @@ namespace launcher_ui
             }
             collection::Create(1007);
             (void)night;
-            // SKY_LAUNCHER_TEST_SWAPPERS: all 16 swappers matched and a few mixed (a top with another swapper's bottom), to look at
+            // ARKEYAN_LAUNCHER_TEST_SWAPPERS: all 16 swappers matched and a few mixed (a top with another swapper's bottom), to look at
             // their pictures (shots 53 to 55).
-            if (LauncherEnv("SKY_LAUNCHER_TEST_SWAPPERS") != nullptr)
+            if (LauncherEnv("ARKEYAN_LAUNCHER_TEST_SWAPPERS") != nullptr)
             {
                 for (uint16_t i = 0; i < 16; i++)
                     collection::CreateSwapper(2000 + i, 1000 + i);
@@ -524,7 +524,7 @@ namespace launcher_ui
         (void)pack;
         (void)sidekick;
         (void)dark;
-        if (arkeyanenv::Get("SKY_SAVE_DIR") != nullptr)
+        if (arkeyanenv::Get("ARKEYAN_SAVE_DIR") != nullptr)
             if (const collection::Game* game = m_model.Game())
                 WriteSeats(*game, SessionFile(*game), { gill, spyro, item, pack });
         Reload();
@@ -610,8 +610,8 @@ namespace launcher_ui
 #ifndef _WIN32
             // A game holds the figures of the seats: a lock of a live process other than this one.
             for (const std::string& seat : m_model.seats)
-                if (!seat.empty() && arkeyanenv::Get("SKY_COLLECTION") != nullptr &&
-                    LauncherEnv("SKY_LAUNCHER_TEST_FAKE_LOCKS") != nullptr)
+                if (!seat.empty() && arkeyanenv::Get("ARKEYAN_COLLECTION") != nullptr &&
+                    LauncherEnv("ARKEYAN_LAUNCHER_TEST_FAKE_LOCKS") != nullptr)
                 {
                     std::ofstream lock(seat + ".lock");
                     lock << fmt::format("{{ \"game\": \"ssa\", \"pid\": {}, \"since\": \"2026-10-24T10:15:00Z\" }}\n",
@@ -623,7 +623,7 @@ namespace launcher_ui
         }
         case 13: // the game quit; deleting a figure from its sheet: back to the shelf, on the next figure
             for (const std::string& seat : m_model.seats)
-                if (!seat.empty() && arkeyanenv::Get("SKY_COLLECTION") != nullptr)
+                if (!seat.empty() && arkeyanenv::Get("ARKEYAN_COLLECTION") != nullptr)
                     collection::BreakLock(seat);
             Reload();
             OpenFigure(figureOf(19));
@@ -636,7 +636,8 @@ namespace launcher_ui
             for (const Figure& figure : m_model.figures)
                 if (figure.type == 9 && figure.level == figures::MaxLevelGiants)
                     eruptor = figure.path;
-            TestSetSeats({ eruptor, figureOf(14), "" }); // the test's two games share SKY_SAVE_DIR, so one session file
+            TestSetSeats(
+                { eruptor, figureOf(14), "" }); // the test's two games share ARKEYAN_SAVE_DIR, so one session file
             break;
         }
         case 15: // Giants: a figure at level 15 with a hat, its sheet (Details open: the Hats row) and its Edit (the hat picker)
@@ -779,7 +780,7 @@ namespace launcher_ui
             else
                 m_filter.sort = collection::Sort::Name;
             break;
-        case 33: // Swap Force: every swapper's picture (SKY_LAUNCHER_TEST_SWAPPERS seeds them all)
+        case 33: // Swap Force: every swapper's picture (ARKEYAN_LAUNCHER_TEST_SWAPPERS seeds them all)
             SelectPortalGame("swapforce");
             m_filter.category = int(collection::Category::SwapTop);
             break;

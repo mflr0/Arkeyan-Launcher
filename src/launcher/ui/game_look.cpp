@@ -175,9 +175,9 @@ namespace launcher_ui
                 cached.push_back(name);
         std::string last = SettingGet(m_config, game, "last_scene");
         std::string name = art::PickScene(cached, last, std::random_device{}());
-        // The screenshot tests show a given scene (SKY_LAUNCHER_TEST_SCENE), else the manifest's first: the hero checks
+        // The screenshot tests show a given scene (ARKEYAN_LAUNCHER_TEST_SCENE), else the manifest's first: the hero checks
         // compare the painting with the plain page, which a dark scene would not pass.
-        if (const char* forced = LauncherEnv("SKY_LAUNCHER_TEST_SCENE");
+        if (const char* forced = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SCENE");
             forced != nullptr && !art::CachedScene(game, forced).empty())
             name = forced;
         else if (m_testHero && !cached.empty())

@@ -214,14 +214,14 @@ namespace
 
 std::filesystem::path GameLogFolder()
 {
-    if (const char* override = LauncherEnv("SKY_LAUNCHER_LOG_DIR"); override != nullptr && *override != 0) // tests
+    if (const char* override = LauncherEnv("ARKEYAN_LAUNCHER_LOG_DIR"); override != nullptr && *override != 0) // tests
         return Path(override);
     return LauncherDataFolder() / "logs";
 }
 
 std::filesystem::path RuntimeLogFolder()
 {
-    if (const char* override = LauncherEnv("SKY_LAUNCHER_LOG_DIR"); override != nullptr && *override != 0) // tests
+    if (const char* override = LauncherEnv("ARKEYAN_LAUNCHER_LOG_DIR"); override != nullptr && *override != 0) // tests
         return Path(override);
     return GameDataFolder(ActiveGame());
 }
@@ -235,7 +235,7 @@ GameRunResult RunGame(
     std::error_code error;
     std::filesystem::create_directories(folder, error);
     std::filesystem::path capture = folder / CaptureLogName;
-    std::filesystem::rename(capture, folder / "skylauncher-game.prev.log", error);
+    std::filesystem::rename(capture, folder / CapturePreviousLogName, error);
 
     // On Linux SDL forks before it finds out that the program is missing: the child then only exits.
     if (!std::filesystem::exists(Path(runtime), error))
@@ -317,12 +317,12 @@ GameLaunch PrepareGameLaunch(
             launch.variables.emplace_back(variable, value);
     };
     if (game.platform == GamePlatform::Wii)
-        launch.variables.emplace_back("SKY_SETTINGS", configPath);
-    pass("SKY_PORTAL", "portal", "mode");
+        launch.variables.emplace_back("ARKEYAN_SETTINGS", configPath);
+    pass("ARKEYAN_PORTAL", "portal", "mode");
     // [portal] place is the older list of figures to start on the portal; once the seats moved to the session file
     // ([collection] moved) a left-over one would put its figures back over the seats the player chose.
     if (setting("collection", "moved") != "1")
-        pass("SKY_PORTAL_PLACE", "portal", "place");
+        pass("ARKEYAN_PORTAL_PLACE", "portal", "place");
     // A language the disc does not hold is not passed as is: the text takes the disc's first language and the voices
     // follow the text, which is what the Language tab shows then. Nothing known about the disc: passed as saved.
     // Nothing chosen: the launcher's own language when the disc holds it (the Language tab shows that too), else the game's.
@@ -333,22 +333,22 @@ GameLaunch PrepareGameLaunch(
             !value.empty())
             launch.variables.emplace_back(variable, value);
     };
-    passLanguage("SKY_LANGUAGE", "language", onDisc.text, true);
-    passLanguage("SKY_VOICE_LANGUAGE", "voice_language", onDisc.voice, false);
+    passLanguage("ARKEYAN_LANGUAGE", "language", onDisc.text, true);
+    passLanguage("ARKEYAN_VOICE_LANGUAGE", "voice_language", onDisc.voice, false);
     // A game built before the one data folder would look for its saves and settings in the older folders, which the
     // migration emptied: point it at the new ones until "Update the game" rebuilds it (docs/install.md, "Older builds").
     // The games folder: the game reads its textures-hd and gamedata there (datadir::GameFiles); a game built before it
     // ignores it and keeps reading them in its data folder, where a move leaves them.
     if (const std::filesystem::path games = GamesFolder(); !games.empty())
-        launch.variables.emplace_back("SKY_GAMES_DIR", Utf8(games));
+        launch.variables.emplace_back("ARKEYAN_GAMES_DIR", Utf8(games));
     const std::filesystem::path gameFolder = GameDataFolder(game.id);
     if (IsOlderLayoutBuild(Path(launch.runtime), GameFilesFolder(game.id), gameFolder) ||
         IsOlderLayoutBuild(Path(launch.runtime), gameFolder))
     {
-        launch.variables.emplace_back("SKY_LAUNCHER_INI", configPath);
-        launch.variables.emplace_back("SKY_SAVE_DIR", Utf8(gameFolder / "saves"));
-        launch.variables.emplace_back("SKY_LOG", Utf8(gameFolder / RuntimeLogName));
-        launch.variables.emplace_back("SKY_PORTRAITS", Utf8(gameFolder / "portraits"));
+        launch.variables.emplace_back("ARKEYAN_LAUNCHER_INI", configPath);
+        launch.variables.emplace_back("ARKEYAN_SAVE_DIR", Utf8(gameFolder / "saves"));
+        launch.variables.emplace_back("ARKEYAN_LOG", Utf8(gameFolder / RuntimeLogName));
+        launch.variables.emplace_back("ARKEYAN_PORTRAITS", Utf8(gameFolder / "portraits"));
     }
     return launch;
 }
@@ -408,7 +408,7 @@ bool GameSession::Start(const std::string& game, const GameLaunch& launch, const
     m_iso = iso;
     m_restarted = false;
     // The game exits with GameRestartExitCode instead of starting a new copy of itself: this launcher starts it again.
-    m_launch.variables.emplace_back("SKY_LAUNCHER_RESTARTS", "1");
+    m_launch.variables.emplace_back("ARKEYAN_LAUNCHER_RESTARTS", "1");
     return Spawn(game, m_launch, iso, error);
 }
 
@@ -420,7 +420,7 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
     // game and its log, and a launcher that is closed leaves the game running.
     const std::filesystem::path folder = GameLogFolder(), capture = folder / CaptureLogName;
     std::filesystem::create_directories(folder, ignored);
-    std::filesystem::rename(capture, folder / "skylauncher-game.prev.log", ignored);
+    std::filesystem::rename(capture, folder / CapturePreviousLogName, ignored);
     SDL_IOStream* log = SDL_IOFromFile(Utf8(capture).c_str(), "ab");
     if (log != nullptr)
     {
@@ -542,7 +542,7 @@ std::optional<GameSession::Ended> GameSession::Poll(uint64_t nowMs)
         {
             m_restarted = true;
             GameLaunch vulkan = m_launch;
-            vulkan.variables.emplace_back("SKY_GPU_BACKEND", "vulkan");
+            vulkan.variables.emplace_back("ARKEYAN_GPU_BACKEND", "vulkan");
             std::string error;
             if (Spawn(m_game, vulkan, m_iso, error))
                 return Ended{ m_game, true, exitCode, false, true };
@@ -600,6 +600,12 @@ namespace
     }
 }
 
+std::filesystem::path CaptureLog(const std::filesystem::path& folder)
+{
+    const std::filesystem::path current = folder / CaptureLogName, older = folder / LegacyCaptureLogName;
+    return WrittenAt(older) > WrittenAt(current) ? older : current;
+}
+
 GameLog NewestGameLog(
     const std::filesystem::path& capture, const std::vector<std::pair<std::string, std::filesystem::path>>& own)
 {
@@ -650,7 +656,7 @@ void CleanGameLogs(const std::filesystem::path& settingsFile)
         launcher_report::AnonymiseFile(runtime_names::ReadLog(folder, true), identity);
     };
     bool running = false;
-    const char* override = LauncherEnv("SKY_LAUNCHER_LOG_DIR");
+    const char* override = LauncherEnv("ARKEYAN_LAUNCHER_LOG_DIR");
     for (const GameNames& names : g_gameNames)
     {
         if (GameIsRunning(FoldersOf(names.id)))
@@ -663,20 +669,21 @@ void CleanGameLogs(const std::filesystem::path& settingsFile)
     if (override != nullptr && *override != 0) // tests
         clean(Path(override));
     const std::filesystem::path folder = GameLogFolder();
-    launcher_report::AnonymiseFile(folder / CaptureLogName, identity);
-    launcher_report::AnonymiseFile(folder / "skylauncher-game.prev.log", identity);
+    for (const char* name :
+        { CaptureLogName, CapturePreviousLogName, LegacyCaptureLogName, LegacyCapturePreviousLogName })
+        launcher_report::AnonymiseFile(folder / name, identity);
 }
 
 GameLog LastGameLog()
 {
     std::vector<std::pair<std::string, std::filesystem::path>> own;
-    if (const char* override = LauncherEnv("SKY_LAUNCHER_LOG_DIR"); override != nullptr && *override != 0) // tests
+    if (const char* override = LauncherEnv("ARKEYAN_LAUNCHER_LOG_DIR"); override != nullptr && *override != 0) // tests
         own.emplace_back(std::string(ActiveGame()), runtime_names::ReadLog(Path(override)));
     else
         for (const GameNames& names : g_gameNames)
             own.emplace_back(
                 names.id, runtime_names::ReadLog(LauncherDataFolder() / datadir::GameFolderName(names.id)));
-    return NewestGameLog(GameLogFolder() / CaptureLogName, own);
+    return NewestGameLog(CaptureLog(GameLogFolder()), own);
 }
 
 std::string GameLogHeading(const GameLog& log)

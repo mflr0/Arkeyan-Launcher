@@ -112,7 +112,7 @@ namespace launcher_ui
 
 namespace launcher_ui
 {
-    // SKY_LAUNCHER_TEST_CHESTS (with SKY_LAUNCHER_SHOTS, a scratch SKYLANDERS_DATA or SKY_SAVE_DIR; it shows Imaginators): the
+    // ARKEYAN_LAUNCHER_TEST_CHESTS (with ARKEYAN_LAUNCHER_SHOTS, a scratch ARKEYAN_DATA or ARKEYAN_SAVE_DIR; it shows Imaginators): the
     // Chests page before the game read a pile, with a pile of 4 and counters set, with chests waiting, and with chests waiting
     // for another slot. The files are written in the game's player folder.
     void App::TestChestsScript(uint64_t now)

@@ -285,8 +285,8 @@ namespace profiles
         if (!profile.First())
         {
             const fs::path folder = FolderOf(profile);
-            set.emplace_back("SKY_PROFILE_DIR", datadir::Text(folder));
-            set.emplace_back("SKY_COLLECTION", datadir::Text(folder / "Collection"));
+            set.emplace_back("ARKEYAN_PROFILE_DIR", datadir::Text(folder));
+            set.emplace_back("ARKEYAN_COLLECTION", datadir::Text(folder / "Collection"));
         }
         auto player = [&](const char* prefix, const Profile& who) {
             const std::string name(prefix);
@@ -294,9 +294,9 @@ namespace profiles
             set.emplace_back(name + "_XUID", who.xuid);
             set.emplace_back(name + "_PICTURE", who.hasPicture ? datadir::Text(PictureOf(who)) : std::string());
         };
-        player("SKY_PLAYER", profile);
+        player("ARKEYAN_PLAYER", profile);
         if (player2 != nullptr)
-            player("SKY_PLAYER2", *player2);
+            player("ARKEYAN_PLAYER2", *player2);
         return set;
     }
 

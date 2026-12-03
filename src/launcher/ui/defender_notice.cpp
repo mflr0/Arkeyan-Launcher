@@ -15,14 +15,14 @@ namespace launcher_ui
 
     bool App::DefenderNoticeFirst(std::function<void()> then)
     {
-        // Tests: SKY_LAUNCHER_TEST_DEFENDER shows it on any system; ArkeyanLauncherTest sets SKY_LAUNCHER_NO_DEFENDER_NOTICE
+        // Tests: ARKEYAN_LAUNCHER_TEST_DEFENDER shows it on any system; ArkeyanLauncherTest sets ARKEYAN_LAUNCHER_NO_DEFENDER_NOTICE
         // so its scripted installs and updates on Windows are not held.
 #if defined(_WIN32)
-        bool windows = LauncherEnv("SKY_LAUNCHER_NO_DEFENDER_NOTICE") == nullptr;
+        bool windows = LauncherEnv("ARKEYAN_LAUNCHER_NO_DEFENDER_NOTICE") == nullptr;
 #else
         bool windows = false;
 #endif
-        windows = windows || LauncherEnv("SKY_LAUNCHER_TEST_DEFENDER") != nullptr;
+        windows = windows || LauncherEnv("ARKEYAN_LAUNCHER_TEST_DEFENDER") != nullptr;
         if (m_defenderNoticeOpen)
             return true; // already asking: the first request waits for the answer
         if (!windows || SettingGet(m_config, "launcher", "defender_notice", "") == "1")

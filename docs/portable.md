@@ -64,10 +64,10 @@ portable copy plays.
 
 ## Checks
 
-- `ArkeyanLauncherTest --no-disc <scratch>` (or `SKY_LAUNCHER_TEST_PORTABLE_ONLY=1`): a stand-in installed game, a folder of
+- `ArkeyanLauncherTest --no-disc <scratch>` (or `ARKEYAN_LAUNCHER_TEST_PORTABLE_ONLY=1`): a stand-in installed game, a folder of
   disc files and a collection with a lock; the pack holds every file, the keys, the settings (the game's own frame rate,
   not the last game's) and the figures but not the lock, and the HD textures only when asked (counted in the room); the
   executable's own bytes are kept; not enough space, a cancel and a missing disc leave nothing; exporting again replaces the copy.
 - `ArkeyanLauncherTest --export-portable <disc> <installed game's executable> <folder> [<collection>] [<launcher.ini>]`: the
-  same export of a real installed game, for a manual check. `SKY_LAUNCHER_TEST_PORTABLE_DIR=<folder>` makes the dialog's
+  same export of a real installed game, for a manual check. `ARKEYAN_LAUNCHER_TEST_PORTABLE_DIR=<folder>` makes the dialog's
   button export there without asking.

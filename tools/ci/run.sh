@@ -37,7 +37,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 renice -n 10 $$ >/dev/null
 logs=$root/.scratch/ci
 mkdir -p "$logs"
-export VERSION=${VERSION:-} SKY_LAUNCHER_TEST_I18N_MISSING_OK=${SKY_LAUNCHER_TEST_I18N_MISSING_OK:-0}
+export VERSION=${VERSION:-} ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK=${ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK:-0}
 # The checks run natively (no emulation); the release files are x86_64.
 case $(uname -m) in arm64 | aarch64) native=linux/arm64 ;; *) native=linux/amd64 ;; esac
 # files pathspec...: the tracked and untracked files those match, with their contents.
@@ -53,7 +53,7 @@ state=$(cd "$root" && {
     files . ':(exclude,glob)**/*.md'
     files ':(glob)**/THIRD_PARTY_NOTICES.md'
     git submodule status
-    echo "$VERSION $SKY_LAUNCHER_TEST_I18N_MISSING_OK"
+    echo "$VERSION $ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK"
 } | shasum | cut -c1-40)
 # One volume per checkout and job keeps each build incremental.
 key=$(printf '%s' "$root" | shasum | cut -c1-8)
@@ -65,7 +65,7 @@ image() {
 
 container() { # job image platform
     local out; out=$(mktemp -d)
-    docker run --rm --platform "$3" -e VERSION -e SKY_LAUNCHER_TEST_I18N_MISSING_OK -v "$root:/repo:ro" \
+    docker run --rm --platform "$3" -e VERSION -e ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK -v "$root:/repo:ro" \
         -v "arkeyan-launcher-$key-$1:/work" -v "$out:/out" "arkeyan-launcher-$2-${3#linux/}" /repo/tools/ci/job.sh "$1" ||
         return 1
     if [ -n "$dist" ]; then cp "$out"/* "$dist"/ 2>/dev/null || true; fi
@@ -82,11 +82,11 @@ macos() {
     cmake --build "$build" --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder || return 1
     # Every folder and settings file in the scratch folder: never the player's own.
     mkdir -p "$scratch/env"
-    SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy SKY_LAUNCHER_NO_UPDATE_CHECK=1 \
-        SKY_SETTINGS="$scratch/env/none.ini" SKY_LAUNCHER_INI="$scratch/env/none.ini" \
-        SKY_COLLECTION="$scratch/env/collection" SKY_SAVE_DIR="$scratch/env/save" SKYLANDERS_DATA="$scratch/env/data" \
-        SKY_LAUNCHER_DATA="$scratch/env/launcher-data" SKY_LAUNCHER_DESKTOP="$scratch/env/desktop" \
-        SKY_LOG="$scratch/env/game.log" "$build/ArkeyanLauncherTest" --no-disc "$scratch/test" || return 1
+    SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 \
+        ARKEYAN_SETTINGS="$scratch/env/none.ini" ARKEYAN_LAUNCHER_INI="$scratch/env/none.ini" \
+        ARKEYAN_COLLECTION="$scratch/env/collection" ARKEYAN_SAVE_DIR="$scratch/env/save" ARKEYAN_DATA="$scratch/env/data" \
+        ARKEYAN_LAUNCHER_DATA="$scratch/env/launcher-data" ARKEYAN_LAUNCHER_DESKTOP="$scratch/env/desktop" \
+        ARKEYAN_LOG="$scratch/env/game.log" "$build/ArkeyanLauncherTest" --no-disc "$scratch/test" || return 1
     rm -rf "$scratch"
     if [ -n "$dist" ]; then
         "$root/tools/package_macos.sh" "$build/ArkeyanLauncher.app" "$root/resources/icons/arkeyan-launcher.svg" "$dist"

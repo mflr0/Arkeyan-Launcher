@@ -108,7 +108,6 @@ namespace gamemusic
                 state.muted, state.volume);
         }
         bool HasTrack(const std::string& game); // the game's file is there (read on first ask)
-        Mixer& MixerForTest() { return *m_mixer; }
         bool FadeComplete() const { return m_paused; }
         bool DeviceOpen() const { return m_stream != nullptr; }
         float GainForTest(const std::string& game); // the game's track's loudness now (0: not playing)

@@ -35,11 +35,11 @@ case "$job" in
         mv Arkeyan*.AppImage /out/ArkeyanLauncher-x86_64.AppImage
         ;;
     sanitizers)
-        cmake -S . -B /work/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSKY_SANITIZE=ON \
+        cmake -S . -B /work/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DARKEYAN_SANITIZE=ON \
             -DCMAKE_C_COMPILER=clang-15 -DCMAKE_CXX_COMPILER=clang++-15
         cmake --build /work/build --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder
-        ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 SKY_LAUNCHER_TEST_TIMEOUT_MS=300000 \
-            SKY_LAUNCHER_TEST_PADWALK_MINUTES=45 SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy \
+        ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 ARKEYAN_LAUNCHER_TEST_TIMEOUT_MS=300000 \
+            ARKEYAN_LAUNCHER_TEST_PADWALK_MINUTES=45 SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy \
             /work/build/ArkeyanLauncherTest --no-disc "$scratch"
         ;;
     windows)
@@ -51,10 +51,10 @@ case "$job" in
         cp /opt/wincurl/curl.exe "$WINEPREFIX/drive_c/windows/system32/curl.exe"
         # Every folder and settings file in the job's scratch folder, no update check (no network); Z: is Wine's /.
         win=$(printf 'Z:%s' "$scratch-env" | tr / '\\')
-        SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy SKY_LAUNCHER_NO_UPDATE_CHECK=1 \
-            SKY_SETTINGS="$win\\none.ini" SKY_LAUNCHER_INI="$win\\none.ini" SKY_COLLECTION="$win\\collection" \
-            SKY_SAVE_DIR="$win\\save" SKYLANDERS_DATA="$win\\data" SKY_LAUNCHER_DATA="$win\\launcher-data" \
-            SKY_LAUNCHER_DESKTOP="$win\\desktop" SKY_LOG="$win\\game.log"  \
+        SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 \
+            ARKEYAN_SETTINGS="$win\\none.ini" ARKEYAN_LAUNCHER_INI="$win\\none.ini" ARKEYAN_COLLECTION="$win\\collection" \
+            ARKEYAN_SAVE_DIR="$win\\save" ARKEYAN_DATA="$win\\data" ARKEYAN_LAUNCHER_DATA="$win\\launcher-data" \
+            ARKEYAN_LAUNCHER_DESKTOP="$win\\desktop" ARKEYAN_LOG="$win\\game.log"  \
             xvfb-run -a wine /work/build/ArkeyanLauncherTest.exe --no-disc "$(printf 'Z:%s' "$scratch" | tr / '\\')"
         cp /work/build/ArkeyanLauncher.exe /out/ArkeyanLauncher.exe
         ;;

@@ -177,48 +177,49 @@ namespace online
             return false;
         }
 
-        Set(launch, "SKY_SAVE_DIR", datadir::Text(saves));
-        Set(launch, "SKY_PORTAL", "emulated");
-        std::erase_if(launch.variables, [](const auto& entry) { return entry.first == "SKY_PORTAL_PLACE"; });
+        Set(launch, "ARKEYAN_SAVE_DIR", datadir::Text(saves));
+        Set(launch, "ARKEYAN_PORTAL", "emulated");
+        std::erase_if(launch.variables, [](const auto& entry) { return entry.first == "ARKEYAN_PORTAL_PLACE"; });
         auto player = [&](const std::string& prefix, const Player& who, const char* picture) {
             Set(launch, prefix + "_NAME", who.pseudo);
             Set(launch, prefix + "_XUID", who.xuid);
             Set(launch, prefix + "_PICTURE", who.picture.empty() ? std::string() : datadir::Text(pictures / picture));
         };
-        player("SKY_PLAYER", plan.hostPlayer, "p1.png");
-        player("SKY_PLAYER2", plan.guestPlayer, "p2.png");
+        player("ARKEYAN_PLAYER", plan.hostPlayer, "p1.png");
+        player("ARKEYAN_PLAYER2", plan.guestPlayer, "p2.png");
         // The same game on both sides (docs/online.md): what the host chose, whatever the guest's own settings say.
-        Set(launch, "SKY_NETPLAY_FPS", std::to_string(plan.settings.fpsLimit));
+        Set(launch, "ARKEYAN_NETPLAY_FPS", std::to_string(plan.settings.fpsLimit));
         if (!plan.settings.language.empty())
-            Set(launch, "SKY_LANGUAGE", plan.settings.language);
+            Set(launch, "ARKEYAN_LANGUAGE", plan.settings.language);
         else
-            std::erase_if(launch.variables, [](const auto& entry) { return entry.first == "SKY_LANGUAGE"; });
+            std::erase_if(launch.variables, [](const auto& entry) { return entry.first == "ARKEYAN_LANGUAGE"; });
         if (!plan.settings.voices.empty())
-            Set(launch, "SKY_VOICE_LANGUAGE", plan.settings.voices);
+            Set(launch, "ARKEYAN_VOICE_LANGUAGE", plan.settings.voices);
         else
-            std::erase_if(launch.variables, [](const auto& entry) { return entry.first == "SKY_VOICE_LANGUAGE"; });
-        Set(launch, "SKY_NIGHTMARE_FROM_START", plan.settings.nightmareFromStart ? "1" : "0");
-        Set(launch, "SKY_NETPLAY_DETERMINISTIC", "1");
-        Set(launch, "SKY_NETPLAY_DELIVERY", "frame");
-        Set(launch, "SKY_NETPLAY_SCHEDULE", "cooperative");
-        for (const char* key : { "SKY_NETPLAY_HOST", "SKY_NETPLAY_JOIN", "SKY_NETPLAY_LOCAL_PORT", "SKY_NETPLAY_PEER" })
+            std::erase_if(launch.variables, [](const auto& entry) { return entry.first == "ARKEYAN_VOICE_LANGUAGE"; });
+        Set(launch, "ARKEYAN_NIGHTMARE_FROM_START", plan.settings.nightmareFromStart ? "1" : "0");
+        Set(launch, "ARKEYAN_NETPLAY_DETERMINISTIC", "1");
+        Set(launch, "ARKEYAN_NETPLAY_DELIVERY", "frame");
+        Set(launch, "ARKEYAN_NETPLAY_SCHEDULE", "cooperative");
+        for (const char* key :
+            { "ARKEYAN_NETPLAY_HOST", "ARKEYAN_NETPLAY_JOIN", "ARKEYAN_NETPLAY_LOCAL_PORT", "ARKEYAN_NETPLAY_PEER" })
             std::erase_if(launch.variables, [&](const auto& entry) { return entry.first == key; });
         if (plan.host)
         {
-            Set(launch, "SKY_NETPLAY_HOST", std::to_string(plan.start.port));
+            Set(launch, "ARKEYAN_NETPLAY_HOST", std::to_string(plan.start.port));
             if (!plan.peerEndpoint.empty())
-                Set(launch, "SKY_NETPLAY_PEER", plan.peerEndpoint);
+                Set(launch, "ARKEYAN_NETPLAY_PEER", plan.peerEndpoint);
         }
         else
         {
             if (plan.localPort)
-                Set(launch, "SKY_NETPLAY_LOCAL_PORT", std::to_string(plan.localPort));
+                Set(launch, "ARKEYAN_NETPLAY_LOCAL_PORT", std::to_string(plan.localPort));
             const bool v6 = plan.hostAddress.find(':') != std::string::npos;
-            Set(launch, "SKY_NETPLAY_JOIN",
+            Set(launch, "ARKEYAN_NETPLAY_JOIN",
                 (v6 ? "[" + plan.hostAddress + "]" : plan.hostAddress) + ":" + std::to_string(plan.start.port));
         }
-        Set(launch, "SKY_NETPLAY_PASSWORD", Hex(plan.start.sessionKey));
-        Set(launch, "SKY_NETPLAY_DELAY", std::to_string(plan.start.inputDelay));
+        Set(launch, "ARKEYAN_NETPLAY_PASSWORD", Hex(plan.start.sessionKey));
+        Set(launch, "ARKEYAN_NETPLAY_DELAY", std::to_string(plan.start.inputDelay));
         return true;
     }
 

@@ -18,7 +18,7 @@ component has becomes a component (or an option of one) first, with its states d
   `buttons`, `inputs`, `layout`, `feedback`, `format` (values in the player's language), `navigation` (the pad's model: the
   moves, the pad actions and their legend); `components.h` includes them all. `ui/pad_walk.cpp` - the pad walk test.
 - `src/launcher/game_names.h` - every game's full and short name (`GameName`).
-- `src/launcher/ui/gallery.cpp` - the component gallery (`SKY_LAUNCHER_TEST_GALLERY`).
+- `src/launcher/ui/gallery.cpp` - the component gallery (`ARKEYAN_LAUNCHER_TEST_GALLERY`).
 - `src/main.cpp` - picks the game and disc, shows the launcher, starts the runtime.
 - `src/launcher/` - the launcher: `launcher.{h,cpp}` (disc checks, settings file), `launcher_games.cpp` (the game table),
   `game_install.{h,cpp}` (installing the game with the kit's Arkeyan-Builder, `docs/install.md`), `ui/`.
@@ -427,19 +427,19 @@ Phase B applies these on every screen it touches.
   Menu rows follow the same icons ("Show in folder" `Folder`, "Delete..." `Trash`). Changed in wave 49: "Update all"
   (`Download` to `Update`), "Export everything...", "Export for ..." and "Export first" (`ArrowUp`; `Folder` or none),
   both "Stop" buttons (`Stop`), the gallery's "Show in folder" (`Folder`). The tester checks: the gallery
-  (`SKY_LAUNCHER_TEST_GALLERY=1`), Settings > General > Uninstall everything (`SKY_LAUNCHER_TEST_UNINSTALL=1`).
+  (`ARKEYAN_LAUNCHER_TEST_GALLERY=1`), Settings > General > Uninstall everything (`ARKEYAN_LAUNCHER_TEST_UNINSTALL=1`).
 - **Writing** (below) still holds: short help lines, no path in running text, errors say what happened then what to do.
 
 ## Gallery
-`SKY_LAUNCHER_TEST_GALLERY=1` with `SKY_LAUNCHER_SHOTS` (and the usual scratch `HOME`, `SKY_LAUNCHER_INI`, `SKY_COLLECTION`,
-`SKY_LAUNCHER_NO_UPDATE_CHECK=1`, offscreen video) draws, in place of the window's pages, every component in every state,
+`ARKEYAN_LAUNCHER_TEST_GALLERY=1` with `ARKEYAN_LAUNCHER_SHOTS` (and the usual scratch `HOME`, `ARKEYAN_LAUNCHER_INI`, `ARKEYAN_COLLECTION`,
+`ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1`, offscreen video) draws, in place of the window's pages, every component in every state,
 twelve pages, first at 1x then at 2x, and quits:
 `gallery-<lang>-<1x|2x>-<NN>-<page>.png`: 01 buttons (each kind by state, the hold's hint, pills, icon buttons, sizes), 02 the
 main action (every state, Spyro's Adventure), 03 the main action in Giants' and Swap Force's colours (focus ring included),
 04 tabs (keyboard, then with a pad's LT / RT), segmented, select, slider, 05 toggle, checkbox, radio, settings rows,
 06 fields, cards, list rows, a section header, an empty state, 07 badges, chips, status pills and shapes, progress, 08 toasts
 (the error with the focus), key caps of each pad family and the keyboard, the pad legend, 09 the modal, 10 a danger dialog,
-11 a menu and a tooltip, 12 an open select. Run it with `SKY_LAUNCHER_LANGUAGE=en` and `=fr`. It is the components'
+11 a menu and a tooltip, 12 an open select. Run it with `ARKEYAN_LAUNCHER_LANGUAGE=en` and `=fr`. It is the components'
 visual test (look at every page after a change to a component) and the designer's review sheet. The sample labels are the
 launcher's own translated strings; the captions naming components and states are for developers and stay in English.
 
@@ -736,7 +736,7 @@ The portal column narrows from 400 to 264 points at small window sizes; longer n
   Show the game appears only when that PID has an activatable window: Windows' foreground window API, macOS'
   NSRunningApplication, or X11's `_NET_ACTIVE_WINDOW` with `_NET_WM_PID`. It is hidden on Wayland, with no window, and
   in builds without X11 headers or systems without Xlib or a supporting window manager. Screenshot fixtures present
-  both controls without starting a process; `SKY_LAUNCHER_TEST_HERO_WINDOW=0` hides Show in the fixture too.
+  both controls without starting a process; `ARKEYAN_LAUNCHER_TEST_HERO_WINDOW=0` hides Show in the fixture too.
 
 The build time, space and internet hint appears only before the game is built. The Ready display fixture has a built
 runtime, so it follows the same rule as an installed game.
@@ -820,15 +820,15 @@ space, so nothing moves when the line changes.
 
 ### A game running
 PLAY starts the game **beside the window, which stays open** (`GameSession`, `launcher/game_run.h`): one game at a time.
-- **Started here**: the runtime is started without waiting for it, its output going straight into `skylauncher-game.log`
+- **Started here**: the runtime is started without waiting for it, its output going straight into `arkeyan-game.log`
   (`docs/support.md`), so it runs on if the launcher is closed. The launcher watches the process (`SDL_WaitProcess`, every
   wake: at most 0.5 s) and goes back to normal when it exits; an unrequested non-zero exit code shows the crash dialog
   (`ShowGameStopped`, over the window).
 - **Started again with Vulkan** (Windows, 0.9.6): a game whose Direct3D 12 brings no picture to the screen writes
   `gpu_backend = vulkan` and `gpu_backend_note` in its settings and exits with code 75 (`GameRestartExitCode`). The session
-  starts it again once, with `SKY_GPU_BACKEND=vulkan` (the game gets `SKY_LAUNCHER_RESTARTS=1` so it leaves the restart to
+  starts it again once, with `ARKEYAN_GPU_BACKEND=vulkan` (the game gets `ARKEYAN_LAUNCHER_RESTARTS=1` so it leaves the restart to
   the launcher), reports `Ended::restarted` and a toast ("Direct3D 12 showed nothing: the game starts again with Vulkan");
-  a second exit 75 ends the session as any exit does. The first run's log is `skylauncher-game.prev.log`. The Graphics API
+  a second exit 75 ends the session as any exit does. The first run's log is `arkeyan-game.prev.log`. The Graphics API
   row then reads "Vulkan, since Direct3D 12 showed nothing on this PC."; choosing Direct3D 12 there clears the note.
 - **Found running**: a game this launcher did not start (one left running when the launcher was closed and opened again, or one
   started by hand) is seen by the marker each game keeps while it runs (`<saves>-backup/game.lock` with its process id:
@@ -840,13 +840,13 @@ PLAY starts the game **beside the window, which stays open** (`GameSession`, `la
   saves and data, Remove game and Restore (a save backup) are off; the other games' main buttons are off. Settings, the
   Collection (the running game's seats are read-only: its Toy Box has the portal) and the achievements stay open.
 - PLAY returning the choice instead (the window closing, `main()` running the game and waiting) is what `RunLauncherWindow`
-  does without `LauncherOptions::startGames`: the test windows and `SKY_LAUNCHER_TEST_PLAY`.
+  does without `LauncherOptions::startGames`: the test windows and `ARKEYAN_LAUNCHER_TEST_PLAY`.
 - Tests: `GameSessionChecks` (`tests/shell_test.cpp`: start, a double click and another game refused, exit codes, a marker
   found and gone, a game started by hand a moment ago, a launcher restarted while its game runs), `GameControlChecks` (`tests/game_session_checks.h`: the one restart with Vulkan) and `RunningChecks`
-  (`tests/launcher_test.cpp`, the window with `SKY_LAUNCHER_TEST_RUNNING`: shots `running-1-game`, `running-2-other`,
+  (`tests/launcher_test.cpp`, the window with `ARKEYAN_LAUNCHER_TEST_RUNNING`: shots `running-1-game`, `running-2-other`,
   `running-3-ended`).
 
-`SKY_LAUNCHER_TEST_SIDEBAR=1` (with `SKY_LAUNCHER_SHOTS`, a `[launcher] kit=` that is the fake kit and both games' `iso=`;
+`ARKEYAN_LAUNCHER_TEST_SIDEBAR=1` (with `ARKEYAN_LAUNCHER_SHOTS`, a `[launcher] kit=` that is the fake kit and both games' `iso=`;
 `FAKE_ARKEYAN_BUILDER_HOLD` keeps the build at 100 %) shoots and checks the line through an install and an update at 0, 50 and 100 %,
 with the other game shown meanwhile, then a failed build: `ArkeyanLauncherTest` runs it (`SidebarChecks`).
 
@@ -863,7 +863,7 @@ After the game ends, recovery shows one translated error toast for an abnormal s
 quit is silent. Startup performs the same recovery after a closed launcher. French Online text uses “vous”.
 
 See [Online co-op](online.md) for the player steps, protocol, launch variables, write-back, router lease and screenshot
-fixtures (`SKY_LAUNCHER_TEST_ONLINE_UI=1` with `SKY_LAUNCHER_SHOTS`).
+fixtures (`ARKEYAN_LAUNCHER_TEST_ONLINE_UI=1` with `ARKEYAN_LAUNCHER_SHOTS`).
 
 While a room is open, the profile row (`DrawProfileButton`) shows the room's status in place of "Change profile", with
 the subtitle's status icon (warning: waiting, info: friend present, success: both ready), and a "Room · <game>" tooltip;
@@ -906,8 +906,8 @@ read from the player's own disc.
   A locked one is greyed and shows the game's own text for it (the locked description, else the unlocked one); a hidden one still locked shows
   "Hidden achievement" and the game's locked text, as the game shows it (none of the three discs has one: `BuildProgress` is checked on
   made-up data). The rows are not pressed (no ring on them): up and down on the keyboard or the pad scroll the page.
-- **Screenshots**: `SKY_LAUNCHER_TEST_ACHIEVEMENTS=1` (with `SKY_LAUNCHER_SHOTS`, `SKY_LAUNCHER_TEST_DROP=<disc>`, a scratch `SKYLANDERS_DATA`, `--game <id>`,
-  `SKY_LAUNCHER_LANGUAGE=en|fr`) verifies the disc, writes six unlocks and 12 h 34 of play in the scratch folder, and shoots
+- **Screenshots**: `ARKEYAN_LAUNCHER_TEST_ACHIEVEMENTS=1` (with `ARKEYAN_LAUNCHER_SHOTS`, `ARKEYAN_LAUNCHER_TEST_DROP=<disc>`, a scratch `ARKEYAN_DATA`, `--game <id>`,
+  `ARKEYAN_LAUNCHER_LANGUAGE=en|fr`) verifies the disc, writes six unlocks and 12 h 34 of play in the scratch folder, and shoots
   `achievements-1-game`, `achievements-2-list` and `achievements-3-end`.
 - **Tests**: `ArkeyanLauncherTest` (`AchievementChecks`: rows, hidden ones, the play time texts in English and French; per game's disc in the
   "Disc pictures" part: the cache, the counts, the unlocks and the play time read back, French names differ).
@@ -963,9 +963,9 @@ the window is `ui/game_data_page.cpp` (+ `game_settings_page.cpp` for the tab). 
   fall back to the disc image if it changed. PLAY passes the copy's folder to the game, which reads it too if it is given an image
   (`host/launcher.cpp`, `CopiedGameData`). INSTALL gives it to Arkeyan-Builder as `--iso`.
 - **Uninstall keeps the copy** (like the disc image); only "Remove the copy" deletes it. Delete saves and data and Clear caches never touch it.
-- `SKY_LAUNCHER_TEST_COPY=1` (with `SKY_LAUNCHER_SHOTS`, the fake kit, `[giants] iso=` set to a stand-in SSA disc) drives all of it in an offscreen window
+- `ARKEYAN_LAUNCHER_TEST_COPY=1` (with `ARKEYAN_LAUNCHER_SHOTS`, the fake kit, `[giants] iso=` set to a stand-in SSA disc) drives all of it in an offscreen window
   (`App::TestCopyScript`, run by `ArkeyanLauncherTest`): the wrong disc, not enough space, interrupted and carried on, played with no disc
-  image, damaged and the fall back, repaired, removed, and Giants' own copy. `SKY_LAUNCHER_COPY_FREE_BYTES` fakes the room (tests only).
+  image, damaged and the fall back, repaired, removed, and Giants' own copy. `ARKEYAN_LAUNCHER_COPY_FREE_BYTES` fakes the room (tests only).
 
 ## The wrong disc, offered to the right game
 When the check finds the other supported game's disc ("This disc image is Skylanders: Spyro's Adventure, not Skylanders: Giants.", status
@@ -1001,7 +1001,7 @@ neighbours in the same row before crossing to the other column. It uses ImGui fo
 navigation, and leaves Tab and open menus to ImGui. This prevents wide portal rows from diverting a downward move past
 the controller picker. The screenshot test visits every enabled control with both input methods.
 
-`SKY_LAUNCHER_TEST_BUTTONS=1` (with `SKY_LAUNCHER_SHOTS`, a `[launcher] kit=` that is the fake kit, and both games' `iso=`)
+`ARKEYAN_LAUNCHER_TEST_BUTTONS=1` (with `ARKEYAN_LAUNCHER_SHOTS`, a `[launcher] kit=` that is the fake kit, and both games' `iso=`)
 shoots the button's states: for each game `00-install`, `01-hover`, `02-pressed`, `03-focused`, `04-settings-hover`,
 `05-disabled`, `06-installing`, `07-play`, `08-play-hover`, then `09-small` (1024x680), `10-scale150` and `11-scale200`,
 named `<game>-<nn>-<state>.png`.
@@ -1076,7 +1076,7 @@ and menu behaves the same way, the in-game Toy Box's:
   `ModalActions` supplies the actual cancellation label; an inner dialog step can override it with Back. A menu shows
   its rows only. An actionless progress banner omits A Select. A legend too long for its band tightens its gaps.
 - **Proof**: `tests/navigation_test.cpp` (focus order and legend entries on plain values, in
-  `components/navigation_model.{h,cpp}`), and the pad walk (`SKY_LAUNCHER_TEST_PADWALK=1`,
+  `components/navigation_model.{h,cpp}`), and the pad walk (`ARKEYAN_LAUNCHER_TEST_PADWALK=1`,
   `pad_walk.cpp`; "Screenshot test"): every page, tab and dialog shot as a pad player sees it, then walked with the D-pad alone,
   every stop's four moves tried (a list of over 100 stops, Add a figure's catalogue, until every stop is reached). It fails on a
   stop never reached, a move out of reading order (its own check, on the page as it was when the move was made: up and down
@@ -1157,8 +1157,11 @@ The icon is the built game's own, `game_icon.png` in its folder (the disc's titl
 | Linux | `skylanders-giants.desktop`, executable (`Exec="<launcher>" --game giants --play`, `Categories=Game;`) | `<data>/Giants/shortcut-icon.png` (some desktops ask "Allow launching" once) |
 
 `<launcher>` is the running file (`SelfExecutable()`: the executable, or the `.AppImage` on Linux, not its temporary mount).
-If Arkeyan Launcher is moved afterwards the shortcut needs making again. On macOS the first write to the Desktop may ask for permission
-to access it. The Desktop is `SKY_LAUNCHER_DESKTOP` when set (tests: nothing writes the real one), else the system's folder.
+If Arkeyan Launcher is moved afterwards the shortcut needs making again. The macOS bundle id is
+`io.github.mflr0.arkeyan.shortcut.<id>`; at each start the launcher gives a shortcut made before 0.10.0
+(`io.github.mflr0.skylauncher.shortcut.<id>`) the new id in place, its name, place and icon kept, and points one made by a launcher
+before 0.6.0 at itself (`RefreshShortcuts`). On macOS the first write to the Desktop may ask for permission
+to access it. The Desktop is `ARKEYAN_LAUNCHER_DESKTOP` when set (tests: nothing writes the real one), else the system's folder.
 Windows is not built or run here: its `.ico` bytes and every name and argument are tested on every system; the `.lnk` itself is
 the one standard COM call (`#ifdef _WIN32`, checked to compile with MinGW) and needs a look on a real PC.
 
@@ -1184,7 +1187,7 @@ so it runs beside the installed launcher). `main` decides first, before any wind
   close and release the lock, instead of handing it a request.
 
 `ArkeyanLauncherTest` checks the lock, the request and the wait (`tests/single_instance_test.cpp`;
-`SKY_LAUNCHER_TEST_INSTANCE_ONLY=1` runs them alone).
+`ARKEYAN_LAUNCHER_TEST_INSTANCE_ONLY=1` runs them alone).
 
 ## Collection
 See `docs/collection_ui.md`: the page shows ArkeyanRuntime's shared collection (the game's folder, locks, favorites, backups
@@ -1226,7 +1229,7 @@ differs per game is the provider's table.
     picks among the scenes cached with `art::PickScene` at the first need of the run and keeps it; never the one of the
     last run (`last_scene` of the game's section of `launcher.ini`, `docs/settings.md`) when there are two or more. The
     dim and the shades of `DrawBackdrop` are the same for all, so the logo, the status and PLAY stay readable on the
-    palest sky. `SKY_LAUNCHER_TEST_SCENE=<name>` shows a given one; the hero screenshot test shows the first.
+    palest sky. `ARKEYAN_LAUNCHER_TEST_SCENE=<name>` shows a given one; the hero screenshot test shows the first.
 - Already cached pictures are kept (a second check reads nothing); `manifest.ini` records the reader's version and what
   was found. Deleting the folders is always safe. The cache of older launchers (`SSA/launcher-cache/<title id>/`, for every
   game) is removed at the next check.
@@ -1289,9 +1292,9 @@ what it removes and the safety rules are in `docs/install.md`, "Uninstall everyt
   goes ("Arkeyan Launcher goes to the Trash when you quit." on macOS, "...deletes itself when you quit." elsewhere). **Quit** closes the window. Until
   then the window does nothing else: the sidebar and the tabs are off and the settings file is no longer written (`FreezeLauncherConfig`).
 
-The screenshot test is `SKY_LAUNCHER_TEST_UNINSTALL=1` with `SKY_LAUNCHER_SHOTS` on a scratch data tree (`SKYLANDERS_DATA`, `SKY_LAUNCHER_DATA`,
-`SKY_LAUNCHER_INI`, `SKY_COLLECTION`); `SKY_LAUNCHER_UNINSTALL_SELF` names a dummy bundle to stand for the launcher and, on macOS,
-`SKY_LAUNCHER_UNINSTALL_TRASH` a scratch folder to stand for the Trash (without them a scratch run never removes the launcher).
+The screenshot test is `ARKEYAN_LAUNCHER_TEST_UNINSTALL=1` with `ARKEYAN_LAUNCHER_SHOTS` on a scratch data tree (`ARKEYAN_DATA`, `ARKEYAN_LAUNCHER_DATA`,
+`ARKEYAN_LAUNCHER_INI`, `ARKEYAN_COLLECTION`); `ARKEYAN_LAUNCHER_UNINSTALL_SELF` names a dummy bundle to stand for the launcher and, on macOS,
+`ARKEYAN_LAUNCHER_UNINSTALL_TRASH` a scratch folder to stand for the Trash (without them a scratch run never removes the launcher).
 
 ## Size on high-DPI screens
 Every size is in launcher points. `App::UpdateUiScale` picks how many window units a point is: `[launcher] ui_scale`, else
@@ -1311,7 +1314,7 @@ and writes `icons-0.png` through `icons-3.png`. These checks also run in `--no-d
 - A widget: change its component in `ui/components/`, then look at every gallery page (en and fr, 1x and 2x) and the screens'
   screenshot tests. A new widget is a new component (or an option of one), with every state, in the gallery.
 - Fonts: put an OFL- or Apache-licensed font in `resources/fonts/` and load it in `App::LoadFonts`
-  (`SKY_LAUNCHER_FONT_DIR` overrides the folder while trying fonts); `ui::Ctx().fonts` hands them to the components.
+  (`ARKEYAN_LAUNCHER_FONT_DIR` overrides the folder while trying fonts); `ui::Ctx().fonts` hands them to the components.
 
 ## Screenshot test
 The scripts that drive the window are in `src/launcher/ui/test_scripts.cpp`, apart from the window's own code.
@@ -1320,39 +1323,39 @@ The launcher can drive itself without opening a visible window:
 SDL_VIDEO_DRIVER=offscreen \
 CFFIXED_USER_HOME="$PWD/private/launcher-home" \
 HOME="$PWD/private/launcher-home" \
-SKY_LAUNCHER_INI="$PWD/private/launcher-home/launcher.ini" \
-SKY_LAUNCHER_SHOTS="$PWD/private/launcher-shots" \
-SKY_LAUNCHER_TEST_DROP="/path/to/game.iso" \
-SKY_LAUNCHER_FONT_DIR="$PWD/resources/fonts" \
+ARKEYAN_LAUNCHER_INI="$PWD/private/launcher-home/launcher.ini" \
+ARKEYAN_LAUNCHER_SHOTS="$PWD/private/launcher-shots" \
+ARKEYAN_LAUNCHER_TEST_DROP="/path/to/game.iso" \
+ARKEYAN_LAUNCHER_FONT_DIR="$PWD/resources/fonts" \
 ./build/ArkeyanLauncher.app/Contents/MacOS/ArkeyanLauncher
 ```
 It writes `01-no-iso.png`, `02-verified.png`, `03-graphics.png`, `04-controls.png`, `05-collection.png`, `06-home.png`,
 `07-figure-sheet.png`, `08-new-figure.png`, `09-play-with.png` (the controller menu), `10-language.png`, `11-game-disc.png`,
 `12-game-saves.png`, `13-game-data.png`, `14-launcher-settings.png`, `15-disc-gone.png`, `16-logo-drop.png`, `17-launcher-support.png`, `18-launcher-about.png` and `19-problem-report.png` (INSTALL on an image that moved; `03-` is the
-game's Picture tab, `04-` the launcher's Controls) (it creates a few figures in `SKY_COLLECTION` first: set it to a scratch folder). With `SKY_LAUNCHER_TEST_COLLECTION=1` it shows the collection's screens instead (`docs/collection_ui.md`).
+game's Picture tab, `04-` the launcher's Controls) (it creates a few figures in `ARKEYAN_COLLECTION` first: set it to a scratch folder). With `ARKEYAN_LAUNCHER_TEST_COLLECTION=1` it shows the collection's screens instead (`docs/collection_ui.md`).
 
 `07-figure-sheet.png`, `08-new-figure.png`, `09-play-with.png` (the controller menu), `10-language.png`, `11-disc-gone.png`
-(INSTALL on an image that moved) and `12-logo-drop.png` (the logo early in its fall) (it creates a few figures in `SKY_COLLECTION` first: set it to a scratch folder). With `SKY_LAUNCHER_TEST_COLLECTION=1` it shows the collection's screens instead (`docs/collection_ui.md`).
-With `SKY_LAUNCHER_TEST_NAV=1` it sends keys as a player would (`40-` to `53-`): B to Home, B to the sidebar, down past the three
+(INSTALL on an image that moved) and `12-logo-drop.png` (the logo early in its fall) (it creates a few figures in `ARKEYAN_COLLECTION` first: set it to a scratch folder). With `ARKEYAN_LAUNCHER_TEST_COLLECTION=1` it shows the collection's screens instead (`docs/collection_ui.md`).
+With `ARKEYAN_LAUNCHER_TEST_NAV=1` it sends keys as a player would (`40-` to `53-`): B to Home, B to the sidebar, down past the three
 games and Coming later, A into Collection, Y for the search, the D-pad to a seat, A to choose for it, down once (the
 shelf) and A to put a card there, X for a card's sheet, B back, then down to Settings, A, RT to its Controls tab, Escape. Each step's page is checked ("FAIL nav step";
 a timeout stops a run that went astray); `ArkeyanLauncherTest` runs it (`NavChecks`).
-With `SKY_LAUNCHER_TEST_PADWALK=1` it walks every page, tab and dialog with the pad ("Navigation model"; `pad_walk.cpp`):
+With `ARKEYAN_LAUNCHER_TEST_PADWALK=1` it walks every page, tab and dialog with the pad ("Navigation model"; `pad_walk.cpp`):
 `00-first-start` to `58-` (`50-` the Sound tab, 0.9.4; `51-` and `52-` the Online tab as Host and Join, `53-` through `58-` the rooms; since 0.9.2 with the profile menu, editor and dialog, the file check's dialog, the pages and game settings of Trap Team, SuperChargers and Imaginators with their portal panel and Toy Box button), each shot as a pad player arrives there, then walked, every result a `padwalk` line
 (`FAIL padwalk` for a stop never reached, a move out of reading order, B or LB / RB not doing their job). The Spyro's Adventure
-views want `SKY_LAUNCHER_TEST_DROP`; without a disc they show its no-disc state. `SKY_SAVE_DIR` and `SKY_COLLECTION` scratch.
-With `SKY_LAUNCHER_TEST_INSTALL=1` and `SKY_LAUNCHER_KIT=$PWD/build/fake-kit` it shows the install screens instead
-(`docs/install.md`). With `SKY_LAUNCHER_TEST_GALLERY=1` it shoots the component gallery ("Gallery").
+views want `ARKEYAN_LAUNCHER_TEST_DROP`; without a disc they show its no-disc state. `ARKEYAN_SAVE_DIR` and `ARKEYAN_COLLECTION` scratch.
+With `ARKEYAN_LAUNCHER_TEST_INSTALL=1` and `ARKEYAN_LAUNCHER_KIT=$PWD/build/fake-kit` it shows the install screens instead
+(`docs/install.md`). With `ARKEYAN_LAUNCHER_TEST_GALLERY=1` it shoots the component gallery ("Gallery").
 
 ### Hero screenshots
 Build with `ninja -j4 -C build ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder`, then run:
 ```sh
 python3 tests/hero_shots.py --disc /absolute/path/to/supported-game.iso
 ```
-The script sets `SKY_LAUNCHER_TEST_HERO=1` and `SKY_LAUNCHER_SHOTS` to `.scratch/shots/hero/`, isolates every data
+The script sets `ARKEYAN_LAUNCHER_TEST_HERO=1` and `ARKEYAN_LAUNCHER_SHOTS` to `.scratch/shots/hero/`, isolates every data
 folder in `.scratch/hero/`, uses offscreen rendering and bounds the launcher to 150 seconds (only its own process can be
 stopped). `--scratch` and `--shots` select separate directories inside `.scratch/`; `--no-show` captures a running game
-without a window; `SKY_LAUNCHER_TEST_HERO_REAL_PORTAL=1` shows the running card with a real portal plugged in
+without a window; `ARKEYAN_LAUNCHER_TEST_HERO_REAL_PORTAL=1` shows the running card with a real portal plugged in
 (toybox_window.md). Run at `--size 1024x720` and `--size 1600x900`, with and without `--no-show`, and with
 `--language fr` to check the translated row. Each running capture checks the action bounds, translated session status
 and navigation controls: the settings button, the controller picker and the portal's link must be absent, and Show must match the fixture's window
@@ -1380,38 +1383,38 @@ An offscreen launcher check also verifies the drawn STOP state, the missing Show
 page and sidebar returning to Ready, other games becoming available again, and the absence of a crash report.
 
 ## Other screenshot variables
-`SKY_LAUNCHER_TEST_SCREENS=mouse` (or `pad`) with `SKY_LAUNCHER_TEST_DROP=<SSA disc>` shoots the three model screens,
+`ARKEYAN_LAUNCHER_TEST_SCREENS=mouse` (or `pad`) with `ARKEYAN_LAUNCHER_TEST_DROP=<SSA disc>` shoots the three model screens,
 `screen-home`, `screen-game` and `screen-keys` (Spyro's Adventure verified and built by hand, Giants opened with no disc,
-Swap Force not opened); with `pad` each page's first stop has its ring and the pad legend shows. `SKY_LAUNCHER_LANGUAGE`,
-`SKY_LAUNCHER_TEST_SIZE` and `SKY_LAUNCHER_TEST_SCALE=2` (a Retina screen's density, the same layout) set the rest
+Swap Force not opened); with `pad` each page's first stop has its ring and the pad legend shows. `ARKEYAN_LAUNCHER_LANGUAGE`,
+`ARKEYAN_LAUNCHER_TEST_SIZE` and `ARKEYAN_LAUNCHER_TEST_SCALE=2` (a Retina screen's density, the same layout) set the rest
 (`docs/polish_audit.md`, "Model screens").
-`SKY_LAUNCHER_TEST_SCREENS=portal` (0.9.5; `SKY_LAUNCHER_TEST_DROP=<SSA disc>`, `SKY_LAUNCHER_TEST_SIZE=1280x1000` shows the
+`ARKEYAN_LAUNCHER_TEST_SCREENS=portal` (0.9.5; `ARKEYAN_LAUNCHER_TEST_DROP=<SSA disc>`, `ARKEYAN_LAUNCHER_TEST_SIZE=1280x1000` shows the
 whole result) shoots `portal-not-answering` (Settings > Portal, a probe fixture: the original Wii portal on Linux, opened,
 no answer), `portal-found` (an Xbox 360 portal that answers beside a Wii portal that won't open) and `portal-chip` (the game
 page with an Xbox 360 portal on the chip). Nothing runs the game: the probe's output is a fixture.
-`SKY_LAUNCHER_TEST_EXPERIMENTAL=<id>` (`superchargers`, `imaginators`, `trapteam`...; `1` is SuperChargers, `SKY_LAUNCHER_TEST_TRAPTEAM=1` Trap Team) with `SKY_LAUNCHER_TEST_DROP=<that game's disc>` verifies the disc and shoots Home, the game's page and Home again with its card (`<id>-01-home`, `<id>-02-page`, `<id>-03-home`), in its colours.
-`SKY_LAUNCHER_TEST_INPUT=pad` shoots any script as a pad player sees it: the pad's glyphs and legends, the focus on each page's (or tab's)
+`ARKEYAN_LAUNCHER_TEST_EXPERIMENTAL=<id>` (`superchargers`, `imaginators`, `trapteam`...; `1` is SuperChargers, `ARKEYAN_LAUNCHER_TEST_TRAPTEAM=1` Trap Team) with `ARKEYAN_LAUNCHER_TEST_DROP=<that game's disc>` verifies the disc and shoots Home, the game's page and Home again with its card (`<id>-01-home`, `<id>-02-page`, `<id>-03-home`), in its colours.
+`ARKEYAN_LAUNCHER_TEST_INPUT=pad` shoots any script as a pad player sees it: the pad's glyphs and legends, the focus on each page's (or tab's)
 first stop with its ring.
-`SKY_LAUNCHER_TEST_RUNNING=1` (with `SKY_LAUNCHER_RUNTIME` a stand-in game and `SKY_LAUNCHER_TEST_DROP` Spyro's Adventure's disc)
+`ARKEYAN_LAUNCHER_TEST_RUNNING=1` (with `ARKEYAN_LAUNCHER_RUNTIME` a stand-in game and `ARKEYAN_LAUNCHER_TEST_DROP` Spyro's Adventure's disc)
 shoots one game at a time ("A game running"): `running-1-game`, `running-2-other`, `running-3-ended`.
-`SKY_LAUNCHER_TEST_GAMETABS=<game>` shoots every tab of that game's settings, FSR 3 and frame generation on so their rows show
-(`tabs-<game>-<NN>-<tab>`; `SKY_LAUNCHER_LANGUAGE` the language, `SKY_LAUNCHER_TEST_SIZE=1280x1650` a window tall enough for the Picture tab; a Wii game shoots only Manage's).
-`SKY_LAUNCHER_TEST_KEYS=1` shoots each game's Controls tab on Keyboard (`keys-<game>` for the six Xbox 360 games; `SKY_LAUNCHER_LANGUAGE=fr` for the French ones).
-`SKY_LAUNCHER_TEST_PAD=1` shoots each game's Controls tab on Controller with a few buttons given other jobs (`pad-ssa`, `pad-giants`, `pad-swapforce`)
+`ARKEYAN_LAUNCHER_TEST_GAMETABS=<game>` shoots every tab of that game's settings, FSR 3 and frame generation on so their rows show
+(`tabs-<game>-<NN>-<tab>`; `ARKEYAN_LAUNCHER_LANGUAGE` the language, `ARKEYAN_LAUNCHER_TEST_SIZE=1280x1650` a window tall enough for the Picture tab; a Wii game shoots only Manage's).
+`ARKEYAN_LAUNCHER_TEST_KEYS=1` shoots each game's Controls tab on Keyboard (`keys-<game>` for the six Xbox 360 games; `ARKEYAN_LAUNCHER_LANGUAGE=fr` for the French ones).
+`ARKEYAN_LAUNCHER_TEST_PAD=1` shoots each game's Controls tab on Controller with a few buttons given other jobs (`pad-ssa`, `pad-giants`, `pad-swapforce`)
 and Swap Force's Manage tab with Nightmare from the start on (`game-swapforce`).
-`SKY_LAUNCHER_TEST_LOGO=1` shoots each game's page (`logo-ssa`, `logo-giants`, `logo-swapforce`) from the art already cached in
-`SKYLANDERS_DATA`; `SKY_LAUNCHER_TEST_SIZE=<w>x<h>` sets the window (the default one, a large one).
-`SKY_LAUNCHER_TEST_HDTEX=<game>` (with `SKY_LAUNCHER_TEST_DROP=<its disc>`, `SKY_LAUNCHER_KIT=<a kit>`, scratch data) records the game as built with a
+`ARKEYAN_LAUNCHER_TEST_LOGO=1` shoots each game's page (`logo-ssa`, `logo-giants`, `logo-swapforce`) from the art already cached in
+`ARKEYAN_DATA`; `ARKEYAN_LAUNCHER_TEST_SIZE=<w>x<h>` sets the window (the default one, a large one).
+`ARKEYAN_LAUNCHER_TEST_HDTEX=<game>` (with `ARKEYAN_LAUNCHER_TEST_DROP=<its disc>`, `ARKEYAN_LAUNCHER_KIT=<a kit>`, scratch data) records the game as built with a
 stand-in executable, opens its Picture tab at the bottom, flips the Use HD textures switch as a click would and shoots `hdtex-<game>-1-off`,
-`-2-running` and `-3-done` (`-3-failed`, or `-3-stopped` with `SKY_LAUNCHER_TEST_HDTEX_CANCEL=1`); each outcome is checked ("ok hdtex: ...", "FAIL hdtex: ...").
+`-2-running` and `-3-done` (`-3-failed`, or `-3-stopped` with `ARKEYAN_LAUNCHER_TEST_HDTEX_CANCEL=1`); each outcome is checked ("ok hdtex: ...", "FAIL hdtex: ...").
 With the tests' fake kit (`build/fake-kit`, `FAKE_ARKEYAN_BUILDER_FAIL=hdtextures` for a failure) or a real one. A kit that does not know the option ends after `-1-off`.
-`SKY_LAUNCHER_TEST_UPDATE=1` with `SKY_LAUNCHER_UPDATE_URL=file://<fake latest.json>` shows the update screens (`20-` to `24-`).
+`ARKEYAN_LAUNCHER_TEST_UPDATE=1` with `ARKEYAN_LAUNCHER_UPDATE_URL=file://<fake latest.json>` shows the update screens (`20-` to `24-`).
 `ArkeyanLauncherTest --no-disc <absolute scratch dir>` runs only the checks that need no disc image (the unit parts; `tools/ci/run.sh` runs it on
 the three systems); the full run is `ArkeyanLauncherTest <disc> <scratch dir>`.
-Its `SKY_LAUNCHER_TEST_RUNNING=controls` subprocess checks the live session timer, hidden window action, missing running
+Its `ARKEYAN_LAUNCHER_TEST_RUNNING=controls` subprocess checks the live session timer, hidden window action, missing running
 picker and gear, disabled STOP during a delayed clean stop, and the return to Ready, using only a windowless stand-in.
-`ArkeyanLauncherTest` removes its scratch folder at the end; `SKY_LAUNCHER_TEST_KEEP=1` keeps it with its screenshots.
-`SKY_LAUNCHER_TEST_INSTALL=real` runs the real kit. `private/shoot.sh <out dir> [VAR=value...]` is the wrapper used in this
+`ArkeyanLauncherTest` removes its scratch folder at the end; `ARKEYAN_LAUNCHER_TEST_KEEP=1` keeps it with its screenshots.
+`ARKEYAN_LAUNCHER_TEST_INSTALL=real` runs the real kit. `private/shoot.sh <out dir> [VAR=value...]` is the wrapper used in this
 repository's working copy (its own HOME, the offscreen driver).
 
 ## Game music
@@ -1458,7 +1461,7 @@ Code: `src/launcher/game_music.{h,cpp}`. `Mixer` owns fades, equal-power cross-f
 `Player` opens one SDL stream lazily, pauses when silent, and follows `Playback` (page, running game,
 install, pending launch, mute). `tests/music_test.cpp` covers these transitions, missing files, extraction,
 the WAV reader and preference persistence. `ArkeyanLauncherTest --no-disc <scratch>` runs them;
-`SKY_LAUNCHER_TEST_MUSIC_ONLY=1` selects them alone. Forge `ArkeyanBuilderMusicTest` checks all four discs.
+`ARKEYAN_LAUNCHER_TEST_MUSIC_ONLY=1` selects them alone. Forge `ArkeyanBuilderMusicTest` checks all four discs.
 All sound tests use `SDL_AUDIO_DRIVER=dummy` and disposable HOME and data paths.
 
 ## Notes
@@ -1475,17 +1478,17 @@ All sound tests use `SDL_AUDIO_DRIVER=dummy` and disposable HOME and data paths.
   own build (Skylanders Spyro's Adventure, Skylanders Giants...) with its settings (`PrepareGameLaunch`) beside the window ("A game running"). The settings
   pages (language, game data, reinstall) follow the shown game. Since 0.4 the game page arrives with its logo's fall and
   its own look ("Each game's look").
-- `SKY_LAUNCHER_TEST_SWITCH=1` (with `SKY_LAUNCHER_SHOTS`, a `[launcher] kit=` that is the fake kit, and both games' `iso=` in
+- `ARKEYAN_LAUNCHER_TEST_SWITCH=1` (with `ARKEYAN_LAUNCHER_SHOTS`, a `[launcher] kit=` that is the fake kit, and both games' `iso=` in
   the config) runs the switch script: SSA and Giants checked, an install of each with the fake Arkeyan-Builder (SSA shown while
   Giants builds), a switch back and forth with each state kept, and PLAY on each returning its game and build. It is run by
-  `ArkeyanLauncherTest` when `SKY_LAUNCHER_TEST_GIANTS_ISO` is set.
-- `SKY_LAUNCHER_TEST_SEATX=1` (with `SKY_LAUNCHER_SHOTS`, `SKY_COLLECTION`, `SKY_SAVE_DIR` on scratch paths) runs the seat X script
+  `ArkeyanLauncherTest` when `ARKEYAN_LAUNCHER_TEST_GIANTS_ISO` is set.
+- `ARKEYAN_LAUNCHER_TEST_SEATX=1` (with `ARKEYAN_LAUNCHER_SHOTS`, `ARKEYAN_COLLECTION`, `ARKEYAN_SAVE_DIR` on scratch paths) runs the seat X script
   (`App::TestSeatXScript`): the Collection page's four seat tiles (player 1, player 2, item, adventure) each emptied by the mouse on the X,
   by Delete and by the pad's X, checking after every try that only that seat is empty. It is run by `ArkeyanLauncherTest`.
 - `ArkeyanLauncherTest` checks verification, settings (`tests/settings_test.cpp`: per-game video, the command line, the shortcut files,
   delete data and uninstall on scratch folders), font/text helpers, the disc texture decoder, the seat X and the in-place game switch
-  (build it with `--target ArkeyanLauncherTest FakeArkeyanBuilder`; set `SKY_LAUNCHER_TEST_GIANTS_ISO` for the switch, and
-  `SKY_LAUNCHER_TEST_SWAPFORCE_ISO` for the Swap Force disc and its pictures). A swapper in the Collection is one card
+  (build it with `--target ArkeyanLauncherTest FakeArkeyanBuilder`; set `ARKEYAN_LAUNCHER_TEST_GIANTS_ISO` for the switch, and
+  `ARKEYAN_LAUNCHER_TEST_SWAPFORCE_ISO` for the Swap Force disc and its pictures). A swapper in the Collection is one card
   (`docs/collection_ui.md`, "Swappers").
 - `launcher: ui scale` is logged once, then only when the scale changes (a display change, Ctrl +/-/0), not at every window event.
 
@@ -1508,4 +1511,4 @@ Racing appears after SuperChargers. It accepts Wii RVZ images and uses SuperChar
 drawn fallback when that art is unavailable. Its settings show Manage alone, without tabs; the shared portal and collection
 remain available. Xbox image checks, copied data, portable exports, HD textures and Xbox runtime settings are hidden.
 The source, install and runtime contracts and missing art are listed in [install.md](install.md#superchargers-racing-wii).
-`SKY_LAUNCHER_TEST_GAMETABS=racing` captures Manage with Disc, Saves and Repair unfolded; the pad walk includes its Play page and that tab.
+`ARKEYAN_LAUNCHER_TEST_GAMETABS=racing` captures Manage with Disc, Saves and Repair unfolded; the pad walk includes its Play page and that tab.

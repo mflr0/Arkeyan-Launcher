@@ -272,7 +272,7 @@ namespace
         {
             namespace fs = std::filesystem;
             fs::path data = scratch / "data";
-            SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "SKY_LAUNCHER_DATA", data.string().c_str(), true);
+            SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_DATA", data.string().c_str(), true);
             for (const char* tag : { "v0.2.0", "v0.3.0", "v0.10.0", "notes", ".download" })
             {
                 fs::create_directories(data / "kit" / tag);
@@ -292,7 +292,7 @@ namespace
             // A kit that is not a downloaded one (next to the launcher) leaves them all alone.
             CleanAfterInstall(data / "SSA", scratch / "elsewhere" / "v9.0.0");
             EXPECT(fs::exists(data / "kit" / "v0.3.0") && fs::exists(data / "kit" / "v0.10.0"));
-            SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "SKY_LAUNCHER_DATA");
+            SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_DATA");
         }
 
         // Cancel stops the fake Arkeyan-Builder, slowed down so it is still running.
@@ -315,12 +315,12 @@ namespace
     {
         namespace fs = std::filesystem;
         std::map<std::string, std::string> saved;
-        for (const char* name : { "SKYLANDERS_DATA", "SKY_PORTRAITS", "SSA_PORTRAITS", "SKY_COLLECTION" })
+        for (const char* name : { "ARKEYAN_DATA", "SKY_PORTRAITS", "SSA_PORTRAITS", "ARKEYAN_COLLECTION" })
             if (const char* value = getenv(name))
                 saved[name] = value;
-        TestSetEnv("SKYLANDERS_DATA", (scratch / "picture-data").string().c_str());
-        TestSetEnv("SKY_COLLECTION", (scratch / "picture-collection").string().c_str());
-        TestUnsetEnv("SKY_PORTRAITS");
+        TestSetEnv("ARKEYAN_DATA", (scratch / "picture-data").string().c_str());
+        TestSetEnv("ARKEYAN_COLLECTION", (scratch / "picture-collection").string().c_str());
+        TestUnsetEnv("ARKEYAN_PORTRAITS");
         TestUnsetEnv("SSA_PORTRAITS");
         collection::ForgetPictureFolders();
         const auto& catalogue = collection::Catalogue::Get();
@@ -433,7 +433,7 @@ namespace
                 EXPECT(!figures::GenerateIcon(toy, collection::VariantKind::Base, 64).empty());
             }
         }
-        for (const char* name : { "SKYLANDERS_DATA", "SKY_PORTRAITS", "SSA_PORTRAITS", "SKY_COLLECTION" })
+        for (const char* name : { "ARKEYAN_DATA", "SKY_PORTRAITS", "SSA_PORTRAITS", "ARKEYAN_COLLECTION" })
             if (auto it = saved.find(name); it != saved.end())
                 TestSetEnv(name, it->second.c_str());
             else
@@ -442,17 +442,17 @@ namespace
     }
 
     // The collection: ArkeyanRuntime's library (src/shared/collection) and the launcher's model over it, in a scratch folder
-    // (SKY_COLLECTION, SKY_SAVE_DIR, SKY_MIGRATE_FROM): never the player's own.
+    // (ARKEYAN_COLLECTION, ARKEYAN_SAVE_DIR, ARKEYAN_MIGRATE_FROM): never the player's own.
     void CollectionChecks(const std::filesystem::path& scratch)
     {
         namespace fs = std::filesystem;
         fs::path folder = scratch / "collection", legacy = scratch / "legacy", save = scratch / "save";
         fs::create_directories(legacy);
         fs::create_directories(save);
-        TestSetEnv("SKY_COLLECTION", folder.string().c_str());
-        TestSetEnv("SKY_SAVE_DIR", save.string().c_str());
-        TestSetEnv("SKY_MIGRATE_FROM", legacy.string().c_str());
-        TestSetEnv("SKY_LAUNCHER_INI", "");
+        TestSetEnv("ARKEYAN_COLLECTION", folder.string().c_str());
+        TestSetEnv("ARKEYAN_SAVE_DIR", save.string().c_str());
+        TestSetEnv("ARKEYAN_MIGRATE_FROM", legacy.string().c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_INI", "");
         auto dump = [&](const fs::path& at, uint16_t type) {
             FigureData data = figures::CreateFigure(type, 0);
             WriteFile(at, std::vector<uint8_t>(data.begin(), data.end()));
@@ -2044,17 +2044,17 @@ static void ChannelSwitchChecks(const std::filesystem::path& scratch)
         return std::string(std::istreambuf_iterator<char>(stream), {});
     };
     auto set = [](const char* key, const std::string& value) { TestSetEnv(key, value.c_str()); };
-    set("SKYLANDERS_DATA", (root / "data").string());
-    set("SKY_LAUNCHER_DATA", (root / "launcher").string());
-    set("SKY_SAVE_DIR", (root / "saves").string());
-    set("SKY_COLLECTION", (root / "collection").string());
-    set("SKY_SETTINGS", (root / "settings.ini").string());
-    set("SKY_LAUNCHER_INI", (root / "launcher.ini").string());
-    set("SKY_LOG", (root / "game.log").string());
+    set("ARKEYAN_DATA", (root / "data").string());
+    set("ARKEYAN_LAUNCHER_DATA", (root / "launcher").string());
+    set("ARKEYAN_SAVE_DIR", (root / "saves").string());
+    set("ARKEYAN_COLLECTION", (root / "collection").string());
+    set("ARKEYAN_SETTINGS", (root / "settings.ini").string());
+    set("ARKEYAN_LAUNCHER_INI", (root / "launcher.ini").string());
+    set("ARKEYAN_LOG", (root / "game.log").string());
     set("SDL_VIDEO_DRIVER", "offscreen");
     set("SDL_AUDIO_DRIVER", "disk");
-    set("SKY_LAUNCHER_NO_UPDATE_CHECK", "1");
-    set("SKY_LAUNCHER_LANGUAGE", "en");
+    set("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
+    set("ARKEYAN_LAUNCHER_LANGUAGE", "en");
     i18n::SetLanguage("en");
 
     struct Choice
@@ -2160,7 +2160,7 @@ static void ChannelSwitchChecks(const std::filesystem::path& scratch)
     {
         const fs::path release = root / "release";
         put(release / "latest.json", R"({"tag_name":"v0.9.7","prerelease":false,"body":"Final release","assets":[]})");
-        set("SKY_LAUNCHER_UPDATE_URL", TestFileUrl(release / "latest.json"));
+        set("ARKEYAN_LAUNCHER_UPDATE_URL", TestFileUrl(release / "latest.json"));
         UpdateManager manager;
         manager.Check({});
         while (manager.Busy())
@@ -2174,8 +2174,8 @@ static void ChannelSwitchChecks(const std::filesystem::path& scratch)
             return copies;
         };
         const auto beforeCancel = datedCopies();
-        set("SKY_LAUNCHER_SHOTS", (root / "shots").string());
-        set("SKY_LAUNCHER_TEST_UPDATE", "downgrade");
+        set("ARKEYAN_LAUNCHER_SHOTS", (root / "shots").string());
+        set("ARKEYAN_LAUNCHER_TEST_UPDATE", "downgrade");
         {
             LauncherConfig config;
             config["update"]["betas"] = "0";
@@ -2185,8 +2185,8 @@ static void ChannelSwitchChecks(const std::filesystem::path& scratch)
         }
         EXPECT(fs::exists(root / "shots" / "channel-downgrade-dialog.png"));
         EXPECT(datedCopies() == beforeCancel);
-        TestUnsetEnv("SKY_LAUNCHER_TEST_UPDATE");
-        TestUnsetEnv("SKY_LAUNCHER_SHOTS");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_TEST_UPDATE");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_SHOTS");
         // Block the copy destination, including the next minute so a clock tick cannot make the test pass by chance.
         const std::time_t now = std::time(nullptr);
         for (int seconds = -1; seconds <= 60; seconds++)
@@ -2207,7 +2207,7 @@ static void ChannelSwitchChecks(const std::filesystem::path& scratch)
         for (const auto& [file, text] : originals)
             EXPECT(read(file) == text);
         printf("Downgrade manager: copy failure cancelled the update; confirmation dialog screenshot saved\n");
-        TestUnsetEnv("SKY_LAUNCHER_UPDATE_URL");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_UPDATE_URL");
     }
 }
 
@@ -2219,16 +2219,16 @@ static void SwitchChecks(const std::filesystem::path& scratch, const std::string
     std::filesystem::create_directories(scratch / "shots");
     set("SDL_VIDEO_DRIVER", "offscreen");
     set("SDL_AUDIO_DRIVER", "dummy");
-    set("SKYLANDERS_DATA", (scratch / "data").string());
-    set("SKY_LAUNCHER_DATA", (scratch / "launcher_data").string());
-    set("SKY_COLLECTION", (scratch / "collection").string());
-    set("SKY_LAUNCHER_NO_UPDATE_CHECK", "1");
+    set("ARKEYAN_DATA", (scratch / "data").string());
+    set("ARKEYAN_LAUNCHER_DATA", (scratch / "launcher_data").string());
+    set("ARKEYAN_COLLECTION", (scratch / "collection").string());
+    set("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
     SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_FAIL");
     set("FAKE_ARKEYAN_BUILDER_DELAY", "0.01"); // long enough that Giants is still building when SSA is shown again
-    set("SKY_LAUNCHER_SHOTS", (scratch / "shots").string());
-    set("SKY_LAUNCHER_TEST_SWITCH", "1");
+    set("ARKEYAN_LAUNCHER_SHOTS", (scratch / "shots").string());
+    set("ARKEYAN_LAUNCHER_TEST_SWITCH", "1");
     std::string ini = (scratch / "switch.ini").string();
-    set("SKY_LAUNCHER_INI", ini);
+    set("ARKEYAN_LAUNCHER_INI", ini);
     LauncherConfig config;
     config["launcher"]["kit"] = LAUNCHER_FAKE_KIT;
     config["ssa"]["iso"] = ssaIso;
@@ -2254,15 +2254,15 @@ static void SidebarChecks(const std::filesystem::path& scratch, const std::strin
     std::filesystem::create_directories(scratch / "sidebar-shots");
     set("SDL_VIDEO_DRIVER", "offscreen");
     set("SDL_AUDIO_DRIVER", "dummy");
-    set("SKYLANDERS_DATA", (scratch / "sidebar-data").string());
-    set("SKY_LAUNCHER_DATA", (scratch / "sidebar-launcher-data").string());
-    set("SKY_COLLECTION", (scratch / "sidebar-collection").string());
-    set("SKY_LAUNCHER_NO_UPDATE_CHECK", "1");
+    set("ARKEYAN_DATA", (scratch / "sidebar-data").string());
+    set("ARKEYAN_LAUNCHER_DATA", (scratch / "sidebar-launcher-data").string());
+    set("ARKEYAN_COLLECTION", (scratch / "sidebar-collection").string());
+    set("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
     SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_FAIL");
-    set("SKY_LAUNCHER_SHOTS", (scratch / "sidebar-shots").string());
-    set("SKY_LAUNCHER_TEST_SIDEBAR", "1");
+    set("ARKEYAN_LAUNCHER_SHOTS", (scratch / "sidebar-shots").string());
+    set("ARKEYAN_LAUNCHER_TEST_SIDEBAR", "1");
     std::string ini = (scratch / "sidebar.ini").string();
-    set("SKY_LAUNCHER_INI", ini);
+    set("ARKEYAN_LAUNCHER_INI", ini);
     LauncherConfig config;
     config["launcher"]["kit"] = LAUNCHER_FAKE_KIT;
     config["ssa"]["iso"] = ssaIso;
@@ -2272,7 +2272,7 @@ static void SidebarChecks(const std::filesystem::path& scratch, const std::strin
         app.Run();
         EXPECT(app.TestFailures() == 0);
     }
-    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "SKY_LAUNCHER_TEST_SIDEBAR");
+    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_TEST_SIDEBAR");
     SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_HOLD");
     SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_FAIL");
     SetActiveGame("ssa");
@@ -2395,25 +2395,25 @@ static void KitFlowChecks(const std::filesystem::path& scratch, const std::strin
         }
         set("SDL_VIDEO_DRIVER", "offscreen");
         set("SDL_AUDIO_DRIVER", "dummy");
-        set("SKYLANDERS_DATA", (root / "data").string());
-        set("SKY_LAUNCHER_DATA", (root / "launcher_data").string());
-        set("SKY_COLLECTION", (root / "collection").string());
-        set("SKY_LAUNCHER_NO_UPDATE_CHECK", "1");
-        set("SKY_LAUNCHER_BASE_PATH", (root / "base").string());
+        set("ARKEYAN_DATA", (root / "data").string());
+        set("ARKEYAN_LAUNCHER_DATA", (root / "launcher_data").string());
+        set("ARKEYAN_COLLECTION", (root / "collection").string());
+        set("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
+        set("ARKEYAN_LAUNCHER_BASE_PATH", (root / "base").string());
         bool updates = std::string_view(test.mode) == "updates", offline = std::string_view(test.mode) == "offline";
-        set("SKY_LAUNCHER_UPDATE_URL", TestFileUrl(scratch / "kitflow" /
-                                                   (updates        ? "release-updates"
-                                                       : offline   ? "no-release"
-                                                       : integrity ? "release-integrity"
-                                                                   : "release") /
-                                                   "latest.json"));
+        set("ARKEYAN_LAUNCHER_UPDATE_URL", TestFileUrl(scratch / "kitflow" /
+                                                       (updates        ? "release-updates"
+                                                           : offline   ? "no-release"
+                                                           : integrity ? "release-integrity"
+                                                                       : "release") /
+                                                       "latest.json"));
         set("FAKE_ARKEYAN_BUILDER_DELAY", "0.01");
         SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_FAIL");
-        SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "SKY_LAUNCHER_KIT");
-        set("SKY_LAUNCHER_SHOTS", (root / "shots").string());
-        set("SKY_LAUNCHER_TEST_KIT", test.mode);
+        SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_KIT");
+        set("ARKEYAN_LAUNCHER_SHOTS", (root / "shots").string());
+        set("ARKEYAN_LAUNCHER_TEST_KIT", test.mode);
         std::string ini = (root / "kit.ini").string();
-        set("SKY_LAUNCHER_INI", ini);
+        set("ARKEYAN_LAUNCHER_INI", ini);
         LauncherConfig config;
         config["ssa"]["iso"] = ssaIso;
         config["giants"]["iso"] = giantsIso;
@@ -2426,11 +2426,16 @@ static void KitFlowChecks(const std::filesystem::path& scratch, const std::strin
         EXPECT(fs::exists(root / "base" / "ssa-kit-test" / "kit.txt"));
         SetActiveGame("ssa");
     }
-    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "SKY_LAUNCHER_TEST_KIT");
-    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "SKY_LAUNCHER_BASE_PATH");
-    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "SKY_LAUNCHER_UPDATE_URL");
+    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_TEST_KIT");
+    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_BASE_PATH");
+    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_UPDATE_URL");
     SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_DELAY");
 }
+
+// A child launcher of the tests starts without the run's settings, figures and migration source, under any of their names.
+static constexpr char ClearedTestEnv[] = "env -u ARKEYAN_MIGRATE_FROM -u ARKEYAN_FIGURES -u ARKEYAN_SETTINGS -u "
+                                         "SKY_MIGRATE_FROM -u SKY_FIGURES -u SKY_SETTINGS "
+                                         "-u SSA_MIGRATE_FROM -u SSA_FIGURES -u SSA_SETTINGS ";
 
 // The X on every seat of the collection page, in the offscreen window (App::TestSeatXScript): players, item and adventure seats,
 // each emptied by the mouse on the X, by Delete and by the pad's X. It runs the launcher itself as a child process, because the
@@ -2441,13 +2446,12 @@ static void SeatXChecks(const std::filesystem::path& scratch)
     std::filesystem::create_directories(root / "shots");
     std::filesystem::create_directories(root / "home");
     std::string command =
-        "env -u SKY_MIGRATE_FROM -u SKY_FIGURES -u SKY_SETTINGS -u SSA_MIGRATE_FROM -u SSA_FIGURES -u SSA_SETTINGS "
-        "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
-        (root / "home").string() + "' SKYLANDERS_DATA='" + (root / "data").string() + "' SKY_LAUNCHER_DATA='" +
-        (root / "launcher").string() + "' SKY_COLLECTION='" + (root / "collection").string() + "' SKY_SAVE_DIR='" +
-        (root / "saves").string() + "' SKY_LAUNCHER_INI='" + (root / "x.ini").string() +
-        "' SKY_LAUNCHER_NO_UPDATE_CHECK=1 SKY_LAUNCHER_SHOTS='" + (root / "shots").string() +
-        "' SKY_LAUNCHER_TEST_SEATX=1 '" + LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
+        std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
+        (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() + "' ARKEYAN_LAUNCHER_DATA='" +
+        (root / "launcher").string() + "' ARKEYAN_COLLECTION='" + (root / "collection").string() +
+        "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() + "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() +
+        "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
+        "' ARKEYAN_LAUNCHER_TEST_SEATX=1 '" + LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
     EXPECT(std::system(command.c_str()) == 0);
     std::ifstream in(root / "out.txt");
     std::string line;
@@ -2475,15 +2479,14 @@ static void NavChecks(const std::filesystem::path& scratch, const std::string& i
     std::string quoted; // the disc's path in single quotes: its own quotes ("Spyro's Adventure") closed and escaped
     for (char c : iso)
         quoted += c == '\'' ? std::string("'\\''") : std::string(1, c);
-    std::string command = "env -u SKY_MIGRATE_FROM -u SKY_FIGURES -u SKY_SETTINGS -u SSA_MIGRATE_FROM -u SSA_FIGURES "
-                          "-u SSA_SETTINGS SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
-                          (root / "home").string() + "' SKYLANDERS_DATA='" + (root / "data").string() +
-                          "' SKY_LAUNCHER_DATA='" + (root / "launcher").string() + "' SKY_COLLECTION='" +
-                          (root / "collection").string() + "' SKY_SAVE_DIR='" + (root / "saves").string() +
-                          "' SKY_LAUNCHER_INI='" + (root / "x.ini").string() +
-                          "' SKY_LAUNCHER_NO_UPDATE_CHECK=1 SKY_LAUNCHER_SHOTS='" + (root / "shots").string() +
-                          "' SKY_LAUNCHER_TEST_DROP='" + quoted + "' SKY_LAUNCHER_TEST_NAV=1 '" + LAUNCHER_TEST_EXE +
-                          "' > '" + (root / "out.txt").string() + "' 2>&1";
+    std::string command = std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
+                          (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() +
+                          "' ARKEYAN_LAUNCHER_DATA='" + (root / "launcher").string() + "' ARKEYAN_COLLECTION='" +
+                          (root / "collection").string() + "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() +
+                          "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() +
+                          "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
+                          "' ARKEYAN_LAUNCHER_TEST_DROP='" + quoted + "' ARKEYAN_LAUNCHER_TEST_NAV=1 '" +
+                          LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
     EXPECT(std::system(command.c_str()) == 0);
     std::ifstream in(root / "out.txt");
     std::string line;
@@ -2517,15 +2520,14 @@ static void LoopingDiscStartChecks(const std::filesystem::path& scratch)
         std::ofstream ini(root / "x.ini");
         ini << "[launcher]\ngame=ssa\n[ssa]\niso=" << (root / "loop.iso").string() << "\n";
     }
-    std::string command = "env -u SKY_MIGRATE_FROM -u SKY_FIGURES -u SKY_SETTINGS -u SSA_MIGRATE_FROM -u SSA_FIGURES "
-                          "-u SSA_SETTINGS SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
-                          (root / "home").string() + "' SKYLANDERS_DATA='" + (root / "data").string() +
-                          "' SKY_LAUNCHER_DATA='" + (root / "launcher").string() + "' SKY_COLLECTION='" +
-                          (root / "collection").string() + "' SKY_SAVE_DIR='" + (root / "saves").string() +
-                          "' SKY_LAUNCHER_INI='" + (root / "x.ini").string() +
-                          "' SKY_LAUNCHER_NO_UPDATE_CHECK=1 SKY_LAUNCHER_SHOTS='" + (root / "shots").string() +
-                          "' SKY_LAUNCHER_TEST_EXPERIMENTAL=ssa perl -e 'alarm 120; exec @ARGV' '" + LAUNCHER_TEST_EXE +
-                          "' > '" + (root / "out.txt").string() + "' 2>&1";
+    std::string command = std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
+                          (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() +
+                          "' ARKEYAN_LAUNCHER_DATA='" + (root / "launcher").string() + "' ARKEYAN_COLLECTION='" +
+                          (root / "collection").string() + "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() +
+                          "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() +
+                          "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
+                          "' ARKEYAN_LAUNCHER_TEST_EXPERIMENTAL=ssa perl -e 'alarm 120; exec @ARGV' '" +
+                          LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
     EXPECT(std::system(command.c_str()) == 0); // not killed for its memory, not stopped by the alarm
     std::error_code error;
     EXPECT(std::filesystem::exists(
@@ -2545,14 +2547,13 @@ static void PadWalkChecks(const std::filesystem::path& scratch, const std::strin
     for (char c : iso)
         quoted += c == '\'' ? std::string("'\\''") : std::string(1, c);
     std::string command =
-        "env -u SKY_MIGRATE_FROM -u SKY_FIGURES -u SKY_SETTINGS -u SSA_MIGRATE_FROM -u SSA_FIGURES -u SSA_SETTINGS "
-        "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
-        (root / "home").string() + "' SKYLANDERS_DATA='" + (root / "data").string() + "' SKY_LAUNCHER_DATA='" +
-        (root / "launcher").string() + "' SKY_COLLECTION='" + (root / "collection").string() + "' SKY_SAVE_DIR='" +
-        (root / "saves").string() + "' SKY_LAUNCHER_INI='" + (root / "x.ini").string() +
-        "' SKY_LAUNCHER_NO_UPDATE_CHECK=1 SKY_LAUNCHER_SHOTS='" + (root / "shots").string() +
-        (iso.empty() ? std::string("'") : "' SKY_LAUNCHER_TEST_DROP='" + quoted + "'") +
-        " SKY_LAUNCHER_TEST_PADWALK=quick '" + LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
+        std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
+        (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() + "' ARKEYAN_LAUNCHER_DATA='" +
+        (root / "launcher").string() + "' ARKEYAN_COLLECTION='" + (root / "collection").string() +
+        "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() + "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() +
+        "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
+        (iso.empty() ? std::string("'") : "' ARKEYAN_LAUNCHER_TEST_DROP='" + quoted + "'") +
+        " ARKEYAN_LAUNCHER_TEST_PADWALK=quick '" + LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
     EXPECT(std::system(command.c_str()) == 0);
     std::ifstream in(root / "out.txt");
     std::string line;
@@ -2567,7 +2568,8 @@ static void PadWalkChecks(const std::filesystem::path& scratch, const std::strin
     }
     EXPECT(views == 63);
     // The smallest window: the sidebar fits.
-    const std::string smallWindow = "SKY_LAUNCHER_TEST_SIZE=1024x680 SKY_LAUNCHER_TEST_PADWALK_VIEW=01- " + command;
+    const std::string smallWindow =
+        "ARKEYAN_LAUNCHER_TEST_SIZE=1024x680 ARKEYAN_LAUNCHER_TEST_PADWALK_VIEW=01- " + command;
     EXPECT(std::system(smallWindow.c_str()) == 0);
     std::ifstream smallOut(root / "out.txt");
     while (std::getline(smallOut, line))
@@ -2594,15 +2596,14 @@ static void RunningChecks(const std::filesystem::path& scratch, const std::strin
     std::string quoted;
     for (char c : iso)
         quoted += c == '\'' ? std::string("'\\''") : std::string(1, c);
-    std::string command = "env -u SKY_MIGRATE_FROM -u SKY_FIGURES -u SKY_SETTINGS -u SSA_MIGRATE_FROM -u SSA_FIGURES "
-                          "-u SSA_SETTINGS SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
-                          (root / "home").string() + "' SKYLANDERS_DATA='" + (root / "data").string() +
-                          "' SKY_LAUNCHER_DATA='" + (root / "launcher").string() + "' SKY_COLLECTION='" +
-                          (root / "collection").string() + "' SKY_SAVE_DIR='" + (root / "saves").string() +
-                          "' SKY_LAUNCHER_LOG_DIR='" + (root / "logs").string() + "' SKY_LAUNCHER_RUNTIME='" +
-                          game.string() + "' SKY_LAUNCHER_INI='" + (root / "x.ini").string() +
-                          "' SKY_LAUNCHER_NO_UPDATE_CHECK=1 SKY_LAUNCHER_SHOTS='" + (root / "shots").string() +
-                          "' SKY_LAUNCHER_TEST_DROP='" + quoted + "' SKY_LAUNCHER_TEST_RUNNING=1 '" +
+    std::string command = std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
+                          (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() +
+                          "' ARKEYAN_LAUNCHER_DATA='" + (root / "launcher").string() + "' ARKEYAN_COLLECTION='" +
+                          (root / "collection").string() + "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() +
+                          "' ARKEYAN_LAUNCHER_LOG_DIR='" + (root / "logs").string() + "' ARKEYAN_LAUNCHER_RUNTIME='" +
+                          game.string() + "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() +
+                          "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
+                          "' ARKEYAN_LAUNCHER_TEST_DROP='" + quoted + "' ARKEYAN_LAUNCHER_TEST_RUNNING=1 '" +
                           LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
     EXPECT(std::system(command.c_str()) == 0);
     std::ifstream in(root / "out.txt");
@@ -2717,24 +2718,24 @@ static void SceneChecks(const std::filesystem::path& scratch)
     EXPECT(art::PickScene(three, "gone", 1) != "" && art::PickScene({ "a", "b" }, "a", 0) == "b" &&
            art::PickScene({ "a", "b" }, "a", 9) == "b");
     // Nothing cached before a disc was read: no scene file, and the reader asks for the disc.
-    const char* dataBefore = getenv("SKYLANDERS_DATA");
+    const char* dataBefore = getenv("ARKEYAN_DATA");
     std::string saved = dataBefore != nullptr ? dataBefore : "";
-    TestSetEnv("SKYLANDERS_DATA", (scratch / "scenes-data").string().c_str());
+    TestSetEnv("ARKEYAN_DATA", (scratch / "scenes-data").string().c_str());
     EXPECT(art::CachedScene("ssa", art::SceneNames("ssa").front()).empty() && !art::ScenesRead("ssa") &&
            art::ScenesRead("nothing"));
     if (saved.empty())
-        TestUnsetEnv("SKYLANDERS_DATA");
+        TestUnsetEnv("ARKEYAN_DATA");
     else
-        TestSetEnv("SKYLANDERS_DATA", saved.c_str());
+        TestSetEnv("ARKEYAN_DATA", saved.c_str());
 }
 
 // The sheet's and Edit's upgrades (#305): which game's texts, and what the sheet lists for a figure with a chosen path
 // and without (a made-up upgrades.json in a scratch data folder: invented words, no game text).
 void UpgradeSheetChecks(const std::filesystem::path& scratch)
 {
-    const char* dataBefore = getenv("SKYLANDERS_DATA");
+    const char* dataBefore = getenv("ARKEYAN_DATA");
     std::string saved = dataBefore != nullptr ? dataBefore : "";
-    TestSetEnv("SKYLANDERS_DATA", (scratch / "upgrade-data").string().c_str());
+    TestSetEnv("ARKEYAN_DATA", (scratch / "upgrade-data").string().c_str());
     // The selector's game when it reads the toy; else the newest installed game that does; else the selector's.
     auto none = [](std::string_view) { return false; };
     auto giantsOnly = [](std::string_view game) { return game == "giants"; };
@@ -2772,9 +2773,9 @@ void UpgradeSheetChecks(const std::filesystem::path& scratch)
     EXPECT(collection::Upgrades(*collection::Catalogue::Get().Find(14), "giants", "en", 0).upgrades.size() == 6);
     std::filesystem::remove(file);
     if (saved.empty())
-        TestUnsetEnv("SKYLANDERS_DATA");
+        TestUnsetEnv("ARKEYAN_DATA");
     else
-        TestSetEnv("SKYLANDERS_DATA", saved.c_str());
+        TestSetEnv("ARKEYAN_DATA", saved.c_str());
 }
 
 int AchievementChecks()
@@ -2841,7 +2842,7 @@ static void InstallCardChecks(const std::filesystem::path& scratch)
 {
     namespace fs = std::filesystem;
     uint64_t timeoutMs = 120000;
-    if (const char* value = arkeyanenv::Get("SKY_LAUNCHER_TEST_TIMEOUT_MS"))
+    if (const char* value = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_TIMEOUT_MS"))
         timeoutMs = std::clamp<uint64_t>(std::strtoull(value, nullptr, 10), 30000, 300000);
     auto scenario = [&](const char* language, const char* size) {
         int g_failures = 0; // Each child contributes its own result after it has finished.
@@ -2850,13 +2851,14 @@ static void InstallCardChecks(const std::filesystem::path& scratch)
         const fs::path shots = root / "shots";
         SDL_Environment* environment = CreateGameEnvironment({ { "HOME", (root / "home").string() },
             { "CFFIXED_USER_HOME", (root / "home").string() }, { "SDL_VIDEO_DRIVER", "offscreen" },
-            { "SDL_AUDIO_DRIVER", "dummy" }, { "SKYLANDERS_DATA", (root / "data").string() },
-            { "SKY_LAUNCHER_DATA", (root / "launcher").string() }, { "SKY_COLLECTION", (root / "collection").string() },
-            { "SKY_SAVE_DIR", (root / "save").string() }, { "SKY_LAUNCHER_INI", (root / "launcher.ini").string() },
-            { "SKY_SETTINGS", (root / "settings.ini").string() }, { "SKY_LAUNCHER_NO_UPDATE_CHECK", "1" },
-            { "SKY_LAUNCHER_SHOTS", shots.string() }, { "SKY_LAUNCHER_LANGUAGE", language },
-            { "SKY_LAUNCHER_TEST_SIZE", size }, { "SKY_LAUNCHER_TEST_INSTALL", "layout" },
-            { "SKY_LAUNCHER_TEST_DROP", "" } });
+            { "SDL_AUDIO_DRIVER", "dummy" }, { "ARKEYAN_DATA", (root / "data").string() },
+            { "ARKEYAN_LAUNCHER_DATA", (root / "launcher").string() },
+            { "ARKEYAN_COLLECTION", (root / "collection").string() }, { "ARKEYAN_SAVE_DIR", (root / "save").string() },
+            { "ARKEYAN_LAUNCHER_INI", (root / "launcher.ini").string() },
+            { "ARKEYAN_SETTINGS", (root / "settings.ini").string() }, { "ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1" },
+            { "ARKEYAN_LAUNCHER_SHOTS", shots.string() }, { "ARKEYAN_LAUNCHER_LANGUAGE", language },
+            { "ARKEYAN_LAUNCHER_TEST_SIZE", size }, { "ARKEYAN_LAUNCHER_TEST_INSTALL", "layout" },
+            { "ARKEYAN_LAUNCHER_TEST_DROP", "" } });
         SDL_IOStream* log = SDL_IOFromFile((root / "output.log").string().c_str(), "wb");
         const char* arguments[] = { LAUNCHER_TEST_EXE, nullptr };
         SDL_PropertiesID properties = SDL_CreateProperties();
@@ -3144,10 +3146,10 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
         EXPECT(LoadLauncherConfig(ini.string())["racing"]["iso"] == disc.string());
         EXPECT(config["video"]["fps_limit"] == "60");
         EXPECT(std::find(launch.variables.begin(), launch.variables.end(),
-                   std::pair<std::string, std::string>{ "SKY_SETTINGS", ini.string() }) != launch.variables.end());
+                   std::pair<std::string, std::string>{ "ARKEYAN_SETTINGS", ini.string() }) != launch.variables.end());
         // A real subprocess refuses any argument and checks that it received the saved Racing source.
         launch.runtime = self;
-        launch.variables.emplace_back("SKY_RACING_LAUNCH_CHECK", disc.string());
+        launch.variables.emplace_back("ARKEYAN_RACING_LAUNCH_CHECK", disc.string());
         GameSession session({ "racing" }, [](const std::string&) { return false; });
         std::string error;
         EXPECT(session.Start("racing", launch, disc.string(), error));
@@ -3174,7 +3176,7 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
         EXPECT(datadir::FromText(launcher_ui::SessionFile(*figures)) == savebackup::Root("racing") / "portal.txt");
     SetActiveGame(active);
     std::map<std::string, std::optional<std::string>> savedPaths;
-    for (const char* key : { "SKY_SAVE_DIR", "SKY_PROFILE_DIR", "SKY_GAMES_DIR" })
+    for (const char* key : { "ARKEYAN_SAVE_DIR", "ARKEYAN_PROFILE_DIR", "ARKEYAN_GAMES_DIR" })
     {
         const char* value = std::getenv(key);
         savedPaths[key] = value != nullptr ? std::optional<std::string>(value) : std::nullopt;
@@ -3182,13 +3184,13 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
     }
     EXPECT(savebackup::Root("racing") == datadir::Game("racing") / "saves");
     const fs::path profile = root / "profile", games = root / "games", saves = root / "save-override";
-    TestSetEnv("SKY_PROFILE_DIR", profile.string().c_str());
-    TestSetEnv("SKY_GAMES_DIR", games.string().c_str());
+    TestSetEnv("ARKEYAN_PROFILE_DIR", profile.string().c_str());
+    TestSetEnv("ARKEYAN_GAMES_DIR", games.string().c_str());
     EXPECT(savebackup::Root("racing") / "nand" == profile / "Racing" / "saves" / "nand");
     EXPECT(datadir::GameFiles("racing") == games / "Racing");
     if (figures)
         EXPECT(datadir::FromText(launcher_ui::SessionFile(*figures)) == profile / "Racing" / "portal.txt");
-    TestSetEnv("SKY_SAVE_DIR", saves.string().c_str());
+    TestSetEnv("ARKEYAN_SAVE_DIR", saves.string().c_str());
     EXPECT(savebackup::Root("racing") / "nand" == saves / "nand");
     if (figures)
         EXPECT(datadir::FromText(launcher_ui::SessionFile(*figures)) == saves / "portal.txt");
@@ -3203,9 +3205,9 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
 
 static int RunChecks(int argc, char** argv)
 {
-    if (const char* expected = std::getenv("SKY_RACING_LAUNCH_CHECK"))
+    if (const char* expected = std::getenv("ARKEYAN_RACING_LAUNCH_CHECK"))
     {
-        const char* settings = std::getenv("SKY_SETTINGS");
+        const char* settings = std::getenv("ARKEYAN_SETTINGS");
         return argc == 1 && settings != nullptr && LoadLauncherConfig(settings)["racing"]["iso"] == expected ? 0 : 2;
     }
     if (argc == 3 && std::string_view(argv[1]) == "--channel-switch")
@@ -3214,7 +3216,7 @@ static int RunChecks(int argc, char** argv)
         printf("%d channel switch failures\n", g_failures);
         return g_failures == 0 ? 0 : 1;
     }
-    if (argc >= 3 && getenv("SKY_LAUNCHER_TEST_LEVEL_NAMES_ONLY") != nullptr)
+    if (argc >= 3 && getenv("ARKEYAN_LAUNCHER_TEST_LEVEL_NAMES_ONLY") != nullptr)
     {
         int failures = LevelNameChecks(argv[2]) + LuxImageChecks();
         if (std::string_view(argv[1]) != "--no-disc")
@@ -3222,7 +3224,7 @@ static int RunChecks(int argc, char** argv)
         return failures == 0 ? 0 : 1;
     }
     if (argc == 2 && std::string_view(argv[1]) == "--portal-probe" &&
-        std::getenv("SKY_FAKE_PROBE_CLOSED_OUTPUT") != nullptr)
+        std::getenv("ARKEYAN_FAKE_PROBE_CLOSED_OUTPUT") != nullptr)
     {
         std::fclose(stdout);
         std::fclose(stderr);
@@ -3245,16 +3247,16 @@ static int RunChecks(int argc, char** argv)
         auto set = [&](const char* key, const std::string& value) { TestSetEnv(key, value.c_str()); };
         set("SDL_VIDEO_DRIVER", "offscreen");
         set("SDL_AUDIO_DRIVER", "dummy");
-        set("SKYLANDERS_DATA", (root / "data").string());
-        set("SKY_LAUNCHER_DATA", (root / "launcher").string());
-        set("SKY_COLLECTION", (root / "collection").string());
-        set("SKY_SAVE_DIR", (root / "saves").string());
-        set("SKY_LAUNCHER_NO_UPDATE_CHECK", "1");
-        set("SKY_LAUNCHER_SHOTS", (root / "shots").string());
-        set("SKY_LAUNCHER_TEST_GAMETABS", "racing");
+        set("ARKEYAN_DATA", (root / "data").string());
+        set("ARKEYAN_LAUNCHER_DATA", (root / "launcher").string());
+        set("ARKEYAN_COLLECTION", (root / "collection").string());
+        set("ARKEYAN_SAVE_DIR", (root / "saves").string());
+        set("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
+        set("ARKEYAN_LAUNCHER_SHOTS", (root / "shots").string());
+        set("ARKEYAN_LAUNCHER_TEST_GAMETABS", "racing");
         const std::string ini = (root / "launcher.ini").string();
-        set("SKY_LAUNCHER_INI", ini);
-        set("SKY_SETTINGS", ini);
+        set("ARKEYAN_LAUNCHER_INI", ini);
+        set("ARKEYAN_SETTINGS", ini);
         LauncherConfig config;
         config["launcher"]["music"] = "0";
         EXPECT(SaveLauncherConfig(ini, config));
@@ -3279,18 +3281,18 @@ static int RunChecks(int argc, char** argv)
         set("SDL_VIDEO_DRIVER", "offscreen");
         set("SDL_AUDIO_DRIVER", "dummy");
         set("SDL_AUDIO_DISK_OUTPUT_FILE", "/dev/null");
-        set("SKYLANDERS_DATA", (root / "data").string());
-        set("SKY_LAUNCHER_DATA", (root / "launcher").string());
-        set("SKY_COLLECTION", (root / "collection").string());
-        set("SKY_SAVE_DIR", (root / "save").string());
-        set("SKY_LOG", (root / "game.log").string());
-        set("SKY_LAUNCHER_NO_UPDATE_CHECK", "1");
-        set("SKY_LAUNCHER_LANGUAGE", argv[4]);
-        set("SKY_LAUNCHER_SHOTS", (root / "shots").string());
-        set("SKY_LAUNCHER_TEST_FPS_FALLBACK", "1");
+        set("ARKEYAN_DATA", (root / "data").string());
+        set("ARKEYAN_LAUNCHER_DATA", (root / "launcher").string());
+        set("ARKEYAN_COLLECTION", (root / "collection").string());
+        set("ARKEYAN_SAVE_DIR", (root / "save").string());
+        set("ARKEYAN_LOG", (root / "game.log").string());
+        set("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
+        set("ARKEYAN_LAUNCHER_LANGUAGE", argv[4]);
+        set("ARKEYAN_LAUNCHER_SHOTS", (root / "shots").string());
+        set("ARKEYAN_LAUNCHER_TEST_FPS_FALLBACK", "1");
         const std::string ini = (root / "launcher.ini").string();
-        set("SKY_LAUNCHER_INI", ini);
-        set("SKY_SETTINGS", ini);
+        set("ARKEYAN_LAUNCHER_INI", ini);
+        set("ARKEYAN_SETTINGS", ini);
         LauncherConfig config;
         config["launcher"]["experimental_superchargers"] = "1";
         config["launcher"]["frame_rates"] = "1";
@@ -3318,18 +3320,18 @@ static int RunChecks(int argc, char** argv)
         set("SDL_VIDEO_DRIVER", "offscreen");
         set("SDL_AUDIO_DRIVER", "dummy");
         set("SDL_AUDIO_DISK_OUTPUT_FILE", "/dev/null");
-        set("SKYLANDERS_DATA", (root / "data").string());
-        set("SKY_LAUNCHER_DATA", (root / "launcher").string());
-        set("SKY_COLLECTION", (root / "collection").string());
-        set("SKY_SAVE_DIR", (root / "save").string());
-        set("SKY_LOG", (root / "game.log").string());
-        set("SKY_LAUNCHER_NO_UPDATE_CHECK", "1");
-        set("SKY_LAUNCHER_LANGUAGE", "en");
-        set("SKY_LAUNCHER_SHOTS", (root / "shots").string());
-        set("SKY_LAUNCHER_TEST_GPU_BACKEND", "vulkan");
+        set("ARKEYAN_DATA", (root / "data").string());
+        set("ARKEYAN_LAUNCHER_DATA", (root / "launcher").string());
+        set("ARKEYAN_COLLECTION", (root / "collection").string());
+        set("ARKEYAN_SAVE_DIR", (root / "save").string());
+        set("ARKEYAN_LOG", (root / "game.log").string());
+        set("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
+        set("ARKEYAN_LAUNCHER_LANGUAGE", "en");
+        set("ARKEYAN_LAUNCHER_SHOTS", (root / "shots").string());
+        set("ARKEYAN_LAUNCHER_TEST_GPU_BACKEND", "vulkan");
         const std::string ini = (root / "launcher.ini").string();
-        set("SKY_LAUNCHER_INI", ini);
-        set("SKY_SETTINGS", ini);
+        set("ARKEYAN_LAUNCHER_INI", ini);
+        set("ARKEYAN_SETTINGS", ini);
         LauncherConfig config;
         config["launcher"]["experimental_superchargers"] = "1";
         config[GameVideoSection(game->id)]["fps_limit"] = "30";
@@ -3360,10 +3362,10 @@ static int RunChecks(int argc, char** argv)
                         "       ArkeyanLauncherTest --no-disc <scratch dir>\n");
         return 2;
     }
-    // The text the windows are checked against is English, whatever language the computer is in (SKY_LAUNCHER_TEST_LANGUAGE=fr
+    // The text the windows are checked against is English, whatever language the computer is in (ARKEYAN_LAUNCHER_TEST_LANGUAGE=fr
     // only takes screenshots in another language: the text checks then fail).
-    const char* testLanguage = arkeyanenv::Get("SKY_LAUNCHER_TEST_LANGUAGE");
-    SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "SKY_LAUNCHER_LANGUAGE",
+    const char* testLanguage = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_LANGUAGE");
+    SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_LANGUAGE",
         testLanguage != nullptr && *testLanguage != 0 ? testLanguage : "en", true);
     std::filesystem::path iso = noDisc ? std::filesystem::path() : std::filesystem::path(argv[1]);
     std::filesystem::path scratch = std::filesystem::path(argv[2]) / "launcher_test";
@@ -3411,7 +3413,7 @@ static int RunChecks(int argc, char** argv)
             RecordInstalledGame(installed, "identity", text(legacy), "0.7.3");
             if (native)
             {
-                TestSetEnv("SKY_LAUNCHER_LOG_DIR", text(folder / "logs").c_str());
+                TestSetEnv("ARKEYAN_LAUNCHER_LOG_DIR", text(folder / "logs").c_str());
                 const auto run = RunGame(FindInstalledGame(installed, "identity").runtime, "--identity-runtime");
                 EXPECT(run.started && run.exitCode == 23);
             }
@@ -3433,7 +3435,7 @@ static int RunChecks(int argc, char** argv)
             {
                 const auto run = RunGame(FindInstalledGame(installed, "identity").runtime, "--identity-runtime");
                 EXPECT(run.started && run.exitCode == 23);
-                TestUnsetEnv("SKY_LAUNCHER_LOG_DIR");
+                TestUnsetEnv("ARKEYAN_LAUNCHER_LOG_DIR");
             }
             EXPECT(std::filesystem::exists(link.file / "Contents" / "MacOS" / "launch"));
             std::string shortcutScript;
@@ -3446,9 +3448,9 @@ static int RunChecks(int argc, char** argv)
             EXPECT(FindInstalledGame(installed, "identity").runtime == text(executable(current)));
             RecordInstalledGame(installed, "identity", text(executable(legacy)), "beta");
             EXPECT(FindInstalledGame(installed, "identity").runtime == text(executable(current)));
-            TestSetEnv("SKY_LAUNCHER_RUNTIME", text(current).c_str());
+            TestSetEnv("ARKEYAN_LAUNCHER_RUNTIME", text(current).c_str());
             EXPECT(FindRuntime(identity, {}, true) == text(executable(current)));
-            TestUnsetEnv("SKY_LAUNCHER_RUNTIME");
+            TestUnsetEnv("ARKEYAN_LAUNCHER_RUNTIME");
             RecordInstalledGame(installed, "identity", text(current), "beta");
             std::filesystem::remove_all(current);
             make(executable(legacy));
@@ -3463,31 +3465,31 @@ static int RunChecks(int argc, char** argv)
         return (long long)std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start).count();
     };
 
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_I18N_ONLY") != nullptr) // only the languages (quick to rerun)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_I18N_ONLY") != nullptr) // only the languages (quick to rerun)
     {
         int failures = I18nChecks();
         return failures == 0 ? 0 : 1;
     }
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_NAVIGATION_ONLY") !=
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_NAVIGATION_ONLY") !=
         nullptr) // only the navigation model and the pad walk (quick to rerun)
     {
         int failures = NavigationChecks();
         PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
         return failures + g_failures == 0 ? 0 : 1;
     }
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_MUSIC_ONLY") != nullptr) // only the game music (quick to rerun)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_MUSIC_ONLY") != nullptr) // only the game music (quick to rerun)
         return MusicChecks(scratch) == 0 ? 0 : 1;
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_PROFILES_ONLY") != nullptr) // only the player profiles (quick to rerun)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_PROFILES_ONLY") != nullptr) // only the player profiles (quick to rerun)
         return ProfilesChecks(scratch) == 0 ? 0 : 1;
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_ONLINE_UI_ONLY") != nullptr)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_ONLINE_UI_ONLY") != nullptr)
         return OnlineUiChecks(scratch / "online-ui") == 0 ? 0 : 1;
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_ONLINE_ONLY") != nullptr) // only the online room (quick to rerun)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_ONLINE_ONLY") != nullptr) // only the online room (quick to rerun)
         return OnlineChecks(scratch / "online") == 0 ? 0 : 1;
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_SHELL_ONLY") != nullptr)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_SHELL_ONLY") != nullptr)
         return ShellChecks(scratch) == 0 ? 0 : 1;
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_SETTINGS_ONLY") != nullptr)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_SETTINGS_ONLY") != nullptr)
         return SettingsChecks(scratch / "settings") == 0 ? 0 : 1;
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_PERSISTENCE_ONLY") != nullptr)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_PERSISTENCE_ONLY") != nullptr)
     {
         SourceFailureChecks(scratch);
         ConfigPersistenceChecks(scratch);
@@ -3495,40 +3497,45 @@ static int RunChecks(int argc, char** argv)
         SyntheticCopyChecks(scratch);
         return g_failures == 0 ? 0 : 1;
     }
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_COLLECTION_ONLY") != nullptr)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_COLLECTION_ONLY") != nullptr)
     {
         CollectionChecks(scratch);
         SweepChecks(scratch);
         StarterPackChecks();
         return g_failures == 0 ? 0 : 1;
     }
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_TOYBOX_ONLY") != nullptr) // only the Toy Box window's link (quick to rerun)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_TOYBOX_ONLY") !=
+        nullptr) // only the Toy Box window's link (quick to rerun)
         return ToyboxLinkChecks(scratch / "toybox-link") == 0 ? 0 : 1;
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_INSTANCE_ONLY") !=
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_INSTANCE_ONLY") !=
         nullptr) // only one launcher per data folder (quick to rerun)
         return SingleInstanceChecks(scratch / "instance") == 0 ? 0 : 1;
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_PORTABLE_ONLY") != nullptr) // only "Export a portable copy" (quick to rerun)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_PORTABLE_ONLY") !=
+        nullptr) // only "Export a portable copy" (quick to rerun)
         return PortableChecks(scratch) == 0 ? 0 : 1;
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_UNINSTALL_ONLY") != nullptr) // only "Uninstall everything" (quick to rerun)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_UNINSTALL_ONLY") !=
+        nullptr) // only "Uninstall everything" (quick to rerun)
     {
         int failures = UninstallChecks(scratch);
         printf("%d failures\n", failures);
         return failures == 0 ? 0 : 1;
     }
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_COPY_ONLY") != nullptr) // only "Copy the game data" (quick to rerun)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_COPY_ONLY") != nullptr) // only "Copy the game data" (quick to rerun)
     {
         int failures = CopyChecks(scratch, iso.string(),
-            arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") != nullptr ? arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO")
-                                                                       : "");
+            arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_GIANTS_ISO") != nullptr
+                ? arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_GIANTS_ISO")
+                : "");
         printf("%d failures\n", failures);
         return failures == 0 ? 0 : 1;
     }
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_KIT_ONLY") !=
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_KIT_ONLY") !=
         nullptr) // only "The kit follows the launcher" (quick to rerun)
     {
         KitFlowChecks(scratch, iso.string(),
-            arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") != nullptr ? arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO")
-                                                                       : "");
+            arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_GIANTS_ISO") != nullptr
+                ? arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_GIANTS_ISO")
+                : "");
         printf("%d failures\n", g_failures);
         return g_failures == 0 ? 0 : 1;
     }
@@ -3538,16 +3545,16 @@ static int RunChecks(int argc, char** argv)
     ConfigPersistenceChecks(scratch);
     FolderMigrationChecks(scratch);
     SyntheticCopyChecks(scratch);
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_LIFECYCLE_ONLY") != nullptr)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_LIFECYCLE_ONLY") != nullptr)
         return g_failures == 0 ? 0 : 1;
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_AUDIT_ONLY") == nullptr)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_AUDIT_ONLY") == nullptr)
         InstallCardChecks(scratch);
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_INSTALL_CARD_ONLY") != nullptr)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_INSTALL_CARD_ONLY") != nullptr)
         return g_failures == 0 ? 0 : 1;
     CollectionChecks(scratch);
     SweepChecks(scratch);
     StarterPackChecks();
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_AUDIT_ONLY") != nullptr)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_AUDIT_ONLY") != nullptr)
         return g_failures == 0 ? 0 : 1;
     PictureChecks(scratch);
     HoldChecks();
@@ -3602,7 +3609,7 @@ static int RunChecks(int argc, char** argv)
     {
         // A denied listening socket must not let a room assertion abort unrelated checks.
         SDL_Environment* environment = SDL_CreateEnvironment(true);
-        SDL_SetEnvironmentVariable(environment, "SKY_LAUNCHER_TEST_ONLINE_ONLY", "1", true);
+        SDL_SetEnvironmentVariable(environment, "ARKEYAN_LAUNCHER_TEST_ONLINE_ONLY", "1", true);
         const std::string folder = (scratch / "online").string();
         const char* arguments[] = { argv[0], "--no-disc", folder.c_str(), nullptr };
         const SDL_PropertiesID properties = SDL_CreateProperties();
@@ -3721,13 +3728,13 @@ static int RunChecks(int argc, char** argv)
         EXPECT(fallback[GameVideoSection("giants")]["fps_auto_fallback"] == "0");
     }
 
-    TestUnsetEnv("SKY_LAUNCHER_WINDOW_TITLE");
+    TestUnsetEnv("ARKEYAN_LAUNCHER_WINDOW_TITLE");
     EXPECT(LauncherWindowTitle() == "Arkeyan Launcher");
-    TestSetEnv("SKY_LAUNCHER_WINDOW_TITLE", "Arkeyan Launcher - 123");
+    TestSetEnv("ARKEYAN_LAUNCHER_WINDOW_TITLE", "Arkeyan Launcher - 123");
     EXPECT(LauncherWindowTitle() == "Arkeyan Launcher - 123");
-    TestSetEnv("SKY_LAUNCHER_WINDOW_TITLE", "");
+    TestSetEnv("ARKEYAN_LAUNCHER_WINDOW_TITLE", "");
     EXPECT(LauncherWindowTitle() == "Arkeyan Launcher");
-    TestUnsetEnv("SKY_LAUNCHER_WINDOW_TITLE");
+    TestUnsetEnv("ARKEYAN_LAUNCHER_WINDOW_TITLE");
 
     if (!noDisc)
         g_failures += LevelNameDiscChecks();
@@ -3788,7 +3795,7 @@ static int RunChecks(int argc, char** argv)
             art::JoinLanguages(held.voice).c_str());
         EXPECT(held.text.size() == 10 && held.voice.size() == 10);
     }
-    if (const char* europeIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_SWAPFORCE_EU_ISO");
+    if (const char* europeIso = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_SWAPFORCE_EU_ISO");
         europeIso != nullptr && FindGame("swapforce") != nullptr)
     {
         GameSourceCheck europe = CheckGameSource(europeIso, *FindGame("swapforce"));
@@ -3797,26 +3804,26 @@ static int RunChecks(int argc, char** argv)
         EXPECT(europe.status == GameSourceStatus::Ok && art::JoinLanguages(europe.languages.text) == "es,it" &&
                art::JoinLanguages(europe.languages.voice) == "es,it");
     }
-    // A Trap Team disc (SKY_LAUNCHER_TEST_TRAPTEAM_ISO) and the languages it holds (SKY_LAUNCHER_TEST_TRAPTEAM_LANGUAGES, "fr,nl"):
+    // A Trap Team disc (ARKEYAN_LAUNCHER_TEST_TRAPTEAM_ISO) and the languages it holds (ARKEYAN_LAUNCHER_TEST_TRAPTEAM_LANGUAGES, "fr,nl"):
     // the text and the voices, read from the entries of its archives.
-    if (const char* trapIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_TRAPTEAM_ISO");
+    if (const char* trapIso = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_TRAPTEAM_ISO");
         trapIso != nullptr && FindGame("trapteam") != nullptr)
     {
         GameSourceCheck trap = CheckGameSource(trapIso, *FindGame("trapteam"));
         printf("Trap Team languages: text %s, voices %s\n", art::JoinLanguages(trap.languages.text).c_str(),
             art::JoinLanguages(trap.languages.voice).c_str());
-        const char* expected = arkeyanenv::Get("SKY_LAUNCHER_TEST_TRAPTEAM_LANGUAGES");
+        const char* expected = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_TRAPTEAM_LANGUAGES");
         EXPECT(trap.status == GameSourceStatus::Ok && expected != nullptr &&
                art::JoinLanguages(trap.languages.text) == expected &&
                art::JoinLanguages(trap.languages.voice) == expected);
     }
-    // SuperChargers' European disc (SKY_LAUNCHER_TEST_SUPERCHARGERS_ISO) holds English and German, its French and Dutch
-    // one (SKY_LAUNCHER_TEST_SUPERCHARGERS_FR_NL_ISO, a release of its own) and Imaginators' French and Dutch one
-    // (SKY_LAUNCHER_TEST_IMAGINATORS_ISO) French and Dutch: archives/<name>_<code>.pak, text and voices.
+    // SuperChargers' European disc (ARKEYAN_LAUNCHER_TEST_SUPERCHARGERS_ISO) holds English and German, its French and Dutch
+    // one (ARKEYAN_LAUNCHER_TEST_SUPERCHARGERS_FR_NL_ISO, a release of its own) and Imaginators' French and Dutch one
+    // (ARKEYAN_LAUNCHER_TEST_IMAGINATORS_ISO) French and Dutch: archives/<name>_<code>.pak, text and voices.
     for (const auto& [variable, id, expected, release] :
-        { std::tuple{ "SKY_LAUNCHER_TEST_SUPERCHARGERS_ISO", "superchargers", "en,de", size_t(0) },
-            std::tuple{ "SKY_LAUNCHER_TEST_SUPERCHARGERS_FR_NL_ISO", "superchargers", "fr,nl", size_t(1) },
-            std::tuple{ "SKY_LAUNCHER_TEST_IMAGINATORS_ISO", "imaginators", "fr,nl", size_t(0) } })
+        { std::tuple{ "ARKEYAN_LAUNCHER_TEST_SUPERCHARGERS_ISO", "superchargers", "en,de", size_t(0) },
+            std::tuple{ "ARKEYAN_LAUNCHER_TEST_SUPERCHARGERS_FR_NL_ISO", "superchargers", "fr,nl", size_t(1) },
+            std::tuple{ "ARKEYAN_LAUNCHER_TEST_IMAGINATORS_ISO", "imaginators", "fr,nl", size_t(0) } })
         if (const char* later = arkeyanenv::Get(variable))
         {
             GameSourceCheck check = CheckGameSource(later, *FindGame(id));
@@ -3911,11 +3918,11 @@ static int RunChecks(int argc, char** argv)
         printf("  %s: %zu of %zu scenes, read in %lld ms\n", id, cachedScenes, art::SceneNames(id).size(),
             milliseconds(scenesBegan));
         EXPECT(cachedScenes == art::SceneNames(id).size() && art::ScenesRead(id));
-        // The achievements the disc check caches (game_progress.h), then what the game recorded: its own data folder, not SKY_SAVE_DIR.
+        // The achievements the disc check caches (game_progress.h), then what the game recorded: its own data folder, not ARKEYAN_SAVE_DIR.
         {
-            const char* saveDir = getenv("SKY_SAVE_DIR");
+            const char* saveDir = getenv("ARKEYAN_SAVE_DIR");
             std::string savedSaveDir = saveDir != nullptr ? saveDir : "";
-            TestUnsetEnv("SKY_SAVE_DIR");
+            TestUnsetEnv("ARKEYAN_SAVE_DIR");
             std::filesystem::path cache = AchievementCacheFolder(id);
             std::vector<uint8_t> xex = gameDisc.ReadAll("default.xex");
             EXPECT(!cache.empty() && !achievements::CacheIsCurrent(cache, "k") &&
@@ -3947,7 +3954,7 @@ static int RunChecks(int argc, char** argv)
                 EXPECT(french.rows.size() == achievementCount && french.unlocked == 2 && differ > 0);
             }
             if (!savedSaveDir.empty())
-                TestSetEnv("SKY_SAVE_DIR", savedSaveDir.c_str());
+                TestSetEnv("ARKEYAN_SAVE_DIR", savedSaveDir.c_str());
         }
         if (std::string_view(id) == "swapforce")
             return;
@@ -3970,10 +3977,10 @@ static int RunChecks(int argc, char** argv)
         }
     };
     printf("Disc pictures:\n");
-    std::string dataBefore = getenv("SKYLANDERS_DATA") != nullptr ? getenv("SKYLANDERS_DATA") : "";
-    TestSetEnv("SKYLANDERS_DATA", (scratch / "art-data").string().c_str());
+    std::string dataBefore = getenv("ARKEYAN_DATA") != nullptr ? getenv("ARKEYAN_DATA") : "";
+    TestSetEnv("ARKEYAN_DATA", (scratch / "art-data").string().c_str());
     artChecks("ssa", iso.string(), 70, 38);
-    if (const char* giantsIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO"); giantsIso != nullptr)
+    if (const char* giantsIso = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_GIANTS_ISO"); giantsIso != nullptr)
     {
         artChecks("giants", giantsIso, 123, 45);
         // The rule for a toy: the newest cached game's picture, independent of the viewed game.
@@ -3988,7 +3995,7 @@ static int RunChecks(int argc, char** argv)
             EXPECT(collection::PortraitPath("ssa", *jetVac).ends_with("eagle.png"));
         }
     }
-    if (const char* swapIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_SWAPFORCE_ISO"); swapIso != nullptr)
+    if (const char* swapIso = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_SWAPFORCE_ISO"); swapIso != nullptr)
     {
         artChecks("swapforce", swapIso, 150, 39);
         // Swap Force's own toys have cached art here.
@@ -4017,7 +4024,8 @@ static int RunChecks(int argc, char** argv)
                    black * 20 >= opaque);
         }
     }
-    if (const char* imaginatorsIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_IMAGINATORS_ISO"); imaginatorsIso != nullptr)
+    if (const char* imaginatorsIso = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_IMAGINATORS_ISO");
+        imaginatorsIso != nullptr)
     {
         DiscFileSystem gameDisc;
         EXPECT(gameDisc.Open(imaginatorsIso));
@@ -4057,9 +4065,9 @@ static int RunChecks(int argc, char** argv)
         }
     }
     if (dataBefore.empty())
-        TestUnsetEnv("SKYLANDERS_DATA");
+        TestUnsetEnv("ARKEYAN_DATA");
     else
-        TestSetEnv("SKYLANDERS_DATA", dataBefore.c_str());
+        TestSetEnv("ARKEYAN_DATA", dataBefore.c_str());
 
     WriteFile(scratch / "locked.iso", RandomBytes(4096));
     std::filesystem::permissions(scratch / "locked.iso", std::filesystem::perms::none);
@@ -4073,8 +4081,8 @@ static int RunChecks(int argc, char** argv)
         EXPECT(status != GameSourceStatus::Ok);
     }
 
-    // The Giants disc (optional: SKY_LAUNCHER_TEST_GIANTS_ISO): its own game accepts it, Spyro's Adventure says it is another game.
-    if (const char* giantsIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO");
+    // The Giants disc (optional: ARKEYAN_LAUNCHER_TEST_GIANTS_ISO): its own game accepts it, Spyro's Adventure says it is another game.
+    if (const char* giantsIso = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_GIANTS_ISO");
         giantsIso != nullptr && giants != nullptr)
     {
         printf("Giants disc image:\n");
@@ -4090,7 +4098,7 @@ static int RunChecks(int argc, char** argv)
         printf("The sidebar line through an install and an update:\n");
         SidebarChecks(scratch, iso.string(), giantsIso);
     }
-    if (const char* swapIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_SWAPFORCE_ISO");
+    if (const char* swapIso = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_SWAPFORCE_ISO");
         swapIso != nullptr && swapForce != nullptr)
     {
         printf("Swap Force disc image:\n");
@@ -4103,18 +4111,20 @@ static int RunChecks(int argc, char** argv)
         if (giants != nullptr)
             EXPECT(CheckGameSource(swapIso, *giants).status == GameSourceStatus::WrongGame);
         EXPECT(CheckGameSource(iso.string(), *swapForce).status == GameSourceStatus::WrongGame);
-        if (const char* giantsIso = arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO"); giantsIso != nullptr)
+        if (const char* giantsIso = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_GIANTS_ISO"); giantsIso != nullptr)
             EXPECT(CheckGameSource(giantsIso, *swapForce).status == GameSourceStatus::WrongGame);
         printf("  accepted by its own game, refused by the others\n");
     }
     printf("The kit follows the launcher:\n");
     KitFlowChecks(scratch, iso.string(),
-        arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") != nullptr ? arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO")
-                                                                   : "");
+        arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_GIANTS_ISO") != nullptr
+            ? arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_GIANTS_ISO")
+            : "");
     printf("Copy the game data:\n");
     g_failures += CopyChecks(scratch, iso.string(),
-        arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO") != nullptr ? arkeyanenv::Get("SKY_LAUNCHER_TEST_GIANTS_ISO")
-                                                                   : "");
+        arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_GIANTS_ISO") != nullptr
+            ? arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_GIANTS_ISO")
+            : "");
     printf("The seats' X in the window:\n");
     SeatXChecks(scratch);
     NavChecks(scratch, iso.string());
@@ -4239,7 +4249,7 @@ static int RunChecks(int argc, char** argv)
     EXPECT(videoBack["video"]["aspect"] == "16:9" && videoBack["video"]["texture_packs"] == "0" &&
            videoBack["video"]["texture_dump"] == "1");
 
-    if (arkeyanenv::Get("SKY_LAUNCHER_TEST_KEEP") == nullptr)
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_KEEP") == nullptr)
         std::filesystem::remove_all(scratch);
     printf(g_failures == 0 ? "All launcher checks passed\n" : "%d launcher check(s) failed\n", g_failures);
     return g_failures == 0 ? 0 : 1;
@@ -4250,7 +4260,7 @@ int main(int argc, char** argv)
     // Unbuffered: a check that ends the process early still leaves every line before it in the log.
     setvbuf(stdout, nullptr, _IONBF, 0);
     // The Windows Defender notice would hold every scripted install and update on Windows (defender_notice.cpp).
-    SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "SKY_LAUNCHER_NO_DEFENDER_NOTICE", "1", true);
+    SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_NO_DEFENDER_NOTICE", "1", true);
     try
     {
         return RunChecks(argc, argv);

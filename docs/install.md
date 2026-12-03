@@ -15,7 +15,7 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
    (`games=` in its `kit.txt`; a kit without it builds Spyro's Adventure only), INSTALL first downloads the kit of the
    launcher's own release: the checklist starts with **Downloading the game tools** (a bar in MB,
    retry with **Retry**; a failure says "The game tools couldn't be downloaded"). Arkeyan-Builder never runs on a disc its kit
-   cannot build. A kit the player chose (`SKY_LAUNCHER_KIT`, `[launcher] kit=`) is never replaced: if it lacks the game, INSTALL
+   cannot build. A kit the player chose (`ARKEYAN_LAUNCHER_KIT`, `[launcher] kit=`) is never replaced: if it lacks the game, INSTALL
    says "These game tools can't build <game>" and stops. Linux (from 0.3.1) gets
    `skylanders-kit-linux-x64.zip` the same way: its Arkeyan-Builder downloads zig as the compiler, no root needed. See `docs/updates.md`
    for the release it comes from.
@@ -54,11 +54,11 @@ ninth row, **Making the HD textures** (`hdtextures`, weighted like a fifth of an
 disabled. On a game already built the switch runs the step alone (`GameInstaller::StartHdTextures`, no `--out`; log
 `<game folder>/hd-textures.log`, never `install.log`; none of an install's housekeeping). If that step fails, the build is reported as failed (Retry redoes only what is left); turning the switch off in the game's settings lets the next try finish
 without it. Remove game deletes `textures-hd/` with the build (it is not among the folders kept, `game_settings.cpp`), the switch keeps its value, and
-the next install makes the pack again. [V] by `HdTexturesChecks` (`tests/hd_textures_checks.h`, the fake builder) and `SKY_LAUNCHER_TEST_HDTEX` (`docs/launcher_ui.md`).
+the next install makes the pack again. [V] by `HdTexturesChecks` (`tests/hd_textures_checks.h`, the fake builder) and `ARKEYAN_LAUNCHER_TEST_HDTEX` (`docs/launcher_ui.md`).
 
 Cancel stops only the process the launcher started: SIGTERM then SIGKILL after 3 s on macOS and Linux; on Windows
 Arkeyan-Builder runs in a job object, so the compilers it started stop with it (also when the launcher is closed).
-Arkeyan-Builder's output is also written to `install.log` in the game folder. `SKY_LAUNCHER_BUILD_JOBS=N` passes `--jobs N`.
+Arkeyan-Builder's output is also written to `install.log` in the game folder. `ARKEYAN_LAUNCHER_BUILD_JOBS=N` passes `--jobs N`.
 
 ## Games
 
@@ -78,10 +78,10 @@ in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz
 - INSTALL uses the same kit selection and `Arkeyan-Builder --iso <disc.rvz> --out <game folder> --kit <kit>`, progress,
   failure, retry and `@done` handling. The kit must list `racing` in `kit.txt`. The install identity is `rvz-SKNP52`
   (`[install.rvz-SKNP52]`), rather than an XEX hash. The launcher remembers the image in `[racing] iso=`.
-- The built app starts **without arguments**, with `SKY_SETTINGS` pointing to the saved settings. The original RVZ
+- The built app starts **without arguments**, with `ARKEYAN_SETTINGS` pointing to the saved settings. The original RVZ
   remains required. The built game lives in `<data>/Racing/`, or `<games folder>/Racing/`; player data stays in
   `<data>/Racing/`. Saves and `nand/` live in `Racing/saves/`, under the active profile when selected, or under
-  `SKY_SAVE_DIR` when overridden. The virtual portal's seats are written to that saves folder's `portal.txt`.
+  `ARKEYAN_SAVE_DIR` when overridden. The virtual portal's seats are written to that saves folder's `portal.txt`.
 - Racing's settings offer Disc, Saves and Game. Xbox video, keys, audio, language and online settings, XEX metadata,
   achievements extraction, full image checks, copied game data, portable exports and HD textures are skipped or hidden.
   The shared collection and portal pages remain available, using SuperChargers' figure compatibility and seats,
@@ -92,7 +92,7 @@ in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz
   still need validation with the player's disc on each supported system.
 - Synthetic coverage lives in `RacingChecks` in `tests/launcher_test.cpp`: header bounds and malformed data, supported
   and unsupported IDs, cross-platform refusal, registry, collection, settings, paths, builder success/failure and a
-  subprocess that verifies an argument-free launch. `SKY_LAUNCHER_TEST_GAMETABS=racing` captures the three settings
+  subprocess that verifies an argument-free launch. `ARKEYAN_LAUNCHER_TEST_GAMETABS=racing` captures the three settings
   pages; the pad walk includes Racing's Play, Disc, Saves and Game pages.
 
 ### Xbox 360 installation
@@ -133,21 +133,21 @@ list Swap Force makes the launcher fetch the right one first, as for Giants).
 - The shared figure collection serves all three games (the catalogue already holds all six games' toys).
 - Swap Force's disc is "Skylanders - Swap Force (USA, Australia) (En,Fr)": English and French (its Language tab lists the
   languages the disc holds). The install estimate shown is the generic one (`InstallMinutes`); only Giants has its own figure.
-- Verify: `ArkeyanLauncherTest <spyro iso> <scratch>` checks the table and folders; with `SKY_LAUNCHER_TEST_GIANTS_ISO=<giants iso>` it
-  also checks that each disc is accepted by its own game and refused by the other; `SKY_LAUNCHER_TEST_SWAPFORCE_ISO=<swap force iso>`
+- Verify: `ArkeyanLauncherTest <spyro iso> <scratch>` checks the table and folders; with `ARKEYAN_LAUNCHER_TEST_GIANTS_ISO=<giants iso>` it
+  also checks that each disc is accepted by its own game and refused by the other; `ARKEYAN_LAUNCHER_TEST_SWAPFORCE_ISO=<swap force iso>`
   adds the Swap Force disc (accepted by its game, refused by the others, its pictures and portraits read into `SwapForce/`). End to end: see "Testing without the kit".
 
 ## Where things are
 
 | What | Where |
 | --- | --- |
-| The kit | `SKY_LAUNCHER_KIT`, else `[launcher] kit=` in `launcher.ini`, else next to the launcher (next to the `.app` on macOS): `skylanders-kit/`, `ssa-kit/`, `kit/`, or a folder whose name starts with `skylanders-kit` or `ssa-kit` (an unzipped `skylanders-kit-windows-x64`), else the newest `kit/<release tag>/` Arkeyan Launcher downloaded into its data folder. A downloaded kit from a newer release than the one next to the launcher (by its `kit.txt` `version=`), or the only one that builds the game, wins over it. It must hold `Arkeyan-Builder` (`Arkeyan-Builder.exe`), or `SSABuild` (`SSABuild.exe`) in a kit made for 0.4.x launchers. |
+| The kit | `ARKEYAN_LAUNCHER_KIT`, else `[launcher] kit=` in `launcher.ini`, else next to the launcher (next to the `.app` on macOS): `skylanders-kit/`, `ssa-kit/`, `kit/`, or a folder whose name starts with `skylanders-kit` or `ssa-kit` (an unzipped `skylanders-kit-windows-x64`), else the newest `kit/<release tag>/` Arkeyan Launcher downloaded into its data folder. A downloaded kit from a newer release than the one next to the launcher (by its `kit.txt` `version=`), or the only one that builds the game, wins over it. It must hold `Arkeyan-Builder` (`Arkeyan-Builder.exe`), or `SSABuild` (`SSABuild.exe`) in a kit made for 0.4.x launchers. |
 | The kit's version | `build=` (else `version=`) in the kit's `kit.txt`, else Arkeyan-Builder's size and date |
 | What the kit builds, its release | `games=` in `kit.txt` (none: `ssa`); its release is the `kit/<tag>/` folder it was downloaded to, else `version=` |
 | The built game | `<data>/SSA`, or `<games folder>/SSA` when the Games folder is set (see below). Never next to the ISO. |
 | What was built | `[install.<sha256>]` in `launcher.ini`: `runtime=` (the `@done` path), `kit=` (the kit version it was built with) |
 
-Which runtime PLAY starts: `SKY_LAUNCHER_RUNTIME`, else the game built for this disc, else `[launcher] runtime=`, else
+Which runtime PLAY starts: `ARKEYAN_LAUNCHER_RUNTIME`, else the game built for this disc, else `[launcher] runtime=`, else
 the current or legacy runtime name for that game next to the launcher. A runtime set up by hand (the last two) also hides INSTALL.
 
 ### One data folder, "Arkeyan"
@@ -173,7 +173,7 @@ by an older kit, which knows only "Skylanders", uses it too.
 | `launcher.ini` | the settings shared by the launcher and the games |
 | `kit/<release tag>/` | the kits the launcher downloaded |
 | `toolchains/` | the compiler Arkeyan-Builder downloads (Windows) |
-| `logs/` | `skylauncher-game.log` (+ `.prev.log`) and `migration.log` |
+| `logs/` | `arkeyan-game.log` (+ `.prev.log`; `skylauncher-game.log` before 0.10.0) and `migration.log` |
 | `SSA/` | the built game (`Skylanders Spyro's Adventure.app` / `Skylanders Spyro's Adventure.exe`, `game_icon.*`, `fonts/`, `files.sha256`), `textures-hd/` and `gamedata/` unless the Games folder is set; `install.log` + `install.prev.log`, `install-logs/`, `layout.txt`, and its data: `saves/`, `saves-backup/`, `pipelines.bin`, `portal.txt`, `achievements.txt`, `playtime.txt`, `figures/`, `portraits/`, `launcher-cache/`, `textures/`, `textures-dump/`, `SSARecomp.log` (+ `.prev.log`). Giants has its own folder, `Giants/`, with the same layout (`Skylanders Giants.app` / `Skylanders Giants.exe`). |
 
 ### Games folder
@@ -183,8 +183,8 @@ game on another drive: `<games folder>/<Game>` holds the built game (what `--out
 icons, `THIRD_PARTY_NOTICES.md`, `fonts/`, `files.sha256`, the build's work folder), `textures-hd/` and `gamedata/`.
 Everything else stays in `<data>/<Game>` (table above): saves, settings, figures, portraits, logs, `install.log`,
 `install-logs/`, `layout.txt`, `textures/`, `textures-dump/`; the kits and `launcher.ini` stay in the data folder. Empty is
-today's layout. The launcher sets `SKY_GAMES_DIR` for itself, Arkeyan-Builder and the games it starts
-(`ApplyGamesFolder`); `datadir::GameFiles` (shared) answers `<SKY_GAMES_DIR>/<Game>` for the game and the builder.
+today's layout. The launcher sets `ARKEYAN_GAMES_DIR` for itself, Arkeyan-Builder and the games it starts
+(`ApplyGamesFolder`); `datadir::GameFiles` (shared) answers `<ARKEYAN_GAMES_DIR>/<Game>` for the game and the builder.
 `GameFilesFolder` and `GameDataFolder` (`game_install.h`) are the two sides in the launcher.
 
 - **Choosing a folder moves the games** (`src/launcher/games_folder.{h,cpp}`, the window's part `ui/games_folder_page.cpp`),
@@ -197,19 +197,20 @@ today's layout. The launcher sets `SKY_GAMES_DIR` for itself, Arkeyan-Builder an
   every path of `launcher.ini` into a moved entry (`[install.<sha256>] runtime=`, `[<game>] iso=` of the copied game data)
   is rewritten and `games=` saved (`gamesfolder::Record`). A game's emptied folder in the old games folder goes.
 - **Older builds**: a game built by a kit before 0.9.9 reads `textures-hd/` and `gamedata/` in the data folder only. A
-  build records `[install.<sha256>] games_folder=1` when its kit's builder reads `SKY_GAMES_DIR` (`InstallKit::gamesFolder`);
+  build records `[install.<sha256>] games_folder=1` when its kit's builder reads `ARKEYAN_GAMES_DIR` (`InstallKit::gamesFolder`);
   without it, a move leaves those two in place, the launcher keeps looking for them there (`GameFileOf`), and the HD step
-  alone is started with an empty `SKY_GAMES_DIR`.
+  alone is started with an empty `ARKEYAN_GAMES_DIR`.
 - **A missing folder** (an unplugged drive, a deleted folder) at Play or Install: a dialog says "The games folder isn't
   there. Plug in the drive, or choose another folder." with **Retry** and **Use default** (the setting goes; the games on
   the drive are not touched). The builder, the HD step and the game data copy refuse to start while it is missing
   (`GamesFolderMissing`), so nothing is ever built in its place on the system's disk.
 
-**Environment variables.** The launcher reads `SKY_LAUNCHER_<X>` (its own: `SKY_LAUNCHER_DATA`, `SKY_LAUNCHER_INI`, `SKY_LAUNCHER_KIT`...)
-and `SKY_<X>` (shared with the games and Arkeyan-Builder: `SKY_COLLECTION`, `SKY_SAVE_DIR`, `SKY_SETTINGS`...), then the names of earlier
-versions (`SKYLAUNCHER_<X>`, `SSA_LAUNCHER_<X>`, `SSA_<X>`), so every old script keeps working; a variable that is set wins over the
-older names (`src/shared/env.h`). A game the launcher starts gets both names of each variable that is set (`CreateGameEnvironment`: the launcher's own environment is not changed):
-a game built by an older kit reads only the `SSA_` names. `SKYLANDERS_DATA` never changed.
+**Environment variables.** The launcher reads `ARKEYAN_LAUNCHER_<X>` (its own: `ARKEYAN_LAUNCHER_DATA`, `ARKEYAN_LAUNCHER_INI`, `ARKEYAN_LAUNCHER_KIT`...)
+and `ARKEYAN_<X>` (shared with the games and Arkeyan-Builder: `ARKEYAN_COLLECTION`, `ARKEYAN_SAVE_DIR`, `ARKEYAN_SETTINGS`...), then the names of earlier
+versions (`SKY_LAUNCHER_<X>`, `SKYLAUNCHER_<X>`, `SSA_LAUNCHER_<X>`, `SKY_<X>`, `SSA_<X>`; `SKYLANDERS_DATA` for `ARKEYAN_DATA`), so
+every old script keeps working; a variable that is set wins over the older names (`src/shared/env.h`). A game the launcher starts gets
+every name of each variable that is set (`CreateGameEnvironment`: the launcher's own environment is not changed): a game built by a kit
+before 0.10.0 reads only the `SKY_` names, an older one the `SSA_` names.
 
 On Linux the game also gets the system's library path, not Steam's: a launcher added to Steam as a non-Steam game and
 started in Game Mode carries Steam's runtime libraries in `LD_LIBRARY_PATH`, which the game's display drivers loaded
@@ -221,7 +222,7 @@ instead of the system's, so no video driver started (issue #22). `GameLibraryPat
 `install_checklist.cpp`) and shows the steps: open Terminal, paste `xcodebuild -downloadComponent MetalToolchain` (a
 **Copy command** button), wait for it to finish, then Retry.
 
-`SKYLANDERS_DATA` replaces the root (tests). **Portable mode**: a file `portable.txt` next to the launcher (on macOS next to the `.app`) makes `<that folder>/data` the root; `datadir::ApplyPortable()` sets `SKYLANDERS_DATA` to it at the start of `main`, so the games the launcher starts inherit it and no older folder is migrated. `SKY_LAUNCHER_DATA` still replaces the launcher's part of it
+`ARKEYAN_DATA` replaces the root (tests). **Portable mode**: a file `portable.txt` next to the launcher (on macOS next to the `.app`) makes `<that folder>/data` the root; `datadir::ApplyPortable()` sets `ARKEYAN_DATA` to it at the start of `main`, so the games the launcher starts inherit it and no older folder is migrated. `ARKEYAN_LAUNCHER_DATA` still replaces the launcher's part of it
 (the game folder, the kits, the logs). The launcher settings (the gear) > Launcher > **Show in folder** opens the root, and each game's settings > Game > Folders > **Game files** opens its own folder.
 
 **Save backups.** The game's settings > Saves lists the backups the game keeps of its saves (`SSA/saves-backup/<time>/`, see
@@ -238,14 +239,14 @@ in `Skylauncher/` (`games/<sha256>/`, `kit/`; `%LOCALAPPDATA%\Skylauncher` on Wi
 entries are renamed one by one; nothing is overwritten or deleted (a taken name keeps the moved entry as
 `<name>.old-<time>`); a failed rename is copied, checked, then deleted, else left for the next start; an old folder is
 removed only once empty; `launcher.ini` paths into a moved folder are rewritten (the ISO's stays); everything is logged
-in `logs/migration.log`. The full table and rules: ArkeyanRuntime's `docs/settings.md`. A run with `SKYLANDERS_DATA`,
-`SKY_LAUNCHER_DATA`, `SKY_LAUNCHER_INI`, `SKY_SETTINGS`, `SKY_SAVE_DIR` or `SKY_COLLECTION` set never migrates.
+in `logs/migration.log`. The full table and rules: ArkeyanRuntime's `docs/settings.md`. A run with `ARKEYAN_DATA`,
+`ARKEYAN_LAUNCHER_DATA`, `ARKEYAN_LAUNCHER_INI`, `ARKEYAN_SETTINGS`, `ARKEYAN_SAVE_DIR` or `ARKEYAN_COLLECTION` set never migrates.
 
 **Older builds.** A game built by a kit up to 0.3.0 still uses the older folders, which the migration emptied. Installs
 from 0.3.1 on leave `layout.txt` in the game folder. When PLAY starts a game under `SSA/` without it, the launcher points
-it at the new places through variables that build already reads: `SKY_LAUNCHER_INI` (the root's `launcher.ini`),
-`SKY_SAVE_DIR` (`SSA/saves`; that build also keeps `pipelines.bin` and `portal.txt` there), `SKY_LOG` and
-`SKY_PORTRAITS`. A `launcher-cache` it makes again in the old folder is dropped at the next start. UPDATE
+it at the new places through variables that build already reads: `ARKEYAN_LAUNCHER_INI` (the root's `launcher.ini`),
+`ARKEYAN_SAVE_DIR` (`SSA/saves`; that build also keeps `pipelines.bin` and `portal.txt` there), `ARKEYAN_LOG` and
+`ARKEYAN_PORTRAITS`. A `launcher-cache` it makes again in the old folder is dropped at the next start. UPDATE
 rebuilds it with the new kit and ends this.
 
 ### Delete data, uninstall
@@ -258,7 +259,7 @@ Restore uses) and **disabled while the game installs**. The sizes shown next to 
 | Button | Goes | Stays |
 | --- | --- | --- |
 | **Clear caches** (plain button) | `pipelines.bin` (shader cache), `launcher-cache/` (the disc's art), `portraits/`, the game's `*.log` | everything else: the saves too |
-| **Delete saves and data** (held a second) | the saves (`saves/`, or `SKY_SAVE_DIR`), `saves-backup/`, `portal.txt` (the seats of the next session), `achievements.txt` and `playtime.txt` (the unlocked achievements and the play time: they go with the saves), and the caches above | the built game, the disc image, the settings in `launcher.ini`, `textures/`, `figures/`, the shared figure collection |
+| **Delete saves and data** (held a second) | the saves (`saves/`, or `ARKEYAN_SAVE_DIR`), `saves-backup/`, `portal.txt` (the seats of the next session), `achievements.txt` and `playtime.txt` (the unlocked achievements and the play time: they go with the saves), and the caches above | the built game, the disc image, the settings in `launcher.ini`, `textures/`, `figures/`, the shared figure collection |
 | **Remove game** (held a second) | the built game (the game’s `.app` or `.exe`, its libraries and shaders), `install.log` and `install-logs/`, `pipelines.bin`, the game's logs, `textures-hd/`, in the data folder and in the Games folder (whose `<Game>` folder goes once empty); and `[install.<sha256>]` in `launcher.ini`, so the Play page offers INSTALL again | the saves and their backups, `portal.txt`, `achievements.txt`, `playtime.txt`, `textures/`, `figures/`, `launcher-cache/`, `portraits/`, the disc image, the settings |
 | **Reinstall** (held a second) | nothing is deleted: Arkeyan-Builder builds again (incremental) | all of it |
 
@@ -295,13 +296,13 @@ in the Games folder, anything that is not in a game's `<Game>` folder (the list 
 stay."), and the Games folder itself unless it is empty at the end. A Games folder that fails the path rules below (the home folder, a link...) is left.
 
 **Safety, because it deletes** (all in `uninstall.cpp`, and checked again at run time, so a plan cannot be forged):
-- Targets come only from the `Environment`: the data root (`datadir::Root()`), Arkeyan Launcher's data folder (`SKY_LAUNCHER_DATA`), each game's folder
+- Targets come only from the `Environment`: the data root (`datadir::Root()`), Arkeyan Launcher's data folder (`ARKEYAN_LAUNCHER_DATA`), each game's folder
   and its folder in the Games folder (`gamesFolder`, `GameEntry::files`: strictly inside it, never holding the data folders),
   the shared figure folder, the settings file, the Desktop shortcuts and the launcher. Nothing is searched for.
 - A path must be absolute, without `..`, not the filesystem root nor a folder straight under it, not the home folder nor a folder that holds it, not a
   link, and strictly inside the data root or the launcher's data folder (links resolved). The figure folder and the settings file may be
-  elsewhere only because the environment names them (`SKY_COLLECTION`, `SKY_LAUNCHER_INI`). A data folder that fails refuses everything.
-  Saves kept elsewhere (`SKY_SAVE_DIR`) are not ours: left, and said.
+  elsewhere only because the environment names them (`ARKEYAN_COLLECTION`, `ARKEYAN_LAUNCHER_INI`). A data folder that fails refuses everything.
+  Saves kept elsewhere (`ARKEYAN_SAVE_DIR`) are not ours: left, and said.
 - Inside a game's folder a link goes as a link and is never followed; the figure folder is cleaned by name only (its links stay).
 - A game that runs (`saves-backup/game.lock`) or a figure on a running portal stops everything; so does an install or a disc check in the window.
 
@@ -316,14 +317,14 @@ stay."), and the Games folder itself unless it is empty at the end. A Games fold
 A launcher path that is not of this system's kind (not a `.app`, not an `.exe`), a link, a disc image, inside the data folder or in a system folder
 (Linux) is refused: `PlanLauncherRemoval`. When the rest could not run (a game plays) the helper is not started.
 
-**Tests** (`tests/uninstall_test.cpp`, in `ArkeyanLauncherTest`; `SKY_LAUNCHER_TEST_UNINSTALL_ONLY=1` runs only them): scratch trees with each system's
+**Tests** (`tests/uninstall_test.cpp`, in `ArkeyanLauncherTest`; `ARKEYAN_LAUNCHER_TEST_UNINSTALL_ONLY=1` runs only them): scratch trees with each system's
 layout (the paths are pure; the data folder of each system, the shortcut names); the plan with exact sizes and nothing touched; the run without and with
 the tick; disc images, links, the player's own files kept; unsafe roots (`/`, a folder under it, home, a folder holding it, relative, `..`), a forged plan,
 a moved game, a game running; the launcher removal's refusals per system; the commands (Windows decoded back from its encoding); and the macOS and Linux
 helper scripts **run for real** on a dummy bundle or file copied into the scratch folder, with a scratch Trash, on a process that is already gone and on one
 that is still running. The real launcher, the real Trash and the real data folders are never named: `ThisMachine` ignores the real launcher while any of
-`SKYLANDERS_DATA`, `SKY_LAUNCHER_DATA`, `SKY_LAUNCHER_INI` or `SKY_COLLECTION` is set, and takes a dummy only from `SKY_LAUNCHER_UNINSTALL_SELF` (on
-macOS together with `SKY_LAUNCHER_UNINSTALL_TRASH`).
+`ARKEYAN_DATA`, `ARKEYAN_LAUNCHER_DATA`, `ARKEYAN_LAUNCHER_INI` or `ARKEYAN_COLLECTION` is set, and takes a dummy only from `ARKEYAN_LAUNCHER_UNINSTALL_SELF` (on
+macOS together with `ARKEYAN_LAUNCHER_UNINSTALL_TRASH`).
 
 ### Housekeeping
 
@@ -355,7 +356,7 @@ extracted, and the next build then failed in an unclear way. Since 0.8.1 the lau
   **Open the folder**), and **Repair**. Close leaves it until the next start.
 - **Repair** of a kit downloads its release's kit again (the release of its `kit/<tag>/` folder, else of its `kit.txt`'s
   `version=`, else the launcher's own) and unpacks it over the damaged kit, in its place (`DownloadKit`'s `into`), then checks
-  again. A kit the player chose (`SKY_LAUNCHER_KIT`, `[launcher] kit=`) has no Repair: the dialog says to restore the file.
+  again. A kit the player chose (`ARKEYAN_LAUNCHER_KIT`, `[launcher] kit=`) has no Repair: the dialog says to restore the file.
   Repair of a game removes its changed files and runs the game's INSTALL, as UPDATE does; it needs the game's disc (else a
   notification says so).
 - **Before an install** the kit is checked again (quick, with the record): a damaged kit blocks INSTALL and shows the same
@@ -364,7 +365,7 @@ extracted, and the next build then failed in an unclear way. Since 0.8.1 the lau
   downloaded zip with one is unpacked even if the antivirus removed the builder as it was extracted (`HoldsBuilder`): the
   check then names `Arkeyan-Builder.exe` instead of "no kit" or "The download isn't a game kit". When a Repair's new copy is
   taken again, the dialog comes back (no "repaired" notification): the folder needs the exclusion.
-- **Test**: `SKY_LAUNCHER_TEST_KIT_ONLY=1 ArkeyanLauncherTest <spyro iso> <scratch>` runs `InstalledFilesChecks` and the
+- **Test**: `ARKEYAN_LAUNCHER_TEST_KIT_ONLY=1 ArkeyanLauncherTest <spyro iso> <scratch>` runs `InstalledFilesChecks` and the
   `integrity` case of the kit flow (`App::TestIntegrityScript`): a kit next to the launcher that lost its `Arkeyan-Builder` is named at
   start, INSTALL is blocked, Repair unpacks the fake release's kit over it, the install writes the game's list, a changed game
   file is named at the next check and Repair builds the game again. The list format and the checker have their own tests in the
@@ -414,7 +415,7 @@ installed.
 
 The kit's zip keeps the Unix modes of `Arkeyan-Builder` and its `bin/` programs, and `InstallKitZip` restores them, so the
 AppImage runs the downloaded Arkeyan-Builder directly. The game is built in the data folder's `SSA/` (`~/.local/share/Arkeyan/SSA/Skylanders Spyro's Adventure`); PLAY starts it and
-keeps its output in `skylauncher-game.log`, as on the other systems. Arkeyan-Builder caches its compiler (zig) in the data folder's
+keeps its output in `arkeyan-game.log`, as on the other systems. Arkeyan-Builder caches its compiler (zig) in the data folder's
 `toolchains/` (`~/.local/share/Arkeyan/toolchains`).
 
 The real portal needs read and write access to its device node, which udev rules give the logged-in user: `/dev/hidraw*` for Wii, Wii U, PlayStation and PC portals, `/dev/bus/usb/*` for Xbox 360 and Xbox One portals (the rule takes every Activision device, `1430:1F17` and `1430:09AA` included; those also need libusb-1.0, the `libusb-1.0-0` package, which most desktops have):
@@ -427,8 +428,8 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 then unplug and replug the portal. Without it the game's log has `[portal] hid: Linux needs this udev rule ...`.
 
 Tested in containers only (amd64 under Rosetta, Mesa's lavapipe, offscreen): a fake release over `file://`
-(`SKY_LAUNCHER_UPDATE_URL`) with the real kit, INSTALL to PLAY with `SKY_LAUNCHER_TEST_INSTALL=real` and
-`SKY_LAUNCHER_TEST_PLAY=1` (PLAY once the install has finished). Not yet on a Linux desktop or a Steam Deck.
+(`ARKEYAN_LAUNCHER_UPDATE_URL`) with the real kit, INSTALL to PLAY with `ARKEYAN_LAUNCHER_TEST_INSTALL=real` and
+`ARKEYAN_LAUNCHER_TEST_PLAY=1` (PLAY once the install has finished). Not yet on a Linux desktop or a Steam Deck.
 
 ## Code
 
@@ -448,10 +449,10 @@ the pause between events (0.05 s).
 - `ArkeyanLauncherTest` parses events, then runs the fake kit through `GameInstaller` (a failure, a success, a cancel), and
   checks the checklist model on event streams (`tests/shell_test.cpp`).
 - The fake kit prints Arkeyan-Builder's real step ids, titles and order, including the movie pass and the second pass.
-- The screenshot test with `SKY_LAUNCHER_TEST_INSTALL=1` and `SKY_LAUNCHER_KIT=<build>/fake-kit` writes
+- The screenshot test with `ARKEYAN_LAUNCHER_TEST_INSTALL=1` and `ARKEYAN_LAUNCHER_KIT=<build>/fake-kit` writes
   `10-install.png` (INSTALL), `11-installing.png`, `12-installing-compile.png`, `13-install-details.png`,
   `14-install-failed.png`, `15-installed.png` (PLAY after a retry), `16-game-data.png` and `17-install-interrupted.png`.
-  `SKY_LAUNCHER_TEST_INSTALL=real` with the real kit takes a shot every `SKY_LAUNCHER_TEST_EVERY` seconds (default 120).
+  `ARKEYAN_LAUNCHER_TEST_INSTALL=real` with the real kit takes a shot every `ARKEYAN_LAUNCHER_TEST_EVERY` seconds (default 120).
 - The detailed card measures and wraps its actions inside the padding; **Show details** keeps a neighbouring action
   when the row wraps. The card ends above the device pills and grows upward with its message and log, stopping at the
   page's top margin while the log scrolls. The device pills and portal panel keep the ordinary game page's exact rectangles
@@ -461,14 +462,14 @@ the pause between events (0.05 s).
   An interrupted update keeps **Play without updating** for the installed build, without repeating the original download
   estimate; choosing it closes the stopped card and restores **PLAY**. A first install offers neither that estimate
   nor a play action while the card is open.
-- `SKY_LAUNCHER_TEST_INSTALL=layout` captures deterministic Giants display fixtures without a disc or build process:
+- `ARKEYAN_LAUNCHER_TEST_INSTALL=layout` captures deterministic Giants display fixtures without a disc or build process:
   the install states, an interrupted update from 0.8.1 to 0.8.4, a first interruption, failed/interrupted details,
   tools downloading, startup, completion, failure before the first step and a long log, plus Home, Play and Settings controls.
   `ArkeyanLauncherTest` checks rendered action bounds, the card's bottom anchor and unchanged device/panel rectangles in
   English and French at `1024x680`, `1080x720` and `1600x1000`, including failed and interrupted cards with details open.
   The `control-game` and `control-update` fixtures cover the ordinary page and an offered update.
-  Use `SKY_LAUNCHER_LANGUAGE` and `SKY_LAUNCHER_TEST_SIZE` for captures.
-- Try it by hand: `ninja -C build FakeArkeyanBuilder`, then start the launcher with `SKY_LAUNCHER_KIT=$PWD/build/fake-kit`.
+  Use `ARKEYAN_LAUNCHER_LANGUAGE` and `ARKEYAN_LAUNCHER_TEST_SIZE` for captures.
+- Try it by hand: `ninja -C build FakeArkeyanBuilder`, then start the launcher with `ARKEYAN_LAUNCHER_KIT=$PWD/build/fake-kit`.
 
 ## Windows build from a Mac
 

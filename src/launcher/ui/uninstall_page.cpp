@@ -274,7 +274,7 @@ namespace launcher_ui
         }
     }
 
-    // The screens of the screenshot test (SKY_LAUNCHER_TEST_UNINSTALL), in a scratch data tree. Each is captured once settled.
+    // The screens of the screenshot test (ARKEYAN_LAUNCHER_TEST_UNINSTALL), in a scratch data tree. Each is captured once settled.
     void App::TestUninstallScript(uint64_t now)
     {
         switch (m_testStep)

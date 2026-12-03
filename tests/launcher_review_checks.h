@@ -35,14 +35,14 @@ namespace launcher_ui
             fs::create_directories(root);
             for (const char* name : { "HOME", "CFFIXED_USER_HOME", "USERPROFILE" })
                 set(name, root / "home");
-            set("SKYLANDERS_DATA", root / "data");
-            set("SKY_LAUNCHER_DATA", root / "data");
-            set("SKY_LAUNCHER_INI", root / "data" / "launcher.ini");
-            set("SKY_SETTINGS", root / "data" / "settings.ini");
-            set("SKY_COLLECTION", root / "collection");
-            set("SKY_SAVE_DIR", root / "data" / "SSA" / "saves");
-            set("SKY_LAUNCHER_DESKTOP", root / "desktop");
-            TestSetEnv("SKY_LAUNCHER_NO_UPDATE_CHECK", "1");
+            set("ARKEYAN_DATA", root / "data");
+            set("ARKEYAN_LAUNCHER_DATA", root / "data");
+            set("ARKEYAN_LAUNCHER_INI", root / "data" / "launcher.ini");
+            set("ARKEYAN_SETTINGS", root / "data" / "settings.ini");
+            set("ARKEYAN_COLLECTION", root / "collection");
+            set("ARKEYAN_SAVE_DIR", root / "data" / "SSA" / "saves");
+            set("ARKEYAN_LAUNCHER_DESKTOP", root / "desktop");
+            TestSetEnv("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
             TestSetEnv("SDL_VIDEO_DRIVER", "offscreen");
             TestSetEnv("SDL_AUDIO_DRIVER", "dummy");
             LauncherConfig config;
@@ -236,7 +236,7 @@ namespace launcher_ui
             {
                 std::ofstream(root / "release.json")
                     << "{\"tag_name\":\"v99.0.0\",\"body\":\"#\\n###\\n# Title\",\"assets\":[]}";
-                TestSetEnv("SKY_LAUNCHER_UPDATE_URL", TestFileUrl(root / "release.json").c_str());
+                TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", TestFileUrl(root / "release.json").c_str());
                 app.m_updates.Check({});
                 while (app.m_updates.Busy())
                     SDL_Delay(5);
@@ -297,7 +297,7 @@ namespace launcher_ui
                 // place until it is ready, and a card already drawn never looks its picture up again.
                 const fs::path portraits = root / "portraits";
                 fs::create_directories(portraits);
-                set("SKY_PORTRAITS", portraits);
+                set("ARKEYAN_PORTRAITS", portraits);
                 const collection::Toy* eruptor = collection::Catalogue::Get().Find(9);
                 expect(eruptor != nullptr, "catalogue toy");
                 if (eruptor == nullptr)

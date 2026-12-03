@@ -45,7 +45,7 @@ and words, a sheet with three main actions. The look is dorydev's: the colours, 
 - Removed: `figure_file.*` and `figure_collection.*` (the old engine), replaced by `figure_tag`/`figure_crypto`/
   `figure_data` and `collection`.
 - Folder: `collection::Folder()` (`%APPDATA%\Arkeyan\Collection`, `~/Library/Application Support/Arkeyan/Collection`).
-  `SKY_COLLECTION` overrides it (tests, portable installs).
+  `ARKEYAN_COLLECTION` overrides it (tests, portable installs).
 
 ## Swappers (Swap Force): one card, two halves
 
@@ -92,13 +92,13 @@ At the first visit to the page (`CollectionPage::Open`):
 2. The launcher's own earlier state moves once (`[collection] moved=1` in `launcher.ini` records it): favorites
    (`[collection] favourites`, file names) become `collection.json` favorites on the copies; the figures that
    started on the portal (`[portal] place`) become the next session's seats; `[portal] place` is then emptied, because
-   `SKY_PORTAL_PLACE` overrides the session file at the game's start. The old keys are left in `launcher.ini` otherwise.
+   `ARKEYAN_PORTAL_PLACE` overrides the session file at the game's start. The old keys are left in `launcher.ini` otherwise.
 3. The never-played starters the game made on its own (37 of them, one per character) are not the player's: My
    Skylanders hides them (the header counts them), Manage > Tidy moves them to the trash.
 
 ## The portal at the next start
 
-- What the game reads at start is `portal.txt` in its data folder (`SKY_SAVE_DIR` in tests, else the game's folder in
+- What the game reads at start is `portal.txt` in its data folder (`ARKEYAN_SAVE_DIR` in tests, else the game's folder in
   the data root): `<slot> <path>` lines, rewritten by the game at every change. The launcher writes it with seat *i* in
   slot *i* (`WriteSeats`) and reads it back (`ReadSeats`): a figure goes to its slot's seat when it fits, else to the
   first seat that takes it (as the Toy Box does). The seats are per game (`catalogue.json` `games[].seats`):
@@ -138,7 +138,7 @@ At the first visit to the page (`CollectionPage::Open`):
   a taken player seat asks "Swap players?" (`CollectionModel::SwapSeats`; in the Toy Box window the game's `swap`); onto
   any other taken seat it replaces that seat's figure, as a card does.
 - **Taking off**: the X on the tile (**fixed** in #9: `SetNextItemAllowOverlap()` before the tile's button lets the X win
-  where it is; `SKY_LAUNCHER_TEST_SEATX` checks all four seats by mouse, keyboard and pad), Delete or the pad's X on a
+  where it is; `ARKEYAN_LAUNCHER_TEST_SEATX` checks all four seats by mouse, keyboard and pad), Delete or the pad's X on a
   focused tile (or Delete with the mouse over it), the tile's right-click menu ("Take it off", "Choose another", "Open its
   sheet"), or dragging the tile onto the shelf. A seat whose figure is gone shows "Missing figure" and can be emptied.
 - **A tile** (a card, its picture with M round it: 72 points high; M between the tiles): the picture, then three lines: the seat's name (blue while choosing for it), the
@@ -346,28 +346,28 @@ At the first visit to the page (`CollectionPage::Open`):
   file still one seat, Change the bottom, Delete and Undelete of both halves, a lone half deleted alone), **select
   mode's batches** (a swapper by either half and its seat emptied, a figure in use and an item with nothing to reset
   skipped and counted). Seat X: 12 of 12. Everything runs in a scratch
-  folder (`SKY_COLLECTION`, `SKY_SAVE_DIR`, `SKY_MIGRATE_FROM` set by the test).
-- Screenshots: `SKY_LAUNCHER_TEST_COLLECTION=1` with `SKY_LAUNCHER_SHOTS=<dir>` seeds a scratch `SKY_COLLECTION` (it
+  folder (`ARKEYAN_COLLECTION`, `ARKEYAN_SAVE_DIR`, `ARKEYAN_MIGRATE_FROM` set by the test).
+- Screenshots: `ARKEYAN_LAUNCHER_TEST_COLLECTION=1` with `ARKEYAN_LAUNCHER_SHOTS=<dir>` seeds a scratch `ARKEYAN_COLLECTION` (it
   refuses without it) and writes `20-collection` to `61-focus-seat`: the shelf, choosing for Player 1 and for the Magic
   item, the Water filter, the sheet, its Details, the delete dialog, Edit, Add a figure (a later game), Manage (trash,
-  backups), the live portal (`SKY_LAUNCHER_TEST_FAKE_LOCKS=1`), after a delete, Giants' portal, a level-15 Eruptor with its
+  backups), the live portal (`ARKEYAN_LAUNCHER_TEST_FAKE_LOCKS=1`), after a delete, Giants' portal, a level-15 Eruptor with its
   Details (the Hats row) and its Edit with the hat picker, Add a LightCore, a search with no match, a seat nothing goes on, Swap Force's portal with a
   swapper on Player 1, the swapper's sheet, Change the bottom, choosing for Player 1, and a Giants toy's versions (the plain toy, then the versions Giants tells apart, no
   second row with the toy's own name), then the smart search (an element, a level, a typo: `47-` to `49-`), the Filters panel
   (`50-`), the tags with a count (`51-`) and a sort (`52-`), the menus open (`57-` Manage's, `58-` the sheet's, `59-` Put on the portal) and the
-  focus ring on a card and on a seat (`60-`, `61-`), a Trap Team trap's sheet and its Edit (`62-`, `63-`: the villain list and the Evolved switch), then `collection-bottom` with the shelf scrolled to its end and the space under its last row visible. `SKY_LAUNCHER_TEST_COLLECTION=pad` shows the page as a pad player sees it (the legend). With `SKY_LAUNCHER_TEST_SWAPPERS=1` the collection also holds all
-  16 swappers matched and four mixed ones, and `53-all-swappers` (Swap Force's swapper cards; use `SKY_LAUNCHER_TEST_SIZE=1700x1500`
-  to see them all), `54-mixed-swapper-sheet` and `55-add-swapper-versions` are written. Set `SKYLANDERS_DATA`
+  focus ring on a card and on a seat (`60-`, `61-`), a Trap Team trap's sheet and its Edit (`62-`, `63-`: the villain list and the Evolved switch), then `collection-bottom` with the shelf scrolled to its end and the space under its last row visible. `ARKEYAN_LAUNCHER_TEST_COLLECTION=pad` shows the page as a pad player sees it (the legend). With `ARKEYAN_LAUNCHER_TEST_SWAPPERS=1` the collection also holds all
+  16 swappers matched and four mixed ones, and `53-all-swappers` (Swap Force's swapper cards; use `ARKEYAN_LAUNCHER_TEST_SIZE=1700x1500`
+  to see them all), `54-mixed-swapper-sheet` and `55-add-swapper-versions` are written. Set `ARKEYAN_DATA`
   to a folder holding the discs' cached pictures to see them (else the drawn icons). `62-trapteam-greyed` shows figures
   from several games with Trap Team selected, sorted by name, including the later figures greyed on the main shelf.
   `71-select-mode` shows select mode with every card picked and some hidden by a filter, `72-select-delete` its question.
   `73-trophy-sheet` is a Sky Trophy's sheet with the villains it captured, `74-trophy-edit` its Edit. `75-sheet-upgrades`
   and `76-edit-upgrades` show Gill Grunt's upgrades in Giants (the end of the sheet's Details, then of Edit), from a
-  scratch `SKYLANDERS_DATA` holding Giants' `upgrades.json` when it has one.
+  scratch `ARKEYAN_DATA` holding Giants' `upgrades.json` when it has one.
 - `ArkeyanLauncherTest`'s `select` review (issue #187): the bar's Select, a tick and an untick, a Shift range, Select all
   keeping a pick the search hides, one question deleting every pick and emptying its seat, the pad's X on a card and B.
 - End to end with the real game: seats prepared by the launcher, the game started with the same
-  `SKY_COLLECTION`/`SKY_SAVE_DIR`, no `SKY_PORTAL_PLACE`: its log says which figures it took and the launcher shows the
+  `ARKEYAN_COLLECTION`/`ARKEYAN_SAVE_DIR`, no `ARKEYAN_PORTAL_PLACE`: its log says which figures it took and the launcher shows the
   locks while it runs and the stats after.
 
 ## Not done

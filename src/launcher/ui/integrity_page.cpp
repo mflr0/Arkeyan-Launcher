@@ -210,8 +210,8 @@ namespace launcher_ui
 
 namespace launcher_ui
 {
-    // The file check (SKY_LAUNCHER_TEST_KIT=integrity; SKY_LAUNCHER_BASE_PATH holds a kit of the launcher's release whose
-    // files.sha256 lists Arkeyan-Builder, which an antivirus took; SKY_LAUNCHER_UPDATE_URL is a fake release of that tag whose kit,
+    // The file check (ARKEYAN_LAUNCHER_TEST_KIT=integrity; ARKEYAN_LAUNCHER_BASE_PATH holds a kit of the launcher's release whose
+    // files.sha256 lists Arkeyan-Builder, which an antivirus took; ARKEYAN_LAUNCHER_UPDATE_URL is a fake release of that tag whose kit,
     // "kit-repaired", has it): the check at start names the file; INSTALL is blocked with the same dialog; Repair unpacks
     // the release's kit over the damaged one; the install then writes the game's list; a game file changed afterwards is
     // named at the next check, and Repair builds the game again.

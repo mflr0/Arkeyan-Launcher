@@ -287,7 +287,7 @@ namespace launcher_ui
                 const std::string fallbackDefault = SettingGet(m_config, "video", "fps_auto_fallback", GpuDefault);
                 toggle("##fpsautofallback", "fps_auto_fallback", fallbackDefault.c_str());
                 // Offscreen page check: feed the switch through ImGui, then capture the rendered page.
-                if (!m_shots.empty() && LauncherEnv("SKY_LAUNCHER_TEST_FPS_FALLBACK") != nullptr)
+                if (!m_shots.empty() && LauncherEnv("ARKEYAN_LAUNCHER_TEST_FPS_FALLBACK") != nullptr)
                 {
                     static int stage = 0;
                     static uint64_t captureAt = 0;
@@ -331,9 +331,9 @@ namespace launcher_ui
                         Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
                 }
             }
-            // Offscreen page check (SKY_LAUNCHER_TEST_GPU_BACKEND=<value>): the row's write where it is shown, then the page.
+            // Offscreen page check (ARKEYAN_LAUNCHER_TEST_GPU_BACKEND=<value>): the row's write where it is shown, then the page.
             if (!m_shots.empty())
-                if (const char* chosen = LauncherEnv("SKY_LAUNCHER_TEST_GPU_BACKEND"))
+                if (const char* chosen = LauncherEnv("ARKEYAN_LAUNCHER_TEST_GPU_BACKEND"))
                 {
                     static uint64_t captureAt = 0;
                     if (captureAt == 0)
@@ -787,7 +787,7 @@ namespace launcher_ui
             if (ui::ModalActions(&m_portableAsk, Tr("Choose a folder..."), Tr("Cancel")) == ui::ModalResult::Confirm)
             {
                 m_portableAsk = false;
-                if (const char* folder = LauncherEnv("SKY_LAUNCHER_TEST_PORTABLE_DIR")) // tests: no dialog
+                if (const char* folder = LauncherEnv("ARKEYAN_LAUNCHER_TEST_PORTABLE_DIR")) // tests: no dialog
                     StartPortableExport(datadir::FromText(folder));
                 else
                 {
@@ -843,7 +843,7 @@ namespace launcher_ui
         spec.folder = folder;
         spec.name = PortableName(m_s->game.id);
         if (const char* free =
-                LauncherEnv("SKY_LAUNCHER_COPY_FREE_BYTES")) // tests: the room to assume, as for the copy
+                LauncherEnv("ARKEYAN_LAUNCHER_COPY_FREE_BYTES")) // tests: the room to assume, as for the copy
             spec.freeBytes = std::strtoll(free, nullptr, 10);
         m_s->portablePath.clear();
         m_s->portableMessage.clear();

@@ -7,7 +7,7 @@ No telemetry: the only request is `GET https://api.github.com/repos/<repo>/relea
 ## Flow
 
 1. **Check**: at **every** start (the launcher's release and the games' versions, one request each, `[update] last_check` keeps
-   the time), unless `[update] auto_check=0`; and on demand in Settings > Launcher > Check now. `SKY_LAUNCHER_NO_UPDATE_CHECK`
+   the time), unless `[update] auto_check=0`; and on demand in Settings > Launcher > Check now. `ARKEYAN_LAUNCHER_NO_UPDATE_CHECK`
    turns the start-up check off. **Offline, or any failure, is silent**: nothing is shown and nothing is asked again until the
    next start.
 2. The tag (`vX.Y.Z`) is compared, as semver, with the built version (`LAUNCHER_VERSION`, the CMake cache variable the
@@ -89,7 +89,7 @@ kits, so it installs and builds games like a final release.
   "Going back to {version}. Saves and figures made with the test build may not open in it. A copy of them is kept."
   Continue copies the save folders (including save backups), the collection and its metadata, achievements, play time and
   portal choices, plus the other profiles, into dated sibling folders named `<name>-before-<version>-<YYYYMMDD-HHMMSS>`.
-  This includes the locations selected by `SKY_SAVE_DIR` and `SKY_COLLECTION`, the game's folders in `LauncherDataFolder()`
+  This includes the locations selected by `ARKEYAN_SAVE_DIR` and `ARKEYAN_COLLECTION`, the game's folders in `LauncherDataFolder()`
   and the shared data folder. A single progress file gets a sibling folder containing that file. Shared or nested sources
   are copied once. Originals are never moved, overwritten or deleted. Any read or copy failure cancels the update and
   shows a short error; an existing dated copy is never overwritten. Cancel starts no copy or update.
@@ -160,7 +160,7 @@ The kit follows the selected channel, and the launcher never starts Arkeyan-Buil
 - **Which release a kit comes from**: the `kit/<tag>/` folder of a downloaded kit, else `version=` in `kit.txt`; a kit that says
   nothing is left alone. The requested channel release's downloaded kit is preferred even when a newer one is present.
   A kit next to the launcher that is older than a downloaded one, or cannot build the game while the downloaded one can,
-  is not used. The kit the player chose with `SKY_LAUNCHER_KIT` or `[launcher] kit=` is never replaced.
+  is not used. The kit the player chose with `ARKEYAN_LAUNCHER_KIT` or `[launcher] kit=` is never replaced.
 - **Before a downgrade is installed**, every downloaded kit directory with a valid tag newer than the target release is
   removed from `DownloadedKitsFolder()`. Older and equal tags, unversioned folders and files are kept. A removal failure
   stops the update. This happens after the safety copy and download verification, before replacement (or before opening
@@ -201,13 +201,13 @@ a check fails or a file holds the home folder's path. `tools/ci/run.sh` alone pu
 ## Testing
 
 `ArkeyanLauncherTest` builds fake releases in a scratch folder (`latest.json`, assets, `SHA256SUMS`, served as `file://` through
-`SKY_LAUNCHER_UPDATE_URL`): version compare, the JSON, a good download, a damaged one, no `SHA256SUMS`, the swap and its
-rollback, zip path escapes, the kit install (`Arkeyan-Builder` or `SSABuild`), the kit download (a fake release with a kit zip: good, bad hash, missing line, fallback to the latest), the games line (read, skipped entries, absent, comments stripped), the manager, and the test builds (their order, the list of releases with "Receive betas" on and off, drafts left out). "The kit follows the launcher" has its own checks (`ArkeyanLauncherTest`; `SKY_LAUNCHER_TEST_KIT_ONLY=1` runs only them; `SKY_LAUNCHER_TEST_LANGUAGE=fr` takes the screenshots in French, the text checks then fail):
+`ARKEYAN_LAUNCHER_UPDATE_URL`): version compare, the JSON, a good download, a damaged one, no `SHA256SUMS`, the swap and its
+rollback, zip path escapes, the kit install (`Arkeyan-Builder` or `SSABuild`), the kit download (a fake release with a kit zip: good, bad hash, missing line, fallback to the latest), the games line (read, skipped entries, absent, comments stripped), the manager, and the test builds (their order, the list of releases with "Receive betas" on and off, drafts left out). "The kit follows the launcher" has its own checks (`ArkeyanLauncherTest`; `ARKEYAN_LAUNCHER_TEST_KIT_ONLY=1` runs only them; `ARKEYAN_LAUNCHER_TEST_LANGUAGE=fr` takes the screenshots in French, the text checks then fail):
 `kit.txt` `games=`, the release a kit comes from, a kit next to the launcher against a downloaded one
-(`SKY_LAUNCHER_BASE_PATH` stands in for the folder the launcher is in), then the window against a fake release (a kit next to the
+(`ARKEYAN_LAUNCHER_BASE_PATH` stands in for the folder the launcher is in), then the window against a fake release (a kit next to the
 launcher from an older release, replaced before INSTALL builds; a kit without `giants` and a Giants disc, the right kit first; at
 the game updates: a fake release whose games line bumps Giants only: UPDATE for Giants and PLAY for the other, no kit downloaded
-in the background, Play without updating, UPDATE fetching the kit and rebuilding Giants only; and the same offline: silent). `SKY_LAUNCHER_TEST_UPDATE=1` with `SKY_LAUNCHER_UPDATE_URL` on a
+in the background, Play without updating, UPDATE fetching the kit and rebuilding Giants only; and the same offline: silent). `ARKEYAN_LAUNCHER_TEST_UPDATE=1` with `ARKEYAN_LAUNCHER_UPDATE_URL` on a
 fake `latest.json` takes the banner, What's new, About and failure screenshots.
 
 The download checks also verify an empty asset, binary hashes around SHA-256 padding and 1 MiB buffer boundaries, a missing
@@ -217,5 +217,5 @@ checks. Download verification and shared file hashing each print their elapsed t
 
 `ArkeyanLauncherTest --channel-switch <scratch>` checks the channel decisions, rebuilds in either direction, kit pruning,
 and dated copies with untouched originals and copy failures. Built as a test version, it also checks the manager's
-`downgrade` state, that copy failure cancels before installation, and the confirmation through `SKY_LAUNCHER_SHOTS`
+`downgrade` state, that copy failure cancels before installation, and the confirmation through `ARKEYAN_LAUNCHER_SHOTS`
 (`channel-downgrade-dialog.png`). Run with all data and settings locations isolated, offscreen video and disk audio.
