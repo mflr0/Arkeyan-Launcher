@@ -374,14 +374,13 @@ blocks of a tag and their checksums) was learned by reading the Skylanders porta
 [Dolphin](https://github.com/dolphin-emu/dolphin) and [RPCS3](https://github.com/RPCS3/rpcs3); none of their code is
 used. Thank you to all of them.
 
-MIT license, see `LICENSE`. The third-party components are listed in `THIRD_PARTY_NOTICES.md`.
+Thank you to [333sensation](https://github.com/333sensation) and
+[hotstreak-hub](https://github.com/333sensation/hotstreak-hub) for their help with the research on Skylanders
+SuperChargers Racing.
+
+MIT license, see [LICENSE](LICENSE). The third-party components are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Skylanders, Spyro and Activision are trademarks or registered trademarks of Activision Publishing, Inc. This project is
 independent: it is not affiliated with, endorsed or sponsored by Activision Publishing, Inc. You need your own copy of the
 game.
-
-## Third party
-
-Thank you to [333sensation](https://github.com/333sensation) and
-[hotstreak-hub](https://github.com/333sensation/hotstreak-hub) for their help with the research on Skylanders
-SuperChargers Racing.
