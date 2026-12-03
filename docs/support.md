@@ -8,13 +8,13 @@ In the "Arkeyan" data folder (`%APPDATA%\Arkeyan\` on Windows, `~/Library/Applic
 | File | Written by | What |
 | --- | --- | --- |
 | `SSA/Arkeyan.log` (`.prev.log`: the run before; `SSARecomp.log` from a game built by a kit up to 0.7.2, read when it is the newer) | the game runtime | its own log: version, OS, CPU, GPU, settings, `[perf]` |
-| `logs/skylauncher-game.log` (`.prev.log`) | the launcher | the runtime's stdout and stderr, from its first byte: early crashes, a missing DLL's message |
+| `logs/arkeyan-game.log` (`.prev.log`; `skylauncher-game.log` before 0.10.0) | the launcher | the runtime's stdout and stderr, from its first byte: early crashes, a missing DLL's message |
 | `SSA/install.log` (`.prev.log`), `SSA/install-logs/` | the launcher, Arkeyan-Builder | what Arkeyan-Builder printed during the install, and its own step logs kept after the build (docs/install.md) |
 | `logs/launcher.log` (`.prev.log`) | the launcher | its own messages: the online room's `[online]` lines (never an address), the updater's, one `gamepad` line per controller at start and when one comes or goes (name, key, GUID, vendor and product, type) (`launcher_log.cpp`; a Windows app has no console) |
 | `logs/migration.log` | the first start after an update | what was moved from the older folders |
 
 Settings (the gear) > Help: **Report a problem** (one text file with the last logs, the crash location, the settings and the versions;
-see below), **Copy game log** and **Open logs folder** (`logs/`). `SKY_LAUNCHER_LOG_DIR` replaces both log folders (tests).
+see below), **Copy game log** and **Open logs folder** (`logs/`). `ARKEYAN_LAUNCHER_LOG_DIR` replaces both log folders (tests).
 
 **Names in the logs** (`CleanGameLogs`, `launcher_report::Anonymous`). Players attach these files by hand, so when a game
 ends and when the launcher starts (then off the window's thread: `CleanGameLogsInBackground`, and every reader and writer of
@@ -29,11 +29,11 @@ the install's logs (the launcher reads them back). Not masked: a drive mounted o
 The report's copy of launcher.ini keeps the name of a key holding a secret or an address (`password`, `address`, `room`,
 `token`, `secret`), never its value.
 
-**The last run** (0.9.5, `LastGameLog`, `src/launcher/game_run.cpp`): `Arkeyan.log` and `skylauncher-game.log` hold the
-same lines, so a copy carries one of them: the newest of `logs/skylauncher-game.log` and every game's `Arkeyan.log`; the
+**The last run** (0.9.5, `LastGameLog`, `src/launcher/game_run.cpp`): `Arkeyan.log` and `arkeyan-game.log` hold the
+same lines, so a copy carries one of them: the newest of `logs/arkeyan-game.log` (or an older launcher's newer `skylauncher-game.log`, `CaptureLog`) and every game's `Arkeyan.log`; the
 capture wins when both were written within 10 s (the same run, with its exit code). The capture names its game on its
 second line (`# game giants`, written when PLAY starts it). Copy game log puts the run under one heading,
-`===== Game log: Giants, last written 2026-11-10 09:12:03 (local time), skylauncher-game.log =====`; the Game log row
+`===== Game log: Giants, last written 2026-11-10 09:12:03 (local time), arkeyan-game.log =====`; the Game log row
 says "Last run: Giants, Today 09:12" (looked up again every second). The game's own log starts with the run's start
 (`[log] <path>, started 2026-11-10 09:12:03 (local time)`). Why: a player pasted two copies of the same run and could not
 tell an old run from the one just played (issue #20). Tests: `tests/shell_test.cpp` (the capture, an older game log, the
@@ -68,11 +68,11 @@ the file is written by `src/launcher/problem_report.cpp` (`SaveProblemReport`).
 ## The launcher stays while the game runs
 
 PLAY starts the runtime beside the launcher's window, which stays open (`GameSession`, `launcher/game_run.cpp`; one game at a
-time: `docs/launcher_ui.md`, "A game running"). The runtime's stdout and stderr go straight into `skylauncher-game.log`
+time: `docs/launcher_ui.md`, "A game running"). The runtime's stdout and stderr go straight into `arkeyan-game.log`
 (after a `# <runtime> <disc>` line; the launcher adds `# exit code N` when it sees the game end), so the game runs on, and
 keeps its log, if the launcher is closed. The game's settings reach it as variables of its environment (`PrepareGameLaunch`).
 On Windows the process is started without a console window and its exit code is read from a handle of our own, since SDL
-reports none for such processes. (A screenshot script that plays, `SKY_LAUNCHER_TEST_PLAY`, still closes the window and
+reports none for such processes. (A screenshot script that plays, `ARKEYAN_LAUNCHER_TEST_PLAY`, still closes the window and
 `src/main.cpp` runs the game with `RunGame`, its output piped, waiting for it.)
 
 If the runtime exits with a non-zero code a dialog over the window says **The game stopped unexpectedly**, with its exit code,
@@ -152,5 +152,5 @@ c++ -std=c++20 -Isrc -DPORTAL_TEXT_TEST_STANDALONE tests/portal_text_test.cpp \
 ./portal-text-test
 ```
 
-Portal mode is `[portal] mode` = `auto`, `emulated` (Virtual) or `real`; the launcher passes it as `SKY_PORTAL`. Older
+Portal mode is `[portal] mode` = `auto`, `emulated` (Virtual) or `real`; the launcher passes it as `ARKEYAN_PORTAL`. Older
 `hid` and `usb` values still work and show as "Real portal".

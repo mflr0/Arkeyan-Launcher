@@ -18,8 +18,11 @@ if(NOT MSVC)
 endif()
 # AddressSanitizer and UndefinedBehaviorSanitizer for the tests (the sanitizers job of tools/ci/run.sh): out-of-bounds
 # reads, use after free, overflows. Never for a release build.
-option(SKY_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
-if(SKY_SANITIZE AND NOT MSVC)
+option(ARKEYAN_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+if(SKY_SANITIZE) # the name before 0.10.0: still accepted
+    set(ARKEYAN_SANITIZE ON)
+endif()
+if(ARKEYAN_SANITIZE AND NOT MSVC)
     add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined)
     add_link_options(-fsanitize=address,undefined)
     # miniz (lib/, not ours) relies on behaviour UBSan reports by design (unaligned loads for speed, zero-byte copies

@@ -103,7 +103,7 @@ namespace uninstall
         std::filesystem::path home; // the user's home folder, never a target (nor anything that holds it)
         std::filesystem::path root; // datadir::Root(): <data>/Skylanders
         std::filesystem::path
-            launcherData; // Arkeyan Launcher's own data folder (the root unless SKY_LAUNCHER_DATA says otherwise)
+            launcherData; // Arkeyan Launcher's own data folder (the root unless ARKEYAN_LAUNCHER_DATA says otherwise)
         std::vector<std::filesystem::path> oldFolders; // the pre-0.3.1 folders (datadir::OldRoots) that still exist
         std::filesystem::path settingsFile; // launcher.ini
         std::filesystem::path collection; // the figure folder
@@ -186,9 +186,9 @@ namespace uninstall
     // The running process's id, for the helper to wait for.
     uint32_t ProcessId();
 
-    // The running launcher's Environment. With a scratch variable set (SKYLANDERS_DATA, SKY_LAUNCHER_DATA, SKY_LAUNCHER_INI,
-    // SKY_COLLECTION: a test, a screenshot) the launcher itself is never the target: only SKY_LAUNCHER_UNINSTALL_SELF, a
-    // dummy, can be, and on macOS only with SKY_LAUNCHER_UNINSTALL_TRASH, a scratch folder, standing for ~/.Trash.
+    // The running launcher's Environment. With a scratch variable set (ARKEYAN_DATA, ARKEYAN_LAUNCHER_DATA, ARKEYAN_LAUNCHER_INI,
+    // ARKEYAN_COLLECTION: a test, a screenshot) the launcher itself is never the target: only ARKEYAN_LAUNCHER_UNINSTALL_SELF, a
+    // dummy, can be, and on macOS only with ARKEYAN_LAUNCHER_UNINSTALL_TRASH, a scratch folder, standing for ~/.Trash.
     Environment ThisMachine(const LauncherConfig& config);
     bool ScratchRun();
 }

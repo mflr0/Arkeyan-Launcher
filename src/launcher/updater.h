@@ -54,7 +54,7 @@ bool OfferLauncherRelease(const ReleaseInfo& release, std::string_view current, 
 bool GameNeedsRebuild(std::string_view offered, std::string_view installed);
 const ReleaseAsset* FindAsset(const ReleaseInfo& release, std::string_view name);
 // An asset address the launcher downloads: https://github.com/<the repo's owner>/<name>/releases/download/... (the
-// owner's, so a renamed repository still matches). Any address when SKY_LAUNCHER_UPDATE_URL is set (the tests' local
+// owner's, so a renamed repository still matches). Any address when ARKEYAN_LAUNCHER_UPDATE_URL is set (the tests' local
 // releases).
 bool TrustedAssetUrl(const std::string& url, const std::string& repo);
 // The expected hash of `name` in a SHA256SUMS file ("<64 hex>  <name>" or "<hex> *<name>" lines); empty when absent.
@@ -79,9 +79,9 @@ std::string KitAssetName();
 
 // ---- Pieces (synchronous, tested on their own) ------------------------------------------------------------------------
 
-// Where the latest release of "owner/name" is told; SKY_LAUNCHER_UPDATE_URL replaces it (tests, mirrors).
+// Where the latest release of "owner/name" is told; ARKEYAN_LAUNCHER_UPDATE_URL replaces it (tests, mirrors).
 std::string LatestReleaseUrl(const std::string& repo);
-// Where its recent releases, test builds included, are listed; with SKY_LAUNCHER_UPDATE_URL set, "releases.json" next to
+// Where its recent releases, test builds included, are listed; with ARKEYAN_LAUNCHER_UPDATE_URL set, "releases.json" next to
 // that file.
 std::string ReleaseListUrl(const std::string& repo);
 
@@ -120,7 +120,7 @@ bool InstallKitZip(const std::filesystem::path& zip, const std::filesystem::path
 // Where the kit of release `tag` goes: kitRoot/<tag>.
 std::filesystem::path KitFolderFor(const std::filesystem::path& kitRoot, const std::string& tag);
 
-// The release tagged `tag` of "owner/name"; with SKY_LAUNCHER_UPDATE_URL set, "<tag>.json" next to that file.
+// The release tagged `tag` of "owner/name"; with ARKEYAN_LAUNCHER_UPDATE_URL set, "<tag>.json" next to that file.
 std::string TaggedReleaseUrl(const std::string& repo, const std::string& tag);
 
 // Downloads the kit for this OS into `kitRoot`/<release tag>/: from the release tagged `tag` (v<launcher version>), else

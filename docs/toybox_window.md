@@ -48,11 +48,11 @@ shows the same seats.
   checks: a figure in use elsewhere, a seat it does not fit, a full portal, a real toy).
 
 ## Tests
-- `ArkeyanLauncherTest` (`SKY_LAUNCHER_TEST_TOYBOX_ONLY=1 ArkeyanLauncherTest --no-disc <scratch>` for this part alone): the
+- `ArkeyanLauncherTest` (`ARKEYAN_LAUNCHER_TEST_TOYBOX_ONLY=1 ArkeyanLauncherTest --no-disc <scratch>` for this part alone): the
   link against a fake game on the loopback: hello both ways, the seats, the commands, an answer, another version (newer and
   older), another window, a game that went without a word, a damaged link file.
-- `SKY_LAUNCHER_TEST_TOYBOX="<s>:put <seat> <file>|<s>:off <seat>|<s>:choose <seat>|<s>:shot <name>|<s>:quit"` drives the
+- `ARKEYAN_LAUNCHER_TEST_TOYBOX="<s>:put <seat> <file>|<s>:off <seat>|<s>:choose <seat>|<s>:shot <name>|<s>:quit"` drives the
   window (seconds after the game answered; `put` and `off` are what a drop and a seat's X do) and
-  `SKY_LAUNCHER_TOYBOX_SHOTS=<folder>` keeps its pictures. ArkeyanRuntime's `tools/regress/toybox_window.sh` runs it against
+  `ARKEYAN_LAUNCHER_TOYBOX_SHOTS=<folder>` keeps its pictures. ArkeyanRuntime's `tools/regress/toybox_window.sh` runs it against
   each game: the launcher plays the game with "Open with the game" ticked, the window puts, swaps and takes off figures, and
   the game's log must show the game reading each.

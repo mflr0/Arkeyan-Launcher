@@ -51,20 +51,20 @@ with no restart.
   the launcher has, else English.
 - **A language** is that language; a code that has no file in `resources/lang` shows English.
 - An old `game` (follow the shown game's text language) is read as `System default` and erased at the next save.
-- `SKY_LAUNCHER_LANGUAGE=<code>` forces a language (the tests and the screenshots use it).
+- `ARKEYAN_LAUNCHER_LANGUAGE=<code>` forces a language (the tests and the screenshots use it).
 
 ## Adding a language
 1. Take the language's code from the disc's: `de`, `es`, `it`, `nl`, `sv`, `no`, `da`, `fi` (the codes of
    `LanguageChoices` in `ui/launcher_app.h`; Norwegian is `no`, whatever the system calls it).
-2. Make the list of strings: `SKY_LAUNCHER_TEST_I18N_DUMP=/path/to/list.txt SKY_LAUNCHER_TEST_I18N_ONLY=1 ArkeyanLauncherTest x <scratch>`
+2. Make the list of strings: `ARKEYAN_LAUNCHER_TEST_I18N_DUMP=/path/to/list.txt ARKEYAN_LAUNCHER_TEST_I18N_ONLY=1 ArkeyanLauncherTest x <scratch>`
    writes every English string, each followed by a tab, in the file format. Copy it to `resources/lang/<code>.txt`, add
    `@code` and `@name` at the top, and write the translations after the tabs.
 3. Build (CMake finds the file). The language is in the menu.
-4. Run `SKY_LAUNCHER_TEST_I18N_ALL=1 SKY_LAUNCHER_TEST_I18N_ONLY=1 ArkeyanLauncherTest x <scratch>`: it lists the strings still
+4. Run `ARKEYAN_LAUNCHER_TEST_I18N_ALL=1 ARKEYAN_LAUNCHER_TEST_I18N_ONLY=1 ArkeyanLauncherTest x <scratch>`: it lists the strings still
    missing, the placeholders that differ from the English, and the entries the code no longer has. The key coverage test is part
    of the full `ArkeyanLauncherTest`.
-5. Look at it in the window, smallest size included (`SKY_LAUNCHER_LANGUAGE=<code>`; `SKY_LAUNCHER_TEST_SIZE=1024x680` with
-   `SKY_LAUNCHER_SHOTS` takes the screenshot test's pictures at that size): a language is often longer than English. Buttons
+5. Look at it in the window, smallest size included (`ARKEYAN_LAUNCHER_LANGUAGE=<code>`; `ARKEYAN_LAUNCHER_TEST_SIZE=1024x680` with
+   `ARKEYAN_LAUNCHER_SHOTS` takes the screenshot test's pictures at that size): a language is often longer than English. Buttons
    widen to their label; a long sentence is better shortened.
 
 ## For a developer

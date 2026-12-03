@@ -779,11 +779,12 @@ namespace
             ONLINE_EXPECT(
                 PrepareSession(*game, plan, scratch / (hosting ? "third-host" : "third-guest"), launch, error));
             if (hosting)
-                ONLINE_EXPECT(Variable(launch, "SKY_NETPLAY_PEER") == net::Address(room.host.Get().endpoint));
+                ONLINE_EXPECT(Variable(launch, "ARKEYAN_NETPLAY_PEER") == net::Address(room.host.Get().endpoint));
             else
             {
-                ONLINE_EXPECT(Variable(launch, "SKY_NETPLAY_JOIN") == net::Address(endpoints[2]));
-                ONLINE_EXPECT(Variable(launch, "SKY_NETPLAY_LOCAL_PORT") == std::to_string(room.guest.Get().localPort));
+                ONLINE_EXPECT(Variable(launch, "ARKEYAN_NETPLAY_JOIN") == net::Address(endpoints[2]));
+                ONLINE_EXPECT(
+                    Variable(launch, "ARKEYAN_NETPLAY_LOCAL_PORT") == std::to_string(room.guest.Get().localPort));
             }
         }
     }
@@ -1005,25 +1006,25 @@ namespace
         plan.save = { { "slot0/save.bin", { 'n', 'e', 'w' } }, { "portal.txt", { '0', '\n' } } };
         plan.localFigureFiles = { datadir::Text(collectionDir / "Spyro.sky") };
         GameLaunch launch;
-        launch.variables = { { "SKY_SAVE_DIR", "/elsewhere" }, { "SKY_PORTAL_PLACE", "x" },
-            { "SKY_VOICE_LANGUAGE", "de" } };
+        launch.variables = { { "ARKEYAN_SAVE_DIR", "/elsewhere" }, { "ARKEYAN_PORTAL_PLACE", "x" },
+            { "ARKEYAN_VOICE_LANGUAGE", "de" } };
         std::string error;
         ONLINE_EXPECT(PrepareSession(*game, plan, root, launch, error));
-        ONLINE_EXPECT(Variable(launch, "SKY_SAVE_DIR") == datadir::Text(root / "saves"));
-        ONLINE_EXPECT(
-            Variable(launch, "SKY_PORTAL_PLACE") == "<unset>" && Variable(launch, "SKY_VOICE_LANGUAGE") == "<unset>");
-        ONLINE_EXPECT(Variable(launch, "SKY_PLAYER_NAME") == "Host" &&
-                      Variable(launch, "SKY_PLAYER2_NAME") == "Guest" &&
-                      Variable(launch, "SKY_PLAYER2_XUID") == "E0000000000000CD");
-        ONLINE_EXPECT(
-            Variable(launch, "SKY_NETPLAY_HOST") == "47641" && Variable(launch, "SKY_NETPLAY_JOIN") == "<unset>");
-        ONLINE_EXPECT(Variable(launch, "SKY_NETPLAY_PEER") == "198.51.100.7:50000" &&
-                      Variable(launch, "SKY_NETPLAY_LOCAL_PORT") == "<unset>");
-        ONLINE_EXPECT(Variable(launch, "SKY_NETPLAY_DELAY") == "3" && Variable(launch, "SKY_NETPLAY_FPS") == "60" &&
-                      Variable(launch, "SKY_LANGUAGE") == "fr" &&
-                      Variable(launch, "SKY_NETPLAY_SCHEDULE") == "cooperative");
-        ONLINE_EXPECT(Variable(launch, "SKY_NETPLAY_PASSWORD").size() == 32 &&
-                      Variable(launch, "SKY_NETPLAY_PASSWORD").starts_with("ab"));
+        ONLINE_EXPECT(Variable(launch, "ARKEYAN_SAVE_DIR") == datadir::Text(root / "saves"));
+        ONLINE_EXPECT(Variable(launch, "ARKEYAN_PORTAL_PLACE") == "<unset>" &&
+                      Variable(launch, "ARKEYAN_VOICE_LANGUAGE") == "<unset>");
+        ONLINE_EXPECT(Variable(launch, "ARKEYAN_PLAYER_NAME") == "Host" &&
+                      Variable(launch, "ARKEYAN_PLAYER2_NAME") == "Guest" &&
+                      Variable(launch, "ARKEYAN_PLAYER2_XUID") == "E0000000000000CD");
+        ONLINE_EXPECT(Variable(launch, "ARKEYAN_NETPLAY_HOST") == "47641" &&
+                      Variable(launch, "ARKEYAN_NETPLAY_JOIN") == "<unset>");
+        ONLINE_EXPECT(Variable(launch, "ARKEYAN_NETPLAY_PEER") == "198.51.100.7:50000" &&
+                      Variable(launch, "ARKEYAN_NETPLAY_LOCAL_PORT") == "<unset>");
+        ONLINE_EXPECT(Variable(launch, "ARKEYAN_NETPLAY_DELAY") == "3" &&
+                      Variable(launch, "ARKEYAN_NETPLAY_FPS") == "60" && Variable(launch, "ARKEYAN_LANGUAGE") == "fr" &&
+                      Variable(launch, "ARKEYAN_NETPLAY_SCHEDULE") == "cooperative");
+        ONLINE_EXPECT(Variable(launch, "ARKEYAN_NETPLAY_PASSWORD").size() == 32 &&
+                      Variable(launch, "ARKEYAN_NETPLAY_PASSWORD").starts_with("ab"));
         ONLINE_EXPECT(ReadText(root / "saves" / "slot0" / "save.bin") == "new");
         ONLINE_EXPECT(ReadText(root / "pictures" / "p2.png").size() == 4);
         // The seats as the game reads them: "<slot> <path>" lines (the stand-in dumps are not real figures, so the
@@ -1062,10 +1063,10 @@ namespace
         plan.localFigureFiles = { datadir::Text(collectionDir / "Spyro.sky") };
         GameLaunch guestLaunch;
         ONLINE_EXPECT(PrepareSession(*game, plan, root, guestLaunch, error));
-        ONLINE_EXPECT(Variable(guestLaunch, "SKY_NETPLAY_JOIN") == "[2001:db8::7]:47641" &&
-                      Variable(guestLaunch, "SKY_NETPLAY_HOST") == "<unset>");
-        ONLINE_EXPECT(Variable(guestLaunch, "SKY_NETPLAY_LOCAL_PORT") == "50001" &&
-                      Variable(guestLaunch, "SKY_NETPLAY_PEER") == "<unset>");
+        ONLINE_EXPECT(Variable(guestLaunch, "ARKEYAN_NETPLAY_JOIN") == "[2001:db8::7]:47641" &&
+                      Variable(guestLaunch, "ARKEYAN_NETPLAY_HOST") == "<unset>");
+        ONLINE_EXPECT(Variable(guestLaunch, "ARKEYAN_NETPLAY_LOCAL_PORT") == "50001" &&
+                      Variable(guestLaunch, "ARKEYAN_NETPLAY_PEER") == "<unset>");
         std::ofstream(root / "saves" / "slot0" / "save.bin", std::ios::binary | std::ios::trunc) << "guest played";
         std::ofstream(root / "figures" / "p2-0.sky", std::ios::binary | std::ios::trunc)
             << std::string(FigureDumpBytes, char(7));

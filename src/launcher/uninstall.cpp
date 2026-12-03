@@ -445,7 +445,7 @@ namespace uninstall
                           : GroupOfGameEntry(name, fs::is_regular_file(fs::symlink_status(entry.path(), error))),
                     game.id, entry.path());
             }
-            // Saves kept elsewhere than <folder>/saves (SKY_SAVE_DIR): the folder and its backups, if they are ours.
+            // Saves kept elsewhere than <folder>/saves (ARKEYAN_SAVE_DIR): the folder and its backups, if they are ours.
             if (!game.saves.empty())
             {
                 add(Group::Saves, game.id, game.saves);
@@ -840,7 +840,8 @@ namespace uninstall
 
     bool ScratchRun()
     {
-        for (const char* name : { "SKYLANDERS_DATA", "SKY_LAUNCHER_DATA", "SKY_LAUNCHER_INI", "SKY_COLLECTION" })
+        for (const char* name :
+            { "ARKEYAN_DATA", "ARKEYAN_LAUNCHER_DATA", "ARKEYAN_LAUNCHER_INI", "ARKEYAN_COLLECTION" })
             if (const char* value = LauncherEnv(name); value != nullptr && *value != 0)
                 return true;
         return false;
@@ -862,8 +863,8 @@ namespace uninstall
             env.launcherSelf = LauncherSelf();
         else
         {
-            const char* dummy = LauncherEnv("SKY_LAUNCHER_UNINSTALL_SELF");
-            const char* trash = LauncherEnv("SKY_LAUNCHER_UNINSTALL_TRASH");
+            const char* dummy = LauncherEnv("ARKEYAN_LAUNCHER_UNINSTALL_SELF");
+            const char* trash = LauncherEnv("ARKEYAN_LAUNCHER_UNINSTALL_TRASH");
             if (trash != nullptr && *trash != 0)
                 env.trash = datadir::FromText(trash);
             // A scratch run never reaches the real launcher, nor the real Trash.

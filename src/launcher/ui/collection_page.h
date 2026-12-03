@@ -92,11 +92,10 @@ namespace launcher_ui
             m_model.Load();
             m_generation++;
         } // connected, waiting, ended: the seats read again
-        // SKY_LAUNCHER_TEST_TOYBOX (toybox_window.cpp): what a drop on a seat, the seat's X and a click on a seat do.
+        // ARKEYAN_LAUNCHER_TEST_TOYBOX (toybox_window.cpp): what a drop on a seat, the seat's X and a click on a seat do.
         void TestPutOn(size_t seat, const std::string& path) { PutOn(seat, path); }
         void TestTakeOff(size_t seat) { TakeOff(seat); }
         void TestChoose(int seat) { Choose(seat); }
-        std::vector<toyboxlink::Seat> TestLiveSeats() const { return m_model.liveSeats; }
 
         void Draw();
         void OpenAdd(int seat = -1); // Add a figure; from an empty seat's +: what it makes goes on that seat
@@ -119,26 +118,26 @@ namespace launcher_ui
             return m_overlay != Overlay::None || m_choosing >= 0 || m_search[0] != 0 || m_swapFrom >= 0 || m_selecting;
         }
 
-        // SKY_LAUNCHER_TEST_SEATX: the X of every seat, pressed by mouse, keyboard and pad (App::TestSeatXScript).
+        // ARKEYAN_LAUNCHER_TEST_SEATX: the X of every seat, pressed by mouse, keyboard and pad (App::TestSeatXScript).
         std::vector<std::string> TestSeats() const { return m_model.seats; }
         void TestSetSeats(const std::vector<std::string>& seats); // the seats as given, written to the session file
         void TestFocusSeat(size_t seat) { m_focusSeat = int(seat); }
         ImVec2 TestCrossAt(size_t seat) const { return seat < m_crossAt.size() ? m_crossAt[seat] : ImVec2(-1, -1); }
 
-        // Screenshot test (SKY_LAUNCHER_TEST_COLLECTION): every screen, in a scratch collection.
+        // Screenshot test (ARKEYAN_LAUNCHER_TEST_COLLECTION): every screen, in a scratch collection.
         void Seed();
         void TestScreen(int step);
         void TestManageTab(int tab) { m_manageTab = tab; }
         static const char* TestShotName(int step);
         static bool
-        TestPad(); // SKY_LAUNCHER_TEST_COLLECTION=pad: the shots show the page as a pad player sees it (the legend)
+        TestPad(); // ARKEYAN_LAUNCHER_TEST_COLLECTION=pad: the shots show the page as a pad player sees it (the legend)
         static int TestShotCount();
 
     private:
         friend struct ReviewChecks;
         bool m_heroLoaded = false;
         bool m_heroFixture = false;
-        bool m_heroRealPortal = false; // SKY_LAUNCHER_TEST_HERO_REAL_PORTAL: the running fixture with a real portal
+        bool m_heroRealPortal = false; // ARKEYAN_LAUNCHER_TEST_HERO_REAL_PORTAL: the running fixture with a real portal
         enum class Overlay
         {
             None,

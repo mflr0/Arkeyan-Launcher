@@ -751,7 +751,7 @@ namespace launcher_ui
         }
         GameLaunch launch = PrepareGameLaunch(slot->game, m_config, GameSettingsPath(), slot->installed.runtime);
         if (GameSettingsPath() != m_configPath)
-            launch.variables.emplace_back("SKY_SETTINGS", GameSettingsPath());
+            launch.variables.emplace_back("ARKEYAN_SETTINGS", GameSettingsPath());
         online::SessionPlan plan;
         plan.host = status.host;
         plan.hostAddress = status.endpoint.ip;
@@ -772,7 +772,7 @@ namespace launcher_ui
             pace, ResolutionScaleOf(SettingGet(m_config, GameVideoSection(room.game), "resolution_scale")));
         if (scale > 0)
         {
-            launch.variables.emplace_back("SKY_RESOLUTION_SCALE", std::to_string(scale));
+            launch.variables.emplace_back("ARKEYAN_RESOLUTION_SCALE", std::to_string(scale));
             SDL_Log("[online] this PC's GPU held the game at %u FPS: the session starts at scale %d",
                 unsigned(pace.fps), scale);
         }
@@ -1050,7 +1050,7 @@ namespace launcher_ui
         // A profile switch sets it with SDL_setenv_unsafe, which on Windows changes the Win32 environment that getenv
         // does not read: read it the same way.
         const char* folder =
-            arkeyanenv::Get("SKY_COLLECTION", [](const char* name) { return SDL_getenv_unsafe(name); });
+            arkeyanenv::Get("ARKEYAN_COLLECTION", [](const char* name) { return SDL_getenv_unsafe(name); });
         m_roomFigures.sourceFolder = folder && *folder ? folder : collection::Folder();
         m_roomFigures.Load();
         if (!m_online.preview)

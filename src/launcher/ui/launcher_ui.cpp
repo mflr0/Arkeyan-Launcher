@@ -344,7 +344,7 @@ namespace launcher_ui
     bool App::LoadFonts()
     {
         std::vector<std::string> directories;
-        if (const char* directory = LauncherEnv("SKY_LAUNCHER_FONT_DIR"))
+        if (const char* directory = LauncherEnv("ARKEYAN_LAUNCHER_FONT_DIR"))
             directories.emplace_back(directory);
         if (const char* base = SDL_GetBasePath())
         {
@@ -459,51 +459,51 @@ namespace launcher_ui
         for (int i = 0; i < 140; i++)
             m_stars.push_back(ImVec4(SDL_randf(), SDL_randf(), 0.6f + 1.4f * SDL_randf(), 6.28f * SDL_randf()));
 
-        if (const char* shots = LauncherEnv("SKY_LAUNCHER_SHOTS"))
+        if (const char* shots = LauncherEnv("ARKEYAN_LAUNCHER_SHOTS"))
         {
             m_shots = shots;
             std::error_code error;
             std::filesystem::create_directories(m_shots, error);
-            if (const char* drop = LauncherEnv("SKY_LAUNCHER_TEST_DROP"))
+            if (const char* drop = LauncherEnv("ARKEYAN_LAUNCHER_TEST_DROP"))
                 m_testDrop = drop;
-            m_testInstall = LauncherEnv("SKY_LAUNCHER_TEST_INSTALL") != nullptr;
-            m_testReal = m_testInstall && std::string_view(LauncherEnv("SKY_LAUNCHER_TEST_INSTALL")) == "real";
-            m_testUpdate = LauncherEnv("SKY_LAUNCHER_TEST_UPDATE") != nullptr;
-            m_testCollection = LauncherEnv("SKY_LAUNCHER_TEST_COLLECTION") != nullptr;
-            m_testNav = LauncherEnv("SKY_LAUNCHER_TEST_NAV") != nullptr;
-            m_testSwitch = LauncherEnv("SKY_LAUNCHER_TEST_SWITCH") != nullptr;
-            if (const char* game = LauncherEnv("SKY_LAUNCHER_TEST_EXPERIMENTAL"))
+            m_testInstall = LauncherEnv("ARKEYAN_LAUNCHER_TEST_INSTALL") != nullptr;
+            m_testReal = m_testInstall && std::string_view(LauncherEnv("ARKEYAN_LAUNCHER_TEST_INSTALL")) == "real";
+            m_testUpdate = LauncherEnv("ARKEYAN_LAUNCHER_TEST_UPDATE") != nullptr;
+            m_testCollection = LauncherEnv("ARKEYAN_LAUNCHER_TEST_COLLECTION") != nullptr;
+            m_testNav = LauncherEnv("ARKEYAN_LAUNCHER_TEST_NAV") != nullptr;
+            m_testSwitch = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SWITCH") != nullptr;
+            if (const char* game = LauncherEnv("ARKEYAN_LAUNCHER_TEST_EXPERIMENTAL"))
                 m_testExperimentalGame = std::string_view(game) == "1" ? "superchargers" : game;
-            else if (LauncherEnv("SKY_LAUNCHER_TEST_TRAPTEAM") != nullptr)
+            else if (LauncherEnv("ARKEYAN_LAUNCHER_TEST_TRAPTEAM") != nullptr)
                 m_testExperimentalGame = "trapteam";
             m_testExperimental = !m_testExperimentalGame.empty();
-            m_testProfiles = LauncherEnv("SKY_LAUNCHER_TEST_PROFILES") != nullptr;
-            m_testSidebar = LauncherEnv("SKY_LAUNCHER_TEST_SIDEBAR") != nullptr;
-            if (const char* kit = LauncherEnv("SKY_LAUNCHER_TEST_KIT"))
+            m_testProfiles = LauncherEnv("ARKEYAN_LAUNCHER_TEST_PROFILES") != nullptr;
+            m_testSidebar = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SIDEBAR") != nullptr;
+            if (const char* kit = LauncherEnv("ARKEYAN_LAUNCHER_TEST_KIT"))
                 m_testKit = kit;
-            m_testCopy = LauncherEnv("SKY_LAUNCHER_TEST_COPY") != nullptr;
-            m_testSeatX = LauncherEnv("SKY_LAUNCHER_TEST_SEATX") != nullptr;
-            m_testButtons = LauncherEnv("SKY_LAUNCHER_TEST_BUTTONS") != nullptr;
-            m_testUninstall = LauncherEnv("SKY_LAUNCHER_TEST_UNINSTALL") != nullptr;
-            m_testLogo = LauncherEnv("SKY_LAUNCHER_TEST_LOGO") != nullptr;
-            m_testHdTex = LauncherEnv("SKY_LAUNCHER_TEST_HDTEX") != nullptr;
-            m_testKeys = LauncherEnv("SKY_LAUNCHER_TEST_KEYS") != nullptr;
-            if (const char* game = LauncherEnv("SKY_LAUNCHER_TEST_GAMETABS"))
+            m_testCopy = LauncherEnv("ARKEYAN_LAUNCHER_TEST_COPY") != nullptr;
+            m_testSeatX = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SEATX") != nullptr;
+            m_testButtons = LauncherEnv("ARKEYAN_LAUNCHER_TEST_BUTTONS") != nullptr;
+            m_testUninstall = LauncherEnv("ARKEYAN_LAUNCHER_TEST_UNINSTALL") != nullptr;
+            m_testLogo = LauncherEnv("ARKEYAN_LAUNCHER_TEST_LOGO") != nullptr;
+            m_testHdTex = LauncherEnv("ARKEYAN_LAUNCHER_TEST_HDTEX") != nullptr;
+            m_testKeys = LauncherEnv("ARKEYAN_LAUNCHER_TEST_KEYS") != nullptr;
+            if (const char* game = LauncherEnv("ARKEYAN_LAUNCHER_TEST_GAMETABS"))
                 m_testGameTabs = game;
-            if (const char* screens = LauncherEnv("SKY_LAUNCHER_TEST_SCREENS"))
+            if (const char* screens = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SCREENS"))
                 m_testScreens = std::string_view(screens) == "portal"   ? 4
                                 : std::string_view(screens) == "issues" ? 3
                                 : std::string_view(screens) == "pad"    ? 2
                                                                         : 1;
-            const char* input = LauncherEnv("SKY_LAUNCHER_TEST_INPUT");
+            const char* input = LauncherEnv("ARKEYAN_LAUNCHER_TEST_INPUT");
             m_testPadInput = m_testScreens == 2 || (input != nullptr && std::string_view(input) == "pad");
-            m_testGallery = LauncherEnv("SKY_LAUNCHER_TEST_GALLERY") != nullptr;
-            m_testPad = LauncherEnv("SKY_LAUNCHER_TEST_PAD") != nullptr;
-            m_testAchievements = LauncherEnv("SKY_LAUNCHER_TEST_ACHIEVEMENTS") != nullptr;
-            m_testChests = LauncherEnv("SKY_LAUNCHER_TEST_CHESTS") != nullptr;
-            m_testRunning = LauncherEnv("SKY_LAUNCHER_TEST_RUNNING") != nullptr;
-            m_testHero = LauncherEnv("SKY_LAUNCHER_TEST_HERO") != nullptr;
-            m_testPadWalk = LauncherEnv("SKY_LAUNCHER_TEST_PADWALK") != nullptr;
+            m_testGallery = LauncherEnv("ARKEYAN_LAUNCHER_TEST_GALLERY") != nullptr;
+            m_testPad = LauncherEnv("ARKEYAN_LAUNCHER_TEST_PAD") != nullptr;
+            m_testAchievements = LauncherEnv("ARKEYAN_LAUNCHER_TEST_ACHIEVEMENTS") != nullptr;
+            m_testChests = LauncherEnv("ARKEYAN_LAUNCHER_TEST_CHESTS") != nullptr;
+            m_testRunning = LauncherEnv("ARKEYAN_LAUNCHER_TEST_RUNNING") != nullptr;
+            m_testHero = LauncherEnv("ARKEYAN_LAUNCHER_TEST_HERO") != nullptr;
+            m_testPadWalk = LauncherEnv("ARKEYAN_LAUNCHER_TEST_PADWALK") != nullptr;
             if (m_testPadWalk)
             {
                 m_testPadInput = true;
@@ -769,7 +769,7 @@ namespace launcher_ui
                 if (entry.enabled && FindGame(entry.id) != nullptr && std::string_view(entry.id) != m_s->game.id)
                     m_discQueue.push_back(entry.id);
         }
-        if (m_shots.empty() && LauncherEnv("SKY_LAUNCHER_NO_UPDATE_CHECK") == nullptr)
+        if (m_shots.empty() && LauncherEnv("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK") == nullptr)
         {
             CleanupOldUpdate(LauncherSelf()); // the .old a previous update left
             // At every start (the launcher's release and the games' versions), if the player left it on; offline it is silent.
@@ -1023,7 +1023,7 @@ namespace launcher_ui
                 h = std::min(h, usable.h - 40);
             }
             if (const char* size =
-                    LauncherEnv("SKY_LAUNCHER_TEST_SIZE")) // screenshot test: "1024x680", the smallest window
+                    LauncherEnv("ARKEYAN_LAUNCHER_TEST_SIZE")) // screenshot test: "1024x680", the smallest window
                 std::sscanf(size, "%dx%d", &w, &h);
             SDL_SetWindowSize(m_window, w, h);
             SDL_DisplayID display = SDL_GetDisplayForWindow(m_window);
@@ -1181,7 +1181,7 @@ namespace launcher_ui
                 Set(m_s->game.id, "iso", m_s->discPath);
             GameLaunch launch = PrepareGameLaunch(m_s->game, m_config, GameSettingsPath(), m_s->installed.runtime);
             if (GameSettingsPath() != m_configPath) // a profile's own settings file (profiles_page.cpp)
-                launch.variables.emplace_back("SKY_SETTINGS", GameSettingsPath());
+                launch.variables.emplace_back("ARKEYAN_SETTINGS", GameSettingsPath());
             RememberProfileGame(m_s->game.id);
             std::string error;
             if (launch.runtime.empty())
@@ -1443,7 +1443,7 @@ namespace launcher_ui
         m_portalWatch.Update(m_gameStatus, seatOne);
     }
 
-    // Off in the screenshot and test scripts (SKY_LAUNCHER_SHOTS): they must not show on the developer's Discord.
+    // Off in the screenshot and test scripts (ARKEYAN_LAUNCHER_SHOTS): they must not show on the developer's Discord.
     bool App::PresenceOn() const { return m_shots.empty() && SettingGet(m_config, "discord", "presence", "1") != "0"; }
 
     // --play (a desktop shortcut): PLAY as soon as the shown game's disc is checked and the game is built. If it can't
@@ -2417,8 +2417,8 @@ namespace launcher_ui
         const bool running = state.state == SlotState::Running;
         const bool stopping = running && m_session.Stopping();
         const bool showGame =
-            running && (m_testHero ? LauncherEnv("SKY_LAUNCHER_TEST_HERO_WINDOW") == nullptr ||
-                                         std::string_view(LauncherEnv("SKY_LAUNCHER_TEST_HERO_WINDOW")) != "0"
+            running && (m_testHero ? LauncherEnv("ARKEYAN_LAUNCHER_TEST_HERO_WINDOW") == nullptr ||
+                                         std::string_view(LauncherEnv("ARKEYAN_LAUNCHER_TEST_HERO_WINDOW")) != "0"
                                    : m_session.CanShow());
         const bool installing = Installing() || (m_testHero && m_testHeroState == 2);
         const bool noDisc = state.state == SlotState::NoDisc;
@@ -3143,12 +3143,12 @@ namespace launcher_ui
         }
     }
 
-    // The language of the launcher's text: SKY_LAUNCHER_LANGUAGE (tests, screenshots), else [launcher] language: a code is that
+    // The language of the launcher's text: ARKEYAN_LAUNCHER_LANGUAGE (tests, screenshots), else [launcher] language: a code is that
     // language, and nothing (the default) is the system's. Never the shown game's.
     void App::UpdateLanguage()
     {
         static const std::vector<std::string> system = SystemLanguages();
-        const char* forced = LauncherEnv("SKY_LAUNCHER_LANGUAGE");
+        const char* forced = LauncherEnv("ARKEYAN_LAUNCHER_LANGUAGE");
         std::string setting = forced != nullptr && *forced != 0 ? forced : SettingGet(m_config, "launcher", "language");
         i18n::SetLanguage(i18n::Resolve(setting, system));
     }
@@ -3515,7 +3515,7 @@ namespace launcher_ui
         // The pad walk checks focus and legends, which need ImGui's layout, not pixels: in its quick mode only the frames
         // it saves are drawn. Offscreen, SDL draws in software and that drawing was 96 % of the walk's time.
         static const bool quickWalk =
-            m_testPadWalk && std::string_view(LauncherEnv("SKY_LAUNCHER_TEST_PADWALK")) == "quick";
+            m_testPadWalk && std::string_view(LauncherEnv("ARKEYAN_LAUNCHER_TEST_PADWALK")) == "quick";
         if (quickWalk && !shotNow)
             return;
         // ImGui works in window points: scale them to the output's pixels (Retina and other high-density displays).
@@ -3544,7 +3544,7 @@ namespace launcher_ui
                 "05-result" };
             if (m_testPadWalk || m_testExperimental || m_testProfiles || m_testHero || m_testHdTex || m_testButtons ||
                 m_testSidebar || m_testCopy || m_testLogo || m_testKeys || !m_testGameTabs.empty() || m_testPad ||
-                m_testAchievements || m_testChests || LauncherEnv("SKY_LAUNCHER_TEST_ONLINE_UI") || m_testRunning ||
+                m_testAchievements || m_testChests || LauncherEnv("ARKEYAN_LAUNCHER_TEST_ONLINE_UI") || m_testRunning ||
                 m_testScreens != 0 || !m_testKit.empty())
                 Screenshot(m_testShot.c_str());
             else if (m_testUninstall)
@@ -3559,7 +3559,7 @@ namespace launcher_ui
                 Screenshot(fmt::format("30-real-{:02}", m_testStep).c_str());
             else if (m_testUpdate)
             {
-                if (const char* mode = LauncherEnv("SKY_LAUNCHER_TEST_UPDATE");
+                if (const char* mode = LauncherEnv("ARKEYAN_LAUNCHER_TEST_UPDATE");
                     mode != nullptr && std::string_view(mode) == "downgrade")
                     Screenshot(m_testStep == 1 ? "channel-downgrade-dialog" : "channel-downgrade-banner");
                 else
@@ -3762,7 +3762,7 @@ bool LauncherFullscreen(const LauncherConfig& config)
 
 std::string LauncherWindowTitle()
 {
-    const char* title = LauncherEnv("SKY_LAUNCHER_WINDOW_TITLE");
+    const char* title = LauncherEnv("ARKEYAN_LAUNCHER_WINDOW_TITLE");
     return title != nullptr && *title != '\0' ? title : "Arkeyan Launcher";
 }
 

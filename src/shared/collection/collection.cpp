@@ -515,9 +515,9 @@ namespace collection
     {
         static const std::string folder = [] {
             std::string chosen;
-            if (const char* path = arkeyanenv::Get("SKY_COLLECTION"); path != nullptr && *path != '\0')
+            if (const char* path = arkeyanenv::Get("ARKEYAN_COLLECTION"); path != nullptr && *path != '\0')
                 chosen = path;
-            else if (const char* old = arkeyanenv::Get("SKY_FIGURES"); old != nullptr && *old != '\0')
+            else if (const char* old = arkeyanenv::Get("ARKEYAN_FIGURES"); old != nullptr && *old != '\0')
                 chosen = old;
             else
                 chosen = DefaultFolder();
@@ -2652,9 +2652,9 @@ namespace collection
 
     std::string LegacyFolder()
     {
-        if (const char* from = arkeyanenv::Get("SKY_MIGRATE_FROM"))
+        if (const char* from = arkeyanenv::Get("ARKEYAN_MIGRATE_FROM"))
             return from;
-        if (arkeyanenv::Get("SKY_COLLECTION") != nullptr || arkeyanenv::Get("SKY_FIGURES") != nullptr)
+        if (arkeyanenv::Get("ARKEYAN_COLLECTION") != nullptr || arkeyanenv::Get("ARKEYAN_FIGURES") != nullptr)
             return {};
         // Where the game's own figures folder is now; the datadir migration moved it there from SSARecomp/figures.
         std::filesystem::path folder = datadir::Game("ssa");

@@ -52,14 +52,14 @@ namespace
             Set("APPDATA", (base / "home" / "AppData" / "Roaming").string());
             Set("XDG_DATA_HOME", (base / "home" / ".local" / "share").string());
             // macOS uses the account's home rather than HOME unless the data root is explicit.
-            Set("SKYLANDERS_DATA", data.string());
-            Set("SKY_LAUNCHER_DATA", data.string());
-            Set("SKY_LAUNCHER_INI", (data / "launcher.ini").string());
-            Set("SKY_COLLECTION", (data / "Collection").string());
-            Set("SKY_SAVE_DIR", (data / "saves").string());
-            Set("SKY_LAUNCHER_DESKTOP", (base / "home" / "Desktop").string());
-            Set("SKY_LAUNCHER_UNINSTALL_SELF", "");
-            Set("SKY_LAUNCHER_UNINSTALL_TRASH", "");
+            Set("ARKEYAN_DATA", data.string());
+            Set("ARKEYAN_LAUNCHER_DATA", data.string());
+            Set("ARKEYAN_LAUNCHER_INI", (data / "launcher.ini").string());
+            Set("ARKEYAN_COLLECTION", (data / "Collection").string());
+            Set("ARKEYAN_SAVE_DIR", (data / "saves").string());
+            Set("ARKEYAN_LAUNCHER_DESKTOP", (base / "home" / "Desktop").string());
+            Set("ARKEYAN_LAUNCHER_UNINSTALL_SELF", "");
+            Set("ARKEYAN_LAUNCHER_UNINSTALL_TRASH", "");
         }
 
         void Set(const char* name, const std::string& value)
@@ -557,7 +557,7 @@ namespace
             RunUninstall(plan, moved.env, true);
             UN_EXPECT(Listing(away) == awayBefore);
         }
-        // Saves kept outside the data folder (SKY_SAVE_DIR): not ours to remove.
+        // Saves kept outside the data folder (ARKEYAN_SAVE_DIR): not ours to remove.
         {
             Tree odd = MakeTree(base / "refuse-saves", Os::Linux);
             odd.env.games[0].saves = odd.outside / "my-saves";
@@ -794,10 +794,10 @@ namespace
         UN_EXPECT(ThisMachine({}).launcherSelf.empty());
         const fs::path dummy = base / "machine" / "Skylauncher.app";
         Put(dummy / "Contents" / "MacOS" / "Skylauncher", 10);
-        variables.Set("SKY_LAUNCHER_UNINSTALL_SELF", dummy.string());
+        variables.Set("ARKEYAN_LAUNCHER_UNINSTALL_SELF", dummy.string());
         Environment env = ThisMachine({});
         UN_EXPECT(env.os != Os::MacOS || env.launcherSelf.empty()); // macOS: no Trash named, so no launcher
-        variables.Set("SKY_LAUNCHER_UNINSTALL_TRASH", (base / "machine" / "Trash").string());
+        variables.Set("ARKEYAN_LAUNCHER_UNINSTALL_TRASH", (base / "machine" / "Trash").string());
         env = ThisMachine({});
         UN_EXPECT(env.launcherSelf == dummy && env.trash == base / "machine" / "Trash");
         UN_EXPECT(env.root == data && !env.games.empty());

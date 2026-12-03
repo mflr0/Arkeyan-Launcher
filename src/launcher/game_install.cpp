@@ -122,7 +122,8 @@ namespace
         }
         kit.hdTextures = BuilderKnows(builder, "--hd-textures");
         kit.editionReport = BuilderKnows(builder, "--edition-report");
-        kit.gamesFolder = BuilderKnows(builder, "SKY_GAMES_DIR");
+        // A builder since 0.10.0 names only ARKEYAN_GAMES_DIR, an older one SKY_GAMES_DIR.
+        kit.gamesFolder = BuilderKnows(builder, "ARKEYAN_GAMES_DIR") || BuilderKnows(builder, "SKY_GAMES_DIR");
         if (kit.games.empty())
             kit.games.push_back("ssa"); // before 0.5.0 a kit builds Spyro's Adventure only and says nothing
         kit.release = version;
@@ -143,7 +144,7 @@ namespace
 
 std::filesystem::path LauncherDataFolder()
 {
-    if (const char* folder = LauncherEnv("SKY_LAUNCHER_DATA"); folder != nullptr && *folder != 0)
+    if (const char* folder = LauncherEnv("ARKEYAN_LAUNCHER_DATA"); folder != nullptr && *folder != 0)
         return Path(folder);
     return datadir::Root();
 }
@@ -176,7 +177,7 @@ std::optional<InstallKit> FindInstallKit(
             kit->chosen = true;
         return kit;
     };
-    if (const char* path = LauncherEnv("SKY_LAUNCHER_KIT"); path != nullptr && *path != 0)
+    if (const char* path = LauncherEnv("ARKEYAN_LAUNCHER_KIT"); path != nullptr && *path != 0)
         return chosen(KitIn(Path(path)));
     if (std::string path = Setting(config, "launcher", "kit"); !path.empty())
         return chosen(KitIn(Path(path)));
@@ -200,7 +201,7 @@ std::optional<InstallKit> FindInstallKit(
 
     // A kit next to the launcher is used unless a downloaded one comes from a newer release (a stale kit left there).
     auto nextToLauncher = [&]() -> std::optional<InstallKit> {
-        const char* base = LauncherEnv("SKY_LAUNCHER_BASE_PATH"); // tests: the folder the launcher "is in"
+        const char* base = LauncherEnv("ARKEYAN_LAUNCHER_BASE_PATH"); // tests: the folder the launcher "is in"
         if (base == nullptr || *base == 0)
             base = SDL_GetBasePath();
         if (base == nullptr)
@@ -299,7 +300,7 @@ std::string FindRuntimeInFolder(const GameInfo& game, const std::filesystem::pat
 
 std::string FindRuntime(const GameInfo& game, const LauncherConfig& config, bool overrideOnly)
 {
-    if (const char* path = LauncherEnv("SKY_LAUNCHER_RUNTIME"))
+    if (const char* path = LauncherEnv("ARKEYAN_LAUNCHER_RUNTIME"))
         if (auto found = ResolveRuntime(Path(path)); !found.empty())
             return found;
     if (!overrideOnly)
@@ -333,27 +334,30 @@ void ApplyGamesFolder(const LauncherConfig& config)
     const std::string folder = Utf8(ChosenGamesFolder(config));
     // Both environments: the launcher reads SDL's, the shared folder code (datadir::GameFiles) the C library's.
     if (folder.empty())
-        UnsetGameVariable("SKY_GAMES_DIR");
+        UnsetGameVariable("ARKEYAN_GAMES_DIR");
     else
     {
-        SetGameVariable("SKY_GAMES_DIR", folder.c_str());
-        SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "SKY_GAMES_DIR", folder.c_str(), true);
+        SetGameVariable("ARKEYAN_GAMES_DIR", folder.c_str());
+        SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_GAMES_DIR", folder.c_str(), true);
     }
+    for (const std::string& name : arkeyanenv::AllNames("ARKEYAN_GAMES_DIR"))
+    {
+        if (name.empty())
+            continue;
 #if defined(_WIN32)
-    _putenv_s("SKY_GAMES_DIR", folder.c_str());
-    _putenv_s("SSA_GAMES_DIR", folder.c_str());
+        _putenv_s(name.c_str(), folder.c_str()); // an empty value removes it
 #else
-    for (const char* name : { "SKY_GAMES_DIR", "SSA_GAMES_DIR" })
         if (folder.empty())
-            unsetenv(name);
+            unsetenv(name.c_str());
         else
-            setenv(name, folder.c_str(), 1);
+            setenv(name.c_str(), folder.c_str(), 1);
 #endif
+    }
 }
 
 std::filesystem::path GamesFolder()
 {
-    if (const char* folder = LauncherEnv("SKY_GAMES_DIR"); folder != nullptr && *folder != 0)
+    if (const char* folder = LauncherEnv("ARKEYAN_GAMES_DIR"); folder != nullptr && *folder != 0)
         return Path(folder);
     return {};
 }
@@ -639,7 +643,7 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
     arguments.insert(arguments.end(), { "--kit", kitText.c_str() });
     if (hdTextures != nullptr)
         arguments.insert(arguments.end(), { "--hd-textures", hdTextures });
-    const char* jobs = LauncherEnv("SKY_LAUNCHER_BUILD_JOBS"); // else Arkeyan-Builder picks
+    const char* jobs = LauncherEnv("ARKEYAN_LAUNCHER_BUILD_JOBS"); // else Arkeyan-Builder picks
     if (jobs != nullptr && *jobs != 0)
         arguments.insert(arguments.end(), { "--jobs", jobs });
 #if defined(_WIN32)
@@ -653,9 +657,9 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
     // for a game built before it, the HD step alone keeps the pack in the data folder, where that game reads it.
     std::vector<std::pair<std::string, std::string>> variables;
     if (olderBuild)
-        variables.emplace_back("SKY_GAMES_DIR", "");
+        variables.emplace_back("ARKEYAN_GAMES_DIR", "");
     else if (const std::filesystem::path games = GamesFolder(); !games.empty())
-        variables.emplace_back("SKY_GAMES_DIR", Utf8(games));
+        variables.emplace_back("ARKEYAN_GAMES_DIR", Utf8(games));
     SDL_Environment* environment = CreateGameEnvironment(variables);
     SDL_PropertiesID properties = SDL_CreateProperties();
     if (environment != nullptr)

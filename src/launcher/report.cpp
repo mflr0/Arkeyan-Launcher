@@ -641,7 +641,7 @@ std::string launcher_report::BuildReport(const Sources& sources)
     // One copy of the last run (the game's own log and the launcher's capture hold the same lines), then the run before.
     const GameLog lastRun = !sources.lastRun.file.empty() || !sources.lastRun.game.empty()
                                 ? sources.lastRun
-                                : NewestGameLog(sources.logFolder / CaptureLogName,
+                                : NewestGameLog(CaptureLog(sources.logFolder),
                                       { { std::string(), runtime_names::ReadLog(sources.runtimeFolder) } });
     if (lastRun.file.empty())
         report += "===== Game log =====\n(empty or not found)\n\n";

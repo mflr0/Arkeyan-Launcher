@@ -11,16 +11,17 @@ static void LauncherControlChecks(const std::filesystem::path& scratch)
 #if defined(_WIN32)
     fake += ".exe";
 #endif
-    SDL_Environment* environment = CreateGameEnvironment({ { "HOME", (root / "home").string() },
-        { "CFFIXED_USER_HOME", (root / "home").string() }, { "SDL_VIDEO_DRIVER", "offscreen" },
-        { "SDL_AUDIO_DRIVER", "dummy" }, { "SKYLANDERS_DATA", (root / "data").string() },
-        { "SKY_LAUNCHER_DATA", (root / "launcher").string() }, { "SKY_COLLECTION", (root / "collection").string() },
-        { "SKY_SAVE_DIR", (root / "saves").string() }, { "SKY_LAUNCHER_INI", (root / "launcher.ini").string() },
-        { "SKY_SETTINGS", (root / "settings.ini").string() }, { "SKY_LAUNCHER_LOG_DIR", (root / "logs").string() },
-        { "SKY_LAUNCHER_NO_UPDATE_CHECK", "1" }, { "SKY_LAUNCHER_RUNTIME", fake.string() },
-        { "SKY_LAUNCHER_SHOTS", (root / "shots").string() }, { "SKY_LAUNCHER_TEST_RUNNING", "controls" },
-        { "SKY_LAUNCHER_TEST_DROP", "" }, { "SKY_FAKE_GAME_MODE", "slow-close" },
-        { "SKY_FAKE_GAME_READY", (root / "ready").string() } });
+    SDL_Environment* environment =
+        CreateGameEnvironment({ { "HOME", (root / "home").string() }, { "CFFIXED_USER_HOME", (root / "home").string() },
+            { "SDL_VIDEO_DRIVER", "offscreen" }, { "SDL_AUDIO_DRIVER", "dummy" },
+            { "ARKEYAN_DATA", (root / "data").string() }, { "ARKEYAN_LAUNCHER_DATA", (root / "launcher").string() },
+            { "ARKEYAN_COLLECTION", (root / "collection").string() }, { "ARKEYAN_SAVE_DIR", (root / "saves").string() },
+            { "ARKEYAN_LAUNCHER_INI", (root / "launcher.ini").string() },
+            { "ARKEYAN_SETTINGS", (root / "settings.ini").string() },
+            { "ARKEYAN_LAUNCHER_LOG_DIR", (root / "logs").string() }, { "ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1" },
+            { "ARKEYAN_LAUNCHER_RUNTIME", fake.string() }, { "ARKEYAN_LAUNCHER_SHOTS", (root / "shots").string() },
+            { "ARKEYAN_LAUNCHER_TEST_RUNNING", "controls" }, { "ARKEYAN_LAUNCHER_TEST_DROP", "" },
+            { "ARKEYAN_FAKE_GAME_MODE", "slow-close" }, { "ARKEYAN_FAKE_GAME_READY", (root / "ready").string() } });
     SDL_IOStream* log = SDL_IOFromFile((root / "output.log").string().c_str(), "wb");
     const char* arguments[] = { LAUNCHER_TEST_EXE, nullptr };
     SDL_PropertiesID properties = SDL_CreateProperties();

@@ -28,11 +28,11 @@ struct InstallKit
     std::map<std::string, std::string>
         gameVersions; // "game_version.<id>=" in kit.txt: the version of each game the kit builds ("0.8.2"); a kit before 0.5.2 has none
     std::string tag; // the release it was downloaded from (its kit/<tag>/ folder), "" for any other kit
-    bool chosen = false; // SKY_LAUNCHER_KIT or "[launcher] kit=": the player's own, never replaced by the launcher
+    bool chosen = false; // ARKEYAN_LAUNCHER_KIT or "[launcher] kit=": the player's own, never replaced by the launcher
     bool hdTextures =
         false; // the builder knows --hd-textures (0.9.1 on): its file holds the option's name; an older kit does not
     bool editionReport = false; // the builder knows --edition-report (0.9.5 on): "Find my edition"
-    bool gamesFolder = false; // the builder and the games it builds read SKY_GAMES_DIR (0.9.9 on): the Games folder
+    bool gamesFolder = false; // the builder and the games it builds read ARKEYAN_GAMES_DIR (0.9.9 on): the Games folder
 
     bool Builds(std::string_view gameId) const;
     std::string GameVersion(std::string_view gameId) const; // "" when the kit does not say
@@ -44,14 +44,14 @@ bool KitOlderThanLauncher(const InstallKit& kit, std::string_view launcherVersio
 
 // Where Arkeyan Launcher keeps what it makes: the "Arkeyan" data folder shared with the games (datadir.h: ARKEYAN_DATA, else
 // %APPDATA%\Arkeyan on Windows, ~/Library/Application Support/Arkeyan on macOS, ~/.local/share/Arkeyan on Linux), or
-// SKY_LAUNCHER_DATA (tests). The built games are in <game>/ (SSA/), the downloaded kits in kit/, the compiler in toolchains/.
+// ARKEYAN_LAUNCHER_DATA (tests). The built games are in <game>/ (SSA/), the downloaded kits in kit/, the compiler in toolchains/.
 std::filesystem::path LauncherDataFolder();
 std::filesystem::path DownloadedKitsFolder(); // kit/<release tag>/ folders, each holding Arkeyan-Builder
 
 // The kit in `folder`: empty when it holds no Arkeyan-Builder (nor SkyBuild or SSABuild, from older kits).
 std::optional<InstallKit> InstallKitIn(const std::filesystem::path& folder);
 
-// The kit: SKY_LAUNCHER_KIT, else "[launcher] kit=", else a folder next to the launcher (or its macOS app bundle) named
+// The kit: ARKEYAN_LAUNCHER_KIT, else "[launcher] kit=", else a folder next to the launcher (or its macOS app bundle) named
 // skylanders-kit, ssa-kit, kit, or starting with skylanders-kit or ssa-kit (an unzipped "skylanders-kit-windows-x64") unless a downloaded kit comes from a newer
 // release (or when it cannot build `gameId`, if one is given and the downloaded kit can), else the newest downloaded kit.
 // A requested releaseTag prefers its downloaded kit even when another downloaded kit is newer; chosen kits still win.
@@ -59,9 +59,9 @@ std::optional<InstallKit> InstallKitIn(const std::filesystem::path& folder);
 std::optional<InstallKit> FindInstallKit(
     const LauncherConfig& config, std::string_view gameId = {}, std::string_view releaseTag = {});
 
-// A runtime the player set up themselves: SKY_LAUNCHER_RUNTIME, else "[launcher] runtime=" in the settings file, else
+// A runtime the player set up themselves: ARKEYAN_LAUNCHER_RUNTIME, else "[launcher] runtime=" in the settings file, else
 // the game's runtime executable next to the launcher (or inside its macOS app bundle). Empty when none exists.
-// `overrideOnly` keeps only SKY_LAUNCHER_RUNTIME, which wins over an installed game.
+// `overrideOnly` keeps only ARKEYAN_LAUNCHER_RUNTIME, which wins over an installed game.
 // Searches current and legacy filenames, including executable and bundle layouts.
 std::string FindRuntimeInFolder(const GameInfo& game, const std::filesystem::path& directory);
 std::string FindRuntime(const GameInfo& game, const LauncherConfig& config, bool overrideOnly = false);
@@ -75,10 +75,10 @@ std::string_view ActiveGame();
 // HD textures (textures-hd/) and copied game data (gamedata/) go, in <games folder>/<Game>. Empty, and always in portable
 // mode: the data folder, as before. Everything else of a game stays in the data folder (GameDataFolder).
 std::filesystem::path ChosenGamesFolder(const LauncherConfig& config);
-// Makes the setting the launcher's own: SKY_GAMES_DIR (datadir::GameFiles), which the builder and the games it starts
+// Makes the setting the launcher's own: ARKEYAN_GAMES_DIR (datadir::GameFiles), which the builder and the games it starts
 // inherit, set to the chosen folder, or removed.
 void ApplyGamesFolder(const LauncherConfig& config);
-// The games folder in use (SKY_GAMES_DIR); empty: the data folder.
+// The games folder in use (ARKEYAN_GAMES_DIR); empty: the data folder.
 std::filesystem::path GamesFolder();
 // It is chosen but not there (an unplugged drive, a deleted folder): nothing is built or started anywhere else.
 bool GamesFolderMissing();

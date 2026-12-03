@@ -415,13 +415,13 @@ namespace collection
             return folder;
         }
 
-        // SKY_PORTRAITS, else <data>/<Game>/portraits; remembered per data root (the path costs an environment read, a
+        // ARKEYAN_PORTRAITS, else <data>/<Game>/portraits; remembered per data root (the path costs an environment read, a
         // working-folder lookup and, on macOS, a user database lookup).
         std::string PortraitFolder(const Game& game)
         {
-            if (const char* portraits = arkeyanenv::Get("SKY_PORTRAITS"))
+            if (const char* portraits = arkeyanenv::Get("ARKEYAN_PORTRAITS"))
                 return std::string(portraits) + "/";
-            const char* data = arkeyanenv::Get("SKYLANDERS_DATA");
+            const char* data = arkeyanenv::Get("ARKEYAN_DATA");
             std::string key = game.id + "\n" + (data != nullptr ? data : "");
             if (auto found = g_portraitFolders.find(key); found != g_portraitFolders.end())
                 return found->second;
@@ -452,7 +452,7 @@ namespace collection
             return {};
         }
 
-        // The first of `names` cached in the game's portraits folder (SKY_PORTRAITS, else <data>/<Game>/portraits).
+        // The first of `names` cached in the game's portraits folder (ARKEYAN_PORTRAITS, else <data>/<Game>/portraits).
         std::string FirstCached(const Game& game, const std::vector<std::string>& names)
         {
             std::lock_guard<std::mutex> lock(g_pictureFoldersLock);

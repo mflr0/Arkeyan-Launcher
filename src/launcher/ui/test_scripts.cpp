@@ -1,4 +1,4 @@
-// The screenshot and check scripts (SKY_LAUNCHER_TEST_*, docs/launcher_ui.md "Screenshot test"): how the tests drive the
+// The screenshot and check scripts (ARKEYAN_LAUNCHER_TEST_*, docs/launcher_ui.md "Screenshot test"): how the tests drive the
 // window. Kept apart from the window's own code, which calls them only while a test variable is set.
 #include "launcher/ui/launcher_ui.h"
 #include "launcher/env.h"
@@ -88,7 +88,7 @@ namespace launcher_ui
         { "ready", "Ready to play", "PLAY", [](GameSlot&) {} },
     };
 
-    // The kit follows the launcher (SKY_LAUNCHER_TEST_KIT, with SKY_LAUNCHER_BASE_PATH holding an old kit and SKY_LAUNCHER_UPDATE_URL a
+    // The kit follows the launcher (ARKEYAN_LAUNCHER_TEST_KIT, with ARKEYAN_LAUNCHER_BASE_PATH holding an old kit and ARKEYAN_LAUNCHER_UPDATE_URL a
     // fake release of the launcher's own tag, its kit asset being the fake kit "kit-new"; both games' iso= for "old" and "giants"):
     //  old       INSTALL with a kit next to the launcher from an older release: the kit of the launcher's release is fetched
     //            first, and it is the one that builds the game;
@@ -175,8 +175,8 @@ namespace launcher_ui
         }
     }
 
-    // The game updates (SKY_LAUNCHER_TEST_KIT=updates, SKY_LAUNCHER_BASE_PATH holding a kit that builds both games at SSA 0.9.0 and
-    // Giants 0.8.0, SKY_LAUNCHER_UPDATE_URL a fake release whose notes bump Giants to 0.8.1 only, its kit being "kit-new"):
+    // The game updates (ARKEYAN_LAUNCHER_TEST_KIT=updates, ARKEYAN_LAUNCHER_BASE_PATH holding a kit that builds both games at SSA 0.9.0 and
+    // Giants 0.8.0, ARKEYAN_LAUNCHER_UPDATE_URL a fake release whose notes bump Giants to 0.8.1 only, its kit being "kit-new"):
     // both games built from the kit at hand, then the check as made at every start: SSA stays PLAY, Giants shows UPDATE, nothing
     // is downloaded meanwhile, "Play without updating" gives PLAY back, UPDATE fetches the kit and rebuilds Giants only.
     // "offline" has no release to reach: the check fails without a word.
@@ -395,7 +395,7 @@ namespace launcher_ui
         }
     }
 
-    // The sidebar's line through an install and an update (SKY_LAUNCHER_TEST_SIDEBAR, with a [launcher] kit= that is the fake
+    // The sidebar's line through an install and an update (ARKEYAN_LAUNCHER_TEST_SIDEBAR, with a [launcher] kit= that is the fake
     // kit and both games' iso=): Spyro's Adventure ready, installing at 0, 50 and 100 %, Giants shown meanwhile (the other
     // game's line), ready, an update available, updating at 0, 50 and 100 %, then a build that fails. Each shot "<nn>-<state>"
     // is checked against the line the sidebar draws (m_testFailures).
@@ -595,7 +595,7 @@ namespace launcher_ui
         }
     }
 
-    // Keyboard and pad navigation (SKY_LAUNCHER_TEST_NAV): keys go to ImGui as a player's would, a shot after each group.
+    // Keyboard and pad navigation (ARKEYAN_LAUNCHER_TEST_NAV): keys go to ImGui as a player's would, a shot after each group.
     // Switching games in place: both games' discs are checked and their builds made (the fake kit) while the window
     // stays, the state of each is kept, and PLAY returns the shown game and its own build.
     void App::TestSwitchScript(uint64_t now)
@@ -871,7 +871,7 @@ namespace launcher_ui
         m_testAt = now + (holding ? 1500 : 600) + 100 * uint64_t(std::max(0, int(Steps[m_testStep].size()) - 5));
     }
 
-    // The action button's states (SKY_LAUNCHER_TEST_BUTTONS, with a [launcher] kit= that is the fake kit and both games'
+    // The action button's states (ARKEYAN_LAUNCHER_TEST_BUTTONS, with a [launcher] kit= that is the fake kit and both games'
     // iso=): for each game INSTALL, under the pointer, pressed, focused, the settings under the
     // pointer, disabled, installing, then PLAY and PLAY under the pointer; then each game in the smallest window, at 150 %
     // and at 200 %. Shots "<game>-<step>-<state>".
@@ -967,7 +967,7 @@ namespace launcher_ui
         }
     }
 
-    // A disc given on Home (SKY_LAUNCHER_TEST_SCREENS=issues, no disc image: each check's result is set by hand): a file
+    // A disc given on Home (ARKEYAN_LAUNCHER_TEST_SCREENS=issues, no disc image: each check's result is set by hand): a file
     // that is no usable disc leaves the shown game on the disc it had, with one message; another game's disc goes to that
     // game. Then a key, mouse or Toy Box capture left pending ends when the page or the game changes.
     void App::TestHomeDiscChecks()
@@ -1047,10 +1047,10 @@ namespace launcher_ui
 
     // Screens of the screenshot test, each captured once it has settled.
     // The three model screens (docs/polish_audit.md): Home, the game page and its Keyboard tab, as a player finds them: Spyro's
-    // Adventure's disc (SKY_LAUNCHER_TEST_DROP) verified and its game built (by hand: the runtime is not run), Giants opened
-    // with no disc, Swap Force not opened yet. With a pad (SKY_LAUNCHER_TEST_SCREENS=pad) the focus is on each page's first
-    // stop, its ring shown; with the mouse, no ring. SKY_LAUNCHER_LANGUAGE and SKY_LAUNCHER_TEST_SIZE set the rest;
-    // SKY_LAUNCHER_TEST_SCALE=2 draws them at twice the density (a Retina screen's), the same layout.
+    // Adventure's disc (ARKEYAN_LAUNCHER_TEST_DROP) verified and its game built (by hand: the runtime is not run), Giants opened
+    // with no disc, Swap Force not opened yet. With a pad (ARKEYAN_LAUNCHER_TEST_SCREENS=pad) the focus is on each page's first
+    // stop, its ring shown; with the mouse, no ring. ARKEYAN_LAUNCHER_LANGUAGE and ARKEYAN_LAUNCHER_TEST_SIZE set the rest;
+    // ARKEYAN_LAUNCHER_TEST_SCALE=2 draws them at twice the density (a Retina screen's), the same layout.
     void App::TestScreensScript(uint64_t now)
     {
         if (m_testScreens ==
@@ -1188,10 +1188,11 @@ namespace launcher_ui
         switch (m_testStep)
         {
         case 0:
-            if (const char* scale = LauncherEnv("SKY_LAUNCHER_TEST_SCALE"); scale != nullptr && std::atof(scale) > 0)
+            if (const char* scale = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SCALE");
+                scale != nullptr && std::atof(scale) > 0)
             {
                 int w = int(WindowW), h = int(WindowH);
-                if (const char* size = LauncherEnv("SKY_LAUNCHER_TEST_SIZE"))
+                if (const char* size = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SIZE"))
                     std::sscanf(size, "%dx%d", &w, &h);
                 m_testUiScale = m_uiScale = float(std::atof(scale));
                 SDL_SetWindowSize(m_window, int(float(w) * m_uiScale), int(float(h) * m_uiScale));
@@ -1216,8 +1217,8 @@ namespace launcher_ui
         }
     }
 
-    // One game at a time (SKY_LAUNCHER_TEST_RUNNING, with SKY_LAUNCHER_RUNTIME a stand-in game that runs a few seconds and exits
-    // with 3, and SKY_LAUNCHER_TEST_DROP Spyro's Adventure's disc): PLAY starts it and the window stays; its button says Running,
+    // One game at a time (ARKEYAN_LAUNCHER_TEST_RUNNING, with ARKEYAN_LAUNCHER_RUNTIME a stand-in game that runs a few seconds and exits
+    // with 3, and ARKEYAN_LAUNCHER_TEST_DROP Spyro's Adventure's disc): PLAY starts it and the window stays; its button says Running,
     // a second PLAY starts nothing, another game's button waits for it; once it stops (a crash: its exit code is told) PLAY is
     // back. Shots: running-1-game, running-2-other, running-3-ended.
     void App::TestRunningScript(uint64_t now)
@@ -1237,7 +1238,7 @@ namespace launcher_ui
             m_testShot = fmt::format("running-{}", name);
             m_testAt = now + 600;
         };
-        if (const char* mode = LauncherEnv("SKY_LAUNCHER_TEST_RUNNING");
+        if (const char* mode = LauncherEnv("ARKEYAN_LAUNCHER_TEST_RUNNING");
             mode != nullptr && std::string_view(mode) == "controls")
         {
             switch (m_testStep)
@@ -1248,7 +1249,7 @@ namespace launcher_ui
                 SelectGame(*FindGame("ssa"));
                 ssa.disc = DiscState::Ready;
                 ssa.discPath = "--fake-game";
-                ssa.installed.runtime = LauncherEnv("SKY_LAUNCHER_RUNTIME");
+                ssa.installed.runtime = LauncherEnv("ARKEYAN_LAUNCHER_RUNTIME");
                 ssa.installed.gameVersion = "99.0.0";
                 m_testBegan = now;
                 {
@@ -1265,7 +1266,7 @@ namespace launcher_ui
                     m_running = false;
                     return;
                 }
-                if (!std::filesystem::exists(LauncherEnv("SKY_FAKE_GAME_READY")))
+                if (!std::filesystem::exists(LauncherEnv("ARKEYAN_FAKE_GAME_READY")))
                     return;
                 if (now - m_testBegan < 1400)
                     return;
@@ -1314,7 +1315,7 @@ namespace launcher_ui
             if (ssa.disc == DiscState::Verifying)
                 return;
             expect(ssa.disc == DiscState::Ready, "the disc is checked");
-            ssa.installed.runtime = "test-built"; // built by hand: SKY_LAUNCHER_RUNTIME is what runs
+            ssa.installed.runtime = "test-built"; // built by hand: ARKEYAN_LAUNCHER_RUNTIME is what runs
             PlayNow();
             PlayNow(); // a double click: still one game
             const SlotLine line = SlotStatus(&ssa);
@@ -1363,7 +1364,7 @@ namespace launcher_ui
         if (m_shots.empty() || m_testAt != 0)
             return;
         uint64_t now = SDL_GetTicks();
-        if (LauncherEnv("SKY_LAUNCHER_TEST_ONLINE_UI"))
+        if (LauncherEnv("ARKEYAN_LAUNCHER_TEST_ONLINE_UI"))
         {
             TestOnlineScript(now);
             return;
@@ -1380,8 +1381,8 @@ namespace launcher_ui
         }
         if (m_testExperimental)
         {
-            // A later game (SKY_LAUNCHER_TEST_EXPERIMENTAL=<id>, "1": SuperChargers): Home, its page with its disc
-            // (SKY_LAUNCHER_TEST_DROP) verified first, in the game's own look, then Home again with its card.
+            // A later game (ARKEYAN_LAUNCHER_TEST_EXPERIMENTAL=<id>, "1": SuperChargers): Home, its page with its disc
+            // (ARKEYAN_LAUNCHER_TEST_DROP) verified first, in the game's own look, then Home again with its card.
             const GameInfo* game = FindGame(m_testExperimentalGame);
             uint64_t settle = 400;
             switch (game != nullptr ? m_testStep : 99)
@@ -1449,7 +1450,7 @@ namespace launcher_ui
         }
         if (m_testPad)
         {
-            // Each game's Controller tab (SKY_LAUNCHER_TEST_PAD): with a few buttons given other jobs, to see the rows; Swap Force's
+            // Each game's Controller tab (ARKEYAN_LAUNCHER_TEST_PAD): with a few buttons given other jobs, to see the rows; Swap Force's
             // Manage tab has the Nightmare option (a second shot).
             static const char* const Games[] = { "ssa", "giants", "swapforce" };
             if (m_testStep >= int(std::size(Games)) + 1)
@@ -1480,8 +1481,8 @@ namespace launcher_ui
         }
         if (!m_testGameTabs.empty())
         {
-            // Each tab of one game's settings, FSR 3 and frame generation on so their rows show (set SKY_LAUNCHER_LANGUAGE for the
-            // language, SKY_LAUNCHER_TEST_SIZE=<w>x<h> a window tall enough for the longest tab). Shots "tabs-<game>-<NN>-<tab>".
+            // Each tab of one game's settings, FSR 3 and frame generation on so their rows show (set ARKEYAN_LAUNCHER_LANGUAGE for the
+            // language, ARKEYAN_LAUNCHER_TEST_SIZE=<w>x<h> a window tall enough for the longest tab). Shots "tabs-<game>-<NN>-<tab>".
             struct TabShot
             {
                 GameTab tab;
@@ -1495,7 +1496,7 @@ namespace launcher_ui
                 { GameTab::Manage, GameSection::Disc, "disc" }, { GameTab::Manage, GameSection::Saves, "saves" },
                 { GameTab::Manage, GameSection::Repair, "repair" } };
             if (m_testStep == 0)
-                if (const char* size = LauncherEnv("SKY_LAUNCHER_TEST_SIZE"))
+                if (const char* size = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SIZE"))
                 {
                     int w = 0, h = 0;
                     if (std::sscanf(size, "%dx%d", &w, &h) == 2)
@@ -1524,12 +1525,12 @@ namespace launcher_ui
         }
         if (m_testKeys)
         {
-            // Each game's Keyboard tab (set SKY_LAUNCHER_LANGUAGE for the language of the shots; SKY_LAUNCHER_TEST_SIZE=<w>x<h> a
+            // Each game's Keyboard tab (set ARKEYAN_LAUNCHER_LANGUAGE for the language of the shots; ARKEYAN_LAUNCHER_TEST_SIZE=<w>x<h> a
             // taller window to see the Mouse section), then Settings > Controls and its Toy Box shortcuts.
             static const char* const Games[] = { "ssa", "giants", "swapforce", "trapteam", "superchargers",
                 "imaginators" };
             if (m_testStep == 0)
-                if (const char* size = LauncherEnv("SKY_LAUNCHER_TEST_SIZE"))
+                if (const char* size = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SIZE"))
                 {
                     int w = 0, h = 0;
                     if (std::sscanf(size, "%dx%d", &w, &h) == 2)
@@ -1563,8 +1564,8 @@ namespace launcher_ui
         }
         if (m_testAchievements)
         {
-            // The shown game's page with its disc verified and some progress, then its achievements (SKY_LAUNCHER_TEST_DROP names the disc;
-            // SKYLANDERS_DATA a scratch folder: the progress is written there).
+            // The shown game's page with its disc verified and some progress, then its achievements (ARKEYAN_LAUNCHER_TEST_DROP names the disc;
+            // ARKEYAN_DATA a scratch folder: the progress is written there).
             switch (m_testStep)
             {
             case 0:
@@ -1605,7 +1606,7 @@ namespace launcher_ui
         }
         if (m_testLogo)
         {
-            // Each game's page, once its logo has settled (SKY_LAUNCHER_TEST_SIZE sets the window).
+            // Each game's page, once its logo has settled (ARKEYAN_LAUNCHER_TEST_SIZE sets the window).
             static const char* const Games[] = { "ssa", "giants", "swapforce" };
             if (m_testStep >= int(std::size(Games)))
             {
@@ -1660,7 +1661,7 @@ namespace launcher_ui
         }
         if (m_testCollection)
         {
-            // The collection's screens, in the scratch collection SKY_COLLECTION names.
+            // The collection's screens, in the scratch collection ARKEYAN_COLLECTION names.
             if (m_testStep >= CollectionPage::TestShotCount())
                 m_running = false;
             else

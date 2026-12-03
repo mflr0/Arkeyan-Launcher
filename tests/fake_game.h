@@ -21,15 +21,15 @@ namespace fake_game
 #endif
     inline int Run()
     {
-        const char* mode = std::getenv("SKY_FAKE_GAME_MODE");
+        const char* mode = std::getenv("ARKEYAN_FAKE_GAME_MODE");
         const bool stubborn = mode != nullptr && std::strcmp(mode, "stubborn") == 0;
         // A game whose Direct3D 12 shows nothing: it exits with the restart code at every start, and writes what it was
-        // started with (<ready>.<n>: SKY_LAUNCHER_RESTARTS and SKY_GPU_BACKEND), so the check sees one restart only.
+        // started with (<ready>.<n>: ARKEYAN_LAUNCHER_RESTARTS and ARKEYAN_GPU_BACKEND), so the check sees one restart only.
         if (mode != nullptr && std::strcmp(mode, "gpu-restart") == 0)
         {
-            const char* ready = std::getenv("SKY_FAKE_GAME_READY");
-            const char* restarts = std::getenv("SKY_LAUNCHER_RESTARTS");
-            const char* backend = std::getenv("SKY_GPU_BACKEND");
+            const char* ready = std::getenv("ARKEYAN_FAKE_GAME_READY");
+            const char* restarts = std::getenv("ARKEYAN_LAUNCHER_RESTARTS");
+            const char* backend = std::getenv("ARKEYAN_GPU_BACKEND");
             for (int n = 1; ready != nullptr && n < 10; n++)
             {
                 const std::string file = std::string(ready) + "." + std::to_string(n);
@@ -48,7 +48,7 @@ namespace fake_game
         type.lpfnWndProc = [](HWND window, UINT message, WPARAM w, LPARAM l) -> LRESULT {
             if (message == WM_CLOSE)
             {
-                const char* mode = std::getenv("SKY_FAKE_GAME_MODE");
+                const char* mode = std::getenv("ARKEYAN_FAKE_GAME_MODE");
                 if (mode == nullptr || std::strcmp(mode, "stubborn") != 0)
                     PostQuitMessage(0);
                 return 0;
@@ -65,7 +65,7 @@ namespace fake_game
         std::signal(SIGTERM, stubborn ? SIG_IGN : Terminate);
         const unsigned long pid = static_cast<unsigned long>(getpid());
 #endif
-        if (const char* ready = std::getenv("SKY_FAKE_GAME_READY"))
+        if (const char* ready = std::getenv("ARKEYAN_FAKE_GAME_READY"))
             std::ofstream(ready) << pid;
         bool ended = false;
         for (uint64_t start = SDL_GetTicks(); SDL_GetTicks() - start < 15000 && !ended; SDL_Delay(10))
@@ -90,7 +90,7 @@ namespace fake_game
             return 4;
         if (mode != nullptr && std::strcmp(mode, "slow-close") == 0)
             SDL_Delay(1000);
-        if (const char* ready = std::getenv("SKY_FAKE_GAME_READY"))
+        if (const char* ready = std::getenv("ARKEYAN_FAKE_GAME_READY"))
             std::ofstream(std::string(ready) + ".closed") << pid;
         return 0;
     }

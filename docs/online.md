@@ -121,22 +121,22 @@ launch may replace a session pending recovery. A game's session save marker is c
 
 | Variable | What the game receives |
 |---|---|
-| `SKY_SAVE_DIR` | Session's saves folder |
-| `SKY_PORTAL` | `emulated`; the previous `SKY_PORTAL_PLACE` is removed |
-| `SKY_PLAYER_NAME`, `SKY_PLAYER_XUID`, `SKY_PLAYER_PICTURE` | Host's identity and session picture |
-| `SKY_PLAYER2_NAME`, `SKY_PLAYER2_XUID`, `SKY_PLAYER2_PICTURE` | Guest's identity and session picture |
-| `SKY_NETPLAY_FPS` | Host's frame rate |
-| `SKY_LANGUAGE`, `SKY_VOICE_LANGUAGE` | Host's languages, absent when using the game defaults |
-| `SKY_NIGHTMARE_FROM_START` | Host's choice, `1` or `0` |
-| `SKY_NETPLAY_DETERMINISTIC` | `1` |
-| `SKY_NETPLAY_DELIVERY` | `frame` |
-| `SKY_NETPLAY_SCHEDULE` | `cooperative` |
-| `SKY_NETPLAY_HOST` | Host only: UDP port |
-| `SKY_NETPLAY_JOIN` | Guest only: host address and UDP port |
-| `SKY_NETPLAY_LOCAL_PORT` | Guest only: the launcher socket's local UDP port; the game binds the same port |
-| `SKY_NETPLAY_PEER` | Host only: the reached guest endpoint, including its public UDP port |
-| `SKY_NETPLAY_PASSWORD` | Hex session key agreed by the room |
-| `SKY_NETPLAY_DELAY` | Agreed input delay in frames |
+| `ARKEYAN_SAVE_DIR` | Session's saves folder |
+| `ARKEYAN_PORTAL` | `emulated`; the previous `ARKEYAN_PORTAL_PLACE` is removed |
+| `ARKEYAN_PLAYER_NAME`, `ARKEYAN_PLAYER_XUID`, `ARKEYAN_PLAYER_PICTURE` | Host's identity and session picture |
+| `ARKEYAN_PLAYER2_NAME`, `ARKEYAN_PLAYER2_XUID`, `ARKEYAN_PLAYER2_PICTURE` | Guest's identity and session picture |
+| `ARKEYAN_NETPLAY_FPS` | Host's frame rate |
+| `ARKEYAN_LANGUAGE`, `ARKEYAN_VOICE_LANGUAGE` | Host's languages, absent when using the game defaults |
+| `ARKEYAN_NIGHTMARE_FROM_START` | Host's choice, `1` or `0` |
+| `ARKEYAN_NETPLAY_DETERMINISTIC` | `1` |
+| `ARKEYAN_NETPLAY_DELIVERY` | `frame` |
+| `ARKEYAN_NETPLAY_SCHEDULE` | `cooperative` |
+| `ARKEYAN_NETPLAY_HOST` | Host only: UDP port |
+| `ARKEYAN_NETPLAY_JOIN` | Guest only: host address and UDP port |
+| `ARKEYAN_NETPLAY_LOCAL_PORT` | Guest only: the launcher socket's local UDP port; the game binds the same port |
+| `ARKEYAN_NETPLAY_PEER` | Host only: the reached guest endpoint, including its public UDP port |
+| `ARKEYAN_NETPLAY_PASSWORD` | Hex session key agreed by the room |
+| `ARKEYAN_NETPLAY_DELAY` | Agreed input delay in frames |
 
 After `GameSession::Poll` reports the game's end (excluding a graphics-backend restart), `FinishSession` writes every file of
 the session's `saves/` back to the host's real saves (new ones too; not the session's `portal.txt`, `online-ended.txt`
@@ -186,7 +186,7 @@ still describe whether an internet path needs an open port; a virtual network or
 
 `net::ParseAddress` still reads codes (returning their first endpoint) and plain addresses. Joining requires
 `DecodeRoomCode` to recover every endpoint and the secret before opening a socket; plain addresses show a help card
-asking for the code. The game's `SKY_NETPLAY_JOIN` uses the endpoint that actually answered.
+asking for the code. The game's `ARKEYAN_NETPLAY_JOIN` uses the endpoint that actually answered.
 
 Public endpoints come from STUN binding requests (RFC 5389, `src/launcher/online/stun.h`) over IPv4 and IPv6,
 to `stun.l.google.com:19302` and `stun.cloudflare.com:3478`. DNS runs on the `Discovery` worker (`discovery.{h,cpp}`). Requests and responses
@@ -249,7 +249,7 @@ Each player's card carries the PC's pace in this game: the median of the last tw
 log when it is this game's (`ReadPerfHint`), and whether the GPU held it back (the CPU waited for it a third of a frame or
 more). When one of the two stays under 28 FPS, the room says the session will go at that pace (both games follow the
 slower one, frame by frame). A PC whose GPU held it under 28 FPS starts the session one resolution scale lower
-(`SKY_RESOLUTION_SCALE`, this run only; its settings are not changed). Past a 250 ms round trip the room says the game
+(`ARKEYAN_RESOLUTION_SCALE`, this run only; its settings are not changed). Past a 250 ms round trip the room says the game
 will be slow to answer; the start stays the players' choice. During play the game's own input delay follows the round
 trip (the forge's netplay page, "Step 6").
 
@@ -304,7 +304,7 @@ The worker joins at window shutdown.
 
 `OnlineUiChecks` in `tests/online_ui_test.cpp` checks the state adapter with generated figures and stand-in save bytes,
 startup and game-exit recovery, host and guest write-back, every end reason, and a failed recovery followed by retry.
-`SKY_LAUNCHER_TEST_ONLINE_UI_ONLY=1` selects it in `ArkeyanLauncherTest`. The existing `OnlineChecks` cover the room protocol,
+`ARKEYAN_LAUNCHER_TEST_ONLINE_UI_ONLY=1` selects it in `ArkeyanLauncherTest`. The existing `OnlineChecks` cover the room protocol,
 loopback peers, port mapping against local fixtures, room codes (every length, loose reading, typos) and STUN answers,
 and session preparation and write-back. A deterministic fake datagram link runs the complete room scenarios without
 sockets too; if the sandbox refuses a UDP bind, the real loopback suite prints its skip reason. Stream tests send 5 MB
@@ -315,13 +315,13 @@ without DNS or STUN requests. Security checks include the RFC 8439 section 2.3.2
 wire captures without known profile/save plaintext, altered ciphertext, replay, failed-proof windows and cooldown,
 and oversized players, invalid save chunks and unknown messages followed by a successful join.
 
-With scratch HOME, settings, data and collection folders, `SDL_VIDEO_DRIVER=offscreen`, `SKY_LAUNCHER_SHOTS=<scratch shots>`
-and `SKY_LAUNCHER_TEST_ONLINE_UI=1` capture the Host and Join tabs, waiting and ready rooms, every room error and mismatch,
+With scratch HOME, settings, data and collection folders, `SDL_VIDEO_DRIVER=offscreen`, `ARKEYAN_LAUNCHER_SHOTS=<scratch shots>`
+and `ARKEYAN_LAUNCHER_TEST_ONLINE_UI=1` capture the Host and Join tabs, waiting and ready rooms, every room error and mismatch,
 and input, launch and recovery failures, the guest view, refusal notice, game button, launcher setting and every session
-end toast (including a silent normal end). Set `SKY_LAUNCHER_LANGUAGE=en` or `fr` for each language and
-`SKY_LAUNCHER_TEST_SIZE=1024x680` or `1600x1000` for each size. The optional `OnlineRoom::preview`
+end toast (including a silent normal end). Set `ARKEYAN_LAUNCHER_LANGUAGE=en` or `fr` for each language and
+`ARKEYAN_LAUNCHER_TEST_SIZE=1024x680` or `1600x1000` for each size. The optional `OnlineRoom::preview`
 status is only set by this screenshot script; it bypasses sockets, launch and router mapping. No game disc is needed. The pad walk's `51-online-host` through `55-online-guest` views check every enabled control,
-reading order, Back and the form tabs; select them with `SKY_LAUNCHER_TEST_PADWALK_VIEW=51-,52-,53-,54-,55-`.
+reading order, Back and the form tabs; select them with `ARKEYAN_LAUNCHER_TEST_PADWALK_VIEW=51-,52-,53-,54-,55-`.
 The router-worker checks inject callbacks, including a late mapping result after Leave, a short renewal interval and the
 public address lookup; they never contact a router or a STUN server. `InviteFor` is checked with public, home, virtual and tunnel paths in the same code. A fake-network guest reaches
 the third endpoint when the first two do not answer.

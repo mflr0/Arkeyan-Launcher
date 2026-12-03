@@ -104,7 +104,7 @@ bool SaveLauncherConfig(const std::string& path, const LauncherConfig& config);
 // After "Uninstall everything" has removed the settings file: SaveLauncherConfig writes nothing any more.
 void FreezeLauncherConfig();
 
-// The environment a game or a builder is started with: the launcher's own, and every variable of the SKY_ family set under one of
+// The environment a game or a builder is started with: the launcher's own, and every variable of the ARKEYAN_ family set under one of
 // its names also under the others (SKY_X, SSA_X; SKY_LAUNCHER_X, SKYLAUNCHER_X, SSA_LAUNCHER_X), without replacing one already set. A
 // game built by an older kit reads only the SSA_ names, a newer one the SKY_ names (shared/env.h). The launcher's own environment is
 // not changed. The caller passes it as SDL_PROP_PROCESS_CREATE_ENVIRONMENT_POINTER and destroys it (SDL_DestroyEnvironment).
@@ -137,15 +137,6 @@ struct LauncherArguments
 };
 LauncherArguments ParseLauncherArguments(int argc, const char* const* argv);
 const char* LauncherUsage();
-
-// The game's text and voice language codes (see language.h): SKY_LANGUAGE and SKY_VOICE_LANGUAGE, else the
-// "language" and "voice_language" keys of the game's section in the settings file. Empty where neither picks one.
-struct LanguageChoice
-{
-    std::string text;
-    std::string voice;
-};
-LanguageChoice ResolveLanguages(const GameInfo& game);
 
 // The languages the game's disc holds, kept in the game's section after each disc check ("disc_text_languages",
 // "disc_voice_languages": codes joined by commas) so a restart shows them before the disc is read again. Empty lists remove the keys.

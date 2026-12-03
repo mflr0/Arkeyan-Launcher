@@ -55,7 +55,7 @@ namespace launcher_report
     {
         std::filesystem::path
             runtimeFolder; // <data>/SSA: Arkeyan.log (SSARecomp.log from older kits), install.log, install-logs/
-        std::filesystem::path logFolder; // <data>/logs: skylauncher-game.log, migration.log
+        std::filesystem::path logFolder; // <data>/logs: arkeyan-game.log, migration.log
         std::filesystem::path settingsFile; // <data>/launcher.ini
         GameLog lastRun; // the run's log (only a game: it has none); empty: the newest in the two folders above
         Versions versions;

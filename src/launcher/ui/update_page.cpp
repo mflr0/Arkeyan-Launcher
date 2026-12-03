@@ -593,11 +593,11 @@ namespace launcher_ui
             ui::color::Dim);
     }
 
-    // The update screens (SKY_LAUNCHER_TEST_UPDATE, SKY_LAUNCHER_UPDATE_URL on a fake release): the banner, What's new, About
+    // The update screens (ARKEYAN_LAUNCHER_TEST_UPDATE, ARKEYAN_LAUNCHER_UPDATE_URL on a fake release): the banner, What's new, About
     // before and after a manual check, and a failure.
     void App::TestUpdateScript(uint64_t now)
     {
-        if (const char* mode = LauncherEnv("SKY_LAUNCHER_TEST_UPDATE");
+        if (const char* mode = LauncherEnv("ARKEYAN_LAUNCHER_TEST_UPDATE");
             mode != nullptr && std::string_view(mode) == "downgrade")
         {
             if (m_testBegan == 0)

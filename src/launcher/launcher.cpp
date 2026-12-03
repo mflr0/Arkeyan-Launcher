@@ -477,7 +477,7 @@ const char* LauncherUsage()
 std::string LauncherConfigPath()
 {
     // Tests point the launcher and the game at the same scratch file (the runtime reads this name too).
-    if (const char* file = LauncherEnv("SKY_LAUNCHER_INI"))
+    if (const char* file = LauncherEnv("ARKEYAN_LAUNCHER_INI"))
         return file;
     return datadir::Text(datadir::LauncherIni());
 }
@@ -707,16 +707,6 @@ void UnsetGameVariable(const char* currentName)
 {
     for (const std::string& name : AllNamesOf(currentName))
         SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), name.c_str()), SDL_unsetenv_unsafe(name.c_str());
-}
-
-LanguageChoice ResolveLanguages(const GameInfo& game)
-{
-    LauncherConfig config = LoadLauncherConfig(LauncherConfigPath());
-    auto pick = [&](const char* variable, const char* key) {
-        const char* value = getenv(variable);
-        return value != nullptr ? std::string(value) : config[game.id][key];
-    };
-    return { pick("SKY_LANGUAGE", "language"), pick("SKY_VOICE_LANGUAGE", "voice_language") };
 }
 
 void StoreDiscLanguages(LauncherConfig& config, std::string_view game, const art::DiscLanguages& languages)

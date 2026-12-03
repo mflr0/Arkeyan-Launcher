@@ -27,23 +27,23 @@ namespace
         }                                                                                                              \
     } while (0)
 
-    // SKYLANDERS_DATA for a check, the old value back after.
+    // ARKEYAN_DATA for a check, the old value back after.
     struct DataFolder
     {
         std::string old;
         bool had = false;
         explicit DataFolder(const std::filesystem::path& folder)
         {
-            if (const char* value = SDL_getenv_unsafe("SKYLANDERS_DATA"))
+            if (const char* value = SDL_getenv_unsafe("ARKEYAN_DATA"))
                 old = value, had = true;
-            TestSetEnv("SKYLANDERS_DATA", folder.string().c_str());
+            TestSetEnv("ARKEYAN_DATA", folder.string().c_str());
         }
         ~DataFolder()
         {
             if (had)
-                TestSetEnv("SKYLANDERS_DATA", old.c_str());
+                TestSetEnv("ARKEYAN_DATA", old.c_str());
             else
-                TestUnsetEnv("SKYLANDERS_DATA");
+                TestUnsetEnv("ARKEYAN_DATA");
         }
     };
 

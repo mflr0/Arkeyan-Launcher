@@ -27,6 +27,7 @@
 #include <stb_image_write.h>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -1043,7 +1044,8 @@ namespace
         std::string plist = MacInfoPlist("Skylanders: Giants & co", "giants", true);
         SETTINGS_EXPECT(plist.find("<string>Skylanders Giants &amp; co</string>") != std::string::npos &&
                         plist.find("<key>CFBundleIconFile</key>") != std::string::npos &&
-                        plist.find("<string>launch</string>") != std::string::npos);
+                        plist.find("<string>launch</string>") != std::string::npos &&
+                        plist.find("<string>io.github.mflr0.arkeyan.shortcut.giants</string>") != std::string::npos);
         SETTINGS_EXPECT(MacInfoPlist("X", "ssa", false).find("CFBundleIconFile") == std::string::npos);
         std::string entry = LinuxDesktopEntry("Skylanders: Giants", "/games/Skylauncher.AppImage", "giants",
             "/games/.local/share/Skylanders/Giants/shortcut-icon.png");
@@ -1057,11 +1059,11 @@ namespace
         SETTINGS_EXPECT(LinuxDesktopEntry("X", "/x", "ssa", {}).find("Icon=") == std::string::npos);
 
         // The files on disk: a Desktop of the test's own, replaced when made again, the script really starting the launcher.
-        SetEnv("SKY_LAUNCHER_DESKTOP", (scratch / "desktop").string());
+        SetEnv("ARKEYAN_LAUNCHER_DESKTOP", (scratch / "desktop").string());
         SETTINGS_EXPECT(DesktopFolder() == scratch / "desktop");
-        SetEnv("SKY_LAUNCHER_EXE", "/somewhere/Skylauncher");
+        SetEnv("ARKEYAN_LAUNCHER_EXE", "/somewhere/Skylauncher");
         SETTINGS_EXPECT(SelfExecutable() == fs::path("/somewhere/Skylauncher"));
-        SetEnv("SKY_LAUNCHER_EXE", "");
+        SetEnv("ARKEYAN_LAUNCHER_EXE", "");
 
         ShortcutSpec spec;
         spec.gameId = "giants";
@@ -1146,6 +1148,20 @@ namespace
                                           oldExec + "' --game giants --play\n";
             Write(desktop / "Skylanders Giants.app" / "Contents" / "MacOS" / "launch", oldScript);
             Write(desktop / "Skylanders Giants.app" / "Contents" / "Resources" / "icon.icns", "icon");
+            const auto legacyPlist = [](std::string_view name, std::string_view id) {
+                std::string plist = MacInfoPlist(name, id, true);
+                plist.replace(
+                    plist.find(ShortcutBundlePrefix), std::strlen(ShortcutBundlePrefix), LegacyShortcutBundlePrefix);
+                return plist;
+            };
+            Write(desktop / "Skylanders Giants.app" / "Contents" / "Info.plist",
+                legacyPlist("Skylanders: Giants", "giants"));
+            // Made by a launcher before 0.10.0: only its bundle id changes.
+            const fs::path newer = "/Applications/Arkeyan Launcher.app/Contents/MacOS/ArkeyanLauncher";
+            Write(desktop / "Skylanders Swap Force.app" / "Contents" / "MacOS" / "launch",
+                MacLaunchScript(newer, "swapforce"));
+            Write(desktop / "Skylanders Swap Force.app" / "Contents" / "Info.plist",
+                legacyPlist("Skylanders: Swap Force", "swapforce"));
             const std::string oldEntry = "[Desktop Entry]\nType=Application\nVersion=1.0\nName=Skylanders: Spyro's "
                                          "Adventure\nComment=Play Skylanders: Spyro's Adventure with Skylauncher\n"
                                          "Exec=\"/games/Skylauncher-x86_64.AppImage\" --game ssa "
@@ -1156,8 +1172,13 @@ namespace
                 "[Desktop Entry]\nName=Skylanders: Swap Force\nComment=with Skylauncher\nExec=/bin/true\n");
             const std::vector<std::pair<std::string, std::string>> games = { { "ssa", "Skylanders: Spyro's Adventure" },
                 { "giants", "Skylanders: Giants" }, { "swapforce", "Skylanders: Swap Force" } };
-            const fs::path newer = "/Applications/Arkeyan Launcher.app/Contents/MacOS/ArkeyanLauncher";
-            SETTINGS_EXPECT(RefreshShortcuts(desktop, games, newer) == 2);
+            SETTINGS_EXPECT(RefreshShortcuts(desktop, games, newer) == 3);
+            SETTINGS_EXPECT(Read(desktop / "Skylanders Giants.app" / "Contents" / "Info.plist") ==
+                            MacInfoPlist("Skylanders: Giants", "giants", true));
+            SETTINGS_EXPECT(Read(desktop / "Skylanders Swap Force.app" / "Contents" / "Info.plist") ==
+                                MacInfoPlist("Skylanders: Swap Force", "swapforce", false) &&
+                            Read(desktop / "Skylanders Swap Force.app" / "Contents" / "MacOS" / "launch") ==
+                                MacLaunchScript(newer, "swapforce"));
             SETTINGS_EXPECT(Read(desktop / "Skylanders Giants.app" / "Contents" / "MacOS" / "launch") ==
                             MacLaunchScript(newer, "giants"));
             SETTINGS_EXPECT(
@@ -1174,7 +1195,7 @@ namespace
             SETTINGS_EXPECT(
                 RefreshShortcuts(desktop / "nowhere", games, newer) == 0 && RefreshShortcuts(desktop, games, {}) == 0);
         }
-        SetEnv("SKY_LAUNCHER_DESKTOP", "");
+        SetEnv("ARKEYAN_LAUNCHER_DESKTOP", "");
         printf("Shortcut: macOS .app (script run), Linux .desktop, Windows .ico, names and quoting, shortcuts of older "
                "launchers rewritten\n");
     }
@@ -1210,7 +1231,7 @@ namespace
     void DataChecks(const fs::path& scratch)
     {
         // The seat of the data folder these paths come from: the helpers answer for the folders they are given.
-        SetEnv("SKY_SAVE_DIR", "");
+        SetEnv("ARKEYAN_SAVE_DIR", "");
         GameFolders folders = Populate(scratch / "data");
 
         GameDataSizes sizes = MeasureGameData(folders);
@@ -1332,15 +1353,15 @@ namespace
             !DeleteGameData(nothing).ok && !UninstallGame(nothing, config).ok && MeasureGameData(nothing).saves == 0);
         SETTINGS_EXPECT(fs::exists(scratch / "data" / "Giants" / "textures" / "t.dds"));
 
-        // FoldersOf names the game's folder in the data folder, and SKY_SAVE_DIR moves the saves.
-        SetEnv("SKYLANDERS_DATA", (scratch / "root").string());
-        SetEnv("SKY_LAUNCHER_DATA", "");
+        // FoldersOf names the game's folder in the data folder, and ARKEYAN_SAVE_DIR moves the saves.
+        SetEnv("ARKEYAN_DATA", (scratch / "root").string());
+        SetEnv("ARKEYAN_LAUNCHER_DATA", "");
         SETTINGS_EXPECT(FoldersOf("giants").game == scratch / "root" / "Giants" &&
                         FoldersOf("giants").saves == scratch / "root" / "Giants" / "saves");
         SETTINGS_EXPECT(FoldersOf("ssa").game == scratch / "root" / "SSA");
-        SetEnv("SKY_SAVE_DIR", (scratch / "elsewhere-saves").string());
+        SetEnv("ARKEYAN_SAVE_DIR", (scratch / "elsewhere-saves").string());
         SETTINGS_EXPECT(FoldersOf("ssa").saves == scratch / "elsewhere-saves");
-        SetEnv("SKY_SAVE_DIR", "");
+        SetEnv("ARKEYAN_SAVE_DIR", "");
         {
             const fs::path file = scratch / "config.ini", protectedFile = scratch / "protected.txt";
             Write(protectedFile, "keep");
@@ -1545,11 +1566,11 @@ namespace
         fs::create_directories(data);
         fs::create_directories(games);
         fs::create_directories(other);
-        const std::string savedData = Value("SKY_LAUNCHER_DATA"), savedRoot = Value("SKYLANDERS_DATA"),
-                          savedSaves = Value("SKY_SAVE_DIR");
-        SetEnv("SKY_LAUNCHER_DATA", data.string());
-        SetEnv("SKYLANDERS_DATA", data.string());
-        SetEnv("SKY_SAVE_DIR", "");
+        const std::string savedData = Value("ARKEYAN_LAUNCHER_DATA"), savedRoot = Value("ARKEYAN_DATA"),
+                          savedSaves = Value("ARKEYAN_SAVE_DIR");
+        SetEnv("ARKEYAN_LAUNCHER_DATA", data.string());
+        SetEnv("ARKEYAN_DATA", data.string());
+        SetEnv("ARKEYAN_SAVE_DIR", "");
         SetActiveGame("ssa");
 
         // Empty: today's layout, everything in <data>/<Game>.
@@ -1562,7 +1583,7 @@ namespace
         // Set: the built game goes to <games>/<Game>, the rest stays; the shared code (the game, the builder) agrees.
         config["launcher"]["games"] = datadir::Text(games);
         ApplyGamesFolder(config);
-        SETTINGS_EXPECT(GamesFolder() == games && Value("SKY_GAMES_DIR") == datadir::Text(games));
+        SETTINGS_EXPECT(GamesFolder() == games && Value("ARKEYAN_GAMES_DIR") == datadir::Text(games));
         SETTINGS_EXPECT(GameInstallFolder({}) == games / "SSA" && GameFilesFolder("giants") == games / "Giants");
         SETTINGS_EXPECT(GameDataFolder("ssa") == data / "SSA" && FoldersOf("ssa").game == data / "SSA" &&
                         FoldersOf("ssa").files == games / "SSA");
@@ -1578,14 +1599,14 @@ namespace
             SETTINGS_EXPECT(launcher_report::CurrentIdentity({}).gamesFolder == datadir::Text(games));
         }
 
-        // The game PLAY starts gets SKY_GAMES_DIR; a game built here is not an older layout (layout.txt is data side).
+        // The game PLAY starts gets ARKEYAN_GAMES_DIR; a game built here is not an older layout (layout.txt is data side).
         {
             LauncherConfig launchConfig = config;
             const fs::path runtime = BuildIn(launchConfig, games / "SSA", data / "SSA", "aaaa", true);
             GameLaunch launch = PrepareGameLaunch(
                 *FindGame("ssa"), launchConfig, datadir::Text(scratch / "launch.ini"), datadir::Text(runtime));
-            SETTINGS_EXPECT(!launch.runtime.empty() && HasVariable(launch, "SKY_GAMES_DIR", datadir::Text(games)));
-            SETTINGS_EXPECT(!HasVariable(launch, "SKY_SAVE_DIR", datadir::Text(games / "SSA" / "saves")));
+            SETTINGS_EXPECT(!launch.runtime.empty() && HasVariable(launch, "ARKEYAN_GAMES_DIR", datadir::Text(games)));
+            SETTINGS_EXPECT(!HasVariable(launch, "ARKEYAN_SAVE_DIR", datadir::Text(games / "SSA" / "saves")));
             SETTINGS_EXPECT(!IsOlderLayoutBuild(runtime, games / "SSA", data / "SSA"));
             fs::remove_all(games / "SSA");
             fs::remove_all(data / "SSA");
@@ -1776,12 +1797,12 @@ namespace
         }
 
         ApplyGamesFolder({});
-        SetEnv("SKY_LAUNCHER_DATA", savedData);
-        SetEnv("SKYLANDERS_DATA", savedRoot);
-        SetEnv("SKY_SAVE_DIR", savedSaves);
-        printf(
-            "Games folder: the setting, the builder's and the game's SKY_GAMES_DIR, refusals, a missing folder, Remove "
-            "game in both folders, the move renamed and copied, stopped, short of room, an older build\n");
+        SetEnv("ARKEYAN_LAUNCHER_DATA", savedData);
+        SetEnv("ARKEYAN_DATA", savedRoot);
+        SetEnv("ARKEYAN_SAVE_DIR", savedSaves);
+        printf("Games folder: the setting, the builder's and the game's ARKEYAN_GAMES_DIR, refusals, a missing folder, "
+               "Remove "
+               "game in both folders, the move renamed and copied, stopped, short of room, an older build\n");
     }
 }
 

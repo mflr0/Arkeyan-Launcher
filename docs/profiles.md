@@ -29,14 +29,14 @@ in `<data>/Collection/`, its saves in `<data>/<Game>/`, and it keeps the Xbox id
 (`E000000000000001`), so its saves still open. Every other profile gets an offline id of its own (`E00000…`).
 
 ## What a game is given
-The launcher's environment for the active profile (`profiles::Environment`): `SKY_PLAYER_NAME`, `SKY_PLAYER_PICTURE`,
-`SKY_PLAYER_XUID`; for a profile other than the first also `SKY_PROFILE_DIR` (its folder, read by `datadir::PlayerGame`)
-and `SKY_COLLECTION`, and `SKY_SETTINGS` pointing at its `game.ini`. A key of the settings file belongs to the player when
+The launcher's environment for the active profile (`profiles::Environment`): `ARKEYAN_PLAYER_NAME`, `ARKEYAN_PLAYER_PICTURE`,
+`ARKEYAN_PLAYER_XUID`; for a profile other than the first also `ARKEYAN_PROFILE_DIR` (its folder, read by `datadir::PlayerGame`)
+and `ARKEYAN_COLLECTION`, and `ARKEYAN_SETTINGS` pointing at its `game.ini`. A key of the settings file belongs to the player when
 `profiles::PersonalKey` says so: `[<game>.input]`, `[<game>.pad]`, the global layout's lines of `[input]` (`key_` but the
 Toy Box's, `pad_`, `rumble_`, `mouse`, `mouse_`, `global`), and `[<game>]` `language`, `voice_language`,
 `nightmare_from_start`.
 
 ## Tests
-`ArkeyanLauncherTest` runs `ProfilesChecks` (`tests/profiles_test.cpp`; alone with `SKY_LAUNCHER_TEST_PROFILES_ONLY=1`).
-`SKY_LAUNCHER_TEST_PROFILES=1` with `SKY_LAUNCHER_SHOTS` and scratch data folders shoots the sidebar, the profile menu,
+`ArkeyanLauncherTest` runs `ProfilesChecks` (`tests/profiles_test.cpp`; alone with `ARKEYAN_LAUNCHER_TEST_PROFILES_ONLY=1`).
+`ARKEYAN_LAUNCHER_TEST_PROFILES=1` with `ARKEYAN_LAUNCHER_SHOTS` and scratch data folders shoots the sidebar, the profile menu,
 the new profile editor, a switch and the Profiles dialog (`profiles-01-sidebar` to `profiles-05-settings`).

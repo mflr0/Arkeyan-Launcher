@@ -1,5 +1,5 @@
-// The component gallery (SKY_LAUNCHER_TEST_GALLERY=1 with SKY_LAUNCHER_SHOTS): every component of components/ in every
-// state, one page per family, at 1x and 2x, in the language of the run (SKY_LAUNCHER_LANGUAGE). It is the components'
+// The component gallery (ARKEYAN_LAUNCHER_TEST_GALLERY=1 with ARKEYAN_LAUNCHER_SHOTS): every component of components/ in every
+// state, one page per family, at 1x and 2x, in the language of the run (ARKEYAN_LAUNCHER_LANGUAGE). It is the components'
 // visual test and the designer's review sheet (docs/launcher_ui.md, "Gallery"). The sample labels are the launcher's own
 // translated strings; the captions naming components and states are for developers and stay in English.
 #include "launcher/ui/launcher_app.h"

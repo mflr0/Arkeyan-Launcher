@@ -17,8 +17,6 @@ public:
     // The digest as lowercase hex. The object is spent: start a new one for the next.
     std::string FinishHex();
 
-    static bool Accelerated(); // the CPU's SHA-256 instructions are used
-
 private:
     void Blocks(const uint8_t* data, size_t count); // `count` blocks of 64 bytes
 

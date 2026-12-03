@@ -158,15 +158,6 @@ namespace
 }
 #endif
 
-bool Sha256::Accelerated()
-{
-#ifdef SHA256_ARM
-    return true;
-#else
-    return false;
-#endif
-}
-
 void Sha256::Blocks(const uint8_t* data, size_t count)
 {
 #ifdef SHA256_ARM

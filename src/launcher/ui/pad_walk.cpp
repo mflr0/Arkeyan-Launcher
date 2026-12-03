@@ -1,4 +1,4 @@
-// The pad walk (SKY_LAUNCHER_TEST_PADWALK): every page, tab and dialog shot as a pad player sees it, then walked with the
+// The pad walk (ARKEYAN_LAUNCHER_TEST_PADWALK): every page, tab and dialog shot as a pad player sees it, then walked with the
 // D-pad alone (every control must be reached, every move in reading order; "quick": until every control is reached), then B
 // (it must go back one step) and, on the main pages, LB and RB (the page before and after). docs/launcher_ui.md, "Navigation
 // model". Scratch folders only, as every screenshot test.
@@ -213,7 +213,7 @@ namespace launcher_ui
         // "quick" (ArkeyanLauncherTest): fewer frames between steps, a view walked only until every stop is reached, and the
         // long lists (Add a figure's catalogue, a uniform grid) only for 300 moves. Without it a long list is walked until every
         // stop is reached too (its four moves each would take half an hour).
-        static const bool quick = std::string_view(LauncherEnv("SKY_LAUNCHER_TEST_PADWALK")) == "quick";
+        static const bool quick = std::string_view(LauncherEnv("ARKEYAN_LAUNCHER_TEST_PADWALK")) == "quick";
         constexpr int QuickBound = 300, LongList = 100;
         auto fail = [&](const std::string& what) {
             fprintf(stderr, "FAIL padwalk %s: %s\n", Views[w.view].name, what.c_str());
@@ -221,9 +221,9 @@ namespace launcher_ui
         };
         if (m_testBegan == 0)
             m_testBegan = now;
-        // SKY_LAUNCHER_TEST_PADWALK_MINUTES: a longer limit for slow builds (the sanitizers job of tools/ci/run.sh).
+        // ARKEYAN_LAUNCHER_TEST_PADWALK_MINUTES: a longer limit for slow builds (the sanitizers job of tools/ci/run.sh).
         static const uint64_t limitMs = [&] {
-            const char* minutes = LauncherEnv("SKY_LAUNCHER_TEST_PADWALK_MINUTES");
+            const char* minutes = LauncherEnv("ARKEYAN_LAUNCHER_TEST_PADWALK_MINUTES");
             const unsigned long long value = minutes != nullptr ? std::strtoull(minutes, nullptr, 10) : 0;
             return value > 0 ? value * 60000ull : (quick ? 900000ull : 3600000ull);
         }();
@@ -287,8 +287,8 @@ namespace launcher_ui
         {
         case 0: // the view, as a pad player arrives on it
         {
-            // SKY_LAUNCHER_TEST_PADWALK_VIEW=<prefix>[,<prefix>...]: those views only ("26-", "2", "25-,26-").
-            if (const char* only = LauncherEnv("SKY_LAUNCHER_TEST_PADWALK_VIEW"))
+            // ARKEYAN_LAUNCHER_TEST_PADWALK_VIEW=<prefix>[,<prefix>...]: those views only ("26-", "2", "25-,26-").
+            if (const char* only = LauncherEnv("ARKEYAN_LAUNCHER_TEST_PADWALK_VIEW"))
             {
                 bool wanted = false;
                 for (std::string_view list = only; !list.empty() && !wanted;)

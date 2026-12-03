@@ -1247,7 +1247,7 @@ namespace launcher_ui
     void CollectionPage::TestHeroPortal(bool installing, bool running)
     {
         m_heroFixture = m_heroLoaded = true;
-        m_heroRealPortal = running && LauncherEnv("SKY_LAUNCHER_TEST_HERO_REAL_PORTAL") != nullptr;
+        m_heroRealPortal = running && LauncherEnv("ARKEYAN_LAUNCHER_TEST_HERO_REAL_PORTAL") != nullptr;
         m_model.figures.clear();
         m_model.seats.assign(3, "");
         for (int i = 0; i < (installing ? 1 : 2); i++)

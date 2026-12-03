@@ -532,14 +532,14 @@ std::string KitAssetName() { return "skylanders-kit-" + KitPlatform() + ".zip"; 
 
 std::string LatestReleaseUrl(const std::string& repo)
 {
-    if (const char* url = LauncherEnv("SKY_LAUNCHER_UPDATE_URL"); url != nullptr && *url != 0)
+    if (const char* url = LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL"); url != nullptr && *url != 0)
         return url;
     return "https://api.github.com/repos/" + repo + "/releases/latest";
 }
 
 std::string ReleaseListUrl(const std::string& repo)
 {
-    if (const char* url = LauncherEnv("SKY_LAUNCHER_UPDATE_URL"); url != nullptr && *url != 0)
+    if (const char* url = LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL"); url != nullptr && *url != 0)
     {
         std::string base = url;
         return base.substr(0, base.find_last_of('/') + 1) + "releases.json";
@@ -559,7 +559,7 @@ fs::path KitFolderFor(const fs::path& kitRoot, const std::string& tag)
 
 std::string TaggedReleaseUrl(const std::string& repo, const std::string& tag)
 {
-    if (const char* url = LauncherEnv("SKY_LAUNCHER_UPDATE_URL"); url != nullptr && *url != 0)
+    if (const char* url = LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL"); url != nullptr && *url != 0)
     {
         std::string base = url;
         return base.substr(0, base.find_last_of('/') + 1) + tag + ".json";
@@ -574,7 +574,7 @@ HttpResult HttpDownload(const std::string& url, const fs::path& file, const std:
 {
     HttpResult result;
     if (url.empty() || !(url.starts_with("https://") || url.starts_with("file://") ||
-                           LauncherEnv("SKY_LAUNCHER_UPDATE_URL") != nullptr))
+                           LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL") != nullptr))
     {
         result.error = Tr("The address isn't a secure one (https)");
         return result;
@@ -630,7 +630,7 @@ HttpResult HttpDownload(const std::string& url, const fs::path& file, const std:
 
 bool TrustedAssetUrl(const std::string& url, const std::string& repo)
 {
-    if (LauncherEnv("SKY_LAUNCHER_UPDATE_URL") != nullptr)
+    if (LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL") != nullptr)
         return true;
     const size_t slash = repo.find('/');
     if (slash == std::string::npos || slash == 0)

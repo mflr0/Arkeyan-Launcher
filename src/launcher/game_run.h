@@ -1,7 +1,7 @@
 #pragma once
 
 // Running the game and what it leaves behind for support (docs/support.md): the launcher starts the runtime with its output
-// in skylauncher-game.log, watches it while the window stays open (GameSession: one game at a time), and reports an unexpected
+// in arkeyan-game.log, watches it while the window stays open (GameSession: one game at a time), and reports an unexpected
 // exit. Arkeyan.log, written by the runtime itself, sits in the same folder. "Test the portal" runs the runtime's --portal-probe.
 #include "launcher/launcher.h"
 #include <cstdint>
@@ -17,13 +17,19 @@
 struct SDL_IOStream;
 struct SDL_Process;
 
-// The launcher's logs folder: skylauncher-game.log, migration.log (<data root>/logs).
+// The launcher's logs folder: arkeyan-game.log, migration.log (<data root>/logs).
 std::filesystem::path GameLogFolder();
 // Where the runtime writes Arkeyan.log: the game's folder (<data root>/SSA).
 std::filesystem::path RuntimeLogFolder();
 inline constexpr char RuntimeLogName[] = "Arkeyan.log";
 inline constexpr char RuntimePreviousLogName[] = "Arkeyan.prev.log";
-inline constexpr char CaptureLogName[] = "skylauncher-game.log";
+inline constexpr char CaptureLogName[] = "arkeyan-game.log";
+inline constexpr char CapturePreviousLogName[] = "arkeyan-game.prev.log";
+// What launchers before 0.10.0 named the capture: a report made right after an update still finds the last run.
+inline constexpr char LegacyCaptureLogName[] = "skylauncher-game.log";
+inline constexpr char LegacyCapturePreviousLogName[] = "skylauncher-game.prev.log";
+// The newest capture in `folder`: arkeyan-game.log, else an older launcher's skylauncher-game.log when it is newer.
+std::filesystem::path CaptureLog(const std::filesystem::path& folder);
 // The game logs on disk lose the player's names and drives (report.h, Anonymous): players attach them by hand. Called
 // when the launcher starts and when a game ends; the logs of a game that runs are left to it.
 void CleanGameLogs(const std::filesystem::path& settingsFile);
@@ -39,8 +45,8 @@ struct GameRunResult
     std::string error; // why it didn't start
 };
 
-// Starts `runtime` with the disc image and waits until it exits. Its stdout and stderr go to skylauncher-game.log (the
-// previous one is kept as skylauncher-game.prev.log). `extraArguments` follow the disc image.
+// Starts `runtime` with the disc image and waits until it exits. Its stdout and stderr go to arkeyan-game.log (the
+// previous one is kept as arkeyan-game.prev.log). `extraArguments` follow the disc image.
 GameRunResult RunGame(
     const std::string& runtime, const std::string& iso, const std::vector<std::string>& extraArguments = {});
 
@@ -53,7 +59,7 @@ struct GameLaunch
     std::string error; // no runtime: what to tell the player
 };
 // Puts the game's own video settings and keys into [video] and [input] and saves the settings file, then finds the runtime
-// (SKY_LAUNCHER_RUNTIME, else `installed`: the game the launcher built, else the player's own) and the variables: the portal,
+// (ARKEYAN_LAUNCHER_RUNTIME, else `installed`: the game the launcher built, else the player's own) and the variables: the portal,
 // the languages the disc holds, an older build's folders (docs/settings.md).
 GameLaunch PrepareGameLaunch(
     const GameInfo& game, LauncherConfig& config, const std::string& configPath, const std::string& installed);
@@ -63,11 +69,11 @@ std::string GameLanguageToPass(
     std::string saved, const std::vector<std::string>& held, bool firstHeld, std::string_view launcherLanguage);
 
 // The game's exit code when Direct3D 12 showed nothing on this PC (Windows): it wrote gpu_backend=vulkan and asks to be
-// started again; GameSession does it once, with SKY_GPU_BACKEND=vulkan (docs/launcher_ui.md, "A game running").
+// started again; GameSession does it once, with ARKEYAN_GPU_BACKEND=vulkan (docs/launcher_ui.md, "A game running").
 inline constexpr int GameRestartExitCode = 75;
 
 // One game at a time (docs/launcher_ui.md, "A game running"). PLAY starts the game without waiting for it: its output goes
-// straight into skylauncher-game.log, so it runs on if the launcher is closed. The game started here is watched until it
+// straight into arkeyan-game.log, so it runs on if the launcher is closed. The game started here is watched until it
 // exits (its exit code tells a crash); one this launcher did not start (an earlier launcher's, one started by hand) is seen
 // by the marker each game keeps while it runs (save_backup.h, GameRunning), looked at every MarkerMs.
 class GameSession
@@ -131,7 +137,7 @@ private:
 
 // The last `maxBytes` of a file, from the start of a line; empty when missing.
 std::string ReadLogTail(const std::filesystem::path& file, size_t maxBytes = 256 * 1024);
-// A game run's log. The game's own Arkeyan.log and the launcher's capture of what it printed (skylauncher-game.log) hold the
+// A game run's log. The game's own Arkeyan.log and the launcher's capture of what it printed (arkeyan-game.log) hold the
 // same lines: a copy carries one of them, the newest, saying which game and when (issue #20: two copies of a run, and no way
 // to tell an old run from the one just played).
 struct GameLog
@@ -146,7 +152,7 @@ GameLog NewestGameLog(
     const std::filesystem::path& capture, const std::vector<std::pair<std::string, std::filesystem::path>>& own);
 // The capture and every game's Arkeyan.log in the launcher's data folder.
 GameLog LastGameLog();
-// "Giants, last written 2026-11-10 09:12:03 (local time), skylauncher-game.log".
+// "Giants, last written 2026-11-10 09:12:03 (local time), arkeyan-game.log".
 std::string GameLogHeading(const GameLog& log);
 // What to send for a bug report: the last run's log under its heading (the tail of it).
 std::string GameLogText(size_t maxBytes = 384 * 1024);

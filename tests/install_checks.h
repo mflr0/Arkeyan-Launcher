@@ -171,7 +171,7 @@ inline void InstallLifecycleChecks(const std::filesystem::path& scratch)
     }
     TestUnsetEnv("FAKE_ARKEYAN_BUILDER_ENDING");
 
-    // The Games folder: the builder gets SKY_GAMES_DIR and builds there; the logs, install-logs/ and layout.txt stay in the
+    // The Games folder: the builder gets ARKEYAN_GAMES_DIR and builds there; the logs, install-logs/ and layout.txt stay in the
     // game's data folder. The HD step alone for an older build gets an empty one: its pack stays in the data folder.
     {
         const fs::path games = root / "games", data = root / "games-data" / "SSA", marker = root / "games-env.txt";

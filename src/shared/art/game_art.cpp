@@ -989,7 +989,7 @@ namespace art
 
     std::filesystem::path PortraitFolder(std::string_view game)
     {
-        if (const char* folder = arkeyanenv::Get("SKY_PORTRAITS"))
+        if (const char* folder = arkeyanenv::Get("ARKEYAN_PORTRAITS"))
             return datadir::FromText(folder);
         std::filesystem::path data = datadir::Game(game);
         return data.empty() ? std::filesystem::path() : data / "portraits";

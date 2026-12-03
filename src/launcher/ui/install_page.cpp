@@ -948,14 +948,14 @@ namespace launcher_ui
         ImGui::SetCursorScreenPos(ImVec2(left, buttonsAt.y + buttonsH));
     }
 
-    // The install screens (SKY_LAUNCHER_TEST_INSTALL, with SKY_LAUNCHER_KIT set to <build>/fake-kit): the Install button, the
+    // The install screens (ARKEYAN_LAUNCHER_TEST_INSTALL, with ARKEYAN_LAUNCHER_KIT set to <build>/fake-kit): the Install button, the
     // progress card early and during the compile, with its log, a failure, a retry that succeeds, Game data, and an
     // install read back after a restart.
     void App::TestInstallScript(uint64_t now)
     {
         // Deterministic display fixtures: no disc, installer or figure writes. The real install script below still
         // exercises the fake kit; these also cover a first install and an interrupted update with a playable build.
-        const char* mode = LauncherEnv("SKY_LAUNCHER_TEST_INSTALL");
+        const char* mode = LauncherEnv("ARKEYAN_LAUNCHER_TEST_INSTALL");
         if (mode != nullptr && std::string_view(mode) == "layout")
         {
             using State = InstallProgress::State;
@@ -1093,8 +1093,8 @@ namespace launcher_ui
         InstallProgress progress = m_s->installer.Snapshot();
         if (m_testReal)
         {
-            // The real kit: INSTALL, then a screenshot every few minutes until it ends (and PLAY with SKY_LAUNCHER_TEST_PLAY).
-            const char* every = LauncherEnv("SKY_LAUNCHER_TEST_EVERY");
+            // The real kit: INSTALL, then a screenshot every few minutes until it ends (and PLAY with ARKEYAN_LAUNCHER_TEST_PLAY).
+            const char* every = LauncherEnv("ARKEYAN_LAUNCHER_TEST_EVERY");
             uint64_t interval = (every != nullptr ? uint64_t(std::atoi(every)) : 120) * 1000;
             if (m_testStep == 0)
             {
@@ -1103,7 +1103,7 @@ namespace launcher_ui
                     StartVerify(m_testDrop);
                 if (m_s->disc == DiscState::Ready)
                     StartInstall();
-                if (m_s->installView || m_defenderNoticeOpen) // SKY_LAUNCHER_TEST_DEFENDER: the notice's shot
+                if (m_s->installView || m_defenderNoticeOpen) // ARKEYAN_LAUNCHER_TEST_DEFENDER: the notice's shot
                     m_testAt = now + 3000;
             }
             else if (m_s->installer.Running() || m_s->installView)
@@ -1115,13 +1115,13 @@ namespace launcher_ui
             }
             else
             {
-                // SKY_LAUNCHER_TEST_PLAY: then PLAY, as the button does, once the game is built.
-                if (LauncherEnv("SKY_LAUNCHER_TEST_PLAY") != nullptr && m_s->disc == DiscState::Ready &&
+                // ARKEYAN_LAUNCHER_TEST_PLAY: then PLAY, as the button does, once the game is built.
+                if (LauncherEnv("ARKEYAN_LAUNCHER_TEST_PLAY") != nullptr && m_s->disc == DiscState::Ready &&
                     !NeedsInstall())
                 {
                     m_s->chosen = m_s->discPath;
                     m_s->chosenRuntime = m_s->installed.runtime;
-                    UnsetGameVariable("SKY_LAUNCHER_SHOTS"); // else the game runs its own shots
+                    UnsetGameVariable("ARKEYAN_LAUNCHER_SHOTS"); // else the game runs its own shots
                 }
                 m_running = false;
             }

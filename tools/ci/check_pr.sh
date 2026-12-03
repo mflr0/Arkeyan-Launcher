@@ -35,7 +35,7 @@ jobs=format,pr,linux,sanitizers,windows
 [ $macos -eq 1 ] && jobs+=,macos
 status=0
 # A pull request may add English text without its translations: missing ones are warnings there.
-TITLE=$title BASE=origin/$base HEAD=$head SKY_LAUNCHER_TEST_I18N_MISSING_OK=1 \
+TITLE=$title BASE=origin/$base HEAD=$head ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK=1 \
     "$root/tools/ci/run.sh" --root "$tree" --only "$jobs" || status=$?
 
 summary=$(cat "$tree/.scratch/ci/summary.txt")

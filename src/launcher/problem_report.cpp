@@ -66,7 +66,7 @@ launcher_report::Sources CurrentReportSources(
     // The capture is every game's: only this game's run goes in its report.
     const std::vector<std::pair<std::string, std::filesystem::path>> own{ { gameId,
         runtime_names::ReadLog(sources.runtimeFolder) } };
-    sources.lastRun = NewestGameLog(sources.logFolder / CaptureLogName, own);
+    sources.lastRun = NewestGameLog(CaptureLog(sources.logFolder), own);
     if (sources.lastRun.game != gameId)
         sources.lastRun = NewestGameLog({}, own);
     sources.lastRun.game = gameId;

@@ -14,7 +14,7 @@
 
 namespace progress
 {
-    // The folder of a game's progress files: SKY_SAVE_DIR when set (test runs), else <root>/<Game>. Empty when there is
+    // The folder of a game's progress files: ARKEYAN_SAVE_DIR when set (test runs), else <root>/<Game>. Empty when there is
     // no data folder.
     std::filesystem::path Folder(std::string_view game);
 

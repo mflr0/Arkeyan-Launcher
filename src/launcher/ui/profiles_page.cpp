@@ -18,8 +18,9 @@ namespace launcher_ui
     namespace
     {
         // The variables a profile sets (profiles::Environment): kept as the launcher found them, put back for the first profile.
-        constexpr const char* ProfileVariables[] = { "SKY_PROFILE_DIR", "SKY_COLLECTION", "SKY_PLAYER_NAME",
-            "SKY_PLAYER_XUID", "SKY_PLAYER_PICTURE", "SKY_PLAYER2_NAME", "SKY_PLAYER2_XUID", "SKY_PLAYER2_PICTURE" };
+        constexpr const char* ProfileVariables[] = { "ARKEYAN_PROFILE_DIR", "ARKEYAN_COLLECTION", "ARKEYAN_PLAYER_NAME",
+            "ARKEYAN_PLAYER_XUID", "ARKEYAN_PLAYER_PICTURE", "ARKEYAN_PLAYER2_NAME", "ARKEYAN_PLAYER2_XUID",
+            "ARKEYAN_PLAYER2_PICTURE" };
     }
 
     void App::LoadProfiles()
@@ -516,7 +517,7 @@ namespace launcher_ui
             m_profileToRemove.clear();
     }
 
-    // SKY_LAUNCHER_TEST_PROFILES (with SKY_LAUNCHER_SHOTS, scratch data): a second profile made, the sidebar, the profile menu,
+    // ARKEYAN_LAUNCHER_TEST_PROFILES (with ARKEYAN_LAUNCHER_SHOTS, scratch data): a second profile made, the sidebar, the profile menu,
     // the new profile editor, the switch to the second profile, and the profiles dialog.
     void App::TestProfilesScript(uint64_t now)
     {

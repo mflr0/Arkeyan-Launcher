@@ -54,7 +54,7 @@ unsigned MaxFrameRate(std::string_view gameId);
 struct GameFolders
 {
     std::filesystem::path game;  // the game's folder
-    std::filesystem::path saves; // its saves (SKY_SAVE_DIR, else <game>/saves); the backups are <saves>-backup
+    std::filesystem::path saves; // its saves (ARKEYAN_SAVE_DIR, else <game>/saves); the backups are <saves>-backup
     // Its built game, textures-hd and gamedata when the Games folder is set (<games folder>/<Game>); empty or `game`: none.
     std::filesystem::path files;
 };
