@@ -297,6 +297,7 @@ namespace launcher_ui
 
         // The shelf: filtered and cut into sections when something it depends on changed.
         int m_generation = 0;
+        uint64_t m_modelReads = 0; // m_model.Reads() when m_generation last followed it
         std::string m_listKey;
         std::vector<collection::Figure> m_list;
         std::vector<collection::Section> m_sections;

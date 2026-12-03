@@ -363,6 +363,36 @@ namespace launcher_ui
                 expect(!page.m_model.PollInBackground(later + 2000) && page.m_model.Find(another) != nullptr,
                     "a reading older than the last load is dropped");
             }
+            else if (mode == "shelf-refresh")
+            {
+                // Another game's page added figures. The game page's portal card polls this page's model outside
+                // Draw; the shelf must still show what that poll read, and a seat set later must not hide new ones.
+                auto listed = [&](const std::string& path) {
+                    const collection::Figure* figure = page.m_model.Find(path);
+                    for (const collection::Figure& shown : page.m_list)
+                        if (figure != nullptr && shown.path == figure->path)
+                            return true;
+                    return false;
+                };
+                page.m_allGames = true;
+                page.Rebuild();
+                const std::string made = collection::Create(16);
+                const uint64_t later = SDL_GetTicks() + 1'000'000;
+                page.m_model.PollInBackground(later);
+                page.m_model.WaitForReload();
+                expect(page.m_model.PollInBackground(later) && page.m_model.Find(made) != nullptr,
+                    "the portal card's poll reads the new figure");
+                app.Frame();
+                expect(listed(made), "the shelf shows a figure read by the portal card's poll");
+                const std::string another = collection::Create(14);
+                expect(page.m_model.SetSeat(0, made), "seat set");
+                page.m_model.PollInBackground(later + 2000);
+                page.m_model.WaitForReload();
+                expect(page.m_model.PollInBackground(later + 2000) && page.m_model.Find(another) != nullptr,
+                    "a seat set keeps a figure added meanwhile for the next poll");
+                app.Frame();
+                expect(listed(another), "and the shelf shows it");
+            }
             else if (mode == "sheet")
             {
                 const auto swapper = collection::CreateSwapper(2003, 1003);

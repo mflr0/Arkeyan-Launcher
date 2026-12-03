@@ -409,8 +409,9 @@ namespace launcher_ui
     }
 
     void CollectionModel::Adopt(
-        std::vector<collection::Figure> read, std::vector<std::string> readSeats, std::string signature)
+        std::vector<collection::Figure> read, std::vector<std::string> readSeats, FolderState signature)
     {
+        m_reads++;
         figures = std::move(read);
         if (live != nullptr)
             LoadLive();
@@ -426,6 +427,7 @@ namespace launcher_ui
     {
         const collection::Game* game = Game();
         const size_t count = game != nullptr ? game->seats.size() : 0;
+        m_reads++;
         m_liveGeneration = live->Generation();
         liveSeats = live->Seats();
         liveSeats.resize(count);
@@ -438,7 +440,7 @@ namespace launcher_ui
             }
     }
 
-    std::string CollectionModel::SignatureOf(const std::string& gameId, const std::string& folder)
+    CollectionModel::FolderState CollectionModel::SignatureOf(const std::string& gameId, const std::string& folder)
     {
         // Names, sizes and times of the folder's files (dumps, locks, collection.json), the session file's time, and
         // whether each lock's process still runs: a game that quits leaves its locks behind (docs/collection.md).
@@ -459,14 +461,27 @@ namespace launcher_ui
                         ? "busy;"
                         : "free;";
         }
-        if (const collection::Game* game = collection::Catalogue::Get().FindGame(gameId))
-        {
-            std::string session = SessionFile(*game);
-            if (!session.empty() && fs::exists(datadir::FromText(session), error))
-                signature += fmt::format(
-                    "session|{};", fs::last_write_time(datadir::FromText(session), error).time_since_epoch().count());
-        }
-        return signature;
+        return { std::move(signature), SessionSignatureOf(gameId) };
+    }
+
+    std::string CollectionModel::SessionSignatureOf(const std::string& gameId)
+    {
+        const collection::Game* game = collection::Catalogue::Get().FindGame(gameId);
+        if (game == nullptr)
+            return {};
+        std::error_code error;
+        const std::string session = SessionFile(*game);
+        if (session.empty() || !fs::exists(datadir::FromText(session), error))
+            return {};
+        return fmt::format("{}", fs::last_write_time(datadir::FromText(session), error).time_since_epoch().count());
+    }
+
+    void CollectionModel::SeatsWritten()
+    {
+        // Only the session file is this model's own change: a dump another page added meanwhile is still read on the
+        // next poll, and a reading started before the write (with the old seats) is dropped.
+        m_signature.session = SessionSignatureOf(gameId);
+        m_loads++;
     }
 
     bool CollectionModel::Poll(uint64_t now, uint64_t interval)
@@ -655,7 +670,7 @@ namespace launcher_ui
         if (!WriteSeats(*Game(), SessionFile(*Game()), next))
             return false;
         seats = std::move(next);
-        m_signature = Signature();
+        SeatsWritten();
         return true;
     }
 
@@ -681,7 +696,7 @@ namespace launcher_ui
         if (!WriteSeats(*game, SessionFile(*game), next))
             return false;
         seats = std::move(next);
-        m_signature = Signature();
+        SeatsWritten();
         return true;
     }
 
@@ -729,7 +744,7 @@ namespace launcher_ui
                     seats = before;
                 else if (error != nullptr)
                     *error = Tr("The figure was kept, but its seat couldn't be restored.");
-                m_signature = Signature();
+                SeatsWritten();
             }
             return false;
         }
