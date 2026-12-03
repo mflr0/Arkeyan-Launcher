@@ -1024,9 +1024,9 @@ namespace
                         EXPECT(items == std::vector<size_t>({ 0, 1, 2, 3, 4, 5 }));
                     if (filter.sort == collection::Sort::Game)
                     {
-                        // The chosen game first, then the release order, each with its title.
-                        EXPECT(sections.size() == 6 && sections[0].game == "trapteam");
-                        EXPECT(items == std::vector<size_t>({ 3, 0, 1, 2, 4, 5 }));
+                        // Works in > All games: newest to oldest, each with its title.
+                        EXPECT(sections.size() == 6 && sections[0].game == "imaginators");
+                        EXPECT(items == std::vector<size_t>({ 5, 4, 3, 2, 1, 0 }));
                     }
                     if (id == "category")
                         EXPECT(sections.size() == 1 && sections[0].value == int(collection::Category::Core) &&
@@ -1036,8 +1036,23 @@ namespace
             EXPECT(collection::ParseSort("category") != collection::ParseSort("recent")); // the new sort
             launcher_ui::ShelfFilter filter;
             EXPECT(filter.sort == collection::Sort::Game); // the default
+            // A game in Works in, or the shown one: that game first, then the older ones, newest to oldest.
+            auto gamesOf = [](const std::vector<collection::Section>& sections) {
+                std::vector<std::string> ids;
+                for (const collection::Section& section : sections)
+                    ids.push_back(section.game);
+                return ids;
+            };
+            filter.game = "giants";
+            EXPECT(gamesOf(mixed.Shelf(filter, shown)) == std::vector<std::string>({ "giants", "ssa" }));
+            filter.game.clear();
+            filter.fitsGame = true;
+            EXPECT(gamesOf(mixed.Shelf(filter, shown)) ==
+                   std::vector<std::string>({ "trapteam", "swapforce", "giants", "ssa" }));
+            filter.fitsGame = false;
             filter.game = "trapteam";
-            mixed.Shelf(filter, shown);
+            EXPECT(gamesOf(mixed.Shelf(filter, shown)) ==
+                   std::vector<std::string>({ "trapteam", "swapforce", "giants", "ssa" }));
             EXPECT(shown.size() == 4 &&
                    std::none_of(shown.begin(), shown.end(), [&](const auto& f) { return mixed.Incompatible(f); }));
             filter.game.clear();
