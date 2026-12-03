@@ -378,3 +378,9 @@ MIT license, see `LICENSE`. The third-party components are listed in `THIRD_PART
 Skylanders, Spyro and Activision are trademarks or registered trademarks of Activision Publishing, Inc. This project is
 independent: it is not affiliated with, endorsed or sponsored by Activision Publishing, Inc. You need your own copy of the
 game.
+
+## Third party
+
+Thank you to [333sensation](https://github.com/333sensation) and
+[hotstreak-hub](https://github.com/333sensation/hotstreak-hub) for their help with the research on Skylanders
+SuperChargers Racing.
