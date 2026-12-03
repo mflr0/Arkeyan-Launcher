@@ -1027,8 +1027,13 @@ namespace launcher_ui
     {
         if (!m_opened)
             Open();
-        if (m_model.PollInBackground(SDL_GetTicks()))
-            m_generation++; // a game wrote a dump, took or released a figure, or quit
+        m_model.PollInBackground(SDL_GetTicks());
+        if (m_model.Reads() != m_modelReads)
+        {
+            // A game wrote a dump, took or released a figure, or quit; maybe read by the game page's portal card.
+            m_modelReads = m_model.Reads();
+            m_generation++;
+        }
         if (m_choosing >= 0 && !m_model.CanEditSeats())
             m_choosing = -1; // a game started meanwhile
         Rebuild();

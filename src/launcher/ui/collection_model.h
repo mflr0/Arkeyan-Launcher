@@ -153,6 +153,9 @@ namespace launcher_ui
         // collection often): true on the call that swaps the new figures in, a poll or two later. The page uses this one.
         bool PollInBackground(uint64_t now, uint64_t interval = 1500);
         void WaitForReload(); // the background reading done (the checks)
+        // Counts the readings swapped in, by Load, a poll or the game's link: a page that polled elsewhere (the game
+        // page's portal card) still sees the change.
+        uint64_t Reads() const { return m_reads; }
         const collection::Figure* Find(const std::string& path) const;
         // The game holding a figure right now ("ssa"), empty when none: its portal is live, the seats are read-only.
         std::string RunningGame() const;
@@ -196,25 +199,35 @@ namespace launcher_ui
             const ShelfFilter& filter, std::vector<collection::Figure>& shown, int* hidden = nullptr) const;
 
     private:
+        // What a poll compares: the folder's files, and the session file apart, since writing the seats changes only it.
+        struct FolderState
+        {
+            std::string files;
+            std::string session;
+            bool operator==(const FolderState&) const = default;
+        };
         struct Reloaded
         {
-            std::string signature;
+            FolderState signature;
             bool changed = false;
             std::vector<collection::Figure> figures;
             std::vector<std::string> seats;
             uint64_t loads = 0;
         };
         static std::vector<collection::Figure> ReadFigures(const std::string& folder);
-        static std::string SignatureOf(const std::string& gameId, const std::string& folder);
-        std::string Signature() const { return SignatureOf(gameId, sourceFolder); }
+        static FolderState SignatureOf(const std::string& gameId, const std::string& folder);
+        static std::string SessionSignatureOf(const std::string& gameId);
+        FolderState Signature() const { return SignatureOf(gameId, sourceFolder); }
+        void SeatsWritten(); // after this model wrote the session file
         void LoadLive(); // seats and liveSeats from the link
         bool Remove(const std::string& path, std::string* error); // Delete without the reload
         collection::Card CardAt(const std::string& path) const; // the card a figure belongs to; first null: not found
-        void Adopt(std::vector<collection::Figure> read, std::vector<std::string> readSeats, std::string signature);
-        std::string m_signature;
+        void Adopt(std::vector<collection::Figure> read, std::vector<std::string> readSeats, FolderState signature);
+        FolderState m_signature;
+        uint64_t m_reads = 0;
         uint64_t m_nextPoll = 0;
         uint64_t m_liveGeneration = 0;
-        uint64_t m_loads = 0; // Load calls: a background reading started before the last one is dropped
+        uint64_t m_loads = 0; // Load calls and seat writes: a background reading started before the last one is dropped
         std::future<Reloaded> m_reload;
     };
 }

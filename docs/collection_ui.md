@@ -153,7 +153,10 @@ At the first visit to the page (`CollectionPage::Open`):
 - Refresh: every 1.5 s the model compares a signature of the folder (names, sizes, times of dumps, locks,
   `collection.json`, the session file) and whether each lock's process still runs; any change reloads the shelf. Both
   run on a thread of their own (`CollectionModel::PollInBackground`): the new figures are swapped in on a later frame,
-  and a reading started before the page's own reload (a seat set, a figure deleted) is dropped. The
+  and a reading started before the page's own reload (a seat set, a figure deleted) is dropped. Writing the seats
+  updates only the session file's part of the signature, so a figure another game's page added meanwhile is still
+  read. The game page's portal card polls the same model: the page redraws its shelf after any reading
+  (`CollectionModel::Reads`), wherever it was polled. The
   launcher window closes when the game starts (`main.cpp`), so this is seen when the launcher is opened beside a running
   game or after it.
 
