@@ -360,8 +360,8 @@ checks). Security problems: [SECURITY.md](SECURITY.md).
 
 ## Credits and license
 
-Designed by [dorydev](https://github.com/dorydev), made by [mflr0](https://github.com/mflr0), UI/UX by Gumelia,
-with [Suolumi](https://github.com/Suolumi) as a core contributor.
+Designed by [dorydev](https://github.com/dorydev), made by [mflr0](https://github.com/mflr0) with help from
+[Suolumi](https://github.com/Suolumi), UI/UX by [Guumelia](https://github.com/Guumelia).
 
 Thank you to everyone who contributes to this project, and to the testers on the
 [Discord](https://discord.gg/UMQY4SAS3F): every report, log and test on real hardware makes it better.
