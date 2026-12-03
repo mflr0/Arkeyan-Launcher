@@ -22,6 +22,7 @@ namespace online
         Start start;
         Player hostPlayer, guestPlayer; // Player 1 and Player 2 in both games
         Settings settings;              // the host's
+        bool crossPlatform = false;     // the local player allows a session with another system
         std::vector<SaveFile> save;     // the host's save
         // The local player's collection files, one per figure of its Player (same order), for the write-back.
         std::vector<std::string> localFigureFiles;
