@@ -53,6 +53,8 @@ namespace launcher_ui
     // Add a figure keeps the full requirement on every card, including the longest translated game name.
     std::string AddToyRequirement(const collection::Toy& toy);
     float AddToyMinCell();
+    // False when `game` refuses the toy outright (its "rejects"): such a figure would never show in its collection.
+    bool CanCreateFor(const std::string& game, uint16_t type);
 
     // A figure's picture: the disc's portrait, or a generated icon (the page writes the initials over those).
     struct FigureIconTexture

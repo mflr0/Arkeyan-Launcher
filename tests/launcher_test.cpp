@@ -1648,6 +1648,21 @@ static void SweepChecks(const std::filesystem::path& scratch)
             collection::DeleteForGood(entry.id);
     }
 
+    // Add a figure: the Wii-only Bowser, Donkey Kong and their vehicles cannot be created for the Xbox 360 games.
+    {
+        for (const char* game : { "superchargers", "imaginators" })
+            for (uint16_t type : { 3233, 3240, 3423, 3424 })
+                EXPECT(!launcher_ui::CanCreateFor(game, type));
+        for (uint16_t type : { 3233, 3240, 3423, 3424 })
+            EXPECT(launcher_ui::CanCreateFor("racing", type));
+        const collection::Toy* later = nullptr;
+        for (const collection::Toy& toy : collection::Catalogue::Get().Toys())
+            if (later == nullptr && toy.game == "imaginators" &&
+                !collection::Catalogue::Get().Accepts("superchargers", toy.type))
+                later = &toy;
+        EXPECT(later != nullptr && launcher_ui::CanCreateFor("superchargers", later->type));
+    }
+
     // S-07: Tidy leaves a starter that sits on a seat.
     {
         const collection::Game& ssa = *collection::Catalogue::Get().FindGame("ssa");
