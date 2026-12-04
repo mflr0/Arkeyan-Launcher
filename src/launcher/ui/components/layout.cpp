@@ -252,10 +252,9 @@ namespace ui
         }
         if (options.progress >= 0)
         {
-            // On the row's bottom edge, across the row between its round corners: under the text's column, close to
-            // it, the bar read as the subtitle's underline.
-            const float barLeft = min.x + radius::Control, barRight = max.x - radius::Control,
-                        y = max.y - stroke::Selection;
+            // Under the text's column, on the row's bottom edge: across the whole row it looked too long, close under
+            // the subtitle it read as its underline.
+            const float barLeft = x, barRight = max.x - space::S, y = max.y - stroke::Selection;
             draw->AddRectFilled(ImVec2(barLeft, y), ImVec2(barRight, y + stroke::Selection), Col(color::Hairline),
                 stroke::Selection / 2);
             const float fill = std::floor(barLeft + (barRight - barLeft) * std::min(options.progress, 1.0f));
