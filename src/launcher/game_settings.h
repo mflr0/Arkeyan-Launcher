@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <string>
 #include <string_view>
+#include <vector>
 
 // The [video] keys that belong to a game (docs/settings.md).
 std::span<const char* const> GameVideoKeys();
@@ -82,8 +83,10 @@ DataResult ClearGameCaches(const GameFolders& folders);
 // the textures folder, and the shared figure collection (it is not in the game's folder).
 DataResult DeleteGameData(const GameFolders& folders);
 // The built game and its install logs go, in both folders (`game` and `files`); the saves, backups, seats, textures, the
-// copied game data and the art cache stay, so installing again brings the player back to where they were. Also forgets
-// what the settings file knows of the build ([install.<sha>]).
+// copied game data, the art cache and any disc image (or a folder holding one) stay, so installing again brings the player
+// back to where they were. Also forgets what the settings file knows of the build ([install.<sha>]).
 DataResult UninstallGame(const GameFolders& folders, LauncherConfig& config);
+// A disc image: any .iso, .xiso or .rvz, or one of `images` (the settings' iso= paths). No uninstall deletes one.
+bool IsDiscImage(const std::filesystem::path& path, const std::vector<std::filesystem::path>& images);
 
 bool GameIsRunning(const GameFolders& folders);

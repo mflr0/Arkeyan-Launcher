@@ -1311,6 +1311,21 @@ namespace
         SETTINGS_EXPECT(config.count("install.aaaa") == 0 && config.count("install.bbbb") == 1 &&
                         config["giants"]["iso"] == "/discs/giants.iso" && config["giants.video"]["fps_limit"] == "30");
 
+        // A player's disc image next to the build stays, in either folder, alone or in a folder of its own.
+        folders = Populate(scratch / "discs");
+        folders.files = scratch / "discs-games" / "Giants";
+        Write(folders.files / "SGRecomp.exe", std::string(10, 'x'));
+        Write(folders.game / "giants.ISO", "iso");
+        Write(folders.game / "disc" / "giants.rvz", "rvz");
+        Write(folders.files / "giants.xiso", "xiso");
+        Write(folders.files / "image", "an image the settings name");
+        config.clear();
+        config["giants"]["iso"] = (folders.files / "image").string();
+        SETTINGS_EXPECT(UninstallGame(folders, config).ok);
+        SETTINGS_EXPECT(fs::exists(folders.game / "giants.ISO") && fs::exists(folders.game / "disc" / "giants.rvz") &&
+                        fs::exists(folders.files / "giants.xiso") && fs::exists(folders.files / "image"));
+        SETTINGS_EXPECT(!fs::exists(folders.files / "SGRecomp.exe") && !fs::exists(folders.game / "SGRecomp.app"));
+
         // A custom save folder and migration's conflict copies are still player data when uninstalling a game.
         folders = Populate(scratch / "cached-saves");
         folders.saves = folders.game / "launcher-cache" / "custom-saves";
