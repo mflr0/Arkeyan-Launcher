@@ -72,8 +72,9 @@ namespace savebackup
     // now; `rotate` false leaves rotation to the caller (Restore, which may still be reading an old backup).
     Backup BackupFile(const std::filesystem::path& saveDir, const std::filesystem::path& file,
         const std::string& stamp = {}, bool rotate = true);
-    // Every file under `saveDir` into one backup folder (Restore's safety copy); returns how many were copied.
-    int BackupAll(const std::filesystem::path& saveDir, const std::string& stamp = {}, bool rotate = true);
+    // Every file under `saveDir` into one backup folder (Restore's safety copy); false when a file or a folder could not
+    // be copied, so the copy is incomplete.
+    bool BackupAll(const std::filesystem::path& saveDir, const std::string& stamp = {}, bool rotate = true);
     // Keeps every file under `folder` (inside `saveDir`) that differs from its newest backup, in one new backup folder:
     // the game replaces a whole package on a save. `ok` false means a copy failed and the folder must not be deleted.
     Backup BackupFolder(const std::filesystem::path& saveDir, const std::filesystem::path& folder);
