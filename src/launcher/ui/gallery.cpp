@@ -415,7 +415,7 @@ namespace launcher_ui
             grid.End(2);
 
             // Cards side by side: a tile, a page's panel, an inset area; list rows and a section header inside.
-            const float cardW = (ImGui::GetContentRegionAvail().x - 2 * ui::space::L) / 3, cardH = 360;
+            const float cardW = (ImGui::GetContentRegionAvail().x - 2 * ui::space::L) / 3, cardH = 420;
             ImVec2 row = ImGui::GetCursorScreenPos();
             ui::CardOptions tile;
             ui::BeginCard("##tile", ImVec2(cardW, cardH), tile);
@@ -460,6 +460,18 @@ namespace launcher_ui
                     ImVec2(at.x + size.x / 2, at.y + size.y / 2), size.y / 2, ui::Col(ui::color::AccentFill));
             };
             ui::ListRow(GameName("giants", GameNameForm::Short), picture);
+            // `progress`: an install running, as a game's row in the sidebar shows it.
+            ui::ListRowOptions installing;
+            const std::string updating = std::string(Tr("Updating")) + " " + ui::FormatPercent(0.92f);
+            installing.subtitle = updating.c_str();
+            installing.selected = true;
+            installing.progress = 0.92f;
+            installing.progressColor = StyleOf("trapteam").top;
+            installing.imageWidth = GameLogoW; // the logo's place
+            installing.image = [](ImDrawList* draw, ImVec2 at, ImVec2 size) {
+                draw->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), ui::Col(ui::color::Dim), ui::radius::Control);
+            };
+            ui::ListRow(GameName("trapteam", GameNameForm::Short), installing);
             ui::SectionHeader(Tr("Language"), Tr("Looks for updates at each start."));
             ui::EndCard();
             ImGui::SetCursorScreenPos(ImVec2(row.x + 2 * (cardW + ui::space::L), row.y));
