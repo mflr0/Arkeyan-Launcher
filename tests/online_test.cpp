@@ -671,6 +671,41 @@ namespace
         }
     }
 
+    // A 1 Mbit/s uplink with 30 ms each way: the host's 1 MB save takes about 8 s to cross, and the stream keeps its
+    // link's queue full meanwhile. The connection test starts once the save has crossed, so it measures the link and
+    // not the save's wait (before, most of its ten seconds of pings waited behind the save: seconds of "round trip").
+    void SlowLinkChecks()
+    {
+        Room room;
+        auto fake = std::static_pointer_cast<online_tests::DatagramFake>(room.io);
+        fake->clock = &room.now;
+        fake->bytesPerMs = 125;
+        fake->delayMs = 30;
+        std::vector<uint8_t> bytes(1024 * 1024);
+        for (size_t i = 0; i < bytes.size(); ++i)
+            bytes[i] = uint8_t(i * 13);
+        ONLINE_EXPECT(room.Open({ { "slot.bin", bytes } }));
+        room.Join(room.guest);
+        bool earlyRoundTrip = false;
+        uint64_t crossedAt = 0;
+        ONLINE_EXPECT(room.Until(
+            [&] {
+                const Status &h = room.host.Get(), &g = room.guest.Get();
+                if (g.saveReceived < bytes.size())
+                    earlyRoundTrip = earlyRoundTrip || h.rttMs >= 0 || g.rttMs >= 0;
+                else if (!crossedAt)
+                    crossedAt = room.now;
+                return h.testDone && g.testDone;
+            },
+            nullptr, 8000));
+        const Status &h = room.host.Get(), &g = room.guest.Get();
+        ONLINE_EXPECT(crossedAt >= 1000 + 7000); // the save took most of the old test's ten seconds
+        ONLINE_EXPECT(!earlyRoundTrip);
+        ONLINE_EXPECT(h.testSamples >= 50 && g.testSamples >= 50);
+        ONLINE_EXPECT(h.testRttMs >= 60 && h.testRttMs < 100 && g.testRttMs >= 60 && g.testRttMs < 100);
+        ONLINE_EXPECT(h.inputDelay <= 3 && g.inputDelay <= 3);
+    }
+
     void LossyRoomChecks()
     {
         Room room;
@@ -1171,6 +1206,7 @@ int OnlineChecks(const std::filesystem::path& scratch)
     RoomChecks();
     SecurityChecks();
     LossyRoomChecks();
+    SlowLinkChecks();
     std::string error;
     const auto probe = net::BindUdp(0, error);
     if (probe == net::Invalid)

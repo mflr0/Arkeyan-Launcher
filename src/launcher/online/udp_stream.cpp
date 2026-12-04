@@ -14,6 +14,7 @@ namespace online
         if (m_closed || bytes.size() > MaxQueuedBytes - m_pending.size())
             return false;
         m_pending.insert(m_pending.end(), bytes.begin(), bytes.end());
+        m_written += bytes.size();
         return true;
     }
 
@@ -88,7 +89,10 @@ namespace online
             }
         }
         while (!m_sent.empty() && m_sent.front().acked)
+        {
+            m_acknowledged += m_sent.front().bytes.size();
             m_sent.pop_front();
+        }
         if (seq == 0)
             return;
         m_ack = true;

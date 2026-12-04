@@ -61,7 +61,8 @@ namespace online
         m_status.localPort = m_io->Port(m_socket);
         m_discovery.Start(m_hostOptions.discover);
         m_punch = std::make_unique<Punch>(
-            m_secret, true, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); });
+            m_secret, true, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
+            [this](const auto& to) { return m_io->Tunnel(to); });
         SDL_Log("[online] room open on port %u", m_hostOptions.port);
         return true;
     }
@@ -94,7 +95,8 @@ namespace online
         m_status.localPort = m_io->Port(m_socket);
         m_discovery.Start(m_joinOptions.discover);
         m_punch = std::make_unique<Punch>(
-            m_secret, false, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); });
+            m_secret, false, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
+            [this](const auto& to) { return m_io->Tunnel(to); });
         m_punch->Add(endpoints, Now());
         m_status.state = State::Connecting;
         m_startedAt = Now();
@@ -188,6 +190,14 @@ namespace online
         return "";
     }
 
+    bool Lobby::SaveCrossed() const
+    {
+        if (m_status.host) // every byte of the room's opening acknowledged (pings and pongs may still be in flight)
+            return m_stream && m_stream->Acknowledged() >= m_openingEnd;
+        return m_status.haveSettings && m_status.saveReceived == m_status.settings.saveBytes &&
+               m_status.save.size() == m_status.settings.saveFiles;
+    }
+
     void Lobby::FinishTest()
     {
         m_status.testDone = true;
@@ -234,7 +244,8 @@ namespace online
         m_status.state = State::Waiting;
         m_status.lastRefusal = refusal;
         m_punch = std::make_unique<Punch>(
-            m_secret, true, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); });
+            m_secret, true, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
+            [this](const auto& to) { return m_io->Tunnel(to); });
         m_discovery.Start(m_hostOptions.discover);
     }
 
@@ -343,6 +354,7 @@ namespace online
                 offset += size;
             } while (offset < file.bytes.size());
         }
+        m_openingEnd = (m_stream ? m_stream->Written() : 0) + (m_out.size() - m_outStart);
     }
 
     void Lobby::HandleHello(const Received& frame)
@@ -412,7 +424,7 @@ namespace online
         m_status.state = State::InRoom;
         m_status.lastRefusal = {};
         m_nextPing = Now();
-        m_testStart = Now();
+        m_saveCrossed = false;
         m_testSamples.clear();
         SDL_Log("[online] %s in the room", m_status.host ? "guest" : "host");
         SendRoomOpening();
@@ -472,7 +484,8 @@ namespace online
             Reader r(frame.payload);
             const uint64_t stamp = r.U64();
             ok = r.AtEnd() && stamp <= Now();
-            if (ok)
+            // A ping sent before the save crossed waited behind it: its round trip is the transfer's, not the link's.
+            if (ok && m_saveCrossed && stamp >= m_testStart)
             {
                 const double sample = double(Now() - stamp);
                 m_status.rttMs = m_status.rttMs < 0 ? sample : 0.75 * m_status.rttMs + 0.25 * sample;
@@ -663,7 +676,9 @@ namespace online
                         {
                             seen = mapped;
                             SDL_Log("[online] public address (STUN): %s found",
-                                mapped.ip.find(':') == std::string::npos ? "IPv4" : "IPv6");
+                                mapped.ip.find(':') == std::string::npos ? "IPv4"
+                                : net::Ipv6Tunnel(mapped.ip)             ? "IPv6, a tunnel's (Teredo or 6to4)"
+                                                                         : "IPv6");
                         }
                         stunAnswer = true;
                         break;
@@ -724,14 +739,21 @@ namespace online
             Fail(Error::Timeout);
             return;
         }
+        if (m_status.state == State::InRoom && !m_saveCrossed && SaveCrossed())
+        {
+            m_saveCrossed = true;
+            m_testStart = now;
+            m_nextPing = now;
+            m_status.rttMs = -1;
+        }
         if (m_status.state == State::InRoom && !m_startQueued && !m_guestStartAt && now >= m_nextPing)
         {
             Writer w;
             w.U64(now);
             Send(MessageType::Ping, w.Bytes());
-            const bool testing = !m_status.testDone && now - m_testStart < TestMs;
+            const bool testing = m_saveCrossed && !m_status.testDone && now - m_testStart < TestMs;
             m_nextPing = now + (testing ? TestPingEveryMs : PingEveryMs);
-            if (!testing && !m_status.testDone)
+            if (m_saveCrossed && !testing && !m_status.testDone)
                 FinishTest();
         }
         Flush();

@@ -29,6 +29,12 @@ namespace online::net
     long ReceiveFrom(Handle handle, uint8_t* bytes, size_t capacity, Endpoint& peer);
     long SendTo(Handle handle, std::span<const uint8_t> bytes, const Endpoint& peer);
     void Close(Handle handle);
+    // An IPv6 address of a tunnel over IPv4 (Teredo 2001::/32, 6to4 2002::/16): it works, through relays that can be
+    // far away, so its round trip is often hundreds of milliseconds.
+    bool Ipv6Tunnel(std::string_view ip);
+    // Whether this computer reaches `peer` through such a tunnel: the peer's address is one, or the system would send
+    // from one (without native IPv6, Windows reaches IPv6 through Teredo). Nothing is sent.
+    bool TunnelRoute(const Endpoint& peer);
 
     // The room can substitute a deterministic datagram link in its in-process tests.
     class DatagramIo
@@ -46,6 +52,7 @@ namespace online::net
             return SendTo(handle, bytes, to);
         }
         virtual void Release(Handle handle) { Close(handle); }
+        virtual bool Tunnel(const Endpoint& to) { return TunnelRoute(to); }
     };
 
     // "1.2.3.4:5", "[2001:db8::1]:5", "name:5", or an address alone (then `defaultPort`). False on a malformed text.
