@@ -313,14 +313,14 @@ namespace launcher_ui
                     gamemusic::Extract(game.id, image, builder, kitVersion);
                 }
             }
-            if (game.platform == GamePlatform::Wii)
+            if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Wii)
             {
-                if (result.status == GameSourceStatus::Ok)
-                {
-                    report(0.98f, Tr("Reading the game's pictures"));
-                    LauncherAssets::ExtractArt(game.id, image, builder, kitVersion);
-                }
+                // Its logo, read from the RVZ as an Xbox disc's: before any kit is there.
+                report(0.98f, Tr("Reading the game's pictures"));
+                DiscFileSystem disc;
                 art.Init(game.id);
+                if (disc.Open(image.c_str()))
+                    art.ExtractFromDisc(disc, metadata);
             }
             {
                 std::lock_guard lock(mutex);
@@ -336,7 +336,7 @@ namespace launcher_ui
     void VerifyJob::StartScenes(const std::string& image, const std::string& game)
     {
         StopScenes();
-        if (game == "racing" || art::ScenesRead(game))
+        if (art::ScenesRead(game))
             return;
         stopScenes = false;
         scenes = std::thread([this, image, game] {

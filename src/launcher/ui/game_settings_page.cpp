@@ -502,10 +502,7 @@ namespace launcher_ui
             const GameInfo* other = nullptr;
             switch (m_s->disc)
             {
-            case DiscState::Ready:
-                if (m_s->game.platform == GamePlatform::Xbox360)
-                    DrawDiscCheck();
-                break;
+            case DiscState::Ready: DrawDiscCheck(); break;
             case DiscState::Verifying: ui::StatusPill(ui::Status::Busy, (m_s->verify.Stage() + "...").c_str()); break;
             case DiscState::Failed:
                 ui::StatusPill(ui::Status::Error, SlotStatus(m_s).text.c_str());
@@ -542,8 +539,7 @@ namespace launcher_ui
                     Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
             ui::Text(ui::TextStyle::Caption, Tr("The file stays where it is."), ui::color::Dim);
-            if (m_s->game.platform == GamePlatform::Xbox360)
-                DrawCheckAgain();
+            DrawCheckAgain();
         }
         if (m_s->game.platform == GamePlatform::Xbox360)
             DrawGameData();

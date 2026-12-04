@@ -44,7 +44,7 @@ component has becomes a component (or an option of one) first, with its states d
   and the figure engine.
 - `src/shared/collection/` and `src/shared/figures/` - ArkeyanRuntime's collection library (copied by `tools/sync_collection.sh`:
   tag, crypto, catalogue, folder, locks, backups) and the launcher's `figure_icons` (generated icons and their `IconStyle`).
-- `lib/` - third-party code (SDL, Dear ImGui, XenonRecomp as submodules; stb and miniz vendored).
+- `lib/` - third-party code (SDL, Dear ImGui, XenonRecomp, zstd as submodules; stb and miniz vendored).
 - `resources/fonts/` - licensed fonts (Bungee, Outfit) with their OFL licenses; they are also built into the executable.
 - `docs/settings.md` - the settings file the launcher writes and the game reads.
 
@@ -1510,7 +1510,7 @@ See [Online co-op](online.md) for the transport and virtual network or tunnel se
 ## SuperChargers Racing
 
 Racing appears after SuperChargers. It accepts Wii RVZ images and uses SuperChargers' colours with its own logo and
-scenes (its races' loading screens), read from its disc by the kit; before that its name is written out, and its game page keeps the drawn sky. Its settings show Manage alone, without tabs; the shared portal and collection
-remain available. Xbox image checks, copied data, portable exports, HD textures and Xbox runtime settings are hidden.
+scenes (its races' loading screens), read from its disc by the launcher at the disc check, with no kit; before that its name is written out, and its game page keeps the drawn sky. Its settings show Manage alone, without tabs; the shared portal and collection
+remain available. Its image check reads the whole disc; copied data, portable exports, HD textures and Xbox runtime settings are hidden.
 The source, install and runtime contracts and missing art are listed in [install.md](install.md#superchargers-racing-wii).
 `ARKEYAN_LAUNCHER_TEST_GAMETABS=racing` captures Manage with Disc, Saves and Repair unfolded; the pad walk includes its Play page and that tab.

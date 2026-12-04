@@ -74,7 +74,7 @@ in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz
   disc-header copy at file offset `0x58`. It reads the six-character ID there and checks the Wii signature. No RVZ
   decompression or Xbox executable reading is involved. The layout follows the public
   [WIA and RVZ format description](https://github.com/dolphin-emu/dolphin/blob/master/docs/WiaAndRvz.md).
-  This identifies the disc edition; it does not verify the compressed contents. The kit validates the disc further.
+  This identifies the disc edition; the image check then reads the whole disc (see "Image check").
 - INSTALL uses the same kit selection and `Arkeyan-Builder --iso <disc.rvz> --out <game folder> --kit <kit>`, progress,
   failure, retry and `@done` handling. The kit must list `racing` in `kit.txt`. The install identity is `rvz-SKNP52`
   (`[install.rvz-SKNP52]`), rather than an XEX hash. The launcher remembers the image in `[racing] iso=`.
@@ -83,19 +83,21 @@ in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz
   `<data>/Racing/`. Saves and `nand/` live in `Racing/saves/`, under the active profile when selected, or under
   `ARKEYAN_SAVE_DIR` when overridden. The virtual portal's seats are written to that saves folder's `portal.txt`.
 - Racing's settings offer Disc, Saves and Game. Xbox video, keys, audio, language and online settings, XEX metadata,
-  achievements extraction, full image checks, copied game data, portable exports and HD textures are skipped or hidden.
+  achievements extraction, copied game data, portable exports and HD textures are skipped or hidden.
   The shared collection and portal pages remain available, using SuperChargers' figure compatibility and seats,
   including the Wii vehicles.
-- Racing uses SuperChargers' colours but never its pictures. Its logo and its scenes (its races' loading screens, one at
-  random on its game page as for the other games) are read from its own disc at the disc check by the kit's
-  Arkeyan-Builder (`--logo`, `--scenes`; the launcher has no reader for a Wii image), once per kit build as the menu
-  theme (`src/launcher/kit_extract.cpp`). Until then, and with a kit too old for it, the card and the game page write
-  its name and the game page keeps the drawn sky. Racing's portraits, menu music and app
+- Racing uses SuperChargers' colours but never its pictures. Its logo (at the disc check) and its scenes (its races'
+  loading screens, one at random on its game page as for the other games; read right after) come from its own disc,
+  read by the launcher as an Xbox disc's, so before any kit is there: `src/shared/vfs.cpp` opens the RVZ
+  (`src/shared/disc/`, zstd for its groups) and `src/shared/art/pkz.cpp` decodes the textures that
+  `resources/games/racing/art.json` names. Until then the card and the game page write its name and the game page keeps
+  the drawn sky. Racing's portraits, menu music and app
   icon are still missing; no game art is shipped. Gameplay and a real Racing kit install
   still need validation with the player's disc on each supported system.
 - Synthetic coverage lives in `RacingChecks` in `tests/launcher_test.cpp`: header bounds and malformed data, supported
   and unsupported IDs, cross-platform refusal, registry, collection, settings, paths, builder success/failure and a
-  subprocess that verifies an argument-free launch. `ARKEYAN_LAUNCHER_TEST_GAMETABS=racing` captures the three settings
+  subprocess that verifies an argument-free launch; with `ARKEYAN_LAUNCHER_TEST_RACING_RVZ` (the player's disc, read only), its logo,
+  its scenes and its image check. `ARKEYAN_LAUNCHER_TEST_GAMETABS=racing` captures the three settings
   pages; the pad walk includes Racing's Play, Disc, Saves and Game pages.
 
 ### Xbox 360 installation
@@ -394,6 +396,10 @@ installed.
   game content. `Arkeyan Launcher --disc-digest <image>` prints one (`<sha256>  <files> files, <bytes> bytes`) for a good image;
   an edition without one keeps `nullptr`. Today: Giants (USA, Europe). Without a reference every file is still read: a cut or
   unreadable image is caught, a changed byte is not.
+- **A Wii disc** (Racing's RVZ) needs no reference: every sector of every partition is checked against the disc's own
+  hash tree, up to its title metadata (`disc::WiiDisc::Verify`, `src/shared/disc/wii_disc.h`), so a good copy matches
+  ("Good copy", its edition its disc ID) and a changed byte anywhere differs. Its kept fingerprint is its title
+  metadata's SHA-256; a mismatch is kept as `differs <where>`.
 - **When it runs**: by itself once the disc is verified (its image, or its copy when the game plays from it), one game at a
   time (an install waiting for it first, then the game shown), never while a game runs (a running check stops when a game
   starts and runs again after). The fingerprint is kept in the game's section of the settings (`disc_check`, with
@@ -414,7 +420,7 @@ installed.
   game stuck on a loading screen with no movie line has nothing to tell it by.
 - **Test**: `DiscCheckChecks` (`tests/disc_check_test.cpp`): invented images in two layouts and a copied folder give one
   fingerprint, one changed byte or a renamed file another, a cut image names its file, Cancel, the comparison, what can't be
-  installed, the kept fingerprint and its stamp, the log lines.
+  installed, the kept fingerprint and its stamp, the log lines; a Wii disc's verdicts and an RVZ header the reader refuses.
 
 ## Linux
 
