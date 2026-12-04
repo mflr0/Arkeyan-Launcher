@@ -762,6 +762,8 @@ Basic	De base
 Swapper	Swapper
 Bottom file	Fichier du bas
 Top: {} · Bottom: {}	Haut : {} · Bas : {}
+Top	Haut
+Bottom	Bas
 Change the bottom	Changer le bas
 Change the top	Changer le haut
 {}: pick the new {}	{} : choisis le nouveau {}

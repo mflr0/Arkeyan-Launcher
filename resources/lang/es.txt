@@ -858,6 +858,8 @@ Tidy the starters	Limpiar las figuras en blanco
 Tidy · {}	Limpiar · {}
 Today {}	Hoy {}
 Top: {} · Bottom: {}	Arriba: {} · Abajo: {}
+Top	Arriba
+Bottom	Abajo
 Total	Total
 Touchpad	Panel táctil
 Toy	Juguete

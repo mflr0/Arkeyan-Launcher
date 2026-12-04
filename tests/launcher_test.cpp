@@ -1275,6 +1275,27 @@ namespace
             EXPECT(seats[0] == doom.top && seats[1].empty());
             EXPECT(swap.SetSeat(0, doom.top));
 
+            // Change a half: each offered half shows its own name and the swapper it is part of now.
+            {
+                collection::Figure doomTop, doomBottom, blastTop, blastBottom, loneBottom, nitroTop, nitroBottom;
+                collection::SwapperPaths nitro = collection::CreateSwapper(2010, 1010, 0x2402, 0x2402);
+                EXPECT(collection::Read(doom.top, doomTop) && collection::Read(doom.bottom, doomBottom) &&
+                       collection::Read(blast.top, blastTop) && collection::Read(blast.bottom, blastBottom) &&
+                       collection::Read(lone, loneBottom) && collection::Read(nitro.top, nitroTop) &&
+                       collection::Read(nitro.bottom, nitroBottom));
+                EXPECT(launcher_ui::HalfName(blastTop) == "Blast" && launcher_ui::HalfName(blastBottom) == "Zone");
+                EXPECT(
+                    launcher_ui::HalfName(nitroTop) == "Nitro Magna" && launcher_ui::HalfName(nitroBottom) == "Charge");
+                // The swapper the half is part of now, named as its card is.
+                EXPECT(launcher_ui::ChangeHalfNote({ &blastTop, &doomBottom }) == "Now with Blast Stone");
+                EXPECT(launcher_ui::ChangeHalfNote({ &doomTop, &doomBottom }) == "Now with Doom Stone");
+                collection::Figure named = blastTop;
+                named.label = "Bob";
+                EXPECT(launcher_ui::ChangeHalfNote({ &named, &blastBottom }) == "Now with Bob");
+                EXPECT(launcher_ui::ChangeHalfNote({ &loneBottom, nullptr }) == "On its own");
+                EXPECT(collection::Delete(nitro.top) && collection::Delete(nitro.bottom));
+            }
+
             // Change the bottom: the card keeps the top and takes the other swapper's bottom; that one gets the old half back.
             std::string error2;
             EXPECT(collection::ChangeHalf(doom.top, blast.bottom, &error2) && collection::Read(doom.top, top) &&
@@ -1957,6 +1978,35 @@ void EditChecks()
     edited.gold = 7;
     now.otherPathUpgrades = 3;
     EXPECT(MergeEditedStats(now, base, edited, "Splash", "Splash").otherPathUpgrades == 3); // the game's stays
+    // Without the disc's upgrade texts, a swapper half still gets a half's 8 (#338): 3 basic, 2 for each path from bit 5,
+    // the Soul Gem at bit 7, never a Skylander's 4-3-3.
+    for (collection::Category category : { collection::Category::SwapTop, collection::Category::SwapBottom })
+    {
+        const collection::Toy* half = nullptr;
+        for (const collection::Toy& toy : collection::Catalogue::Get().Toys())
+            if (toy.category == category && half == nullptr)
+                half = &toy;
+        EXPECT(half != nullptr);
+        if (half == nullptr)
+            continue;
+        const collection::UpgradeTable table = collection::Upgrades(*half, "no-such-game", "en");
+        std::vector<std::pair<int, collection::UpgradePath>> layout;
+        for (const collection::Upgrade& upgrade : table.upgrades)
+            layout.emplace_back(upgrade.bit, upgrade.path);
+        using collection::UpgradePath;
+        const std::vector<std::pair<int, UpgradePath>> expected = { { 2, UpgradePath::Basic },
+            { 3, UpgradePath::Basic }, { 4, UpgradePath::Basic }, { 5, UpgradePath::First }, { 6, UpgradePath::First },
+            { 5, UpgradePath::Second }, { 6, UpgradePath::Second }, { 7, UpgradePath::SoulGem } };
+        EXPECT(layout == expected);
+        EXPECT(
+            table.upgrades.size() == 8 && table.upgrades.front().price == 300 && table.upgrades.back().price == 3500);
+        EXPECT(collection::MostUpgrades(table) == 6); // "of 6": one path at a time
+    }
+    // "N of M" counts what can be bought at once: one path's (8 of a Skylander's 11), both in a game that keeps them.
+    collection::UpgradeTable most = collection::Upgrades(*collection::Catalogue::Get().Find(14), "no-such-game", "en");
+    EXPECT(most.upgrades.size() == 11 && collection::MostUpgrades(most) == 8);
+    most.keepsOtherPath = true;
+    EXPECT(collection::MostUpgrades(most) == 11);
 
     // The sheet's Hats row: the hat each game that takes the figure shows, by name (#299).
     collection::Figure eruptor;
@@ -3798,8 +3848,9 @@ static int RunChecks(int argc, char** argv)
         g_failures += LevelNameDiscChecks();
     if (noDisc)
     {
-        for (const char* mode : { "backups", "sheet", "drag", "trophy", "seat-add", "add-later", "sort", "pictures",
-                 "notes", "migration", "catalogue", "data", "uninstall", "paths", "select", "shelf-refresh" })
+        for (const char* mode :
+            { "backups", "sheet", "drag", "trophy", "swapper-edit", "seat-add", "add-later", "sort", "pictures",
+                "notes", "migration", "catalogue", "data", "uninstall", "paths", "select", "shelf-refresh" })
         {
             const std::string root = (scratch / "review-ui" / mode).string();
             const char* arguments[] = { argv[0], "--review-ui", root.c_str(), mode, nullptr };

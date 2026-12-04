@@ -859,6 +859,8 @@ Tidy the starters	Rydd startfigurene
 Tidy · {}	Rydd · {}
 Today {}	I dag {}
 Top: {} · Bottom: {}	Overdel: {} · Underdel: {}
+Top	Overdel
+Bottom	Underdel
 Total	Totalt
 Touchpad	Berøringsflate
 Toy	Figur

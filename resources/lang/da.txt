@@ -858,6 +858,8 @@ Tidy the starters	Ryd op i startfigurerne
 Tidy · {}	Ryd op · {}
 Today {}	I dag {}
 Top: {} · Bottom: {}	Top: {} · Bund: {}
+Top	Top
+Bottom	Bund
 Total	I alt
 Touchpad	Touchpad
 Toy	Legetøj

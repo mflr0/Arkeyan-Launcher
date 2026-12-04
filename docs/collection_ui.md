@@ -71,10 +71,14 @@ A Swap Force swapper is two toys, a top and a bottom, each its own dump. The lib
   Swap Force's slots are **Player 1: 0 and 1, Player 2: 2 and 3, Magic item: 4, Adventure: 5**; a figure that is not a
   swapper takes the first slot of its seat. Reading the file back, a bottom whose top is on the portal too is not a seat.
 - **The sheet** (the top's page) shows both halves ("Top: Doom Stone · Bottom: Doom Stone"), the top's level, **Change the
-  bottom** and **Change the top**: a list of the other halves (one row each, those on a seat or in use left out, "Now with
-  Blast Zone" or "On its own" under each); the card keeps one half and takes the one chosen, and a swapper that lost it is
-  given the old one, so no card disappears. A card on a seat stays there, written again for the new half. A half on its own
-  offers the change that finds it a partner. Edit, Reset, Back up and the favorite act on the top.
+  bottom** and **Change the top**: a list of the other halves (one row each, those on a seat or in use left out), each by
+  its own name ("Jet") with the swapper it is part of now under it ("Now with Blast Jet", or "On its own"); the card
+  keeps one half and takes the one chosen, and a swapper that lost it is given the old one, so no card disappears. A card
+  on a seat stays there, written again for the new half. A half on its own offers the change that finds it a partner.
+  Reset, Back up and the favorite act on the top. Edit has a **Top / Bottom** choice (#338): Top edits the name, level,
+  gold, hat, hero points, nickname and the top's upgrades; Bottom only the bottom's upgrades (the top carries the rest; a
+  half on its own that is a bottom shows only its upgrades too). Each half keeps its changes while switching, and Save
+  writes both.
 - **Delete** (hold) sends both halves to the trash and takes the card off its seat; a half on its own deletes alone. Duplicate
   copies both halves, linked. A swapper is in use when either half is held by a running game: the whole card is read-only.
   Export and the other Manage actions work on dumps, so they carry both halves.
@@ -270,7 +274,10 @@ At the first visit to the page (`CollectionPage::Open`):
 - **Upgrades in Edit** (2026-10-26; one list per group 2026-11-29): `DrawUpgradeEditor`: the toy's upgrades by name
   (`collection::Upgrades`), the same groups, rules and words as the Toy Box (`collection::ToggleUpgrade`...): one list
   per group under its title, each a box with its price beside it and its description under it, the other path greyed
-  (not in SuperChargers and Imaginators, which keep both), All / None; the Edit fields scroll above the Save row. Save
+  (not in SuperChargers and Imaginators, which keep both), All / None; the Edit fields scroll above the Save row. The
+  count ("3 of 8", `collection::MostUpgrades`) is out of what can be bought at once: one path's, both where the game keeps
+  them. Without the disc's texts the plain list keeps the toy's layout: a Skylander's 4 basic, 3 per path and the Soul
+  Gem; a swapper half's 3 basic, 2 per path and the Soul Gem (#338). Save
   writes `upgrades`, the Wow Pow (`wowPow`, the extra area's +0x06 bit 0) and the other path's (`otherPathUpgrades`,
   +0x06 bits 1-3) only when they changed (`MergeEditedStats`; the editors work on `collection::EditorBits`). The sheet shows a name once, and "Never" under Last played for a figure no game has written.
 - **Texts** (2026-10-26): one short sentence per help line, no path or file name in running text, no help when the
@@ -369,7 +376,8 @@ At the first visit to the page (`CollectionPage::Open`):
   `71-select-mode` shows select mode with every card picked and some hidden by a filter, `72-select-delete` its question.
   `73-trophy-sheet` is a Sky Trophy's sheet with the villains it captured, `74-trophy-edit` its Edit. `75-sheet-upgrades`
   and `76-edit-upgrades` show Gill Grunt's upgrades in Giants (the end of the sheet's Details, then of Edit), from a
-  scratch `ARKEYAN_DATA` holding Giants' `upgrades.json` when it has one.
+  scratch `ARKEYAN_DATA` holding Giants' `upgrades.json` when it has one. `77-swapper-edit-bottom` is Doom Stone's Edit
+  on Bottom (#338).
 - `ArkeyanLauncherTest`'s `select` review (issue #187): the bar's Select, a tick and an untick, a Shift range, Select all
   keeping a pick the search hides, one question deleting every pick and emptying its seat, the pad's X on a card and B.
 - End to end with the real game: seats prepared by the launcher, the game started with the same

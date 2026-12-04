@@ -58,7 +58,8 @@ state=$(cd "$root" && {
     git submodule status
     echo "$VERSION $ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK"
 } | shasum | cut -c1-40)
-# One volume per checkout and job keeps each build incremental.
+# One volume per checkout and job keeps each build incremental; the compiler cache is one volume per image, for every
+# checkout.
 key=$(printf '%s' "$root" | shasum | cut -c1-8)
 
 # image <Dockerfile name> <platform>: built locally, never pushed.
@@ -72,7 +73,8 @@ container() { # job image platform
     # The sanitizers job turns ASLR off (job.sh), which Docker's default seccomp profile refuses.
     [ "$1" != sanitizers ] || seccomp="--security-opt seccomp=unconfined"
     docker run --rm $seccomp --platform "$3" -e VERSION -e ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK -v "$root:/repo:ro" \
-        -v "arkeyan-launcher-$key-$1:/work" -v "$out:/out" "arkeyan-launcher-$2-${3#linux/}" /repo/tools/ci/job.sh "$1" ||
+        -v "arkeyan-launcher-$key-$1:/work" -v "arkeyan-launcher-$2-${3#linux/}-ccache:/ccache" -v "$out:/out" \
+        "arkeyan-launcher-$2-${3#linux/}" /repo/tools/ci/job.sh "$1" ||
         return 1
     if [ -n "$dist" ]; then cp "$out"/* "$dist"/ 2>/dev/null || true; fi
     rm -rf "$out"
