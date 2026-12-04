@@ -314,7 +314,14 @@ namespace launcher_ui
                 }
             }
             if (game.platform == GamePlatform::Wii)
+            {
+                if (result.status == GameSourceStatus::Ok)
+                {
+                    report(0.98f, Tr("Reading the game's pictures"));
+                    LauncherAssets::ExtractArt(game.id, image, builder, kitVersion);
+                }
                 art.Init(game.id);
+            }
             {
                 std::lock_guard lock(mutex);
                 check = std::move(result);

@@ -161,6 +161,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/launcher/game_progress.cpp
     src/launcher/game_chests.cpp
     src/launcher/game_music.cpp
+    src/launcher/kit_extract.cpp
     src/launcher/ui/launcher_ui.cpp
     src/launcher/ui/test_scripts.cpp
     src/launcher/ui/collection_page.cpp

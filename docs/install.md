@@ -86,9 +86,12 @@ in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz
   achievements extraction, full image checks, copied game data, portable exports and HD textures are skipped or hidden.
   The shared collection and portal pages remain available, using SuperChargers' figure compatibility and seats,
   including the Wii vehicles.
-- Racing reuses SuperChargers' colours and cached logo, backdrop and title icon when the player has already supplied
-  that game's disc. Without that cache the launcher uses its drawn fallback. Racing's own logo, backdrop, portraits,
-  menu music and app icon extraction are still missing; no game art is shipped. Gameplay and a real Racing kit install
+- Racing uses SuperChargers' colours but never its pictures. Its logo and its scenes (its races' loading screens, one at
+  random on its game page as for the other games) are read from its own disc at the disc check by the kit's
+  Arkeyan-Builder (`--logo`, `--scenes`; the launcher has no reader for a Wii image), once per kit build as the menu
+  theme (`src/launcher/kit_extract.cpp`). Until then, and with a kit too old for it, the card and the game page write
+  its name and the game page keeps the drawn sky. Racing's portraits, menu music and app
+  icon are still missing; no game art is shipped. Gameplay and a real Racing kit install
   still need validation with the player's disc on each supported system.
 - Synthetic coverage lives in `RacingChecks` in `tests/launcher_test.cpp`: header bounds and malformed data, supported
   and unsupported IDs, cross-platform refusal, registry, collection, settings, paths, builder success/failure and a

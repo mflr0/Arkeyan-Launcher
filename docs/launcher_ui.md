@@ -1507,8 +1507,8 @@ See [Online co-op](online.md) for the transport and virtual network or tunnel se
 
 ## SuperChargers Racing
 
-Racing appears after SuperChargers. It accepts Wii RVZ images and uses SuperChargers' colours and cached art, with the
-drawn fallback when that art is unavailable. Its settings show Manage alone, without tabs; the shared portal and collection
+Racing appears after SuperChargers. It accepts Wii RVZ images and uses SuperChargers' colours with its own logo and
+scenes (its races' loading screens), read from its disc by the kit; before that its name is written out, and its game page keeps the drawn sky. Its settings show Manage alone, without tabs; the shared portal and collection
 remain available. Xbox image checks, copied data, portable exports, HD textures and Xbox runtime settings are hidden.
 The source, install and runtime contracts and missing art are listed in [install.md](install.md#superchargers-racing-wii).
 `ARKEYAN_LAUNCHER_TEST_GAMETABS=racing` captures Manage with Disc, Saves and Repair unfolded; the pad walk includes its Play page and that tab.
