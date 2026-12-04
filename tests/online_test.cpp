@@ -14,6 +14,7 @@
 #include "launcher/online/session_launch.h"
 #include "launcher/ui/collection_model.h"
 #include "shared/collection/datadir.h"
+#include "shared/collection/save_backup.h"
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -984,6 +985,7 @@ namespace
                        collectionDir = scratch / "online-collection";
         std::error_code ec;
         fs::remove_all(realSaves, ec);
+        fs::remove_all(savebackup::BackupRoot(realSaves), ec);
         fs::remove_all(collectionDir, ec);
         fs::create_directories(realSaves / "slot0");
         fs::create_directories(collectionDir);
@@ -1054,10 +1056,23 @@ namespace
         ONLINE_EXPECT(ReadText(realSaves / "slot1" / "save.bin") == "first save");
         ONLINE_EXPECT(!fs::exists(realSaves / "online-replay.txt"));
         ONLINE_EXPECT(!fs::exists(realSaves / "online-ended.txt") && ReadText(realSaves / "portal.txt") == realPortal);
-        ONLINE_EXPECT(ReadText(scratch / "online-real-saves-backup" / "slot0" / "save.bin") == "old save");
+        // The save it replaced is a dated backup, the one Restore lists.
+        const auto backedUp = [&](const savebackup::Entry& entry) {
+            return ReadText(savebackup::BackupRoot(realSaves) / entry.stamp / "slot0" / "save.bin");
+        };
+        std::vector<savebackup::Entry> backups = savebackup::List(realSaves);
+        ONLINE_EXPECT(backups.size() == 1 && backedUp(backups[0]) == "old save");
         ONLINE_EXPECT(ReadText(collectionDir / "Spyro.sky") == std::string(FigureDumpBytes, char(5)));
         ONLINE_EXPECT(!fs::exists(root / "session.txt"));
         ONLINE_EXPECT(FinishSession(root, realSaves, error)); // nothing left to do
+
+        // A second session keeps its own backup beside the first, even within the same second.
+        ONLINE_EXPECT(PrepareSession(*game, plan, root, launch, error));
+        std::ofstream(root / "saves" / "slot0" / "save.bin", std::ios::binary | std::ios::trunc) << "played twice";
+        ONLINE_EXPECT(FinishSession(root, realSaves, error));
+        ONLINE_EXPECT(ReadText(realSaves / "slot0" / "save.bin") == "played twice");
+        backups = savebackup::List(realSaves);
+        ONLINE_EXPECT(backups.size() == 2 && backedUp(backups[0]) == "played" && backedUp(backups[1]) == "old save");
 
         // The guest: the host's save stays out of its own saves; its own figure goes back.
         plan.host = false;
@@ -1076,7 +1091,7 @@ namespace
         std::ofstream(root / "figures" / "p2-0.sky", std::ios::binary | std::ios::trunc)
             << std::string(FigureDumpBytes, char(7));
         ONLINE_EXPECT(FinishSession(root, realSaves, error));
-        ONLINE_EXPECT(ReadText(realSaves / "slot0" / "save.bin") == "played");
+        ONLINE_EXPECT(ReadText(realSaves / "slot0" / "save.bin") == "played twice");
         ONLINE_EXPECT(ReadText(collectionDir / "Spyro.sky") == std::string(FigureDumpBytes, char(7)));
 
         // Swap Force: each player's swapper, both halves, in the two slots of its seat.

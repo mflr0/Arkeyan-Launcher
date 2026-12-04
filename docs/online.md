@@ -141,7 +141,7 @@ launch may replace a session pending recovery. A game's session save marker is c
 
 After `GameSession::Poll` reports the game's end (excluding a graphics-backend restart), `FinishSession` writes every file of
 the session's `saves/` back to the host's real saves (new ones too; not the session's `portal.txt`, `online-ended.txt`
-or `open-online.txt`), backing up overwritten versions in `<saves>-backup`, and writes the local player's
+or `open-online.txt`), backing up overwritten versions in one dated `<saves>-backup/<time>/` folder (listed by Restore), and writes the local player's
 figures back to their collection files. The manifest is removed after success, so recovery can be called again. Startup
 also runs recovery, deferring it while the session's game marker is live. Errors leave the session available for another
 recovery attempt.
