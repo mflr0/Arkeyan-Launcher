@@ -17,7 +17,7 @@ case "$job" in
     linux)
         cmake -S . -B /work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-15 \
             -DCMAKE_CXX_COMPILER=clang++-15 ${version:+"-DLAUNCHER_VERSION=$version"}
-        cmake --build /work/build --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder
+        cmake --build /work/build --parallel 4 --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder
         SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy /work/build/ArkeyanLauncherTest --no-disc "$scratch"
         ;;
     appimage)
@@ -25,7 +25,7 @@ case "$job" in
         # program, and llvmpipe's JIT crashes with the sanitizers.
         cmake -S . -B /work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-15 \
             -DCMAKE_CXX_COMPILER=clang++-15 ${version:+"-DLAUNCHER_VERSION=$version"}
-        cmake --build /work/build --target ArkeyanLauncher
+        cmake --build /work/build --parallel 4 --target ArkeyanLauncher
         rm -rf /work/AppDir
         cmake --install /work/build --prefix /work/AppDir/usr
         rsvg-convert -w 256 -h 256 resources/icons/arkeyan-launcher.svg -o /work/arkeyan-launcher.png
@@ -37,7 +37,7 @@ case "$job" in
     sanitizers)
         cmake -S . -B /work/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DARKEYAN_SANITIZE=ON \
             -DCMAKE_C_COMPILER=clang-15 -DCMAKE_CXX_COMPILER=clang++-15
-        cmake --build /work/build --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder
+        cmake --build /work/build --parallel 4 --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder
         # ASLR off (children inherit it): clang-15's AddressSanitizer crashes at start on kernels with 32 bits of mmap
         # randomness (vm.mmap_rnd_bits), where a mapping can land on its shadow memory.
         ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 ARKEYAN_LAUNCHER_TEST_TIMEOUT_MS=300000 \
@@ -47,7 +47,7 @@ case "$job" in
     windows)
         cmake -S . -B /work/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_TOOLCHAIN_FILE=/work/src/tools/ci/clang-cl-xwin.cmake ${version:+"-DLAUNCHER_VERSION=$version"}
-        cmake --build /work/build --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder
+        cmake --build /work/build --parallel 4 --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder
         export WINEPREFIX=/work/wine
         [ -d "$WINEPREFIX/drive_c/windows/system32" ] || xvfb-run -a wineboot -i
         cp /opt/wincurl/curl.exe "$WINEPREFIX/drive_c/windows/system32/curl.exe"

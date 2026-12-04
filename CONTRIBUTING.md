@@ -64,7 +64,9 @@ On a Mac with Docker, `tools/ci/run.sh` runs everything: no former project name 
 `tools/ci/naming_allow.txt`, the format, the macOS build and tests, and in containers the
 Linux build, the sanitizer build and the Windows build with its tests under Wine, all at the same time (a job that
 fails among them runs again alone; `--serial`: one after the other). A job that already passed on the same files (the docs
-aside) is skipped (`--force` runs it again). `--quick` runs the format and the macOS part only;
+aside) is skipped (`--force` runs it again). One run at a time per machine: a run started while another goes on, from
+any checkout (the forge's `tools/ci/run.sh` included), says whose it waits for and starts when it ends; the builds use
+4 compiles each. `--quick` runs the format and the macOS part only;
 `git config core.hooksPath tools/git-hooks` runs that before each push. Off a Mac, the macOS part is left out
 (`--only macos` still runs it) and `--quick` runs the format and the Linux part. Without Docker, run the
 commands of [Building and testing](#building-and-testing) on your system.
