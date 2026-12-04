@@ -858,6 +858,8 @@ Tidy the starters	De starters opruimen
 Tidy · {}	Opruimen · {}
 Today {}	Vandaag {}
 Top: {} · Bottom: {}	Boven: {} · Onder: {}
+Top	Boven
+Bottom	Onder
 Total	Totaal
 Touchpad	Touchpad
 Toy	Poppetje

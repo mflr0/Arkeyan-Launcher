@@ -88,6 +88,8 @@ namespace collection
     uint16_t AllUpgrades(const UpgradeTable& table, uint16_t bits);
     uint16_t NoUpgrades(const UpgradeTable& table, uint16_t bits);
     int BoughtCount(const UpgradeTable& table, uint16_t bits);
+    // How many can be bought at once: one path's, unless the game keeps both.
+    int MostUpgrades(const UpgradeTable& table);
     // The Edit sheets' working bits from a figure, and back. Bits 10-15 of the upgrade field are not upgrades (Giants'
     // collection count at 10-11) and stay as they were; so do the extra area's other bits.
     uint16_t EditorBits(const UpgradeTable& table, const figures::FigureStats& stats);
