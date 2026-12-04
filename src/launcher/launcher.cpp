@@ -256,7 +256,15 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
                     Tf("This disc image is {}, not {}.", isRacing ? racing->name : Tr("another game"), game.name), {},
                     isRacing ? "racing" : "" };
             if (game.discId == nullptr || id != game.discId)
-                return { WrongVersion, Tr("This disc edition isn't supported yet. Choose another edition.") };
+            {
+                GameSourceCheck check{ WrongVersion,
+                    Tr("This disc edition isn't supported yet. Choose another edition.") };
+                // For a "New disc edition" issue: the ids of the disc header the RVZ keeps uncompressed.
+                check.discDetails = fmt::format(
+                    "Arkeyan Launcher {}: a disc edition it doesn't know\nGame: {}\nDisc ID: {}\nRevision: {}\n",
+                    LauncherVersion(), game.name, id, header[0x58 + 7]);
+                return check;
+            }
             report(1.0f, Tr("Verified"));
             return { Ok, {}, "rvz-" + id };
         }

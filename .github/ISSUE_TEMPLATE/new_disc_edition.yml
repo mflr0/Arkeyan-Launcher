@@ -9,8 +9,8 @@ body:
         On the game's page, under the message about your disc, click **Find my edition** and paste the report below
         (it is copied for you). It holds the game, its title and media IDs, its version, region and languages, the size
         and SHA-256 of `default.xex` and of its game code, whether that code is a supported edition's, and the addresses
-        of the game the tools found in it. Nothing from the game itself. If Find my edition can't run, click
-        **Copy disc details** instead and paste those.
+        of the game the tools found in it. Nothing from the game itself. If Find my edition can't run, or for
+        SuperChargers Racing, click **Copy disc details** instead and paste those.
 
         **Never attach the disc image (ISO) or any file from the game.**
   - type: textarea

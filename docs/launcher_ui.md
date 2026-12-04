@@ -783,7 +783,9 @@ the launcher's version, the game, its title ID, media ID and version, the region
 America, Japan and Asia, Europe and Australia, or region free), the languages its files hold (`art::LanguagesOnDisc`, "not
 known" otherwise), `default.xex`'s size and SHA-256, its loaded image's size and SHA-256 ("not readable" when it can't be
 decrypted), the image's size. No path, no file name, no game bytes. Test: the WrongVersion case of
-`tests/launcher_test.cpp` compares the whole text.
+`tests/launcher_test.cpp` compares the whole text. A Wii disc (SuperChargers Racing) has four lines, from the disc header
+the RVZ keeps uncompressed: the launcher's version, the game, the disc ID and its revision (test: `RacingChecks`), and no
+Find my edition (the kit's builder reports Xbox 360 discs only).
 
 A disc whose `default.xex` is unknown but whose loaded image (decrypted, decompressed) is a supported release's
 (`GameRelease::imageSha256`, `src/launcher/launcher_games.cpp`) is that release: `Ok` (only its XEX header differs, as

@@ -3106,8 +3106,13 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
         }
     auto variant = header;
     memcpy(variant.data() + 0x58, "SKNE52", 6);
+    variant[0x5F] = 1; // the disc header's revision
     WriteFile(root / "other-edition.rvz", variant);
-    EXPECT(CheckGameSource((root / "other-edition.rvz").string(), *game).status == WrongVersion);
+    const auto other = CheckGameSource((root / "other-edition.rvz").string(), *game);
+    EXPECT(other.status == WrongVersion &&
+           other.discDetails == "Arkeyan Launcher " + LauncherVersion() +
+                                    ": a disc edition it doesn't know\nGame: Skylanders: SuperChargers Racing\n"
+                                    "Disc ID: SKNE52\nRevision: 1\n");
     memcpy(variant.data() + 0x58, "ABCP01", 6);
     WriteFile(root / "wrong-game.rvz", variant);
     EXPECT(CheckGameSource((root / "wrong-game.rvz").string(), *game).status == WrongGame);
