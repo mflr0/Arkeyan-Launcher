@@ -610,6 +610,22 @@ namespace launcher_ui
         return name;
     }
 
+    std::string HalfName(const collection::Figure& half)
+    {
+        const std::string name = WithoutHalf(!half.edition.empty() ? half.edition : half.variantInfo.name);
+        const size_t space = name.find_last_of(' ');
+        if (space == std::string::npos)
+            return name;
+        return half.IsSwapTop() ? name.substr(0, space) : name.substr(space + 1);
+    }
+
+    std::string ChangeHalfNote(const collection::Card& card)
+    {
+        if (!card.Swapper())
+            return Tr("On its own");
+        return Tf("Now with {}", WithoutHalf(collection::CardName(card)));
+    }
+
     collection::Card CollectionPage::CardOf(const Figure& figure) const
     {
         if (!figure.partner.empty())

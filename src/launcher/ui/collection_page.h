@@ -50,6 +50,12 @@ namespace launcher_ui
     ui::ModalResult OverlayActions(const char* cancel, const char* confirm = nullptr, bool confirmDisabled = false);
     // "Doom Stone" for "Doom Stone (top)" or "(bottom)": a swapper's halves are named after it.
     std::string WithoutHalf(std::string name);
+    // A swapper half's own name, as the game splits it: "Blast" for Blast Zone's top, "Zone" for its bottom, "Nitro Magna"
+    // for Nitro Magna Charge's top. The player's label is not used.
+    std::string HalfName(const collection::Figure& half);
+    // The line under a half offered in Change top/bottom: the swapper it is part of now, named as its card is ("Now with
+    // Blast Jet", the top's label if it has one), or "On its own".
+    std::string ChangeHalfNote(const collection::Card& card);
     // Add a figure keeps the full requirement on every card, including the longest translated game name.
     std::string AddToyRequirement(const collection::Toy& toy);
     float AddToyMinCell();
