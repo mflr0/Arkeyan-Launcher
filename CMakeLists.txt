@@ -65,6 +65,8 @@ set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
 add_subdirectory(lib/SDL EXCLUDE_FROM_ALL)
+# ccache cannot cache a compile that reads a precompiled header (tools/ci); the library is the same without it.
+set_target_properties(SDL3-static PROPERTIES DISABLE_PRECOMPILE_HEADERS ON)
 # SDL drops libdecor silently when its headers are missing, and GNOME then shows the window with no title bar (#121).
 get_directory_property(sdl_wayland DIRECTORY lib/SDL DEFINITION SDL_VIDEO_DRIVER_WAYLAND)
 get_directory_property(sdl_libdecor DIRECTORY lib/SDL DEFINITION HAVE_WAYLAND_LIBDECOR)
