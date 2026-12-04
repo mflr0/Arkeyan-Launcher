@@ -6,6 +6,7 @@
 #include "shared/collection/save_backup.h"
 #include <algorithm>
 #include <array>
+#include <cctype>
 #if defined(_WIN32)
 #include <windows.h>
 #endif
@@ -96,6 +97,21 @@ namespace
         }
         else
             result.freed += bytes;
+    }
+
+    // A disc image, or a folder holding one: kept whole, as the full uninstaller keeps the folders around them.
+    bool HoldsDisc(const fs::path& path, const std::vector<fs::path>& discs)
+    {
+        if (IsDiscImage(path, discs))
+            return true;
+        std::error_code error;
+        if (!fs::is_directory(fs::symlink_status(path, error)))
+            return false;
+        for (fs::recursive_directory_iterator it(path, fs::directory_options::skip_permission_denied, error), end;
+            !error && it != end; it.increment(error))
+            if (IsDiscImage(it->path(), discs))
+                return true;
+        return bool(error); // a folder that can't be read through may hide one
     }
 
     // The save-side paths: the saves, their backups, the seats of the next session.
@@ -390,6 +406,21 @@ DataResult DeleteGameData(const GameFolders& folders)
     return result;
 }
 
+bool IsDiscImage(const fs::path& path, const std::vector<fs::path>& images)
+{
+    std::string extension = datadir::Text(path.extension());
+    for (char& c : extension)
+        c = char(std::tolower(static_cast<unsigned char>(c)));
+    if (extension == ".iso" || extension == ".xiso" || extension == ".rvz")
+        return true;
+    std::error_code error;
+    for (const fs::path& image : images)
+        if (!image.empty() &&
+            (path.lexically_normal() == image.lexically_normal() || fs::equivalent(path, image, error)))
+            return true;
+    return false;
+}
+
 DataResult UninstallGame(const GameFolders& folders, LauncherConfig& config)
 {
     DataResult result = Refused(folders);
@@ -402,6 +433,10 @@ DataResult UninstallGame(const GameFolders& folders, LauncherConfig& config)
         result.error = Tr("The data folder isn't safe to remove.");
         return result;
     }
+    std::vector<fs::path> discs;
+    for (const auto& [section, values] : config)
+        if (auto iso = values.find("iso"); iso != values.end() && !iso->second.empty())
+            discs.push_back(datadir::FromText(iso->second));
     std::error_code error;
     for (const fs::path& folder : GameRoots(folders))
         for (const fs::directory_entry& entry : ListDirectory(folder, error))
@@ -409,7 +444,8 @@ DataResult UninstallGame(const GameFolders& folders, LauncherConfig& config)
             std::string name = datadir::Text(entry.path().filename());
             if (PlayerDataName(name, SaveNames) || PlayerDataName(name, KeptNames) || name == "portraits" ||
                 name == "launcher-cache" || Holds(entry.path(), folders.saves) ||
-                (!folders.saves.empty() && Holds(entry.path(), savebackup::BackupRoot(folders.saves))))
+                (!folders.saves.empty() && Holds(entry.path(), savebackup::BackupRoot(folders.saves))) ||
+                HoldsDisc(entry.path(), discs))
                 continue;
             Remove(entry.path(), result);
         }

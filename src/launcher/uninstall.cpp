@@ -98,18 +98,7 @@ namespace uninstall
         public:
             explicit Guard(const Environment& env) : m_env(env) {}
 
-            bool IsDisc(const fs::path& path) const
-            {
-                std::string extension = Lower(datadir::Text(path.extension()));
-                if (extension == ".iso" || extension == ".xiso" || extension == ".rvz")
-                    return true;
-                std::error_code error;
-                for (const fs::path& image : m_env.discImages)
-                    if (!image.empty() &&
-                        (path.lexically_normal() == image.lexically_normal() || fs::equivalent(path, image, error)))
-                        return true;
-                return false;
-            }
+            bool IsDisc(const fs::path& path) const { return IsDiscImage(path, m_env.discImages); }
 
         private:
             const Environment& m_env;
