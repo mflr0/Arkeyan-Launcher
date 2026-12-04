@@ -6,10 +6,11 @@
 #   tools/ci/run.sh [--quick] [--only job,job] [--root DIR] [--dist DIR] [--serial] [--force]
 #
 # Jobs: names (no former name outside tools/ci/naming_allow.txt), format, pr (when TITLE, BASE and HEAD are set: tools/check_pull_request.sh), macos, linux, sanitizers, windows,
-# appimage (added to linux by --dist), run at the same time (--serial: one after the other). A job that passed on the
-# same tree (commits, uncommitted and untracked files but the docs, submodule commits, VERSION) is skipped, except names
-# and pr, and with --dist; --force runs it again.
-# --quick runs format and macos (the pre-push hook). --root checks another checkout (tools/ci/check_pr.sh). --dist
+# appimage (added to linux by --dist), run at the same time (--serial: one after the other); macos runs by default on a
+# Mac only (--only macos runs it anywhere). A job that passed on the same tree (commits, uncommitted and untracked files
+# but the docs, submodule commits, VERSION) is skipped, except names and pr, and with --dist; --force runs it again.
+# --quick runs format and macos, off a Mac format and linux (the pre-push hook). --root checks another checkout
+# (tools/ci/check_pr.sh). --dist
 # copies the release files (ArkeyanLauncher.exe, ArkeyanLauncher-x86_64.AppImage, ArkeyanLauncher-macOS.dmg and .zip)
 # there. VERSION=vX.Y.Z builds that version (tools/release_local.sh). Logs: <root>/.scratch/ci/<job>.log.
 # Needs Docker, CMake, Ninja and rsvg-convert (brew install ninja librsvg). Exit code 0: every job passed.
@@ -17,9 +18,11 @@ set -uo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 jobs=""; dist=""; serial=0; force=0
+# The macos job builds with the host's compiler: off a Mac it is a native build the tests were never meant for.
+mac=""; [ "$(uname -s)" != Darwin ] || mac=macos
 while [ $# -gt 0 ]; do
     case $1 in
-        --quick) jobs=format,macos ;;
+        --quick) jobs=format,${mac:-linux} ;;
         --only) shift; jobs=${1:?--only needs a list of jobs} ;;
         --root) shift; root=$(cd "${1:?--root needs a folder}" && pwd) ;;
         --dist) shift; mkdir -p "${1:?--dist needs a folder}"; dist=$(cd "$1" && pwd) ;;
@@ -30,7 +33,7 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
-[ -n "$jobs" ] || jobs=names,format,pr,macos,linux,sanitizers,windows
+[ -n "$jobs" ] || jobs=names,format,pr,${mac:+macos,}linux,sanitizers,windows
 # The AppImage is a release file: built with --dist.
 case ",$jobs," in *,linux,*) [ -z "$dist" ] || jobs+=,appimage ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
@@ -65,8 +68,11 @@ image() {
 }
 
 container() { # job image platform
-    local out; out=$(mktemp -d)
-    docker run --rm --platform "$3" -e VERSION -e ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK -v "$root:/repo:ro" \
+    # Under the checkout, which reaches the container as /repo does (a Windows /tmp does not).
+    local out seccomp=""; out=$(mktemp -d "$root/.scratch/out.XXXXXX")
+    # The sanitizers job turns ASLR off (job.sh), which Docker's default seccomp profile refuses.
+    [ "$1" != sanitizers ] || seccomp="--security-opt seccomp=unconfined"
+    docker run --rm $seccomp --platform "$3" -e VERSION -e ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK -v "$root:/repo:ro" \
         -v "arkeyan-launcher-$key-$1:/work" -v "arkeyan-launcher-$2-${3#linux/}-ccache:/ccache" -v "$out:/out" \
         "arkeyan-launcher-$2-${3#linux/}" /repo/tools/ci/job.sh "$1" ||
         return 1
