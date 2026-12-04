@@ -12,6 +12,7 @@
 #include <ctime>
 #include <fmt/format.h>
 #include <imgui_internal.h> // the key owners, the popup stack
+#include <optional>
 #include <utility>
 
 namespace launcher_ui
@@ -114,7 +115,9 @@ namespace launcher_ui
         // Each figure, and each of its views (the sheet, Edit, Change the bottom), opens at the top: the dialog and its scrolling
         // body are the same windows for all of them and would keep the last one's place.
         const std::string sheet =
-            m_overlay == Overlay::Figure ? m_figure + (m_editing ? "|edit|" : "|sheet|") + m_changeKeep : std::string();
+            m_overlay == Overlay::Figure
+                ? m_figure + (m_editing ? (m_editBottom ? "|editbottom|" : "|edit|") : "|sheet|") + m_changeKeep
+                : std::string();
         if (sheet != m_sheetShown)
         {
             m_sheetShown = sheet;
@@ -442,8 +445,8 @@ namespace launcher_ui
         const std::vector<SheetUpgradeGroup> groups = SheetUpgrades(table, bits);
         if (groups.empty())
             return;
-        ui::SectionHeader(
-            Tr("Upgrades"), Tf("{} of {}", collection::BoughtCount(table, bits), table.upgrades.size()).c_str());
+        ui::SectionHeader(Tr("Upgrades"),
+            Tf("{} of {}", collection::BoughtCount(table, bits), collection::MostUpgrades(table)).c_str());
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const float indent = ui::icon::Small + ui::space::XS;
         for (const SheetUpgradeGroup& group : groups)
@@ -475,10 +478,23 @@ namespace launcher_ui
     void CollectionPage::OpenEdit(const Figure& f)
     {
         m_edit = m_editBase = f.stats;
+        m_editBottom = false;
+        m_editOther = m_editOtherBase = {};
+        if (const collection::Card card = CardOf(f); card.Swapper())
+            m_editOther = m_editOtherBase = card.second->stats;
         snprintf(m_nickname, sizeof(m_nickname), "%s", figures::NicknameUtf8(f.stats).c_str());
         snprintf(m_label, sizeof(m_label), "%s", f.label.c_str());
         m_editing = true;
         m_confirm.clear();
+    }
+
+    void CollectionPage::EditBottom(bool bottom)
+    {
+        if (bottom == m_editBottom)
+            return;
+        std::swap(m_edit, m_editOther);
+        std::swap(m_editBase, m_editOtherBase);
+        m_editBottom = bottom;
     }
 
     void CollectionPage::DrawFigurePage()
@@ -492,7 +508,10 @@ namespace launcher_ui
         if (m_editing)
         {
             Figure copy = *found;
-            DrawEditStats(copy);
+            std::optional<Figure> bottom;
+            if (const collection::Card card = CardOf(*found); card.Swapper() && card.first == found)
+                bottom = *card.second;
+            DrawEditStats(copy, bottom ? &*bottom : nullptr);
             return;
         }
         if (!m_changeKeep.empty())
@@ -984,8 +1003,8 @@ namespace launcher_ui
             bits = edited;
             collection::StoreEditorBits(table, edited, m_edit);
         };
-        ui::SectionHeader(
-            Tr("Upgrades"), Tf("{} of {}", collection::BoughtCount(table, bits), table.upgrades.size()).c_str());
+        ui::SectionHeader(Tr("Upgrades"),
+            Tf("{} of {}", collection::BoughtCount(table, bits), collection::MostUpgrades(table)).c_str());
         ui::ButtonOptions small;
         small.size = ui::Size::Small;
         if (ui::Button(Tr("All"), small))
@@ -1044,14 +1063,28 @@ namespace launcher_ui
 
     // Edit: the name the lists show, and for a figure that keeps them, its level, experience, gold, hero points, hat and
     // the nickname the game shows.
-    void CollectionPage::DrawEditStats(const Figure& f)
+    void CollectionPage::DrawEditStats(const Figure& figure, const Figure* bottom)
     {
-        bool stats = collection::HasProgress(f) && f.state != figures::AreaState::Damaged;
-        const bool trap = IsTrap(f) && f.state != figures::AreaState::Damaged && !VillainsOf(f).empty();
-        const std::vector<const collection::Toy*> trophyVillains = TrophyVillainsOf(f);
+        if (bottom == nullptr)
+            m_editBottom = false;
+        else
+        {
+            const char* const halves[] = { Tr("Top"), Tr("Bottom") };
+            int half = m_editBottom ? 1 : 0;
+            if (ui::Segmented("##edithalf", halves, &half, 0, bottom->state == figures::AreaState::Damaged))
+                EditBottom(half == 1);
+            ImGui::Dummy(ImVec2(0, ui::space::XS));
+        }
+        const Figure& f = m_editBottom ? *bottom : figure;
         ui::Text(ui::TextStyle::Body,
             (f.variantInfo.name != Name(f) ? Name(f) + " · " + f.variantInfo.name : Name(f)).c_str(),
             ui::color::InkSoft);
+        const bool pairedBottom = m_editBottom;
+        // A bottom keeps only its upgrades: the top carries the level, gold, hat, hero points and nickname.
+        const bool progress = collection::HasProgress(f) && f.state != figures::AreaState::Damaged;
+        const bool stats = progress && !f.IsSwapBottom();
+        const bool trap = IsTrap(f) && f.state != figures::AreaState::Damaged && !VillainsOf(f).empty();
+        const std::vector<const collection::Toy*> trophyVillains = TrophyVillainsOf(f);
         // The fields scroll above the Save row (the upgrades list makes the sheet taller than a small window).
         if (std::exchange(m_sheetTop, false))
             ImGui::SetNextWindowScroll(ImVec2(0.0f, 0.0f));
@@ -1059,12 +1092,15 @@ namespace launcher_ui
             ImVec2(0, OverlayBody(4 * ui::height::Main, 3 * ui::height::Main, 8 * ui::height::Main)),
             ImGuiChildFlags_NavFlattened, ImGuiWindowFlags_NoBackground);
         ImGui::SetScrollX(0.0f);
-        if (ui::BeginSettings("##edit"))
+        if (!pairedBottom && ui::BeginSettings("##edit"))
         {
-            ui::SettingRow(Tr("Name"), Tr("Empty: the toy's name"));
-            ui::TextFieldOptions nameOptions;
-            nameOptions.hint = f.variantInfo.name.c_str();
-            ui::TextField("##label", m_label, sizeof(m_label), nameOptions);
+            if (!pairedBottom)
+            {
+                ui::SettingRow(Tr("Name"), Tr("Empty: the toy's name"));
+                ui::TextFieldOptions nameOptions;
+                nameOptions.hint = f.variantInfo.name.c_str();
+                ui::TextField("##label", m_label, sizeof(m_label), nameOptions);
+            }
             if (trap)
             {
                 // One list and one switch: the villain the trap plays, and whether it is evolved. The game reads them
@@ -1163,7 +1199,7 @@ namespace launcher_ui
             }
             ui::EndSettings();
         }
-        if (stats)
+        if (progress)
             DrawUpgradeEditor(f);
         if (m_testScrollSheet)
             ImGui::SetScrollY(ImGui::GetScrollMaxY()); // the screenshot test: the upgrades at the end
@@ -1176,23 +1212,32 @@ namespace launcher_ui
         {
             std::string error;
             bool saved = true;
-            if (collection::CleanLabel(m_label) != f.label)
-                saved = collection::SetLabel(f.path, m_label);
-            if (saved && stats)
+            if (collection::CleanLabel(m_label) != figure.label)
+                saved = collection::SetLabel(figure.path, m_label);
+            // The figure as it is now (a game may have played it since the editor opened), with only the fields
+            // changed here. Only the name changed: no write to the figure (and no backup of it).
+            auto saveStats = [&](const Figure& half, const figures::FigureStats& base, const figures::FigureStats& edit,
+                                 const std::string& nickname) {
+                if (!collection::HasProgress(half) || half.state == figures::AreaState::Damaged)
+                    return true;
+                const bool changed = edit.experience != base.experience ||
+                                     edit.giantsExperience != base.giantsExperience ||
+                                     edit.swapForceExperience != base.swapForceExperience || edit.gold != base.gold ||
+                                     edit.heroPoints != base.heroPoints || !figures::SameHats(edit, base) ||
+                                     edit.upgrades != base.upgrades || edit.wowPow != base.wowPow ||
+                                     edit.otherPathUpgrades != base.otherPathUpgrades ||
+                                     figures::NicknameUtf8(base) != Trimmed(nickname);
+                return !changed || SaveEditedStats(half.path, base, edit, nickname, &error);
+            };
+            const figures::FigureStats& topEdit = m_editBottom ? m_editOther : m_edit;
+            const figures::FigureStats& topBase = m_editBottom ? m_editOtherBase : m_editBase;
+            if (saved)
+                saved = saveStats(figure, topBase, topEdit, m_nickname);
+            if (saved && bottom != nullptr)
             {
-                // The figure as it is now (a game may have played it since the editor opened), with only the fields
-                // changed here.
-                // Only the name changed: no write to the figure (and no backup of it).
-                bool changed = m_edit.experience != m_editBase.experience ||
-                               m_edit.giantsExperience != m_editBase.giantsExperience ||
-                               m_edit.swapForceExperience != m_editBase.swapForceExperience ||
-                               m_edit.gold != m_editBase.gold || m_edit.heroPoints != m_editBase.heroPoints ||
-                               !figures::SameHats(m_edit, m_editBase) || m_edit.upgrades != m_editBase.upgrades ||
-                               m_edit.wowPow != m_editBase.wowPow ||
-                               m_edit.otherPathUpgrades != m_editBase.otherPathUpgrades ||
-                               figures::NicknameUtf8(m_editBase) != Trimmed(m_nickname);
-                if (changed)
-                    saved = SaveEditedStats(f.path, m_editBase, m_edit, m_nickname, &error);
+                const figures::FigureStats& bottomBase = m_editBottom ? m_editBase : m_editOtherBase;
+                saved = saveStats(
+                    *bottom, bottomBase, m_editBottom ? m_edit : m_editOther, figures::NicknameUtf8(bottomBase));
             }
             if (saved && trap && m_edit.villain != 0 &&
                 (m_edit.villain != m_editBase.villain || m_edit.villainEvolved != m_editBase.villainEvolved))

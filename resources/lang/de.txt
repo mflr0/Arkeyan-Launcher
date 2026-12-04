@@ -856,6 +856,8 @@ Tidy the starters	Starter aufräumen
 Tidy · {}	Aufräumen · {}
 Today {}	Heute {}
 Top: {} · Bottom: {}	Oben: {} · Unten: {}
+Top	Oben
+Bottom	Unten
 Total	Gesamt
 Touchpad	Touchpad
 Toy	Figur

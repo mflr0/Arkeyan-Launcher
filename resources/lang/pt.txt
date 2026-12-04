@@ -858,6 +858,8 @@ Tidy the starters	Arrumar os iniciais
 Tidy · {}	Arrumar · {}
 Today {}	Hoje {}
 Top: {} · Bottom: {}	Cima: {} · Baixo: {}
+Top	Cima
+Bottom	Baixo
 Total	Total
 Touchpad	Touchpad
 Toy	Brinquedo

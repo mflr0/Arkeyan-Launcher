@@ -859,6 +859,8 @@ Tidy the starters	Siivoa aloitushahmot
 Tidy · {}	Siivous · {}
 Today {}	Tänään {}
 Top: {} · Bottom: {}	Yläosa: {} · Alaosa: {}
+Top	Yläosa
+Bottom	Alaosa
 Total	Yhteensä
 Touchpad	Kosketuslevy
 Toy	Lelu

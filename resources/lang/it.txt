@@ -858,6 +858,8 @@ Tidy the starters	Riordina i pacchetti base
 Tidy · {}	Riordina · {}
 Today {}	Oggi {}
 Top: {} · Bottom: {}	Sopra: {} · Sotto: {}
+Top	Sopra
+Bottom	Sotto
 Total	Totale
 Touchpad	Touchpad
 Toy	Giocattolo

@@ -859,6 +859,8 @@ Tidy the starters	Städa startpaketen
 Tidy · {}	Städa · {}
 Today {}	Idag {}
 Top: {} · Bottom: {}	Överdel: {} · Underdel: {}
+Top	Överdel
+Bottom	Underdel
 Total	Totalt
 Touchpad	Pekplatta
 Toy	Figur

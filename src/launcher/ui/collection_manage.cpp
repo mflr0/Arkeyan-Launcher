@@ -398,7 +398,8 @@ namespace launcher_ui
             "57-manage-menu", "58-figure-menu", "59-put-on-menu", "60-focus-card", "61-focus-seat", "62-trap-sheet",
             "63-trap-edit", "collection-bottom", "64-trapteam-greyed", "65-unknown-type", "66-unknown-named",
             "67-missing-figure", "68-seat-restored", "69-picture-menu", "70-add-for-trap-seat", "71-select-mode",
-            "72-select-delete", "73-trophy-sheet", "74-trophy-edit", "75-sheet-upgrades", "76-edit-upgrades" };
+            "72-select-delete", "73-trophy-sheet", "74-trophy-edit", "75-sheet-upgrades", "76-edit-upgrades",
+            "77-swapper-edit-bottom" };
     }
 
     const char* CollectionPage::TestShotName(int step) { return Shots[std::clamp(step, 0, int(std::size(Shots)) - 1)]; }
@@ -855,6 +856,19 @@ namespace launcher_ui
             if (const Figure* figure = step == 57 ? m_model.Find(m_figure) : nullptr)
                 OpenEdit(*figure);
             break;
+        case 58: // Swap Force: a swapper's Edit on Bottom (only the bottom's upgrades)
+        {
+            SelectPortalGame("swapforce");
+            for (const Figure& figure : m_model.figures)
+                if (figure.type == 2003)
+                    OpenFigure(figure.path);
+            if (const Figure* figure = m_model.Find(m_figure))
+            {
+                OpenEdit(*figure);
+                EditBottom(true);
+            }
+            break;
+        }
         case 44: // the shelf scrolled to its very end
             m_testScrollBottom = true;
             break;
