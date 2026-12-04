@@ -13,7 +13,7 @@ ARG CLANG_FORMAT=23.1.4
 ARG TARGETARCH
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-        ninja-build cmake pkg-config clang-15 libstdc++-12-dev git rsync curl ca-certificates file python3-pip \
+        ninja-build ccache cmake pkg-config clang-15 libstdc++-12-dev git rsync curl ca-certificates file python3-pip \
         libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
         libxkbcommon-dev libwayland-dev wayland-protocols libegl1-mesa-dev libgl1-mesa-dev libgles2-mesa-dev \
         libdecor-0-dev libdbus-1-dev libudev-dev libdrm-dev libgbm-dev librsvg2-bin libfuse2 && \
@@ -30,7 +30,10 @@ RUN apt-get update && \
 # The configure step runs git apply in the copied submodules.
 RUN git config --system --add safe.directory '*'
 # The jobs run as an ordinary user, as on a player's machine: root passes the permission checks the tests expect to fail.
-RUN useradd -m ci && mkdir -p /work && chown ci /work
+RUN useradd -m ci && mkdir -p /work /ccache && chown ci /work /ccache
 USER ci
 ENV HOME=/tmp LANG=C.UTF-8 LC_ALL=C.UTF-8
+# The compiles are cached in the volume tools/ci/run.sh mounts on /ccache, shared by every checkout: each builds at the
+# same paths (/work/src, /work/build). CMake reads the launchers at a build folder's first configure only.
+ENV CCACHE_DIR=/ccache CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache
 WORKDIR /work
