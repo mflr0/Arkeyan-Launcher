@@ -576,6 +576,55 @@ namespace launcher_ui
                            page.MatchesAddToy(*catalogue.Find(3500), ""),
                     "Add a figure: the trophies, never their villains");
             }
+            else if (mode == "swapper-edit")
+            {
+                // A swapper's Edit (#338): Top and Bottom, each half's changes kept while switching, Save writes both.
+                // The bottom keeps only its upgrades: its experience, gold and nickname stay as they were.
+                const auto swapper = collection::CreateSwapper(2003, 1003);
+                expect(!swapper.top.empty() && !swapper.bottom.empty(), "synthetic swapper created");
+                page.Reload();
+                page.OpenFigure(swapper.bottom);
+                collection::Figure top, bottom;
+                expect(collection::Read(swapper.top, top) && collection::Read(swapper.bottom, bottom), "halves read");
+                const collection::Figure* figure = page.m_model.Find(page.m_figure);
+                expect(figure != nullptr && figure->path == swapper.top, "the sheet is the top's");
+                if (figure == nullptr)
+                    return 1;
+                page.OpenEdit(*figure);
+                app.Frame();
+                items.clear();
+                app.Frame();
+                expect(item("Top") != 0, "a Top choice");
+                const uint32_t lower = item("Bottom");
+                expect(lower != 0, "a Bottom choice");
+                const uint16_t gold = uint16_t(top.stats.gold + 123);
+                page.m_edit.gold = gold;
+                ImGui::ActivateItemByID(lower);
+                app.Frame();
+                app.Frame();
+                expect(page.m_edit.upgrades == bottom.stats.upgrades, "Bottom edits the bottom");
+                const uint16_t upgrades = uint16_t(bottom.stats.upgrades ^ 0x0006);
+                page.m_edit.upgrades = upgrades;
+                items.clear();
+                app.Frame();
+                const uint32_t save = item("Save");
+                expect(save != 0, "Save submitted");
+                ImGui::ActivateItemByID(save);
+                app.Frame();
+                app.Frame();
+                collection::Figure topNow, bottomNow;
+                expect(collection::Read(swapper.top, topNow) && collection::Read(swapper.bottom, bottomNow),
+                    "halves read again");
+                expect(bottomNow.stats.upgrades == upgrades, "Save writes the bottom's upgrades");
+                expect(topNow.stats.gold == gold, "and the top's change made before switching");
+                expect(topNow.stats.upgrades == top.stats.upgrades, "the top's upgrades stay");
+                expect(bottomNow.stats.experience == bottom.stats.experience &&
+                           bottomNow.stats.swapForceExperience == bottom.stats.swapForceExperience &&
+                           bottomNow.stats.gold == bottom.stats.gold &&
+                           figures::NicknameUtf8(bottomNow.stats) == figures::NicknameUtf8(bottom.stats),
+                    "the bottom's experience, gold and nickname stay");
+                expect(!page.m_editing, "and closes the Edit");
+            }
             else if (mode == "seat-add")
             {
                 // An empty seat's + opens Add a figure for that seat, and the figure made there goes straight onto it;

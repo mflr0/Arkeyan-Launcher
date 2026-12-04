@@ -186,13 +186,15 @@ namespace launcher_ui
         void DrawConfirm(const collection::Figure& figure);
         void DrawFigureFacts(const collection::Figure& figure);
         void DrawDetails(const collection::Figure& figure);
-        void DrawEditStats(const collection::Figure& figure);
+        // `bottom`: a paired swapper's bottom, `figure` its top.
+        void DrawEditStats(const collection::Figure& figure, const collection::Figure* bottom);
         void DrawChangeHalf();
         void ChangeHalf(const collection::Figure& keep, const collection::Figure& replacement);
         void DrawUpgradeEditor(const collection::Figure& figure);
         void DrawUpgradeList(const collection::Figure& figure);
         std::string UpgradeGame(const collection::Figure& figure) const; // UpgradeTextGame for this figure
         void OpenEdit(const collection::Figure& figure);
+        void EditBottom(bool bottom); // a swapper's Edit: show the bottom's pending edit, or the top's
         void DeleteFigure(const std::string& path);
         void DrawAdd();
         void DrawAddFilters();
@@ -352,6 +354,10 @@ namespace launcher_ui
         bool m_sheetTop = false; // a new one is shown: its scrolling body starts at the top too
         figures::FigureStats m_edit;
         figures::FigureStats m_editBase; // as read when Edit stats opened: Save writes back only what changed since
+        // A swapper's Edit shows one half (Top or Bottom); the other half's pending edit waits here, Save writes both.
+        bool m_editBottom = false;
+        figures::FigureStats m_editOther;
+        figures::FigureStats m_editOtherBase;
         char m_nickname[64] = {}; // 16 characters of up to 3 bytes, and the terminator
         char m_label[64] = {};
         std::string m_confirm; // "reset", "delete": the question asked over the sheet

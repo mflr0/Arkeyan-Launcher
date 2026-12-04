@@ -38,21 +38,28 @@ namespace collection
         // (SSA's upgrade records, Giants' Minion_UpgradeCosts).
         constexpr int Prices[] = { 500, 700, 900, 1200, 1700, 2200, 3000, 4000, 5000 };
 
-        UpgradeTable Plain(const std::string& language)
+        // A swapper half's [V] (Swap Force's menu, art/game_text.cpp): 3 basic, 2 for each path from bit 5, the Soul Gem at
+        // bit 7.
+        constexpr int HalfPrices[] = { 300, 800, 1000, 1500, 2000, 3500 };
+
+        UpgradeTable Plain(const std::string& language, bool half)
         {
             bool fr = language == "fr";
             UpgradeTable table;
             auto add = [&](int bit, UpgradePath path, int price, std::string name) {
                 table.upgrades.push_back({ bit, path, price, std::move(name), {} });
             };
-            for (int i = 0; i < 4; i++)
-                add(2 + i, UpgradePath::Basic, Prices[i], (fr ? "Amélioration " : "Upgrade ") + std::to_string(i + 1));
+            const int basic = half ? 3 : 4, length = half ? 2 : 3;
+            const int* prices = half ? HalfPrices : Prices;
+            for (int i = 0; i < basic; i++)
+                add(2 + i, UpgradePath::Basic, prices[i], (fr ? "Amélioration " : "Upgrade ") + std::to_string(i + 1));
             for (int path = 1; path <= 2; path++)
-                for (int i = 0; i < 3; i++)
-                    add(6 + i, UpgradePath(path), Prices[4 + i],
+                for (int i = 0; i < length; i++)
+                    add(2 + basic + i, UpgradePath(path), prices[basic + i],
                         (fr ? "Voie " : "Path ") + std::to_string(path) + (fr ? ", amélioration " : ", upgrade ") +
                             std::to_string(i + 1));
-            add(UpgradeSoulGemBit, UpgradePath::SoulGem, Prices[7], fr ? "Gemme d'âme" : "Soul Gem");
+            add(half ? 7 : UpgradeSoulGemBit, UpgradePath::SoulGem, prices[basic + length],
+                fr ? "Gemme d'âme" : "Soul Gem");
             for (int path = 0; path < 2; path++)
                 table.pathNames[path] = (fr ? "Voie " : "Path ") + std::to_string(path + 1);
             return table;
@@ -191,7 +198,7 @@ namespace collection
                 if (const Json& found = (*file)["toys"][std::to_string(type)]; found.IsObject() && entry == nullptr)
                     entry = &found;
         if (entry == nullptr)
-            return Plain(language);
+            return Plain(language, toy.category == Category::SwapTop || toy.category == Category::SwapBottom);
         UpgradeTable table;
         table.fromDisc = true;
         table.keepsOtherPath = (*file)["keeps_other_path"].AsBool();
@@ -335,6 +342,14 @@ namespace collection
         int count = 0;
         for (const Upgrade& upgrade : table.upgrades)
             count += UpgradeBought(table, bits, upgrade) ? 1 : 0;
+        return count;
+    }
+
+    int MostUpgrades(const UpgradeTable& table)
+    {
+        int count = 0;
+        for (const Upgrade& upgrade : table.upgrades)
+            count += upgrade.path == UpgradePath::Second && !table.keepsOtherPath && !table.vehicle ? 0 : 1;
         return count;
     }
 
