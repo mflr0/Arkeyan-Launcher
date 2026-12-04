@@ -1,4 +1,5 @@
 #include "launcher/game_music.h"
+#include "launcher/kit_extract.h"
 #include "shared/art/game_art.h"
 #include "shared/collection/datadir.h"
 #include <SDL3/SDL.h>
@@ -16,8 +17,6 @@ namespace gamemusic
         constexpr uint32_t OutputRate = 48000;
         constexpr float VolumeRampSeconds = 0.05f; // the whole range: a level change never steps
         constexpr const char* TrackName = "menu_music.wav";
-        constexpr const char* NoneName = "menu_music.none";
-        constexpr const char* CacheName = "menu_music.kit";
 
         uint32_t Le32(const uint8_t* p) { return p[0] | p[1] << 8 | p[2] << 16 | uint32_t(p[3]) << 24; }
         uint16_t Le16(const uint8_t* p) { return uint16_t(p[0] | p[1] << 8); }
@@ -101,59 +100,9 @@ namespace gamemusic
     bool Extract(const std::string& game, const std::string& image, const std::filesystem::path& builder,
         const std::string& kitVersion)
     {
-        const std::filesystem::path file = File(game);
-        std::error_code error;
-        if (file.empty())
-            return false;
-        const bool cached = std::filesystem::is_regular_file(file, error) && ReadWav(file) != nullptr;
-        const std::string cacheKey = "2:" + kitVersion; // packet-count traversal replaced the incomplete decoder
-        const std::filesystem::path stamp = file.parent_path() / CacheName;
-        {
-            std::ifstream in(stamp);
-            std::string remembered;
-            if (cached && in && std::getline(in, remembered) && remembered == cacheKey)
-                return true;
-        }
-        const std::filesystem::path none = file.parent_path() / NoneName;
-        {
-            std::ifstream in(none);
-            std::string remembered;
-            if (in && std::getline(in, remembered) && remembered == cacheKey)
-                return cached;
-        }
-        if (builder.empty() || !std::filesystem::is_regular_file(builder, error))
-            return cached; // keep a cached theme offline; a missing kit is retried at the next disc check
-        std::filesystem::create_directories(file.parent_path(), error);
-
-        const std::filesystem::path refresh = file.parent_path() / "menu_music.new.wav";
-        std::filesystem::remove(refresh, error);
-        const std::string program = datadir::Text(builder), disc = image, out = datadir::Text(refresh);
-        const char* arguments[] = { program.c_str(), "--iso", disc.c_str(), "--menu-music", out.c_str(), nullptr };
-        SDL_PropertiesID properties = SDL_CreateProperties();
-        SDL_SetPointerProperty(properties, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, arguments);
-        SDL_SetNumberProperty(properties, SDL_PROP_PROCESS_CREATE_STDIN_NUMBER, SDL_PROCESS_STDIO_NULL);
-        SDL_SetNumberProperty(properties, SDL_PROP_PROCESS_CREATE_STDOUT_NUMBER, SDL_PROCESS_STDIO_NULL);
-        SDL_SetNumberProperty(properties, SDL_PROP_PROCESS_CREATE_STDERR_NUMBER, SDL_PROCESS_STDIO_NULL);
-#if defined(_WIN32)
-        SDL_SetBooleanProperty(properties, SDL_PROP_PROCESS_CREATE_BACKGROUND_BOOLEAN, true);
-#endif
-        SDL_Process* process = SDL_CreateProcessWithProperties(properties);
-        SDL_DestroyProperties(properties);
-        int code = -1;
-        if (process != nullptr)
-        {
-            SDL_WaitProcess(process, true, &code);
-            SDL_DestroyProcess(process);
-        }
-        if (code == 0 && ReadWav(refresh) != nullptr && SDL_RenamePath(out.c_str(), datadir::Text(file).c_str()))
-        {
-            std::ofstream(stamp, std::ios::trunc) << cacheKey << "\n";
-            std::filesystem::remove(none, error);
-            return true;
-        }
-        std::filesystem::remove(refresh, error);
-        std::ofstream(none, std::ios::trunc) << cacheKey << "\n";
-        return cached;
+        // "2:": packet-count traversal replaced the incomplete decoder
+        return kitextract::Extract(File(game), "--menu-music", image, builder, "2:" + kitVersion,
+            [](const std::filesystem::path& file) { return ReadWav(file) != nullptr; });
     }
 
     void Mixer::Play(std::shared_ptr<const Track> track)

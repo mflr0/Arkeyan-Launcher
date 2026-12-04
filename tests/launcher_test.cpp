@@ -2663,7 +2663,7 @@ static void RunningChecks(const std::filesystem::path& scratch, const std::strin
 static void SceneChecks(const std::filesystem::path& scratch)
 {
     printf("Scenes:\n");
-    for (const char* id : { "ssa", "giants", "swapforce", "trapteam" })
+    for (const char* id : { "ssa", "giants", "swapforce", "trapteam", "racing" })
     {
         std::vector<std::string> names = art::SceneNames(id);
         std::set<std::string> unique(names.begin(), names.end());
@@ -3234,8 +3234,31 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
             TestSetEnv(key.c_str(), value->c_str());
         else
             TestUnsetEnv(key.c_str());
-    EXPECT(LauncherAssets::Cached("racing", LauncherAssets::Role::Logo).path ==
-           LauncherAssets::Cached("superchargers", LauncherAssets::Role::Logo).path);
+    // Racing never wears SuperChargers' pictures: its logo and scenes are its own disc's, made by the kit's
+    // Arkeyan-Builder.
+    const char* oldData = std::getenv("ARKEYAN_DATA");
+    const std::optional<std::string> data = oldData != nullptr ? std::optional<std::string>(oldData) : std::nullopt;
+    TestSetEnv("ARKEYAN_DATA", (root / "data").string().c_str());
+    const fs::path superchargers = art::CacheFolder("superchargers");
+    fs::create_directories(superchargers);
+    std::ofstream(superchargers / "logo.png", std::ios::binary) << "\x89PNG\r\n\x1a\n";
+    EXPECT(LauncherAssets::Cached("superchargers", LauncherAssets::Role::Logo).valid);
+    EXPECT(!LauncherAssets::Cached("racing", LauncherAssets::Role::Logo).valid);
+    EXPECT(art::CachedScene("racing", "MENU_LoadingRace_BoneyPit_D").empty());
+    const fs::path builder = fs::path(LAUNCHER_FAKE_KIT) / "Arkeyan-Builder"
+#if defined(_WIN32)
+                                                           ".exe"
+#endif
+        ;
+    const std::string rvz = (root / "racing.rvz").string();
+    EXPECT(!LauncherAssets::ExtractArt("racing", rvz, {}, "1")); // no kit yet
+    EXPECT(LauncherAssets::ExtractArt("racing", rvz, builder, "1"));
+    EXPECT(LauncherAssets::Cached("racing", LauncherAssets::Role::Logo).valid);
+    EXPECT(!art::CachedScene("racing", "MENU_LoadingRace_BoneyPit_D").empty());
+    if (data)
+        TestSetEnv("ARKEYAN_DATA", data->c_str());
+    else
+        TestUnsetEnv("ARKEYAN_DATA");
 }
 
 static int RunChecks(int argc, char** argv)

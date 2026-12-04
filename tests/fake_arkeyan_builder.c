@@ -86,6 +86,42 @@ static int menu_music(const char* path)
     return 0;
 }
 
+/* --logo <file.png>: the PNG signature alone (the launcher checks it), as the real one writes the disc's logo. */
+static int logo(const char* path)
+{
+    FILE* file = fopen(path, "wb");
+    if (file == NULL)
+        return 1;
+    fwrite("\x89PNG\r\n\x1a\n", 1, 8, file);
+    fclose(file);
+    printf("@done %s\n", path);
+    return 0;
+}
+
+/* --scenes <list.txt>: one scene, MENU_LoadingRace_BoneyPit_D.png (the signature alone) beside the list, which names
+ * it, as the real one writes the disc's scenes. */
+static int scenes(const char* list)
+{
+    char picture[4096];
+    size_t folder = 0; /* the list's folder, up to its last separator */
+    for (size_t i = 0; list[i] != '\0'; i++)
+        if (list[i] == '/' || list[i] == '\\')
+            folder = i + 1;
+    snprintf(picture, sizeof picture, "%.*sMENU_LoadingRace_BoneyPit_D.png", (int)folder, list);
+    FILE* file = fopen(picture, "wb");
+    if (file == NULL)
+        return 1;
+    fwrite("\x89PNG\r\n\x1a\n", 1, 8, file);
+    fclose(file);
+    file = fopen(list, "wb");
+    if (file == NULL)
+        return 1;
+    fputs("MENU_LoadingRace_BoneyPit_D\n", file);
+    fclose(file);
+    printf("@done %s\n", list);
+    return 0;
+}
+
 /* --edition-report <iso>: a report as the real one prints it (plain text, exit 0). FAKE_ARKEYAN_BUILDER_FAIL=edition: an
  * @error and exit 1, as for a disc it can't read. */
 static int edition_report(const char* iso)
@@ -158,6 +194,10 @@ int main(int argc, char** argv)
             hd = argv[++i];
         else if (strcmp(argv[i], "--menu-music") == 0)
             return menu_music(argv[i + 1]);
+        else if (strcmp(argv[i], "--logo") == 0)
+            return logo(argv[i + 1]);
+        else if (strcmp(argv[i], "--scenes") == 0)
+            return scenes(argv[i + 1]);
         else if (strcmp(argv[i], "--edition-report") == 0)
             return edition_report(argv[i + 1]);
     }
