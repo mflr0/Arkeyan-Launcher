@@ -172,7 +172,9 @@ explicit port takes six; one IPv6 with an explicit port takes eleven.
 `InviteFor` gathers these endpoints in order, without duplicates:
 
 1. The router-opened public IPv4 and its outside UDP port; otherwise the STUN-seen IPv4 when public.
-2. The STUN-seen IPv6, only when no public IPv4 was opened by the router.
+2. The STUN-seen IPv6, only when no public IPv4 was opened by the router. A tunnel's address (Teredo `2001::/32`, 6to4
+   `2002::/16`, `net::Ipv6Tunnel`: a computer without native IPv6) stays in the code as a try but does not make the reach
+   **IPv6**: it works through relays that can add hundreds of milliseconds.
 3. Up to four of this computer's own IPv4 addresses, the LAN first, then virtual networks. Radmin VPN (26/8), Hamachi
    (25/8), Tailscale (100.64/10) and ZeroTier are recognised by range or interface name; other virtual networks can
    use private ranges. Loopback, link-local, down interfaces and VM/container bridges are skipped.
@@ -238,7 +240,11 @@ they do not exchange room messages or locate the other player.
 
 ## The connection test
 
-For the room's first ten seconds with both players in, each side pings ten times a second; then the room shows a
+The test starts once both players are in and the host's save has crossed: the host's stream has every byte of the
+room's opening acknowledged (`UdpStream::Acknowledged`), the guest has the whole save. Before, the pings wait behind
+the save in the stream, and on a slow uplink behind the queue it fills: their round trip would be the transfer's
+(seconds on a 1 Mbit/s uplink), not the link's, so neither the test nor the live round trip counts them. Then, for ten
+seconds, each side pings ten times a second; then the room shows a
 verdict from the median round trip plus its jitter (the 90th percentile above the median): perfect under 80 ms,
 playable under 170, slow under 270, very slow beyond (`ConnectionVerdict`), with the live round trip and input delay
 after it, and a line when the jitter reaches 30 ms. The log keeps `[online] connection test: <n> round trips, median
@@ -290,7 +296,10 @@ delay every 10 seconds; the start (input delay, round trip, frame rate, save siz
 reason and, for a mismatch, both sides' values (`game version: 0.10.0 here, 0.9.17 there`).
 
 Additional path logs contain words and counts, never endpoints: `[online] punching: 1 candidates`,
-`[online] punched through (IPv4)` (or IPv6), and `[online] no path to the host after 10 s`.
+`[online] punched through (IPv4)` (or `IPv6`, or `IPv6, through a tunnel`), and `[online] no path to the host after
+10 s`. A path through an IPv6 tunnel (the peer's address is one, or this computer would send from one:
+`net::TunnelRoute`) is taken by the guest only after a two-second head start for the direct paths
+(`Punch::TunnelGraceMs`); STUN's log says `IPv6, a tunnel's (Teredo or 6to4)` for such an address.
 Room secrets, codes and endpoint addresses are never logged.
 
 ## Router lease

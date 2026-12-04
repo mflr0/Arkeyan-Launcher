@@ -219,6 +219,78 @@ namespace
         Expect(!fresh.Receive(hostEndpoints[0], oldAnswer, 10001), "late punch rejected");
     }
 
+    // Teredo and 6to4 addresses, and the guest's head start for a direct path over a tunnel that answers first.
+    void TunnelChecks()
+    {
+        using namespace online;
+        Expect(net::Ipv6Tunnel("2001:0:4136:e378:8000:63bf:3fff:fdd2") && net::Ipv6Tunnel("2002:c000:204::1"),
+            "Teredo and 6to4 addresses are tunnels");
+        Expect(!net::Ipv6Tunnel("2001:db8::8") && !net::Ipv6Tunnel("2a01:e0a::1") && !net::Ipv6Tunnel("::1") &&
+                   !net::Ipv6Tunnel("198.51.100.8") && !net::Ipv6Tunnel("not an address"),
+            "native IPv6 and IPv4 are not");
+        Expect(net::TunnelRoute({ "2001:0:4136:e378::1", 41000 }) && !net::TunnelRoute({ "198.51.100.8", 41000 }),
+            "a tunnel's address is a tunnel route, IPv4 never is");
+
+        const net::Endpoint teredo{ "2001:0:4136:e378::8", 41000 }, direct{ "198.51.100.8", 41000 },
+            guestEndpoint{ "203.0.113.7", 42000 };
+        const auto isTunnel = [&](const net::Endpoint& endpoint) { return endpoint == teredo; };
+        for (const bool directAnswers : { true, false })
+        {
+            struct Packet
+            {
+                bool toHost;
+                net::Endpoint from, to;
+                std::vector<uint8_t> bytes;
+            };
+            std::vector<Packet> link;
+            net::Endpoint via; // the host's address the guest's packet reached, the one its answer leaves from
+            Punch host(
+                7, true, 0,
+                [&](const auto& to, auto bytes) { link.push_back({ false, via, to, { bytes.begin(), bytes.end() } }); },
+                isTunnel);
+            Punch guest(
+                7, false, 0,
+                [&](const auto& to, auto bytes) {
+                    link.push_back({ true, guestEndpoint, to, { bytes.begin(), bytes.end() } });
+                },
+                isTunnel);
+            guest.Add({ teredo, direct }, 0);
+            uint64_t now = 0, connectedAt = 0;
+            for (; now < 5000 && (!host.Connected() || !guest.Connected()); now += 10)
+            {
+                guest.Poll(now);
+                host.Poll(now);
+                auto packets = std::move(link);
+                link.clear();
+                // The tunnel's answers come first: without the head start the guest would take them.
+                std::stable_sort(packets.begin(), packets.end(),
+                    [&](const Packet& a, const Packet& b) { return isTunnel(a.from) && !isTunnel(b.from); });
+                for (const auto& packet : packets)
+                {
+                    if (packet.toHost)
+                    {
+                        if (packet.to == direct && !directAnswers)
+                            continue;
+                        via = packet.to;
+                        host.Receive(guestEndpoint, packet.bytes, now);
+                    }
+                    else
+                        guest.Receive(packet.from, packet.bytes, now);
+                }
+                if (guest.Connected() && !connectedAt)
+                    connectedAt = now;
+            }
+            Expect(host.Connected() && guest.Connected(), "the guest reaches the host");
+            if (directAnswers)
+                Expect(guest.Peer() == direct && !guest.Tunneled() && connectedAt < 500,
+                    "a direct path wins over a tunnel that answers first");
+            else
+                Expect(guest.Peer() == teredo && guest.Tunneled() && connectedAt >= Punch::TunnelGraceMs &&
+                           connectedAt < Punch::TunnelGraceMs + 500,
+                    "with no direct path the tunnel is taken once the head start is over");
+        }
+    }
+
     void ConfirmChecks()
     {
         using namespace online;
@@ -324,6 +396,7 @@ int UdpChecks()
     failures = 0;
     StreamChecks();
     PunchChecks();
+    TunnelChecks();
     ConfirmChecks();
     DiscoveryChecks();
     if (!failures)

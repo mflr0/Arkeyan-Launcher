@@ -119,6 +119,39 @@ namespace online::net
         return Invalid;
     }
 
+    bool Ipv6Tunnel(std::string_view ip)
+    {
+        in6_addr address{};
+        if (inet_pton(AF_INET6, std::string(ip).c_str(), &address) != 1)
+            return false;
+        const auto* b = reinterpret_cast<const uint8_t*>(&address);
+        return b[0] == 0x20 && ((b[1] == 0x01 && b[2] == 0 && b[3] == 0) || b[1] == 0x02);
+    }
+
+    bool TunnelRoute(const Endpoint& peer)
+    {
+        if (peer.ip.find(':') == std::string::npos)
+            return false;
+        if (Ipv6Tunnel(peer.ip))
+            return true;
+        sockaddr_in6 to{};
+        to.sin6_family = AF_INET6;
+        to.sin6_port = htons(peer.port ? peer.port : 9);
+        if (!Startup() || inet_pton(AF_INET6, peer.ip.c_str(), &to.sin6_addr) != 1)
+            return false;
+        const Raw raw = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
+        if (raw == NoSocket)
+            return false;
+        // A datagram socket's connect only chooses the route and the source address.
+        sockaddr_storage from{};
+        socklen_t size = sizeof(from);
+        const bool tunnel = connect(raw, reinterpret_cast<const sockaddr*>(&to), sizeof(to)) == 0 &&
+                            getsockname(raw, reinterpret_cast<sockaddr*>(&from), &size) == 0 &&
+                            Ipv6Tunnel(AddressText(reinterpret_cast<const sockaddr*>(&from)));
+        CloseRaw(raw);
+        return tunnel;
+    }
+
     uint16_t LocalPort(Handle handle)
     {
         sockaddr_storage address{};

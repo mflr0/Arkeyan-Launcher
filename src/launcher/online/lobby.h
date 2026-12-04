@@ -94,8 +94,9 @@ namespace online
         Player remote;
         bool localReady = false, remoteReady = false;
         double rttMs = -1; // -1 until the first pong
-        // The connection test of the room's first ten seconds with both players in (ten pings a second): the median
-        // round trip, its jitter (the 90th percentile above the median) and whether the test is over.
+        // The connection test: ten seconds of ten pings a second once both players are in and the host's save has
+        // crossed (the pings wait behind it, and a slow uplink queues it), then the median round trip, its jitter (the
+        // 90th percentile above the median) and whether the test is over. rttMs too waits for the save.
         double testRttMs = -1, testJitterMs = 0;
         uint32_t testSamples = 0;
         bool testDone = false;
@@ -199,7 +200,10 @@ namespace online
         uint32_t m_sendSequence = 0, m_receiveSequence = 0;
         Step m_step = Step::AwaitHello;
         uint64_t m_startedAt = 0, m_nextPing = 0, m_nextRttLog = 0, m_testStart = 0;
+        bool m_saveCrossed = false;
+        uint64_t m_openingEnd = 0; // the host: the stream's byte count once the room's opening (with the save) is in
         std::vector<double> m_testSamples;
+        bool SaveCrossed() const;
         void FinishTest();
     };
 

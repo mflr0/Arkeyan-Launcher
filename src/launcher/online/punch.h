@@ -10,8 +10,10 @@ namespace online
     {
     public:
         using Send = std::function<void(const net::Endpoint&, std::span<const uint8_t>)>;
-        static constexpr uint64_t EveryMs = 100, TimeoutMs = 10000;
-        Punch(uint64_t secret, bool host, uint64_t now, Send send);
+        using Tunnel = std::function<bool(const net::Endpoint&)>; // net::TunnelRoute, or a test's stand-in
+        // The guest's head start for direct paths over an IPv6 tunnel that answers first.
+        static constexpr uint64_t EveryMs = 100, TimeoutMs = 10000, TunnelGraceMs = 2000;
+        Punch(uint64_t secret, bool host, uint64_t now, Send send, Tunnel tunnel = {});
         void Add(const std::vector<net::Endpoint>& candidates, uint64_t now);
         void Poll(uint64_t now);
         bool Receive(
@@ -20,6 +22,7 @@ namespace online
         bool Expired(uint64_t now) const { return !m_host && !Connected() && now - m_started >= TimeoutMs; }
         ByeReason Refused() const { return m_refused; }
         const net::Endpoint& Peer() const { return m_peer; }
+        bool Tunneled() const { return m_tunneled; } // the path goes through an IPv6 tunnel
         CipherKey StreamKey(bool fromHost) const;
 
     private:
@@ -32,6 +35,8 @@ namespace online
         bool m_host;
         uint64_t m_started, m_next, m_confirmUntil = 0;
         Send m_send;
+        Tunnel m_tunnel;
+        bool m_tunneled = false;
         std::vector<Candidate> m_candidates;
         net::Endpoint m_peer;
         ByeReason m_refused = ByeReason(0);

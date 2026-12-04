@@ -5,8 +5,8 @@
 
 namespace online
 {
-    Punch::Punch(uint64_t secret, bool host, uint64_t now, Send send)
-        : m_host(host), m_started(now), m_next(now), m_send(std::move(send))
+    Punch::Punch(uint64_t secret, bool host, uint64_t now, Send send, Tunnel tunnel)
+        : m_host(host), m_started(now), m_next(now), m_send(std::move(send)), m_tunnel(std::move(tunnel))
     {
         Writer w;
         for (int i = 4; i >= 0; --i)
@@ -107,6 +107,11 @@ namespace online
         // The guest chooses one path so simultaneous IPv4 and IPv6 answers cannot select different peers.
         if ((m_host && type == 2) || (!m_host && type == 3 && !Connected()))
             return true;
+        // A tunnel (Teredo) can answer first and then carry every packet through far relays: the guest waits a little
+        // for a direct path, still answered every EveryMs, and takes the tunnel only when none comes.
+        const bool tunnel = !Connected() && m_tunnel && m_tunnel(from);
+        if (!m_host && tunnel && now - m_started < TunnelGraceMs)
+            return true;
         if (type == 2)
             Emit(from, 3, nonce);
         if (!Connected())
@@ -114,7 +119,10 @@ namespace online
             m_confirmUntil = now + TimeoutMs;
             m_remote = nonce;
             m_peer = from;
-            SDL_Log("[online] punched through (%s)", from.ip.find(':') == std::string::npos ? "IPv4" : "IPv6");
+            m_tunneled = tunnel;
+            SDL_Log("[online] punched through (%s)", from.ip.find(':') == std::string::npos ? "IPv4"
+                                                     : tunnel                               ? "IPv6, through a tunnel"
+                                                                                            : "IPv6");
         }
         return true;
     }

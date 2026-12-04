@@ -26,6 +26,9 @@ namespace online
         size_t InFlight() const { return m_sent.size(); }
         uint64_t Rto() const { return m_rto; }
         uint64_t Retransmissions() const { return m_retransmissions; }
+        // Bytes given to Write, and the first ones the other side has acknowledged, in order.
+        uint64_t Written() const { return m_written; }
+        uint64_t Acknowledged() const { return m_acknowledged; }
 
     private:
         struct Segment
@@ -43,7 +46,7 @@ namespace online
         std::map<uint32_t, std::vector<uint8_t>> m_received;
         std::vector<uint8_t> m_ready;
         uint32_t m_nextSend = 1, m_nextReceive = 1;
-        uint64_t m_lastHeard, m_lastSent, m_rto = 300, m_retransmissions = 0;
+        uint64_t m_lastHeard, m_lastSent, m_rto = 300, m_retransmissions = 0, m_written = 0, m_acknowledged = 0;
         double m_rtt = 0, m_variance = 0;
         bool m_closed = false, m_ack = false;
     };

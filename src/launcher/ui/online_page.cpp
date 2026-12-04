@@ -272,12 +272,15 @@ namespace launcher_ui
         const bool opened =
             mapping.ok && netplay::portmap::ParseIpv4(mapping.externalIp, ip) && netplay::portmap::IsPublicIpv4(ip);
         const bool publicV4 = netplay::portmap::ParseIpv4(seen.v4.ip, ip) && netplay::portmap::IsPublicIpv4(ip);
-        invite.reach = pending               ? Reach::Asking
-                       : opened              ? Reach::Anywhere
-                       : !automatic          ? Reach::Manual
-                       : !seen.v6.ip.empty() ? Reach::Ipv6
-                       : mapping.ok          ? Reach::Shared
-                                             : Reach::Refused;
+        // An IPv6 tunnel's address (Teredo) stays in the code as a try, like a public address the router did not open,
+        // without the promise: its relays make the game slow.
+        const bool directV6 = !seen.v6.ip.empty() && !online::net::Ipv6Tunnel(seen.v6.ip);
+        invite.reach = pending      ? Reach::Asking
+                       : opened     ? Reach::Anywhere
+                       : !automatic ? Reach::Manual
+                       : directV6   ? Reach::Ipv6
+                       : mapping.ok ? Reach::Shared
+                                    : Reach::Refused;
         // The router's answer changes the code: none is shown before it, so a friend never gets a stale one.
         if (pending)
             return invite;
