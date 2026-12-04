@@ -35,6 +35,19 @@ done
 case ",$jobs," in *,linux,*) [ -z "$dist" ] || jobs+=,appimage ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
 renice -n 10 $$ >/dev/null
+# One check run at a time on this machine, from any checkout of either repository (the other one's run.sh takes the
+# same lock): runs side by side overload it and its timing tests miss their deadlines.
+lock=${TMPDIR:-/tmp}/arkeyan-checks.lock
+shown=""
+until mkdir "$lock" 2>/dev/null; do
+    owner=$(cat "$lock/owner" 2>/dev/null)
+    # A run killed without its EXIT trap (kill -9, a restart) leaves its lock: taken over once its process is gone.
+    if [ -n "$owner" ] && ! kill -0 "${owner%% *}" 2>/dev/null; then rm -rf "$lock"; continue; fi
+    [ "$owner" = "$shown" ] || { shown=$owner; echo "waiting for the checks of ${owner#* } (pid ${owner%% *})" >&2; }
+    sleep 5
+done
+echo "$$ $root" >"$lock/owner"
+trap 'rm -rf "$lock"' EXIT
 logs=$root/.scratch/ci
 mkdir -p "$logs"
 export VERSION=${VERSION:-} ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK=${ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK:-0}
@@ -81,7 +94,7 @@ macos() {
         -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 "-DCMAKE_C_FLAGS=-ffile-prefix-map=$root=." \
         "-DCMAKE_CXX_FLAGS=-ffile-prefix-map=$root=." "-DCMAKE_OBJCXX_FLAGS=-ffile-prefix-map=$root=." \
         ${VERSION:+"-DLAUNCHER_VERSION=${VERSION#v}"} || return 1
-    cmake --build "$build" --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder || return 1
+    cmake --build "$build" --parallel 4 --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder || return 1
     # Every folder and settings file in the scratch folder: never the player's own.
     mkdir -p "$scratch/env"
     SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 \
