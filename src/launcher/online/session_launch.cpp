@@ -3,6 +3,7 @@
 #include "launcher/ui/collection_model.h"
 #include "shared/collection/collection.h"
 #include "shared/collection/datadir.h"
+#include "shared/collection/save_backup.h"
 #include <algorithm>
 #include <fstream>
 #include <sstream>
@@ -253,7 +254,7 @@ namespace online
         manifest.close();
         if (host)
         {
-            const fs::path backup = fs::path(realSaves.native() + fs::path("-backup").native());
+            const std::string stamp = savebackup::Now(); // one Restore entry for the whole session
             // Every file the game left, new ones too (a first save in an empty slot), except the session's own.
             saves.clear();
             std::error_code walk;
@@ -279,7 +280,7 @@ namespace online
                 {
                     if (old == bytes)
                         continue;
-                    if (!launcher_files::WriteAtomic(backup / datadir::FromText(file), old))
+                    if (!savebackup::BackupFile(realSaves, to, stamp).ok)
                     {
                         error = "cannot back up the save file " + file;
                         ok = false;
