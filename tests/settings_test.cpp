@@ -1767,6 +1767,23 @@ namespace
                             fs::exists(data / "SSA" / "textures-hd") && fs::exists(data / "SSA" / "game_icon.png"));
             SETTINGS_EXPECT(!fs::exists(games / "SSA") || fs::is_empty(games / "SSA"));
 
+            // One entry can't take its name at the new place (a scanner holding a file), renamed or copied: the entries
+            // placed before it and the ones after all go back, every old copy stays.
+            for (const bool copied : { false, true })
+            {
+                gamesfolder::Options held;
+                held.forceCopy = copied;
+                held.failPlacing = 1;
+                result = gamesfolder::Move(plan, held, go);
+                SETTINGS_EXPECT(result.state == gamesfolder::Result::State::Failed && !result.error.empty());
+                SETTINGS_EXPECT(Read(data / "SSA" / "SSARecomp.app" / "Contents" / "MacOS" / "SSARecomp") ==
+                                    std::string(1000, 'r') &&
+                                Read(data / "SSA" / "textures-hd" / "a.dds") == std::string(2000, 'h') &&
+                                Read(data / "SSA" / "gamedata" / "default.xex") == std::string(3000, 'x') &&
+                                fs::exists(data / "SSA" / "game_icon.png"));
+                SETTINGS_EXPECT(!fs::exists(games / "SSA") || fs::is_empty(games / "SSA"));
+            }
+
             // Not enough room for the copy: nothing is touched.
             gamesfolder::Options small;
             small.forceCopy = true;
@@ -1800,9 +1817,11 @@ namespace
         SetEnv("ARKEYAN_LAUNCHER_DATA", savedData);
         SetEnv("ARKEYAN_DATA", savedRoot);
         SetEnv("ARKEYAN_SAVE_DIR", savedSaves);
-        printf("Games folder: the setting, the builder's and the game's ARKEYAN_GAMES_DIR, refusals, a missing folder, "
-               "Remove "
-               "game in both folders, the move renamed and copied, stopped, short of room, an older build\n");
+        printf(
+            "Games folder: the setting, the builder's and the game's ARKEYAN_GAMES_DIR, refusals, a missing folder, "
+            "Remove "
+            "game in both folders, the move renamed and copied, stopped, a rename that fails, short of room, an older "
+            "build\n");
     }
 }
 

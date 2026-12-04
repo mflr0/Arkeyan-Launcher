@@ -196,9 +196,11 @@ today's layout. The launcher sets `ARKEYAN_GAMES_DIR` for itself, Arkeyan-Builde
   the downloaded kits (`gamesfolder::Check`). The data folder itself means the default. Free space is checked first for
   what must be copied. Each entry is renamed when both places are on one volume, else copied, checked byte for byte, and
   only then deleted (like `datadir::Migrate`); every entry is staged as `.<name>.moving` beside its place until all are
-  there, so a stop or a failure renames back what moved and deletes the copies: the old place keeps everything. Then
-  every path of `launcher.ini` into a moved entry (`[install.<sha256>] runtime=`, `[<game>] iso=` of the copied game data)
-  is rewritten and `games=` saved (`gamesfolder::Record`). A game's emptied folder in the old games folder goes.
+  there, so a stop or a failure renames back what moved and deletes the copies: the old place keeps everything. A rename
+  that fails is tried again for a second (a scanner can hold a file), and the old copies go only once every entry has
+  its own name. Then every path of `launcher.ini` into a moved entry (`[install.<sha256>] runtime=`, `[<game>] iso=` of
+  the copied game data) is rewritten and `games=` saved (`gamesfolder::Record`). A game's emptied folder in the old games
+  folder goes.
 - **Older builds**: a game built by a kit before 0.9.9 reads `textures-hd/` and `gamedata/` in the data folder only. A
   build records `[install.<sha256>] games_folder=1` when its kit's builder reads `ARKEYAN_GAMES_DIR` (`InstallKit::gamesFolder`);
   without it, a move leaves those two in place, the launcher keeps looking for them there (`GameFileOf`), and the HD step
