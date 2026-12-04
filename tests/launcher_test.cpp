@@ -1275,6 +1275,27 @@ namespace
             EXPECT(seats[0] == doom.top && seats[1].empty());
             EXPECT(swap.SetSeat(0, doom.top));
 
+            // Change a half: each offered half shows its own name and the swapper it is part of now.
+            {
+                collection::Figure doomTop, doomBottom, blastTop, blastBottom, loneBottom, nitroTop, nitroBottom;
+                collection::SwapperPaths nitro = collection::CreateSwapper(2010, 1010, 0x2402, 0x2402);
+                EXPECT(collection::Read(doom.top, doomTop) && collection::Read(doom.bottom, doomBottom) &&
+                       collection::Read(blast.top, blastTop) && collection::Read(blast.bottom, blastBottom) &&
+                       collection::Read(lone, loneBottom) && collection::Read(nitro.top, nitroTop) &&
+                       collection::Read(nitro.bottom, nitroBottom));
+                EXPECT(launcher_ui::HalfName(blastTop) == "Blast" && launcher_ui::HalfName(blastBottom) == "Zone");
+                EXPECT(
+                    launcher_ui::HalfName(nitroTop) == "Nitro Magna" && launcher_ui::HalfName(nitroBottom) == "Charge");
+                // The swapper the half is part of now, named as its card is.
+                EXPECT(launcher_ui::ChangeHalfNote({ &blastTop, &doomBottom }) == "Now with Blast Stone");
+                EXPECT(launcher_ui::ChangeHalfNote({ &doomTop, &doomBottom }) == "Now with Doom Stone");
+                collection::Figure named = blastTop;
+                named.label = "Bob";
+                EXPECT(launcher_ui::ChangeHalfNote({ &named, &blastBottom }) == "Now with Bob");
+                EXPECT(launcher_ui::ChangeHalfNote({ &loneBottom, nullptr }) == "On its own");
+                EXPECT(collection::Delete(nitro.top) && collection::Delete(nitro.bottom));
+            }
+
             // Change the bottom: the card keeps the top and takes the other swapper's bottom; that one gets the old half back.
             std::string error2;
             EXPECT(collection::ChangeHalf(doom.top, blast.bottom, &error2) && collection::Read(doom.top, top) &&

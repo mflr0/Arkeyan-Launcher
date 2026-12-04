@@ -957,11 +957,8 @@ namespace launcher_ui
         for (const Figure* half : rows)
         {
             collection::Card card = CardOf(*half);
-            const std::string title = half->label.empty() ? WithoutHalf(half->DisplayName()) : half->label;
-            const std::string note =
-                card.Swapper()
-                    ? Tf("Now with {}", WithoutHalf((half->IsSwapTop() ? card.second : card.first)->DisplayName()))
-                    : std::string(Tr("On its own"));
+            const std::string title = half->label.empty() ? HalfName(*half) : half->label;
+            const std::string note = ChangeHalfNote(card);
             ui::ListRowOptions options;
             options.subtitle = note.c_str();
             options.imageWidth = Art;

@@ -71,13 +71,14 @@ A Swap Force swapper is two toys, a top and a bottom, each its own dump. The lib
   Swap Force's slots are **Player 1: 0 and 1, Player 2: 2 and 3, Magic item: 4, Adventure: 5**; a figure that is not a
   swapper takes the first slot of its seat. Reading the file back, a bottom whose top is on the portal too is not a seat.
 - **The sheet** (the top's page) shows both halves ("Top: Doom Stone · Bottom: Doom Stone"), the top's level, **Change the
-  bottom** and **Change the top**: a list of the other halves (one row each, those on a seat or in use left out, "Now with
-  Blast Zone" or "On its own" under each); the card keeps one half and takes the one chosen, and a swapper that lost it is
-  given the old one, so no card disappears. A card on a seat stays there, written again for the new half. A half on its own
-  offers the change that finds it a partner. Reset, Back up and the favorite act on the top. Edit has a **Top / Bottom**
-  choice (#338): Top edits the name, level, gold, hat, hero points, nickname and the top's upgrades; Bottom only the
-  bottom's upgrades (the top carries the rest; a half on its own that is a bottom shows only its upgrades too). Each half
-  keeps its changes while switching, and Save writes both.
+  bottom** and **Change the top**: a list of the other halves (one row each, those on a seat or in use left out), each by
+  its own name ("Jet") with the swapper it is part of now under it ("Now with Blast Jet", or "On its own"); the card
+  keeps one half and takes the one chosen, and a swapper that lost it is given the old one, so no card disappears. A card
+  on a seat stays there, written again for the new half. A half on its own offers the change that finds it a partner.
+  Reset, Back up and the favorite act on the top. Edit has a **Top / Bottom** choice (#338): Top edits the name, level,
+  gold, hat, hero points, nickname and the top's upgrades; Bottom only the bottom's upgrades (the top carries the rest; a
+  half on its own that is a bottom shows only its upgrades too). Each half keeps its changes while switching, and Save
+  writes both.
 - **Delete** (hold) sends both halves to the trash and takes the card off its seat; a half on its own deletes alone. Duplicate
   copies both halves, linked. A swapper is in use when either half is held by a running game: the whole card is read-only.
   Export and the other Manage actions work on dumps, so they carry both halves.
