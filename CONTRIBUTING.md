@@ -67,7 +67,8 @@ fails among them runs again alone; `--serial`: one after the other). A job that 
 aside) is skipped (`--force` runs it again). One run at a time per machine: a run started while another goes on, from
 any checkout (the forge's `tools/ci/run.sh` included), says whose it waits for and starts when it ends; the builds use
 4 compiles each. `--quick` runs the format and the macOS part only;
-`git config core.hooksPath tools/git-hooks` runs that before each push. Without a Mac, run the
+`git config core.hooksPath tools/git-hooks` runs that before each push. Off a Mac, the macOS part is left out
+(`--only macos` still runs it) and `--quick` runs the format and the Linux part. Without Docker, run the
 commands of [Building and testing](#building-and-testing) on your system.
 
 ## Review and merge
