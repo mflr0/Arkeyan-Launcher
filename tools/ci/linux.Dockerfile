@@ -4,8 +4,9 @@
 FROM ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
-# linuxdeploy's continuous build as checked on 2026-11-02: a newer one stops here until it is checked and this hash updated.
-ARG LINUXDEPLOY_SHA256=df908b19f1ed1cdafa79508d415aa12d6c56ce4d56d4149aa8c09286718706e5
+# linuxdeploy's tagged release, not its continuous build: that one is replaced in place, and its hash then stops here.
+ARG LINUXDEPLOY_TAG=1-alpha-20251107-1
+ARG LINUXDEPLOY_SHA256=c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d
 # The repository's one clang-format version (CONTRIBUTING.md).
 ARG CLANG_FORMAT=23.1.4
 
@@ -20,7 +21,7 @@ RUN apt-get update && \
     pip3 install --no-cache-dir clang-format==$CLANG_FORMAT && \
     if [ "$TARGETARCH" = amd64 ]; then \
     curl -fsSL -o /opt/linuxdeploy \
-        https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage && \
+        https://github.com/linuxdeploy/linuxdeploy/releases/download/$LINUXDEPLOY_TAG/linuxdeploy-x86_64.AppImage && \
     echo "$LINUXDEPLOY_SHA256  /opt/linuxdeploy" | sha256sum -c - && \
     chmod +x /opt/linuxdeploy && \
     # The AppImage magic at offset 8 of the ELF header keeps x86_64 emulation (Rosetta, qemu binfmt) from running it.
