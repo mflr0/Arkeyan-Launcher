@@ -232,7 +232,7 @@ instead of the system's, so no video driver started (issue #22). `GameLibraryPat
 
 **Save backups.** The game's settings > Saves lists the backups the game keeps of its saves (`SSA/saves-backup/<time>/`, see
 ArkeyanRuntime's `docs/settings.md`): date, time and size, newest first. **Restore** (held a second) first keeps the saves the player has now
-as a backup of its own, then copies the chosen one back byte for byte. It is refused while the game runs: the game holds
+as a backup of its own, then copies the chosen one back byte for byte; when that first copy fails (a full disk, an unreadable save), it stops and overwrites nothing. It is refused while the game runs: the game holds
 `SSA/saves-backup/game.lock` with its process id while it plays, and a marker a crash left behind is dropped once that
 process is gone. The code is the shared library's `save_backup.{h,cpp}` (`src/shared/collection/`, synced from
 ArkeyanRecomp by `tools/sync_collection.sh`), so the game and the launcher agree on the folder, the names and the rotation

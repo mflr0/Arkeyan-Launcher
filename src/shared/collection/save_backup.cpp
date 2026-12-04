@@ -366,14 +366,14 @@ namespace savebackup
         return backup;
     }
 
-    int BackupAll(const fs::path& saveDir, const std::string& stamp, bool rotate)
+    bool BackupAll(const fs::path& saveDir, const std::string& stamp, bool rotate)
     {
         const fs::path saves = Resolve(saveDir);
         const std::string time = stamp.empty() ? Now() : stamp;
         std::error_code error;
-        int copied = 0;
+        bool ok = true;
         if (!fs::is_directory(saves, error))
-            return 0;
+            return !error;
         for (fs::recursive_directory_iterator it(saves, error), end; !error && it != end; it.increment(error))
         {
             std::error_code statusError;
@@ -381,13 +381,12 @@ namespace savebackup
                 continue;
             if (it->path().extension() == ".savetmp") // a write that was in flight
                 continue;
-            Backup backup = BackupFile(saves, it->path(), time, false);
-            if (backup.copied)
-                copied++;
+            if (!BackupFile(saves, it->path(), time, false).ok)
+                ok = false;
         }
         if (rotate)
             Rotate(BackupRoot(saves));
-        return copied;
+        return ok && !error;
     }
 
     Backup BackupFolder(const fs::path& saveDir, const fs::path& folder)
@@ -624,7 +623,12 @@ namespace savebackup
         std::string safety = Now();
         for (int attempt = 0; attempt < 99 && (safety == stamp || fs::exists(root / safety)); attempt++)
             safety = Now() + "-" + std::to_string(attempt + 2);
-        BackupAll(saves, safety, false);
+        if (!BackupAll(saves, safety, false))
+        {
+            restore.error = "could not keep the current saves first";
+            Rotate(root);
+            return restore;
+        }
         restore.safetyStamp = safety;
 
         for (fs::recursive_directory_iterator it(source, error), end; !error && it != end; it.increment(error))
