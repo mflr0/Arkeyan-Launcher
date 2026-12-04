@@ -2724,12 +2724,17 @@ namespace launcher_ui
                 Toast(Tr("Disc details copied"), ui::ToastKind::Success);
             }
             // The kit reads the disc further: whether its game code is a supported release's (a report to paste).
-            ImGui::SameLine(0, ui::space::XS);
-            const bool finding = m_s->editionJob.Running() || (m_s->editionAfterKit && m_s->kitDownload.Running());
-            if (ui::Button(finding ? Tr("Finding your edition…") : Tr("Find my edition"),
-                    { .disabled = !finding && (m_s->kitDownload.Running() || m_s->installer.Running()),
-                        .loading = finding }))
-                FindEdition();
+            // shortcut: the kit's builder reports Xbox 360 discs only, so a Wii disc gets the details alone; offer
+            // it once a kit can report a Wii disc.
+            if (m_s->game.platform != GamePlatform::Wii)
+            {
+                ImGui::SameLine(0, ui::space::XS);
+                const bool finding = m_s->editionJob.Running() || (m_s->editionAfterKit && m_s->kitDownload.Running());
+                if (ui::Button(finding ? Tr("Finding your edition…") : Tr("Find my edition"),
+                        { .disabled = !finding && (m_s->kitDownload.Running() || m_s->installer.Running()),
+                            .loading = finding }))
+                    FindEdition();
+            }
             // The report is on the clipboard; its verdict (its last line, in English like the report) stays here.
             if (size_t result = m_s->editionText.rfind("Result: "); result != std::string::npos)
             {
