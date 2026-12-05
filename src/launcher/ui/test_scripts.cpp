@@ -303,6 +303,17 @@ namespace launcher_ui
             StartInstall();
             expect(g.kitUsed && g.kitDownload.Running() && g.kitTag == next,
                 "UPDATE fetches the kit of the release the game names");
+            // The tools downloads share one folder: a second game waits for this one.
+            SelectGame(ssa);
+            StartInstall();
+            expect(!a.installView && !a.installer.Running() && !a.kitDownload.Running(),
+                "another game's INSTALL is refused while the tools download");
+            ContinueInstall(); // as after a disc check that ends now
+            expect(a.kitWaiting && !a.installer.Running() && !a.kitDownload.Running() && AnyInstalling(),
+                "an install already past its click waits for the download");
+            CancelInstall();
+            expect(!a.kitWaiting && !a.installView, "and Cancel stops it");
+            SelectGame(giants);
             shoot("giants-updating", 1500);
             break;
         case 10:

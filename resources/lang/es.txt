@@ -927,6 +927,7 @@ Virtual portal	Portal virtual
 Virtual portal chosen.	Portal virtual elegido.
 Volume	Volumen
 Wait for the HD textures to finish	Espera a que terminen las texturas HD
+Wait for the game tools to finish downloading	Espera a que terminen de descargarse las herramientas del juego
 Wait for the copy to finish	Espera a que termine la copia
 Wait for the export to finish	Espera a que termine la exportación
 Wait for the game to finish.	Espera a que termine el juego.
