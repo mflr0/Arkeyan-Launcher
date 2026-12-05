@@ -59,6 +59,76 @@ namespace ui
         ImGui::Dummy(DrawBadge(ImGui::GetWindowDrawList(), at, text, fill, ink));
     }
 
+    namespace
+    {
+        // The light tint of `rgb` a mark badge is filled with (as a status pill's).
+        unsigned BadgeTint(unsigned rgb) { return Mix(color::Surface, rgb, 0.24f); }
+
+        // The part of the convex `shape` on one side of the line through `a` and `b` (`keep` its side's sign).
+        std::vector<ImVec2> CutConvex(const std::vector<ImVec2>& shape, ImVec2 a, ImVec2 b, float keep)
+        {
+            auto side = [&](ImVec2 p) { return keep * ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)); };
+            std::vector<ImVec2> out;
+            for (size_t i = 0; i < shape.size(); i++)
+            {
+                const ImVec2 p = shape[i], q = shape[(i + 1) % shape.size()];
+                const float sp = side(p), sq = side(q);
+                if (sp >= 0)
+                    out.push_back(p);
+                if ((sp < 0) != (sq < 0))
+                {
+                    const float t = sp / (sp - sq);
+                    out.emplace_back(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t);
+                }
+            }
+            return out;
+        }
+    }
+
+    ImVec2 MarkBadgeSize(const char* text, bool mark)
+    {
+        const ImVec2 plain = BadgeSize(text);
+        return mark ? ImVec2(std::ceil(plain.x - space::XS + space::XXS + icon::Small + space::XXS), plain.y) : plain;
+    }
+
+    void MarkBadge(const char* text, const BadgeMark& mark, const MarkBadgeLook& look)
+    {
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        const ImVec2 at = ImGui::GetCursorScreenPos(), size = MarkBadgeSize(text, bool(mark)),
+                     end(at.x + size.x, at.y + size.y);
+        const float r = size.y / 2;
+        const unsigned fill = look.color ? BadgeTint(*look.color) : color::Raised;
+        if (look.lower)
+        {
+            // The pill's outline as a convex polygon, each colour on its side of the diagonal.
+            draw->PathRect(at, end, r);
+            const std::vector<ImVec2> pill(draw->_Path.Data, draw->_Path.Data + draw->_Path.Size);
+            draw->PathClear();
+            const ImVec2 topRight(end.x, at.y), bottomLeft(at.x, end.y);
+            for (auto [part, rgb] : { std::pair{ CutConvex(pill, topRight, bottomLeft, 1), fill },
+                     std::pair{ CutConvex(pill, topRight, bottomLeft, -1), BadgeTint(*look.lower) } })
+                if (part.size() >= 3)
+                    draw->AddConvexPolyFilled(part.data(), int(part.size()), Col(rgb));
+        }
+        else
+            draw->AddRectFilled(at, end, Col(fill), r);
+        if (look.color)
+            draw->AddRect(ImVec2(at.x + 0.5f, at.y + 0.5f), ImVec2(end.x - 0.5f, end.y - 0.5f),
+                Col(look.lower ? Mix(*look.color, *look.lower, 0.5f) : *look.color, 0.5f), r, 0, stroke::Hairline);
+        const unsigned ink = BestInk(fill);
+        float x = at.x + space::XS;
+        if (mark)
+        {
+            mark(draw, ImVec2(at.x + space::XXS, std::round(at.y + (size.y - icon::Small) / 2)), float(icon::Small),
+                ink);
+            x = at.x + space::XXS + icon::Small + space::XXS;
+        }
+        PushText(TextStyle::Caption, true);
+        DrawText(draw, ImVec2(x, at.y + space::XXS / 2), Col(ink), text);
+        PopText();
+        ImGui::Dummy(size);
+    }
+
     // ---- Tag -------------------------------------------------------------------------------------------------------
 
     namespace
