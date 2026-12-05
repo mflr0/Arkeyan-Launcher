@@ -67,6 +67,9 @@ namespace art
     // <portraits>/icons/: the cards' element and figure-type icons, <key>.png (the manifest's "icons";
     // collection::ElementIconPath, TypeIconPath).
     std::filesystem::path IconFolder(std::string_view game);
+    // <portraits>/hats/: the hats' icons, named after their material as the catalogue's "hat_icons" names them
+    // (collection::HatIconPath).
+    std::filesystem::path HatFolder(std::string_view game);
 
     // The manifest's icons named by a pack hash instead of a picture name (`"hash"`, `"crop": [x, y, width, height]`:
     // Trap Team's pictures have no names): the entry's picture whose hash `hashOf` gives (texpack::ContentHash of its
@@ -122,7 +125,8 @@ namespace art
         PartNames = 16, // Imaginators' creation parts' names (<data>/<Game>/parts.json; game_text.h)
         LevelNames = 32, // localized level names (<data>/<Game>/levels.json; game_text.h)
         Icons = 64, // the element and figure-type icons of the cards
-        All = 127,
+        Hats = 128, // the hats' icons of the games that have them (HatFolder)
+        All = 255,
     };
 
     struct Extraction
@@ -134,6 +138,7 @@ namespace art
         bool partNames = false; // parts.json present afterwards
         bool levelNames = false; // current levels.json present afterwards (possibly an empty mapping)
         int icons = 0; // the manifest's icons present afterwards
+        int hats = 0; // hat icon files in HatFolder afterwards
     };
 
     // Reads `game`'s pictures from the player's disc into its caches; what is already cached (by this version of the

@@ -392,6 +392,8 @@ namespace art
             collection::Json levels;
             // The cards' corner icons, by key ("element_fire", "type_giant", "swap_climber"): one picture each.
             std::map<std::string, Source> icons;
+            // [Alchemy] The hats' icons: materials, as the portraits' (Swap Force's collectibleicons.pak).
+            std::vector<Materials> hatMaterials;
         };
 
         std::vector<Materials> ReadMaterials(const collection::Json& json)
@@ -454,6 +456,7 @@ namespace art
                     m.artworks = ReadSource(json["artworks"]);
                     m.artworksFolder = json["artworks"]["folder"].AsString();
                     m.artworkMaterials = ReadMaterials(json["artworks"]["materials"]);
+                    m.hatMaterials = ReadMaterials(json["hats"]["materials"]);
                     m.upgrades = json["upgrades"];
                     m.parts = json["parts"];
                     m.levels = json["levels"];
@@ -840,6 +843,19 @@ namespace art
             return AlchemyStreamed({ { m.artworks.archive, m.artworksFolder, "" } }, disc, folder);
         }
 
+        // [Alchemy] The hats' icons: every material of the manifest's "hats" (a picture each, named after the material).
+        // Done when every hat of the game that the catalogue gives an icon has its file.
+        int AlchemyHats(const Manifest& m, const Disc& disc, const std::filesystem::path& folder)
+        {
+            const collection::Catalogue& catalogue = collection::Catalogue::Get();
+            const collection::Game* game = catalogue.FindGame(m.game);
+            bool complete = game != nullptr && !game->hats.empty();
+            for (const auto& [hat, name] : game != nullptr ? game->hats : std::map<uint16_t, std::string>{})
+                if (std::string icon = catalogue.HatIcon(hat); !icon.empty())
+                    complete = complete && Exists(folder / (icon + ".png"));
+            return complete ? CountPngs(folder) : AlchemyMaterials(m.hatMaterials, disc, folder);
+        }
+
         int ReadPortraits(const Manifest& m, const Disc& disc, const std::filesystem::path& folder)
         {
             if (!m.portraits.stream.empty())
@@ -1081,6 +1097,12 @@ namespace art
     {
         std::filesystem::path portraits = PortraitFolder(game);
         return portraits.empty() ? portraits : portraits / "icons";
+    }
+
+    std::filesystem::path HatFolder(std::string_view game)
+    {
+        std::filesystem::path portraits = PortraitFolder(game);
+        return portraits.empty() ? portraits : portraits / "hats";
     }
 
     std::string CachedPath(std::string_view game, Role role)
@@ -1474,6 +1496,12 @@ namespace art
             std::filesystem::path icons = IconFolder(game);
             std::filesystem::create_directories(icons, error);
             result.icons = ReadIcons(*where, disc, icons);
+        }
+        if ((parts & Hats) && where != nullptr && !where->hatMaterials.empty() && !portraits.empty())
+        {
+            std::filesystem::path hats = HatFolder(game);
+            std::filesystem::create_directories(hats, error);
+            result.hats = AlchemyHats(*where, disc, hats);
         }
         if ((parts & Upgrades) && where != nullptr && where->upgrades.IsObject())
         {
