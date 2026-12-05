@@ -1277,7 +1277,6 @@ Couldn't read your picture; choose it again in your profile.	Impossible de lire 
 Couldn't read your saves; check that their folder is accessible.	Impossible de lire vos sauvegardes ; vérifiez l'accès à leur dossier.
 Couldn't restore the session's saves or figures; check the data folder and restart.	Impossible de récupérer les sauvegardes ou figurines de la partie ; vérifiez le dossier de données et redémarrez.
 Couldn't start the online game; check your game installation and try again.	Impossible de lancer la partie en ligne ; vérifiez l'installation du jeu et réessayez.
-Game default	Choix du jeu
 Host	Héberger
 Join	Rejoindre
 Leave	Quitter
@@ -1293,8 +1292,9 @@ Check that you both have the same game, disc and launcher.	Vérifiez que vous av
 Check that your friend's room is open: they pressed HOST A ROOM.	Vérifiez que le salon de votre ami est ouvert : votre ami a appuyé sur HÉBERGER UN SALON.
 Choose figures	Choisir les figurines
 Choose your figures and press I'm ready. Your friend starts the game.	Choisissez vos figurines et appuyez sur « Je suis prêt ». Votre ami lance le jeu.
-Connection: {} · {} ms · input delay 1 frame	Connexion : {} · {} ms · retard des commandes de 1 image
-Connection: {} · {} ms · input delay {} frames	Connexion : {} · {} ms · retard des commandes de {} images
+Connection	Connexion
+{} ms round trip · input delay 1 frame	aller-retour de {} ms · retard des commandes de 1 image
+{} ms round trip · input delay {} frames	aller-retour de {} ms · retard des commandes de {} images
 Cross-platform sessions	Parties entre systèmes
 Details for your router	Détails pour votre box
 Everyone is ready: press Start.	Tout le monde est prêt : appuyez sur Lancer.
@@ -1317,7 +1317,8 @@ No figures on the portal yet	Aucune figurine sur le portail pour l'instant
 Not in the same home? Their router may block it: their room shows them how to fix it.	Vous n'êtes pas dans le même logement ? La box de votre ami bloque peut-être la connexion : son salon lui indique comment résoudre le problème.
 Not ready	Pas prêt
 On the game's page, in place of PLAY.	Sur la page du jeu, à la place de JOUER.
-On the portal: {}	Sur le portail : {}
+On your portal	Sur votre portail
+On their portal	Sur son portail
 Online play needs the same edition of the disc on both computers, for example both USA.	Pour jouer en ligne, les deux ordinateurs doivent utiliser la même édition du disque, par exemple USA pour les deux.
 Open my router automatically	Ouvrir ma box automatiquement
 Open my router automatically asks your router with UPnP or NAT-PMP.	« Ouvrir ma box automatiquement » envoie une demande à votre box avec UPnP ou NAT-PMP.
@@ -1364,7 +1365,7 @@ Your game versions differ	Vos versions du jeu diffèrent
 Your games don't match	Vos jeux ne correspondent pas
 Your launchers aren't the same version	Vos launchers ne sont pas de la même version
 Your router lets friends in from anywhere.	Votre box laisse entrer vos amis d'où qu'ils soient.
-slow	lente
+Slow	Lente
 Port	Port
 Start	Lancer
 The connection failed; open or join a room again.	La connexion a échoué ; ouvrez ou rejoignez un salon.
@@ -1381,7 +1382,9 @@ Your room	Votre salon
 Your rooms aren't compatible; update both launchers.	Vos salons ne sont pas compatibles ; mettez les deux launchers à jour.
 Your saves exceed 64 MB; remove unused saves first.	Vos sauvegardes dépassent 64 Mo ; supprimez celles que vous n'utilisez plus.
 Your systems differ; both players must allow cross-platform sessions.	Vos systèmes diffèrent ; vous devez tous les deux autoriser les parties entre systèmes.
-{} FPS · Text: {} · Voices: {}	{} FPS · Texte : {} · Voix : {}
+Your game: {} FPS	Votre jeu : {} FPS
+Your game: {} FPS · text and voices in {}	Votre jeu : {} FPS · textes et voix en {}
+Your game: {} FPS · text in {}, voices in {}	Votre jeu : {} FPS · textes en {}, voix en {}
 This port isn't valid; choose a number from 1 to 65535.	Ce port n'est pas valide ; choisissez un nombre de 1 à 65535.
 The games lost sync; reopen the room and try again	Les jeux se sont désynchronisés ; rouvrez le salon et réessayez
 Your frame rates differ; choose the same frame rate	Vos fréquences d'images diffèrent ; choisissez la même fréquence
@@ -1404,7 +1407,6 @@ Your router didn't let your friend in by itself, so a friend elsewhere can't joi
 Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 too.	Votre box ne s'est pas ouverte, ce code utilise donc l'IPv6. Il marche si la connexion de votre ami a aussi l'IPv6.
 Your router isn't opened automatically: to join over the internet, a friend elsewhere needs the port opened.	Votre box ne s'ouvre pas automatiquement : pour vous rejoindre par internet, un ami ailleurs a besoin que le port soit ouvert.
 {} (you)	{} (vous)
-Not ready yet: choosing their figures	Pas encore prêt : choisit ses figurines
 A room code is needed	Un code de salon est nécessaire
 An address alone can't open a room any more: ask your friend for the room code.	Une adresse seule ne suffit plus pour entrer : demandez le code du salon à votre ami.
 Copy the whole room code from your friend's room: letters and digits in groups of four.	Copiez le code entier du salon de votre ami : lettres et chiffres par groupes de quatre.
@@ -1420,9 +1422,9 @@ Your game stopped during the session. Play together again from where you saved.	
 {}'s PC played this game at about {} FPS: the session will go at that pace.	Le PC de {} a joué à ce jeu à environ {} FPS : la session ira à ce rythme.
 This connection is very slow: the game will be slow to answer your buttons.	Cette connexion est très lente : le jeu répondra lentement à vos boutons.
 Your PC played this game at about {} FPS: the session will go at that pace.	Votre PC a joué à ce jeu à environ {} FPS : la session ira à ce rythme.
-perfect	parfaite
-playable	jouable
-very slow	très lente
+Perfect	Parfaite
+Playable	Jouable
+Very slow	Très lente
 Testing the connection with your friend...	Test de la connexion avec votre ami...
 The round trip varies by {} ms: the input delay grows to absorb it.	Le temps d'aller-retour varie de {} ms : le retard des commandes augmente pour l'absorber.
 

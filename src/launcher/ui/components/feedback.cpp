@@ -173,7 +173,7 @@ namespace ui
 
     void DrawStatusIcon(ImDrawList* draw, Status status, Icon icon, ImVec2 centre, float size)
     {
-        if (status == Status::Busy)
+        if (status == Status::Busy || icon == Icon::Loader)
             DrawSpinner(draw, centre, size, Col(ColorOf(status)));
         else
             DrawIcon(draw, icon, centre, size, Col(ColorOf(status)));

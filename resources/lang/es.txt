@@ -1247,7 +1247,6 @@ Couldn't read your picture; choose it again in your profile.	No se pudo leer tu 
 Couldn't read your saves; check that their folder is accessible.	No se pudieron leer tus partidas; comprueba el acceso a su carpeta.
 Couldn't restore the session's saves or figures; check the data folder and restart.	No se pudieron recuperar las partidas o figuras de la sesión; revisa la carpeta de datos y reinicia.
 Couldn't start the online game; check your game installation and try again.	No se pudo iniciar la partida en línea; revisa la instalación del juego e inténtalo de nuevo.
-Game default	Predeterminado del juego
 Host	Crear partida
 Join	Unirse
 Leave	Salir
@@ -1263,8 +1262,9 @@ Check that you both have the same game, disc and launcher.	Comprobad que tenéis
 Check that your friend's room is open: they pressed HOST A ROOM.	Comprueba que la sala de tu amigo está abierta: ha pulsado CREAR SALA.
 Choose figures	Elegir figuras
 Choose your figures and press I'm ready. Your friend starts the game.	Elige tus figuras y pulsa "Estoy listo". Tu amigo inicia el juego.
-Connection: {} · {} ms · input delay 1 frame	Conexión: {} · {} ms · retardo de entrada de 1 fotograma
-Connection: {} · {} ms · input delay {} frames	Conexión: {} · {} ms · retardo de entrada de {} fotogramas
+Connection	Conexión
+{} ms round trip · input delay 1 frame	{} ms de ida y vuelta · retardo de entrada de 1 fotograma
+{} ms round trip · input delay {} frames	{} ms de ida y vuelta · retardo de entrada de {} fotogramas
 Cross-platform sessions	Partidas entre sistemas
 Details for your router	Detalles para tu rúter
 Everyone is ready: press Start.	Todos listos: pulsa Iniciar.
@@ -1287,7 +1287,8 @@ No figures on the portal yet	Aún no hay figuras en el portal
 Not in the same home? Their router may block it: their room shows them how to fix it.	¿No estáis en la misma casa? Puede que su rúter bloquee la conexión: su sala le indica cómo solucionarlo.
 Not ready	No listo
 On the game's page, in place of PLAY.	En la página del juego, en lugar de JUGAR.
-On the portal: {}	En el portal: {}
+On your portal	En tu portal
+On their portal	En su portal
 Online play needs the same edition of the disc on both computers, for example both USA.	Para jugar en línea, los dos ordenadores necesitan la misma edición del disco, por ejemplo USA en ambos.
 Open my router automatically	Abrir mi rúter automáticamente
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Abrir mi rúter automáticamente" envía una solicitud a tu rúter mediante UPnP o NAT-PMP.
@@ -1334,7 +1335,7 @@ Your game versions differ	Vuestras versiones del juego son distintas
 Your games don't match	Vuestros juegos no coinciden
 Your launchers aren't the same version	Vuestros lanzadores tienen versiones distintas
 Your router lets friends in from anywhere.	Tu rúter deja entrar a amigos desde cualquier lugar.
-slow	lenta
+Slow	Lenta
 Port	Puerto
 Start	Iniciar
 The connection failed; open or join a room again.	La conexión falló; vuelve a abrir una sala o únete de nuevo.
@@ -1351,7 +1352,9 @@ Your room	Tu sala
 Your rooms aren't compatible; update both launchers.	Vuestras salas no son compatibles; actualizad ambos lanzadores.
 Your saves exceed 64 MB; remove unused saves first.	Tus partidas superan los 64 MB; borra primero las que no uses.
 Your systems differ; both players must allow cross-platform sessions.	Vuestros sistemas son distintos; ambos debéis permitir partidas entre sistemas.
-{} FPS · Text: {} · Voices: {}	{} FPS · Texto: {} · Voces: {}
+Your game: {} FPS	Tu juego: {} FPS
+Your game: {} FPS · text and voices in {}	Tu juego: {} FPS · textos y voces en {}
+Your game: {} FPS · text in {}, voices in {}	Tu juego: {} FPS · textos en {}, voces en {}
 This port isn't valid; choose a number from 1 to 65535.	Este puerto no es válido; elige un número del 1 al 65535.
 The games lost sync; reopen the room and try again	Los juegos perdieron la sincronización; vuelve a abrir la sala e inténtalo de nuevo
 Your frame rates differ; choose the same frame rate	Vuestras tasas de fotogramas difieren; elegid la misma
@@ -1374,7 +1377,6 @@ Your router didn't let your friend in by itself, so a friend elsewhere can't joi
 Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 too.	Tu rúter no se abrió, así que este código usa IPv6. Funciona si el internet de tu amigo también tiene IPv6.
 Your router isn't opened automatically: to join over the internet, a friend elsewhere needs the port opened.	Tu rúter no se abre automáticamente: para unirse por internet, un amigo de fuera necesita que el puerto esté abierto.
 {} (you)	{} (tú)
-Not ready yet: choosing their figures	Aún no está listo: elige sus figuras
 A room code is needed	Hace falta un código de sala
 An address alone can't open a room any more: ask your friend for the room code.	Una dirección sola ya no abre una sala: pide a tu amigo el código de sala.
 Copy the whole room code from your friend's room: letters and digits in groups of four.	Copia el código completo de la sala de tu amigo: letras y números en grupos de cuatro.
@@ -1390,9 +1392,9 @@ Your game stopped during the session. Play together again from where you saved.	
 {}'s PC played this game at about {} FPS: the session will go at that pace.	El PC de {} jugó a este juego a unos {} FPS: la sesión irá a ese ritmo.
 This connection is very slow: the game will be slow to answer your buttons.	Esta conexión es muy lenta: el juego responderá despacio a tus botones.
 Your PC played this game at about {} FPS: the session will go at that pace.	Tu PC jugó a este juego a unos {} FPS: la sesión irá a ese ritmo.
-perfect	perfecta
-playable	jugable
-very slow	muy lenta
+Perfect	Perfecta
+Playable	Jugable
+Very slow	Muy lenta
 Testing the connection with your friend...	Probando la conexión con tu amigo...
 The round trip varies by {} ms: the input delay grows to absorb it.	El tiempo de ida y vuelta varía {} ms: el retraso de los controles crece para absorberlo.
 

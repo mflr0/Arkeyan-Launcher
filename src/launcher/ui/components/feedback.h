@@ -49,7 +49,7 @@ namespace ui
     unsigned ColorOf(Status status);
     Icon IconOf(Status status); // Busy: a spinner is drawn instead
     // The shape alone, `size` points, in the status's colour: its icon (IconOf), or `icon` (a state's own: a disc, an update);
-    // Busy turns the loader.
+    // the loader (Busy's, or Icon::Loader in another status's colour) turns.
     void DrawStatusIcon(ImDrawList* draw, Status status, ImVec2 centre, float size);
     void DrawStatusIcon(ImDrawList* draw, Status status, Icon icon, ImVec2 centre, float size);
     // The icon and the text in a tinted pill, PillHeight high (`icon`: the state's own, else the status's).
