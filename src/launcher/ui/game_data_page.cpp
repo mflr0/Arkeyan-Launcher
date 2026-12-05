@@ -95,12 +95,21 @@ namespace launcher_ui
         }
     }
 
+    bool App::CopyInUse() const
+    {
+        return m_s->copyJob.Running() || Installing() || m_s->portableJob.Running() ||
+               m_session.Running() == m_s->game.id;
+    }
+
     void App::RemoveCopy()
     {
-        if (m_s->copyJob.Running())
+        if (CopyInUse())
             return;
         if (m_s->fromCopy && m_s->discCheck.Running())
-            m_s->discCheck.Cancel(); // it reads the copy
+        {
+            m_s->discCheck.Cancel(); // it reads the copy: it stops before the files go
+            FinishDiscCheck();
+        }
         const std::filesystem::path folder = GameFileOf(m_s->game.id, "gamedata");
         const uint64_t size = m_s->copy.total;
         std::string error;
@@ -129,10 +138,12 @@ namespace launcher_ui
             options.disabled = disabled;
             return options;
         };
-        auto remove = [](const char* hint) {
+        const bool inUse = CopyInUse();
+        auto remove = [inUse](const char* hint) {
             ui::ButtonOptions options;
             options.kind = ui::ButtonKind::Danger;
             options.hold = true;
+            options.disabled = inUse;
             options.tooltip = hint;
             return options;
         };
