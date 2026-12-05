@@ -4,6 +4,8 @@
 // KeyCap and PadLegend.
 #include "launcher/ui/components/core.h"
 #include "launcher/ui/components/navigation_model.h"
+#include <functional>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -16,6 +18,20 @@ namespace ui
     ImVec2 DrawBadge(
         ImDrawList* draw, ImVec2 at, const char* text, unsigned fill, unsigned ink = 0); // returns its size
     void Badge(const char* text, unsigned fill, unsigned ink = 0); // at the cursor, as an item
+    // ---- MarkBadge: a badge with a mark before its word (an element's icon, a version's mark), on a tint of its colour. ----
+    // `mark` paints into its icon::Small square at `at`, in `ink` (the word's) when it has one colour; empty: no mark.
+    using BadgeMark = std::function<void(ImDrawList* draw, ImVec2 at, float size, unsigned ink)>;
+    struct MarkBadgeLook
+    {
+        std::optional<unsigned> color; // tinted under the word; none: the plain grey of a Badge on color::Raised
+        std::optional<unsigned> lower; // a second colour below a cut from the top right corner to the bottom left one
+    };
+    ImVec2 MarkBadgeSize(const char* text, bool mark = true);
+    void MarkBadge(
+        const char* text, const BadgeMark& mark, const MarkBadgeLook& look = {}); // at the cursor, as an item
+    // ---- Tag: a quiet word with its colour's dot (a game coming later), height::Small high, not pressable. ----
+    float TagWidth(const char* text);
+    void Tag(const char* text, unsigned dot); // at the cursor, as an item
 
     // ---- Chip: a filter that is on or off (a check when on), or the sort order (an arrow; never removable, never a filter). ----
     enum class ChipKind
@@ -46,12 +62,13 @@ namespace ui
     unsigned ColorOf(Status status);
     Icon IconOf(Status status); // Busy: a spinner is drawn instead
     // The shape alone, `size` points, in the status's colour: its icon (IconOf), or `icon` (a state's own: a disc, an update);
-    // Busy turns the loader.
+    // the loader (Busy's, or Icon::Loader in another status's colour) turns.
     void DrawStatusIcon(ImDrawList* draw, Status status, ImVec2 centre, float size);
     void DrawStatusIcon(ImDrawList* draw, Status status, Icon icon, ImVec2 centre, float size);
     // The icon and the text in a tinted pill, PillHeight high (`icon`: the state's own, else the status's).
     inline constexpr float PillHeight = 24;
     void StatusPill(Status status, const char* text, Icon icon = Icon::None);
+    float StatusPillWidth(const char* text);
     void StatusLine(
         Status status, const char* text, float width = -1, Icon icon = Icon::None); // `icon`: as StatusPill's
 

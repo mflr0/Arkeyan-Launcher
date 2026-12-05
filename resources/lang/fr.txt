@@ -6,6 +6,11 @@
 
 # Components (ui/components): the hold hint, numbers ("." is the decimal mark, "," the thousands separator), dates.
 Hold to confirm	Maintenez pour confirmer
+Latest: {}	Dernière : {}
+Locked	Verrouillé
+{} FPS	{} FPS
+{} of {} G	{} sur {} G
+{} of {} unlocked	{} sur {} débloqués
 {}%	{} %
 .	,
 ,	 
@@ -24,7 +29,6 @@ Check for updates	Rechercher les mises à jour
 Clear the figures	Retirer les figurines
 Game log	Journal du jeu
 Hold to clear the caches.	Maintenez pour vider les caches.
-Launcher settings	Réglages du launcher
 Logs folder	Dossier des journaux
 Open the Toy Box	Ouvrir la Toy Box
 Toy Box	Toy Box
@@ -65,8 +69,10 @@ Automatic	Automatique
 Back	Retour
 Built for this disc.	Construit pour ce disque.
 Button glyphs	Icônes des boutons
+Keyboard and mouse	Clavier et souris
+Shared with Player 1	Partagés avec Joueur 1
+Two people can play with one gamepad.	Jouez à deux avec une seule manette.
 CHECKING...	VÉRIFICATION...
-COMING LATER	BIENTÔT
 Caches cleared	Caches vidés
 Can't read the disc	Disque illisible
 Cancel	Annuler
@@ -224,7 +230,6 @@ Move down	Bas
 Move left	Gauche
 Move right	Droite
 Move up	Haut
-Native PC ports	Portages PC natifs
 Needs your disc	Disque requis
 No backups yet.	Aucune copie de secours pour l'instant.
 No game log yet.	Pas encore de journal du jeu.
@@ -252,7 +257,6 @@ Edge smoothing	Lissage des bords
 FXAA also softens texture detail; Gentle keeps more of it.	Le FXAA adoucit aussi le détail des textures ; Doux en garde davantage.
 Gentle	Doux
 PLAY	JOUER
-PLAY WITH	JOUER AVEC
 Play {}	Jouer à {}
 Play {} with Arkeyan Launcher	Jouer à {} avec Arkeyan Launcher
 Plug in the portal, then test it.	Branchez le portail, puis testez-le.
@@ -454,7 +458,7 @@ Working	En cours
 Wrong disc	Mauvais disque
 Xbox One / Series	Xbox One / Series
 Xbox portal	Portail Xbox
-YOUR GAMES	VOS JEUX
+Your games	Vos jeux
 Zoom: automatic	Zoom : automatique
 Zoom: {:g}%	Zoom : {:g} %
 about {0} h {1:02} min left	environ {0} h {1:02} min restantes
@@ -489,20 +493,22 @@ nothing yet	0 octet
 # The Collection page, the figure sheet, Add a figure and Manage
 {} backup	{} copie
 {} backups	{} copies
-What it wears in the game	Ce qu'il porte dans le jeu
+As {} gives one	Comme {} le donne
 level {} · {} gold	niveau {} · {} or
 maximum level	niveau maximum
-{} XP · {}	{} XP · {}
-{} to level {}	{} avant le niveau {}
+{} XP	{} XP
+{} XP to level {}	{} XP avant le niveau {}
 {} · {}	{} · {}
-{} · {} played	{} · {} de jeu
+last played in {}: {}	dernière partie dans {} : {}
+never played in a game	jamais jouée dans un jeu
  (replaces {})	 (remplace {})
 0 to {}	0 à {}
 1 to {}	1 à {}
-16 characters at most	16 caractères au maximum
+The name the game shows, up to 16 characters	Le nom affiché par le jeu, 16 caractères au maximum
 Add a figure	Ajouter une figurine
 Collection	Collection
 Empty: the toy's name	Vide : le nom du jouet
+Name in the lists	Nom dans les listes
 Experience	Expérience
 Figure sheet	Fiche
 Hold to move them to the trash.	Maintenez pour les mettre à la corbeille.
@@ -542,6 +548,7 @@ Back up now	Sauvegarder maintenant
 Backed up	Sauvegardé
 Backup restored	Copie restaurée
 Backups	Copies de secours
+{} · last: {}	{} · dernière : {}
 Choose	Choisir
 Choose a figure for {}	Choisir une figurine pour {}
 Pick a figure.	Choisissez une figurine.
@@ -595,7 +602,7 @@ imported	importée
 portal	du portail
 Fire	Feu
 Flocked	Floqué
-For {}	Pour {}
+Search toys	Rechercher des jouets
 Giants	Géants
 Glow in the Dark	Phosphorescent
 Gold	Or
@@ -652,6 +659,8 @@ No hat	Sans chapeau
 None	Aucun
 None yet	Aucune pour l'instant
 Not for {}	Pas pour {}
+Not on the portal	Pas sur le portail
+On the portal for	Sur le portail pour
 Not for this game	Pas pour ce jeu
 Nothing for this seat yet	Rien pour cette place pour l'instant
 Blank figures from old versions. Tidy trashes them.	Figurines vierges d'anciennes versions. Ranger les met à la corbeille.
@@ -921,8 +930,6 @@ Running	En cours
 Achievements	Succès
 Hidden achievement	Succès caché
 Appears once the game's disc is checked.	Apparaît une fois le disque du jeu vérifié.
-{} of {} unlocked · {} of {} G	{} sur {} débloqués · {} sur {} G
-Play time: {}	Temps de jeu : {}
 {}/{} achievements	{}/{} succès
 In the launcher	Dans le launcher
 Discord	Discord
@@ -1014,17 +1021,6 @@ Wheel down	Molette vers le bas
 # The navigation model (docs/launcher_ui.md): the pad legend's hints.
 Pages	Pages
 Other seat	Autre place
-0%	0 %
-10%	10 %
-20%	20 %
-30%	30 %
-40%	40 %
-50%	50 %
-60%	60 %
-70%	70 %
-80%	80 %
-90%	90 %
-100%	100 %
 Files missing or changed	Fichiers manquants ou modifiés
 The game tools are missing a file: {}	Il manque un fichier aux outils du jeu : {}
 A file of the game tools was changed: {}	Un fichier des outils du jeu a été modifié : {}
@@ -1091,6 +1087,9 @@ HD textures stopped	Textures HD interrompues
 The HD textures weren't made.	Les textures HD n'ont pas pu être créées.
 The HD textures stopped before they were made.	La création des textures HD s'est arrêtée avant la fin.
 Wait for the HD textures to finish	Attendez la fin des textures HD
+Wait for the game tools to be repaired	Attendez la fin de la réparation des outils du jeu
+Wait for Arkeyan Launcher's update to finish	Attendez la fin de la mise à jour d'Arkeyan Launcher
+Wait for the game tools to finish downloading	Attendez la fin du téléchargement des outils du jeu
 These game tools can't make the HD textures. Update them first.	Ces outils de jeu ne savent pas créer les textures HD. Mettez-les d'abord à jour.
 Making the HD textures	Création des textures HD
 # The library's level, seat, sort and count texts (collection_page.cpp).
@@ -1286,12 +1285,13 @@ Couldn't read your picture; choose it again in your profile.	Impossible de lire 
 Couldn't read your saves; check that their folder is accessible.	Impossible de lire vos sauvegardes ; vérifiez l'accès à leur dossier.
 Couldn't restore the session's saves or figures; check the data folder and restart.	Impossible de récupérer les sauvegardes ou figurines de la partie ; vérifiez le dossier de données et redémarrez.
 Couldn't start the online game; check your game installation and try again.	Impossible de lancer la partie en ligne ; vérifiez l'installation du jeu et réessayez.
-Game default	Choix du jeu
 Host	Héberger
 Join	Rejoindre
 Leave	Quitter
 Online	En ligne
+Online room	Salon en ligne
 Online with {}	En ligne avec {}
+Online · {}	En ligne · {}
 A player couldn't join: {}	Un joueur n'a pas pu rejoindre le salon : {}
 Both choose the same game, then try again.	Choisissez tous les deux le même jeu, puis réessayez.
 Both update the launcher in Settings, then try again.	Mettez tous les deux le launcher à jour dans Réglages, puis réessayez.
@@ -1300,8 +1300,9 @@ Check that you both have the same game, disc and launcher.	Vérifiez que vous av
 Check that your friend's room is open: they pressed HOST A ROOM.	Vérifiez que le salon de votre ami est ouvert : votre ami a appuyé sur HÉBERGER UN SALON.
 Choose figures	Choisir les figurines
 Choose your figures and press I'm ready. Your friend starts the game.	Choisissez vos figurines et appuyez sur « Je suis prêt ». Votre ami lance le jeu.
-Connection: {} · {} ms · input delay 1 frame	Connexion : {} · {} ms · retard des commandes de 1 image
-Connection: {} · {} ms · input delay {} frames	Connexion : {} · {} ms · retard des commandes de {} images
+Connection	Connexion
+{} ms round trip · input delay 1 frame	aller-retour de {} ms · retard des commandes de 1 image
+{} ms round trip · input delay {} frames	aller-retour de {} ms · retard des commandes de {} images
 Cross-platform sessions	Parties entre systèmes
 Details for your router	Détails pour votre box
 Everyone is ready: press Start.	Tout le monde est prêt : appuyez sur Lancer.
@@ -1324,10 +1325,9 @@ No figures on the portal yet	Aucune figurine sur le portail pour l'instant
 Not in the same home? Their router may block it: their room shows them how to fix it.	Vous n'êtes pas dans le même logement ? La box de votre ami bloque peut-être la connexion : son salon lui indique comment résoudre le problème.
 Not ready	Pas prêt
 On the game's page, in place of PLAY.	Sur la page du jeu, à la place de JOUER.
-On the portal: {}	Sur le portail : {}
+On your portal	Sur votre portail
+On their portal	Sur son portail
 Online play needs the same edition of the disc on both computers, for example both USA.	Pour jouer en ligne, les deux ordinateurs doivent utiliser la même édition du disque, par exemple USA pour les deux.
-Online: you join your friend's room · Change	En ligne : vous rejoignez le salon de votre ami · Modifier
-Online: you open a room for a friend · Change	En ligne : vous ouvrez un salon pour un ami · Modifier
 Open my router automatically	Ouvrir ma box automatiquement
 Open my router automatically asks your router with UPnP or NAT-PMP.	« Ouvrir ma box automatiquement » envoie une demande à votre box avec UPnP ou NAT-PMP.
 Open or join a room again to play.	Ouvrez ou rejoignez à nouveau un salon pour jouer.
@@ -1373,7 +1373,7 @@ Your game versions differ	Vos versions du jeu diffèrent
 Your games don't match	Vos jeux ne correspondent pas
 Your launchers aren't the same version	Vos launchers ne sont pas de la même version
 Your router lets friends in from anywhere.	Votre box laisse entrer vos amis d'où qu'ils soient.
-slow	lente
+Slow	Lente
 Port	Port
 Start	Lancer
 The connection failed; open or join a room again.	La connexion a échoué ; ouvrez ou rejoignez un salon.
@@ -1390,7 +1390,9 @@ Your room	Votre salon
 Your rooms aren't compatible; update both launchers.	Vos salons ne sont pas compatibles ; mettez les deux launchers à jour.
 Your saves exceed 64 MB; remove unused saves first.	Vos sauvegardes dépassent 64 Mo ; supprimez celles que vous n'utilisez plus.
 Your systems differ; both players must allow cross-platform sessions.	Vos systèmes diffèrent ; vous devez tous les deux autoriser les parties entre systèmes.
-{} FPS · Text: {} · Voices: {}	{} FPS · Texte : {} · Voix : {}
+Your game: {} FPS	Votre jeu : {} FPS
+Your game: {} FPS · text and voices in {}	Votre jeu : {} FPS · textes et voix en {}
+Your game: {} FPS · text in {}, voices in {}	Votre jeu : {} FPS · textes en {}, voix en {}
 This port isn't valid; choose a number from 1 to 65535.	Ce port n'est pas valide ; choisissez un nombre de 1 à 65535.
 The games lost sync; reopen the room and try again	Les jeux se sont désynchronisés ; rouvrez le salon et réessayez
 Your frame rates differ; choose the same frame rate	Vos fréquences d'images diffèrent ; choisissez la même fréquence
@@ -1413,7 +1415,6 @@ Your router didn't let your friend in by itself, so a friend elsewhere can't joi
 Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 too.	Votre box ne s'est pas ouverte, ce code utilise donc l'IPv6. Il marche si la connexion de votre ami a aussi l'IPv6.
 Your router isn't opened automatically: to join over the internet, a friend elsewhere needs the port opened.	Votre box ne s'ouvre pas automatiquement : pour vous rejoindre par internet, un ami ailleurs a besoin que le port soit ouvert.
 {} (you)	{} (vous)
-Not ready yet: choosing their figures	Pas encore prêt : choisit ses figurines
 A room code is needed	Un code de salon est nécessaire
 An address alone can't open a room any more: ask your friend for the room code.	Une adresse seule ne suffit plus pour entrer : demandez le code du salon à votre ami.
 Copy the whole room code from your friend's room: letters and digits in groups of four.	Copiez le code entier du salon de votre ami : lettres et chiffres par groupes de quatre.
@@ -1429,9 +1430,9 @@ Your game stopped during the session. Play together again from where you saved.	
 {}'s PC played this game at about {} FPS: the session will go at that pace.	Le PC de {} a joué à ce jeu à environ {} FPS : la session ira à ce rythme.
 This connection is very slow: the game will be slow to answer your buttons.	Cette connexion est très lente : le jeu répondra lentement à vos boutons.
 Your PC played this game at about {} FPS: the session will go at that pace.	Votre PC a joué à ce jeu à environ {} FPS : la session ira à ce rythme.
-perfect	parfaite
-playable	jouable
-very slow	très lente
+Perfect	Parfaite
+Playable	Jouable
+Very slow	Très lente
 Testing the connection with your friend...	Test de la connexion avec votre ami...
 The round trip varies by {} ms: the input delay grows to absorb it.	Le temps d'aller-retour varie de {} ms : le retard des commandes augmente pour l'absorber.
 

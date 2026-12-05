@@ -202,6 +202,13 @@ namespace launcher_ui
             Toast(Tr("Wait for the HD textures to finish"), ui::ToastKind::Error);
             return;
         }
+        if (KitChangingFirst())
+            return;
+        if (KitDownloadBusy(*m_s))
+        {
+            Toast(Tr("Wait for the game tools to finish downloading"), ui::ToastKind::Error);
+            return;
+        }
         if (!UpdatingAll() && DefenderNoticeFirst([this] { StartInstall(); }))
             return;
         if (GamesFolderMissingFirst([this] { StartInstall(); })) // an unplugged drive: never built somewhere else
@@ -247,6 +254,14 @@ namespace launcher_ui
 
     void App::ContinueInstall()
     {
+        // StartInstall refuses while tools download; past a disc check, one may have started since: wait for it, as
+        // its kit may serve this game too.
+        if (KitDownloadBusy(*m_s))
+        {
+            m_s->kitWaiting = true;
+            m_s->kitStep = { "kit", "Downloading the game tools", SDL_GetTicks(), 0 };
+            return; // PollInstall goes on
+        }
         if (KitNeedsFetch(*m_s))
         {
             if (const GameUpdate* pending = PendingUpdate(*m_s))
@@ -261,9 +276,9 @@ namespace launcher_ui
     {
         m_s->installer.Cancel();
         m_s->kitDownload.Cancel();
-        if (m_s->installAfterCheck) // the check goes on for the Disc tab; the install stops here
+        if (m_s->installAfterCheck || m_s->kitWaiting) // the check goes on for the Disc tab; the install stops here
         {
-            m_s->installAfterCheck = m_s->checkUsed = m_s->installView = false;
+            m_s->installAfterCheck = m_s->kitWaiting = m_s->checkUsed = m_s->installView = false;
             Toast(Tr("Installation canceled"), ui::ToastKind::Info);
         }
     }
@@ -382,6 +397,11 @@ namespace launcher_ui
             Toast(Tr("These game tools can't find editions: update them"), ui::ToastKind::Error);
             return;
         }
+        if (KitDownloadBusy(*m_s))
+        {
+            Toast(Tr("Wait for the game tools to finish downloading"), ui::ToastKind::Error);
+            return;
+        }
         m_s->editionAfterKit = true;
         m_s->kitTag = WantedKitTag(*m_s);
         m_s->kitDownload.Start(
@@ -463,6 +483,13 @@ namespace launcher_ui
 
     InstallProgress App::InstallSnapshotAfterCheck(GameSlot& slot, size_t logTail)
     {
+        if (slot.kitWaiting)
+        {
+            InstallProgress progress;
+            progress.steps.push_back(slot.kitStep);
+            progress.state = InstallProgress::State::Running;
+            return progress;
+        }
         if (slot.kitUsed)
         {
             KitDownloader::Snapshot_ kit = slot.kitDownload.Snapshot();
@@ -500,6 +527,16 @@ namespace launcher_ui
             m_s->installPastCheck = SDL_GetTicks() + 1000;
             if (!PlatformProcessAlive(m_s->installPastPid))
                 m_s->installPastPid = 0;
+        }
+        if (m_s->kitWaiting)
+        {
+            if (!KitDownloadBusy(*m_s))
+            {
+                m_s->kitWaiting = false;
+                RefreshInstall(); // the kit just downloaded may build this game too
+                ContinueInstall();
+            }
+            return;
         }
         if (m_s->kitUsed && m_s->kitError.empty() && m_s->installView && !m_s->installer.Running() &&
             m_s->kitStep.endedAt == 0)
@@ -541,6 +578,8 @@ namespace launcher_ui
             if (m_s->kit && m_s->kit->gamesFolder)
                 m_config["install." + m_s->installSha]["games_folder"] = "1";
             SetInstallState(m_s->installSha, nullptr);
+            if (!AnyInstalling() && !AnyHdTextures()) // else the older kits go after a later install
+                RemoveOlderKits(m_s->installer.KitFolder());
             // What the install wrote, for the file check at the next starts.
             m_integrity.WriteGameList(GameInstallFolder(m_s->installSha), datadir::FromText(progress.runtime));
             std::erase_if(m_findings, [&](const IntegrityFinding& finding) { return finding.id == m_s->game.id; });

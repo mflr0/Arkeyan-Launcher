@@ -360,6 +360,22 @@ namespace ui
 
     // ---- Toggle, Checkbox, Radio, Slider ---------------------------------------------------------------------------
 
+    namespace
+    {
+        // A slider's knob: a light piece on the ink line, the part one moves (the only ink among the launcher's own
+        // controls). Pressed, it sinks into its offset, as the main action does.
+        void Knob(ImDrawList* draw, ImVec2 centre, float side, bool pressed)
+        {
+            // Circles, not InkUnder / InkEdge's rounded squares: at this size their corners would show as an octagon. The
+            // light face over a whole ink disc, no ring on its edge: no rim of light outside the ink.
+            const float sink = pressed ? ink::SmallOffset : 0, r = side / 2;
+            const ImVec2 at(std::round(centre.x), std::round(centre.y) + sink);
+            draw->AddCircleFilled(ImVec2(at.x, at.y + ink::SmallOffset - sink), r, Col(color::InkLine));
+            draw->AddCircleFilled(at, r, Col(color::InkLine));
+            draw->AddCircleFilled(at, r - stroke::Ink, Col(color::Ink));
+        }
+    }
+
     bool Toggle(const char* label, bool* value, bool disabled)
     {
         const float h = height::Small, w = std::round(h * 1.75f);
@@ -488,12 +504,10 @@ namespace ui
             ImVec2(at.x, mid - track / 2), ImVec2(at.x + width, mid + track / 2), Col(color::Inset), track / 2);
         draw->AddRect(
             ImVec2(at.x, mid - track / 2), ImVec2(at.x + width, mid + track / 2), Col(color::Edge), track / 2);
-        draw->AddRectFilled(
-            ImVec2(at.x, mid - track / 2), ImVec2(x, mid + track / 2), Col(color::AccentFill), track / 2);
         const bool lit = state.hovered || state.pressed;
-        draw->AddCircleFilled(ImVec2(x, mid), knob * (state.pressed ? 1.1f : 1.0f),
-            Col(lit ? color::AccentFillHover : color::AccentFill), 24);
-        draw->AddCircle(ImVec2(x, mid), knob, Col(color::AccentFillPressed), 24, stroke::Hairline);
+        draw->AddRectFilled(ImVec2(at.x, mid - track / 2), ImVec2(x, mid + track / 2),
+            Col(lit ? color::AccentFillHover : color::AccentFill), track / 2);
+        Knob(draw, ImVec2(x, mid), 2 * knob, state.pressed);
         if (options.showValue)
         {
             const std::string shown = fmt::format("{}", *value);

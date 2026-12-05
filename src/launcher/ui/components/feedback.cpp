@@ -59,6 +59,103 @@ namespace ui
         ImGui::Dummy(DrawBadge(ImGui::GetWindowDrawList(), at, text, fill, ink));
     }
 
+    namespace
+    {
+        // The light tint of `rgb` a mark badge is filled with (as a status pill's).
+        unsigned BadgeTint(unsigned rgb) { return Mix(color::Surface, rgb, 0.24f); }
+
+        // The part of the convex `shape` on one side of the line through `a` and `b` (`keep` its side's sign).
+        std::vector<ImVec2> CutConvex(const std::vector<ImVec2>& shape, ImVec2 a, ImVec2 b, float keep)
+        {
+            auto side = [&](ImVec2 p) { return keep * ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)); };
+            std::vector<ImVec2> out;
+            for (size_t i = 0; i < shape.size(); i++)
+            {
+                const ImVec2 p = shape[i], q = shape[(i + 1) % shape.size()];
+                const float sp = side(p), sq = side(q);
+                if (sp >= 0)
+                    out.push_back(p);
+                if ((sp < 0) != (sq < 0))
+                {
+                    const float t = sp / (sp - sq);
+                    out.emplace_back(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t);
+                }
+            }
+            return out;
+        }
+    }
+
+    ImVec2 MarkBadgeSize(const char* text, bool mark)
+    {
+        const ImVec2 plain = BadgeSize(text);
+        return mark ? ImVec2(std::ceil(plain.x - space::XS + space::XXS + icon::Small + space::XXS), plain.y) : plain;
+    }
+
+    void MarkBadge(const char* text, const BadgeMark& mark, const MarkBadgeLook& look)
+    {
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        const ImVec2 at = ImGui::GetCursorScreenPos(), size = MarkBadgeSize(text, bool(mark)),
+                     end(at.x + size.x, at.y + size.y);
+        const float r = size.y / 2;
+        const unsigned fill = look.color ? BadgeTint(*look.color) : color::Raised;
+        if (look.lower)
+        {
+            // The pill's outline as a convex polygon, each colour on its side of the diagonal.
+            draw->PathRect(at, end, r);
+            const std::vector<ImVec2> pill(draw->_Path.Data, draw->_Path.Data + draw->_Path.Size);
+            draw->PathClear();
+            const ImVec2 topRight(end.x, at.y), bottomLeft(at.x, end.y);
+            for (auto [part, rgb] : { std::pair{ CutConvex(pill, topRight, bottomLeft, 1), fill },
+                     std::pair{ CutConvex(pill, topRight, bottomLeft, -1), BadgeTint(*look.lower) } })
+                if (part.size() >= 3)
+                    draw->AddConvexPolyFilled(part.data(), int(part.size()), Col(rgb));
+        }
+        else
+            draw->AddRectFilled(at, end, Col(fill), r);
+        if (look.color)
+            draw->AddRect(ImVec2(at.x + 0.5f, at.y + 0.5f), ImVec2(end.x - 0.5f, end.y - 0.5f),
+                Col(look.lower ? Mix(*look.color, *look.lower, 0.5f) : *look.color, 0.5f), r, 0, stroke::Hairline);
+        const unsigned ink = BestInk(fill);
+        float x = at.x + space::XS;
+        if (mark)
+        {
+            mark(draw, ImVec2(at.x + space::XXS, std::round(at.y + (size.y - icon::Small) / 2)), float(icon::Small),
+                ink);
+            x = at.x + space::XXS + icon::Small + space::XXS;
+        }
+        PushText(TextStyle::Caption, true);
+        DrawText(draw, ImVec2(x, at.y + space::XXS / 2), Col(ink), text);
+        PopText();
+        ImGui::Dummy(size);
+    }
+
+    // ---- Tag -------------------------------------------------------------------------------------------------------
+
+    namespace
+    {
+        constexpr float TagDot = space::XS; // the dot's diameter
+    }
+
+    float TagWidth(const char* text)
+    {
+        return std::ceil(space::S + TagDot + space::XS + TextSize(TextStyle::Caption, text).x + space::S);
+    }
+
+    void Tag(const char* text, unsigned dot)
+    {
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        const ImVec2 at = ImGui::GetCursorScreenPos(), end(at.x + TagWidth(text), at.y + height::Small);
+        const float mid = std::round((at.y + end.y) / 2);
+        draw->AddRectFilled(at, end, Col(color::Surface), height::Small / 2);
+        draw->AddRect(at, end, Col(color::Hairline), height::Small / 2, 0, stroke::Hairline);
+        draw->AddCircleFilled(ImVec2(at.x + space::S + TagDot / 2, mid), TagDot / 2, Col(dot));
+        PushText(TextStyle::Caption);
+        DrawText(draw, ImVec2(at.x + space::S + TagDot + space::XS, std::round(mid - CapMiddle(TextStyle::Caption))),
+            Col(color::InkSoft), text);
+        PopText();
+        ImGui::Dummy(ImVec2(end.x - at.x, end.y - at.y));
+    }
+
     // ---- Chip ------------------------------------------------------------------------------------------------------
 
     bool Chip(const char* label, const ChipOptions& options)
@@ -146,19 +243,23 @@ namespace ui
 
     void DrawStatusIcon(ImDrawList* draw, Status status, Icon icon, ImVec2 centre, float size)
     {
-        if (status == Status::Busy)
+        if (status == Status::Busy || icon == Icon::Loader)
             DrawSpinner(draw, centre, size, Col(ColorOf(status)));
         else
             DrawIcon(draw, icon, centre, size, Col(ColorOf(status)));
     }
 
-    void StatusPill(Status status, const char* text, Icon icon)
+    float StatusPillWidth(const char* text)
     {
         // [XS] icon [XXS] text [XS + 2]: the icon's own margin (Lucide's 2 of 24) evens the ends.
+        return std::ceil(
+            space::XS + icon::Small + space::XXS + TextSize(TextStyle::Caption, text, nullptr, true).x + space::XS + 2);
+    }
+
+    void StatusPill(Status status, const char* text, Icon icon)
+    {
         const float iconSize = icon::Small, h = PillHeight;
-        const float textW = TextSize(TextStyle::Caption, text, nullptr, true).x;
-        const ImVec2 min = ImGui::GetCursorScreenPos(),
-                     max(min.x + std::ceil(space::XS + iconSize + space::XXS + textW + space::XS + 2), min.y + h);
+        const ImVec2 min = ImGui::GetCursorScreenPos(), max(min.x + StatusPillWidth(text), min.y + h);
         ImGui::Dummy(ImVec2(max.x - min.x, h));
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const unsigned tone = ColorOf(status);

@@ -44,7 +44,7 @@ component has becomes a component (or an option of one) first, with its states d
   and the figure engine.
 - `src/shared/collection/` and `src/shared/figures/` - ArkeyanRuntime's collection library (copied by `tools/sync_collection.sh`:
   tag, crypto, catalogue, folder, locks, backups) and the launcher's `figure_icons` (generated icons and their `IconStyle`).
-- `lib/` - third-party code (SDL, Dear ImGui, XenonRecomp as submodules; stb and miniz vendored).
+- `lib/` - third-party code (SDL, Dear ImGui, XenonRecomp, zstd as submodules; stb and miniz vendored).
 - `resources/fonts/` - licensed fonts (Bungee, Outfit) with their OFL licenses; they are also built into the executable.
 - `docs/settings.md` - the settings file the launcher writes and the game reads.
 
@@ -57,16 +57,17 @@ order and the page legend belong to the same page as before.
 ## Tokens
 All in `tokens.h`, namespace `ui`. Sizes are launcher points (the window scales them, "Size on high-DPI screens").
 
-**Type: five styles** (`ui::TextStyle`, `ui::Text`, `ui::PushText`). Caption, Body and Label are Outfit; Title and Display are
-Bungee, which shows every word in capitals.
+**Type: five styles** (`ui::TextStyle`, `ui::Text`, `ui::PushText`). Caption, Body, Label and Title are Outfit; Display is
+Bungee, which shows every word in capitals. Bungee is kept for what is loud: page titles, the launcher's name, a game's name
+and the main action's label (`type::Action` 24).
 
 | Style | Size | Font | For |
 |---|---|---|---|
 | `Caption` | 14 | Outfit (SemiBold on badges, chips, key caps) | hints, status lines, badges, a card's meta: the smallest text there is |
 | `Body` | 17 | Outfit; buttons in SemiBold | sentences, button labels, fields, menus, list rows |
 | `Label` | 20 | Outfit SemiBold | what leads a row: a game in the sidebar, tabs, a big button's label |
-| `Title` | 24 | Bungee | section and dialog titles, the main action's label |
-| `Display` | 34 | Bungee | page titles |
+| `Title` | 20 | Outfit SemiBold | section, card and dialog titles, in sentence case ("Games", "On the portal") |
+| `Display` | 34 | Bungee | page titles; at `type::Action` 24 the main action's label |
 
 The old sizes map onto them: 12, 13 and 14 (`CaptionSize`, `SmallSize - 1`, `SmallSize`, `VersionSize`) are Caption; 16
 and 17 (`SidebarSmallSize`, `TextSize`) Body (the sidebar's status: Caption); 19 and 20 (`SidebarTextSize`) Label; 22, 26 and 28
@@ -82,8 +83,10 @@ margins, before a section, between tabs; was `TabGap` 34), `XXL` 48 (an empty st
 `RadiusLarge`). Chips, pills, badges, toggles, progress bars and icon buttons have round ends (height / 2).
 
 **Hero** (`ui::hero`): `Title` 96 and `TitleWidth` 560 for the fallback game name, `LogoHeight` 144, `PanelWidth` 400 and
-`PanelMinWidth` 264, `PanelHeight` 280 and `CompactPanelHeight` 320. These sizes let the approved two-column composition fit the smallest window; existing fonts,
-colours, radii, spacing and control heights are reused. No palette token is added.
+`PanelMinWidth` 264, `PanelHeight` 336 and `CompactPanelHeight` 376 (the portal's card: its seats, the Toy Box's button,
+the portal's line; taller when the game has more seats than fit at 36 points a row, `CollectionPage::HeroPortalHeight`:
+424 for SuperChargers' six, 468 for Imaginators' seven), `StepsHeight` 280 and `CompactStepsHeight` 320 (the three steps' card, before a disc). These sizes let the
+two-column composition fit the smallest window.
 
 **Heights** (`ui::height`). `Small` 32 (chips, pills, compact buttons, the toggle, a select's rows), `Normal` 40 (buttons,
 fields, selects, tabs, segmented controls, one-line list rows), `Large` 56 (list rows with a subtitle, the sidebar's rows,
@@ -91,7 +94,15 @@ settings rows, big buttons; was `GameRowH`), `Main` 64 with `MainWidth` 300 and 
 `PlayButtonH/W`, `PlayGearW`). `Mark` 22 (a checkbox, a radio, a slider's knob), `SettingControl` 320 (a settings row's control column). `ui::width::Page` 940 is a settings page's column.
 
 **Lines** (`ui::stroke`). `Hairline` 1 (card edges, dividers), `Edge` 1.5 (what shows a state: a toggle's track, a danger
-button, a field being edited), `Selection` 3 (the line under the selected tab, the bar of a selected row; was `TabUnderlineH`).
+button, a field being edited), `Selection` 3 (the line under the selected tab, the bar of a selected row; was `TabUnderlineH`),
+`Ink` 1 (the ink line).
+
+**The ink line** (`ui::ink`, `color::InkLine` 0A0C11): what comes from the games (Home's cards, the next step's card, the main
+action, a game's tile, a figure's medallion on the portal) has a 1-point ink edge drawn inside its face (`ui::InkEdge`) and a
+flat ink offset under it, no blur (`ui::InkUnder`): `Offset` 2, `SmallOffset` 1 under what is under 48 points. Pressed, the main
+action sinks 1 point into its offset; under the pointer a card rises 1 point from it. The launcher's own controls (buttons,
+fields, menus) have no ink: they stay flat greys with a hairline, but for the knob one moves on a slider: a light piece on the ink
+line (`SmallOffset`) that sinks into it when pressed.
 
 **Icons** (`ui::icon`). One family, **Lucide** (ISC, https://lucide.dev): outlined, round ends, its stroke 1/12 of the icon's
 size. `Small` 16 on a line of Caption or Body text (a state, a pill, a chip, a select's chevron, a menu's check), `Normal` 20
@@ -100,8 +111,8 @@ size. `Small` 16 on a line of Caption or Body text (a state, a pill, a chip, a s
 turns Lucide's loader. The icons come from `resources/fonts/Lucide.ttf`, Lucide's icon font cut down to the icons used and
 built into the executable (`cmake/embed_fonts.cmake`); to add one, put its Lucide name in `tools/lucide_subset.py`'s list, run
 `python3 tools/lucide_subset.py <the lucide-static npm package, untarred>` (it rewrites the font and
-`components/lucide.h`), then map it in `DrawIcon` (`components/core.cpp`). The speaker uses `volume-2` and `volume-x`; a key or button back to the global one, `rotate-ccw`. Nothing is drawn by hand but the GitHub mark (Lucide
-has no brand marks).
+`components/lucide.h`), then map it in `DrawIcon` (`components/core.cpp`). The speaker uses `volume-2` and `volume-x`; a key or button back to the global one, `rotate-ccw`. Drawn by hand on Lucide's 24-point grid: the chest
+(`Icon::Chest`, Lucide has none), Stop and Monitor; and the GitHub mark (Lucide has no brand marks).
 
 **Text lines** (`ui::CapMiddle`, `ui::CapTop`, `ui::Baseline`). What is centred is the capitals: a line of text beside an
 icon or in a control has its capitals' middle on the icon's centre or the control's middle; two sizes on one line share a
@@ -109,7 +120,7 @@ baseline (a name and its note, a label and its pad button); lines stacked in a r
 hint) are centred from the first line's capitals to the last one's baseline.
 
 **Focus** (`ui::focus`). One ring around every focusable control: `Width` 3, `Offset` 3 (the gap), in `Context::accent`:
-the shown game's colour on its pages (Spyro's Adventure's blue, Giants' gold, Swap Force's green: `GameStyle::glow`), the
+the shown game's colour on its pages (Spyro's Adventure's blue, Giants' gold, Swap Force's green: `GameStyle::fill`), the
 launcher's blue elsewhere. It shows only with the keyboard or the pad: the pointer moving, pressing or scrolling hides it
 (`App::HandleEvent`), the next key or button that moves the focus shows it. Never on what is not pressed (the sidebar's
 title is a link for the pointer only, not a stop). A page's first stop is its main action: Home, its top button, else the card of the game
@@ -119,18 +130,19 @@ shown last; the game page, the main action; a settings page, its selected tab.
 
 | Role | Token | Value | Use |
 |---|---|---|---|
-| Surfaces | `Inset`, `Surface`, `Raised` (+ `Hover`, `Pressed`) | 1C1C21, 26262C, 3A3A42 | fields; cards; buttons and menus |
-| On the art | `OverArt` (+ `Hover`, `Pressed`), `OverArtEdge` | 2C2C34, 50505E | buttons on the game's art and the band |
-| Lines | `Hairline`, `Edge` | 4A4A55, 7A7A88 | decoration; what shows a state (3:1 on the surfaces) |
-| Text | `Ink`, `InkSoft`, `Dim` | F4F4F6, D0D0D8, B8B8C4 | body; secondary; hints and disabled labels |
+| Page | `PageFill` (`launcher_theme.h`) | 13161D | every page but a game's, flat |
+| Surfaces | `Inset`, `Surface`, `Raised` (+ `Hover`, `Pressed`) | 0E1117, 1B1F28, 252A35 (2B3140, 323948) | fields; cards and the sidebar; buttons and menus |
+| On the art | `OverArt` (+ `Hover`, `Pressed`), `OverArtEdge` | 1B1F28 (2D3340, 14171E), 343A47 | buttons on the game's art |
+| Lines | `Hairline`, `Edge`, `InkLine` | 2E333E, 6A7387, 0A0C11 | decoration; what shows a state (3:1 on the surfaces); the ink line |
+| Text | `Ink`, `InkSoft`, `Dim` | F3F5F9, C2C8D4, 9099AB | body; secondary; hints and disabled labels |
 | Accent | `AccentFill` (+ `Hover`, `Pressed`), `OnAccent` | 6BBAFF, 8ECBFF, 2F86E0; 0A1B33 | primary buttons, on states, selections; its ink |
 | Meaning | `Info`, `Success`, `Warning`, `Danger` | 6BBAFF, 48D17A, FFC65C, FF817A | status icons and words, toast rings, danger edges |
-| Danger fill | `DangerFill` (+ `Hover`, `Pressed`) | 6B4345 | a danger button (Danger mixed 32 % into the surface) |
-| Selection | `Selected` | F08A12 | the bar of a selected row (the sidebar's orange) |
-| Scrim | `Scrim` at `elevation::ScrimAlpha` 150 | 0B0F2E | behind a dialog |
+| Danger fill | `DangerFill` (+ `Hover`, `Pressed`) | 3A2A30 (47323A, 2F2328) | a danger button, with a Danger edge |
+| Selection | `Selected` | 6BBAFF | the bar of a selected row that is not a game's (a game's row: its colour) |
+| Scrim | `Scrim` at `elevation::ScrimAlpha` 150 | 0E1117 | behind a dialog; the shades over a painting |
 
 **Elevation** (`ui::elevation`): `Flat` (on the page), `Card` (Surface at 235 alpha, a 1.5-point hairline), `Raised`
-(Raised at 245, a hairline, a soft shadow: menus, tooltips, toasts), `Overlay` (Surface at 250, over the scrim: dialogs).
+(Raised at 245, a hairline: menus, tooltips, toasts), `Overlay` (Surface at 250, over the scrim: dialogs).
 
 **Motion** (`ui::motion`, ms): `Fast` 120 (hover, press, a toggle's knob), `Normal` 200, `Slow` 300 (the logo's drop), `Spin`
 900 (a spinner's turn, an indeterminate bar's sweep), `HoldHint` 2500 (how long "Hold to confirm" stays after a short tap).
@@ -140,22 +152,25 @@ indeterminate bar becomes still dashes.
 **Disabled**: one look, everything at `DisabledAlpha` 0.45 (`ImGuiStyle::DisabledAlpha` too).
 
 ### Contrast
-WCAG AA, measured on every surface a colour sits on (page 1E1E24 to 32323C, inset, surface, raised, band 3A3A44):
+WCAG AA, measured on every surface a colour sits on (inset 0E1117, page 13161D, surface 1B1F28, raised 252A35 and its hover
+2B3140 and pressed 323948):
 
-| Colour | On page / inset / surface | On raised / band | On raised hover |
+| Colour | On inset / page / surface | On raised | On raised hover / pressed |
 |---|---|---|---|
-| `Ink` | 11.5 to 15.4 | 10.2 | 8.4 |
-| `InkSoft` | 8.3 to 11.1 | 7.3 | 6.0 |
-| `Dim` | 6.5 to 8.6 | 5.7 | 4.7 |
-| `Accent` / `Info` | 6.1 to 8.2 | 5.4 | 4.4 (not for text there) |
-| `Success` | 6.4 to 8.6 | 5.7 | 4.7 |
-| `Warning` | 8.1 to 10.9 | 7.2 | 5.9 |
-| `Danger` | 5.2 to 7.0 | 4.6 | 3.8 (not for text there) |
-| `Edge` (a state's line) | 3.0 to 4.0 | 2.7 | - |
-| Giants' / Swap Force's focus | 7.1 to 11.3 | 6.3 / 7.5 | 5.2 / 6.1 |
+| `Ink` | 15.1 to 17.3 | 13.2 | 11.9 / 10.6 |
+| `InkSoft` | 9.8 to 11.3 | 8.6 | 7.7 / 6.9 |
+| `Dim` | 5.8 to 6.6 | 5.0 | 4.5 / 4.0 (not for text when pressed) |
+| `Accent` / `Info` | 7.9 to 9.1 | 6.9 | 6.3 / 5.6 |
+| `Success` | 8.4 to 9.6 | 7.3 | 6.6 / 5.9 |
+| `Warning` | 10.6 to 12.1 | 9.2 | 8.3 / 7.4 |
+| `Danger` | 6.8 to 7.8 | 5.9 | 5.4 / 4.8 |
+| `Edge` (a state's line) | 3.5 to 4.0 | 3.0 | 2.7 / 2.4 (not a state's line there) |
 
 Text needs 4.5:1, large text and the parts that show a control's state 3:1: all pass where they are used. `OnAccent` on
-the accent is 8.3:1, `Ink` on `DangerFill` 7.6:1. A badge's ink is chosen for contrast on its fill (`ui::DrawBadge`).
+the accent is 8.3:1, `Ink` on `DangerFill` 12.4:1. Each game's ink on its colour: Spyro's Adventure 6.1, Giants 9.1, Swap
+Force 8.6, Trap Team 5.3, SuperChargers 7.7, Imaginators 6.7. A game's colour as a focus ring or a bar on the surface: 3.1
+(Trap Team's red, lifted to 3:1 where it marks a selected row: `ReadableAccent`) to 9.7. A badge's ink is chosen for
+contrast on its fill (`ui::DrawBadge`).
 
 ## Components
 Every component: one function (or a Begin/End pair, or a small class), sized from the tokens only, every state drawn
@@ -174,24 +189,31 @@ The gallery's feedback page shows the status line and a setup step; the hero scr
 `CardOptions::edge` supplies the live panel's status edge; ListRow's `titleStyle`, `subtitleStyle` and `minHeight` keep
 portal names prominent and empty seats as tall as occupied ones, without changing other lists' defaults.
 
+### HeroCard and GameCard
+| | |
+|---|---|
+| When | Home's two big pieces (`components/cards.h`): `HeroCard`, the next step at the top; `GameCard`, one game in the grid. |
+| API | `ImVec2 ui::HeroCard(at, size, actionSize, HeroCardOptions{art, artSize, artDim, heading, series, name, sentence, logo, detail})` draws the card and returns where the caller puts the action (`actionSize` big): under the words when the card is tall enough for them and a `NameMinSize` name, else at the card's right, centred. Over the painting cropped to the card (else the night sky), a shade from the left; then the heading (Caption bold), "Skylanders" and the game's name in Bungee (at most 48, fitted), or the disc's logo (`logo`, at most 96 high), or a sentence; then `detail`. `HeroCardMinHeight()`, `HeroCardMaxHeight` 248. `GameCardButton(id, at, size)` is the item (a stop, a hand under the pointer); `DrawGameCard(at, size, state, GameCardOptions{art, artSize, artDim, fill, logo, name, state, status, stateIcon})` the painting in a strip (else the game's `fill`) with the disc's logo on it (`logo`: 76 % of the card's width, the strip's height less S above and below), an ink rule, then the band (`GameCardBandHeight()`): the name in Body bold and the state's icon and words in Caption. |
+| States | Both on the ink line. GameCard: under the pointer it rises 1 point from its ink; focus ring; pressed opens the game. |
+
 ### Button
 | | |
 |---|---|
 | When | Any action. `Primary`: the one action a page or dialog is for (one in view). `Secondary`: every other. `Danger`: what deletes, resets or overwrites (always `hold`, or inside a danger dialog). `Ghost`: a quiet action in a toolbar or a row. |
-| API | `bool ui::Button(label, ButtonOptions{kind, size, icon, trailing, width, disabled, loading, hold, overArt, tooltip})`, `ui::ButtonWidth(label, options)`. `size`: Small 32, Normal 40, Large 56 (Label text). `width` 0: the label's; > 0: at least; < 0: the available width. `trailing` `ChevronDown` for one that opens a list. `overArt`: the band's greys, on the game's art. |
+| API | `bool ui::Button(label, ButtonOptions{kind, size, icon, trailing, width, disabled, loading, hold, overArt, spread, tooltip})`, `ui::ButtonWidth(label, options)`. `size`: Small 32, Normal 40, Large 56 (Label text). `width` 0: the label's; > 0: at least; < 0: the available width. `trailing` `ChevronDown` for one that opens a list. `overArt`: the band's greys, on the game's art. `spread`: a select's face (the game page's controller), the icon and label at the left, `trailing` at the right edge. |
 | States | Normal; hover (lighter); focus (ring); pressed (darker, the label 1 point lower); disabled (0.45 alpha); loading (a spinner before the label, not pressable). Hold: no icon of its own; held, a sweep fills it (`HoldConfirm`, one second; Space, Enter and A hold it too; leaving or letting go cancels); its hint "Hold to confirm" (or `tooltip`) shows under it on hover, on focus and for 2.5 s after a tap too short. |
 
 ### MainAction
 | | |
 |---|---|
-| When | The game page's main action: PLAY, INSTALL, UPDATE, CHOOSE DISC, and the separate settings button. |
-| API | `MainActionResult ui::MainAction(MainActionOptions{label, enabled, progress, indeterminate, style, gearTooltip, takeFocus, showFocus, separated, icon, danger, width})` at the cursor; `result.hit` is `Main`, `Settings` or `None`. `style` is the game's `GameStyle`. `App::DrawMainAction` calls it. |
-| States | Each half on its own: hover and focus 10 % lighter, pressed 10 % darker; disabled greyed with a faded label (the gear lights again under the pointer); busy with a known end: dark, tinted up to `progress`, a bar along the bottom, the label ending in the percentage; `indeterminate`: a band sweeping along that bar. With `separated`, the primary action uses the launcher accent and the settings button uses `OverArt`, S apart, each with its own focus ring. `danger` gives Stop its danger outline. The gallery shows the separated variant in every state. ("Each game's look".) |
+| When | The game page's main action: PLAY, INSTALL, UPDATE, CHOOSE DISC, with the game's settings in a gear button S on its right; Home's next step (no gear). |
+| API | `MainActionResult ui::MainAction(MainActionOptions{label, enabled, progress, indeterminate, style, gearTooltip, takeFocus, showFocus, icon, danger, gear, width})` at the cursor; `result.hit` is `Main`, `Settings` or `None`. `style` is the game's `GameStyle` (its `fill` flat, its `ink` for the label), else the launcher's blue. `gear` false: the action alone. `App::DrawMainAction` calls it on the game page. |
+| States | The face on the ink line (`ink::Offset`), its label in Bungee `type::Action`. Hover and focus 8 % lighter; pressed, the face sinks 1 point into its offset; disabled: the raised grey with a `Dim` label (5:1; the gear lights again under the pointer); busy with a known end: dark, tinted up to `progress`, a bar along the bottom, the label ending in the percentage; `indeterminate`: a band sweeping along that bar. The gear: `OverArt` grey, its own focus ring. `danger`: Stop alone, `height::Large`, the danger fill and edge, white label. The gallery shows every state, then each game's colour. ("Each game's look".) |
 
 ### Pill
 | | |
 |---|---|
-| When | A small, fully round action: in a toolbar, on the game's art (the controller, the portal, the play time and achievements), a menu's opener ("Filters"). `selected`: a mode that is on. |
+| When | A small, fully round action: in a toolbar, on the game's art (the controller, the portal, the play time), a menu's opener ("Filters"). `selected`: a mode that is on. |
 | API | `bool ui::Pill(label, PillOptions{icon, trailing, prefix, iconColor, selected, disabled, overArt, width, tooltip})`, `ui::PillWidth(label, options)`; height `Small`. `prefix`: words before the icon, a dot XS apart from both ("12 h 34 · trophy 6/38"); `iconColor`: the icon in a state's colour (`ColorOf`). |
 | States | Normal, hover, focus, pressed, disabled; selected (the accent fill). |
 
@@ -199,7 +221,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 | | |
 |---|---|
 | When | An icon alone: a close cross, a gear, "more" (three dots), a seat's X. Always with its tooltip: it is the icon's only words. |
-| API | `bool ui::IconButton(id, Icon, tooltip, IconButtonOptions{kind, size, selected, disabled, overArt})`; square, round. |
+| API | `bool ui::IconButton(id, Icon, tooltip, IconButtonOptions{kind, size, selected, disabled, overArt, square})`; square, round; `square`: a rounded square (`radius::Control`), as the buttons beside it (the game page's speaker). |
 | States | As Button (Ghost has no fill until pointed at); the tooltip on hover and focus. |
 
 ### Tabs
@@ -249,7 +271,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 |---|---|
 | When | A number in a short range where the position means something (a figure's level). |
 | API | `bool ui::Slider(id, &value, min, max, SliderOptions{width, disabled, showValue})`; the arrows and the D-pad step it when focused. |
-| States | Track and fill, a round knob; hover and pressed lighter knob; focus ring; disabled; the value after it. |
+| States | Track and fill (lighter on hover and pressed); the knob (`Mark` across), a light piece on the ink line, sinking into it when pressed; focus ring; disabled; the value after it. |
 
 ### TextField and SearchField
 | | |
@@ -261,8 +283,8 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 ### Card
 | | |
 |---|---|
-| When | A group of content on a page. `panel`: a page's big card (Settings); a tile otherwise; `inset`: a sunken area inside a card. |
-| API | `ui::BeginCard(id, size, CardOptions{panel, inset, padding, flags})` ... `ui::EndCard()`; `ImGuiChildFlags_AutoResizeY` for one as tall as its content. |
+| When | A group of content on a page. `panel`: a page's big card (Settings); a tile otherwise; `inset`: a sunken area inside a card; `dashed`: a place still to fill (the online room's empty seat), no fill and a dashed edge. |
+| API | `ui::BeginCard(id, size, CardOptions{panel, inset, dashed, padding, flags})` ... `ui::EndCard()`; `ImGuiChildFlags_AutoResizeY` for one as tall as its content. |
 | States | None of its own (its content has them). |
 
 ### Roomy child (a scrolling area)
@@ -276,8 +298,8 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 | | |
 |---|---|
 | When | One row of a list or a menu-like page: a backup, a trashed figure, a setting that opens a page, a game. |
-| API | `bool ui::ListRow(title, ListRowOptions{subtitle, trailing, icon, chevron, selected, disabled, width, image, imageWidth, note, status, statusIcon, leadWidth, progress, progressColor, dim})`; `Normal` high, `Large` with a subtitle; the whole row is pressable. `image` draws a picture at the row's left, `imageWidth` wide and the row's height less `XXS` above and below (a game's logo, a figure's). `leadWidth`: the leading column (the icon or the image centred in it), one per list, so every row's title starts on one edge. `status`: the subtitle's state, its icon (`statusIcon`, else the status's) on the subtitle's line, at the title's left edge, centred on its capitals. One line: the title's capitals on the row's middle; two: the title and the subtitle centred as a block; `trailing` on the title's baseline. `progress` (an install running): a bar on the row's bottom edge, under the text's column (from the title's left edge to the row's inner right edge), in `progressColor`; across the whole row it looked too long, close under the subtitle it read as its underline. |
-| States | Hover, pressed, focus ring, disabled; selected: the raised grey and the orange bar (as the sidebar). Title and subtitle are cut with "..." before the trailing part. |
+| API | `bool ui::ListRow(title, ListRowOptions{subtitle, trailing, icon, chevron, selected, disabled, width, image, imageWidth, note, status, statusIcon, leadWidth, progress, progressColor, dim})`; `Normal` high, `Large` with a subtitle; the whole row is pressable. `image` draws a picture at the row's left, `imageWidth` wide and the row's height less `XXS` above and below (a game's logo, a figure's). `leadWidth`: the leading column (the icon or the image centred in it), one per list, so every row's title starts on one edge. `status`: the subtitle's state, its icon (`statusIcon`, else the status's) on the subtitle's line, at the title's left edge, centred on its capitals. One line: the title's capitals on the row's middle; two: the title and the subtitle centred as a block; `trailing` on the title's baseline. A title too long for its room is set smaller first (down to Caption, on its baseline), then cut. `progress` (an install running): a bar on the row's bottom edge, under the text's column (from the title's left edge to the row's inner right edge), in `progressColor`; across the whole row it looked too long, close under the subtitle it read as its underline. |
+| States | Hover, pressed, focus ring, disabled; selected: the raised grey, a hairline round it and the bar on its left edge, away from its corners (`selectedColor`: a game's row has its colour, else the accent). Title and subtitle are cut with "..." before the trailing part. |
 
 ### Settings rows
 | | |
@@ -335,6 +357,13 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 | API | `ui::Badge(text, fill, ink = 0)` at the cursor; `ui::DrawBadge(draw, at, text, fill, ink = 0)` on a card; ink 0: chosen for contrast. Caption SemiBold, round ends. |
 | States | None (a very dark fill gets a light edge). |
 
+### Tag
+| | |
+|---|---|
+| When | A quiet word with its colour's dot, not pressable: Home's games coming later. |
+| API | `ui::Tag(text, dot)` at the cursor, `ui::TagWidth(text)`; height `Small`, Caption, round ends, the surface with a hairline. |
+| States | None. |
+
 ### Chip
 | | |
 |---|---|
@@ -346,7 +375,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 | | |
 |---|---|
 | When | A state in a word: ready, needs a disc, checking, failed. Never a coloured dot alone. |
-| API | `ui::StatusPill(Status::{Neutral, Info, Success, Warning, Error, Busy}, text, icon)` (`PillHeight` 24; `icon`: the state's own, else the status's); `ui::DrawStatusIcon(draw, status, [icon,] centre, size)` for the icon alone; `ColorOf`, `IconOf`. A game's state has its own icon (`IconOf(SlotState)`): a disc (needs a disc), a download (ready to install), an arrow in a circle (update), a pause; else its status's. |
+| API | `ui::StatusPill(Status::{Neutral, Info, Success, Warning, Error, Busy}, text, icon)` (`PillHeight` 24; `icon`: the state's own, else the status's; `StatusPillWidth(text)` to place it); `ui::DrawStatusIcon(draw, status, [icon,] centre, size)` for the icon alone (`Icon::Loader` turns in any status's colour); `ColorOf`, `IconOf`. A game's state has its own icon (`IconOf(SlotState)`): a disc (needs a disc), a download (ready to install), an arrow in a circle (update), a pause; else its status's. |
 | States | Each status has its colour and its icon: a dashed circle (not known yet), an i, a checked circle, a triangle, a crossed circle, the turning loader. |
 
 ### ProgressBar, IndeterminateBar, Spinner
@@ -381,8 +410,8 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 Phase B applies these on every screen it touches.
 - **One fold, one dropdown, one menu**, the same in the launcher's settings, a game's and the dialogs: content that unfolds
   in place is a Disclosure (never a chevron Button or a ListRow), one choice among many a Select, a list of actions a Menu.
-- **A game's colour**: its sidebar badge is its `GameStyle::glow` (Imaginators its `bottom`, the deep blue of its card, apart
-  from Spyro's Adventure's sky blue), the initials white or dark, whichever reads. On that game's pages the selected tab's
+- **A game's colour**: its sidebar tile (before its disc is read) is its `GameStyle::fill`, the initials in Bungee, white or dark, whichever reads. On
+  that game's pages the selected tab's
   line, the step in progress, the progress bars and the focus ring wear it too (`Context::accent`); switches, sliders and
   primary buttons keep the launcher's blue.
 - **The pad legend** is at the window's foot, edge to edge, on every page (`App::DrawFootLegend`). A settings page keeps
@@ -500,7 +529,7 @@ Buttons (`overArt`), `ProgressBar` or `IndeterminateBar`; What's new `BeginModal
 - `App::Combo` / `BeginCombo` / `Option` become `ui::BeginSelect` / `SelectOption` / `EndSelect` (40 points, rows 32 with a
   check; today 35 and 26-30); toggles go in the rows' control column ("##id").
 - Buttons: fixed widths (120, 140, 190, 200, 260, 320) become 0 (the label's) or the control column; "Create" (desktop shortcut)
-  is Secondary, not Primary; Back is a Ghost Button with `ChevronLeft`; Reinstall, Clear caches, Delete saves and data, Remove
+  is Secondary, not Primary; Back is a Secondary square IconButton with `ChevronLeft`; Reinstall, Clear caches, Delete saves and data, Remove
   game, Restore, Reset to defaults are Danger with `hold` (the wrapper already draws them so).
 - Controls: the key-binding sentence ("F6 or Tab opens the Toy Box...") becomes KeyCaps in a row; Launcher: "Remove Arkeyan
   Launcher" its own danger section at the bottom; the data folder path a Caption and a Button with `Icon::Folder`; "Check now"
@@ -510,8 +539,10 @@ Buttons (`overArt`), `ProgressBar` or `IndeterminateBar`; What's new `BeginModal
 - Uninstall: its list ListRows with the size as `trailing`; "Also delete my saves and my figures" a Checkbox (an option of
   the action, not a setting); Uninstall everything a Danger `hold` Button.
 
-*As built.* `App::BeginSettingsPage` draws the head of both settings pages (the centred column, the Display title, a Ghost Back
-button with `ChevronLeft` on a game's). Every setting is a settings row (`ui::BeginSettings`, `SettingRow`) with its control in
+*As built.* `App::BeginSettingsPage` draws the head of every settings-like page (the centred column, a Caption over the Display
+title, as the game page's "Skylanders" over its name: "Arkeyan Launcher" over "Settings"; on a game's sub-pages "Game settings",
+"Achievements", "Imaginite chests" or "Online room" over the game's short name, with a square Secondary Back IconButton
+(`ChevronLeft`, `height::Normal`) at their left). Every setting is a settings row (`ui::BeginSettings`, `SettingRow`) with its control in
 the column (`App::SettingSelect` for a choice kept in the settings file); what is an action rather than a setting (the disc,
 game data, folders, saves, the game tab's buttons, the data folder, "Remove Arkeyan Launcher") is a `SectionHeader` with its
 subtitle, then Buttons at their label's width. States are `StatusPill`s (verified, checking, wrong disc, copied, interrupted,
@@ -528,7 +559,8 @@ Controls (`ui/controls_page.cpp`) has, under the controller choice, the Mouse sw
 Disclosures, Toy Box shortcuts and, first, **Keys for all games**: one settings table with two control columns
 headed Keyboard and Controller (`ui::BeginSettings` with a second width), a row per shared action (its key cap, its pad button's
 list; a dash where a side has none), never dimmed. The Toy Box keys are key caps in settings rows, two columns at the
-row's right: the keyboard's and physical controller pickers named for the pad in use or chosen, else Xbox's. Swap wheel
+row's right: the keyboard's and physical controller pickers named for the pad in use or chosen, else Xbox's. The rows: the
+Toy Box's three actions with a key (Open the Toy Box, Add a figure, Clear the figures), then Swap wheel and Game menu. Swap wheel
 captures one held button; Open the Toy Box and Game menu capture two different buttons in order (Escape cancels).
 Add and clear figures keep a controller dash; Game menu shows its fixed F3 key. A controller shortcut used by a game's
 action is marked red, except the default Back/View, Back/View + Y and Back/View + Start buttons. The section ends with a
@@ -615,7 +647,8 @@ GitHub issue) and the GitHub link bottom right. The launcher's own language is i
 5. Game settings (the Settings button on a game's Play page) - **that game's own settings**, five tabs: Picture, Controls
    (Keyboard or Controller), Sound and language, Manage (compact rows: difficulty, disc, saves, desktop shortcut, portable
    copy, folders, then Repair or uninstall; Disc, Saves and the last unfold in place, and a link to one opens it), Online
-   ([online.md](online.md)); a Wii game shows Manage alone, without tabs. The
+   ([online.md](online.md)); a Wii game shows its Language (the console's: text and voices together) above Manage, without
+   tabs. The
    sidebar keeps the game selected; B / Escape or **Back** return to its Play page:
    - Picture, in three sections: **Display** (fullscreen, widescreen, frame rate limit and Drop to 30 FPS at 60, VSync, FPS
      counter, skip intro movies), **Image quality** (resolution scale, FSR 3 (a switch) with FSR 3 quality and Frame generation
@@ -673,29 +706,40 @@ Pause), keyboard and controller side by side. What each game names its own way (
 "2nd Power") is set on that game's Controls tab (Keyboard or Controller), which also change an All games row for that game only
 (`game_keys.h`).
 
-The launcher opens on **Home**, the menu page (the ARKEYAN LAUNCHER title goes back to it): a **top block** (Continue: the
-game played last, when and how long; else Ready to play: an installed game; else Get started: the steps and Choose a
-disc; its button is that game page's main action), then a card per playable game, three a row (its painting from the disc
-behind its logo, or its short name, and its state; the game's colours before its disc was ever read), then the games
-**coming later** as quiet chips in their colours; "Report a problem" (the report's dialog), the Discord and the GitHub
-links bottom right. A card opens its game's page. A disc dropped or chosen on Home selects the game it holds. The launcher's own language is in Settings > General > Language
+The launcher opens on **Home**, the menu page (the ARKEYAN name goes back to it), from the top down:
+- **The next step** (`ui::HeroCard`): Continue (the game played last, how long and when), else an installed game's state
+  (Ready to play), else Get started (the steps); "Skylanders" and the game's name (or its disc's logo) over its painting,
+  else the night sky; its action is that game page's main action in the game's colour (`MainAction` without the gear), or
+  Choose a disc in the launcher's blue. The card is 248 high at most and lower (down to `HeroCardMinHeight()`) when the
+  window is short; the action moves from under the words to the card's right when they no longer fit above it.
+- **Games** (Title), with "Update all" on its row's right when two or more games have an update.
+- **A card per playable game**, `GameCardColumns` (four) a row, L apart (`ui::GameCard`): its painting from the disc in a
+  strip half the card's width high (shorter once the next step's card is at its least: `ui::SplitHome`), else its colour;
+  its short name (smaller, down to Caption, before it is cut) and its state under it.
+- **At the foot**: "Coming later" and a tag per game still to come (its colour's dot) on the left; "Report a problem" (the
+  report's dialog), the Discord and the GitHub links on the right. When the tags do not fit beside the links they go over
+  them, wrapped to the page's width. The pad legend under everything; a toast sits over the links' row.
+A card opens its game's page. A disc dropped or chosen on Home selects the game it holds. The launcher's own language is in Settings > General > Language
 (`docs/translations.md`); the game's text and voice languages are in that game's settings ("Game text", "Game voices"). The game shown last is selected
 in the sidebar (`[launcher] game=`); the other is one click away. At start-up its disc is checked first, then the other games'
 discs, one after the other in the background (`App::CheckQueuedDiscs`: each as its first visit would, never two at once), so
-every game shows its real state and art at once ("Update all" on Home's title line when two or more have an update).
+every game shows its real state and art at once ("Update all" on the Games heading's row when two or more have an update).
 1. **Left sidebar** (grey, fixed width).
-   - The title, **ARKEYAN LAUNCHER**, with the launcher's version beside it on its baseline, small and dim (`v0.6.0`, from
-     `LAUNCHER_VERSION`: `LauncherVersion()`), then "Native PC ports" (XXS under it) and, L below, YOUR GAMES; all on the
-     rows' content edge. The title is Home's link for the pointer (a hand on it), not a keyboard or pad stop: no ring.
-   - The three playable games as rows (Spyro's Adventure, Giants and Swap Force), then one "Coming later" row for the others. An enabled game whose disc has been read (this session or an earlier one) shows **its logo**, the
-     art with "Skylanders" on it, in the row's left column (`GameLogoW` x `GameLogoH`); before that, and for the games
-     coming later (no disc, so never any game art), a neutral badge: the initials (SA, G, SF) on the game's colour.
+   - The name, **ARKEYAN** (Bungee, `type::Title`), and under it "Launcher · v0.10.0" in Caption, dim (from
+     `LAUNCHER_VERSION`: `LauncherVersion()`; a Beta badge beside it on a test build); then the profile's row and, S below,
+     "Your games"; all on the rows' content edge. The name is Home's link for the pointer (a hand on it), not a keyboard or
+     pad stop: no ring.
+   - The playable games as rows, then one "Coming later" row for the others. Each game has its **disc's logo** in the row's
+     left column (`GameLogoW` x `GameLogoH`, 72 x 38) once the disc is read, else its **tile** (`GameTile` 40,
+     `radius::Control`): its colour on the ink line, its initials in Bungee (SA, G, SF, SC, SR); a game coming later: faded,
+     no ink.
    - The name, then under it the game's state: **its icon and its words on one line** (`IconOf(SlotState)`, "A game's
      states", below), the icon at the name's left edge, centred on the words' capitals. The selected game's row has the
-     orange bar while its Play page is open.
-   - Every row has the same leading column (`GameLogoW` wide: the logo, the initial, the chevron of "Coming later", the
+     bar in its colour while its Play page is open (Collection and Settings: the accent).
+   - Every row has the same leading column (`GameLogoW` wide: the logo or the tile, the chevron of "Coming later", the
      icons of Collection and Settings centred in it): all the titles start on one edge.
-   - Collection and Settings at the bottom (sentence case), rows with an icon, L from the window's foot.
+   - Collection and Settings at the bottom (sentence case), rows with an icon (a chest, `Icon::Chest`, drawn: Lucide has
+     none; also on "Open the Toy Box"; a gear), L from the window's foot.
    - Rows are reachable with the keyboard and the pad like the others.
    - In the smallest window the games' rows shrink (from `Large` down to `Normal` + XS), so the list and its Coming later
      row fit without scrolling.
@@ -715,7 +759,8 @@ keeps the logo and the status line readable). Without art the current night sky 
 The portal column narrows from 400 to 264 points at small window sizes; longer names wrap or ellipsize inside their column.
 
 - **Ready**: the logo or name, Ready to play (with the recorded play time and last-played date when available), Play,
-  a separate settings button, and only the controller picker below. The top right has achievements, chests and music. The disc
+  a separate settings button, and only the controller picker below: "Controller" in Caption over a select-styled button
+  as wide as the main action (`spread`; a pad's long name trimmed in its middle), its menu opening above it. The top right has, from the left, the chests, Online (once the game is installed), the achievements and the music, `Normal` high as the gear (`overArt`): the speaker a `square` IconButton, the others Secondary Buttons ("Chests · 4" by a chest; "Online", or "Online · Host", with a chevron; "12 / 40" by a trophy). The disc
   is changed in the game's settings; Change disc... shows here only for a damaged disc (without one, Choose disc).
 - **Needs a disc**: Needs your disc (the sidebar's words), Choose disc and settings; the hint explains window-wide .iso dropping and local
   reading. The right card gives Choose your disc, Install (the existing time and space estimates), and Play.
@@ -741,12 +786,13 @@ The portal column narrows from 400 to 264 points at small window sizes; longer n
 The build time, space and internet hint appears only before the game is built. The Ready display fixture has a built
 runtime, so it follows the same rule as an installed game.
 
-The portal reads and polls `CollectionModel`, including the session file and figure stats. Each seat is a focusable
-ListRow with the disc portrait or the collection's generated icon, the figure's name, seat and level; empty seats use a
-ring and plus. Activating a seat opens Collection's existing chooser; while running, Collection keeps its existing
-read-only rules. Open the Toy Box opens Collection, the launcher's existing figure view; while the game runs the same
-button reads **Toy Box window** ("Toy Box" when the card is narrow) and opens the game's Toy Box in a window of its own
-(`toybox_window.md`). The device picker keeps its
+The portal reads and polls `CollectionModel`, including the session file and figure stats. Its card: "On the portal" (Title,
+with the Live badge while the game runs), the seats, **Open the Toy Box** across the card, then the portal's line. Each seat
+is a focusable ListRow with the figure in a round medallion on the ink line (the disc portrait or the collection's generated
+icon), the figure's name, seat and level; empty seats use a dashed ring and plus. Activating a seat opens Collection's
+existing chooser; while running, Collection keeps its existing read-only rules. Open the Toy Box opens Collection, the
+launcher's existing figure view; while the game runs the same button reads **Toy Box window** and opens the game's Toy Box
+in a window of its own (`toybox_window.md`). The device picker keeps its
 existing menu and choices; a line under the seats says Portal or Virtual portal and opens the portal's settings. Virtual portal is shown even when
 no hardware detector is available. Buttons, pills and rows use their usual keyboard and gamepad focus rings.
 
@@ -856,10 +902,13 @@ with the other game shown meanwhile, then a failed build: `ArkeyanLauncherTest` 
 
 Online play is a mode of each game, set in its settings' **Online** tab (Solo, Host, Join; the steps of the mode, its
 fields, the cross-platform switch and **Details for your router**). In Host or Join, the game page's main action reads
-**HOST A ROOM** or **JOIN A ROOM** and the status line above it names the mode and opens the tab; there is no separate
-Online button. The room page uses the settings-page column and card: two player cards of one height (the empty one with
-the room code, masked until **Show**, and how far it reaches), the connection once the guest is in, and one sentence
-beside Start and Leave saying what is missing. Errors are help cards (warning edge, title, both sides' values, one action
+**HOST A ROOM** or **JOIN A ROOM**. The page's **Online** button, at the top right beside the achievements and the speaker,
+names the mode ("Online · Host") and opens a menu: the same Solo, Host, Join choice, and **Open the Online tab**. The room page uses the settings-page column and card, under a muted line naming the game both run ("Your
+game: 30 FPS · text and voices in English"): two player cards of one height (each with its Ready or Not ready status
+pill, its figures as rows and its buttons at the foot; the empty one with a dashed edge (`CardOptions::dashed`), the room
+code in an inset field, masked until **Show**, and how far it reaches), a Connection settings row once the guest is in
+(its status pill at the right), and, under a hairline, one sentence saying what is missing with Leave and Start at the
+right. Errors are help cards (warning edge, title, both sides' values, one action
 button). The shared controls provide mouse, keyboard and pad focus. During a session the hero reads “Online with <pseudo>”.
 After the game ends, recovery shows one translated error toast for an abnormal session end, with a next step; a normal
 quit is silent. Startup performs the same recovery after a closed launcher. French Online text uses “vous”.
@@ -868,7 +917,8 @@ See [Online co-op](online.md) for the player steps, protocol, launch variables, 
 fixtures (`ARKEYAN_LAUNCHER_TEST_ONLINE_UI=1` with `ARKEYAN_LAUNCHER_SHOTS`).
 
 While a room is open, the profile row (`DrawProfileButton`) shows the room's status in place of "Change profile", with
-the subtitle's status icon (warning: waiting, info: friend present, success: both ready), and a "Room · <game>" tooltip;
+the subtitle's status icon (a grey turning loader, `Icon::Loader` in the neutral colour: waiting for the friend; success:
+both ready; info: the friend waits for you; warning: a refused guest or an input error), and a "Room · <game>" tooltip;
 pressed, it opens the room's game and Online page instead of the profile menu. No row of its own: at 1024x680 the seven
 games and Coming later still fit. Waiting, connecting, friend present, ready and starting states remain visible across
 pages.
@@ -901,10 +951,11 @@ read from the player's own disc.
   out for a game never played); its tooltip says "Last played: today" (today, yesterday, "3 days ago", then the date). A click
   opens the page once the list is cached (Layout, Play).
 - **The Achievements page** (`ui/achievements_page.cpp`; `Page::Achievements`, which the sidebar and Back treat like the game's settings: B or Back
-  returns to the game page): a settings page's frame (`BeginSettingsPage`: the game's name, Back), one card: "Achievements" with the totals
-  ("6 of 38 unlocked · 180 of 1000 G") under it, a ProgressBar, the play time, then one row per achievement in the game's order: its picture
-  (48 points, `radius::Control`), its name over its description (the two centred on the row), its gamerscore on the name's baseline and, for
-  an unlocked one, the date under it (accent colour, full picture).
+  returns to the game page): a settings page's frame (`BeginSettingsPage`: "Achievements" over the game's short name, Back), one card:
+  the count as its heading ("6 of 38 unlocked") with the score at its right ("180 of 1000 G"), a ProgressBar (the play time is the
+  game page's), then one row per achievement in the game's order: its picture (48 points, `radius::Control`), its name over its
+  description (the two centred on the row), its gamerscore on the name's baseline and under it the date for an unlocked one (full
+  picture), "Locked" for a locked one.
   A locked one is greyed and shows the game's own text for it (the locked description, else the unlocked one); a hidden one still locked shows
   "Hidden achievement" and the game's locked text, as the game shows it (none of the three discs has one: `BuildProgress` is checked on
   made-up data). The rows are not pressed (no ring on them): up and down on the keyboard or the pad scroll the page.
@@ -930,7 +981,7 @@ them and saves them, the launcher never edits a save.
   purchased tiers), and Bronze, Silver and Gold Mystery Chests (the portal toy's).
 - **At most 99 chests**: the pile and the waiting chests together. Room left = 99 - pile - waiting; the game checks the limit again
   against its pile when it adds them (chests earned since count).
-- **The game page** (Play): a Pill "Chests · 4" (just "Chests" before the game read a pile) at its top right, left of the achievements and
+- **The game page** (Play): a Pill "Chests · 4" (just "Chests" before the game read a pile) at its top right, left of Online, the achievements and
   the music; shown when the disc is ready, also while the game runs. A click opens the Chests page.
 - **The Chests page** (`ui/chests_page.cpp`; `Page::Chests`, a game sub-page like the achievements: B or Back returns to the game page):
   one card, "Imaginite chests" over "Save slot 1 · 4 in the pile · Room for 95 more", then one Slider per kind (each up to what the others
@@ -977,26 +1028,26 @@ for goes back to the disc it had (or none); a stale `iso=` that was this image i
 copies or checks its own disc. A game that already plays from a copy only switches ("already plays from its copied game data").
 
 ## Each game's look
-What belongs to the game on its page is drawn in **the game's own colours**, taken from its logo (`GameStyle` in
-`launcher_theme.h`, `StyleOf(id)`): the action button, and the glow of its Home card.
+What belongs to the game is drawn in **the game's own colour**, flat, taken from its logo (`GameStyle {fill, ink}` in
+`launcher_theme.h`, `StyleOf(id)`): its main action (on its page and on Home), its sidebar tile, its Home card's strip before
+its disc is read, its selected row's bar, its focus ring. `ink` is the label on it, 5:1 or more.
 
-| Game | Colours | Tokens |
+| Game | Colour, ink | Tokens |
 |---|---|---|
-| Spyro's Adventure | the logo's sky blue to deep blue, navy ink | `SpyrosAdventureStyle` |
-| Giants | the logo's gold to orange, dark brown ink | `GiantsStyle` |
-| Swap Force | the logo's lime to green, dark green ink | `SwapForceStyle` |
-| Trap Team | the title's red (its letters, their shade and darkest tone, sampled from the logo as the launcher decodes it from the disc), dark red ink | `TrapTeamStyle` |
-| SuperChargers | the title's letters, orange to red, and its navy outline (sampled from the logo as the launcher decodes it) | `SuperChargersStyle` |
-| Imaginators | the title's blue letters, light to deep, dark navy ink (sampled the same way) | `ImaginatorsStyle` |
+| Spyro's Adventure | sky blue 62B2F5, navy 0C2A5C | `SpyrosAdventureStyle` |
+| Giants | gold FBB431, dark brown 3A1404 | `GiantsStyle` |
+| Swap Force | lime A9D63D, dark green 0F2E22 | `SwapForceStyle` |
+| Trap Team | the title's red D4142A, white | `TrapTeamStyle` |
+| SuperChargers (and Racing) | the title's orange F58A0C, its navy outline 081020 | `SuperChargersStyle` |
+| Imaginators | the title's blue 3FA6D4, dark navy 061428 | `ImaginatorsStyle` |
 | any other | the launcher's own blue | |
 
-**The hero action** uses `ui::MainAction` with `separated=true`: an accent-filled primary button, then S of space,
-then a quiet settings button. Both use `height::Main` (64), `radius::Card`, Bungee `type::Title` and the existing Lucide
-icons. The main width is at most `height::MainWidth` (300); the gear is `height::MainGear` (64). Labels fit the available
-width and retain their focus when they change. Each control has its own ring in the selected game's focus colour.
-Hover, press, disabled and busy treatments use the existing tokens; busy text remains readable and the bar shows the
-real progress. The running state's Stop uses the danger outline; its unavailable operations are described above.
-The previous split-button component option remains available to existing callers.
+**The hero action** uses `ui::MainAction`: the game's colour flat on the ink line, then S of space, then the settings
+gear in the over-art grey. Both use `height::Main` (64) and `radius::Card`; the label is Bungee `type::Action`. The main
+width is at most `height::MainWidth` (300); the gear is `height::MainGear` (64). Labels fit the available width and retain
+their focus when they change. Each control has its own ring in the selected game's focus colour. Busy text remains readable
+and the bar shows the real progress. The running state's Stop uses the danger fill and edge; its unavailable operations are
+described above.
 
 `NavigationColumns` records enabled controls while the page is drawn: up/down stays within a column, left/right visits
 neighbours in the same row before crossing to the other column. It uses ImGui focus, keyboard arrows and gamepad
@@ -1024,7 +1075,7 @@ page backdrops and logos are read, decoded, cropped and shrunk on one thread of 
 (`App::UploadPictures`), so opening the Collection or scrolling a long shelf never waits for the disk. The newest request
 runs first: what was just scrolled into view.
 - **While a picture is not ready** the card shows its own fill (no picture, no initials), the Play page its night sky,
-  the sidebar the game's initials; the picture **fades in** over 150 ms when it arrives (`FadeIn`), at once with reduced
+  the sidebar the game's tile; the picture **fades in** over 150 ms when it arrives (`FadeIn`), at once with reduced
   motion. A swapper waits for its joined picture instead of showing the top first.
 - **Keys:** a figure's picture is kept by toy, variant, kind and use (icon, picture, swapper), not by file, so a card
   already drawn neither reads its file nor looks its path up again; the disc's pictures arriving (`ClearIcons`,
@@ -1123,7 +1174,7 @@ B and tab bumper behavior; it requires a window and is separate from the standal
 - **Pad and keyboard** ("Navigation model"). The sidebar and the page are separate windows: B / Escape on Home moves the focus
   to the sidebar's current row; A on a row opens its page with the focus on its first control (`App::GoTo`, `TakeFocus`).
   LT / RT change the tab (`App::DrawTabBar`, Manage), LB / RB the main page; in the Collection LT / RT change the seat the
-  Collection chooses for. The launcher starts with the focus in the sidebar. The ARKEYAN LAUNCHER title is not a stop (it is Home's link for the pointer):
+  Collection chooses for. The launcher starts with the focus in the sidebar. The ARKEYAN name is not a stop (it is Home's link for the pointer):
   B and LB / RB lead there, and the games are the sidebar's rows.
 - **Hold to confirm.** What deletes or overwrites is a red button held for a second (`App::HoldButton`, the state in
   `hold_confirm.h`): Reset and Delete (Figure page), Delete for good (trash), Mark as not in use (a stale lock), Restore
@@ -1253,8 +1304,7 @@ differs per game is the provider's table.
 ## Legibility
 - Outfit was loaded from its variable file at the font's default axis, **Thin (100)**, and "bold" was that thin text drawn twice.
   It is now `Outfit-Regular.ttf` and `Outfit-SemiBold.ttf`, static instances of the same OFL font (`fontTools.varLib.instancer`
-  at wght 400 and 600); bold text (`AddBoldText`, `BoldText`, bold buttons) is SemiBold. Only `BolderPasses` (the chosen
-  controller) still draws a second copy.
+  at wght 400 and 600); bold text (`AddBoldText`, `BoldText`, bold buttons) is SemiBold.
 - Contrast, WCAG AA, measured on every text colour against every surface it sits on (the dark greys of the sidebar, panels,
   fields, the band, the raised buttons and the page gradient). Two tokens failed and changed, keeping their hues:
   `TextDim` 0x9C9CA8 -> 0xB8B8C4 (4.1:1 on the raised greys, now 4.5 to 8) and `Danger` 0xF85149 -> 0xFF817A (3.4:1, now 4.5 or
@@ -1428,7 +1478,7 @@ Settings, achievements and game settings are silent. Any install or kit download
 
 The speaker sits at the top right over the painting, beside the achievement pill when present, using
 `ui::IconButton` with Lucide's volume and mute glyphs (mute when off or at 0). It opens a small menu
-(`ui::BeginMenu`, right-aligned) with the **Game music** switch and the level's slider. Settings > General has
+(`ui::BeginMenu`, right-aligned) with the **Game music** switch, its hint, and the level's slider after "Volume". Settings > General has
 the same two in its **Game music** section. Both set every game through `launcher.ini`: `[launcher] game_music`
 (on by default, `0` off) and `game_music_volume`, remembered across restarts. Moving the slider while the music
 is off turns it back on. Muting fades out; unmuting fades in. Starting muted is silent immediately. The
@@ -1510,7 +1560,7 @@ See [Online co-op](online.md) for the transport and virtual network or tunnel se
 ## SuperChargers Racing
 
 Racing appears after SuperChargers. It accepts Wii RVZ images and uses SuperChargers' colours with its own logo and
-scenes (its races' loading screens), read from its disc by the kit; before that its name is written out, and its game page keeps the drawn sky. Its settings show Manage alone, without tabs; the shared portal and collection
-remain available. Xbox image checks, copied data, portable exports, HD textures and Xbox runtime settings are hidden.
+scenes (its races' loading screens), read from its disc by the launcher at the disc check, with no kit; before that its name is written out, and its game page keeps the drawn sky. Its settings show its Language (the console's) above Manage, without tabs; the shared portal and collection
+remain available. Its image check reads the whole disc; copied data, portable exports, HD textures and Xbox runtime settings are hidden.
 The source, install and runtime contracts and missing art are listed in [install.md](install.md#superchargers-racing-wii).
-`ARKEYAN_LAUNCHER_TEST_GAMETABS=racing` captures Manage with Disc, Saves and Repair unfolded; the pad walk includes its Play page and that tab.
+`ARKEYAN_LAUNCHER_TEST_GAMETABS=racing` captures Language and Manage with Disc, Saves and Repair unfolded; the pad walk includes its Play page and that tab.

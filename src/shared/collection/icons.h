@@ -28,6 +28,8 @@ namespace collection
     Image GeneratedIcon(const Toy* toy, int size, bool tile = false);
     // A round badge for the variant kind in the bottom right corner; nothing for Base.
     void AddBadge(Image& image, VariantKind kind);
+    // That badge's mark alone, white on a transparent `size` square (to tint when drawn); empty for Base.
+    Image VariantKindMark(VariantKind kind, int size);
 
     // A toy's picture from one game's disc, as cached by art::Extract (art/game_art.h): the picture of its variant
     // (`variant`: the variant id, 0 for the plain toy) if the game has one, else the toy's. `large`: the game's biggest

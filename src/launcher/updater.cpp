@@ -135,12 +135,19 @@ namespace
             }
             SDL_Delay(40);
         }
-        SDL_DestroyProcess(process);
 #if defined(_WIN32)
-        return code == 0 || code == -1; // a background process reports no code: the file tells
-#else
-        return code == 0;
+        // SDL reports 0 for a background process: read curl's own code (SDL's open handle keeps the PID ours).
+        if (HANDLE handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE,
+                DWORD(SDL_GetNumberProperty(SDL_GetProcessProperties(process), SDL_PROP_PROCESS_PID_NUMBER, 0))))
+        {
+            DWORD exitCode = 0;
+            if (GetExitCodeProcess(handle, &exitCode))
+                code = int(exitCode);
+            CloseHandle(handle);
+        }
 #endif
+        SDL_DestroyProcess(process);
+        return code == 0;
     }
 
     std::string Trimmed(std::string text)

@@ -53,10 +53,11 @@ namespace launcher_ui
             most - ui::ModalLegendHeight());
     }
 
-    ui::ModalResult OverlayActions(const char* cancel, const char* confirm, bool confirmDisabled)
+    ui::ModalResult OverlayActions(const char* cancel, const char* confirm, bool confirmDisabled, ui::Icon confirmIcon)
     {
         ui::ButtonOptions cancelOptions, confirmOptions;
         confirmOptions.kind = ui::ButtonKind::Primary;
+        confirmOptions.icon = confirmIcon;
         confirmOptions.disabled = confirmDisabled;
         const float width = ui::ButtonWidth(cancel, cancelOptions) +
                             (confirm != nullptr ? ui::space::S + ui::ButtonWidth(confirm, confirmOptions) : 0);
@@ -180,9 +181,10 @@ namespace launcher_ui
 
         // A two-column table of facts: the name dim, the value as text.
         // `pictures`: for a row whose value has several lines, a small picture before each line (the hats' icons; a null one
-        // leaves the line as it is).
+        // leaves the line as it is). `tips`: a row's tooltip on its value.
         void FactRows(const char* id, const std::vector<std::pair<std::string, std::string>>& rows,
-            const std::map<size_t, std::vector<ImTextureRef>>& pictures = {})
+            const std::map<size_t, std::vector<ImTextureRef>>& pictures = {},
+            const std::map<size_t, std::string>& tips = {})
         {
             ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(ui::space::XS, ui::space::XS));
             ImGui::PushStyleColor(ImGuiCol_TableBorderLight, LauncherTheme::Rgb(ui::color::Hairline));
@@ -204,6 +206,8 @@ namespace launcher_ui
                     if (lines == pictures.end())
                     {
                         ui::Text(ui::TextStyle::Body, value.c_str(), ui::color::Ink);
+                        if (auto tip = tips.find(row); tip != tips.end())
+                            ui::Tooltip(tip->second.c_str());
                         continue;
                     }
                     size_t start = 0;
@@ -306,9 +310,10 @@ namespace launcher_ui
         return m_backups[figure] = std::move(rows);
     }
 
-    // The level for the portal's game, the way to the next one, gold and play time, last played.
+    // The level for the portal's game and the way to the next one, then one line: experience, gold, play time, last played.
     void CollectionPage::DrawFigureFacts(const Figure& f)
     {
+        bool lastShown = false; // in the line under the bar, else a row
         if (f.realCopy)
             ui::Text(ui::TextStyle::Body,
                 Tr("A copy of your real toy. Changes here go to the toy the next time it is placed."),
@@ -329,12 +334,30 @@ namespace launcher_ui
             uint32_t from = figures::LevelExperience[std::clamp(level - 1, 0, figures::MaxLevelSwapForce - 1)];
             uint32_t to = level >= figures::MaxLevelSwapForce ? from : figures::LevelExperience[level];
             float fraction = to > from ? std::clamp(float(xp - from) / float(to - from), 0.0f, 1.0f) : 1.0f;
+            // The way to the next level at the right of the level, on its baseline.
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            const float width = ImGui::GetContentRegionAvail().x;
             ui::Text(ui::TextStyle::Title, LevelLabel(f, m_model.gameId).c_str(), ui::color::Ink, -1);
+            const std::string next = level >= figures::MaxLevelSwapForce
+                                         ? std::string(Tr("maximum level"))
+                                         : Tf("{} XP to level {}", ui::FormatNumber(to - xp), level + 1);
+            ui::PushText(ui::TextStyle::Caption);
+            const float nextW = ImGui::CalcTextSize(next.c_str()).x;
+            ui::PopText();
+            PutText(ImGui::GetWindowDrawList(),
+                ImVec2(at.x + width - nextW,
+                    at.y + ui::Baseline(ui::TextStyle::Title) - ui::Baseline(ui::TextStyle::Caption)),
+                ui::TextStyle::Caption, false, ui::color::Dim, next, nextW);
             ui::ProgressBar(fraction, -1, false);
-            std::string next = level >= figures::MaxLevelSwapForce
-                                   ? std::string(Tr("maximum level"))
-                                   : Tf("{} to level {}", ui::FormatNumber(to - xp), level + 1);
-            ui::Text(ui::TextStyle::Caption, Tf("{} XP · {}", ui::FormatNumber(xp), next).c_str(), ui::color::Dim);
+            std::string line = Tf("{} XP", ui::FormatNumber(xp));
+            if (collection::HasProgress(f) && f.state == figures::AreaState::Valid)
+                line += " · " + Tf("{} gold", ui::FormatNumber(f.stats.gold)) + " · " +
+                        Tf("{} played", PlayTime(f.stats.playSeconds));
+            line +=
+                " · " + (f.lastGame.empty() ? std::string(Tr("never played in a game"))
+                                            : Tf("last played in {}: {}", FullGameName(f.lastGame), When(f.lastUsed)));
+            ui::Text(ui::TextStyle::Caption, line.c_str(), ui::color::Dim);
+            lastShown = true;
         }
         std::vector<std::pair<std::string, std::string>> rows;
         if (IsTrap(f) && f.stats.villain != 0)
@@ -350,11 +373,8 @@ namespace launcher_ui
                     captured += (captured.empty() ? "" : ", ") + villains[i]->name;
             rows.push_back({ Tr("Captured"), captured.empty() ? std::string(Tr("None yet")) : captured });
         }
-        if (collection::HasProgress(f) && f.state == figures::AreaState::Valid)
-            rows.push_back(
-                { Tr("Gold"), Tf("{} · {} played", ui::FormatNumber(f.stats.gold), PlayTime(f.stats.playSeconds)) });
         // A never-played figure already says so above: no "Last played: Never" row for it.
-        if (f.state != figures::AreaState::Blank)
+        if (f.state != figures::AreaState::Blank && !lastShown)
             rows.push_back({ Tr("Last played"),
                 f.lastGame.empty() ? std::string(Tr("Never"))
                                    : fmt::format("{} · {}", FullGameName(f.lastGame), When(f.lastUsed)) });
@@ -407,9 +427,12 @@ namespace launcher_ui
                                          : count == int(collection::Catalogue::Get().Games().size())
                                              ? std::string(Tr("every game"))
                                              : games });
-        rows.push_back(
-            { Tr("Toy"), Tf("{} · type {} · variant {:04X}",
-                             f.toy != nullptr ? f.toy->name : std::string(Tr("Unknown")), f.type, f.variant) });
+        // The toy in words; its ids, for a bug report, in the tooltip.
+        std::map<size_t, std::string> tips;
+        rows.push_back({ Tr("Toy"), f.toy != nullptr ? CategoryLabel(f.toy->category) + " · " + KindLabel(f.Kind())
+                                                     : std::string(Tr("Unknown")) });
+        tips[rows.size() - 1] = Tf("{} · type {} · variant {:04X}",
+            f.toy != nullptr ? f.toy->name : std::string(Tr("Unknown")), f.type, f.variant);
         {
             // How the file came to be: the collection stores a word (created, imported, portal), shown in the player's language.
             static const char* const Origins[] = { N_("created"), N_("imported"), N_("portal") };
@@ -421,9 +444,10 @@ namespace launcher_ui
         }
         if (collection::Card card = CardOf(f); card.Swapper())
             rows.push_back({ Tr("Bottom file"), (card.first == &f ? card.second : card.first)->file });
-        size_t backups = Backups(f.path).size();
-        rows.push_back({ Tr("Backups"), backups == 0 ? std::string(Tr("None yet")) : fmt::format("{}", backups) });
-        FactRows("##details", rows, pictures);
+        const std::vector<BackupRow>& backups = Backups(f.path); // newest first
+        rows.push_back({ Tr("Backups"), backups.empty() ? std::string(Tr("None yet"))
+                                                        : Tf("{} · last: {}", backups.size(), backups.front().label) });
+        FactRows("##details", rows, pictures, tips);
         DrawUpgradeList(f);
     }
 
@@ -433,8 +457,8 @@ namespace launcher_ui
             m_model.gameId, f.type, [this](std::string_view game) { return m_app.GameInstalled(game); });
     }
 
-    // The sheet's upgrades: one list per group, each upgrade's name (a mark when it is bought) and its description
-    // under it; once a path is chosen, only that path's. No prices: those are Edit's.
+    // The sheet's upgrades: one list per group, each upgrade's name after a box (checked when it is bought; read only)
+    // and its description under it; once a path is chosen, only that path's. No prices: those are Edit's.
     void CollectionPage::DrawUpgradeList(const Figure& f)
     {
         if (f.toy == nullptr || !collection::HasProgress(f) || f.state != figures::AreaState::Valid)
@@ -456,10 +480,23 @@ namespace launcher_ui
             {
                 const collection::Upgrade& upgrade = table.upgrades[row.index];
                 const ImVec2 at = ImGui::GetCursorScreenPos();
+                // Edit's checkbox, drawn smaller and without its hover.
+                const ImVec2 box(at.x, std::round(at.y + (ImGui::GetTextLineHeight() - ui::icon::Small) / 2)),
+                    boxEnd(box.x + ui::icon::Small, box.y + ui::icon::Small);
+                const float r = ui::radius::Control * 0.4f;
                 if (row.bought)
+                {
+                    draw->AddRectFilled(box, boxEnd, ui::Col(ui::color::AccentFill), r);
                     ui::DrawIcon(draw, ui::Icon::Check,
-                        ImVec2(at.x + ui::icon::Small / 2, at.y + ImGui::GetTextLineHeight() / 2), ui::icon::Small,
-                        ui::Col(ui::color::Success));
+                        ImVec2(box.x + ui::icon::Small / 2, box.y + ui::icon::Small / 2), ui::icon::Small * 0.75f,
+                        ui::Col(ui::color::OnAccent));
+                }
+                else
+                {
+                    draw->AddRectFilled(box, boxEnd, ui::Col(ui::color::Inset), r);
+                    draw->AddRect(ImVec2(box.x + 0.5f, box.y + 0.5f), ImVec2(boxEnd.x - 0.5f, boxEnd.y - 0.5f),
+                        ui::Col(ui::color::Edge), r, 0, ui::stroke::Edge);
+                }
                 ImGui::SetCursorScreenPos(ImVec2(at.x + indent, at.y));
                 ImGui::BeginGroup();
                 const float wrap = ImGui::GetContentRegionAvail().x;
@@ -550,26 +587,7 @@ namespace launcher_ui
                     draw, *card.second, ImVec2(origin.x + Picture * 0.66f, origin.y + Picture * 0.66f), Picture * 0.3f);
         }
         ImGui::Dummy(ImVec2(Picture, Picture));
-        float used = 0;
-        auto badge = [&](const std::string& text, unsigned fill) {
-            const float w = ui::BadgeSize(text.c_str()).x;
-            if (used > 0 && used + ui::space::XS + w <= Picture)
-            {
-                ImGui::SameLine(0, ui::space::XS);
-                used += ui::space::XS + w;
-            }
-            else
-                used = w;
-            ui::Badge(text.c_str(), fill);
-        };
-        if (f.Kind() != collection::VariantKind::Base)
-            badge(KindLabel(f.Kind()), collection::VariantKindRgb(f.Kind()));
-        if (f.toy != nullptr && f.toy->element != collection::Element::None)
-            badge(ElementName(f.toy->element), ui::color::Raised);
-        if (card.Swapper())
-            badge(Tr("Swapper"), ui::color::Raised);
-        else if (f.toy != nullptr)
-            badge(CategoryLabel(f.toy->category), ui::color::Raised);
+        DrawSheetBadges(card, Picture);
         if (f.toy != nullptr)
         {
             ui::ButtonOptions picture;
@@ -593,11 +611,18 @@ namespace launcher_ui
                 Tf("Top: {} · Bottom: {}", WithoutHalf(f.variantInfo.name), WithoutHalf(card.second->variantInfo.name));
         if (what != Name(f)) // the line only when it says more (a nickname over the toy's name)
             ui::Text(ui::TextStyle::Body, what.c_str(), ui::color::InkSoft);
+        // Its version and the game it came with, when the catalogue knows them ("Series · Giants").
+        if (const collection::Game* origin =
+                f.toy != nullptr ? collection::Catalogue::Get().Origin(*f.toy, f.variant) : nullptr)
+            ui::Text(ui::TextStyle::Body, (KindLabel(f.Kind()) + " · " + ShortGameName(origin->id)).c_str(),
+                ui::color::InkSoft);
         if (card.Busy())
             ui::StatusPill(ui::Status::Warning, Tf("On the portal in {}: read-only", LiveGame(f)).c_str());
         else if (int seat = m_model.SeatOf(path); seat >= 0)
             ui::StatusPill(ui::Status::Info,
                 Tf("On {} at the next start of {}", SeatName(size_t(seat)), ShortGameName(m_model.gameId)).c_str());
+        else
+            ui::StatusPill(ui::Status::Neutral, Tr("Not on the portal"));
 
         const collection::Game* game = m_model.Game();
         const int seated = m_model.SeatOf(path);
@@ -1093,7 +1118,7 @@ namespace launcher_ui
         {
             if (!pairedBottom)
             {
-                ui::SettingRow(Tr("Name"), Tr("Empty: the toy's name"));
+                ui::SettingRow(Tr("Name in the lists"), Tr("Empty: the toy's name"));
                 ui::TextFieldOptions nameOptions;
                 nameOptions.hint = f.variantInfo.name.c_str();
                 ui::TextField("##label", m_label, sizeof(m_label), nameOptions);
@@ -1157,7 +1182,7 @@ namespace launcher_ui
                 if (game != nullptr && !game->hats.empty())
                 {
                     const uint16_t worn = figures::HatFor(m_edit, m_model.gameId);
-                    ui::SettingRow(Tr("Hat"), Tr("What it wears in the game"));
+                    ui::SettingRow(Tr("Hat"), Tf("As {} gives one", ShortGameName(m_model.gameId)).c_str());
                     if (ui::BeginSelect("##hat", worn == 0 ? Tr("No hat") : HatText(worn).c_str()))
                     {
                         if (ui::SelectOption(Tr("No hat"), worn == 0))
@@ -1191,7 +1216,7 @@ namespace launcher_ui
                 snprintf(hero, sizeof hero, "%d", int(m_edit.heroPoints));
                 if (ui::TextField("##hero", hero, sizeof hero, digits))
                     m_edit.heroPoints = uint16_t(NumberFromText(hero, MaxHeroPoints));
-                ui::SettingRow(Tr("Nickname"), Tr("16 characters at most"));
+                ui::SettingRow(Tr("Nickname"), Tr("The name the game shows, up to 16 characters"));
                 ui::TextField("##nick", m_nickname, sizeof(m_nickname));
             }
             ui::EndSettings();

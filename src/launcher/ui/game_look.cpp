@@ -24,7 +24,7 @@ namespace LauncherTheme
 {
     const GameStyle& StyleOf(const char* game)
     {
-        static constexpr GameStyle Launcher = { AccentHover, AccentDark, AccentInk, Accent };
+        static constexpr GameStyle Launcher = { Accent, AccentInk };
         if (game != nullptr && strcmp(game, "ssa") == 0)
             return SpyrosAdventureStyle;
         if (game != nullptr && strcmp(game, "giants") == 0)
@@ -195,7 +195,7 @@ namespace launcher_ui
     // focus ring, tab bar and switches; 3:1 for its sidebar row's bar (a shape, not text: it keeps more of the game's colour).
     unsigned App::ReadableAccent(const char* game, float contrast) const
     {
-        const unsigned glow = StyleOf(game).glow;
+        const unsigned glow = StyleOf(game).fill;
         unsigned accent = glow;
         for (float t = 0.1f; ui::Contrast(accent, Panel) < contrast && t <= 1.0f; t += 0.1f)
             accent = ui::Mix(glow, 0xFFFFFF, t);
@@ -376,7 +376,7 @@ namespace launcher_ui
     {
         ImGui::SetCursorScreenPos(at);
         ui::BeginCard("##hero-steps", size, { .panel = true, .padding = ui::space::M });
-        ui::Text(ui::TextStyle::Body, Tr("Three steps"), ui::color::Dim, -1, true);
+        ui::Text(ui::TextStyle::Title, Tr("Three steps"), ui::color::Ink, -1); // as the portal's card
         ImGui::Dummy(ImVec2(0, ui::space::M));
         const char* titles[] = { Tr("Choose your disc"), Tr("Install"), Tr("Play") };
         const std::string install = Tf("About {} min, {} GB", InstallMinutesFor(m_s->game.id), InstallGigabytes);

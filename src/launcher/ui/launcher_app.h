@@ -80,10 +80,6 @@ namespace launcher_ui
         (void)gameId;
         return FpsChoices;
     }
-    inline constexpr Choice VolumeChoices[] = { { "0", N_("0%") }, { "10", N_("10%") }, { "20", N_("20%") },
-        { "30", N_("30%") }, { "40", N_("40%") }, { "50", N_("50%") }, { "60", N_("60%") }, { "70", N_("70%") },
-        { "80", N_("80%") }, { "90", N_("90%") },
-        { "100", N_("100%") } }; // as FormatPercent writes them: "50%", French "50 %"
     inline constexpr Choice RumbleChoices[] = { { "off", N_("Off") }, { "low", N_("Low") }, { "normal", N_("Normal") },
         { "strong", N_("Strong") } };
 
@@ -94,6 +90,9 @@ namespace launcher_ui
     inline constexpr Choice GlyphChoices[] = { { "auto", N_("Automatic") }, { "xbox360", "Xbox 360" },
         { "xboxone", N_("Xbox One / Series"), "xbox" }, { "playstation", "PlayStation" }, { "nintendo", "Nintendo" },
         { "keyboard", N_("Keyboard") } };
+    // [input] keyboard_player: who the keyboard and the mouse play as, the first gamepad being the other player.
+    inline constexpr Choice KeyboardPlayerChoices[] = { { "shared", N_("Shared with Player 1") },
+        { "player1", N_("Player 1") }, { "player2", N_("Player 2") } };
     inline constexpr Choice FilterChoices[] = { { "1", N_("Trilinear") }, { "2", N_("Anisotropic 2x") },
         { "4", N_("Anisotropic 4x") }, { "8", N_("Anisotropic 8x") }, { "16", N_("Anisotropic 16x") } };
     // The game's FXAA pass (Swap Force, Trap Team): the values are the runtime's edge_smoothing (docs/settings.md).
@@ -456,6 +455,7 @@ namespace launcher_ui
         std::string editionText;
         std::string kitError; // why the downloaded kit can't be used
         bool kitUsed = false; // this install started with that download
+        bool kitWaiting = false; // past its disc check while another tools download runs: PollInstall goes on after it
         std::string kitTag; // the release whose kit that download fetches
         bool skipUpdate = false; // "Play without updating", until the launcher is closed
         InstallProgress::Step kitStep;
@@ -538,6 +538,9 @@ namespace launcher_ui
         void DrawRoomLeave();
         void RequestQuit();
         void DrawGameOnline(); // the game's Online tab: Solo, Host or Join, and what each needs
+        void DrawOnlineMode(const char* id, float width = 0); // Solo, Host or Join, saved at once
+        void DrawOnlineMenu(const char* id); // the game page's Online menu: the mode, and the tab
+        static constexpr float OnlineMenuWidth = 300;
         void DrawRoomPlayers(const online::Status& status);
         void DrawRoomInvite(const online::Status& status);
         bool DrawOnlineHelp(const OnlineHelp& help); // true when its action was pressed
@@ -559,7 +562,7 @@ namespace launcher_ui
         std::string DrawPlayHeading(
             const PlayState& play, const ArtTexture* logo, ImVec2 titleAt, ImVec2 titleSize, ImVec2 at, float leftW);
         void DrawPlayAction(const PlayState& play, ImVec2 at, float leftW, const std::string& status);
-        void DrawPlayPickers(bool running, ImVec2 at);
+        void DrawPlayPickers(bool running, ImVec2 at, float width);
         void DrawPlayHint(const PlayState& play, ImVec2 at, float leftW);
         void DrawPlayDiscError(float left, float leftW);
         void DrawPlayDiscActions(const PlayState& play, ImVec2 at, float leftW, float pillY);
@@ -690,9 +693,9 @@ namespace launcher_ui
         // The tabs of a settings page: words on one line, an accent line under the selected one; LT / RT change tab.
         // True when the tab changed (by a click or a bumper).
         bool DrawTabBar(const char* const* labels, int count, int* current);
-        // A settings page's head: the centred column, the title (Display) and, when `back`, the Back button at its right.
-        // EndSettingsPage closes the column.
-        void BeginSettingsPage(const char* id, const char* title, bool back,
+        // A settings page's head: the centred column, the caption over the title (Display) and, when `back`, the Back
+        // button at their left. EndSettingsPage closes the column.
+        void BeginSettingsPage(const char* id, const char* caption, const char* title, bool back,
             bool focusBack = false); // focusBack: Back is the page's first stop (no tabs)
         void EndSettingsPage() { EndPageColumn(); }
         void DrawAbout(); // update_page.cpp: About
@@ -766,7 +769,7 @@ namespace launcher_ui
         // A logo inside `size` at `at` (centred, aspect kept), with a soft shadow; `alpha` 0..1.
         void DrawLogo(
             ImDrawList* draw, const ArtTexture& logo, ImVec2 at, ImVec2 size, float alpha = 1, bool shadow = true);
-        // A game's mark in a sidebar row: its logo once its disc was read, else its initial on its colour.
+        // A game's mark in a sidebar row: its logo once its disc was read, else its tile (its initials on its colour).
         void DrawGameMark(ImDrawList* draw, const LauncherGameEntry& entry, ImVec2 at, ImVec2 size);
         // The logo's arrival on the game page: 0 when it starts falling, 1 once landed (always 1 with reduced motion).
         float LogoDrop();
@@ -791,6 +794,7 @@ namespace launcher_ui
         // The game music's switch and level, in Settings > Launcher and in the game page's speaker menu.
         void DrawGameMusicSwitch(const char* label);
         void DrawGameMusicVolume(float width = -1);
+        void DrawGameMusicMenu(const char* id); // the two in the speaker's menu, under the last item
         static constexpr float MusicMenuWidth = 260;
 
         // A page's centred column (the cursor is at its left): it reaches a few points past each side and over the page's
@@ -818,7 +822,7 @@ namespace launcher_ui
         bool GameInstalled(std::string_view id) const; // built, or the player's own runtime; never makes a slot
         bool Installing() const
         {
-            return m_s->installer.Running() || m_s->kitDownload.Running() || m_s->installAfterCheck;
+            return m_s->installer.Running() || m_s->kitDownload.Running() || m_s->installAfterCheck || m_s->kitWaiting;
         }
         void StartInstaller();
         void StartKitDownload();
@@ -874,7 +878,12 @@ namespace launcher_ui
         void SelectGame(const GameInfo& game); // the sidebar's switch: the window stays, its content is that game's
         void PollSlots();
         bool AnyInstalling() const;
+        bool KitDownloadBusy(const GameSlot& self) const; // another game's tools download, or a kit's Repair
         bool AnyVerifying() const;
+        // The game tools can't change under a build (docs/install.md, "Housekeeping"); each says why and returns true when
+        // its action must wait: KitInUseFirst before a step that removes or rewrites kits, KitChangingFirst before a build.
+        bool KitInUseFirst();
+        bool KitChangingFirst();
         // At start-up, the other games' discs are checked too, one after the other in the background (each as its first
         // visit would), so every game shows its real state and art at once.
         std::vector<std::string> m_discQueue;
@@ -1024,6 +1033,7 @@ namespace launcher_ui
         bool m_updateManual = false; // the running check was asked for: say the answer, even "up to date"
         bool m_updateLater = false; // the player closed the banner for this session
         bool m_testPlayWithout = false; // tests: press "Play without updating" on the next frame
+        bool m_testOnlineMenu = false; // tests: open the game page's Online menu on the next frame
         std::vector<GameUpdate> m_gameUpdates; // the games line of the last answered check
         struct UpdateAllRun
         {

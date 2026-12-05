@@ -1,6 +1,7 @@
 // Checks the launcher's disc verification and settings file without showing any UI.
 // usage: ArkeyanRuntimeLauncherTest <game disc .iso> <scratch dir> [<damaged copy of the image>...]
 #include "test_env.h"
+#include "launcher/disc_check.h"
 #include "launcher/edition_report.h"
 #include "atomic_write_checks.h"
 #include "launcher/portal_status.h"
@@ -282,7 +283,9 @@ namespace
             std::ofstream(data / "toolchains" / "llvm-mingw-x" / "ssabuild-ready.txt") << "ok";
             std::ofstream(data / "toolchains" / "llvm-mingw-x.zip") << "zip";
             std::ofstream(data / "toolchains" / "other.zip") << "not extracted";
-            CleanAfterInstall(data / "SSA", data / "kit" / "v0.3.0");
+            CleanAfterInstall(data / "SSA");
+            EXPECT(fs::exists(data / "kit" / "v0.2.0")); // another game may be building with it: RemoveOlderKits, later
+            RemoveOlderKits(data / "kit" / "v0.3.0");
             EXPECT(!fs::exists(data / "kit" / "v0.2.0") && fs::exists(data / "kit" / "v0.3.0") &&
                    fs::exists(data / "kit" / "v0.10.0"));
             EXPECT(
@@ -290,7 +293,7 @@ namespace
             EXPECT(
                 !fs::exists(data / "toolchains" / "llvm-mingw-x.zip") && fs::exists(data / "toolchains" / "other.zip"));
             // A kit that is not a downloaded one (next to the launcher) leaves them all alone.
-            CleanAfterInstall(data / "SSA", scratch / "elsewhere" / "v9.0.0");
+            RemoveOlderKits(scratch / "elsewhere" / "v9.0.0");
             EXPECT(fs::exists(data / "kit" / "v0.3.0") && fs::exists(data / "kit" / "v0.10.0"));
             SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_DATA");
         }
@@ -1393,7 +1396,80 @@ static void StarterPackChecks()
     EXPECT(!model.ShowsStarterBanner(false, false));
     model.gameId = "imaginators";
     EXPECT(model.ShowsStarterBanner(false, false)); // the game chosen decides
-    for (const std::string& path : { giantPath, made.top, made.bottom })
+
+    // A swapper has two elements, one per half: the sheet names both, the Element filter finds it under either.
+    const collection::SwapperPaths mixed = collection::CreateSwapper(2004, 1014); // Blast Zone top, Freeze Blade bottom
+    collection::Figure mixedTop, mixedBottom, washBottom;
+    EXPECT(collection::Read(mixed.top, mixedTop) && collection::Read(mixed.bottom, mixedBottom) &&
+           collection::Read(made.bottom, washBottom));
+    EXPECT(launcher_ui::CardElementName({ &mixedTop, &mixedBottom }) == "Fire / Water");
+    EXPECT(launcher_ui::CardElementName({ &swapper, &washBottom }) == "Water");
+    EXPECT(launcher_ui::CardElementName({ &giant, nullptr }) == launcher_ui::ElementName(giant.toy->element));
+    // The sheet's badges, each with its mark and colour: one element badge cut in two for a swapper of two elements, the
+    // bottom's movement before "Swapper", Kaos' own mark and name, an item family's mark in its colour, a version's mark.
+    {
+        using Mark = launcher_ui::SheetBadge::Mark;
+        const auto mixedBadges = launcher_ui::SheetBadges({ &mixedTop, &mixedBottom });
+        EXPECT(mixedBadges.size() == 2);
+        if (mixedBadges.size() == 2)
+        {
+            EXPECT(mixedBadges[0].text == "Fire / Water" && mixedBadges[0].mark == Mark::Element &&
+                   mixedBadges[0].toy == mixedTop.toy && mixedBadges[0].lower == mixedBottom.toy &&
+                   mixedBadges[0].color == collection::ElementRgb(collection::Element::Fire) &&
+                   mixedBadges[0].lowerColor == collection::ElementRgb(collection::Element::Water));
+            EXPECT(mixedBadges[1].text == "Swapper" && mixedBadges[1].mark == Mark::Type &&
+                   mixedBadges[1].toy == mixedBottom.toy && !mixedBadges[1].color);
+        }
+        const auto washBadges = launcher_ui::SheetBadges({ &swapper, &washBottom });
+        EXPECT(washBadges.size() == 2 && washBadges[0].text == "Water" && washBadges[0].lower == nullptr &&
+               !washBadges[0].lowerColor);
+        const auto giantBadges = launcher_ui::SheetBadges({ &giant, nullptr });
+        EXPECT(giantBadges.size() == 2 && giantBadges[0].mark == Mark::Element && giantBadges[0].toy == giant.toy &&
+               giantBadges[1].text == launcher_ui::CategoryLabel(collection::Category::Giant) &&
+               giantBadges[1].mark == Mark::Type && giantBadges[1].toy == giant.toy && !giantBadges[1].color);
+        collection::Figure kaos, item, legendary;
+        EXPECT(collection::Read(collection::Create(627), kaos) && collection::Read(collection::Create(200), item));
+        const auto kaosBadges = launcher_ui::SheetBadges({ &kaos, nullptr });
+        EXPECT(kaosBadges.size() == 2 && kaosBadges[0].text == "Kaos" && kaosBadges[0].mark == Mark::Element &&
+               kaosBadges[0].toy == kaos.toy && kaosBadges[1].mark == Mark::Type);
+        const auto itemBadges = launcher_ui::SheetBadges({ &item, nullptr });
+        EXPECT(itemBadges.size() == 1 && itemBadges[0].text == launcher_ui::CategoryLabel(item.toy->category) &&
+               itemBadges[0].mark == Mark::Element && itemBadges[0].color == 0x1E8F82u);
+        for (const collection::Toy& toy : collection::Catalogue::Get().Toys())
+            for (const collection::Variant& variant : toy.variants)
+                if (variant.kind == collection::VariantKind::Legendary && legendary.toy == nullptr)
+                    EXPECT(collection::Read(collection::Create(toy.type, variant.id), legendary));
+        const auto legendaryBadges = launcher_ui::SheetBadges({ &legendary, nullptr });
+        EXPECT(legendaryBadges.size() == 3 && legendaryBadges[0].mark == Mark::Version &&
+               legendaryBadges[0].text == launcher_ui::KindLabel(collection::VariantKind::Legendary) &&
+               legendaryBadges[0].color == collection::VariantKindRgb(collection::VariantKind::Legendary));
+        // The version's mark alone: white, centred, on a clear square; nothing for Base.
+        EXPECT(collection::VariantKindMark(collection::VariantKind::Base, 32).Empty());
+        for (collection::VariantKind kind : { collection::VariantKind::Legendary, collection::VariantKind::Dark,
+                 collection::VariantKind::Series, collection::VariantKind::Shape })
+        {
+            const collection::Image mark = collection::VariantKindMark(kind, 32);
+            size_t white = 0;
+            for (uint32_t pixel : mark.rgba)
+                white += (pixel >> 24) == 0xFF && (pixel & 0xFFFFFF) == 0xFFFFFF;
+            EXPECT(mark.width == 32 && mark.height == 32 && white >= 40 && (mark.rgba.front() >> 24) == 0 &&
+                   (mark.rgba.back() >> 24) == 0);
+            // A full centre, except where the mark has a hole there (Series' two dots, Dark's crescent).
+            const bool centre = (mark.rgba[16 * 32 + 16] >> 24) == 0xFF;
+            EXPECT(centre == (kind != collection::VariantKind::Series && kind != collection::VariantKind::Dark));
+        }
+    }
+    model.gameId = "swapforce";
+    model.figures = { giant, mixedTop, mixedBottom };
+    for (collection::Element element : { collection::Element::Fire, collection::Element::Water })
+    {
+        launcher_ui::ShelfFilter filter;
+        filter.element = int(element);
+        std::vector<collection::Figure> shown;
+        model.Shelf(filter, shown);
+        EXPECT(shown.size() == 2 && collection::Cards(shown).size() == 1);
+    }
+    for (const std::string& path : { giantPath, made.top, made.bottom, mixed.top, mixed.bottom })
         EXPECT(collection::Delete(path));
     printf("Collection: starter packs checked\n");
 }
@@ -2905,13 +2981,10 @@ int AchievementChecks()
     EXPECT(FormatLastPlayed(now - 3 * 86400, now) == "3 days ago" &&
            FormatLastPlayed(now - 40 * 86400, now) == "2026-09-18");
     EXPECT(FormatDate(now) == "2026-10-28");
-    EXPECT(PlayTimeLine({}, now).empty());
-    EXPECT(PlayTimeLine({ 12 * 3600 + 34 * 60, now - 60, 3 }, now) == "Play time: 12 h 34 \xC2\xB7 Last played: today");
     i18n::SetLanguage("fr");
-    EXPECT(PlayTimeLine({ 90, now - 86400, 1 }, now) ==
-           "Temps de jeu\xC2\xA0: 1 min \xC2\xB7 Derni\xC3\xA8re partie\xC2\xA0: hier");
+    EXPECT(FormatPlayTime(90) == "1 min" && FormatLastPlayed(now - 86400, now) == "hier");
     i18n::SetLanguage("en");
-    printf("Achievements and play time: rows, hidden ones and the play time line checked\n");
+    printf("Achievements and play time: rows, hidden ones and the play time checked\n");
     return g_failures - before;
 }
 
@@ -3126,7 +3199,7 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
     EXPECT(std::string(g_games[4].id) == "superchargers" && std::string(g_games[5].id) == "racing" &&
            std::string(g_games[6].id) == "imaginators");
     EXPECT(GameVideoSection("racing") == "racing.video" && datadir::GameFolderName("racing") == "Racing");
-    EXPECT(LauncherTheme::StyleOf("racing").top == LauncherTheme::SuperChargersStyle.top);
+    EXPECT(LauncherTheme::StyleOf("racing").fill == LauncherTheme::SuperChargersStyle.fill);
     const auto& catalogue = collection::Catalogue::Get();
     const collection::Game* figures = catalogue.FindGame("racing");
     EXPECT(figures != nullptr && figures->seats.size() == catalogue.FindGame("superchargers")->seats.size());
@@ -3284,8 +3357,9 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
             TestSetEnv(key.c_str(), value->c_str());
         else
             TestUnsetEnv(key.c_str());
-    // Racing never wears SuperChargers' pictures: its logo and scenes are its own disc's, made by the kit's
-    // Arkeyan-Builder.
+    // Racing never wears SuperChargers' pictures: its logo and scenes are its own disc's, read from its RVZ by the launcher
+    // itself, before any kit is there. With ARKEYAN_LAUNCHER_TEST_RACING_RVZ (the player's disc, read only) they are read,
+    // and the disc is checked against its own hashes.
     const char* oldData = std::getenv("ARKEYAN_DATA");
     const std::optional<std::string> data = oldData != nullptr ? std::optional<std::string>(oldData) : std::nullopt;
     TestSetEnv("ARKEYAN_DATA", (root / "data").string().c_str());
@@ -3295,16 +3369,22 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
     EXPECT(LauncherAssets::Cached("superchargers", LauncherAssets::Role::Logo).valid);
     EXPECT(!LauncherAssets::Cached("racing", LauncherAssets::Role::Logo).valid);
     EXPECT(art::CachedScene("racing", "MENU_LoadingRace_BoneyPit_D").empty());
-    const fs::path builder = fs::path(LAUNCHER_FAKE_KIT) / "Arkeyan-Builder"
-#if defined(_WIN32)
-                                                           ".exe"
-#endif
-        ;
-    const std::string rvz = (root / "racing.rvz").string();
-    EXPECT(!LauncherAssets::ExtractArt("racing", rvz, {}, "1")); // no kit yet
-    EXPECT(LauncherAssets::ExtractArt("racing", rvz, builder, "1"));
-    EXPECT(LauncherAssets::Cached("racing", LauncherAssets::Role::Logo).valid);
-    EXPECT(!art::CachedScene("racing", "MENU_LoadingRace_BoneyPit_D").empty());
+    if (const char* rvz = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_RACING_RVZ"))
+    {
+        DiscFileSystem disc;
+        EXPECT(disc.Open(rvz) && disc.Wii() != nullptr);
+        LauncherAssets::Provider pictures;
+        pictures.Init("racing");
+        pictures.ExtractFromDisc(disc, {});
+        EXPECT(LauncherAssets::Cached("racing", LauncherAssets::Role::Logo).valid);
+        EXPECT(art::ExtractScenes("racing", art::ReadFrom(disc)) > 0);
+        EXPECT(!art::CachedScene("racing", "MENU_LoadingRace_BoneyPit_D").empty());
+        const disccheck::Digest digest = disccheck::ComputeDigest(rvz);
+        printf("Racing's disc: %s %llu files, %llu bytes%s%s\n", digest.sha256.c_str(),
+            (unsigned long long)digest.files, (unsigned long long)digest.bytes, digest.file.empty() ? "" : ", ",
+            digest.file.c_str());
+        EXPECT(disccheck::Compare(*game, "rvz-SKNP52", digest).verdict == disccheck::Verdict::Matches);
+    }
     if (data)
         TestSetEnv("ARKEYAN_DATA", data->c_str());
     else
@@ -3760,9 +3840,9 @@ static int RunChecks(int argc, char** argv)
            swapForce->releases.size() == 2 && swapForce->releases[0].titleId == 0x415608E9 &&
            std::string(swapForce->releases[0].defaultXexSha256).size() == 64);
     EXPECT(std::string(
-               LauncherTheme::StyleOf("swapforce").top == LauncherTheme::SwapForceStyle.top ? "own" : "launcher") ==
+               LauncherTheme::StyleOf("swapforce").fill == LauncherTheme::SwapForceStyle.fill ? "own" : "launcher") ==
                "own" &&
-           LauncherTheme::StyleOf("swapforce").top != LauncherTheme::StyleOf("giants").top);
+           LauncherTheme::StyleOf("swapforce").fill != LauncherTheme::StyleOf("giants").fill);
     EXPECT(giants != nullptr && giants->releases[0].titleId == 0x415608DA &&
            std::string(giants->releases[0].defaultXexSha256).size() == 64);
 
@@ -3811,11 +3891,11 @@ static int RunChecks(int argc, char** argv)
     }
     EXPECT(datadir::GameFolderName("superchargers") == "SuperChargers" &&
            datadir::GameFolderName("imaginators") == "Imaginators");
-    EXPECT(LauncherTheme::StyleOf("superchargers").top == LauncherTheme::SuperChargersStyle.top &&
-           LauncherTheme::StyleOf("imaginators").top == LauncherTheme::ImaginatorsStyle.top);
+    EXPECT(LauncherTheme::StyleOf("superchargers").fill == LauncherTheme::SuperChargersStyle.fill &&
+           LauncherTheme::StyleOf("imaginators").fill == LauncherTheme::ImaginatorsStyle.fill);
     EXPECT(!GameKeys("imaginators").empty() &&
            !GameKeys("superchargers").empty()); // each its own list (settings_test.cpp)
-    EXPECT(LauncherTheme::StyleOf("trapteam").top == LauncherTheme::TrapTeamStyle.top);
+    EXPECT(LauncherTheme::StyleOf("trapteam").fill == LauncherTheme::TrapTeamStyle.fill);
     EXPECT(datadir::GameFolderName("trapteam") == "TrapTeam");
 
     // The per-game video contract round-trips the fallback without changing another game's choice.
@@ -4043,7 +4123,7 @@ static int RunChecks(int argc, char** argv)
                 fresh.totalGamerscore, pictures);
             EXPECT(fresh.hasList && fresh.rows.size() == achievementCount && fresh.totalGamerscore == 1000 &&
                    fresh.unlocked == 0 && pictures == achievementCount);
-            EXPECT(fresh.play.totalSeconds == 0 && PlayTimeLine(fresh.play, 0).empty());
+            EXPECT(fresh.play.totalSeconds == 0 && fresh.play.sessions == 0);
             if (fresh.rows.size() >= 3)
             {
                 std::filesystem::path folder = progress::Folder(id);
@@ -4294,6 +4374,12 @@ static int RunChecks(int argc, char** argv)
     EXPECT(std::size(launcher_ui::AspectChoices) == std::size(aspectValues));
     for (size_t i = 0; i < std::min(std::size(aspectValues), std::size(launcher_ui::AspectChoices)); i++)
         EXPECT(std::string(launcher_ui::AspectChoices[i].value) == aspectValues[i]);
+    // Two players: the values the game reads for [input] keyboard_player, shared first (the default).
+    const char* const keyboardPlayerValues[] = { "shared", "player1", "player2" };
+    EXPECT(std::size(launcher_ui::KeyboardPlayerChoices) == std::size(keyboardPlayerValues));
+    for (size_t i = 0; i < std::min(std::size(keyboardPlayerValues), std::size(launcher_ui::KeyboardPlayerChoices));
+        i++)
+        EXPECT(std::string(launcher_ui::KeyboardPlayerChoices[i].value) == keyboardPlayerValues[i]);
 
     EXPECT(!LauncherFullscreen(helperConfig));
     helperConfig["launcher"]["fullscreen"] = "YES";

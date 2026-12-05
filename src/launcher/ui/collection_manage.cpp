@@ -399,7 +399,7 @@ namespace launcher_ui
             "63-trap-edit", "collection-bottom", "64-trapteam-greyed", "65-unknown-type", "66-unknown-named",
             "67-missing-figure", "68-seat-restored", "69-picture-menu", "70-add-for-trap-seat", "71-select-mode",
             "72-select-delete", "73-trophy-sheet", "74-trophy-edit", "75-sheet-upgrades", "76-edit-upgrades",
-            "77-swapper-edit-bottom" };
+            "77-swapper-edit-bottom", "78-legendary-sheet", "79-item-sheet", "80-kaos-sheet" };
     }
 
     const char* CollectionPage::TestShotName(int step) { return Shots[std::clamp(step, 0, int(std::size(Shots)) - 1)]; }
@@ -869,6 +869,23 @@ namespace launcher_ui
             }
             break;
         }
+        case 59: // the sheet's badges: a version's mark (Legendary Spyro), an item family's mark (Anvil Rain), Kaos'
+        case 60:
+        case 61:
+        {
+            const uint16_t type = step == 59 ? 416 : step == 60 ? 200 : 627;
+            SelectPortalGame(step == 61 ? "imaginators" : "ssa");
+            if (step == 61 && std::none_of(m_model.figures.begin(), m_model.figures.end(),
+                                  [](const Figure& f) { return f.type == 627; }))
+            {
+                collection::Create(627);
+                Reload();
+            }
+            for (const Figure& figure : m_model.figures)
+                if (figure.type == type)
+                    OpenFigure(figure.path);
+            break;
+        }
         case 44: // the shelf scrolled to its very end
             m_testScrollBottom = true;
             break;
@@ -885,6 +902,7 @@ namespace launcher_ui
                     }
             Reload();
             m_filter.sort = collection::Sort::Name;
+            m_allGames = m_shelfTop = true; // Works in > All games: the ones Trap Team can't read show too
             break;
         case 48:
             m_model.seats[1] = collection::PathOf("missing.sky");

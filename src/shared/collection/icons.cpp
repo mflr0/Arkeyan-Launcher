@@ -342,6 +342,18 @@ namespace collection
         Paint(image, x0, y0, extent, KindMark(kind), ink, ink, ink, 0);
     }
 
+    Image VariantKindMark(VariantKind kind, int size)
+    {
+        if (kind == VariantKind::Base || size <= 0)
+            return {};
+        Image image{ size, size, std::vector<uint32_t>(size_t(size) * size) };
+        const Rgba white = { 1, 1, 1, 1 };
+        // The marks reach about 0.7 of their square: grown so that they fill this one.
+        const float extent = size / 0.7f, at = (size - extent) / 2;
+        Paint(image, at, at, extent, KindMark(kind), white, white, white, 0);
+        return image;
+    }
+
     namespace
     {
         // What one folder of cached pictures holds, read once: the callers ask for a picture of every visible card on

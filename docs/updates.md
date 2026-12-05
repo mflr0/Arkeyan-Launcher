@@ -129,10 +129,10 @@ game update. Wherever the notes are shown (What's new) HTML comments are removed
 - When the channel's games line gives a version different from the built one (including an older version after changing
   channel, or a build that recorded none), the game's main button
   reads **UPDATE** and the sidebar says "Update available". Under the button one muted line says the version on offer, the
-  download (the kit's size; none when the kit in use is already the right one) and the time ("0.8.2 · 41 MB · ~15 min"), then
-  the link **Play without updating** (below). One click fetches the kit of the release
+  download (the kit's size; none when the kit in use is already the right one) and the time ("0.8.2 · 41 MB · ~15 min"), and
+  on the same row the link **Play without updating** (below). One click fetches the kit of the release
   `kit` names if the kit in use differs, then rebuilds the game (Arkeyan-Builder is incremental); PLAY is back at the end.
-- **Play without updating**, a small link under that line, under the UPDATE button, plays what is built (offline,
+- **Play without updating**, a small link after that line, under the UPDATE button, plays what is built (offline,
   in a hurry) and sets the offer aside until the launcher is closed.
 - **Update all** (Home): when **two or more** games have an update, a button at the right of the "Library" title updates them
   one after the other, in the order of the sidebar, each as its own UPDATE would (`App::StartUpdateAll`, `install_page.cpp`: the
@@ -165,7 +165,8 @@ The kit follows the selected channel, and the launcher never starts Arkeyan-Buil
   removed from `DownloadedKitsFolder()`. Older and equal tags, unversioned folders and files are kept. A removal failure
   stops the update. This happens after the safety copy and download verification, before replacement (or before opening
   the installer). An older final launcher's parser may read `v0.9.8b1` as `0.9.8`: leaving that kit behind would make it
-  keep building with the test tools. Kits outside this folder are not pruned.
+  keep building with the test tools. Kits outside this folder are not pruned. No build loses its kit to it: the update
+  waits for installs and HD textures, which wait for a downgrade (`docs/install.md`, "Housekeeping").
 - With no published release for the launcher's tag the latest release is used (a build of the development branch), and that is
   then the best there is: `kit_fetched` stops it asking again.
 

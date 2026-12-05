@@ -123,13 +123,3 @@ std::string FormatLastPlayed(int64_t time, int64_t now)
         return Tf("{} days ago", days);
     return FormatDate(time);
 }
-
-std::string PlayTimeLine(const progress::PlayTime& play, int64_t now)
-{
-    if (play.sessions == 0 && play.totalSeconds == 0)
-        return {};
-    std::string line = Tf("Play time: {}", FormatPlayTime(play.totalSeconds));
-    if (play.lastEnd > 0)
-        line += " \xC2\xB7 " + Tf("Last played: {}", FormatLastPlayed(play.lastEnd, now));
-    return line;
-}

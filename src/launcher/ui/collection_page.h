@@ -12,6 +12,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -25,9 +26,29 @@ namespace launcher_ui
     // When something happened, from an ISO 8601 UTC time ("Today 15:05", "28 Oct 2026"): the launcher's format helpers.
     std::string When(const std::string& iso);
     std::string ElementName(collection::Element element);
+    // A card's elements: "Fire / Water" for a swapper whose halves differ, else the one element; empty for none.
+    std::string CardElementName(const collection::Card& card);
     std::string CategoryLabel(collection::Category category);   // the type's name in the launcher's language
-    std::string KindLabel(collection::VariantKind kind);        // the version's name in the launcher's language
-    bool French();                                              // the launcher shows French
+    // A badge under the picture on a figure's sheet: its word, the mark before it and its colour (docs/collection_ui.md).
+    struct SheetBadge
+    {
+        enum class Mark
+        {
+            Version, // the version's drawn mark (collection::VariantKindMark)
+            Element, // `toy`'s element icon (Kaos' own, an item family's mark), split with `lower`'s
+            Type // `toy`'s type icon or the class `battleClass`, when a disc has one
+        };
+        std::string text;
+        Mark mark = Mark::Version;
+        const collection::Toy* toy = nullptr;
+        const collection::Toy* lower = nullptr; // a swapper's bottom of another element: below the cut
+        int battleClass = 0; // a made creation crystal's
+        std::optional<unsigned> color, lowerColor; // the fill's tint (none: grey); `lower`'s below the cut
+    };
+    // The card's badges, in order: its version (not for Base), its element(s), its type.
+    std::vector<SheetBadge> SheetBadges(const collection::Card& card);
+    std::string KindLabel(collection::VariantKind kind); // the version's name in the launcher's language
+    bool French(); // the launcher shows French
     // An Add a figure version row's second line, "Series · Giants": its kind and the game it came with. Version 0 is the
     // toy itself, version i its variants[i - 1].
     std::string VersionSubtitle(const collection::Toy& toy, size_t version);
@@ -47,7 +68,8 @@ namespace launcher_ui
     float OverlayBody(float chrome, float least, float most);
     // The footer of a view inside the overlay: Cancel, then the confirm button (primary), bottom right on the current line
     // (ui::ModalActions' layout; it closes the dialog, this does not). `confirm` null: Cancel alone.
-    ui::ModalResult OverlayActions(const char* cancel, const char* confirm = nullptr, bool confirmDisabled = false);
+    ui::ModalResult OverlayActions(const char* cancel, const char* confirm = nullptr, bool confirmDisabled = false,
+        ui::Icon confirmIcon = ui::Icon::None);
     // "Doom Stone" for "Doom Stone (top)" or "(bottom)": a swapper's halves are named after it.
     std::string WithoutHalf(std::string name);
     // A swapper half's own name, as the game splits it: "Blast" for Blast Zone's top, "Zone" for its bottom, "Nitro Magna"
@@ -108,6 +130,8 @@ namespace launcher_ui
         void Draw();
         void OpenAdd(int seat = -1); // Add a figure; from an empty seat's +: what it makes goes on that seat
         void DrawHeroPortal(ImVec2 at, ImVec2 size, bool live);
+        // The least height of DrawHeroPortal's card for `seats` rows of two lines (Imaginators' seven need more).
+        static float HeroPortalHeight(size_t seats);
         void TestHeroPortal(bool installing, bool running);
         // The pictures come from the disc once it is verified: drop the cached textures.
         void ClearIcons();
@@ -247,10 +271,21 @@ namespace launcher_ui
         const FigureIconTexture& Icon(const collection::Toy* toy, collection::VariantKind kind, bool large,
             uint16_t variant, uint16_t villain = 0);
         // A card's top left corner, as the Toy Box's: `toy`'s element icon at `at` (a disc in its colour until a disc
-        // with icons is read), and below it the type icon of `typed` (a swapper's bottom: its movement), or the class of
-        // a made creation crystal (`battleClass`), when there is one.
+        // with icons is read), split with `lower`'s element (a swapper's bottom) when that differs; below it the type
+        // icon of `typed` (a swapper's bottom: its movement), or the class of a made creation crystal (`battleClass`),
+        // when there is one.
         void DrawCornerIcons(ImDrawList* draw, const collection::Toy* toy, const collection::Toy* typed,
-            int battleClass, ImVec2 at, float size);
+            const collection::Toy* lower, int battleClass, ImVec2 at, float size);
+        // DrawCornerIcons' parts, for the sheet's badges too: a disc's icon looked up by `find` once per key, `toy`'s
+        // element icon, the type icon (null without `typed` or `battleClass`), the drawn mark of a version.
+        const FigureIconTexture& CornerIcon(const std::string& key, std::function<std::string()> find);
+        const FigureIconTexture& ElementIcon(const collection::Toy& toy);
+        const FigureIconTexture* TypeIcon(const collection::Toy* typed, int battleClass);
+        const FigureIconTexture& KindMarkIcon(collection::VariantKind kind);
+        // `toy`'s element icon (a disc in its colour until a disc gives it), split with `lower`'s when that differs.
+        void DrawElementIcon(
+            ImDrawList* draw, const collection::Toy& toy, const collection::Toy* lower, ImVec2 at, float size);
+        void DrawSheetBadges(const collection::Card& card, float width); // wrapped to `width`
         // The villain a trap holds (its stored id, 1-46), 0 for an empty trap or any other figure.
         static uint16_t HeldVillain(const collection::Figure& figure);
         void DrawFitted(ImDrawList* draw, const FigureIconTexture& picture, ImVec2 at, float box); // centred in `box`
