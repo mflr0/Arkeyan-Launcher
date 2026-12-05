@@ -238,10 +238,9 @@ namespace ui
 
     void InkEdge(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding)
     {
-        // The line inside the face, as a CSS border (AddRect already moves a line half a point in).
-        const float half = stroke::Ink / 2 - 0.5f;
-        draw->AddRect(ImVec2(min.x + half, min.y + half), ImVec2(max.x - half, max.y - half), Col(color::InkLine),
-            std::max(0.0f, rounding - half), 0, stroke::Ink);
+        // The line inside the face, as a CSS border, one point wider out over the face's own edge (AddRect centres it half
+        // a point in): drawn on that edge, the two smoothings left a rim of the face's colour outside the ink.
+        draw->AddRect(min, max, Col(color::InkLine), std::max(0.0f, rounding - 0.5f), 0, stroke::Ink + 1);
     }
 
     void GradientRect(ImDrawList* draw, ImVec2 min, ImVec2 max, ImU32 top, ImU32 bottom, float rounding,

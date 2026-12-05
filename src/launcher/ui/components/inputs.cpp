@@ -366,12 +366,13 @@ namespace ui
         // controls). Pressed, it sinks into its offset, as the main action does.
         void Knob(ImDrawList* draw, ImVec2 centre, float side, bool pressed)
         {
-            // Circles, not InkUnder / InkEdge's rounded squares: at this size their corners would show as an octagon.
+            // Circles, not InkUnder / InkEdge's rounded squares: at this size their corners would show as an octagon. The
+            // light face over a whole ink disc, no ring on its edge: no rim of light outside the ink.
             const float sink = pressed ? ink::SmallOffset : 0, r = side / 2;
             const ImVec2 at(std::round(centre.x), std::round(centre.y) + sink);
             draw->AddCircleFilled(ImVec2(at.x, at.y + ink::SmallOffset - sink), r, Col(color::InkLine));
-            draw->AddCircleFilled(at, r, Col(color::Ink));
-            draw->AddCircle(at, r - stroke::Ink / 2, Col(color::InkLine), 0, stroke::Ink);
+            draw->AddCircleFilled(at, r, Col(color::InkLine));
+            draw->AddCircleFilled(at, r - stroke::Ink, Col(color::Ink));
         }
     }
 
