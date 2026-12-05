@@ -1289,6 +1289,7 @@ Join	Rejoindre
 Leave	Quitter
 Online	En ligne
 Online with {}	En ligne avec {}
+Online · {}	En ligne · {}
 A player couldn't join: {}	Un joueur n'a pas pu rejoindre le salon : {}
 Both choose the same game, then try again.	Choisissez tous les deux le même jeu, puis réessayez.
 Both update the launcher in Settings, then try again.	Mettez tous les deux le launcher à jour dans Réglages, puis réessayez.
@@ -1323,8 +1324,6 @@ Not ready	Pas prêt
 On the game's page, in place of PLAY.	Sur la page du jeu, à la place de JOUER.
 On the portal: {}	Sur le portail : {}
 Online play needs the same edition of the disc on both computers, for example both USA.	Pour jouer en ligne, les deux ordinateurs doivent utiliser la même édition du disque, par exemple USA pour les deux.
-Online: you join your friend's room · Change	En ligne : vous rejoignez le salon de votre ami · Modifier
-Online: you open a room for a friend · Change	En ligne : vous ouvrez un salon pour un ami · Modifier
 Open my router automatically	Ouvrir ma box automatiquement
 Open my router automatically asks your router with UPnP or NAT-PMP.	« Ouvrir ma box automatiquement » envoie une demande à votre box avec UPnP ou NAT-PMP.
 Open or join a room again to play.	Ouvrez ou rejoignez à nouveau un salon pour jouer.

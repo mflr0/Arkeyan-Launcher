@@ -1260,6 +1260,7 @@ Join	Liity
 Leave	Poistu
 Online	Verkossa
 Online with {}	Verkossa pelaajan {} kanssa
+Online · {}	Verkossa · {}
 A player couldn't join: {}	Pelaaja ei voinut liittyä: {}
 Both choose the same game, then try again.	Valitkaa molemmat sama peli ja yrittäkää uudelleen.
 Both update the launcher in Settings, then try again.	Päivittäkää molemmat käynnistysohjelma Asetuksissa ja yrittäkää uudelleen.
@@ -1294,8 +1295,6 @@ Not ready	Ei valmis
 On the game's page, in place of PLAY.	Pelin sivulla PELAA-painikkeen tilalla.
 On the portal: {}	Portaalissa: {}
 Online play needs the same edition of the disc on both computers, for example both USA.	Verkkopeli vaatii saman levyversion molemmilla tietokoneilla, esimerkiksi molemmilla USA.
-Online: you join your friend's room · Change	Verkossa: liityt ystäväsi huoneeseen · Vaihda
-Online: you open a room for a friend · Change	Verkossa: avaat huoneen ystävällesi · Vaihda
 Open my router automatically	Avaa reitittimeni automaattisesti
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Avaa reitittimeni automaattisesti" lähettää reitittimellesi pyynnön UPnP- tai NAT-PMP-protokollalla.
 Open or join a room again to play.	Avaa huone tai liity huoneeseen uudelleen pelataksesi.

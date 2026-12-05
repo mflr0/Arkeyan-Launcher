@@ -1259,6 +1259,7 @@ Join	Deelnemen
 Leave	Verlaten
 Online	Online
 Online with {}	Online met {}
+Online · {}	Online · {}
 A player couldn't join: {}	Een speler kon niet deelnemen: {}
 Both choose the same game, then try again.	Kies allebei hetzelfde spel en probeer het opnieuw.
 Both update the launcher in Settings, then try again.	Werk allebei de launcher bij in Instellingen en probeer het opnieuw.
@@ -1293,8 +1294,6 @@ Not ready	Niet klaar
 On the game's page, in place of PLAY.	Op de spelpagina, in plaats van PLAY.
 On the portal: {}	Op de portal: {}
 Online play needs the same edition of the disc on both computers, for example both USA.	Voor online spelen is op beide computers dezelfde schijfeditie nodig, bijvoorbeeld allebei USA.
-Online: you join your friend's room · Change	Online: je neemt deel aan de kamer van je vriend · Wijzigen
-Online: you open a room for a friend · Change	Online: je opent een kamer voor een vriend · Wijzigen
 Open my router automatically	Mijn router automatisch openen
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Mijn router automatisch openen" vraagt je router om toegang via UPnP of NAT-PMP.
 Open or join a room again to play.	Open een kamer of neem opnieuw deel om te spelen.

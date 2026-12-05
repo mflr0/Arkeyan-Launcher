@@ -1257,6 +1257,7 @@ Join	Beitreten
 Leave	Verlassen
 Online	Online
 Online with {}	Online mit {}
+Online · {}	Online · {}
 A player couldn't join: {}	Ein Spieler konnte nicht beitreten: {}
 Both choose the same game, then try again.	Wählt beide dasselbe Spiel und versucht es dann erneut.
 Both update the launcher in Settings, then try again.	Aktualisiert beide den Launcher in den Einstellungen und versucht es dann erneut.
@@ -1291,8 +1292,6 @@ Not ready	Nicht bereit
 On the game's page, in place of PLAY.	Auf der Spielseite, anstelle von SPIELEN.
 On the portal: {}	Auf dem Portal: {}
 Online play needs the same edition of the disc on both computers, for example both USA.	Zum Online-Spielen brauchen beide Computer dieselbe Disc-Ausgabe, zum Beispiel beide USA.
-Online: you join your friend's room · Change	Online: Du trittst dem Raum deines Freundes bei · Ändern
-Online: you open a room for a friend · Change	Online: Du öffnest einen Raum für einen Freund · Ändern
 Open my router automatically	Meinen Router automatisch öffnen
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Meinen Router automatisch öffnen" fragt deinen Router über UPnP oder NAT-PMP.
 Open or join a room again to play.	Öffne einen Raum oder tritt erneut bei, um zu spielen.

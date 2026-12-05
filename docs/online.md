@@ -16,8 +16,8 @@ virtual networks and tunnels for a router that cannot be opened. The settings li
 `launcher.ini` (`mode`, `port`, `open_port`, `address`, `cross_platform`). The old room password is ignored and removed when the Online settings are saved.
 
 While a game is set to Host or Join, the sidebar shows `-o` after its version (`0.10.0-o`), as the game does in a
-session. On the game page, PLAY then reads **HOST A ROOM** or **JOIN A ROOM**, and the line above it says which; pressing that line
-opens the Online tab. Join without a room code opens the tab instead. The friend's code is never shown on the game page.
+session. On the game page, PLAY then reads **HOST A ROOM** or **JOIN A ROOM**, and the **Online** button at the top right says which
+("Online · Host"); its menu switches between Solo, Host and Join, or opens the Online tab. Join without a room code opens the tab instead. The friend's code is never shown on the game page.
 
 ## The room
 

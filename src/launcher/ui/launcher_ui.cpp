@@ -2609,13 +2609,6 @@ namespace launcher_ui
                 status += " · " +
                           Tf("Last played: {}", FormatLastPlayed(m_progress.play.lastEnd, int64_t(std::time(nullptr))));
         }
-        const online::Mode onlineMode =
-            play.slot.state == SlotState::Ready && !play.running && !play.noDisc && !m_s->installed.runtime.empty()
-                ? online::ReadGameOnline(m_config, m_s->game.id).mode
-                : online::Mode::Solo;
-        if (onlineMode != online::Mode::Solo)
-            status = onlineMode == online::Mode::Host ? Tr("Online: you open a room for a friend · Change")
-                                                      : Tr("Online: you join your friend's room · Change");
         ImGui::SetCursorScreenPos(ImVec2(left, statusY));
         if (play.running)
         {
@@ -2627,13 +2620,6 @@ namespace launcher_ui
         else
             ui::StatusLine(StatusOf(play.slot.state), status.c_str(), leftW,
                 IconOf(play.slot.state)); // the sidebar's and Home's icon
-        if (onlineMode != online::Mode::Solo)
-        {
-            const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
-            ImGui::SetCursorScreenPos(min);
-            if (ui::Hit("##onlinestatus", ImVec2(max.x - min.x, max.y - min.y)))
-                OpenOnlineTab();
-        }
 
         return status;
     }
@@ -2917,24 +2903,51 @@ namespace launcher_ui
 
     void App::DrawPlayProgress(ImVec2 position, ImVec2 available)
     {
-        const float margin = ui::space::XL, top = position.y + margin;
-        // Achievements and the speaker keep their entry points over the painting, at its top right: the portal's column (down
-        // from them goes to the portal). Buttons as the gear beside the main action: Normal high, rounded squares.
-        float musicRight = position.x + available.x - margin;
-        if (!m_s->installView && m_progress.hasList)
+        if (m_s->installView)
+            return;
+        // Over the painting, at its top right, from the right: the speaker, the achievements, Online, the chests. The
+        // portal's column (down from them goes to the portal). Buttons as the gear beside the main action: Normal high.
+        const float top = position.y + ui::space::XL;
+        float right = position.x + available.x - ui::space::XL;
+        const auto place = [&](float width) {
+            right -= width;
+            ImGui::SetCursorScreenPos(ImVec2(right, top));
+            right -= ui::space::XS;
+        };
+        if (m_music.HasTrack(m_s->game.id))
+        {
+            const bool on = GameMusicOn() && GameMusicVolume(m_config) > 0;
+            place(ui::height::Normal);
+            if (ui::IconButton("##gamemusic", on ? ui::Icon::Sound : ui::Icon::Muted, Tr("Game music"),
+                    { .kind = ui::ButtonKind::Secondary, .overArt = true, .square = true }))
+                ui::OpenMenu("##gamemusicmenu", { .alignRight = true });
+            DrawGameMusicMenu("##gamemusicmenu");
+        }
+        if (m_progress.hasList)
         {
             const std::string count = fmt::format("{} / {}##progress", m_progress.unlocked, m_progress.rows.size());
             const ui::ButtonOptions progress = {
                 .icon = ui::Icon::Trophy, .overArt = true, .tooltip = Tr("Achievements")
             };
-            musicRight -= ui::ButtonWidth(count.c_str(), progress);
-            ImGui::SetCursorScreenPos(ImVec2(musicRight, top));
-            musicRight -= ui::space::XS;
+            place(ui::ButtonWidth(count.c_str(), progress));
             if (ui::Button(count.c_str(), progress))
                 GoTo(Page::Achievements);
         }
+        if (m_s->game.platform != GamePlatform::Wii) // a Wii game has no online play yet
+        {
+            const online::Mode mode = online::ReadGameOnline(m_config, m_s->game.id).mode;
+            const std::string label = (mode == online::Mode::Solo      ? std::string(Tr("Online"))
+                                          : mode == online::Mode::Host ? Tf("Online · {}", Tr("Host"))
+                                                                       : Tf("Online · {}", Tr("Join"))) +
+                                      "##online";
+            const ui::ButtonOptions options = { .trailing = ui::Icon::ChevronDown, .overArt = true };
+            place(ui::ButtonWidth(label.c_str(), options));
+            if (ui::Button(label.c_str(), options) || std::exchange(m_testOnlineMenu, false))
+                ui::OpenMenu("##onlinemenu", { .alignRight = true });
+            DrawOnlineMenu("##onlinemenu");
+        }
         // Imaginite chests: how many wait in the pile of the save played last (Chests page).
-        if (!m_s->installView && ChestsOffered(m_s->game.id) && m_s->disc == DiscState::Ready)
+        if (ChestsOffered(m_s->game.id) && m_s->disc == DiscState::Ready)
         {
             RefreshChests();
             const std::string label =
@@ -2942,20 +2955,9 @@ namespace launcher_ui
             const ui::ButtonOptions chests = {
                 .icon = ui::Icon::Chest, .overArt = true, .tooltip = Tr("Imaginite chests")
             };
-            musicRight -= ui::ButtonWidth(label.c_str(), chests);
-            ImGui::SetCursorScreenPos(ImVec2(musicRight, top));
-            musicRight -= ui::space::XS;
+            place(ui::ButtonWidth(label.c_str(), chests));
             if (ui::Button(label.c_str(), chests))
                 GoTo(Page::Chests);
-        }
-        if (!m_s->installView && m_music.HasTrack(m_s->game.id))
-        {
-            const bool on = GameMusicOn() && GameMusicVolume(m_config) > 0;
-            ImGui::SetCursorScreenPos(ImVec2(musicRight - ui::height::Normal, top));
-            if (ui::IconButton("##gamemusic", on ? ui::Icon::Sound : ui::Icon::Muted, Tr("Game music"),
-                    { .kind = ui::ButtonKind::Secondary, .overArt = true, .square = true }))
-                ui::OpenMenu("##gamemusicmenu", { .alignRight = true });
-            DrawGameMusicMenu("##gamemusicmenu");
         }
     }
 
