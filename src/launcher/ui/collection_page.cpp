@@ -1647,9 +1647,9 @@ namespace launcher_ui
         draw->AddCircleFilled(ImVec2(at.x + side / 2, at.y + side / 2), side / 2, ui::Col(ui::color::Raised));
         const float inset = ui::stroke::Ink + 1;
         const ImVec2 inner(at.x + inset, at.y + inset);
-        if (!swapper || !DrawSwapper(draw, CardOf(*figure), inner, side - 2 * inset))
-            DrawPicture(
-                draw, figure->toy, figure->Kind(), figure->variant, inner, side - 2 * inset, HeldVillain(*figure));
+        if (!swapper || !DrawSwapper(draw, CardOf(*figure), inner, side - 2 * inset)) // the shelf card's portrait
+            DrawIcon(draw, figure->toy, figure->Kind(), inner, side - 2 * inset, false, figure->variant,
+                HeldVillain(*figure));
         ui::InkEdge(draw, at, end, side / 2);
     }
 
