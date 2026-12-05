@@ -927,6 +927,8 @@ Virtual portal	Virtuel portal
 Virtual portal chosen.	Virtuel portal valgt.
 Volume	Lydstyrke
 Wait for the HD textures to finish	Vent på, at HD-teksturerne bliver færdige
+Wait for the game tools to be repaired	Vent på, at spilværktøjerne bliver repareret
+Wait for Arkeyan Launcher's update to finish	Vent på, at opdateringen af Arkeyan Launcher bliver færdig
 Wait for the game tools to finish downloading	Vent, til spilværktøjerne er hentet
 Wait for the copy to finish	Vent på, at kopieringen bliver færdig
 Wait for the export to finish	Vent på, at eksporten bliver færdig

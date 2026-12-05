@@ -504,8 +504,7 @@ InstallProgress ReadInstallLog(const std::filesystem::path& gameFolder)
     return progress;
 }
 
-void CleanAfterInstall(const std::filesystem::path& gameFolder, const std::filesystem::path& kitFolder,
-    const std::filesystem::path& logFolder)
+void CleanAfterInstall(const std::filesystem::path& gameFolder, const std::filesystem::path& logFolder)
 {
     namespace fs = std::filesystem;
     std::error_code error;
@@ -525,25 +524,28 @@ void CleanAfterInstall(const std::filesystem::path& gameFolder, const std::files
             fs::remove_all(work, error); // an update then builds everything again
     }
 
-    // Older kits: only those under kit/ with a release tag older than the one that built the game.
-    fs::path root = DownloadedKitsFolder();
-    if (!kitFolder.empty() && fs::equivalent(kitFolder.parent_path(), root, error))
-    {
-        SemVer built = ParseSemVer(Utf8(kitFolder.filename()));
-        for (const auto& entry : ListDirectory(root, error))
-        {
-            SemVer tag = ParseSemVer(Utf8(entry.path().filename()));
-            if (built.valid && tag.valid && entry.is_directory(error) && CompareSemVer(tag, built) < 0)
-                fs::remove_all(entry.path(), error);
-        }
-    }
-
     // A compiler archive whose extracted copy is ready (Arkeyan-Builder deletes it itself; this is for older installs).
     fs::path toolchains = LauncherDataFolder() / "toolchains";
     for (const auto& entry : ListDirectory(toolchains, error))
         if (entry.path().extension() == ".zip" &&
             fs::exists(entry.path().parent_path() / entry.path().stem() / "ssabuild-ready.txt", error))
             fs::remove(entry.path(), error);
+}
+
+void RemoveOlderKits(const std::filesystem::path& kitFolder)
+{
+    namespace fs = std::filesystem;
+    std::error_code error;
+    fs::path root = DownloadedKitsFolder();
+    if (kitFolder.empty() || !fs::equivalent(kitFolder.parent_path(), root, error))
+        return;
+    SemVer built = ParseSemVer(Utf8(kitFolder.filename()));
+    for (const auto& entry : ListDirectory(root, error))
+    {
+        SemVer tag = ParseSemVer(Utf8(entry.path().filename()));
+        if (built.valid && tag.valid && entry.is_directory(error) && CompareSemVer(tag, built) < 0)
+            fs::remove_all(entry.path(), error);
+    }
 }
 
 void MarkGameLayout(const std::filesystem::path& gameFolder)
@@ -759,7 +761,7 @@ void GameInstaller::Read()
     }
     if (succeeded && !m_hdOnly)
     {
-        CleanAfterInstall(m_out, m_kitFolder, m_logFolder);
+        CleanAfterInstall(m_out, m_logFolder);
         MarkGameLayout(m_logFolder);
     }
 

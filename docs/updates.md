@@ -165,7 +165,8 @@ The kit follows the selected channel, and the launcher never starts Arkeyan-Buil
   removed from `DownloadedKitsFolder()`. Older and equal tags, unversioned folders and files are kept. A removal failure
   stops the update. This happens after the safety copy and download verification, before replacement (or before opening
   the installer). An older final launcher's parser may read `v0.9.8b1` as `0.9.8`: leaving that kit behind would make it
-  keep building with the test tools. Kits outside this folder are not pruned.
+  keep building with the test tools. Kits outside this folder are not pruned. No build loses its kit to it: the update
+  waits for installs and HD textures, which wait for a downgrade (`docs/install.md`, "Housekeeping").
 - With no published release for the launcher's tag the latest release is used (a build of the development branch), and that is
   then the best there is: `kit_fetched` stops it asking again.
 

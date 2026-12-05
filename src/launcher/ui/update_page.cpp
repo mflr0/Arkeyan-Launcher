@@ -391,6 +391,8 @@ namespace launcher_ui
     {
         if (m_updates.Busy() || !m_updates.Snapshot().launcherNewer)
             return;
+        if (KitInUseFirst()) // a downgrade removes the newer kits
+            return;
         if (DefenderNoticeFirst([this] { UpdateLauncherNow(); }))
             return;
         if (m_updates.Snapshot().downgrade)
@@ -416,7 +418,7 @@ namespace launcher_ui
                                               state.launcher.tag)
                                               .c_str());
             ImGui::Dummy(ImVec2(0, ui::space::S));
-            if (ui::ModalActions(&open, Tr("Continue"), Tr("Cancel")) == ui::ModalResult::Confirm)
+            if (ui::ModalActions(&open, Tr("Continue"), Tr("Cancel")) == ui::ModalResult::Confirm && !KitInUseFirst())
             {
                 m_updates.UpdateLauncher();
                 m_updateWasBusy = true;
@@ -639,6 +641,12 @@ namespace launcher_ui
                 m_s->installed = installed;
                 m_s->kit = kit;
                 m_gameUpdates = updates;
+                m_s->installAfterCheck = true; // a build on its way: the downgrade would remove its kit
+                UpdateLauncherNow();
+                if (m_downgradeOpen || m_toasts.Items().empty() ||
+                    m_toasts.Items().back().text != Tr("Wait for the installation to finish"))
+                    m_testFailures++;
+                m_s->installAfterCheck = false;
                 UpdateLauncherNow();
                 if (!m_downgradeOpen || m_updates.Busy())
                     m_testFailures++;

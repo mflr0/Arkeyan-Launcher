@@ -927,6 +927,8 @@ Virtual portal	Virtuele portal
 Virtual portal chosen.	Virtuele portal gekozen.
 Volume	Volume
 Wait for the HD textures to finish	Wacht tot de HD-textures klaar zijn
+Wait for the game tools to be repaired	Wacht tot de spelhulpmiddelen hersteld zijn
+Wait for Arkeyan Launcher's update to finish	Wacht tot Arkeyan Launcher is bijgewerkt
 Wait for the game tools to finish downloading	Wacht tot de spelhulpmiddelen gedownload zijn
 Wait for the copy to finish	Wacht tot het kopiëren klaar is
 Wait for the export to finish	Wacht tot het exporteren klaar is
