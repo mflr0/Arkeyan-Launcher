@@ -176,10 +176,20 @@ namespace online
         {
             if (seats[i].empty() || game.seats[i].player == 2 || (!host && game.seats[i].player == 0))
                 continue;
+            const size_t before = inputs.player.figures.size();
             add(seats[i], i);
             collection::Figure top;
-            if (collection::Read(seats[i], top) && top.IsSwapTop() && !top.partner.empty())
-                add(launcher_ui::BesideFigure(top.path, top.partner), i);
+            if (inputs.player.figures.size() == before || !collection::Read(seats[i], top) || !top.IsSwapTop() ||
+                top.partner.empty())
+                continue;
+            // A swapper is one figure of both halves, top then bottom: the session puts them in its seat's two slots.
+            std::vector<uint8_t> bottom;
+            if (!Read(datadir::FromText(launcher_ui::BesideFigure(top.path, top.partner)), bottom, FigureDumpBytes) ||
+                bottom.size() != FigureDumpBytes)
+                inputs.error = InputError::Figure;
+            else
+                inputs.player.figures.back().dump.insert(
+                    inputs.player.figures.back().dump.end(), bottom.begin(), bottom.end());
         }
         inputs.settings = RoomSettings(config, game.id);
         if (!host || !readSave)
