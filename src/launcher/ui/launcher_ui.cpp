@@ -2917,22 +2917,20 @@ namespace launcher_ui
 
     void App::DrawPlayProgress(ImVec2 position, ImVec2 available)
     {
-        const float margin = ui::space::XL;
+        const float margin = ui::space::XL, top = position.y + margin;
         // Achievements and the speaker keep their entry points over the painting, at its top right: the portal's column (down
-        // from them goes to the portal).
+        // from them goes to the portal). Buttons as the gear beside the main action: Normal high, rounded squares.
         float musicRight = position.x + available.x - margin;
         if (!m_s->installView && m_progress.hasList)
         {
-            const std::string count = fmt::format("{}/{}", m_progress.unlocked, m_progress.rows.size());
-            ui::PillOptions progress;
-            progress.icon = ui::Icon::Trophy;
-            progress.overArt = true;
-            progress.tooltip = Tr("Achievements");
-            const std::string id = count + "##progress";
-            ImGui::SetCursorScreenPos(
-                ImVec2(position.x + available.x - margin - ui::PillWidth(id.c_str(), progress), position.y + margin));
-            musicRight -= ui::PillWidth(id.c_str(), progress) + ui::space::XS;
-            if (ui::Pill(id.c_str(), progress))
+            const std::string count = fmt::format("{} / {}##progress", m_progress.unlocked, m_progress.rows.size());
+            const ui::ButtonOptions progress = {
+                .icon = ui::Icon::Trophy, .overArt = true, .tooltip = Tr("Achievements")
+            };
+            musicRight -= ui::ButtonWidth(count.c_str(), progress);
+            ImGui::SetCursorScreenPos(ImVec2(musicRight, top));
+            musicRight -= ui::space::XS;
+            if (ui::Button(count.c_str(), progress))
                 GoTo(Page::Achievements);
         }
         // Imaginite chests: how many wait in the pile of the save played last (Chests page).
@@ -2941,35 +2939,38 @@ namespace launcher_ui
             RefreshChests();
             const std::string label =
                 (m_chests.known ? Tf("Chests · {}", m_chests.pile) : std::string(Tr("Chests"))) + "##chests";
-            ui::PillOptions chests;
-            chests.icon = ui::Icon::Plus;
-            chests.overArt = true;
-            chests.tooltip = Tr("Imaginite chests");
-            musicRight -= ui::PillWidth(label.c_str(), chests);
-            ImGui::SetCursorScreenPos(ImVec2(musicRight, position.y + margin));
+            const ui::ButtonOptions chests = {
+                .icon = ui::Icon::Chest, .overArt = true, .tooltip = Tr("Imaginite chests")
+            };
+            musicRight -= ui::ButtonWidth(label.c_str(), chests);
+            ImGui::SetCursorScreenPos(ImVec2(musicRight, top));
             musicRight -= ui::space::XS;
-            if (ui::Pill(label.c_str(), chests))
+            if (ui::Button(label.c_str(), chests))
                 GoTo(Page::Chests);
         }
         if (!m_s->installView && m_music.HasTrack(m_s->game.id))
         {
             const bool on = GameMusicOn() && GameMusicVolume(m_config) > 0;
-            ImGui::SetCursorScreenPos(ImVec2(musicRight - ui::height::Small, position.y + margin));
+            ImGui::SetCursorScreenPos(ImVec2(musicRight - ui::height::Normal, top));
             if (ui::IconButton("##gamemusic", on ? ui::Icon::Sound : ui::Icon::Muted, Tr("Game music"),
-                    { .kind = ui::ButtonKind::Secondary, .size = ui::Size::Small, .overArt = true }))
+                    { .kind = ui::ButtonKind::Secondary, .overArt = true, .square = true }))
                 ui::OpenMenu("##gamemusicmenu", { .alignRight = true });
-            ImGui::SetNextWindowSize(ImVec2(MusicMenuWidth, 0));
-            if (ui::BeginMenu("##gamemusicmenu"))
-            {
-                ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ui::space::S, ui::space::S));
-                ImGui::Indent(ui::space::XS);
-                DrawGameMusicSwitch(fmt::format("{}##gamemusicon", Tr("Game music")).c_str());
-                DrawGameMusicVolume(ImGui::GetContentRegionAvail().x - ui::space::XS);
-                ImGui::Unindent(ui::space::XS);
-                ImGui::PopStyleVar();
-                ui::EndMenu();
-            }
+            DrawGameMusicMenu("##gamemusicmenu");
         }
+    }
+
+    void App::DrawGameMusicMenu(const char* id)
+    {
+        ImGui::SetNextWindowSize(ImVec2(MusicMenuWidth, 0));
+        if (!ui::BeginMenu(id))
+            return;
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ui::space::S, ui::space::S));
+        ImGui::Indent(ui::space::XS);
+        DrawGameMusicSwitch(fmt::format("{}##gamemusicon", Tr("Game music")).c_str());
+        DrawGameMusicVolume(ImGui::GetContentRegionAvail().x - ui::space::XS);
+        ImGui::Unindent(ui::space::XS);
+        ImGui::PopStyleVar();
+        ui::EndMenu();
     }
 
     void App::DrawGameMusicSwitch(const char* label)

@@ -101,7 +101,8 @@ button, a field being edited), `Selection` 3 (the line under the selected tab, t
 action, a game's tile, a figure's medallion on the portal) has a 2-point ink edge drawn inside its face (`ui::InkEdge`) and a
 flat ink offset under it, no blur (`ui::InkUnder`): `Offset` 4, `SmallOffset` 2 under what is under 48 points. Pressed, the main
 action sinks 2 points into its offset; under the pointer a card rises 2 points from it. The launcher's own controls (buttons,
-fields, menus) have no ink: they stay flat greys with a hairline.
+fields, menus) have no ink: they stay flat greys with a hairline, but for the knob one moves (a switch's, a slider's): a light
+piece on the ink line (`SmallOffset`) that sinks into it when pressed.
 
 **Icons** (`ui::icon`). One family, **Lucide** (ISC, https://lucide.dev): outlined, round ends, its stroke 1/12 of the icon's
 size. `Small` 16 on a line of Caption or Body text (a state, a pill, a chip, a select's chevron, a menu's check), `Normal` 20
@@ -110,8 +111,8 @@ size. `Small` 16 on a line of Caption or Body text (a state, a pill, a chip, a s
 turns Lucide's loader. The icons come from `resources/fonts/Lucide.ttf`, Lucide's icon font cut down to the icons used and
 built into the executable (`cmake/embed_fonts.cmake`); to add one, put its Lucide name in `tools/lucide_subset.py`'s list, run
 `python3 tools/lucide_subset.py <the lucide-static npm package, untarred>` (it rewrites the font and
-`components/lucide.h`), then map it in `DrawIcon` (`components/core.cpp`). The speaker uses `volume-2` and `volume-x`; a key or button back to the global one, `rotate-ccw`. Nothing is drawn by hand but the GitHub mark (Lucide
-has no brand marks).
+`components/lucide.h`), then map it in `DrawIcon` (`components/core.cpp`). The speaker uses `volume-2` and `volume-x`; a key or button back to the global one, `rotate-ccw`. Drawn by hand on Lucide's 24-point grid: the chest
+(`Icon::Chest`, Lucide has none), Stop and Monitor; and the GitHub mark (Lucide has no brand marks).
 
 **Text lines** (`ui::CapMiddle`, `ui::CapTop`, `ui::Baseline`). What is centred is the capitals: a line of text beside an
 icon or in a control has its capitals' middle on the icon's centre or the control's middle; two sizes on one line share a
@@ -212,7 +213,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 ### Pill
 | | |
 |---|---|
-| When | A small, fully round action: in a toolbar, on the game's art (the controller, the portal, the play time and achievements), a menu's opener ("Filters"). `selected`: a mode that is on. |
+| When | A small, fully round action: in a toolbar, on the game's art (the controller, the portal, the play time), a menu's opener ("Filters"). `selected`: a mode that is on. |
 | API | `bool ui::Pill(label, PillOptions{icon, trailing, prefix, iconColor, selected, disabled, overArt, width, tooltip})`, `ui::PillWidth(label, options)`; height `Small`. `prefix`: words before the icon, a dot XS apart from both ("12 h 34 · trophy 6/38"); `iconColor`: the icon in a state's colour (`ColorOf`). |
 | States | Normal, hover, focus, pressed, disabled; selected (the accent fill). |
 
@@ -220,7 +221,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 | | |
 |---|---|
 | When | An icon alone: a close cross, a gear, "more" (three dots), a seat's X. Always with its tooltip: it is the icon's only words. |
-| API | `bool ui::IconButton(id, Icon, tooltip, IconButtonOptions{kind, size, selected, disabled, overArt})`; square, round. |
+| API | `bool ui::IconButton(id, Icon, tooltip, IconButtonOptions{kind, size, selected, disabled, overArt, square})`; square, round; `square`: a rounded square (`radius::Control`), as the buttons beside it (the game page's speaker). |
 | States | As Button (Ghost has no fill until pointed at); the tooltip on hover and focus. |
 
 ### Tabs
@@ -249,7 +250,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 |---|---|
 | When | A setting that is on or off and acts at once. In a settings row give it "##id": the row's label is its label. |
 | API | `bool ui::Toggle(label, &value, disabled)`: the switch (56 by 32), then its label. |
-| States | Off: the inset track with its `Edge` (3:1); on: the accent with the dark knob; the knob slides (`motion::Fast`); hover lighter; pressed, a larger knob; focus ring around the track; disabled. |
+| States | Off: the inset track with its `Edge` (3:1); on: the accent. The knob, a light piece on the ink line (24 across), slides (`motion::Fast`); hover, a lighter track; pressed, the knob sinks into its offset; focus ring around the track; disabled. |
 
 ### Checkbox
 | | |
@@ -270,7 +271,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 |---|---|
 | When | A number in a short range where the position means something (a figure's level). |
 | API | `bool ui::Slider(id, &value, min, max, SliderOptions{width, disabled, showValue})`; the arrows and the D-pad step it when focused. |
-| States | Track and fill, a round knob; hover and pressed lighter knob; focus ring; disabled; the value after it. |
+| States | Track and fill (lighter on hover and pressed), the Toggle's knob (`Mark` across), sinking when pressed; focus ring; disabled; the value after it. |
 
 ### TextField and SearchField
 | | |
@@ -755,7 +756,7 @@ The portal column narrows from 400 to 264 points at small window sizes; longer n
 
 - **Ready**: the logo or name, Ready to play (with the recorded play time and last-played date when available), Play,
   a separate settings button, and only the controller picker below: "Controller" in Caption over a select-styled button
-  as wide as the main action (`spread`; a pad's long name trimmed in its middle), its menu opening above it. The top right has achievements, chests and music. The disc
+  as wide as the main action (`spread`; a pad's long name trimmed in its middle), its menu opening above it. The top right has the music, the chests and the achievements, `Normal` high as the gear (`overArt`): the speaker a `square` IconButton, the others Secondary Buttons ("12 / 40" by a trophy; "Chests · 4" by a chest). The disc
   is changed in the game's settings; Change disc... shows here only for a damaged disc (without one, Choose disc).
 - **Needs a disc**: Needs your disc (the sidebar's words), Choose disc and settings; the hint explains window-wide .iso dropping and local
   reading. The right card gives Choose your disc, Install (the existing time and space estimates), and Play.

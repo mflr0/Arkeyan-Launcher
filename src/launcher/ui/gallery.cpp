@@ -276,6 +276,27 @@ namespace launcher_ui
                     ui::Ctx().accent = accent;
                     ImGui::PopID();
                 }
+            if (page == 2)
+            {
+                // Over a game's painting (here its night sky), at its top right: its music and its achievements, the
+                // music's menu open, as the game page has them.
+                const ImVec2 sky(origin.x, origin.y + rowH * 3),
+                    skyEnd(sky.x + 2 * cellW - ui::space::XL, sky.y + 4 * ui::height::Large);
+                ImGui::GetWindowDrawList()->AddRectFilledMultiColor(
+                    sky, skyEnd, Rgb(SkyTop), Rgb(SkyTop), Rgb(SkyBottom), Rgb(SkyBottom));
+                const float top = sky.y + ui::space::L, right = skyEnd.x - ui::space::L;
+                const ui::ButtonOptions progress = { .icon = ui::Icon::Trophy, .overArt = true };
+                const char* count = "12 / 40##galleryprogress";
+                const float countW = ui::ButtonWidth(count, progress);
+                ImGui::SetCursorScreenPos(ImVec2(right - countW, top));
+                ui::Button(count, progress);
+                ImGui::SetCursorScreenPos(ImVec2(right - countW - ui::space::XS - ui::height::Normal, top));
+                ui::IconButton("##gallerymusic", ui::Icon::Sound, Tr("Game music"),
+                    { .kind = ui::ButtonKind::Secondary, .overArt = true, .square = true });
+                if (!ImGui::IsPopupOpen("##gallerymusicmenu"))
+                    ui::OpenMenu("##gallerymusicmenu", { .alignRight = true });
+                DrawGameMusicMenu("##gallerymusicmenu");
+            }
             ImGui::SetCursorScreenPos(ImVec2(origin.x, origin.y + rowH * 4));
             ImGui::Dummy(ImVec2(0, 0));
             break;

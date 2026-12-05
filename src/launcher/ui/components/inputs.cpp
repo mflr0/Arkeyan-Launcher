@@ -360,6 +360,21 @@ namespace ui
 
     // ---- Toggle, Checkbox, Radio, Slider ---------------------------------------------------------------------------
 
+    namespace
+    {
+        // A switch's or a slider's knob: a light piece on the ink line, the part one moves (the only ink among the
+        // launcher's own controls). Pressed, it sinks into its offset, as the main action does.
+        void Knob(ImDrawList* draw, ImVec2 centre, float side, bool pressed)
+        {
+            // Circles, not InkUnder / InkEdge's rounded squares: at this size their corners would show as an octagon.
+            const float sink = pressed ? ink::SmallOffset : 0, r = side / 2;
+            const ImVec2 at(std::round(centre.x), std::round(centre.y) + sink);
+            draw->AddCircleFilled(ImVec2(at.x, at.y + ink::SmallOffset - sink), r, Col(color::InkLine));
+            draw->AddCircleFilled(at, r, Col(color::Ink));
+            draw->AddCircle(at, r - stroke::Ink / 2, Col(color::InkLine), 0, stroke::Ink);
+        }
+    }
+
     bool Toggle(const char* label, bool* value, bool disabled)
     {
         const float h = height::Small, w = std::round(h * 1.75f);
@@ -380,11 +395,11 @@ namespace ui
                 : lit ? color::InsetHover
                       : color::Inset),
             h / 2);
-        draw->AddRect(ImVec2(min.x + 0.5f, min.y + 0.5f), ImVec2(max.x - 0.5f, max.y - 0.5f),
-            Col(on ? color::AccentFillPressed : color::Edge), h / 2, 0, stroke::Edge);
-        const float knobR = h / 2 - space::XXS - 1, left = min.x + h / 2, right = max.x - h / 2;
-        draw->AddCircleFilled(ImVec2(left + (right - left) * t, min.y + h / 2), knobR * (state.pressed ? 1.12f : 1.0f),
-            Col(on ? color::OnAccent : color::InkSoft), 24);
+        if (!on) // the groove's edge (3:1); on, the accent is enough
+            draw->AddRect(ImVec2(min.x + 0.5f, min.y + 0.5f), ImVec2(max.x - 0.5f, max.y - 0.5f), Col(color::Edge),
+                h / 2, 0, stroke::Edge);
+        const float left = min.x + h / 2, right = max.x - h / 2;
+        Knob(draw, ImVec2(left + (right - left) * t, min.y + h / 2), h - 2 * space::XXS, state.pressed);
         if (end != label)
         {
             PushText(TextStyle::Body);
@@ -488,12 +503,10 @@ namespace ui
             ImVec2(at.x, mid - track / 2), ImVec2(at.x + width, mid + track / 2), Col(color::Inset), track / 2);
         draw->AddRect(
             ImVec2(at.x, mid - track / 2), ImVec2(at.x + width, mid + track / 2), Col(color::Edge), track / 2);
-        draw->AddRectFilled(
-            ImVec2(at.x, mid - track / 2), ImVec2(x, mid + track / 2), Col(color::AccentFill), track / 2);
         const bool lit = state.hovered || state.pressed;
-        draw->AddCircleFilled(ImVec2(x, mid), knob * (state.pressed ? 1.1f : 1.0f),
-            Col(lit ? color::AccentFillHover : color::AccentFill), 24);
-        draw->AddCircle(ImVec2(x, mid), knob, Col(color::AccentFillPressed), 24, stroke::Hairline);
+        draw->AddRectFilled(ImVec2(at.x, mid - track / 2), ImVec2(x, mid + track / 2),
+            Col(lit ? color::AccentFillHover : color::AccentFill), track / 2);
+        Knob(draw, ImVec2(x, mid), 2 * knob, state.pressed);
         if (options.showValue)
         {
             const std::string shown = fmt::format("{}", *value);

@@ -324,7 +324,8 @@ namespace ui
         State state = ItemState(options.disabled);
         Paint paint = PaintFor(options.kind, state, options.overArt, options.selected);
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        DrawFace(draw, min, max, h / 2, paint);
+        const float rounding = options.square ? radius::Control : h / 2;
+        DrawFace(draw, min, max, rounding, paint);
         ImVec2 centre(std::round((min.x + max.x) / 2), std::round((min.y + max.y) / 2) + (state.pressed ? 1.0f : 0.0f));
         if (options.image.GetTexID() != ImTextureID_Invalid)
         {
@@ -335,7 +336,7 @@ namespace ui
         else
             DrawIcon(draw, icon, centre, options.size == Size::Small ? icon::Small : icon::Normal, Col(paint.ink));
         ImGui::EndDisabled();
-        FocusRingIf(state, h / 2);
+        FocusRingIf(state, rounding);
         if (tooltip != nullptr && WantsTooltip(state))
             Bubble(tooltip, min, max);
         return clicked && !options.disabled;

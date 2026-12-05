@@ -791,6 +791,7 @@ namespace launcher_ui
         // The game music's switch and level, in Settings > Launcher and in the game page's speaker menu.
         void DrawGameMusicSwitch(const char* label);
         void DrawGameMusicVolume(float width = -1);
+        void DrawGameMusicMenu(const char* id); // the two in the speaker's menu, under the last item
         static constexpr float MusicMenuWidth = 260;
 
         // A page's centred column (the cursor is at its left): it reaches a few points past each side and over the page's
