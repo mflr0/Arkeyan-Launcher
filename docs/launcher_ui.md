@@ -529,7 +529,7 @@ Buttons (`overArt`), `ProgressBar` or `IndeterminateBar`; What's new `BeginModal
 - `App::Combo` / `BeginCombo` / `Option` become `ui::BeginSelect` / `SelectOption` / `EndSelect` (40 points, rows 32 with a
   check; today 35 and 26-30); toggles go in the rows' control column ("##id").
 - Buttons: fixed widths (120, 140, 190, 200, 260, 320) become 0 (the label's) or the control column; "Create" (desktop shortcut)
-  is Secondary, not Primary; Back is a Ghost Button with `ChevronLeft`; Reinstall, Clear caches, Delete saves and data, Remove
+  is Secondary, not Primary; Back is a Secondary square IconButton with `ChevronLeft`; Reinstall, Clear caches, Delete saves and data, Remove
   game, Restore, Reset to defaults are Danger with `hold` (the wrapper already draws them so).
 - Controls: the key-binding sentence ("F6 or Tab opens the Toy Box...") becomes KeyCaps in a row; Launcher: "Remove Arkeyan
   Launcher" its own danger section at the bottom; the data folder path a Caption and a Button with `Icon::Folder`; "Check now"
@@ -539,8 +539,10 @@ Buttons (`overArt`), `ProgressBar` or `IndeterminateBar`; What's new `BeginModal
 - Uninstall: its list ListRows with the size as `trailing`; "Also delete my saves and my figures" a Checkbox (an option of
   the action, not a setting); Uninstall everything a Danger `hold` Button.
 
-*As built.* `App::BeginSettingsPage` draws the head of both settings pages (the centred column, the Display title, a Ghost Back
-button with `ChevronLeft` on a game's). Every setting is a settings row (`ui::BeginSettings`, `SettingRow`) with its control in
+*As built.* `App::BeginSettingsPage` draws the head of every settings-like page (the centred column, a Caption over the Display
+title, as the game page's "Skylanders" over its name: "Arkeyan Launcher" over "Settings"; on a game's sub-pages "Game settings",
+"Achievements", "Imaginite chests" or "Online room" over the game's short name, with a square Secondary Back IconButton
+(`ChevronLeft`, `height::Normal`) at their left). Every setting is a settings row (`ui::BeginSettings`, `SettingRow`) with its control in
 the column (`App::SettingSelect` for a choice kept in the settings file); what is an action rather than a setting (the disc,
 game data, folders, saves, the game tab's buttons, the data folder, "Remove Arkeyan Launcher") is a `SectionHeader` with its
 subtitle, then Buttons at their label's width. States are `StatusPill`s (verified, checking, wrong disc, copied, interrupted,
@@ -557,7 +559,8 @@ Controls (`ui/controls_page.cpp`) has, under the controller choice, the Mouse sw
 Disclosures, Toy Box shortcuts and, first, **Keys for all games**: one settings table with two control columns
 headed Keyboard and Controller (`ui::BeginSettings` with a second width), a row per shared action (its key cap, its pad button's
 list; a dash where a side has none), never dimmed. The Toy Box keys are key caps in settings rows, two columns at the
-row's right: the keyboard's and physical controller pickers named for the pad in use or chosen, else Xbox's. Swap wheel
+row's right: the keyboard's and physical controller pickers named for the pad in use or chosen, else Xbox's. The rows: the
+Toy Box's three actions with a key (Open the Toy Box, Add a figure, Clear the figures), then Swap wheel and Game menu. Swap wheel
 captures one held button; Open the Toy Box and Game menu capture two different buttons in order (Escape cancels).
 Add and clear figures keep a controller dash; Game menu shows its fixed F3 key. A controller shortcut used by a game's
 action is marked red, except the default Back/View, Back/View + Y and Back/View + Start buttons. The section ends with a
@@ -943,10 +946,11 @@ read from the player's own disc.
   out for a game never played); its tooltip says "Last played: today" (today, yesterday, "3 days ago", then the date). A click
   opens the page once the list is cached (Layout, Play).
 - **The Achievements page** (`ui/achievements_page.cpp`; `Page::Achievements`, which the sidebar and Back treat like the game's settings: B or Back
-  returns to the game page): a settings page's frame (`BeginSettingsPage`: the game's name, Back), one card: "Achievements" with the totals
-  ("6 of 38 unlocked · 180 of 1000 G") under it, a ProgressBar, the play time, then one row per achievement in the game's order: its picture
-  (48 points, `radius::Control`), its name over its description (the two centred on the row), its gamerscore on the name's baseline and, for
-  an unlocked one, the date under it (accent colour, full picture).
+  returns to the game page): a settings page's frame (`BeginSettingsPage`: "Achievements" over the game's short name, Back), one card:
+  the count as its heading ("6 of 38 unlocked") with the score at its right ("180 of 1000 G"), a ProgressBar (the play time is the
+  game page's), then one row per achievement in the game's order: its picture (48 points, `radius::Control`), its name over its
+  description (the two centred on the row), its gamerscore on the name's baseline and under it the date for an unlocked one (full
+  picture), "Locked" for a locked one.
   A locked one is greyed and shows the game's own text for it (the locked description, else the unlocked one); a hidden one still locked shows
   "Hidden achievement" and the game's locked text, as the game shows it (none of the three discs has one: `BuildProgress` is checked on
   made-up data). The rows are not pressed (no ring on them): up and down on the keyboard or the pad scroll the page.
@@ -1469,7 +1473,7 @@ Settings, achievements and game settings are silent. Any install or kit download
 
 The speaker sits at the top right over the painting, beside the achievement pill when present, using
 `ui::IconButton` with Lucide's volume and mute glyphs (mute when off or at 0). It opens a small menu
-(`ui::BeginMenu`, right-aligned) with the **Game music** switch and the level's slider. Settings > General has
+(`ui::BeginMenu`, right-aligned) with the **Game music** switch, its hint, and the level's slider after "Volume". Settings > General has
 the same two in its **Game music** section. Both set every game through `launcher.ini`: `[launcher] game_music`
 (on by default, `0` off) and `game_music_volume`, remembered across restarts. Moving the slider while the music
 is off turns it back on. Muting fades out; unmuting fades in. Starting muted is silent immediately. The

@@ -530,17 +530,6 @@ namespace launcher_ui
         const bool checking = state.phase == UpdateManager::Phase::Checking;
         if (!ui::BeginSettings("##updates"))
             return;
-        std::string note;
-        if (!m_updateDoneNote.empty())
-            note = m_updateDoneNote;
-        else if (int64_t last = SettingInt(m_config, "update", "last_check", 0); last > 0)
-            note = Tf("Last checked {}", ui::FormatWhen(std::time_t(last), std::time_t(Now())));
-        ui::SettingRow(Tr("Check for updates"), note.empty() ? nullptr : note.c_str());
-        ui::ButtonOptions check;
-        check.loading = checking;
-        check.disabled = m_updates.Busy() && !checking;
-        if (ui::Button(checking ? Tr("Checking...") : Tr("Check now"), check) && !m_updates.Busy())
-            StartUpdateCheck(true);
         ui::SettingRow(Tr("Check at startup"), Tr("Looks for updates at each start."));
         bool automatic = ParseBool(SettingGet(m_config, "update", "auto_check", "1"));
         if (ui::Toggle("##autocheck", &automatic))
@@ -553,6 +542,17 @@ namespace launcher_ui
             m_updateLater = false;
             StartUpdateCheck(false);
         }
+        std::string note;
+        if (!m_updateDoneNote.empty())
+            note = m_updateDoneNote;
+        else if (int64_t last = SettingInt(m_config, "update", "last_check", 0); last > 0)
+            note = Tf("Last checked {}", ui::FormatWhen(std::time_t(last), std::time_t(Now())));
+        ui::SettingRow(Tr("Check for updates"), note.empty() ? nullptr : note.c_str());
+        ui::ButtonOptions check;
+        check.loading = checking;
+        check.disabled = m_updates.Busy() && !checking;
+        if (ui::Button(checking ? Tr("Checking...") : Tr("Check now"), check) && !m_updates.Busy())
+            StartUpdateCheck(true);
         ui::EndSettings();
     }
 

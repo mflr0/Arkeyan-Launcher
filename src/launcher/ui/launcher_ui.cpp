@@ -2230,9 +2230,10 @@ namespace launcher_ui
         // to come and the project's links (beside them, or under them when the window is narrow), and the pad legend.
         const float legendH = PlayBandH(); // the pad legend's band at the foot, as on the game page
         const float bottom = std::min(origin.y + ImGui::GetContentRegionAvail().y, size.y - legendH - ui::space::M);
-        const float mark = ui::height::Normal;
+        const float mark = ui::height::Small;
         ui::ButtonOptions report;
         report.icon = ui::Icon::Warning;
+        report.size = ui::Size::Small;
         const float reportW = ui::ButtonWidth(Tr("Report a problem"), report);
         const float linksW = reportW + 2 * (ui::space::S + mark);
         const float laterCaptionW = ui::TextSize(ui::TextStyle::Caption, Tr("Coming later")).x;
@@ -2433,11 +2434,13 @@ namespace launcher_ui
             OpenProblemReport();
         ImGui::SetCursorScreenPos(discordAt);
         ui::IconButtonOptions discord;
+        discord.size = ui::Size::Small;
         discord.image = m_discord != nullptr ? Ref(m_discord) : ImTextureRef();
         if (ui::IconButton("##discord", ui::Icon::External, Tr("Arkeyan Launcher on Discord"), discord))
             SDL_OpenURL(Discord);
         ImGui::SetCursorScreenPos(githubAt);
         ui::IconButtonOptions github;
+        github.size = ui::Size::Small;
         github.image = m_github != nullptr ? Ref(m_github) : ImTextureRef();
         if (ui::IconButton("##github", ui::Icon::Info, Tr("Arkeyan Launcher on GitHub"), github))
             SDL_OpenURL(Project);
@@ -2839,6 +2842,8 @@ namespace launcher_ui
         }
         else if (play.update && !play.installing && play.slot.buttonEnabled)
         {
+            const float rowY = ImGui::GetCursorScreenPos().y;
+            float buttonX = left;
             if (const GameUpdate* pending = PendingUpdate(*m_s); pending != nullptr && !play.detailed)
             {
                 std::string size;
@@ -2851,9 +2856,13 @@ namespace launcher_ui
                 const std::string offer =
                     size.empty() ? Tf("{} · ~{} min", pending->version, InstallMinutesFor(m_s->game.id))
                                  : Tf("{} · {} · ~{} min", pending->version, size, InstallMinutesFor(m_s->game.id));
+                // On the button's middle, the button after it.
+                ImGui::SetCursorScreenPos(
+                    ImVec2(left, std::round(rowY + ui::height::Small / 2 - ui::CapMiddle(ui::TextStyle::Caption))));
                 ui::Text(ui::TextStyle::Caption, offer.c_str(), ui::color::InkSoft);
+                buttonX = left + ui::TextSize(ui::TextStyle::Caption, offer.c_str()).x + ui::space::XS;
             }
-            ImGui::SetCursorScreenPos(ImVec2(left, ImGui::GetCursorScreenPos().y));
+            ImGui::SetCursorScreenPos(ImVec2(buttonX, rowY));
             if (ui::Button(Tr("Play without updating"),
                     { .kind = play.detailed ? ui::ButtonKind::Secondary : ui::ButtonKind::Ghost,
                         .size = ui::Size::Small,
@@ -2969,6 +2978,14 @@ namespace launcher_ui
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ui::space::S, ui::space::S));
         ImGui::Indent(ui::space::XS);
         DrawGameMusicSwitch(fmt::format("{}##gamemusicon", Tr("Game music")).c_str());
+        ui::Text(ui::TextStyle::Caption, Tr("Each game's menu theme, on its page."), ui::color::Dim,
+            ImGui::GetContentRegionAvail().x - ui::space::XS);
+        // "Volume" on the slider's middle, the slider after it.
+        const float labelW = ui::TextSize(ui::TextStyle::Caption, Tr("Volume")).x + ui::space::S;
+        const ImVec2 row = ImGui::GetCursorPos();
+        ImGui::SetCursorPosY(std::round(row.y + ui::height::Normal / 2 - ui::CapMiddle(ui::TextStyle::Caption)));
+        ui::Text(ui::TextStyle::Caption, Tr("Volume"), ui::color::InkSoft);
+        ImGui::SetCursorPos(ImVec2(row.x + labelW, row.y));
         DrawGameMusicVolume(ImGui::GetContentRegionAvail().x - ui::space::XS);
         ImGui::Unindent(ui::space::XS);
         ImGui::PopStyleVar();
@@ -3031,8 +3048,18 @@ namespace launcher_ui
 
     void App::DrawPortalTab()
     {
+        const ImVec2 head = ImGui::GetCursorScreenPos();
+        const float headW = ImGui::GetContentRegionAvail().x;
         ui::SectionHeader(Tr("Portal of Power"), nullptr, false);
-        DrawPortalStatus();
+        if (const std::string line = m_portal.Current().Line(); !line.empty())
+        {
+            // The portal's state at the heading's right.
+            const ImVec2 after = ImGui::GetCursorScreenPos();
+            ImGui::SetCursorScreenPos(ImVec2(head.x + headW - ui::StatusPillWidth(line.c_str()),
+                std::round(head.y + ui::CapMiddle(ui::TextStyle::Title) - ui::PillHeight / 2)));
+            DrawPortalStatus();
+            ImGui::SetCursorScreenPos(after);
+        }
         if (ui::BeginSettings("##portal"))
         {
             ui::SettingRow(Tr("Portal"), nullptr);
@@ -3089,30 +3116,30 @@ namespace launcher_ui
 
     // The launcher's settings, apart from any game's: the controller (all games read the same), the launcher
     // itself, support and About. Each game has its own settings page (game_settings_page.cpp).
-    void App::BeginSettingsPage(const char* id, const char* title, bool back, bool focusBack)
+    void App::BeginSettingsPage(const char* id, const char* caption, const char* title, bool back, bool focusBack)
     {
         const float available = ImGui::GetContentRegionAvail().x;
         const float width = std::min(available, ui::width::Page);
         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (available - width) / 2);
         BeginPageColumn(id, width, true, true); // the scrollbar is always there: the card is as wide on every tab
-        const float top = ImGui::GetCursorPosY();
+        // As the game page's "Skylanders" over its name: the caption over the title, Back at their left.
+        const ImVec2 top = ImGui::GetCursorPos();
+        const float textX = back ? top.x + ui::height::Normal + ui::space::M : top.x;
+        ImGui::SetCursorPosX(textX);
+        ui::Text(ui::TextStyle::Caption, caption, ui::color::Dim, -1);
+        ImGui::SetCursorPosX(textX);
         ui::Text(ui::TextStyle::Display, title, ui::color::Ink, -1);
         const float bottom = ImGui::GetCursorPosY();
         if (back)
         {
-            ui::ButtonOptions options;
-            options.kind = ui::ButtonKind::Ghost;
-            options.icon = ui::Icon::ChevronLeft;
-            ImGui::SetCursorPos(
-                ImVec2(ImGui::GetContentRegionMax().x -
-                           ui::ButtonWidth(Tr("Back"), options), // the column's right edge, scrollbar or not
-                    std::round(top + ui::CapMiddle(ui::TextStyle::Display) -
-                               ui::height::Normal / 2))); // on the title's capitals
-            if (ui::Button(Tr("Back"), options))
+            const float textBottom = bottom - ImGui::GetStyle().ItemSpacing.y;
+            ImGui::SetCursorPos(ImVec2(top.x, std::round((top.y + textBottom - ui::height::Normal) / 2)));
+            if (ui::IconButton(
+                    "##back", ui::Icon::ChevronLeft, Tr("Back"), { .kind = ui::ButtonKind::Secondary, .square = true }))
                 GoTo(Page::Play);
             if (focusBack)
                 TakeFocus(FocusTo::Page);
-            ImGui::SetCursorPosY(std::max(bottom, ImGui::GetCursorPosY()));
+            ImGui::SetCursorPosY(bottom);
         }
         ImGui::Dummy(ImVec2(0, ui::space::XS));
     }
@@ -3122,7 +3149,7 @@ namespace launcher_ui
     void App::DrawSettings()
     {
         // A centred column: settings read badly when they stretch across a wide window.
-        BeginSettingsPage("##settingscolumn", Tr("Launcher settings"), false);
+        BeginSettingsPage("##settingscolumn", "Arkeyan Launcher", Tr("Settings"), false);
 
         static const char* const Tabs[] = { N_("General"), N_("Controls"), N_("Portal"), N_("Help") };
         int tab = int(m_tab);

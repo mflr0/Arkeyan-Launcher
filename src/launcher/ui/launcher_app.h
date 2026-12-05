@@ -80,10 +80,6 @@ namespace launcher_ui
         (void)gameId;
         return FpsChoices;
     }
-    inline constexpr Choice VolumeChoices[] = { { "0", N_("0%") }, { "10", N_("10%") }, { "20", N_("20%") },
-        { "30", N_("30%") }, { "40", N_("40%") }, { "50", N_("50%") }, { "60", N_("60%") }, { "70", N_("70%") },
-        { "80", N_("80%") }, { "90", N_("90%") },
-        { "100", N_("100%") } }; // as FormatPercent writes them: "50%", French "50 %"
     inline constexpr Choice RumbleChoices[] = { { "off", N_("Off") }, { "low", N_("Low") }, { "normal", N_("Normal") },
         { "strong", N_("Strong") } };
 
@@ -693,9 +689,9 @@ namespace launcher_ui
         // The tabs of a settings page: words on one line, an accent line under the selected one; LT / RT change tab.
         // True when the tab changed (by a click or a bumper).
         bool DrawTabBar(const char* const* labels, int count, int* current);
-        // A settings page's head: the centred column, the title (Display) and, when `back`, the Back button at its right.
-        // EndSettingsPage closes the column.
-        void BeginSettingsPage(const char* id, const char* title, bool back,
+        // A settings page's head: the centred column, the caption over the title (Display) and, when `back`, the Back
+        // button at their left. EndSettingsPage closes the column.
+        void BeginSettingsPage(const char* id, const char* caption, const char* title, bool back,
             bool focusBack = false); // focusBack: Back is the page's first stop (no tabs)
         void EndSettingsPage() { EndPageColumn(); }
         void DrawAbout(); // update_page.cpp: About

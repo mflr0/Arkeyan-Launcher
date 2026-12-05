@@ -48,5 +48,3 @@ std::string FormatPlayTime(int64_t seconds);
 std::string FormatLastPlayed(int64_t time, int64_t now);
 // "2026-10-28" in local time.
 std::string FormatDate(int64_t time);
-// "Play time: 12 h 34 · Last played: today"; empty when the game was never played.
-std::string PlayTimeLine(const progress::PlayTime& play, int64_t now);
