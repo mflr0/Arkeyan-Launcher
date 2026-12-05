@@ -366,7 +366,9 @@ namespace online
             return;
         }
         Hello theirs;
-        if (frame.type != MessageType::Hello || !Decode(frame.payload, theirs) || theirs.host == m_status.host)
+        // Another protocol's hello holds only its number: no side to check, the mismatch below says to update.
+        if (frame.type != MessageType::Hello || !Decode(frame.payload, theirs) ||
+            (theirs.protocol == LobbyProtocolVersion && theirs.host == m_status.host))
         {
             Fail(Error::Broken);
             return;

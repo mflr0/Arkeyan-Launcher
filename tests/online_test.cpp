@@ -397,11 +397,11 @@ namespace
         uint16_t port = 0;
         std::function<void()> extra;
 
-        bool Open(std::vector<SaveFile> save = {})
+        bool Open(std::vector<SaveFile> save = {}, Hello hello = SampleHello())
         {
             HostOptions options;
             options.discover = false;
-            options.hello = SampleHello();
+            options.hello = hello;
             options.player = SamplePlayer("Host", 1);
             options.settings.fpsLimit = 30;
             options.settings.language = "fr";
@@ -912,6 +912,16 @@ namespace
             ONLINE_EXPECT(room.Until([&] { return room.guest.Get().state == State::Ended; }));
             ONLINE_EXPECT(room.guest.Get().error == Error::Mismatch && room.guest.Get().mismatch == Mismatch::Disc);
             ONLINE_EXPECT(room.Until([&] { return room.host.Get().lastRefusal.mismatch == Mismatch::Disc; }));
+        }
+        {
+            // A host on another protocol: the guest, too, is asked to update, not told the connection failed.
+            Room room;
+            Hello older = SampleHello();
+            older.protocol = LobbyProtocolVersion - 1;
+            ONLINE_EXPECT(room.Open({}, older));
+            room.Join(room.guest);
+            ONLINE_EXPECT(room.Until([&] { return room.guest.Get().state == State::Ended; }));
+            ONLINE_EXPECT(room.guest.Get().error == Error::Mismatch && room.guest.Get().mismatch == Mismatch::Protocol);
         }
         {
             Room room;
