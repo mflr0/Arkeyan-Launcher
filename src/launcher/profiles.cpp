@@ -214,7 +214,7 @@ namespace profiles
             if (!error)
                 return true;
         }
-        fs::remove_all(folder, error);
+        datadir::RemoveTree(folder, error);
         return !error;
     }
 

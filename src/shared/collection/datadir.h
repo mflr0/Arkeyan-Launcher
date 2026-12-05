@@ -20,6 +20,7 @@
 #include <filesystem>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <vector>
 
 namespace datadir
@@ -62,6 +63,12 @@ namespace datadir
 
     // Deletes the oldest files under `folder` until what is left is at most `maxBytes`. Returns the bytes freed.
     uint64_t TrimFolder(const std::filesystem::path& folder, uint64_t maxBytes);
+
+    // A symbolic link or, on Windows, any reparse point: a junction too, which the standard library takes for a folder.
+    bool IsLink(const std::filesystem::path& path);
+    // As std::filesystem::remove_all, but never through a link or a junction: the link goes, never what it points at.
+    // Returns how many entries were removed; a path that is not there is no error.
+    std::uintmax_t RemoveTree(const std::filesystem::path& path, std::error_code& error);
 
     // --- Migration from the older layouts -----------------------------------------------------------------------------
     //

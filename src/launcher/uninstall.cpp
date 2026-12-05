@@ -72,11 +72,7 @@ namespace uninstall
             return home.empty() || !IsOrHolds(path, home);
         }
 
-        bool IsLink(const fs::path& path)
-        {
-            std::error_code error;
-            return fs::is_symlink(fs::symlink_status(path, error));
-        }
+        bool IsLink(const fs::path& path) { return datadir::IsLink(path); }
 
         bool Exists(const fs::path& path)
         {
@@ -219,7 +215,7 @@ namespace uninstall
                 fs::file_status status = fs::symlink_status(path, error);
                 if (!fs::exists(status))
                     return true;
-                if (fs::is_symlink(status)) // the link, never what it points at
+                if (IsLink(path)) // the link (a junction too), never what it points at
                     return File(path, 0);
                 if (fs::is_directory(status))
                 {

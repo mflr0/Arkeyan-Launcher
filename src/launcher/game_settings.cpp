@@ -88,7 +88,7 @@ namespace
         if (!Deletable(path) || !fs::exists(fs::symlink_status(path, error)))
             return;
         uint64_t bytes = BytesOf(path);
-        fs::remove_all(path, error);
+        datadir::RemoveTree(path, error);
         if (error)
         {
             if (result.ok)

@@ -135,6 +135,47 @@ namespace datadir
         return Game(id);
     }
 
+    bool IsLink(const fs::path& path)
+    {
+#if defined(_WIN32)
+        const DWORD attributes = GetFileAttributesW(path.c_str());
+        if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
+            return true;
+#endif
+        std::error_code error;
+        return fs::is_symlink(fs::symlink_status(path, error));
+    }
+
+    std::uintmax_t RemoveTree(const fs::path& path, std::error_code& error)
+    {
+        error.clear();
+        const fs::file_status status = fs::symlink_status(path, error);
+        if (!fs::exists(status))
+        {
+            if (status.type() == fs::file_type::not_found)
+                error.clear();
+            return 0;
+        }
+        std::uintmax_t removed = 0;
+        if (!IsLink(path) && fs::is_directory(status))
+        {
+            std::vector<fs::path> entries;
+            for (fs::directory_iterator it(path, error), end; !error && it != end; it.increment(error))
+                entries.push_back(it->path());
+            if (error)
+                return removed;
+            for (const fs::path& entry : entries)
+            {
+                removed += RemoveTree(entry, error);
+                if (error)
+                    return removed;
+            }
+        }
+        if (fs::remove(path, error))
+            removed++;
+        return removed;
+    }
+
     namespace
     {
         fs::path Below(const char* name)
@@ -308,7 +349,7 @@ namespace datadir
         void RemoveTree(const fs::path& path)
         {
             std::error_code error;
-            fs::remove_all(path, error);
+            datadir::RemoveTree(path, error);
         }
 
         struct Move
