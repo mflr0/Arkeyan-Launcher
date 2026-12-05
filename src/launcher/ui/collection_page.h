@@ -25,6 +25,8 @@ namespace launcher_ui
     // When something happened, from an ISO 8601 UTC time ("Today 15:05", "28 Oct 2026"): the launcher's format helpers.
     std::string When(const std::string& iso);
     std::string ElementName(collection::Element element);
+    // A card's elements: "Fire / Water" for a swapper whose halves differ, else the one element; empty for none.
+    std::string CardElementName(const collection::Card& card);
     std::string CategoryLabel(collection::Category category);   // the type's name in the launcher's language
     std::string KindLabel(collection::VariantKind kind);        // the version's name in the launcher's language
     bool French();                                              // the launcher shows French
@@ -249,10 +251,11 @@ namespace launcher_ui
         const FigureIconTexture& Icon(const collection::Toy* toy, collection::VariantKind kind, bool large,
             uint16_t variant, uint16_t villain = 0);
         // A card's top left corner, as the Toy Box's: `toy`'s element icon at `at` (a disc in its colour until a disc
-        // with icons is read), and below it the type icon of `typed` (a swapper's bottom: its movement), or the class of
-        // a made creation crystal (`battleClass`), when there is one.
+        // with icons is read), split with `lower`'s element (a swapper's bottom) when that differs; below it the type
+        // icon of `typed` (a swapper's bottom: its movement), or the class of a made creation crystal (`battleClass`),
+        // when there is one.
         void DrawCornerIcons(ImDrawList* draw, const collection::Toy* toy, const collection::Toy* typed,
-            int battleClass, ImVec2 at, float size);
+            const collection::Toy* lower, int battleClass, ImVec2 at, float size);
         // The villain a trap holds (its stored id, 1-46), 0 for an empty trap or any other figure.
         static uint16_t HeldVillain(const collection::Figure& figure);
         void DrawFitted(ImDrawList* draw, const FigureIconTexture& picture, ImVec2 at, float box); // centred in `box`

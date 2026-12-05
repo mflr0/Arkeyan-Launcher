@@ -276,7 +276,7 @@ namespace launcher_ui
         // name.
         uint16_t bottomVariant = 0;
         const Toy* bottom = IsSwapper(toy) ? BottomOf(toy, 0, bottomVariant) : nullptr;
-        DrawCornerIcons(draw, &toy, bottom != nullptr ? bottom : &toy, 0,
+        DrawCornerIcons(draw, &toy, bottom != nullptr ? bottom : &toy, bottom, 0,
             ImVec2(at.x + ui::space::XS, at.y + ui::space::XS), ui::icon::Small);
         const ImVec2 art(at.x + AddTextX - ui::space::XS - AddArt, at.y + ui::space::XS);
         if (bottom == nullptr || !DrawSwapper(draw, &toy, 0, bottom, bottomVariant, art, AddArt))
