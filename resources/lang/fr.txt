@@ -1090,6 +1090,7 @@ The HD textures stopped before they were made.	La création des textures HD s'es
 Wait for the HD textures to finish	Attendez la fin des textures HD
 Wait for the game tools to be repaired	Attendez la fin de la réparation des outils du jeu
 Wait for Arkeyan Launcher's update to finish	Attendez la fin de la mise à jour d'Arkeyan Launcher
+Wait for the game tools to finish downloading	Attendez la fin du téléchargement des outils du jeu
 These game tools can't make the HD textures. Update them first.	Ces outils de jeu ne savent pas créer les textures HD. Mettez-les d'abord à jour.
 Making the HD textures	Création des textures HD
 # The library's level, seat, sort and count texts (collection_page.cpp).

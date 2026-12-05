@@ -83,7 +83,8 @@ namespace launcher_ui
 
         static const char* const Tabs[] = { N_("Picture"), N_("Controls"), N_("Sound and language"), N_("Manage"),
             N_("Online") };
-        if (m_s->game.platform == GamePlatform::Wii)
+        const bool wii = m_s->game.platform == GamePlatform::Wii;
+        if (wii)
             m_gameTab = GameTab::Manage; // a Wii game has no picture, controls, sound or online settings yet: no tabs
         else
         {
@@ -102,7 +103,15 @@ namespace launcher_ui
             ui::SectionHeader(Tr("Language"));
             DrawGameLanguage();
             break;
-        case GameTab::Manage: DrawGameManage(); break;
+        case GameTab::Manage:
+            if (wii) // its one setting: the console's language
+            {
+                ui::SectionHeader(Tr("Language"), nullptr, false);
+                DrawGameLanguage();
+                ui::SectionHeader(Tr("Manage"));
+            }
+            DrawGameManage();
+            break;
         case GameTab::Online: DrawGameOnline(); break;
         }
         EndCard();
@@ -443,8 +452,9 @@ namespace launcher_ui
     {
         if (!ui::BeginSettings("##language"))
             return;
-        // Trap Team's voices come with the text (its language packs hold both): one choice for the two.
-        const bool together = m_s->game.id == std::string_view("trapteam");
+        // Trap Team's voices come with the text (its language packs hold both), a Wii game's with the console's language:
+        // one choice for the two.
+        const bool together = m_s->game.id == std::string_view("trapteam") || m_s->game.platform == GamePlatform::Wii;
         ui::SettingRow(Tr(together ? strings::GameLanguage : strings::GameText),
             Tr(together ? strings::GameLanguageHint : strings::GameTextHint));
         // Nothing chosen: the launcher's own language when the disc holds it, as the game is then started in it (game_run.cpp).
@@ -502,10 +512,7 @@ namespace launcher_ui
             const GameInfo* other = nullptr;
             switch (m_s->disc)
             {
-            case DiscState::Ready:
-                if (m_s->game.platform == GamePlatform::Xbox360)
-                    DrawDiscCheck();
-                break;
+            case DiscState::Ready: DrawDiscCheck(); break;
             case DiscState::Verifying: ui::StatusPill(ui::Status::Busy, (m_s->verify.Stage() + "...").c_str()); break;
             case DiscState::Failed:
                 ui::StatusPill(ui::Status::Error, SlotStatus(m_s).text.c_str());
@@ -542,8 +549,7 @@ namespace launcher_ui
                     Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
             ui::Text(ui::TextStyle::Caption, Tr("The file stays where it is."), ui::color::Dim);
-            if (m_s->game.platform == GamePlatform::Xbox360)
-                DrawCheckAgain();
+            DrawCheckAgain();
         }
         if (m_s->game.platform == GamePlatform::Xbox360)
             DrawGameData();

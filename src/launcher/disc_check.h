@@ -18,6 +18,8 @@ namespace disccheck
     // path, each as "<path>\0<size>\0<SHA-256 of its bytes>\n". A good disc gives the same one whatever the image's layout
     // (the whole disc, its game partition alone, a trimmed image) and from its copied game data; one changed byte of any
     // file gives another. Files are read in 1 MB blocks, several at once (one per core but one, eight at most).
+    // [Wii] An RVZ is checked against the disc's own hashes instead (disc/wii_disc.h, Verify), so it needs no good copy:
+    // its fingerprint is then its title metadata's SHA-256, which holds the hash of every sector.
     struct Digest
     {
         enum class Outcome
@@ -26,11 +28,12 @@ namespace disccheck
             Cancelled,
             Unreadable, // not a disc image the reader opens
             CutShort,   // a file ends past the end of the image, or its bytes can't be read
+            Differs,    // [Wii] its data is not what the disc's own hashes say (`file`: where)
         };
         Outcome outcome = Outcome::Unreadable;
         std::string sha256; // Done only
         uint64_t files = 0, bytes = 0;
-        std::string file; // CutShort: the file that couldn't be read whole
+        std::string file; // CutShort: the file that couldn't be read whole; Differs: what didn't match
     };
     // `done` and `total` (when set) receive the bytes read and to read; `cancel` stops between two blocks.
     Digest ComputeDigest(const std::string& path, std::atomic<uint64_t>* done = nullptr,
@@ -59,7 +62,8 @@ namespace disccheck
         std::string edition; // the release's label (Matches, Differs)
         std::string digest;  // what was computed, when it was
     };
-    // NoReference: every file was read, with nothing to compare it to.
+    // NoReference: every file was read, with nothing to compare it to. A Wii disc is its own reference: Matches or
+    // Differs, its edition its disc ID.
     Result Compare(const GameInfo& game, std::string_view xexSha256, const Digest& digest);
     // The result in one line for the player, in the launcher's language; empty for Cancelled.
     std::string ResultText(const Result& result);

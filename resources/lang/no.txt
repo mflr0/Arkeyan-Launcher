@@ -930,6 +930,7 @@ Volume	Volum
 Wait for the HD textures to finish	Vent til HD-teksturene er ferdige
 Wait for the game tools to be repaired	Vent til spillverktøyene er reparert
 Wait for Arkeyan Launcher's update to finish	Vent til oppdateringen av Arkeyan Launcher er ferdig
+Wait for the game tools to finish downloading	Vent til spillverktøyene er lastet ned
 Wait for the copy to finish	Vent til kopieringen er ferdig
 Wait for the export to finish	Vent til eksporten er ferdig
 Wait for the game to finish.	Vent til spillet er ferdig.

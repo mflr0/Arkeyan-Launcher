@@ -320,14 +320,14 @@ namespace launcher_ui
                     gamemusic::Extract(game.id, image, builder, kitVersion);
                 }
             }
-            if (game.platform == GamePlatform::Wii)
+            if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Wii)
             {
-                if (result.status == GameSourceStatus::Ok)
-                {
-                    report(0.98f, Tr("Reading the game's pictures"));
-                    LauncherAssets::ExtractArt(game.id, image, builder, kitVersion);
-                }
+                // Its logo, read from the RVZ as an Xbox disc's: before any kit is there.
+                report(0.98f, Tr("Reading the game's pictures"));
+                DiscFileSystem disc;
                 art.Init(game.id);
+                if (disc.Open(image.c_str()))
+                    art.ExtractFromDisc(disc, metadata);
             }
             {
                 std::lock_guard lock(mutex);
@@ -343,7 +343,7 @@ namespace launcher_ui
     void VerifyJob::StartScenes(const std::string& image, const std::string& game)
     {
         StopScenes();
-        if (game == "racing" || art::ScenesRead(game))
+        if (art::ScenesRead(game))
             return;
         stopScenes = false;
         scenes = std::thread([this, image, game] {
@@ -621,7 +621,18 @@ namespace launcher_ui
     bool App::AnyInstalling() const
     {
         for (const auto& slot : m_slots)
-            if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck)
+            if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck || slot->kitWaiting)
+                return true;
+        return false;
+    }
+
+    // Every tools download works in the same folder (DownloadKit): one at a time.
+    bool App::KitDownloadBusy(const GameSlot& self) const
+    {
+        if (m_kitRepair.Running())
+            return true;
+        for (const auto& slot : m_slots)
+            if (slot.get() != &self && slot->kitDownload.Running())
                 return true;
         return false;
     }
@@ -1821,7 +1832,7 @@ namespace launcher_ui
         auto line = [](S state, const char* text, unsigned dot, const char* button, bool enabled = true,
                         float progress = -1) { return SlotLine{ text, dot, progress, state, button, enabled }; };
         const bool built = !slot->installed.runtime.empty();
-        if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck)
+        if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck || slot->kitWaiting)
         {
             InstallProgress snapshot = InstallSnapshot(*slot);
             InstallChecklist list = MakeInstallChecklist(snapshot, SDL_GetTicks(), slot->game.id);

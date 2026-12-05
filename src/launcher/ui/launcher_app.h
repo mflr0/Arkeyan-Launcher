@@ -456,6 +456,7 @@ namespace launcher_ui
         std::string editionText;
         std::string kitError; // why the downloaded kit can't be used
         bool kitUsed = false; // this install started with that download
+        bool kitWaiting = false; // past its disc check while another tools download runs: PollInstall goes on after it
         std::string kitTag; // the release whose kit that download fetches
         bool skipUpdate = false; // "Play without updating", until the launcher is closed
         InstallProgress::Step kitStep;
@@ -819,7 +820,7 @@ namespace launcher_ui
         bool GameInstalled(std::string_view id) const; // built, or the player's own runtime; never makes a slot
         bool Installing() const
         {
-            return m_s->installer.Running() || m_s->kitDownload.Running() || m_s->installAfterCheck;
+            return m_s->installer.Running() || m_s->kitDownload.Running() || m_s->installAfterCheck || m_s->kitWaiting;
         }
         void StartInstaller();
         void StartKitDownload();
@@ -875,6 +876,7 @@ namespace launcher_ui
         void SelectGame(const GameInfo& game); // the sidebar's switch: the window stays, its content is that game's
         void PollSlots();
         bool AnyInstalling() const;
+        bool KitDownloadBusy(const GameSlot& self) const; // another game's tools download, or a kit's Repair
         bool AnyVerifying() const;
         // The game tools can't change under a build (docs/install.md, "Housekeeping"); each says why and returns true when
         // its action must wait: KitInUseFirst before a step that removes or rewrites kits, KitChangingFirst before a build.

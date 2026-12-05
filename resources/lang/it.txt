@@ -929,6 +929,7 @@ Volume	Volume
 Wait for the HD textures to finish	Aspetta che le texture HD finiscano
 Wait for the game tools to be repaired	Aspetta che la riparazione degli strumenti di gioco finisca
 Wait for Arkeyan Launcher's update to finish	Aspetta che l'aggiornamento di Arkeyan Launcher finisca
+Wait for the game tools to finish downloading	Aspetta che finisca il download degli strumenti di gioco
 Wait for the copy to finish	Aspetta che la copia finisca
 Wait for the export to finish	Aspetta che l'esportazione finisca
 Wait for the game to finish.	Aspetta che il gioco finisca.

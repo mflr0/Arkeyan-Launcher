@@ -1,6 +1,7 @@
 // Checks the launcher's disc verification and settings file without showing any UI.
 // usage: ArkeyanRuntimeLauncherTest <game disc .iso> <scratch dir> [<damaged copy of the image>...]
 #include "test_env.h"
+#include "launcher/disc_check.h"
 #include "launcher/edition_report.h"
 #include "atomic_write_checks.h"
 #include "launcher/portal_status.h"
@@ -3286,8 +3287,9 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
             TestSetEnv(key.c_str(), value->c_str());
         else
             TestUnsetEnv(key.c_str());
-    // Racing never wears SuperChargers' pictures: its logo and scenes are its own disc's, made by the kit's
-    // Arkeyan-Builder.
+    // Racing never wears SuperChargers' pictures: its logo and scenes are its own disc's, read from its RVZ by the launcher
+    // itself, before any kit is there. With ARKEYAN_LAUNCHER_TEST_RACING_RVZ (the player's disc, read only) they are read,
+    // and the disc is checked against its own hashes.
     const char* oldData = std::getenv("ARKEYAN_DATA");
     const std::optional<std::string> data = oldData != nullptr ? std::optional<std::string>(oldData) : std::nullopt;
     TestSetEnv("ARKEYAN_DATA", (root / "data").string().c_str());
@@ -3297,16 +3299,22 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
     EXPECT(LauncherAssets::Cached("superchargers", LauncherAssets::Role::Logo).valid);
     EXPECT(!LauncherAssets::Cached("racing", LauncherAssets::Role::Logo).valid);
     EXPECT(art::CachedScene("racing", "MENU_LoadingRace_BoneyPit_D").empty());
-    const fs::path builder = fs::path(LAUNCHER_FAKE_KIT) / "Arkeyan-Builder"
-#if defined(_WIN32)
-                                                           ".exe"
-#endif
-        ;
-    const std::string rvz = (root / "racing.rvz").string();
-    EXPECT(!LauncherAssets::ExtractArt("racing", rvz, {}, "1")); // no kit yet
-    EXPECT(LauncherAssets::ExtractArt("racing", rvz, builder, "1"));
-    EXPECT(LauncherAssets::Cached("racing", LauncherAssets::Role::Logo).valid);
-    EXPECT(!art::CachedScene("racing", "MENU_LoadingRace_BoneyPit_D").empty());
+    if (const char* rvz = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_RACING_RVZ"))
+    {
+        DiscFileSystem disc;
+        EXPECT(disc.Open(rvz) && disc.Wii() != nullptr);
+        LauncherAssets::Provider pictures;
+        pictures.Init("racing");
+        pictures.ExtractFromDisc(disc, {});
+        EXPECT(LauncherAssets::Cached("racing", LauncherAssets::Role::Logo).valid);
+        EXPECT(art::ExtractScenes("racing", art::ReadFrom(disc)) > 0);
+        EXPECT(!art::CachedScene("racing", "MENU_LoadingRace_BoneyPit_D").empty());
+        const disccheck::Digest digest = disccheck::ComputeDigest(rvz);
+        printf("Racing's disc: %s %llu files, %llu bytes%s%s\n", digest.sha256.c_str(),
+            (unsigned long long)digest.files, (unsigned long long)digest.bytes, digest.file.empty() ? "" : ", ",
+            digest.file.c_str());
+        EXPECT(disccheck::Compare(*game, "rvz-SKNP52", digest).verdict == disccheck::Verdict::Matches);
+    }
     if (data)
         TestSetEnv("ARKEYAN_DATA", data->c_str());
     else

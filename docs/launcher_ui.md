@@ -44,7 +44,7 @@ component has becomes a component (or an option of one) first, with its states d
   and the figure engine.
 - `src/shared/collection/` and `src/shared/figures/` - ArkeyanRuntime's collection library (copied by `tools/sync_collection.sh`:
   tag, crypto, catalogue, folder, locks, backups) and the launcher's `figure_icons` (generated icons and their `IconStyle`).
-- `lib/` - third-party code (SDL, Dear ImGui, XenonRecomp as submodules; stb and miniz vendored).
+- `lib/` - third-party code (SDL, Dear ImGui, XenonRecomp, zstd as submodules; stb and miniz vendored).
 - `resources/fonts/` - licensed fonts (Bungee, Outfit) with their OFL licenses; they are also built into the executable.
 - `docs/settings.md` - the settings file the launcher writes and the game reads.
 
@@ -644,7 +644,8 @@ GitHub issue) and the GitHub link bottom right. The launcher's own language is i
 5. Game settings (the Settings button on a game's Play page) - **that game's own settings**, five tabs: Picture, Controls
    (Keyboard or Controller), Sound and language, Manage (compact rows: difficulty, disc, saves, desktop shortcut, portable
    copy, folders, then Repair or uninstall; Disc, Saves and the last unfold in place, and a link to one opens it), Online
-   ([online.md](online.md)); a Wii game shows Manage alone, without tabs. The
+   ([online.md](online.md)); a Wii game shows its Language (the console's: text and voices together) above Manage, without
+   tabs. The
    sidebar keeps the game selected; B / Escape or **Back** return to its Play page:
    - Picture, in three sections: **Display** (fullscreen, widescreen, frame rate limit and Drop to 30 FPS at 60, VSync, FPS
      counter, skip intro movies), **Image quality** (resolution scale, FSR 3 (a switch) with FSR 3 quality and Frame generation
@@ -1551,7 +1552,7 @@ See [Online co-op](online.md) for the transport and virtual network or tunnel se
 ## SuperChargers Racing
 
 Racing appears after SuperChargers. It accepts Wii RVZ images and uses SuperChargers' colours with its own logo and
-scenes (its races' loading screens), read from its disc by the kit; before that its name is written out, and its game page keeps the drawn sky. Its settings show Manage alone, without tabs; the shared portal and collection
-remain available. Xbox image checks, copied data, portable exports, HD textures and Xbox runtime settings are hidden.
+scenes (its races' loading screens), read from its disc by the launcher at the disc check, with no kit; before that its name is written out, and its game page keeps the drawn sky. Its settings show its Language (the console's) above Manage, without tabs; the shared portal and collection
+remain available. Its image check reads the whole disc; copied data, portable exports, HD textures and Xbox runtime settings are hidden.
 The source, install and runtime contracts and missing art are listed in [install.md](install.md#superchargers-racing-wii).
-`ARKEYAN_LAUNCHER_TEST_GAMETABS=racing` captures Manage with Disc, Saves and Repair unfolded; the pad walk includes its Play page and that tab.
+`ARKEYAN_LAUNCHER_TEST_GAMETABS=racing` captures Language and Manage with Disc, Saves and Repair unfolded; the pad walk includes its Play page and that tab.
