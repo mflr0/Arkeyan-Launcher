@@ -3,6 +3,7 @@
 #include "launcher/game_names.h"
 #include "launcher/ui/collection_page.h"
 #include "launcher/ui/components/buttons.h"
+#include "launcher/ui/components/cards.h"
 #include "launcher/ui/components/feedback.h"
 #include "launcher/ui/components/inputs.h"
 #include "launcher/ui/components/layout.h"
@@ -252,17 +253,30 @@ int UiRenderChecks(const std::filesystem::path& scratch)
             hold.hold = true;
             expect(ui::ButtonWidth("One", hold) == ui::ButtonWidth("One", {}), "a hold button has no icon of its own");
         });
-        // The sidebar's badges are their games' colours, Imaginators the deep blue of its card beside Spyro's sky blue.
+        // The sidebar's tiles are their games' colours; their initials, and each game's ink on its main action, read.
         for (const LauncherGameEntry& entry : LauncherGameCatalog({}))
         {
             if (!entry.enabled)
                 continue;
             const LauncherTheme::GameStyle& style = LauncherTheme::StyleOf(entry.id);
-            const unsigned wanted = std::string(entry.id) == "imaginators" ? style.bottom : style.glow;
-            expect(entry.accent == wanted, "a game's badge has the game's colour");
+            expect(entry.accent == style.fill, "a game's tile has the game's colour");
             expect(ui::Contrast(entry.accent, ui::InkOn(entry.accent, LauncherTheme::BadgeInk)) >= 4.5f,
-                "a badge's initials read on its colour");
+                "a tile's initials read on its colour");
+            expect(ui::Contrast(style.fill, style.ink) >= 5.0f, "a game's ink reads on its colour (5:1)");
         }
+        // Home's heights: the hero keeps its least height before the strips do (1024x680, two rows, an update's banner,
+        // a wrapped footer left 202 points), and takes no more than its greatest.
+        for (const float flexible : { 100.0f, 202.0f, 330.0f, 600.0f })
+        {
+            const ui::HomeHeights split = ui::SplitHome(flexible, 2, 78);
+            expect(split.hero >= ui::HeroCardMinHeight() && split.hero <= ui::HeroCardMaxHeight,
+                "Home's hero stays between its least and greatest height");
+            expect(split.strip >= 0 && split.strip <= 78, "Home's strips stay between none and half a card");
+            expect(flexible < ui::HeroCardMinHeight() || split.hero + 2 * split.strip <= flexible,
+                "Home's hero and strips fit the room they share");
+        }
+        expect(ui::SplitHome(600, 2, 78).strip == 78 && ui::SplitHome(600, 2, 78).hero == ui::HeroCardMaxHeight,
+            "with room, Home's strips are half a card and its hero its greatest");
         ui::Ctx().glyphs = savedGlyphs;
     }
     ui::Ctx().fonts = savedFonts;

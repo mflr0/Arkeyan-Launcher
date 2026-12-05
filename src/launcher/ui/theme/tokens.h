@@ -8,7 +8,8 @@
 
 namespace ui
 {
-    // ---- Type: five styles. Caption, Body and Label are Outfit (Label in SemiBold); Title and Display are Bungee. ----
+    // ---- Type: five styles. Caption and Body are Outfit, Label and Title Outfit SemiBold; Display is Bungee (page titles),
+    // as is the main action's label (type::Action), and nothing else. ----
     enum class TextStyle
     {
         Caption,
@@ -22,7 +23,8 @@ namespace ui
         inline constexpr float Caption = 14; // hints, status lines, badges, a card's meta: the smallest text there is
         inline constexpr float Body = 17;    // sentences, button labels, fields, menus: the default
         inline constexpr float Label = 20; // what leads a row: a game's name in the sidebar, tabs, a list row's title
-        inline constexpr float Title = 24; // section and dialog titles, the main action's label
+        inline constexpr float Title = 20; // section and dialog titles, in sentence case
+        inline constexpr float Action = 24; // the main action's label (PLAY), Bungee
         inline constexpr float Display = 34; // page titles
     }
 
@@ -72,7 +74,8 @@ namespace ui
         inline constexpr float Title = 96, TitleWidth = 560;
         inline constexpr float LogoHeight = 144;
         inline constexpr float PanelWidth = 400, PanelMinWidth = 264;
-        inline constexpr float PanelHeight = 280, CompactPanelHeight = 320;
+        inline constexpr float PanelHeight = 336, CompactPanelHeight = 376; // the portal's card
+        inline constexpr float StepsHeight = 280, CompactStepsHeight = 320; // the three steps' card, before a disc
     }
 
     namespace stroke
@@ -81,6 +84,16 @@ namespace ui
         inline constexpr float Edge =
             1.5f; // what shows a state: a toggle's track, a danger button, a field being edited
         inline constexpr float Selection = 3; // the line under the selected tab, the bar of a selected row
+        inline constexpr float Ink = 2; // the ink line round what comes from the games
+    }
+
+    // ---- The ink line: what comes from the games (Play, a game's card and tile, a figure) stands on a flat offset of ink,
+    // no blur; it sinks into it when pressed and rises from it under the pointer. Never on the sidebar, settings, fields or
+    // menus. ----
+    namespace ink
+    {
+        inline constexpr float Offset = 4; // under a card, Play
+        inline constexpr float SmallOffset = 2; // under what is under 48 points (a tile, a figure)
     }
 
     // ---- Icons: Lucide's, drawn in a square of one of these sizes (its stroke is 1/12 of it). ----
@@ -130,12 +143,12 @@ namespace ui
         inline constexpr unsigned Success = Ok;
         inline constexpr unsigned Warning = 0xFFC65C; // the launcher catalogue's Giants gold
         inline constexpr unsigned Danger = LauncherTheme::Danger;
-        inline constexpr unsigned DangerFill =
-            0x6B4345; // a danger button: Danger mixed 32 % into the surface, white ink 7.6:1
-        inline constexpr unsigned DangerFillHover = 0x7D4A4B, DangerFillPressed = 0x5C3D40;
-        inline constexpr unsigned Selected = SidebarBar; // the bar of a selected row (the sidebar's orange)
+        inline constexpr unsigned DangerFill = 0x3A2A30; // a danger button, with a Danger edge: white ink 12:1
+        inline constexpr unsigned DangerFillHover = 0x47323A, DangerFillPressed = 0x2F2328;
+        inline constexpr unsigned Selected = SidebarBar; // the bar of a selected row that is not a game's (the accent)
+        inline constexpr unsigned InkLine = LauncherTheme::InkLine; // the ink line (stroke::Ink, ink::Offset)
         inline constexpr unsigned Focus = Accent; // the default focus ring (Context::accent replaces it per game)
-        inline constexpr unsigned Scrim = 0x0B0F2E; // behind a dialog, at Elevation::Overlay's alpha
+        inline constexpr unsigned Scrim = 0x0E1117; // behind a dialog, at Elevation::Overlay's alpha; the shades on art
     }
 
     // ---- Elevation: how far a surface stands out. ----
@@ -144,14 +157,13 @@ namespace ui
         unsigned fill;
         unsigned fillAlpha;
         float border; // hairline width, 0 for none
-        float shadowAlpha; // a soft shadow under it, 0 for none
     };
     namespace elevation
     {
-        inline constexpr Elevation Flat = { color::Surface, 0, 0, 0 }; // on the page, no box
-        inline constexpr Elevation Card = { color::Surface, 235, 1.5f, 0 }; // a card on the page
-        inline constexpr Elevation Raised = { color::Raised, 245, 1, 0.25f }; // a menu, a tooltip, a toast
-        inline constexpr Elevation Overlay = { color::Surface, 250, 1.5f, 0.45f }; // a dialog, over a scrim
+        inline constexpr Elevation Flat = { color::Surface, 0, 0 }; // on the page, no box
+        inline constexpr Elevation Card = { color::Surface, 235, 1.5f }; // a card on the page
+        inline constexpr Elevation Raised = { color::Raised, 245, 1 }; // a menu, a tooltip, a toast
+        inline constexpr Elevation Overlay = { color::Surface, 250, 1.5f }; // a dialog, over a scrim
         inline constexpr unsigned ScrimAlpha = 150;
     }
 

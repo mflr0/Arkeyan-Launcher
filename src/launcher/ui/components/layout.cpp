@@ -162,10 +162,13 @@ namespace ui
                     : state.hovered ? color::RaisedHover
                                     : color::Raised),
                 radius::Control);
-        if (options.selected)
-            draw->AddRectFilled(min, ImVec2(min.x + stroke::Selection + 2, max.y),
-                Col(options.selectedColor != 0 ? options.selectedColor : color::Selected), radius::Control,
-                ImDrawFlags_RoundCornersLeft);
+        if (options.selected) // a hairline round it, and the bar on its left edge, away from its corners
+        {
+            draw->AddRect(min, max, Col(color::Hairline), radius::Control, 0, stroke::Hairline);
+            const float inset = std::min(float(space::S), h / 4);
+            draw->AddRectFilled(ImVec2(min.x, min.y + inset), ImVec2(min.x + stroke::Selection, max.y - inset),
+                Col(options.selectedColor != 0 ? options.selectedColor : color::Selected), stroke::Selection / 2);
+        }
 
         // The leading column (an icon, or the caller's image), centred in `leadWidth` when the list gives one: the titles of a
         // list's rows then start on one edge.
@@ -222,10 +225,15 @@ namespace ui
         // The title (and subtitle) cut with "..." before the trailing part, never under it.
         const float room = right - x;
         const unsigned titleInk = options.dim ? color::Dim : color::Ink;
-        PushText(titleStyle, titleBold);
+        // Smaller (down to Caption) before it is cut, on its baseline: SuperChargers Racing beside its logo.
+        const float titleSize = std::min(SizeOf(titleStyle),
+            std::floor(
+                std::max(type::Caption, FitSize(FontOf(titleStyle, titleBold), SizeOf(titleStyle), title, room))));
+        ImGui::PushFont(FontOf(titleStyle, titleBold), titleSize);
         const std::string shown = Ellipsize(title, room);
-        DrawText(draw, ImVec2(x, titleTop), Col(titleInk), shown.c_str());
-        PopText();
+        DrawText(draw, ImVec2(x, std::round(baseline - Baseline(titleStyle, titleBold, titleSize))), Col(titleInk),
+            shown.c_str());
+        ImGui::PopFont();
         if (options.subtitle != nullptr)
         {
             // The state's icon on the subtitle's line, centred on its capitals, at the title's left edge.
