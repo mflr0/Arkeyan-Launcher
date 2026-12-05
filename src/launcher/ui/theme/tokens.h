@@ -84,7 +84,7 @@ namespace ui
         inline constexpr float Edge =
             1.5f; // what shows a state: a toggle's track, a danger button, a field being edited
         inline constexpr float Selection = 3; // the line under the selected tab, the bar of a selected row
-        inline constexpr float Ink = 2; // the ink line round what comes from the games
+        inline constexpr float Ink = 1; // the ink line round what comes from the games: a button edge's weight
     }
 
     // ---- The ink line: what comes from the games (Play, a game's card and tile, a figure) stands on a flat offset of ink,
@@ -92,8 +92,8 @@ namespace ui
     // menus. ----
     namespace ink
     {
-        inline constexpr float Offset = 4; // under a card, Play
-        inline constexpr float SmallOffset = 2; // under what is under 48 points (a tile, a figure)
+        inline constexpr float Offset = 2; // under a card, Play
+        inline constexpr float SmallOffset = 1; // under what is under 48 points (a tile, a figure)
     }
 
     // ---- Icons: Lucide's, drawn in a square of one of these sizes (its stroke is 1/12 of it). ----
