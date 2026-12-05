@@ -12,7 +12,7 @@
 #include "shared/collection/file_list.h"
 #include "shared/collection/save_backup.h"
 #include "shared/dir_list.h"
-#include "shared/mini_json.h"
+#include "shared/collection/json.h"
 #include "shared/runtime_names.h"
 #include "shared/toybox_socket.h"
 #include "test_env.h"
@@ -988,13 +988,16 @@ namespace
         }
 
         // JSON and the release answer.
-        JsonValue value;
-        SHELL_EXPECT(ParseJson("{\"a\":[1,2.5e1,\"x\\u00e9\\ud83d\\ude00\",true,null],\"b\":{}}", value) &&
-                     value["a"][1].number == 25 && value["a"][2].Str() == "x\xC3\xA9\xF0\x9F\x98\x80" &&
-                     value["a"][3].boolean && value["a"][9]["x"].Str().empty());
         std::string error;
-        SHELL_EXPECT(!ParseJson("{\"a\":", value, &error) && !error.empty());
-        SHELL_EXPECT(!ParseJson("[1] 2", value) && !ParseJson(std::string(200, '['), value));
+        collection::Json value;
+        SHELL_EXPECT(
+            collection::Json::Parse("{\"a\":[1,2.5e1,\"x\\u00e9\\ud83d\\ude00\",true,null],\"b\":{}}", value, error) &&
+            value["a"].Items()[1].AsNumber() == 25 && value["a"].Items()[2].AsString() == "x\xC3\xA9\xF0\x9F\x98\x80" &&
+            value["a"].Items()[3].AsBool() && value["b"]["x"]["name"].AsString().empty() &&
+            value["missing"]["assets"].Items().empty());
+        SHELL_EXPECT(!collection::Json::Parse("{\"a\":", value, error) && !error.empty());
+        SHELL_EXPECT(!collection::Json::Parse("[1] 2", value, error) &&
+                     !collection::Json::Parse(std::string(200, '['), value, error));
         ReleaseInfo release;
         SHELL_EXPECT(
             !ParseRelease("<html>rate limited</html>", release, &error) && error.find("JSON") != std::string::npos);

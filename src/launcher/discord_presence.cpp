@@ -1,5 +1,5 @@
 #include "launcher/discord_presence.h"
-#include "shared/mini_json.h"
+#include "shared/collection/json.h"
 
 #include <chrono>
 #include <charconv>
@@ -427,16 +427,17 @@ namespace discordpresence
 
     std::string LevelName(std::string_view levelsJson, std::string_view level, std::string_view language)
     {
-        JsonValue file;
-        if (level.empty() || !ParseJson(levelsJson, file))
+        collection::Json file;
+        std::string error;
+        if (level.empty() || !collection::Json::Parse(std::string(levelsJson), file, error))
             return {};
-        const JsonValue& names = file["levels"][level];
+        const collection::Json& names = file["levels"][std::string(level)];
         for (std::string_view wanted : { language, std::string_view("en") })
-            if (!names[wanted].Str().empty())
-                return names[wanted].Str();
-        for (const auto& [code, name] : names.object)
-            if (!name.Str().empty())
-                return name.Str();
+            if (!names[std::string(wanted)].AsString().empty())
+                return names[std::string(wanted)].AsString();
+        for (const auto& [code, name] : names.Members())
+            if (!name.AsString().empty())
+                return name.AsString();
         return {};
     }
 
