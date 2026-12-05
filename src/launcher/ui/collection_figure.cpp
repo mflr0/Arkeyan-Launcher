@@ -564,8 +564,8 @@ namespace launcher_ui
         };
         if (f.Kind() != collection::VariantKind::Base)
             badge(KindLabel(f.Kind()), collection::VariantKindRgb(f.Kind()));
-        if (f.toy != nullptr && f.toy->element != collection::Element::None)
-            badge(ElementName(f.toy->element), ui::color::Raised);
+        if (const std::string elements = CardElementName(card); !elements.empty())
+            badge(elements, ui::color::Raised);
         if (card.Swapper())
             badge(Tr("Swapper"), ui::color::Raised);
         else if (f.toy != nullptr)
