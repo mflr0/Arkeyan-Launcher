@@ -9,6 +9,7 @@
 //   <saves>/<type>/<name>/GLOBAL.DAT   the game's saves, as the title writes them
 //   <saves>-backup/<time>/GLOBAL.DAT   the previous version of every file the game overwrote, same relative paths
 //   <saves>-backup/game.lock           the running game's process id (restoring is refused while it runs)
+//   <saves>-backup/unsaved/<time>/...  a new version whose commit failed, never rotated (CommitFile)
 //
 // <time> is "YYYYMMDD-HHMMSS" in local time, with "-2", "-3"... when the same file changes twice in one second.
 //
@@ -48,7 +49,7 @@ namespace savebackup
     // MOVEFILE_WRITE_THROUGH).
     bool SyncFolder(const std::filesystem::path& folder);
     // Renames `temp` over `target`, replacing it (MoveFileExW with MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH
-    // on Windows).
+    // on Windows, tried again for 5 s while another program holds `target` open without delete sharing).
     bool ReplaceFile(const std::filesystem::path& temp, const std::filesystem::path& target);
     // Writes `size` bytes to `target` atomically: a temporary sibling, synced, then renamed over it.
     bool WriteFileAtomic(const std::filesystem::path& target, const void* data, std::size_t size);
@@ -101,7 +102,8 @@ namespace savebackup
         std::string error;
     };
     // Puts `temp` in place of `target`: syncs it, keeps the old target as a backup when its bytes differ, then renames.
-    // An identical `temp` is dropped without a rename or a backup.
+    // An identical `temp` is dropped without a rename or a backup. On a failure `target` is left as it was and `temp`
+    // goes to <saves>-backup/unsaved/<time>/<relative path>, which `error` names.
     Commit CommitFile(
         const std::filesystem::path& temp, const std::filesystem::path& target, const std::filesystem::path& saveDir);
 

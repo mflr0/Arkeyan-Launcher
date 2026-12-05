@@ -133,8 +133,10 @@ namespace savebackup
             return false;
         if (stamp.size() == StampLength + 1)
             return false;
+        if (stamp[StampLength + 1] < '1' || stamp[StampLength + 1] > '9')
+            return false;
         return std::all_of(
-            stamp.begin() + std::ptrdiff_t(StampLength + 1), stamp.end(), [](char c) { return c >= '1' && c <= '9'; });
+            stamp.begin() + std::ptrdiff_t(StampLength + 2), stamp.end(), [](char c) { return c >= '0' && c <= '9'; });
     }
 
     // --- Atomic files ------------------------------------------------------------------------------------------------
@@ -187,7 +189,17 @@ namespace savebackup
     bool ReplaceFile(const fs::path& temp, const fs::path& target)
     {
 #if defined(_WIN32)
-        return MoveFileExW(temp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+        // An antivirus or a backup tool can hold the old file open without delete sharing for a moment: wait for it.
+        for (int attempt = 0;; attempt++)
+        {
+            if (MoveFileExW(temp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+                return true;
+            const DWORD error = GetLastError();
+            if (attempt == 20 ||
+                (error != ERROR_ACCESS_DENIED && error != ERROR_SHARING_VIOLATION && error != ERROR_LOCK_VIOLATION))
+                return false;
+            Sleep(250);
+        }
 #else
         if (::rename(temp.c_str(), target.c_str()) != 0)
             return false;
@@ -481,13 +493,34 @@ namespace savebackup
             commit.error = "the temporary file is missing";
             return commit;
         }
-        if (!SyncFile(temp))
-        {
-            commit.error = "could not sync the temporary file";
-            return commit;
-        }
-
         const fs::path saves = Resolve(saveDir);
+        // The new version is never deleted: kept where neither the next write (TempPath) nor Rotate removes it.
+        auto keep = [&](const std::string& why) {
+            fs::path relative;
+            if (!saves.empty() && RelativeUnder(target, saves, relative))
+            {
+                const std::string time = Now();
+                for (int attempt = 0; attempt < 99; attempt++)
+                {
+                    const std::string name = attempt == 0 ? time : time + "-" + std::to_string(attempt + 1);
+                    const fs::path kept = BackupRoot(saves) / "unsaved" / name / relative;
+                    if (fs::exists(kept, error))
+                        continue;
+                    fs::create_directories(kept.parent_path(), error);
+                    if (ReplaceFile(temp, kept))
+                    {
+                        commit.error = why + "; the new version is kept in " + kept.string();
+                        return commit;
+                    }
+                    break;
+                }
+            }
+            commit.error = why + "; the new version is left in " + temp.string() + " until the next save";
+            return commit;
+        };
+        if (!SyncFile(temp))
+            return keep("could not sync the temporary file");
+
         if (fs::is_regular_file(target, error))
         {
             if (SameContent(temp, target))
@@ -498,16 +531,10 @@ namespace savebackup
             }
             // The old version is kept before it is replaced; without a backup the save is not overwritten.
             if (saves.empty())
-            {
-                commit.error = "no saves folder to back up to";
-                return commit;
-            }
+                return keep("no saves folder to back up to");
             Backup backup = BackupFile(saves, target);
             if (!backup.ok)
-            {
-                commit.error = backup.error;
-                return commit;
-            }
+                return keep(backup.error);
             if (backup.copied)
             {
                 commit.backedUp = true;
@@ -516,10 +543,7 @@ namespace savebackup
         }
 
         if (!ReplaceFile(temp, target))
-        {
-            commit.error = "could not replace " + target.string();
-            return commit;
-        }
+            return keep("could not replace " + target.string());
         commit.ok = true;
         return commit;
     }
