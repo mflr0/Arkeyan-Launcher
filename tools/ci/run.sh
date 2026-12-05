@@ -88,7 +88,7 @@ container() { # job image platform
     local out seccomp=""; out=$(mktemp -d "$root/.scratch/out.XXXXXX")
     # The sanitizers job turns ASLR off (job.sh), which Docker's default seccomp profile refuses.
     [ "$1" != sanitizers ] || seccomp="--security-opt seccomp=unconfined"
-    docker run --rm $seccomp --platform "$3" -e VERSION -e ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK \
+    docker run --rm --init $seccomp --platform "$3" -e VERSION -e ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK \
         -e CMAKE_BUILD_PARALLEL_LEVEL -v "$root:/repo:ro" \
         -v "arkeyan-launcher-$key-$1:/work" -v "arkeyan-launcher-$2-${3#linux/}-ccache:/ccache" -v "$out:/out" \
         "arkeyan-launcher-$2-${3#linux/}" /repo/tools/ci/job.sh "$1" ||
