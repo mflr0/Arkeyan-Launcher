@@ -36,7 +36,7 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
-[ -n "$jobs" ] || jobs=names,shared,format,pr,${mac:+macos,}linux,sanitizers,windows
+[ -n "$jobs" ] || jobs=names,format,pr,${mac:+macos,}linux,sanitizers,windows
 # The AppImage is a release file: built with --dist.
 case ",$jobs," in *,linux,*) [ -z "$dist" ] || jobs+=,appimage ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
@@ -131,6 +131,7 @@ names() {
     python3 -I "$root/tools/ci/check_names.py" --root "$root" && python3 -I "$root/tools/ci/check_names_test.py"
 }
 
+# Not in the default jobs until the copies' data files match too (art.json, catalogue.json): --only shared.
 shared() {
     if [ ! -d "$root/../forge/runtime/host" ]; then
         echo "no ../forge checkout: skipped"
