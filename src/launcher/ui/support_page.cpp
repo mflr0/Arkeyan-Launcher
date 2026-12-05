@@ -189,13 +189,13 @@ namespace launcher_ui
     {
         const std::string runtime = !m_s->installed.runtime.empty() ? m_s->installed.runtime : m_s->ownRuntime;
         const bool testing = !m_probe.done;
-        ui::SettingRow(Tr("Test the portal"), runtime.empty() ? Tr("Install the game first.")
-                                              : !m_probe.ran  ? Tr("Plug in the portal, then test it.")
-                                                              : nullptr);
+        ui::SettingRow(Tr("Test"), runtime.empty() ? Tr("Install the game first.")
+                                   : !m_probe.ran  ? Tr("Plug in the portal, then test it.")
+                                                   : nullptr);
         ui::ButtonOptions options;
         options.loading = testing;
         options.disabled = runtime.empty();
-        if (ui::Button(testing ? Tr("Testing...") : Tr("Test"), options) && !testing)
+        if (ui::Button(testing ? Tr("Testing...") : Tr("Test the portal"), options) && !testing)
             m_probe.Start(runtime);
     }
 
@@ -290,6 +290,10 @@ namespace launcher_ui
         report.kind = ui::ButtonKind::Primary;
         if (ui::Button(Tr("Report a problem"), report))
             OpenProblemReport();
+        ui::EndSettings();
+        ui::SectionHeader(Tr("Logs"));
+        if (!ui::BeginSettings("##logs"))
+            return;
         const char* lastGame = GameName(m_lastRun.game, GameNameForm::Short);
         const std::string lastRun =
             !any ? Tr("No game log yet.")

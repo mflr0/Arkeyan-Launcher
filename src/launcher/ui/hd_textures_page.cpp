@@ -126,6 +126,12 @@ namespace launcher_ui
 
     void App::StartHdTextures(bool on)
     {
+        if (KitChangingFirst())
+        {
+            if (on)
+                Set(m_s->game.id, "hd_textures", "0");
+            return;
+        }
         m_s->kit = FindInstallKit(m_config, m_s->game.id);
         if (m_s->hdJob.StartHdTextures(m_s->kit, m_s->discPath, GameDataFolder(m_s->game.id), on,
                 !GamesFolder().empty() && !BuildKnowsGamesFolder(m_config, m_s->check.xexSha256)))

@@ -19,29 +19,18 @@
 ,	 
 .	,
 0 to {}	0 a {}
-0%	0%
 1 gamepad connected.	1 comando ligado.
 1 to {}	1 a {}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Abre a Segurança do Windows e depois Proteção contra vírus e ameaças > Histórico de proteção.
-10%	10%
-100%	100%
-16 characters at most	No máximo 16 carateres
+The name the game shows, up to 16 characters	O nome que o jogo mostra, no máximo 16 carateres
 16:9 (with bars)	16:9 (com barras)
 1st Power / Accept	1.º Poder / Aceitar
 2. Open the blocked item, then Actions > Allow on device.	2. Abre o item bloqueado e depois Ações > Permitir no dispositivo.
-20%	20%
 2nd Power	2.º Poder
 3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Arkeyan\\kit.	3. Nas definições de Proteção contra vírus e ameaças, escolhe Gerir definições > Exclusões > Adicionar ou remover exclusões > Adicionar uma exclusão > Pasta e seleciona %APPDATA%\\Arkeyan\\kit.
 30 (original)	30 (original)
-30%	30%
 4. Back here, choose Retry.	4. Volta aqui e escolhe Repetir.
-40%	40%
-50%	50%
 60 (experimental)	60 (experimental)
-60%	60%
-70%	70%
-80%	80%
-90%	90%
 A figure is in use: quit the game first.	Uma figura está em uso: sai primeiro do jogo.
 A file of the game tools was changed: {}	Um ficheiro das ferramentas do jogo foi alterado: {}
 A file of {0} was changed: {1}	Um ficheiro de {0} foi alterado: {1}
@@ -102,6 +91,8 @@ Auto: 5.1 when the device has six channels.	Auto: 5.1 se o dispositivo tiver sei
 Automatic	Automático
 Automatic detection	Deteção automática
 Back	Voltar
+Latest: {}	Última: {}
+Locked	Bloqueado
 Tabs	Separadores
 Back side button	Botão lateral de recuo
 Back up now	Guardar cópia agora
@@ -109,6 +100,7 @@ Backed up	Cópia guardada
 Backspace	Retrocesso
 Backup restored	Cópia restaurada
 Backups	Cópias
+{} · last: {}	{} · a última: {}
 Balanced	Equilibrado
 Basic	Básico
 Before you beat the game. Your save is untouched.	Antes de acabares o jogo. A tua gravação não é alterada.
@@ -119,8 +111,10 @@ Builds the game on your PC: about {} min, {} GB, internet needed once.	Cria o jo
 Built for this disc.	Feito para este disco.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Criado com SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit e Bungee. Licença MIT.
 Button glyphs	Símbolos dos botões
+Keyboard and mouse	Teclado e rato
+Shared with Player 1	Partilhados com Jogador 1
+Two people can play with one gamepad.	Dois podem jogar com um só comando.
 CHECKING...	A VERIFICAR...
-COMING LATER	EM BREVE
 Caches and logs	Caches e registos
 Caches cleared	Caches limpas
 Can't read the disc	Não foi possível ler o disco
@@ -150,6 +144,9 @@ Chinese	Chinês
 Choose	Escolher
 Choose a figure for {}	Escolhe uma figura para {}
 Include HD textures	Incluir texturas HD
+{} FPS	{} FPS
+{} of {} G	{} de {} G
+{} of {} unlocked	{} de {} desbloqueados
 {} with them, {} without.	{} com elas, {} sem elas.
 Settings: {} FPS · Resolution scale {} · {}	Definições: {} FPS · Escala de resolução {} · {}
 Choose a folder...	Escolher uma pasta...
@@ -296,6 +293,7 @@ Edit profile	Editar perfil
 Element	Elemento
 Empty	Vazio
 Empty: the toy's name	Vazio: o nome do brinquedo
+Name in the lists	Nome nas listas
 Eon's Elite	Eon's Elite
 Erase	Apagar
 Escape	Escape
@@ -332,7 +330,7 @@ Finishing	A concluir
 Fire	Fogo
 Flocked	Aveludado
 Folders	Pastas
-For {}	Para {}
+Search toys	Pesquisar brinquedos
 Forward side button	Botão lateral de avanço
 Found	Encontrado
 Found, not answering	Encontrado, não responde
@@ -474,7 +472,6 @@ Last played	Última sessão
 Last played: {}	Última sessão: {}
 Later	Mais tarde
 Later games	Jogos futuros
-Launcher settings	Definições do launcher
 Left	Esquerda
 Left Alt	Alt esquerdo
 Left Ctrl	Ctrl esquerdo
@@ -531,7 +528,6 @@ Name	Nome
 Name (optional)	Nome (opcional)
 Name this toy	Nomear o brinquedo
 Named: shown at the next start	Com nome: aparece no próximo arranque
-Native PC ports	Ports nativos para PC
 Native PC ports of Skylanders. No game code or art: it comes from your disc.	Ports nativos de Skylanders para PC. Sem código nem arte do jogo: vêm do teu disco.
 Needs newer game tools: reinstall the game to get them.	Requer ferramentas do jogo mais recentes: reinstala o jogo para as obter.
 Needs your disc	Requer o teu disco
@@ -572,6 +568,8 @@ Not enough free space: about 6 GB needed.	Espaço livre insuficiente: são neces
 Not enough space: {} needed, {} free.	Espaço insuficiente: {} necessários, {} livres.
 Not for this game	Outro jogo
 Not for {}	Não é para {}
+Not on the portal	Não está no portal
+On the portal for	No portal para
 Not in the catalog. Name one to show it.	Não está no catálogo. Dá-lhe um nome para o mostrar.
 Not needed: the game plays from its copied data.	Não é preciso: o jogo corre a partir dos dados copiados.
 Not now	Agora não
@@ -612,14 +610,12 @@ Other files in the figures folder stay.	Os outros ficheiros na pasta das figuras
 Other seat	Outro lugar
 Performance	Desempenho
 PLAY	JOGAR
-PLAY WITH	JOGAR COM
 Pages	Páginas
 Pause	Pausa
 Pick a figure.	Escolhe uma figura.
 Pick one below	Escolhe abaixo
 Picture	Imagem
 Play	Jogar
-Play time: {}	Tempo de jogo: {}
 {}/{} achievements	{}/{} conquistas
 In the launcher	No launcher
 Discord	Discord
@@ -930,6 +926,9 @@ Virtual portal	Portal virtual
 Virtual portal chosen.	Portal virtual escolhido.
 Volume	Volume
 Wait for the HD textures to finish	Espera que as texturas HD terminem
+Wait for the game tools to be repaired	Espera que a reparação das ferramentas do jogo termine
+Wait for Arkeyan Launcher's update to finish	Espera que a atualização do Arkeyan Launcher termine
+Wait for the game tools to finish downloading	Espera que as ferramentas do jogo acabem de ser transferidas
 Wait for the copy to finish	Espera que a cópia termine
 Wait for the export to finish	Espera que a exportação termine
 Wait for the game to finish.	Espera que o jogo termine.
@@ -937,7 +936,7 @@ Wait for the installation to finish	Espera que a instalação termine
 Water	Água
 Welcome, {}	Bem-vindo, {}
 What goes	O que sai
-What it wears in the game	O que veste no jogo
+As {} gives one	Como {} o dá
 What's new	Novidades
 What's new in {}	Novidades em {}
 Wheel down	Roda para baixo
@@ -953,7 +952,7 @@ Works in {}	Funciona em {}
 Wrong disc	Disco errado
 Xbox One / Series	Xbox One / Series
 Xbox portal	Portal Xbox
-YOUR GAMES	OS TEUS JOGOS
+Your games	Os teus jogos
 Yesterday {}	Ontem {}
 You can set up your portal while you wait.	Podes configurar o portal enquanto esperas.
 Your disc images are never touched.	As imagens dos teus discos nunca são tocadas.
@@ -1006,7 +1005,7 @@ yesterday	ontem
 {} GB	{} GB
 {} KB	{} KB
 {} MB	{} MB
-{} XP · {}	{} XP · {}
+{} XP	{} XP
 {} Xbox, PlayStation and Switch pads are compatible.	{} Os comandos Xbox, PlayStation e Switch são compatíveis.
 {} accepts this portal.	{} aceita este portal.
 {} already plays from its copied game data	{} já corre a partir dos dados de jogo copiados
@@ -1042,19 +1041,19 @@ yesterday	ontem
 {} keep no level or gold.	{} não têm nível nem ouro.
 {} min	{} min
 {} of {}	{} de {}
-{} of {} unlocked · {} of {} G	{} de {} desbloqueados · {} de {} G
 {} points outside its GitHub release, so it wasn't installed	{} aponta para fora da sua versão no GitHub, por isso não foi instalado
 {} rejects this portal: {}.	{} rejeita este portal: {}.
 {} settings	Definições de {}
 {} stopped unexpectedly (exit code {}).\n\nPress Report to save a report file with the log and where the game stopped.	{} parou inesperadamente (código de saída {}).\n\nCarrega em Relatório para guardar um ficheiro de relatório com o registo e o ponto onde o jogo parou.
-{} to level {}	{} para o nível {}
+{} XP to level {}	{} XP para o nível {}
 {} warns about this portal: {}.	{} avisa sobre este portal: {}.
 {} x {} for the 3D scene	{} x {} para a cena 3D
 {} · Evolved	{} · Evoluído
 {} · empty	{} · vazio
 {} · type {} · variant {:04X}	{} · tipo {} · variante {:04X}
 {} · {}	{} · {}
-{} · {} played	{} · {} jogado
+last played in {}: {}	última sessão em {}: {}
+never played in a game	nunca jogado num jogo
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{}%
@@ -1256,12 +1255,13 @@ Couldn't read your picture; choose it again in your profile.	Não foi possível 
 Couldn't read your saves; check that their folder is accessible.	Não foi possível ler as tuas gravações; verifica o acesso à pasta.
 Couldn't restore the session's saves or figures; check the data folder and restart.	Não foi possível recuperar as gravações ou figuras da sessão; verifica a pasta de dados e reinicia.
 Couldn't start the online game; check your game installation and try again.	Não foi possível iniciar o jogo online; verifica a instalação e tenta novamente.
-Game default	Predefinição do jogo
 Host	Alojar
 Join	Aderir
 Leave	Sair
 Online	Online
+Online room	Sala online
 Online with {}	Online com {}
+Online · {}	Online · {}
 A player couldn't join: {}	Um jogador não conseguiu aderir: {}
 Both choose the same game, then try again.	Escolham ambos o mesmo jogo e tentem novamente.
 Both update the launcher in Settings, then try again.	Atualizem ambos o launcher nas Definições e tentem novamente.
@@ -1270,8 +1270,9 @@ Check that you both have the same game, disc and launcher.	Verifiquem se ambos t
 Check that your friend's room is open: they pressed HOST A ROOM.	Verifica se a sala do teu amigo está aberta: ele premiu ALOJAR UMA SALA.
 Choose figures	Escolher figuras
 Choose your figures and press I'm ready. Your friend starts the game.	Escolhe as tuas figuras e prime "Estou pronto". O teu amigo inicia o jogo.
-Connection: {} · {} ms · input delay 1 frame	Ligação: {} · {} ms · atraso dos comandos de 1 fotograma
-Connection: {} · {} ms · input delay {} frames	Ligação: {} · {} ms · atraso dos comandos de {} fotogramas
+Connection	Ligação
+{} ms round trip · input delay 1 frame	{} ms de ida e volta · atraso dos comandos de 1 fotograma
+{} ms round trip · input delay {} frames	{} ms de ida e volta · atraso dos comandos de {} fotogramas
 Cross-platform sessions	Sessões entre sistemas
 Details for your router	Detalhes para o teu router
 Everyone is ready: press Start.	Estão todos prontos: prime Iniciar.
@@ -1294,10 +1295,9 @@ No figures on the portal yet	Ainda não há figuras no portal
 Not in the same home? Their router may block it: their room shows them how to fix it.	Não estão na mesma casa? O router dele pode bloquear a ligação: a sala dele mostra-lhe como resolver.
 Not ready	Não pronto
 On the game's page, in place of PLAY.	Na página do jogo, em vez de JOGAR.
-On the portal: {}	No portal: {}
+On your portal	No teu portal
+On their portal	No portal dele
 Online play needs the same edition of the disc on both computers, for example both USA.	Para jogar online é precisa a mesma edição do disco nos dois computadores, por exemplo USA em ambos.
-Online: you join your friend's room · Change	Online: entras na sala do teu amigo · Alterar
-Online: you open a room for a friend · Change	Online: abres uma sala para um amigo · Alterar
 Open my router automatically	Abrir o meu router automaticamente
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Abrir o meu router automaticamente" envia um pedido ao router através de UPnP ou NAT-PMP.
 Open or join a room again to play.	Abre ou entra numa sala novamente para jogar.
@@ -1343,7 +1343,7 @@ Your game versions differ	As vossas versões do jogo diferem
 Your games don't match	Os vossos jogos não correspondem
 Your launchers aren't the same version	Os vossos launchers têm versões diferentes
 Your router lets friends in from anywhere.	O router deixa entrar amigos de qualquer lugar.
-slow	lenta
+Slow	Lenta
 Port	Porta
 Start	Iniciar
 The connection failed; open or join a room again.	A ligação falhou; abre ou entra numa sala novamente.
@@ -1360,7 +1360,9 @@ Your room	A tua sala
 Your rooms aren't compatible; update both launchers.	As vossas salas não são compatíveis; atualizem ambos os launchers.
 Your saves exceed 64 MB; remove unused saves first.	As tuas gravações excedem 64 MB; remove primeiro as que não usas.
 Your systems differ; both players must allow cross-platform sessions.	Os vossos sistemas diferem; ambos têm de permitir sessões entre sistemas.
-{} FPS · Text: {} · Voices: {}	{} FPS · Texto: {} · Vozes: {}
+Your game: {} FPS	O teu jogo: {} FPS
+Your game: {} FPS · text and voices in {}	O teu jogo: {} FPS · textos e vozes em {}
+Your game: {} FPS · text in {}, voices in {}	O teu jogo: {} FPS · textos em {}, vozes em {}
 This port isn't valid; choose a number from 1 to 65535.	Esta porta não é válida; escolhe um número de 1 a 65535.
 The games lost sync; reopen the room and try again	Os jogos perderam a sincronização; volta a abrir a sala e tenta novamente
 Your frame rates differ; choose the same frame rate	As vossas taxas de fotogramas diferem; escolham a mesma
@@ -1383,7 +1385,6 @@ Your router didn't let your friend in by itself, so a friend elsewhere can't joi
 Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 too.	O router não abriu, por isso este código usa IPv6. Funciona se a internet do teu amigo também tiver IPv6.
 Your router isn't opened automatically: to join over the internet, a friend elsewhere needs the port opened.	O router não é aberto automaticamente: para aderir pela internet, um amigo noutro lado precisa da porta aberta.
 {} (you)	{} (tu)
-Not ready yet: choosing their figures	Ainda não está pronto: escolhe as figuras
 A room code is needed	É necessário um código de sala
 An address alone can't open a room any more: ask your friend for the room code.	Só um endereço já não abre uma sala: pede ao teu amigo o código da sala.
 Copy the whole room code from your friend's room: letters and digits in groups of four.	Copia o código completo da sala do teu amigo: letras e algarismos em grupos de quatro.
@@ -1399,9 +1400,9 @@ Your game stopped during the session. Play together again from where you saved.	
 {}'s PC played this game at about {} FPS: the session will go at that pace.	O PC de {} correu este jogo a cerca de {} FPS: a sessão vai a esse ritmo.
 This connection is very slow: the game will be slow to answer your buttons.	Esta ligação é muito lenta: o jogo vai responder devagar aos teus botões.
 Your PC played this game at about {} FPS: the session will go at that pace.	O teu PC correu este jogo a cerca de {} FPS: a sessão vai a esse ritmo.
-perfect	perfeita
-playable	jogável
-very slow	muito lenta
+Perfect	Perfeita
+Playable	Jogável
+Very slow	Muito lenta
 Testing the connection with your friend...	A testar a ligação com o teu amigo...
 The round trip varies by {} ms: the input delay grows to absorb it.	O tempo de ida e volta varia {} ms: o atraso dos comandos aumenta para o absorver.
 

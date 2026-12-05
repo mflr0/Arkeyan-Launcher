@@ -46,8 +46,7 @@ namespace launcher_ui
     {
         RefreshProgress();
         const GameProgress& progress = m_progress;
-        const char* title = GameName(m_s->game.id, GameNameForm::Full);
-        BeginSettingsPage("##achievementscolumn", title != nullptr ? title : m_s->game.name, true,
+        BeginSettingsPage("##achievementscolumn", Tr("Achievements"), ShortGameName(m_s->game.id).c_str(), true,
             true); // the D-pad scrolls the list
         if (!ImGui::IsAnyItemActive())
         {
@@ -67,16 +66,20 @@ namespace launcher_ui
             EndSettingsPage();
             return;
         }
-        ui::SectionHeader(Tr("Achievements"),
-            Tf("{} of {} unlocked · {} of {} G", progress.unlocked, progress.rows.size(), progress.gamerscore,
-                progress.totalGamerscore)
-                .c_str(),
-            false);
+        // The page's caption names it: the heading is the count, the score at its right.
+        const ImVec2 head = ImGui::GetCursorScreenPos();
+        const float headW = ImGui::GetContentRegionAvail().x;
+        ui::SectionHeader(Tf("{} of {} unlocked", progress.unlocked, progress.rows.size()).c_str(), nullptr, false);
+        const std::string total = Tf("{} of {} G", progress.gamerscore, progress.totalGamerscore);
+        ui::PushText(ui::TextStyle::Caption);
+        ui::DrawText(ImGui::GetWindowDrawList(),
+            ImVec2(head.x + headW - ImGui::CalcTextSize(total.c_str()).x,
+                head.y + ui::CapMiddle(ui::TextStyle::Title) - ui::CapMiddle(ui::TextStyle::Caption)),
+            ui::Col(ui::color::Dim), total.c_str());
+        ui::PopText();
         ImGui::Dummy(ImVec2(0, ui::space::XXS));
         ui::ProgressBar(
             progress.totalGamerscore > 0 ? float(progress.gamerscore) / float(progress.totalGamerscore) : 0.0f);
-        if (std::string line = PlayTimeLine(progress.play, int64_t(std::time(nullptr))); !line.empty())
-            ui::Text(ui::TextStyle::Caption, line.c_str(), ui::color::InkSoft);
 
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const float cardWidth = ImGui::GetContentRegionAvail().x;
@@ -126,13 +129,15 @@ namespace launcher_ui
                     right - ImGui::CalcTextSize(score.c_str()).x, baseline - ui::Baseline(ui::TextStyle::Body, true)),
                 ui::Col(row.unlocked ? ui::color::AccentFill : ui::color::Dim), score.c_str());
             ui::PopText();
-            if (row.unlocked && row.time > 0)
+            const std::string day = !row.unlocked  ? std::string(Tr("Locked"))
+                                    : row.time > 0 ? ui::FormatDate(row.time)
+                                                   : std::string();
+            if (!day.empty())
             {
-                const std::string day = ui::FormatDate(row.time);
                 ui::PushText(ui::TextStyle::Caption);
                 ui::DrawText(draw,
                     ImVec2(right - ImGui::CalcTextSize(day.c_str()).x, top + ui::type::Body + ui::space::XXS),
-                    ui::Col(ui::color::InkSoft), day.c_str());
+                    ui::Col(row.unlocked ? ui::color::InkSoft : ui::color::Dim), day.c_str());
                 ui::PopText();
             }
         }

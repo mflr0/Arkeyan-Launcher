@@ -6,6 +6,7 @@
 #include "game_text.h"
 #include "lux_images.h"
 #include "stfs.h"
+#include "pkz.h"
 #include "../dir_list.h"
 #include "../collection/catalogue.h"
 #include "../collection/datadir.h"
@@ -338,6 +339,7 @@ namespace art
                 picture; // the picture: its name [Lux], the end of its source path [Alchemy]; empty: the entry's first
             std::string compose, plate; // a composition step ("sprite_sheet_logo") and the second picture it uses
             std::string package, file; // ...or a JPEG or PNG file of an STFS package on the disc (stfs.h: `nxeart`)
+            std::string pkz; // ...or [Wii] a texture of a .pkz package, `picture` its name (pkz.h)
             uint64_t hash = 0; // [icons] ...or the entry's picture of this pack hash (ExtractHashedIcons)...
             int crop[4] = {}; // ...cut to x, y, width, height
             std::string tint; // [icons] "white", "glyph", "element", "black": Tint
@@ -360,6 +362,7 @@ namespace art
             std::string stream, archive;
             std::vector<std::string> names;
             std::string package; // ...or the files of an STFS package (stfs.h: the dashboard's backdrop)
+            std::string pkz; // ...or [Wii] the textures of a .pkz package (pkz.h)
         };
 
         struct Manifest
@@ -410,6 +413,7 @@ namespace art
             source.plate = json["plate"].AsString();
             source.package = json["package"].AsString();
             source.file = json["file"].AsString();
+            source.pkz = json["pkz"].AsString();
             return source;
         }
 
@@ -435,7 +439,7 @@ namespace art
                     for (const collection::Json& group : json["scenes"].Items())
                     {
                         SceneGroup scenes{ group["stream"].AsString(), group["archive"].AsString(), {},
-                            group["package"].AsString() };
+                            group["package"].AsString(), group["pkz"].AsString() };
                         for (const collection::Json& name : group["names"].Items())
                             scenes.names.push_back(name.AsString());
                         m.scenes.push_back(std::move(scenes));
@@ -552,12 +556,16 @@ namespace art
                 std::map<std::string, Image> streamed;
                 if (!group.stream.empty())
                     streamed = LuxPictures(disc, group.stream, { group.names.begin(), group.names.end() });
+                const std::vector<uint8_t> package =
+                    group.pkz.empty() ? std::vector<uint8_t>() : ReadAll(disc, group.pkz);
                 for (const std::string& entry : group.names)
                 {
                     if (stop != nullptr && *stop)
                         return false;
                     Image picture;
-                    if (!group.package.empty())
+                    if (!group.pkz.empty())
+                        PkzPicture(package, entry, picture);
+                    else if (!group.package.empty())
                         PackagePicture(disc, group.package, entry, picture);
                     else if (auto found = streamed.find(entry); found != streamed.end())
                         picture = found->second;
@@ -597,7 +605,12 @@ namespace art
                     return;
                 }
                 Image picture;
-                if (!source.package.empty())
+                if (!source.pkz.empty())
+                {
+                    if (!PkzPicture(ReadAll(disc, source.pkz), source.picture, picture))
+                        return;
+                }
+                else if (!source.package.empty())
                 {
                     if (!PackagePicture(disc, source.package, source.file, picture))
                         return;

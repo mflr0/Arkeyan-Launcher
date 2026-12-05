@@ -754,6 +754,8 @@ void StoreDiscLanguages(LauncherConfig& config, std::string_view game, const art
 art::DiscLanguages StoredDiscLanguages(const LauncherConfig& config, std::string_view game)
 {
     art::DiscLanguages languages;
+    if (game == "racing") // the languages of its disc a Wii console has: the game starts in the console's
+        languages.text = { "en", "fr", "de", "es", "it", "nl" };
     auto section = config.find(std::string(game));
     if (section == config.end())
         return languages;

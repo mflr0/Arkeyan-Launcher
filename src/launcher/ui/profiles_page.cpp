@@ -198,11 +198,15 @@ namespace launcher_ui
         {
             const auto& status = m_online.preview ? *m_online.preview : m_online.lobby.Get();
             roomLine = RoomStatusText(status);
+            // Something to fix in the room, the friend waiting for you, else a wait for the friend: the loader turns.
             roomState = status.localReady && status.remoteReady ? ui::Status::Success
-                        : status.haveRemote                     ? ui::Status::Info
-                                                                : ui::Status::Warning;
+                        : !m_online.error.empty() || status.lastRefusal.error != online::Error::None
+                            ? ui::Status::Warning
+                        : status.haveRemote && status.remoteReady ? ui::Status::Info
+                                                                  : ui::Status::Neutral;
             row.subtitle = roomLine.c_str();
             row.status = &roomState;
+            row.statusIcon = roomState == ui::Status::Neutral ? ui::Icon::Loader : ui::Icon::None;
             row.selected = m_page == Page::Online;
         }
         row.chevron = true;

@@ -18,6 +18,7 @@ namespace ui
     {
         bool panel = false;      // a page's big card (radius::Panel), else a tile (radius::Card)
         bool inset = false;      // a sunken area inside a card (the inset grey, no edge)
+        bool dashed = false;     // a place still to fill (an empty seat): no fill, a dashed edge
         float padding = space::L;
         ImGuiChildFlags flags = 0; // ImGuiChildFlags_AutoResizeY for a card as tall as its content
         unsigned edge = 0; // a live panel's status edge; 0 uses Hairline

@@ -20,29 +20,18 @@
 ,	 
 .	,
 0 to {}	0–{}
-0%	0 %
 1 gamepad connected.	1 peliohjain kytkettynä.
 1 to {}	1–{}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Avaa Windows-suojaus ja sitten Virus- ja uhkien torjunta > Suojaushistoria.
-10%	10 %
-100%	100 %
-16 characters at most	Enintään 16 merkkiä
+The name the game shows, up to 16 characters	Pelin näyttämä nimi, enintään 16 merkkiä
 16:9 (with bars)	16:9 (palkeilla)
 1st Power / Accept	Voima 1 / Hyväksy
 2. Open the blocked item, then Actions > Allow on device.	2. Avaa estetty kohde ja valitse Toiminnot > Salli laitteella.
-20%	20 %
 2nd Power	Voima 2
 3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Arkeyan\\kit.	3. Valitse Virus- ja uhkien torjunnan asetuksissa Hallitse asetuksia > Poissulkemiset > Lisää tai poista poissulkemisia > Lisää poissulkeminen > Kansio ja valitse %APPDATA%\\Arkeyan\\kit.
 30 (original)	30 (alkuperäinen)
-30%	30 %
 4. Back here, choose Retry.	4. Palaa tänne ja valitse Yritä uudelleen.
-40%	40 %
-50%	50 %
 60 (experimental)	60 (kokeellinen)
-60%	60 %
-70%	70 %
-80%	80 %
-90%	90 %
 A figure is in use: quit the game first.	Hahmo on käytössä: sulje peli ensin.
 A file of the game tools was changed: {}	Pelityökalujen tiedostoa muutettiin: {}
 A file of {0} was changed: {1}	Pelin {0} tiedosto muuttui: {1}
@@ -103,6 +92,8 @@ Auto: 5.1 when the device has six channels.	Auto: 5.1, kun laitteessa on kuusi k
 Automatic	Automaattinen
 Automatic detection	Automaattinen tunnistus
 Back	Takaisin
+Latest: {}	Uusin: {}
+Locked	Lukittu
 Tabs	Välilehdet
 Back side button	Takasivupainike
 Back up now	Varmuuskopioi nyt
@@ -110,6 +101,7 @@ Backed up	Varmuuskopioitu
 Backspace	Askelpalautin
 Backup restored	Varmuuskopio palautettu
 Backups	Varmuuskopiot
+{} · last: {}	{} · viimeisin: {}
 Balanced	Tasapainotettu
 Basic	Perus
 Before you beat the game. Your save is untouched.	Ennen pelin läpäisyä. Tallennuksesi säilyy koskemattomana.
@@ -120,8 +112,10 @@ Builds the game on your PC: about {} min, {} GB, internet needed once.	Rakentaa 
 Built for this disc.	Tehty tälle levylle.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Tehty näillä: SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit ja Bungee. MIT-lisenssi.
 Button glyphs	Painikekuvakkeet
+Keyboard and mouse	Näppäimistö ja hiiri
+Shared with Player 1	Jaettu Pelaaja 1:n kanssa
+Two people can play with one gamepad.	Kaksi voi pelata yhdellä peliohjaimella.
 CHECKING...	TARKISTETAAN...
-COMING LATER	TULOSSA MYÖHEMMIN
 Caches and logs	Välimuistit ja lokit
 Caches cleared	Välimuistit tyhjennetty
 Can't read the disc	Levyä ei voi lukea
@@ -151,6 +145,9 @@ Chinese	kiina
 Choose	Valitse
 Choose a figure for {}	Valitse hahmo kohteelle {}
 Include HD textures	Sisällytä HD-tekstuurit
+{} FPS	{} FPS
+{} of {} G	{} / {} G
+{} of {} unlocked	{} / {} avattu
 {} with them, {} without.	{} niiden kanssa, {} ilman.
 Settings: {} FPS · Resolution scale {} · {}	Asetukset: {} FPS · Resoluution skaala {} · {}
 Choose a folder...	Valitse kansio...
@@ -297,6 +294,7 @@ Edit profile	Muokkaa profiilia
 Element	Elementti
 Empty	Tyhjä
 Empty: the toy's name	Tyhjä: lelun nimi
+Name in the lists	Nimi listoissa
 Eon's Elite	Eonin eliitti
 Erase	Pyyhi
 Escape	Escape
@@ -333,7 +331,7 @@ Finishing	Viimeistellään
 Fire	Tuli
 Flocked	Samettinen
 Folders	Kansiot
-For {}	Pelille {}
+Search toys	Hae leluja
 Forward side button	Etusivupainike
 Found	Löytyi
 Found, not answering	Löytyi, ei vastaa
@@ -475,7 +473,6 @@ Last played	Viimeksi pelattu
 Last played: {}	Viimeksi pelattu: {}
 Later	Myöhemmin
 Later games	Myöhemmät pelit
-Launcher settings	Launcher-asetukset
 Left	Vasen
 Left Alt	Vasen Alt
 Left Ctrl	Vasen Ctrl
@@ -532,7 +529,6 @@ Name	Nimi
 Name (optional)	Nimi (valinnainen)
 Name this toy	Nimeä tämä lelu
 Named: shown at the next start	Nimetty: näkyy seuraavassa käynnistyksessä
-Native PC ports	Natiivit PC-portit
 Native PC ports of Skylanders. No game code or art: it comes from your disc.	Skylandersin natiivit PC-portit. Ei pelikoodia eikä grafiikkaa: ne tulevat levyltäsi.
 Needs newer game tools: reinstall the game to get them.	Tarvitsee uudemmat pelityökalut: asenna peli uudelleen, niin saat ne.
 Needs your disc	Tarvitsee levysi
@@ -573,6 +569,8 @@ Not enough free space: about 6 GB needed.	Vapaata tilaa ei ole tarpeeksi: tarvit
 Not enough space: {} needed, {} free.	Tilaa ei ole tarpeeksi: tarvitaan {}, vapaana {}.
 Not for this game	Ei tälle pelille
 Not for {}	Ei pelille {}
+Not on the portal	Ei portaalissa
+On the portal for	Portaalissa pelille
 Not in the catalog. Name one to show it.	Ei luettelossa. Nimeä se, niin se näkyy.
 Not needed: the game plays from its copied data.	Ei tarvita: peli toimii kopioiduilla tiedoillaan.
 Not now	Ei nyt
@@ -613,14 +611,12 @@ Other files in the figures folder stay.	Hahmokansion muut tiedostot säilyvät.
 Other seat	Toinen paikka
 Performance	Suorituskyky
 PLAY	PELAA
-PLAY WITH	PELAA KÄYTTÄEN
 Pages	Sivut
 Pause	Tauko
 Pick a figure.	Valitse hahmo.
 Pick one below	Valitse alta
 Picture	Kuva
 Play	Pelaa
-Play time: {}	Peliaika: {}
 {}/{} achievements	{}/{} saavutusta
 In the launcher	Käynnistimessä
 Discord	Discord
@@ -931,6 +927,9 @@ Virtual portal	Virtuaaliportaali
 Virtual portal chosen.	Virtuaaliportaali valittu.
 Volume	Äänitaso
 Wait for the HD textures to finish	Odota HD-tekstuurien valmistumista
+Wait for the game tools to be repaired	Odota pelityökalujen korjauksen valmistumista
+Wait for Arkeyan Launcher's update to finish	Odota Arkeyan Launcherin päivityksen valmistumista
+Wait for the game tools to finish downloading	Odota pelityökalujen latauksen valmistumista
 Wait for the copy to finish	Odota kopioinnin valmistumista
 Wait for the export to finish	Odota viennin valmistumista
 Wait for the game to finish.	Odota pelin päättymistä.
@@ -938,7 +937,7 @@ Wait for the installation to finish	Odota asennuksen valmistumista
 Water	Vesi
 Welcome, {}	Tervetuloa, {}
 What goes	Mitä poistuu
-What it wears in the game	Mitä sillä on päällä pelissä
+As {} gives one	Kuten {} sen antaa
 What's new	Uutta
 What's new in {}	Uutta versiossa {}
 Wheel down	Rulla alas
@@ -954,7 +953,7 @@ Works in {}	Toimii pelissä {}
 Wrong disc	Väärä levy
 Xbox One / Series	Xbox One / Series
 Xbox portal	Xbox-portaali
-YOUR GAMES	PELISI
+Your games	Pelisi
 Yesterday {}	Eilen {}
 You can set up your portal while you wait.	Voit määrittää portaalisi odottaessasi.
 Your disc images are never touched.	Levykuviasi ei koskaan muokata.
@@ -1007,7 +1006,7 @@ yesterday	eilen
 {} GB	{} Gt
 {} KB	{} kt
 {} MB	{} Mt
-{} XP · {}	{} KP · {}
+{} XP	{} KP
 {} Xbox, PlayStation and Switch pads are compatible.	{} Xbox-, PlayStation- ja Switch-ohjaimet ovat yhteensopivia.
 {} accepts this portal.	{} hyväksyy tämän portaalin.
 {} already plays from its copied game data	{} pelaa jo kopioiduista pelitiedoistaan
@@ -1043,19 +1042,19 @@ yesterday	eilen
 {} keep no level or gold.	{} ei säilytä tasoa eikä kultaa.
 {} min	{} min
 {} of {}	{} / {}
-{} of {} unlocked · {} of {} G	{} / {} avattu · {} / {} G
 {} points outside its GitHub release, so it wasn't installed	{} osoittaa GitHub-julkaisun ulkopuolelle, joten sitä ei asennettu
 {} rejects this portal: {}.	{} hylkää tämän portaalin: {}.
 {} settings	Asetukset: {}
 {} stopped unexpectedly (exit code {}).\n\nPress Report to save a report file with the log and where the game stopped.	{} pysähtyi odottamatta (poistumiskoodi {}).\n\nTallenna raporttitiedosto lokeineen ja pysähtymiskohtineen painamalla Raportoi.
-{} to level {}	{} tasolle {}
+{} XP to level {}	{} KP tasolle {}
 {} warns about this portal: {}.	{} varoittaa tästä portaalista: {}.
 {} x {} for the 3D scene	{} x {} 3D-kuvalle
 {} · Evolved	{} · Kehittynyt
 {} · empty	{} · tyhjä
 {} · type {} · variant {:04X}	{} · tyyppi {} · variantti {:04X}
 {} · {}	{} · {}
-{} · {} played	{} · pelattu {}
+last played in {}: {}	viimeksi pelattu pelissä {}: {}
+never played in a game	ei vielä pelattu missään pelissä
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{} %
@@ -1257,12 +1256,13 @@ Couldn't read your picture; choose it again in your profile.	Kuvaasi ei voitu lu
 Couldn't read your saves; check that their folder is accessible.	Tallennuksiasi ei voitu lukea; tarkista, että niiden kansioon on pääsy.
 Couldn't restore the session's saves or figures; check the data folder and restart.	Pelin tallennuksia tai hahmoja ei voitu palauttaa; tarkista datakansio ja käynnistä uudelleen.
 Couldn't start the online game; check your game installation and try again.	Verkkopeliä ei voitu käynnistää; tarkista pelin asennus ja yritä uudelleen.
-Game default	Pelin oletus
 Host	Isännöi
 Join	Liity
 Leave	Poistu
 Online	Verkossa
+Online room	Verkkohuone
 Online with {}	Verkossa pelaajan {} kanssa
+Online · {}	Verkossa · {}
 A player couldn't join: {}	Pelaaja ei voinut liittyä: {}
 Both choose the same game, then try again.	Valitkaa molemmat sama peli ja yrittäkää uudelleen.
 Both update the launcher in Settings, then try again.	Päivittäkää molemmat käynnistysohjelma Asetuksissa ja yrittäkää uudelleen.
@@ -1271,8 +1271,9 @@ Check that you both have the same game, disc and launcher.	Tarkistakaa, että te
 Check that your friend's room is open: they pressed HOST A ROOM.	Tarkista, että ystäväsi huone on auki: hän on painanut ISÄNNÖI HUONETTA.
 Choose figures	Valitse hahmot
 Choose your figures and press I'm ready. Your friend starts the game.	Valitse hahmosi ja paina "Olen valmis". Ystäväsi aloittaa pelin.
-Connection: {} · {} ms · input delay 1 frame	Yhteys: {} · {} ms · syöteviive 1 ruutu
-Connection: {} · {} ms · input delay {} frames	Yhteys: {} · {} ms · syöteviive {} ruutua
+Connection	Yhteys
+{} ms round trip · input delay 1 frame	{} ms edestakainen viive · syöteviive 1 ruutu
+{} ms round trip · input delay {} frames	{} ms edestakainen viive · syöteviive {} ruutua
 Cross-platform sessions	Pelit eri järjestelmien välillä
 Details for your router	Reitittimen tiedot
 Everyone is ready: press Start.	Kaikki ovat valmiita: paina Aloita.
@@ -1295,10 +1296,9 @@ No figures on the portal yet	Portaalissa ei ole vielä hahmoja
 Not in the same home? Their router may block it: their room shows them how to fix it.	Ette ole samassa kodissa? Ystäväsi reititin voi estää yhteyden: hänen huoneensa kertoo, miten ongelman voi korjata.
 Not ready	Ei valmis
 On the game's page, in place of PLAY.	Pelin sivulla PELAA-painikkeen tilalla.
-On the portal: {}	Portaalissa: {}
+On your portal	Portaalissasi
+On their portal	Toisen portaalissa
 Online play needs the same edition of the disc on both computers, for example both USA.	Verkkopeli vaatii saman levyversion molemmilla tietokoneilla, esimerkiksi molemmilla USA.
-Online: you join your friend's room · Change	Verkossa: liityt ystäväsi huoneeseen · Vaihda
-Online: you open a room for a friend · Change	Verkossa: avaat huoneen ystävällesi · Vaihda
 Open my router automatically	Avaa reitittimeni automaattisesti
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Avaa reitittimeni automaattisesti" lähettää reitittimellesi pyynnön UPnP- tai NAT-PMP-protokollalla.
 Open or join a room again to play.	Avaa huone tai liity huoneeseen uudelleen pelataksesi.
@@ -1344,7 +1344,7 @@ Your game versions differ	Peliversionne eroavat
 Your games don't match	Pelinne eivät täsmää
 Your launchers aren't the same version	Käynnistysohjelmienne versiot eroavat
 Your router lets friends in from anywhere.	Reitittimesi päästää ystävät sisään mistä tahansa.
-slow	hidas
+Slow	Hidas
 Port	Portti
 Start	Aloita
 The connection failed; open or join a room again.	Yhteys epäonnistui; avaa huone tai liity uudelleen.
@@ -1361,7 +1361,9 @@ Your room	Huoneesi
 Your rooms aren't compatible; update both launchers.	Huoneenne eivät ole yhteensopivia; päivittäkää molemmat käynnistysohjelmat.
 Your saves exceed 64 MB; remove unused saves first.	Tallennuksesi ylittävät 64 Mt; poista ensin tarpeettomat tallennukset.
 Your systems differ; both players must allow cross-platform sessions.	Järjestelmänne eroavat; molempien on sallittava pelit eri järjestelmien välillä.
-{} FPS · Text: {} · Voices: {}	{} FPS · Teksti: {} · Äänet: {}
+Your game: {} FPS	Pelisi: {} FPS
+Your game: {} FPS · text and voices in {}	Pelisi: {} FPS · tekstit ja äänet: {}
+Your game: {} FPS · text in {}, voices in {}	Pelisi: {} FPS · tekstit: {}, äänet: {}
 This port isn't valid; choose a number from 1 to 65535.	Portti ei kelpaa; valitse luku väliltä 1–65535.
 The games lost sync; reopen the room and try again	Pelit eivät enää ole samassa tahdissa; avaa huone uudelleen ja yritä taas
 Your frame rates differ; choose the same frame rate	Kuvataajuutenne eroavat; valitkaa sama kuvataajuus
@@ -1384,7 +1386,6 @@ Your router didn't let your friend in by itself, so a friend elsewhere can't joi
 Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 too.	Reititin ei auennut, joten tämä koodi käyttää IPv6:ta. Se toimii, jos myös ystäväsi internetissä on IPv6.
 Your router isn't opened automatically: to join over the internet, a friend elsewhere needs the port opened.	Reititintä ei avata automaattisesti: muualla oleva ystävä tarvitsee avatun portin liittyäkseen internetin kautta.
 {} (you)	{} (sinä)
-Not ready yet: choosing their figures	Ei vielä valmis: valitsee hahmojaan
 A room code is needed	Tarvitset huonekoodin
 An address alone can't open a room any more: ask your friend for the room code.	Pelkkä osoite ei enää avaa huonetta: pyydä ystävältäsi huonekoodi.
 Copy the whole room code from your friend's room: letters and digits in groups of four.	Kopioi ystäväsi huoneen koko koodi: kirjaimia ja numeroita neljän ryhmissä.
@@ -1400,9 +1401,9 @@ Your game stopped during the session. Play together again from where you saved.	
 {}'s PC played this game at about {} FPS: the session will go at that pace.	Pelaajan {} PC pyöritti peliä noin {} FPS:n nopeudella: istunto etenee sillä tahdilla.
 This connection is very slow: the game will be slow to answer your buttons.	Tämä yhteys on hyvin hidas: peli vastaa painikkeisiisi hitaasti.
 Your PC played this game at about {} FPS: the session will go at that pace.	PC:si pyöritti peliä noin {} FPS:n nopeudella: istunto etenee sillä tahdilla.
-perfect	täydellinen
-playable	pelattava
-very slow	hyvin hidas
+Perfect	Täydellinen
+Playable	Pelattava
+Very slow	Hyvin hidas
 Testing the connection with your friend...	Testataan yhteyttä ystävääsi...
 The round trip varies by {} ms: the input delay grows to absorb it.	Vasteaika vaihtelee {} ms: ohjausviive kasvaa tasoittaakseen sen.
 

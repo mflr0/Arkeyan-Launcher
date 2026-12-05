@@ -82,7 +82,7 @@ zoomed checks; edges and centres measured on the 2x shots (pixel rows and the in
 |---|---|---|
 | 1 | Spacing on the 4-point steps, from the tokens (no literal gaps) | Pass: sidebar header (XXS, L, XS), Home (XS under the title, L to the cards, XL to Coming later, XS to its badges), the disc block (XXS head, S to the body, XS lines), the Keyboard tab (S under a cross's title, XS between keys, M to the hairline) |
 | 2 | Even margins: a card's padding the same on its sides and foot | Pass: Home's cards L at the left and the foot (was M at the foot); the disc block M all round, centred in the page (was pinned left) |
-| 3 | One left edge per list | Pass: every sidebar row's title at the same x (a `GameLogoW` leading column for logos, initials, the chevron and the icons); the header on the rows' content edge (was 4 points left of it) |
+| 3 | One left edge per list | Pass: every sidebar row's title at the same x (a `GameTile` leading column for the tiles, the chevron and the icons); the header on the rows' content edge (was 4 points left of it) |
 | 4 | Each row's content centred on one line | Pass: list rows' title and state as one block centred on the row (cap top to baseline, within half a point at 2x); settings rows' labels on their control's middle (they sat at the cell's top); key caps' letters on their face |
 | 5 | Baselines shared on a line | Pass: the version after the title, a list row's note and trailing text, a settings row's note (the pad button) |
 | 6 | An icon on its text's line | Pass: the state's icon centred on the capitals of its words (measured: same centre at 2x); pills, buttons, chips, menus the same |

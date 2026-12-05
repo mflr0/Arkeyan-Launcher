@@ -78,12 +78,12 @@ namespace launcher_ui
     void App::DrawGameSettings()
     {
         // A centred column, like the launcher's settings.
-        const char* title = GameName(m_s->game.id, GameNameForm::Full);
-        BeginSettingsPage("##gamesettingscolumn", title != nullptr ? title : m_s->game.name, true);
+        BeginSettingsPage("##gamesettingscolumn", Tr("Game settings"), ShortGameName(m_s->game.id).c_str(), true);
 
         static const char* const Tabs[] = { N_("Picture"), N_("Controls"), N_("Sound and language"), N_("Manage"),
             N_("Online") };
-        if (m_s->game.platform == GamePlatform::Wii)
+        const bool wii = m_s->game.platform == GamePlatform::Wii;
+        if (wii)
             m_gameTab = GameTab::Manage; // a Wii game has no picture, controls, sound or online settings yet: no tabs
         else
         {
@@ -102,7 +102,15 @@ namespace launcher_ui
             ui::SectionHeader(Tr("Language"));
             DrawGameLanguage();
             break;
-        case GameTab::Manage: DrawGameManage(); break;
+        case GameTab::Manage:
+            if (wii) // its one setting: the console's language
+            {
+                ui::SectionHeader(Tr("Language"), nullptr, false);
+                DrawGameLanguage();
+                ui::SectionHeader(Tr("Manage"));
+            }
+            DrawGameManage();
+            break;
         case GameTab::Online: DrawGameOnline(); break;
         }
         EndCard();
@@ -270,7 +278,16 @@ namespace launcher_ui
             for (size_t i = 0; i < fpsChoices.size(); i++)
                 if (std::string_view(fpsChoices[i].value) == DefaultFrameRate(m_s->game.id))
                     fpsDefault = int(i);
-            SettingSelect("##fps", video, "fps_limit", fpsChoices, fpsDefault);
+            // The rates side by side ("30 FPS", "60 FPS"); a rate's aliases (older values) still show as it.
+            int fps = ChoiceIndex(fpsChoices, SettingGet(m_config, video, "fps_limit"), fpsDefault);
+            std::vector<std::string> rates;
+            std::vector<const char*> rateLabels;
+            for (const Choice& choice : fpsChoices)
+                rates.push_back(Tf("{} FPS", choice.value));
+            for (const std::string& rate : rates)
+                rateLabels.push_back(rate.c_str());
+            if (ui::Segmented("##fps", rateLabels, &fps))
+                Set(video, "fps_limit", fpsChoices[size_t(fps)].value);
 
             const std::string fpsLimit = SettingGet(m_config, video, "fps_limit", DefaultFrameRate(m_s->game.id));
             if (std::string_view(fpsChoices[size_t(ChoiceIndex(fpsChoices, fpsLimit, fpsDefault))].value) == "60")
@@ -406,6 +423,8 @@ namespace launcher_ui
         }
 
         // The game's HD textures (made from the disc). PLAY still passes texture_packs=0 and texture_dump=0 (ApplyGameVideo).
+        if (!HdTexturesOffered())
+            return; // no header without its rows
         ui::SectionHeader(Tr("Textures"));
         if (ui::BeginSettings("##textures"))
         {
@@ -422,7 +441,9 @@ namespace launcher_ui
             return;
         const std::string audioSection = std::string(m_s->game.id) + ".audio";
         ui::SettingRow(Tr("Volume"), Tr("The game's volume (F3 in game)."));
-        SettingSelect("##volume", audioSection.c_str(), "volume", VolumeChoices, 10);
+        int volume = std::clamp(int(SettingInt(m_config, audioSection.c_str(), "volume", 100)), 0, 100);
+        if (ui::Slider("##volume", &volume, 0, 100, { .step = 10 }))
+            Set(audioSection.c_str(), "volume", std::to_string(volume));
 
         ui::SettingRow(Tr("Speakers"), Tr("Auto: 5.1 when the device has six channels."));
         SettingSelect("##speakers", audioSection.c_str(), "speakers", SpeakerChoices, 0);
@@ -443,8 +464,9 @@ namespace launcher_ui
     {
         if (!ui::BeginSettings("##language"))
             return;
-        // Trap Team's voices come with the text (its language packs hold both): one choice for the two.
-        const bool together = m_s->game.id == std::string_view("trapteam");
+        // Trap Team's voices come with the text (its language packs hold both), a Wii game's with the console's language:
+        // one choice for the two.
+        const bool together = m_s->game.id == std::string_view("trapteam") || m_s->game.platform == GamePlatform::Wii;
         ui::SettingRow(Tr(together ? strings::GameLanguage : strings::GameText),
             Tr(together ? strings::GameLanguageHint : strings::GameTextHint));
         // Nothing chosen: the launcher's own language when the disc holds it, as the game is then started in it (game_run.cpp).
@@ -502,10 +524,7 @@ namespace launcher_ui
             const GameInfo* other = nullptr;
             switch (m_s->disc)
             {
-            case DiscState::Ready:
-                if (m_s->game.platform == GamePlatform::Xbox360)
-                    DrawDiscCheck();
-                break;
+            case DiscState::Ready: DrawDiscCheck(); break;
             case DiscState::Verifying: ui::StatusPill(ui::Status::Busy, (m_s->verify.Stage() + "...").c_str()); break;
             case DiscState::Failed:
                 ui::StatusPill(ui::Status::Error, SlotStatus(m_s).text.c_str());
@@ -542,8 +561,7 @@ namespace launcher_ui
                     Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
             ui::Text(ui::TextStyle::Caption, Tr("The file stays where it is."), ui::color::Dim);
-            if (m_s->game.platform == GamePlatform::Xbox360)
-                DrawCheckAgain();
+            DrawCheckAgain();
         }
         if (m_s->game.platform == GamePlatform::Xbox360)
             DrawGameData();
@@ -971,9 +989,11 @@ namespace launcher_ui
 
         {
             const size_t count = m_s->saveBackups.size();
-            const std::string backups = count == 0   ? std::string(Tr("No backups yet."))
-                                        : count == 1 ? Tf("{} backup", count)
-                                                     : Tf("{} backups", count);
+            std::string backups = count == 0   ? std::string(Tr("No backups yet."))
+                                  : count == 1 ? Tf("{} backup", count)
+                                               : Tf("{} backups", count);
+            if (count > 0) // newest first
+                backups += " · " + Tf("Latest: {}", BackupWhen(m_s->saveBackups.front().stamp));
             ui::DisclosureOptions saves;
             saves.summary = backups.c_str();
             disclosure("##saves", Tr("Saves"), GameSection::Saves, saves, [&] { DrawSaveBackups(); });

@@ -825,6 +825,39 @@ namespace launcher_ui
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
     }
 
+    void App::DrawOnlineMode(const char* id, float width)
+    {
+        auto settings = online::ReadGameOnline(m_config, m_s->game.id);
+        const char* modes[] = { Tr("Solo"), Tr("Host"), Tr("Join") };
+        int mode = int(settings.mode);
+        if (!ui::Segmented(id, modes, &mode, width))
+            return;
+        settings.mode = online::Mode(mode);
+        online::WriteGameOnline(m_config, m_s->game.id, settings);
+        if (!SaveConfig())
+            Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+    }
+
+    void App::DrawOnlineMenu(const char* id)
+    {
+        ImGui::SetNextWindowSize(ImVec2(OnlineMenuWidth, 0));
+        if (!ui::BeginMenu(id))
+            return;
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ui::space::S, ui::space::S));
+        ImGui::Indent(ui::space::XS);
+        const float width = ImGui::GetContentRegionAvail().x - ui::space::XS;
+        ui::Text(ui::TextStyle::Caption, Tr("Play with a friend over the internet, each on your own computer."),
+            ui::color::InkSoft, width);
+        ui::Text(ui::TextStyle::Body, Tr("How PLAY starts the game"), ui::color::Ink, width);
+        DrawOnlineMode("##onlinemenumodes", width);
+        ImGui::Dummy(ImVec2(0, 0)); // the spacing above the tab's row
+        ImGui::Unindent(ui::space::XS);
+        ImGui::PopStyleVar();
+        if (ui::MenuItem(Tr("Open the Online tab"), { .icon = ui::Icon::Gear }))
+            OpenOnlineTab();
+        ui::EndMenu();
+    }
+
     void App::OpenOnlineTab()
     {
         m_gameTab = GameTab::Online;
@@ -836,22 +869,14 @@ namespace launcher_ui
         using online::Mode;
         auto& room = m_online;
         LoadOnlineFields();
-        auto settings = online::ReadGameOnline(m_config, m_s->game.id);
         ui::SectionHeader(Tr("Online"), Tr("Play with a friend over the internet, each on your own computer."), false);
         if (ui::BeginSettings("##onlinemode"))
         {
             ui::SettingRow(Tr("How PLAY starts the game"));
-            const char* modes[] = { Tr("Solo"), Tr("Host"), Tr("Join") };
-            int mode = int(settings.mode);
-            if (ui::Segmented("##onlinemodes", modes, &mode))
-            {
-                settings.mode = Mode(mode);
-                online::WriteGameOnline(m_config, m_s->game.id, settings);
-                if (!SaveConfig())
-                    Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
-            }
+            DrawOnlineMode("##onlinemodes");
             ui::EndSettings();
         }
+        auto settings = online::ReadGameOnline(m_config, m_s->game.id);
 
         const float width = ImGui::GetContentRegionAvail().x;
         if (settings.mode == Mode::Solo)
@@ -866,7 +891,7 @@ namespace launcher_ui
             ui::SectionHeader(Tr("How it works"));
             if (settings.mode == Mode::Host)
             {
-                ui::GuideStep(1, Tr("Press HOST A ROOM"), Tr("On the game's page, in place of PLAY."), width, true);
+                ui::GuideStep(1, Tr("Press HOST A ROOM"), Tr("On the game's page, in place of PLAY."), width);
                 ui::GuideStep(2, Tr("Invite your friend"),
                     Tr("In the room, copy your room code and send it to them by message."), width);
                 ui::GuideStep(3, Tr("Your friend joins"),
@@ -877,7 +902,7 @@ namespace launcher_ui
             else
             {
                 ui::GuideStep(
-                    1, Tr("Get the room code"), Tr("Your friend opens a room and sends you its code."), width, true);
+                    1, Tr("Get the room code"), Tr("Your friend opens a room and sends you its code."), width);
                 ui::GuideStep(2, Tr("Paste it below"), Tr("Paste the whole code in Room code."), width);
                 ui::GuideStep(3, Tr("Press JOIN A ROOM"), Tr("On the game's page, in place of PLAY."), width);
                 ui::GuideStep(4, Tr("Get ready"),
@@ -1285,13 +1310,7 @@ namespace launcher_ui
     {
         auto& room = m_online;
         const float width = ImGui::GetContentRegionAvail().x;
-        const ImVec2 at = ImGui::GetCursorScreenPos();
-        const float size = ui::height::Large;
-        ui::DrawEmptySeat(ImGui::GetWindowDrawList(), at, size);
-        ImGui::SetCursorScreenPos(
-            ImVec2(at.x + size + ui::space::M, at.y + (size - ui::SizeOf(ui::TextStyle::Label)) / 2));
-        ui::Text(ui::TextStyle::Label, Tr("Waiting for player 2"), ui::color::Ink, width - size - ui::space::M, true);
-        ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + size + ui::space::M));
+        ui::Text(ui::TextStyle::Label, Tr("Waiting for player 2"), ui::color::Ink, width, true);
         if (!status.host)
             return;
         using Reach = Invite::Reach;
@@ -1325,14 +1344,16 @@ namespace launcher_ui
         {
             ui::Text(ui::TextStyle::Body, Tr("Send your friend this room code:"), ui::color::InkSoft, width);
             const std::string shown = room.showAddress ? invite.code : MaskedCode(invite.code);
-            // Long invitations wrap between groups so every character remains readable and copy keeps the exact code.
+            // In an inset field. Long invitations wrap between groups so every character remains readable and copy
+            // keeps the exact code.
+            const float inside = width - 2 * ui::space::S;
             std::string wrapped;
             float lineWidth = 0;
             for (size_t at = 0; at < shown.size(); at += 5)
             {
                 const std::string group = shown.substr(at, 5);
                 const float groupWidth = ui::TextSize(ui::TextStyle::Label, group.c_str(), nullptr, true).x;
-                if (lineWidth > 0 && lineWidth + groupWidth > width)
+                if (lineWidth > 0 && lineWidth + groupWidth > inside)
                 {
                     wrapped += '\n';
                     lineWidth = 0;
@@ -1340,24 +1361,38 @@ namespace launcher_ui
                 wrapped += group;
                 lineWidth += groupWidth;
             }
+            const ImVec2 field = ImGui::GetCursorScreenPos();
+            const float textH = ui::TextSize(ui::TextStyle::Label, wrapped.c_str(), nullptr, true).y;
+            const float fieldH = std::max(ui::height::Normal, textH + 2 * ui::space::XS);
+            ImGui::GetWindowDrawList()->AddRectFilled(
+                field, ImVec2(field.x + width, field.y + fieldH), ui::Col(ui::color::Inset), ui::radius::Control);
+            ImGui::SetCursorScreenPos(ImVec2(field.x + ui::space::S, field.y + (fieldH - textH) / 2));
             ui::Text(ui::TextStyle::Label, wrapped.c_str(), ui::color::Ink, -1, true);
+            ImGui::SetCursorScreenPos(field);
+            ImGui::Dummy(ImVec2(width, fieldH));
+            if (ui::Button(room.showAddress ? Tr("Hide") : Tr("Show"), { .size = ui::Size::Small }))
+                room.showAddress = !room.showAddress;
+            ImGui::SameLine(0, ui::space::XS);
             if (ui::Button(Tr("Copy"), { .size = ui::Size::Small }))
             {
                 SDL_SetClipboardText(invite.code.c_str());
                 Toast(Tr("Room code copied. Paste it in a message to your friend."));
             }
             TakeFocus(FocusTo::Page);
-            ImGui::SameLine(0, ui::space::XS);
-            if (ui::Button(room.showAddress ? Tr("Hide") : Tr("Show"),
-                    { .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small }))
-                room.showAddress = !room.showAddress;
             ui::Text(ui::TextStyle::Caption, invite.paths.c_str(), ui::color::InkSoft, width);
             switch (invite.reach)
             {
             case Reach::Anywhere:
-                ui::Text(ui::TextStyle::Caption, Tr("Your router lets friends in from anywhere."), ui::color::Success,
-                    width);
+            {
+                const ImVec2 at = ImGui::GetCursorScreenPos();
+                ui::DrawIcon(ImGui::GetWindowDrawList(), ui::Icon::Success,
+                    ImVec2(at.x + ui::icon::Small / 2, at.y + ui::CapMiddle(ui::TextStyle::Caption)), ui::icon::Small,
+                    ui::Col(ui::color::Success));
+                ImGui::SetCursorScreenPos(ImVec2(at.x + ui::icon::Small + ui::space::XS, at.y));
+                ui::Text(ui::TextStyle::Caption, Tr("Your router lets friends in from anywhere."), ui::color::InkSoft,
+                    width - ui::icon::Small - ui::space::XS);
                 break;
+            }
             case Reach::Ipv6:
                 ui::Text(ui::TextStyle::Caption,
                     Tr("Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 "
@@ -1407,7 +1442,9 @@ namespace launcher_ui
                     ui::color::InkSoft, width);
             }
         }
-        if (ui::Button(Tr("Details"), { .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small }))
+        ui::Text(ui::TextStyle::Caption, Tr("The room code holds your addresses. Share it only with your friend."),
+            ui::color::InkSoft, width);
+        if (ui::Button(Tr("Details"), { .size = ui::Size::Small }))
             room.showDetails = !room.showDetails;
         if (room.showDetails)
         {
@@ -1429,6 +1466,7 @@ namespace launcher_ui
         const Player& p2 = status.host ? status.remote : room.inputs.player;
         const float playerWidth = (ImGui::GetContentRegionAvail().x - ui::space::M) / 2;
         const float minHeight = room.cardHeight;
+        const auto* game = collection::Catalogue::Get().FindGame(room.game.empty() ? m_s->game.id : room.game);
         float tallest = 0;
         for (int i = 0; i < 2; ++i)
         {
@@ -1437,10 +1475,13 @@ namespace launcher_ui
             const Player& player = i == 0 ? p1 : p2;
             ImGui::PushID(i);
             ui::BeginCard("##player", ImVec2(playerWidth, minHeight),
-                { .inset = true,
+                { .inset = present,
+                    .dashed = !present,
                     .padding = ui::space::M,
                     .flags = minHeight > 0 ? ImGuiChildFlags_None : ImGuiChildFlags_AutoResizeY });
             const float top = ImGui::GetCursorPosY();
+            const float width = ImGui::GetContentRegionAvail().x;
+            float natural = 0; // the content's own height when its buttons are moved to the card's foot
             if (present)
             {
                 if (room.pictureBytes[i] != player.picture)
@@ -1471,61 +1512,96 @@ namespace launcher_ui
                 }
                 ImGui::Dummy(ImVec2(size, size));
                 ImGui::SameLine(0, ui::space::M);
+                const bool ready = local ? status.localReady : status.remoteReady;
+                const char* readiness = ready ? Tr("Ready") : Tr("Not ready");
+                const float pill = ui::StatusPillWidth(readiness);
                 ImGui::BeginGroup();
                 // Both players may keep the default name: the local card says which one is you.
                 const std::string name = local ? Tf("{} (you)", player.pseudo) : player.pseudo;
-                ui::Text(ui::TextStyle::Label, name.c_str(), ui::color::Ink, ImGui::GetContentRegionAvail().x, true);
-                const bool ready = local ? status.localReady : status.remoteReady;
+                const float textWidth = ImGui::GetContentRegionAvail().x - pill - ui::space::S;
+                ui::Text(ui::TextStyle::Label, name.c_str(), ui::color::Ink, textWidth, true);
                 const char* role = i == 0 ? Tr("Player 1 · Host") : Tr("Player 2 · Guest");
-                ui::Text(ui::TextStyle::Caption, role, ui::color::InkSoft);
-                if (ready)
-                {
-                    ImGui::SameLine(0, ui::space::S);
-                    ui::Badge(Tr("Ready"), ui::color::Success);
-                }
+                ui::Text(ui::TextStyle::Caption, role, ui::color::InkSoft, textWidth);
                 ImGui::EndGroup();
-                std::string figures;
+                const ImVec2 under = ImGui::GetCursorScreenPos();
+                ImGui::SetCursorScreenPos(ImVec2(at.x + width - pill, at.y + (size - ui::PillHeight) / 2));
+                ui::StatusPill(ready ? ui::Status::Success : ui::Status::Neutral, readiness);
+                ImGui::SetCursorScreenPos(under);
+                ui::Text(ui::TextStyle::Caption, local ? Tr("On your portal") : Tr("On their portal"),
+                    ui::color::InkSoft, width);
+                if (player.figures.empty())
+                    ui::Text(ui::TextStyle::Body, Tr("No figures on the portal yet"), ui::color::Warning, width);
+                const float token = ui::PillHeight;
                 for (const auto& figure : player.figures)
                 {
-                    if (!figures.empty())
-                        figures += " · ";
-                    figures += figure.name;
+                    // A round token with the figure's initial, its name, then its seat.
+                    const ImVec2 row = ImGui::GetCursorScreenPos(), centre(row.x + token / 2, row.y + token / 2);
+                    draw->AddCircleFilled(centre, token / 2, ui::Col(ui::color::Surface));
+                    draw->AddCircle(centre, token / 2 - 0.5f, ui::Col(ui::color::Hairline), 0, ui::stroke::Hairline);
+                    size_t initial = 1;
+                    while (initial < figure.name.size() && (figure.name[initial] & 0xC0) == 0x80)
+                        initial++;
+                    const std::string letter = figure.name.substr(0, initial);
+                    ui::PushText(ui::TextStyle::Caption, true);
+                    ui::DrawText(draw,
+                        ImVec2(centre.x - ImGui::CalcTextSize(letter.c_str()).x / 2,
+                            centre.y - ui::CapMiddle(ui::TextStyle::Caption, true)),
+                        ui::Col(ui::color::Ink), letter.c_str());
+                    ui::PopText();
+                    const auto* seat = game && figure.seat < game->seats.size() ? &game->seats[figure.seat] : nullptr;
+                    const std::string where = "· " + (seat && seat->player == 0 ? SeatTagText(*seat)
+                                                         : i == 0               ? std::string(Tr("Player 1"))
+                                                                                : std::string(Tr("Player 2")));
+                    const float whereW = ui::TextSize(ui::TextStyle::Caption, where.c_str()).x;
+                    const float nameX = row.x + token + ui::space::XS;
+                    const float nameRoom = width - token - ui::space::XS - ui::space::XS - whereW;
+                    PutText(draw, ImVec2(nameX, centre.y - ui::CapMiddle(ui::TextStyle::Body)), ui::TextStyle::Body,
+                        false, ui::color::Ink, figure.name, nameRoom);
+                    ui::PushText(ui::TextStyle::Body);
+                    const float nameW = std::min(nameRoom, ImGui::CalcTextSize(figure.name.c_str()).x);
+                    ui::PopText();
+                    PutText(draw,
+                        ImVec2(nameX + nameW + ui::space::XS, centre.y - ui::CapMiddle(ui::TextStyle::Body) +
+                                                                  ui::Baseline(ui::TextStyle::Body) -
+                                                                  ui::Baseline(ui::TextStyle::Caption)),
+                        ui::TextStyle::Caption, false, ui::color::InkSoft, where, whereW);
+                    ImGui::Dummy(ImVec2(width, token));
                 }
-                ImGui::Dummy(ImVec2(0, ui::space::XS));
-                const std::string onPortal = figures.empty() ? std::string(Tr("No figures on the portal yet"))
-                                                             : Tf("On the portal: {}", figures);
-                ui::Text(ui::TextStyle::Body, onPortal.c_str(),
-                    figures.empty() ? ui::color::Warning : ui::color::InkSoft, ImGui::GetContentRegionAvail().x);
-                if (local)
+                if (local && status.state != State::Started)
                 {
-                    ImGui::Dummy(ImVec2(0, ui::space::XS));
                     const bool inRoom = status.state == State::InRoom;
+                    const ui::ButtonOptions choose{ .size = ui::Size::Small, .icon = ui::Icon::Chest };
+                    const ui::ButtonOptions readyButton{
+                        .kind = ready ? ui::ButtonKind::Secondary : ui::ButtonKind::Primary,
+                        .size = ui::Size::Small,
+                        .icon = ready ? ui::Icon::None : ui::Icon::Check,
+                    };
+                    const char* readyLabel = ready ? Tr("Not ready") : Tr("I'm ready");
+                    // Side by side when they fit, else one under the other (a narrow window); at the card's foot when
+                    // the other card is taller.
+                    const bool oneLine = !inRoom || ui::ButtonWidth(Tr("Choose figures"), choose) + ui::space::S +
+                                                            ui::ButtonWidth(readyLabel, readyButton) <=
+                                                        width;
+                    const float spacing = ImGui::GetStyle().ItemSpacing.y;
+                    const float buttons = oneLine ? ui::height::Small : 2 * ui::height::Small + spacing;
+                    natural = ImGui::GetCursorPosY() + ui::space::XS + buttons + spacing - top;
+                    ImGui::SetCursorPosY(std::max(ImGui::GetCursorPosY() + ui::space::XS,
+                        top + minHeight - 2 * ui::space::M - spacing - buttons));
+                    if (ui::Button(Tr("Choose figures"), choose))
+                        OpenRoomPicker();
                     if (inRoom)
                     {
-                        if (ui::Button(ready ? Tr("Not ready") : Tr("I'm ready"),
-                                { .kind = ready ? ui::ButtonKind::Secondary : ui::ButtonKind::Primary }) &&
-                            !room.preview)
+                        if (oneLine)
+                            ImGui::SameLine(0, ui::space::S);
+                        if (ui::Button(readyLabel, readyButton) && !room.preview)
                             room.lobby.SetReady(!ready);
                         TakeFocus(FocusTo::Page);
                     }
-                    // No SameLine left open after the last button: the card's height is measured below it.
-                    if (status.state != State::Started)
-                    {
-                        // Beside the first button when it fits, else under it (a narrow window).
-                        const float choose = ui::ButtonWidth(Tr("Choose figures"));
-                        if (inRoom && ImGui::GetItemRectMax().x + ui::space::S + choose <=
-                                          ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x)
-                            ImGui::SameLine(0, ui::space::S);
-                        if (ui::Button(Tr("Choose figures")))
-                            OpenRoomPicker();
-                    }
                 }
-                else if (!ready)
-                    ui::Text(ui::TextStyle::Caption, Tr("Not ready yet: choosing their figures"), ui::color::InkSoft);
             }
             else
                 DrawRoomInvite(status);
-            tallest = std::max(tallest, ImGui::GetCursorPosY() - top);
+            tallest = std::max(tallest, natural > 0 ? natural : ImGui::GetCursorPosY() - top);
             ui::EndCard();
             ImGui::PopID();
             if (i == 0)
@@ -1539,10 +1615,31 @@ namespace launcher_ui
         using namespace online;
         auto& room = m_online;
         const Status status = room.preview ? *room.preview : room.lobby.Get();
-        BeginSettingsPage("##onlinecolumn", Tr("Online"), true, true);
+        BeginSettingsPage("##onlinecolumn", Tr("Online room"), ShortGameName(m_s->game.id).c_str(), true, true);
+        const bool idle = status.state == State::Idle || status.state == State::Ended;
+        const bool connecting = status.state == State::Connecting || status.state == State::Greeting;
+        if (!idle && !connecting && (status.host || status.haveSettings))
+        {
+            // The game both players run: the host's settings, above the room's card.
+            const Settings& settings = status.host ? room.inputs.settings : status.settings;
+            auto language = [](const std::string& code) {
+                for (const auto& choice : AllLanguageChoices)
+                    if (code == choice.value)
+                        return std::string(Tr(choice.label));
+                return code;
+            };
+            std::string line =
+                settings.language.empty() ? Tf("Your game: {} FPS", settings.fpsLimit)
+                : settings.voices.empty() || settings.voices == settings.language
+                    ? Tf("Your game: {} FPS · text and voices in {}", settings.fpsLimit, language(settings.language))
+                    : Tf("Your game: {} FPS · text in {}, voices in {}", settings.fpsLimit, language(settings.language),
+                          language(settings.voices));
+            if (settings.nightmareFromStart)
+                line += std::string(" · ") + Tr("Nightmare from the start");
+            ui::Text(ui::TextStyle::Caption, line.c_str(), ui::color::InkSoft);
+        }
         BeginCard("##online", ImVec2(0, 0), ImGuiChildFlags_AutoResizeY);
         const float width = ImGui::GetContentRegionAvail().x;
-        const bool idle = status.state == State::Idle || status.state == State::Ended;
         const std::string inputError = room.error;
         if (idle)
         {
@@ -1563,7 +1660,7 @@ namespace launcher_ui
                 GoTo(Page::Play);
             }
         }
-        else if (status.state == State::Connecting || status.state == State::Greeting)
+        else if (connecting)
         {
             ui::SectionHeader(Tr("Your friend's room"), nullptr, false);
             ui::Spinner();
@@ -1579,43 +1676,38 @@ namespace launcher_ui
         }
         else
         {
-            const Settings& settings = status.host ? room.inputs.settings : status.settings;
-            std::string line;
-            if (status.host || status.haveSettings)
-            {
-                auto language = [](const std::string& code) {
-                    for (const auto& choice : AllLanguageChoices)
-                        if (code == choice.value)
-                            return std::string(Tr(choice.label));
-                    return code.empty() ? std::string(Tr("Game default")) : code;
-                };
-                line = Tf("{} FPS · Text: {} · Voices: {}", settings.fpsLimit, language(settings.language),
-                    settings.voices.empty() ? std::string(Tr("Same as text")) : language(settings.voices));
-                if (settings.nightmareFromStart)
-                    line += std::string(" · ") + Tr("Nightmare from the start");
-            }
-            ui::SectionHeader(
-                status.host ? Tr("Your room") : Tr("Your friend's room"), line.empty() ? nullptr : line.c_str(), false);
             DrawRoomPlayers(status);
-            if (status.haveRemote && status.rttMs >= 0 && !status.testDone)
-                ui::Text(
-                    ui::TextStyle::Body, Tr("Testing the connection with your friend..."), ui::color::InkSoft, width);
-            else if (status.haveRemote && status.rttMs >= 0)
+            // The connection test's verdict once it is over, the live round trip after.
+            const double measured = status.testRttMs >= 0 ? status.testRttMs : status.rttMs;
+            const int verdict = ConnectionVerdict(measured, status.testJitterMs);
+            if (status.haveRemote && status.rttMs >= 0 && ui::BeginSettings("##connection"))
             {
-                // The connection test's verdict once it is over, the live round trip after.
-                const double measured = status.testRttMs >= 0 ? status.testRttMs : status.rttMs;
-                const int verdict = ConnectionVerdict(measured, status.testJitterMs);
                 const int ms = int(std::lround(status.rttMs));
-                const char* quality = verdict == 0   ? Tr("perfect")
-                                      : verdict == 1 ? Tr("playable")
-                                      : verdict == 2 ? Tr("slow")
-                                                     : Tr("very slow");
-                const std::string timing =
-                    status.inputDelay == 1
-                        ? Tf("Connection: {} · {} ms · input delay 1 frame", quality, ms)
-                        : Tf("Connection: {} · {} ms · input delay {} frames", quality, ms, status.inputDelay);
-                ui::Text(
-                    ui::TextStyle::Body, timing.c_str(), verdict <= 1 ? ui::color::InkSoft : ui::color::Warning, width);
+                const std::string timing = status.inputDelay == 1
+                                               ? Tf("{} ms round trip · input delay 1 frame", ms)
+                                               : Tf("{} ms round trip · input delay {} frames", ms, status.inputDelay);
+                ui::SettingRow(Tr("Connection"),
+                    status.testDone ? timing.c_str() : Tr("Testing the connection with your friend..."));
+                if (!status.testDone)
+                {
+                    ui::AlignRight(ui::type::Body);
+                    ui::Spinner();
+                }
+                else
+                {
+                    static constexpr ui::Status Tones[] = { ui::Status::Success, ui::Status::Info, ui::Status::Warning,
+                        ui::Status::Warning };
+                    const char* quality = verdict == 0   ? Tr("Perfect")
+                                          : verdict == 1 ? Tr("Playable")
+                                          : verdict == 2 ? Tr("Slow")
+                                                         : Tr("Very slow");
+                    ui::AlignRight(ui::StatusPillWidth(quality));
+                    ui::StatusPill(Tones[verdict], quality);
+                }
+                ui::EndSettings();
+            }
+            if (status.haveRemote && status.rttMs >= 0 && status.testDone)
+            {
                 if (status.testJitterMs >= 30)
                 {
                     const std::string jitter = Tf("The round trip varies by {} ms: the input delay grows to absorb it.",
@@ -1655,7 +1747,6 @@ namespace launcher_ui
                 refused.action = OnlineHelp::Action::None;
                 DrawOnlineHelp(refused);
             }
-            ImGui::Dummy(ImVec2(0, ui::space::XS));
             const std::string& friendName = status.remote.pseudo;
             std::string waiting;
             if (!status.haveRemote)
@@ -1669,23 +1760,35 @@ namespace launcher_ui
             else
                 waiting =
                     status.host ? Tr("Everyone is ready: press Start.") : Tr("Everyone is ready: the host starts.");
-            if (status.host)
-            {
-                if (ui::Button(Tr("Start"),
-                        { .kind = ui::ButtonKind::Primary, .disabled = !status.CanStart() || !room.error.empty() }) &&
-                    !room.preview)
-                    room.lobby.StartGame();
-                ImGui::SameLine(0, ui::space::S);
-            }
+            // Under a hairline: the sentence at the left, Leave and Start at the right.
+            ImGui::Dummy(ImVec2(0, ui::space::XS));
+            const ImVec2 rule = ImGui::GetCursorScreenPos();
+            ImGui::GetWindowDrawList()->AddLine(ImVec2(rule.x, rule.y + 0.5f), ImVec2(rule.x + width, rule.y + 0.5f),
+                ui::Col(ui::color::Hairline), ui::stroke::Hairline);
+            ImGui::Dummy(ImVec2(0, ui::space::M - ImGui::GetStyle().ItemSpacing.y));
+            const ui::ButtonOptions start{ .kind = ui::ButtonKind::Primary,
+                .disabled = !status.CanStart() || !room.error.empty() };
+            const float buttons =
+                ui::ButtonWidth(Tr("Leave")) + (status.host ? ui::space::S + ui::ButtonWidth(Tr("Start"), start) : 0);
+            const float textWidth = width - buttons - ui::space::M;
+            const float textH = ui::TextSize(ui::TextStyle::Body, waiting.c_str(), nullptr, false, textWidth).y;
+            const float rowH = std::max(ui::height::Normal, textH);
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + (rowH - textH) / 2));
+            ui::Text(ui::TextStyle::Body, waiting.c_str(), ui::color::InkSoft, textWidth);
+            ImGui::SetCursorScreenPos(ImVec2(at.x + width - buttons, at.y + (rowH - ui::height::Normal) / 2));
             if (ui::Button(Tr("Leave")))
             {
                 CloseOnline();
                 GoTo(Page::Play);
             }
             TakeFocus(FocusTo::Page);
-            ImGui::SameLine(0, ui::space::M);
-            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (ui::height::Normal - ui::SizeOf(ui::TextStyle::Body)) / 2);
-            ui::Text(ui::TextStyle::Body, waiting.c_str(), ui::color::InkSoft, ImGui::GetContentRegionAvail().x);
+            if (status.host)
+            {
+                ImGui::SameLine(0, ui::space::S);
+                if (ui::Button(Tr("Start"), start) && !room.preview)
+                    room.lobby.StartGame();
+            }
         }
         EndCard();
         EndSettingsPage();
@@ -1776,6 +1879,7 @@ namespace launcher_ui
                 status.haveSettings = true;
                 status.settings = room.inputs.settings;
                 status.rttMs = step == 6 ? 42 : 180;
+                status.testDone = step == 6; // the host's verdict; the guest still testing
                 status.inputDelay = step == 6 ? 3 : 1;
                 m_testShot = step == 6 ? "online-03-ready" : "online-guest";
             }
@@ -1867,6 +1971,7 @@ namespace launcher_ui
                 m_s->disc = DiscState::Ready;
                 m_s->installed.runtime = "display-only";
                 m_s->skipUpdate = true;
+                m_testOnlineMenu = step == 1; // Host with its Online menu open
                 m_testShot = step == 1 ? "online-game-host" : "online-game-join";
             }
             else

@@ -1461,6 +1461,15 @@ namespace
         SETTINGS_EXPECT(values(GameLanguageChoices(config, "trapteam", false)) == V({ "en", "de" }));
         SETTINGS_EXPECT(values(GameLanguageChoices(config, "trapteam", true)) == V({ "en" }));
 
+        // SuperChargers Racing: the languages of its disc a Wii console has, nothing stored; the launcher's own passed when
+        // one of them (the game takes the console's), nothing else.
+        SETTINGS_EXPECT(
+            values(GameLanguageChoices(config, "racing", false)) == V({ "en", "fr", "de", "es", "it", "nl" }));
+        const std::vector<std::string> racing = StoredDiscLanguages(config, "racing").text;
+        SETTINGS_EXPECT(
+            GameLanguageToPass("", racing, true, "fr") == "fr" && GameLanguageToPass("", racing, true, "sv").empty());
+        SETTINGS_EXPECT(GameLanguageToPass("it", racing, true, "fr") == "it");
+
         // Languages beyond Giants' twelve are named, with a word of the launcher's where the font cannot draw the language's own,
         // in English and in French; a code nobody knows is ignored (and a list of such codes alone is as if nothing were stored).
         StoreDiscLanguages(config, "swapforce", { { "ru", "pl", "ja", "xx", "en" }, { "en", "ru" } });

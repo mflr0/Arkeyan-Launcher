@@ -51,6 +51,17 @@ namespace launcher_ui
         return Tr(Names[std::min<size_t>(size_t(element), 10)]);
     }
 
+    std::string CardElementName(const collection::Card& card)
+    {
+        auto name = [](const collection::Figure* half) {
+            return half != nullptr && half->toy != nullptr && half->toy->element != collection::Element::None
+                       ? ElementName(half->toy->element)
+                       : std::string();
+        };
+        const std::string top = name(card.first), bottom = name(card.second);
+        return bottom.empty() || bottom == top ? top : top.empty() ? bottom : top + " / " + bottom;
+    }
+
     std::string CategoryLabel(collection::Category category)
     {
         static const char* const Names[] = { N_("Skylanders"), N_("Giants"), N_("Swap Force tops"),
@@ -350,36 +361,180 @@ namespace launcher_ui
         }
     }
 
+    std::vector<SheetBadge> SheetBadges(const collection::Card& card)
+    {
+        std::vector<SheetBadge> badges;
+        const collection::Figure& f = *card.first;
+        if (f.Kind() != collection::VariantKind::Base)
+            badges.push_back({ KindLabel(f.Kind()), SheetBadge::Mark::Version, nullptr, nullptr, 0,
+                collection::VariantKindRgb(f.Kind()), {} });
+        const collection::Toy* toy = f.toy;
+        if (toy == nullptr)
+            return badges;
+        const collection::Toy* bottom = card.Swapper() ? card.second->toy : nullptr;
+        const bool family = toy->category == collection::Category::MagicItem ||
+                            toy->category == collection::Category::Adventure ||
+                            toy->category == collection::Category::Trophy;
+        auto element = [](const collection::Toy* of) {
+            return of != nullptr ? of->element : collection::Element::None;
+        };
+        if (const std::string elements = CardElementName(card); !elements.empty())
+        {
+            // The top's element, the bottom's below the cut when it differs (a swapper's top with none: the bottom's).
+            const collection::Toy* first = element(toy) != collection::Element::None ? toy : bottom;
+            const collection::Toy* lower = bottom != nullptr && first == toy &&
+                                                   element(bottom) != collection::Element::None &&
+                                                   element(bottom) != element(toy)
+                                               ? bottom
+                                               : nullptr;
+            badges.push_back({ elements, SheetBadge::Mark::Element, first, lower, 0, CornerRgb(*first),
+                lower != nullptr ? std::optional<unsigned>(CornerRgb(*lower)) : std::nullopt });
+        }
+        else if (!family && !toy->elementIcon.empty()) // Kaos: his own mark and his name, as on his card
+            badges.push_back({ toy->name, SheetBadge::Mark::Element, toy, nullptr, 0, CornerRgb(*toy), {} });
+        if (card.Swapper()) // the bottom's movement
+            badges.push_back({ Tr("Swapper"), SheetBadge::Mark::Type, bottom, nullptr, 0, {}, {} });
+        else if (family) // the family's own mark, in its colour
+            badges.push_back(
+                { CategoryLabel(toy->category), SheetBadge::Mark::Element, toy, nullptr, 0, CornerRgb(*toy), {} });
+        else
+            badges.push_back(
+                { CategoryLabel(toy->category), SheetBadge::Mark::Type, toy, nullptr, f.battleClass, {}, {} });
+        return badges;
+    }
+
+    const FigureIconTexture& CollectionPage::CornerIcon(const std::string& key, std::function<std::string()> find)
+    {
+        // Read once per key on the loader's thread; ClearIcons (a disc's pictures were just read) asks again.
+        auto [found, added] = m_icons->textures.try_emplace(fmt::format("{}corner {}", FigurePictureKey, key));
+        if (added)
+            m_app.m_pictures.Request(found->first, [find = std::move(find)] {
+                const std::string path = find();
+                return path.empty() ? DecodedPicture{} : FromImage(collection::LoadPng(path));
+            });
+        return found->second;
+    }
+
+    const FigureIconTexture& CollectionPage::ElementIcon(const collection::Toy& toy)
+    {
+        const std::string game = m_model.gameId;
+        return CornerIcon(fmt::format("{} e{}", game, toy.type),
+            [game, of = &toy] { return collection::ElementIconPath(game, *of); });
+    }
+
+    const FigureIconTexture* CollectionPage::TypeIcon(const collection::Toy* typed, int battleClass)
+    {
+        const std::string game = m_model.gameId;
+        if (battleClass != 0)
+            return &CornerIcon(fmt::format("{} c{}", game, battleClass),
+                [game, battleClass] { return collection::ClassIconPath(game, battleClass); });
+        if (typed != nullptr)
+            return &CornerIcon(fmt::format("{} t{}", game, typed->type),
+                [game, typed] { return collection::TypeIconPath(game, *typed); });
+        return nullptr;
+    }
+
+    const FigureIconTexture& CollectionPage::KindMarkIcon(collection::VariantKind kind)
+    {
+        std::string key = fmt::format("{}mark {}", FigurePictureKey, int(kind));
+        auto [found, added] = m_icons->textures.try_emplace(key);
+        if (added)
+            m_app.m_pictures.Request(key, [kind] { return FromImage(collection::VariantKindMark(kind, 64)); });
+        return found->second;
+    }
+
+    void CollectionPage::DrawElementIcon(
+        ImDrawList* draw, const collection::Toy& toy, const collection::Toy* lower, ImVec2 at, float size)
+    {
+        const FigureIconTexture& element = ElementIcon(toy);
+        // A swapper of two elements: one icon cut from its top right corner to its bottom left one, the top's element
+        // above the cut, the bottom's below.
+        auto half = [&](const FigureIconTexture& picture, const collection::Toy& of, bool upper) {
+            if (picture.texture != nullptr)
+            {
+                const float scale = std::min(size / picture.width, size / picture.height);
+                const float w = picture.width * scale, h = picture.height * scale;
+                const ImVec2 a(at.x + (size - w) / 2, at.y + (size - h) / 2), b(a.x + w, a.y + h);
+                const ImVec2 topRight(b.x, a.y), bottomLeft(a.x, b.y);
+                const ImU32 col = ui::Col(0xFFFFFF, FadeIn(picture.readyAt));
+                if (upper)
+                    draw->AddImageQuad(Ref(picture.texture), a, topRight, bottomLeft, bottomLeft, ImVec2(0, 0),
+                        ImVec2(1, 0), ImVec2(0, 1), ImVec2(0, 1), col);
+                else
+                    draw->AddImageQuad(Ref(picture.texture), topRight, b, bottomLeft, bottomLeft, ImVec2(1, 0),
+                        ImVec2(1, 1), ImVec2(0, 1), ImVec2(0, 1), col);
+            }
+            else if (!picture.pending)
+            {
+                const float from = upper ? IM_PI * 0.75f : IM_PI * -0.25f;
+                draw->PathArcTo(ImVec2(at.x + size / 2, at.y + size / 2), size / 3, from, from + IM_PI);
+                draw->PathFillConvex(ui::Col(CornerRgb(of)));
+            }
+        };
+        if (lower != nullptr && lower->element != toy.element)
+        {
+            half(element, toy, true);
+            half(ElementIcon(*lower), *lower, false);
+        }
+        else if (element.texture != nullptr)
+            DrawFitted(draw, element, at, size);
+        else if (!element.pending)
+            draw->AddCircleFilled(ImVec2(at.x + size / 2, at.y + size / 2), size / 3, ui::Col(CornerRgb(toy)));
+    }
+
     void CollectionPage::DrawCornerIcons(ImDrawList* draw, const collection::Toy* toy, const collection::Toy* typed,
-        int battleClass, ImVec2 at, float size)
+        const collection::Toy* lower, int battleClass, ImVec2 at, float size)
     {
         if (toy == nullptr)
             return;
-        // Read once per key on the loader's thread; ClearIcons (a disc's pictures were just read) asks again.
-        auto icon = [&](const std::string& key, std::function<std::string()> find) -> const FigureIconTexture& {
-            auto [found, added] = m_icons->textures.try_emplace(fmt::format("{}corner {}", FigurePictureKey, key));
-            if (added)
-                m_app.m_pictures.Request(found->first, [find = std::move(find)] {
-                    const std::string path = find();
-                    return path.empty() ? DecodedPicture{} : FromImage(collection::LoadPng(path));
-                });
-            return found->second;
-        };
-        const std::string game = m_model.gameId;
-        const FigureIconTexture& element = icon(
-            fmt::format("{} e{}", game, toy->type), [game, toy] { return collection::ElementIconPath(game, *toy); });
-        if (element.texture != nullptr)
-            DrawFitted(draw, element, at, size);
-        else if (!element.pending)
-            draw->AddCircleFilled(ImVec2(at.x + size / 2, at.y + size / 2), size / 3, ui::Col(CornerRgb(*toy)));
-        const FigureIconTexture& type =
-            battleClass != 0   ? icon(fmt::format("{} c{}", game, battleClass),
-                                     [game, battleClass] { return collection::ClassIconPath(game, battleClass); })
-            : typed != nullptr ? icon(fmt::format("{} t{}", game, typed->type),
-                                     [game, typed] { return collection::TypeIconPath(game, *typed); })
-                               : element;
-        if (&type != &element && type.texture != nullptr)
-            DrawFitted(draw, type, ImVec2(at.x, at.y + size + ui::space::XXS), size);
+        DrawElementIcon(draw, *toy, lower, at, size);
+        if (const FigureIconTexture* type = TypeIcon(typed, battleClass); type != nullptr && type->texture != nullptr)
+            DrawFitted(draw, *type, ImVec2(at.x, at.y + size + ui::space::XXS), size);
+    }
+
+    void CollectionPage::DrawSheetBadges(const collection::Card& card, float width)
+    {
+        float used = 0;
+        for (const SheetBadge& badge : SheetBadges(card))
+        {
+            ui::BadgeMark mark;
+            switch (badge.mark)
+            {
+            case SheetBadge::Mark::Version:
+            {
+                const collection::VariantKind kind = card.first->Kind();
+                mark = [this, kind](ImDrawList* draw, ImVec2 at, float size, unsigned ink) {
+                    const FigureIconTexture& picture = KindMarkIcon(kind);
+                    if (picture.texture != nullptr)
+                        draw->AddImage(Ref(picture.texture), at, ImVec2(at.x + size, at.y + size), ImVec2(0, 0),
+                            ImVec2(1, 1), ui::Col(ink, FadeIn(picture.readyAt)));
+                };
+                break;
+            }
+            case SheetBadge::Mark::Element:
+                mark = [this, &badge](ImDrawList* draw, ImVec2 at, float size, unsigned) {
+                    DrawElementIcon(draw, *badge.toy, badge.lower, at, size);
+                };
+                break;
+            case SheetBadge::Mark::Type:
+                // Only once a disc gave the icon: no room kept for one that may never come.
+                if (const FigureIconTexture* type = TypeIcon(badge.toy, badge.battleClass);
+                    type != nullptr && type->texture != nullptr)
+                    mark = [this, type](ImDrawList* draw, ImVec2 at, float size, unsigned) {
+                        DrawFitted(draw, *type, at, size);
+                    };
+                break;
+            }
+            const float w = ui::MarkBadgeSize(badge.text.c_str(), bool(mark)).x;
+            if (used > 0 && used + ui::space::XS + w <= width)
+            {
+                ImGui::SameLine(0, ui::space::XS);
+                used += ui::space::XS + w;
+            }
+            else
+                used = w;
+            ui::MarkBadge(badge.text.c_str(), mark, { badge.color, badge.lowerColor });
+        }
     }
 
     ImTextureRef CollectionPage::HatPicture(uint16_t hat)
@@ -1119,84 +1274,30 @@ namespace launcher_ui
         ui::Text(ui::TextStyle::Display, m_model.Live() ? Tr("Toy Box") : Tr("Collection"), ui::color::Ink,
             -1); // the window is the Toy Box
         const ImVec2 title = ImGui::GetItemRectSize();
-        float x = ImGui::GetItemRectMax().x + ui::space::M;
-        const int shown = int(m_model.figures.size()) - m_hiddenStarters;
-        const size_t favourites =
-            std::count_if(m_model.figures.begin(), m_model.figures.end(), [](const Figure& f) { return f.favourite; });
-        std::string summary = FigureCountText(shown);
-        if (favourites > 0)
-            summary += favourites == 1 ? Tf(" · {} favorite", favourites) : Tf(" · {} favorites", favourites);
-        ui::Tooltip(summary.c_str());
+        const float x = ImGui::GetItemRectMax().x + ui::space::M;
 
-        // Add a figure, and the rest of the collection's work under "...".
+        // Add a figure, and the rest of the collection's work under Manage.
         ui::ButtonOptions add;
         add.kind = ui::ButtonKind::Primary;
         add.icon = ui::Icon::Plus;
+        ui::ButtonOptions manage;
+        manage.trailing = ImGui::IsPopupOpen("##collectionmenu") ? ui::Icon::ChevronUp : ui::Icon::ChevronDown;
         const float addWidth = ui::ButtonWidth(Tr("Add a figure"), add);
         // On the title's line: the buttons' middle on its capitals' middle.
         const float middle = top.y + ui::CapMiddle(ui::TextStyle::Display);
         const float buttonsY = std::round(middle - ui::height::Normal / 2);
         const float row = std::max(title.y, buttonsY + ui::height::Normal - top.y);
-        const float addX = top.x + width - addWidth - ui::space::S - ui::height::Normal;
+        const float addX = top.x + width - addWidth - ui::space::S - ui::ButtonWidth(Tr("Manage"), manage);
         const float end = addX - ui::space::M;
 
-        // The game the seats are for, then what still has room before the buttons.
-        const bool running = !m_model.Live() && m_model.RunningGame() == m_model.gameId;
-        const bool hasWindow = running && m_app.m_session.Running() == m_model.gameId;
+        // Beside the title: the real portal's state, or the Toy Box window's link to its game.
         if (m_model.Live())
             DrawLiveLine(ImVec2(x, buttonsY), end - x);
-        else
+        else if (const std::string portal = m_app.m_portal.Current().Line();
+            !portal.empty() && x + ui::PillWidth(portal.c_str()) <= end)
         {
-            ui::SelectOptions games;
-            for (const collection::Game& g : collection::Catalogue::Get().Games())
-                if (!SessionFile(g).empty())
-                    games.width = std::max(games.width, ui::SelectWidth(ShortGameName(g.id).c_str()));
-            games.width = std::max(2 * ui::height::Normal, std::min(games.width, end - x));
-            ImGui::SetCursorScreenPos(ImVec2(x, buttonsY));
-            if (ui::BeginSelect("##portalgame", ShortGameName(m_model.gameId).c_str(), games))
-            {
-                for (const collection::Game& g : collection::Catalogue::Get().Games())
-                    if (!SessionFile(g).empty() &&
-                        ui::SelectOption(ShortGameName(g.id).c_str(), g.id == m_model.gameId))
-                        SelectPortalGame(g.id);
-                ui::EndSelect();
-            }
-            else
-                ui::Tooltip(Tr("The figures on the portal when the game starts"));
-            x += games.width + ui::space::M;
-            auto pillFits = [&](const std::string& text) {
-                return x + ui::PillWidth(text.c_str()) + ui::space::L <= end;
-            };
-            const float pillY = std::round(middle - ui::PillHeight / 2);
-            if (hasWindow)
-            {
-                // Its Toy Box in a window of its own, beside the game (toybox_window.cpp).
-                const ui::ButtonOptions window{ .kind = ui::ButtonKind::Secondary,
-                    .size = ui::Size::Small,
-                    .tooltip = Tr("The Toy Box in its own window, to keep beside the game") };
-                const float w = ui::ButtonWidth(Tr("Toy Box window"), window);
-                if (x + w <= end)
-                {
-                    ImGui::SetCursorScreenPos(ImVec2(x, std::round(middle - ui::height::Small / 2)));
-                    if (ui::Button(Tr("Toy Box window"), window))
-                        m_app.OpenToyboxWindow();
-                    x += w + ui::space::S;
-                }
-            }
-            if (running)
-            {
-                const std::string text = Tf("{} is running: use its Toy Box", ShortGameName(m_model.gameId));
-                if (pillFits(text))
-                {
-                    ImGui::SetCursorScreenPos(ImVec2(x, pillY));
-                    ui::StatusPill(ui::Status::Info, text.c_str());
-                }
-            }
-            else if (const std::string portal = m_app.m_portal.Current().Line(); !portal.empty() && pillFits(portal))
-            {
-                ImGui::SetCursorScreenPos(ImVec2(x, pillY));
-                m_app.DrawPortalStatus();
-            }
+            ImGui::SetCursorScreenPos(ImVec2(x, std::round(middle - ui::PillHeight / 2)));
+            m_app.DrawPortalStatus();
         }
 
         ImGui::SetCursorScreenPos(ImVec2(addX, buttonsY));
@@ -1204,7 +1305,9 @@ namespace launcher_ui
             OpenAdd();
         m_app.TakeFocus(FocusTo::Page);
         ImGui::SameLine(0, ui::space::S);
-        if (ui::IconButton("##manage", ui::Icon::More, Tr("Manage"), { ui::ButtonKind::Secondary }) || m_testMenu == 1)
+        const bool running = !m_model.Live() && m_model.RunningGame() == m_model.gameId;
+        const bool hasWindow = running && m_app.m_session.Running() == m_model.gameId;
+        if (ui::Button(Tr("Manage"), manage) || m_testMenu == 1)
         {
             ui::OpenMenu("##collectionmenu", { .alignRight = true });
             m_testMenu = 0;
@@ -1240,7 +1343,67 @@ namespace launcher_ui
                 m_app.OpenToyboxWindow();
             ui::EndMenu();
         }
-        ImGui::SetCursorScreenPos(ImVec2(top.x, top.y + row + ui::space::M));
+
+        // What the page holds, under the title.
+        ImGui::SetCursorScreenPos(ImVec2(top.x, top.y + title.y + ui::space::XXS));
+        const int shown = int(m_model.figures.size()) - m_hiddenStarters;
+        const size_t favourites =
+            std::count_if(m_model.figures.begin(), m_model.figures.end(), [](const Figure& f) { return f.favourite; });
+        std::string summary = FigureCountText(shown);
+        if (favourites > 0)
+            summary += favourites == 1 ? Tf(" · {} favorite", favourites) : Tf(" · {} favorites", favourites);
+        ui::Text(ui::TextStyle::Caption, summary.c_str(), ui::color::InkSoft, -1);
+        const float line = std::max(top.y + row, ImGui::GetItemRectMax().y) + ui::space::M;
+        if (m_model.Live())
+        {
+            ImGui::SetCursorScreenPos(ImVec2(top.x, line));
+            return;
+        }
+
+        // The game the seats are for; while it runs, its Toy Box and a window for it.
+        const float textY = std::round(line + ui::height::Normal / 2 - ui::CapMiddle(ui::TextStyle::Body));
+        ImGui::SetCursorScreenPos(ImVec2(top.x, textY));
+        ui::Text(ui::TextStyle::Body, Tr("On the portal for"), ui::color::InkSoft, -1);
+        ui::SelectOptions games;
+        for (const collection::Game& g : collection::Catalogue::Get().Games())
+            if (!SessionFile(g).empty())
+                games.width = std::max(games.width, ui::SelectWidth(ShortGameName(g.id).c_str()));
+        ImGui::SetCursorScreenPos(ImVec2(ImGui::GetItemRectMax().x + ui::space::S, line));
+        if (ui::BeginSelect("##portalgame", ShortGameName(m_model.gameId).c_str(), games))
+        {
+            for (const collection::Game& g : collection::Catalogue::Get().Games())
+                if (!SessionFile(g).empty() && ui::SelectOption(ShortGameName(g.id).c_str(), g.id == m_model.gameId))
+                    SelectPortalGame(g.id);
+            ui::EndSelect();
+        }
+        else
+            ui::Tooltip(Tr("The figures on the portal when the game starts"));
+        float after = ImGui::GetItemRectMax().x + ui::space::M;
+        const float right = top.x + width, mid = line + ui::height::Normal / 2;
+        if (running)
+        {
+            const std::string text = Tf("{} is running: use its Toy Box", ShortGameName(m_model.gameId));
+            if (after + ui::PillWidth(text.c_str()) <= right)
+            {
+                ImGui::SetCursorScreenPos(ImVec2(after, std::round(mid - ui::PillHeight / 2)));
+                ui::StatusPill(ui::Status::Info, text.c_str());
+                after = ImGui::GetItemRectMax().x + ui::space::S;
+            }
+        }
+        if (hasWindow)
+        {
+            // Its Toy Box in a window of its own, beside the game (toybox_window.cpp); Manage has it too.
+            const ui::ButtonOptions window{ .kind = ui::ButtonKind::Secondary,
+                .size = ui::Size::Small,
+                .tooltip = Tr("The Toy Box in its own window, to keep beside the game") };
+            if (after + ui::ButtonWidth(Tr("Toy Box window"), window) <= right)
+            {
+                ImGui::SetCursorScreenPos(ImVec2(after, std::round(mid - ui::height::Small / 2)));
+                if (ui::Button(Tr("Toy Box window"), window))
+                    m_app.OpenToyboxWindow();
+            }
+        }
+        ImGui::SetCursorScreenPos(ImVec2(top.x, line + ui::height::Normal + ui::space::S));
     }
 
     void CollectionPage::DrawSeatMenu()
@@ -1284,6 +1447,15 @@ namespace launcher_ui
         }
     }
 
+    float CollectionPage::HeroPortalHeight(size_t seats)
+    {
+        constexpr float Row = 36; // a seat's name and its level, the figure beside them
+        const float top = ui::space::M + ui::height::Small + ui::space::XS; // the title's row
+        const float bottom =
+            ui::space::S + ui::height::Normal + ui::space::S + ui::height::Small + ui::space::M; // Toy Box
+        return top + float(seats) * Row + float(seats > 0 ? seats - 1 : 0) * ui::space::XS + bottom;
+    }
+
     void CollectionPage::DrawHeroPortal(ImVec2 at, ImVec2 size, bool live)
     {
         // Read Collection's seats without opening its migration or editing flows.
@@ -1305,20 +1477,12 @@ namespace launcher_ui
         ui::BeginCard(
             "##hero-portal", size, { .panel = true, .padding = ui::space::M, .edge = live ? ui::color::Success : 0 });
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ui::space::S, ui::space::XS));
-        // While the game runs, the button opens the Toy Box window beside it (toybox_window.cpp); else the Collection page.
-        const ui::ButtonOptions open{ .kind = ui::ButtonKind::Secondary,
-            .size = ui::Size::Small,
-            .tooltip = live ? Tr("The Toy Box in its own window, to keep beside the game") : Tr("Open the Toy Box") };
-        const float titleW = ui::TextSize(ui::TextStyle::Body, Tr("On the portal"), nullptr, true).x +
-                             (live ? ui::BadgeSize(Tr("Live")).x + ui::space::S : 0);
-        const char* wide = live ? Tr("Toy Box window") : Tr("Open the Toy Box");
-        const char* openLabel =
-            titleW + ui::space::S + ui::ButtonWidth(wide, open) <= size.x - 2 * ui::space::M ? wide : Tr("Toy Box");
-        const float linkW = ui::ButtonWidth(openLabel, open);
+        // From the top: the title (and Live while the game runs), the seats, the Toy Box's button across the card, then
+        // the portal's line.
         const float headerY = at.y + ui::space::M;
-        ImGui::SetCursorScreenPos(ImVec2(at.x + ui::space::M,
-            std::round(headerY + ui::height::Small / 2 - ui::CapMiddle(ui::TextStyle::Body, true))));
-        ui::Text(ui::TextStyle::Body, Tr("On the portal"), ui::color::Dim, -1, true);
+        ImGui::SetCursorScreenPos(ImVec2(
+            at.x + ui::space::M, std::round(headerY + ui::height::Small / 2 - ui::CapMiddle(ui::TextStyle::Title))));
+        ui::Text(ui::TextStyle::Title, Tr("On the portal"), ui::color::Ink, -1);
         const float labelRight = ImGui::GetItemRectMax().x;
         if (live) // on the title's line, so the seats do not move when the game starts
         {
@@ -1327,20 +1491,27 @@ namespace launcher_ui
                 ImVec2(labelRight + ui::space::S, std::round(headerY + (ui::height::Small - badge.y) / 2)));
             ui::Badge(Tr("Live"), ui::color::Success);
         }
-        ImGui::SetCursorScreenPos(ImVec2(at.x + size.x - ui::space::M - linkW, headerY));
-        if (ui::Button(openLabel, open))
+        const float rowsY = headerY + ui::height::Small + ui::space::XS; // as HeroPortalHeight
+        const float portalY = at.y + size.y - ui::space::M - ui::height::Small; // the portal's line, under the seats
+        const float openY = portalY - ui::space::S - ui::height::Normal;
+        // While the game runs, the button opens the Toy Box window beside it (toybox_window.cpp); else the Collection page.
+        ImGui::SetCursorScreenPos(ImVec2(at.x + ui::space::M, openY));
+        if (ui::Button(live ? Tr("Toy Box window") : Tr("Open the Toy Box"),
+                { .kind = ui::ButtonKind::Secondary,
+                    .icon = live ? ui::Icon::External : ui::Icon::Chest,
+                    .width = size.x - 2 * ui::space::M,
+                    .overArt = true,
+                    .tooltip = live ? Tr("The Toy Box in its own window, to keep beside the game") : nullptr }))
         {
             if (live)
                 m_app.OpenToyboxWindow();
             else
                 m_app.GoTo(Page::Collection);
         }
-        const float rowsY = headerY + ui::height::Small + ui::space::XS;
         const collection::Game* game = m_model.Game();
         // Every seat the game has, as in its Collection: Trap Team's trap, SuperChargers' vehicles, the adventure pack.
         const size_t count = game != nullptr ? game->seats.size() : 0;
-        const float portalY = at.y + size.y - ui::space::M - ui::height::Small; // the portal's line, under the seats
-        const float rowH = count == 0 ? 0 : (portalY - ui::space::XS - rowsY - (count - 1) * ui::space::XS) / count;
+        const float rowH = count == 0 ? 0 : (openY - ui::space::S - rowsY - (count - 1) * ui::space::XS) / count;
         // A real portal plugged in: the seats of the session file are not on the game's portal. Player 1 as the game
         // plays it; the other seats are only known to the Toy Box window, over its link.
         bool realPortal = false;
@@ -1409,11 +1580,18 @@ namespace launcher_ui
                 row.image = [&](ImDrawList* draw, ImVec2 picture, ImVec2 box) {
                     const float side = std::min(box.x, box.y);
                     picture.y += (box.y - side) / 2;
-                    if (figure != nullptr)
+                    if (figure != nullptr) // a medallion on the ink line, the figure in it
                     {
-                        if (realPortal || !DrawSwapper(draw, CardOf(*figure), picture, side))
-                            DrawPicture(draw, figure->toy, figure->Kind(), figure->variant, picture, side,
+                        const ImVec2 end(picture.x + side, picture.y + side);
+                        ui::InkUnder(draw, picture, end, side / 2, ui::ink::SmallOffset);
+                        draw->AddCircleFilled(
+                            ImVec2(picture.x + side / 2, picture.y + side / 2), side / 2, ui::Col(ui::color::Raised));
+                        const float inset = ui::stroke::Ink + 1;
+                        const ImVec2 inner(picture.x + inset, picture.y + inset);
+                        if (realPortal || !DrawSwapper(draw, CardOf(*figure), inner, side - 2 * inset))
+                            DrawPicture(draw, figure->toy, figure->Kind(), figure->variant, inner, side - 2 * inset,
                                 HeldVillain(*figure));
+                        ui::InkEdge(draw, picture, end, side / 2);
                     }
                     else
                         ui::DrawEmptySeat(draw, picture, side);
@@ -1754,13 +1932,25 @@ namespace launcher_ui
         const float cancelWidth = choosing ? ui::ButtonWidth(Tr("Cancel"), cancel) + ui::space::S : 0;
         if (choosing && !m_searchChoosing && active == 0 && m_search[0] == 0)
         {
-            // Choosing for a seat: the banner takes the bar's row, so the shelf stays put; its search brings the bar back.
+            // Choosing for a seat: a band in the Info tint takes the bar's row, so the shelf stays put; its search
+            // brings the bar back.
             const ImVec2 at = ImGui::GetCursorScreenPos();
-            const float right = at.x + ImGui::GetContentRegionAvail().x, middle = at.y + ui::height::Normal / 2;
-            const float searchX = right - cancelWidth - ui::height::Normal;
-            const float room = searchX - ui::space::S - at.x;
+            const ImVec2 end(at.x + ImGui::GetContentRegionAvail().x, at.y + ui::height::Normal);
+            const float middle = at.y + ui::height::Normal / 2;
             ImDrawList* draw = ImGui::GetWindowDrawList();
-            PutText(draw, ImVec2(at.x, middle - ui::type::Body / 2), ui::TextStyle::Body, true, ui::color::Info,
+            draw->AddRectFilled(
+                at, end, ui::Col(ui::Mix(ui::color::Surface, ui::color::Info, 0.16f)), ui::radius::Control);
+            draw->AddRect(ImVec2(at.x + 0.5f, at.y + 0.5f), ImVec2(end.x - 0.5f, end.y - 0.5f),
+                ui::Col(ui::color::Info, 0.5f), ui::radius::Control, 0, ui::stroke::Hairline);
+            const ImVec2 portal(at.x + ui::space::S + ui::icon::Normal / 2, middle);
+            ui::DrawIcon(draw, ui::Icon::Info, portal, ui::icon::Normal, ui::Col(ui::color::Info));
+            ui::ButtonOptions stop;
+            stop.size = ui::Size::Small;
+            const ui::IconButtonOptions find{ .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small };
+            const float stopX = end.x - ui::space::XXS - ui::ButtonWidth(Tr("Cancel"), stop);
+            const float searchX = stopX - ui::space::XXS - ui::height::Small;
+            const float textX = portal.x + ui::icon::Normal / 2 + ui::space::XS, room = searchX - ui::space::S - textX;
+            PutText(draw, ImVec2(textX, middle - ui::type::Body / 2), ui::TextStyle::Body, true, ui::color::Ink,
                 seat.c_str(), room);
             ui::PushText(ui::TextStyle::Body, true);
             const float after = ImGui::CalcTextSize(seat.c_str()).x + ui::space::S;
@@ -1770,14 +1960,17 @@ namespace launcher_ui
             const bool explained = after + ImGui::CalcTextSize(only.c_str()).x <= room;
             ui::PopText();
             if (explained)
-                PutText(draw, ImVec2(at.x + after, middle - ui::type::Caption / 2), ui::TextStyle::Caption, false,
+                PutText(draw, ImVec2(textX + after, middle - ui::type::Caption / 2), ui::TextStyle::Caption, false,
                     ui::color::InkSoft, only.c_str(), room - after);
-            ImGui::SetCursorScreenPos(ImVec2(searchX, at.y));
-            if (ui::IconButton("##choosesearch", ui::Icon::Search, Tr("Search")))
+            const float buttonY = std::round(middle - ui::height::Small / 2);
+            ImGui::SetCursorScreenPos(ImVec2(searchX, buttonY));
+            if (ui::IconButton("##choosesearch", ui::Icon::Search, Tr("Search"), find))
                 m_searchChoosing = m_focusSearch = true;
-            ImGui::SameLine(0, ui::space::S);
-            if (ui::Button(Tr("Cancel"), cancel))
+            ImGui::SetCursorScreenPos(ImVec2(stopX, buttonY));
+            if (ui::Button(Tr("Cancel"), stop))
                 Choose(-1);
+            ImGui::SetCursorScreenPos(ImVec2(at.x, end.y));
+            ImGui::Dummy(ImVec2(0, 0));
             return;
         }
 
@@ -1921,9 +2114,12 @@ namespace launcher_ui
                         if (ui::SelectOption(CategoryLabel(Category(category)).c_str(), m_filter.category == category))
                             m_filter.category = category;
             });
+        // A quiet link at the right, as under the bar.
         ui::ButtonOptions clear;
-        clear.width = -1;
+        clear.kind = ui::ButtonKind::Ghost;
+        clear.size = ui::Size::Small;
         clear.disabled = active == 0 && m_search[0] == 0;
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + room - ui::ButtonWidth(Tr("Clear all"), clear));
         if (ui::Button(Tr("Clear all"), clear))
             ClearFilters();
         ImGui::PopStyleVar();
@@ -2106,7 +2302,8 @@ namespace launcher_ui
         // Marks, as on the Toy Box's cards: the element and type icons top left; the seat, then the favorite star, top
         // right. The version is in the name.
         const collection::Card card = CardOf(figure);
-        DrawCornerIcons(draw, figure.toy, card.Swapper() ? card.second->toy : figure.toy, figure.battleClass,
+        DrawCornerIcons(draw, figure.toy, card.Swapper() ? card.second->toy : figure.toy,
+            card.Swapper() ? card.second->toy : nullptr, figure.battleClass,
             ImVec2(at.x + ui::space::XS, at.y + ui::space::XS), ui::icon::Normal);
         // The favorite star, in the top right corner: empty, filled once the figure is a favorite; a click toggles it (the pad
         // has it on the figure's sheet).
@@ -2181,7 +2378,16 @@ namespace launcher_ui
             draw->AddRectFilled(
                 at, end, ui::Col(ui::color::Scrim, float(ui::elevation::ScrimAlpha) / 255.0f), ui::radius::Card);
         centred(ui::TextStyle::Caption, true, dim ? ui::color::Dim : ui::color::Ink, Name(figure), textY);
-        if (std::string detail = Detail(figure); !detail.empty())
+        std::string detail = Detail(figure);
+        if (dim) // the game by name where the card is wide enough
+        {
+            std::string named = Tf("Not for {}", ShortGameName(m_model.gameId));
+            ui::PushText(ui::TextStyle::Caption);
+            if (ImGui::CalcTextSize(named.c_str()).x <= room)
+                detail = std::move(named);
+            ui::PopText();
+        }
+        if (!detail.empty())
             centred(ui::TextStyle::Caption, false, !dim && busy ? ui::color::Success : ui::color::Dim, detail,
                 textY + ui::type::Caption + ui::space::XXS);
         return pressed;
