@@ -362,21 +362,19 @@ namespace ui
 
     namespace
     {
-        // The knob of a toggle and a slider: a light piece, the same in both states, on its flat ink offset (as the main
-        // action) and with no ring (a ringed one was turned down). Pressed, it sinks into its offset.
+        // The knob of a toggle and a slider: one light piece, flat (an offset under it read as a dark crescent), the same in
+        // both states. Pressed, it widens a little, as squeezed.
         void Knob(ImDrawList* draw, ImVec2 centre, float side, bool pressed)
         {
-            const float sink = pressed ? ink::SmallOffset : 0, r = side / 2;
-            const ImVec2 at(std::round(centre.x), std::round(centre.y) + sink);
-            draw->AddCircleFilled(ImVec2(at.x, at.y + ink::SmallOffset - sink), r, Col(color::InkLine));
-            draw->AddCircleFilled(at, r, Col(color::Ink));
+            const float r = side / 2, grow = pressed ? space::XXS / 2 : 0;
+            const ImVec2 at(std::round(centre.x), std::round(centre.y));
+            draw->AddRectFilled(
+                ImVec2(at.x - r - grow, at.y - r), ImVec2(at.x + r + grow, at.y + r), Col(color::Ink), r);
         }
 
         // A toggle's and a slider's groove: no edge; grey, and the shown game's colour (Context::accent) where it is on.
-        unsigned Groove(bool on, bool lit)
-        {
-            return on ? Lift(Ctx().accent, lit ? 0.15f : 0) : lit ? color::RaisedHover : color::RaisedPressed;
-        }
+        // Lighter under the pointer, both.
+        unsigned Groove(bool on, bool lit) { return Lift(on ? Ctx().accent : color::RaisedPressed, lit ? 0.12f : 0); }
     }
 
     bool Toggle(const char* label, bool* value, bool disabled)

@@ -101,8 +101,8 @@ button, a field being edited), `Selection` 3 (the line under the selected tab, t
 action, a game's tile, a figure's medallion on the portal) has a 1-point ink edge drawn inside its face (`ui::InkEdge`) and a
 flat ink offset under it, no blur (`ui::InkUnder`): `Offset` 2, `SmallOffset` 1 under what is under 48 points. Pressed, the main
 action sinks 1 point into its offset; under the pointer a card rises 1 point from it. The launcher's own controls (buttons,
-fields, menus) have no ink: they stay flat greys with a hairline, but for the knob one moves on a toggle or a slider: one light
-piece, the same in every state, on its flat ink offset (`SmallOffset`, no ring) that sinks into it when pressed.
+fields, menus) have no ink: they stay flat greys with a hairline, and the knob one moves on a toggle or a slider is one flat light
+piece, the same in every state (no ring, no offset), that widens a little when pressed.
 
 **Icons** (`ui::icon`). One family, **Lucide** (ISC, https://lucide.dev): outlined, round ends, its stroke 1/12 of the icon's
 size. `Small` 16 on a line of Caption or Body text (a state, a pill, a chip, a select's chevron, a menu's check), `Normal` 20
@@ -250,7 +250,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 |---|---|
 | When | A setting that is on or off and acts at once. In a settings row give it "##id": the row's label is its label. |
 | API | `bool ui::Toggle(label, &value, disabled)`: the switch (56 by 32), then its label. |
-| States | A groove without an edge: grey off (`RaisedPressed`), the shown game's colour on (`Context::accent`, the launcher's blue elsewhere); the light knob (the slider's, `Small` less `XXS` each side) slides (`motion::Fast`); hover lighter; pressed, the knob sinks into its offset; focus ring around the track; disabled. |
+| States | A groove without an edge: grey off (`RaisedPressed`), the shown game's colour on (`Context::accent`, the launcher's blue elsewhere); the flat light knob (the slider's, `Small` less `XXS` each side) slides (`motion::Fast`); hover lighter, off and on; pressed, the knob widens by `XXS`; focus ring around the track; disabled. |
 
 ### Checkbox
 | | |
@@ -271,7 +271,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 |---|---|
 | When | A number in a short range where the position means something (a figure's level). |
 | API | `bool ui::Slider(id, &value, min, max, SliderOptions{width, disabled, showValue})`; the arrows and the D-pad step it when focused. |
-| States | The toggle's groove (`XS` high, no edge): grey, filled with the shown game's colour up to the knob (lighter on hover and pressed); the toggle's knob (`Mark` across), sinking into its offset when pressed; focus ring; disabled; the value after it. |
+| States | The toggle's groove (`XS` high, no edge): grey, filled with the shown game's colour up to the knob (lighter on hover and pressed); the toggle's knob (`Mark` across), widening when pressed; focus ring; disabled; the value after it. |
 
 ### TextField and SearchField
 | | |
