@@ -12,7 +12,8 @@
 # --quick runs format and macos, off a Mac format and linux (the pre-push hook). --root checks another checkout
 # (tools/ci/check_pr.sh). --dist
 # copies the release files (ArkeyanLauncher.exe, ArkeyanLauncher-x86_64.AppImage, ArkeyanLauncher-macOS.dmg and .zip)
-# there. VERSION=vX.Y.Z builds that version (tools/release_local.sh). Logs: <root>/.scratch/ci/<job>.log.
+# there. VERSION=vX.Y.Z builds that version (tools/release_local.sh). CMAKE_BUILD_PARALLEL_LEVEL=N sets the compiles of
+# each build (4 by default; raise it for a job run alone). Logs: <root>/.scratch/ci/<job>.log.
 # Needs Docker, CMake, Ninja and rsvg-convert (brew install ninja librsvg). Exit code 0: every job passed.
 set -uo pipefail
 
@@ -37,6 +38,8 @@ done
 # The AppImage is a release file: built with --dist.
 case ",$jobs," in *,linux,*) [ -z "$dist" ] || jobs+=,appimage ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
+# cmake --build reads it, in the containers too: 4 compiles each while the jobs share the machine.
+export CMAKE_BUILD_PARALLEL_LEVEL=${CMAKE_BUILD_PARALLEL_LEVEL:-4}
 renice -n 10 $$ >/dev/null
 # One check run at a time on this machine, from any checkout of either repository (the other one's run.sh takes the
 # same lock): runs side by side overload it and its timing tests miss their deadlines.
@@ -85,7 +88,8 @@ container() { # job image platform
     local out seccomp=""; out=$(mktemp -d "$root/.scratch/out.XXXXXX")
     # The sanitizers job turns ASLR off (job.sh), which Docker's default seccomp profile refuses.
     [ "$1" != sanitizers ] || seccomp="--security-opt seccomp=unconfined"
-    docker run --rm $seccomp --platform "$3" -e VERSION -e ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK -v "$root:/repo:ro" \
+    docker run --rm $seccomp --platform "$3" -e VERSION -e ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK \
+        -e CMAKE_BUILD_PARALLEL_LEVEL -v "$root:/repo:ro" \
         -v "arkeyan-launcher-$key-$1:/work" -v "arkeyan-launcher-$2-${3#linux/}-ccache:/ccache" -v "$out:/out" \
         "arkeyan-launcher-$2-${3#linux/}" /repo/tools/ci/job.sh "$1" ||
         return 1
@@ -100,7 +104,7 @@ macos() {
         -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 "-DCMAKE_C_FLAGS=-ffile-prefix-map=$root=." \
         "-DCMAKE_CXX_FLAGS=-ffile-prefix-map=$root=." "-DCMAKE_OBJCXX_FLAGS=-ffile-prefix-map=$root=." \
         ${VERSION:+"-DLAUNCHER_VERSION=${VERSION#v}"} || return 1
-    cmake --build "$build" --parallel 4 --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder || return 1
+    cmake --build "$build" --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder || return 1
     # Every folder and settings file in the scratch folder: never the player's own.
     mkdir -p "$scratch/env"
     SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 \
