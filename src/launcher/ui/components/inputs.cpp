@@ -362,8 +362,8 @@ namespace ui
 
     namespace
     {
-        // A switch's or a slider's knob: a light piece on the ink line, the part one moves (the only ink among the
-        // launcher's own controls). Pressed, it sinks into its offset, as the main action does.
+        // A slider's knob: a light piece on the ink line, the part one moves (the only ink among the launcher's own
+        // controls). Pressed, it sinks into its offset, as the main action does.
         void Knob(ImDrawList* draw, ImVec2 centre, float side, bool pressed)
         {
             // Circles, not InkUnder / InkEdge's rounded squares: at this size their corners would show as an octagon.
@@ -395,11 +395,11 @@ namespace ui
                 : lit ? color::InsetHover
                       : color::Inset),
             h / 2);
-        if (!on) // the groove's edge (3:1); on, the accent is enough
-            draw->AddRect(ImVec2(min.x + 0.5f, min.y + 0.5f), ImVec2(max.x - 0.5f, max.y - 0.5f), Col(color::Edge),
-                h / 2, 0, stroke::Edge);
-        const float left = min.x + h / 2, right = max.x - h / 2;
-        Knob(draw, ImVec2(left + (right - left) * t, min.y + h / 2), h - 2 * space::XXS, state.pressed);
+        draw->AddRect(ImVec2(min.x + 0.5f, min.y + 0.5f), ImVec2(max.x - 0.5f, max.y - 0.5f),
+            Col(on ? color::AccentFillPressed : color::Edge), h / 2, 0, stroke::Edge);
+        const float knobR = h / 2 - space::XXS - 1, left = min.x + h / 2, right = max.x - h / 2;
+        draw->AddCircleFilled(ImVec2(left + (right - left) * t, min.y + h / 2), knobR * (state.pressed ? 1.12f : 1.0f),
+            Col(on ? color::OnAccent : color::InkSoft), 24);
         if (end != label)
         {
             PushText(TextStyle::Body);

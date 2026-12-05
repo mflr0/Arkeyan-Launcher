@@ -101,8 +101,8 @@ button, a field being edited), `Selection` 3 (the line under the selected tab, t
 action, a game's tile, a figure's medallion on the portal) has a 2-point ink edge drawn inside its face (`ui::InkEdge`) and a
 flat ink offset under it, no blur (`ui::InkUnder`): `Offset` 4, `SmallOffset` 2 under what is under 48 points. Pressed, the main
 action sinks 2 points into its offset; under the pointer a card rises 2 points from it. The launcher's own controls (buttons,
-fields, menus) have no ink: they stay flat greys with a hairline, but for the knob one moves (a switch's, a slider's): a light
-piece on the ink line (`SmallOffset`) that sinks into it when pressed.
+fields, menus) have no ink: they stay flat greys with a hairline, but for the knob one moves on a slider: a light piece on the ink
+line (`SmallOffset`) that sinks into it when pressed.
 
 **Icons** (`ui::icon`). One family, **Lucide** (ISC, https://lucide.dev): outlined, round ends, its stroke 1/12 of the icon's
 size. `Small` 16 on a line of Caption or Body text (a state, a pill, a chip, a select's chevron, a menu's check), `Normal` 20
@@ -250,7 +250,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 |---|---|
 | When | A setting that is on or off and acts at once. In a settings row give it "##id": the row's label is its label. |
 | API | `bool ui::Toggle(label, &value, disabled)`: the switch (56 by 32), then its label. |
-| States | Off: the inset track with its `Edge` (3:1); on: the accent. The knob, a light piece on the ink line (24 across), slides (`motion::Fast`); hover, a lighter track; pressed, the knob sinks into its offset; focus ring around the track; disabled. |
+| States | Off: the inset track with its `Edge` (3:1); on: the accent with the dark knob; the knob slides (`motion::Fast`); hover lighter; pressed, a larger knob; focus ring around the track; disabled. |
 
 ### Checkbox
 | | |
@@ -271,7 +271,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 |---|---|
 | When | A number in a short range where the position means something (a figure's level). |
 | API | `bool ui::Slider(id, &value, min, max, SliderOptions{width, disabled, showValue})`; the arrows and the D-pad step it when focused. |
-| States | Track and fill (lighter on hover and pressed), the Toggle's knob (`Mark` across), sinking when pressed; focus ring; disabled; the value after it. |
+| States | Track and fill (lighter on hover and pressed); the knob (`Mark` across), a light piece on the ink line, sinking into it when pressed; focus ring; disabled; the value after it. |
 
 ### TextField and SearchField
 | | |
