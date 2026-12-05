@@ -1262,6 +1262,7 @@ Join	Unisciti
 Leave	Esci
 Online	Online
 Online with {}	Online con {}
+Online · {}	Online · {}
 A player couldn't join: {}	Un giocatore non è riuscito a unirsi: {}
 Both choose the same game, then try again.	Scegliete entrambi lo stesso gioco, poi riprovate.
 Both update the launcher in Settings, then try again.	Aggiornate entrambi il launcher in Impostazioni, poi riprovate.
@@ -1296,8 +1297,6 @@ Not ready	Non pronto
 On the game's page, in place of PLAY.	Nella pagina del gioco, al posto di GIOCA.
 On the portal: {}	Sul portale: {}
 Online play needs the same edition of the disc on both computers, for example both USA.	Per giocare online serve la stessa edizione del disco su entrambi i computer, per esempio USA per entrambi.
-Online: you join your friend's room · Change	Online: ti unisci alla stanza del tuo amico · Cambia
-Online: you open a room for a friend · Change	Online: apri una stanza per un amico · Cambia
 Open my router automatically	Apri il mio router automaticamente
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Apri il mio router automaticamente" invia una richiesta al router tramite UPnP o NAT-PMP.
 Open or join a room again to play.	Apri o raggiungi di nuovo una stanza per giocare.

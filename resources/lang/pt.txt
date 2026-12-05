@@ -1262,6 +1262,7 @@ Join	Aderir
 Leave	Sair
 Online	Online
 Online with {}	Online com {}
+Online · {}	Online · {}
 A player couldn't join: {}	Um jogador não conseguiu aderir: {}
 Both choose the same game, then try again.	Escolham ambos o mesmo jogo e tentem novamente.
 Both update the launcher in Settings, then try again.	Atualizem ambos o launcher nas Definições e tentem novamente.
@@ -1296,8 +1297,6 @@ Not ready	Não pronto
 On the game's page, in place of PLAY.	Na página do jogo, em vez de JOGAR.
 On the portal: {}	No portal: {}
 Online play needs the same edition of the disc on both computers, for example both USA.	Para jogar online é precisa a mesma edição do disco nos dois computadores, por exemplo USA em ambos.
-Online: you join your friend's room · Change	Online: entras na sala do teu amigo · Alterar
-Online: you open a room for a friend · Change	Online: abres uma sala para um amigo · Alterar
 Open my router automatically	Abrir o meu router automaticamente
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Abrir o meu router automaticamente" envia um pedido ao router através de UPnP ou NAT-PMP.
 Open or join a room again to play.	Abre ou entra numa sala novamente para jogar.

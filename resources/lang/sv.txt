@@ -1263,6 +1263,7 @@ Join	Gå med
 Leave	Lämna
 Online	Online
 Online with {}	Online med {}
+Online · {}	Online · {}
 A player couldn't join: {}	En spelare kunde inte gå med: {}
 Both choose the same game, then try again.	Välj båda samma spel och försök igen.
 Both update the launcher in Settings, then try again.	Uppdatera båda startprogrammet i Inställningar och försök igen.
@@ -1297,8 +1298,6 @@ Not ready	Inte redo
 On the game's page, in place of PLAY.	På spelets sida, i stället för SPELA.
 On the portal: {}	På portalen: {}
 Online play needs the same edition of the disc on both computers, for example both USA.	Onlinespel kräver samma skivutgåva på båda datorerna, till exempel USA på båda.
-Online: you join your friend's room · Change	Online: du går med i din väns rum · Ändra
-Online: you open a room for a friend · Change	Online: du öppnar ett rum för en vän · Ändra
 Open my router automatically	Öppna min router automatiskt
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Öppna min router automatiskt" skickar en förfrågan till routern med UPnP eller NAT-PMP.
 Open or join a room again to play.	Öppna eller gå med i ett rum igen för att spela.

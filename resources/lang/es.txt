@@ -1262,6 +1262,7 @@ Join	Unirse
 Leave	Salir
 Online	En línea
 Online with {}	En línea con {}
+Online · {}	En línea · {}
 A player couldn't join: {}	Un jugador no pudo unirse: {}
 Both choose the same game, then try again.	Elegid ambos el mismo juego y volved a intentarlo.
 Both update the launcher in Settings, then try again.	Actualizad ambos el lanzador en Ajustes y volved a intentarlo.
@@ -1296,8 +1297,6 @@ Not ready	No listo
 On the game's page, in place of PLAY.	En la página del juego, en lugar de JUGAR.
 On the portal: {}	En el portal: {}
 Online play needs the same edition of the disc on both computers, for example both USA.	Para jugar en línea, los dos ordenadores necesitan la misma edición del disco, por ejemplo USA en ambos.
-Online: you join your friend's room · Change	En línea: te unes a la sala de tu amigo · Cambiar
-Online: you open a room for a friend · Change	En línea: abres una sala para un amigo · Cambiar
 Open my router automatically	Abrir mi rúter automáticamente
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Abrir mi rúter automáticamente" envía una solicitud a tu rúter mediante UPnP o NAT-PMP.
 Open or join a room again to play.	Vuelve a abrir una sala o a unirte a una para jugar.

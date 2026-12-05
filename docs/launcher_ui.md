@@ -757,7 +757,7 @@ The portal column narrows from 400 to 264 points at small window sizes; longer n
 
 - **Ready**: the logo or name, Ready to play (with the recorded play time and last-played date when available), Play,
   a separate settings button, and only the controller picker below: "Controller" in Caption over a select-styled button
-  as wide as the main action (`spread`; a pad's long name trimmed in its middle), its menu opening above it. The top right has the music, the chests and the achievements, `Normal` high as the gear (`overArt`): the speaker a `square` IconButton, the others Secondary Buttons ("12 / 40" by a trophy; "Chests · 4" by a chest). The disc
+  as wide as the main action (`spread`; a pad's long name trimmed in its middle), its menu opening above it. The top right has, from the left, the chests, Online, the achievements and the music, `Normal` high as the gear (`overArt`): the speaker a `square` IconButton, the others Secondary Buttons ("Chests · 4" by a chest; "Online", or "Online · Host", with a chevron; "12 / 40" by a trophy). The disc
   is changed in the game's settings; Change disc... shows here only for a damaged disc (without one, Choose disc).
 - **Needs a disc**: Needs your disc (the sidebar's words), Choose disc and settings; the hint explains window-wide .iso dropping and local
   reading. The right card gives Choose your disc, Install (the existing time and space estimates), and Play.
@@ -899,8 +899,8 @@ with the other game shown meanwhile, then a failed build: `ArkeyanLauncherTest` 
 
 Online play is a mode of each game, set in its settings' **Online** tab (Solo, Host, Join; the steps of the mode, its
 fields, the cross-platform switch and **Details for your router**). In Host or Join, the game page's main action reads
-**HOST A ROOM** or **JOIN A ROOM** and the status line above it names the mode and opens the tab; there is no separate
-Online button. The room page uses the settings-page column and card: two player cards of one height (the empty one with
+**HOST A ROOM** or **JOIN A ROOM**. The page's **Online** button, at the top right beside the achievements and the speaker,
+names the mode ("Online · Host") and opens a menu: the same Solo, Host, Join choice, and **Open the Online tab**. The room page uses the settings-page column and card: two player cards of one height (the empty one with
 the room code, masked until **Show**, and how far it reaches), the connection once the guest is in, and one sentence
 beside Start and Leave saying what is missing. Errors are help cards (warning edge, title, both sides' values, one action
 button). The shared controls provide mouse, keyboard and pad focus. During a session the hero reads “Online with <pseudo>”.
@@ -973,7 +973,7 @@ them and saves them, the launcher never edits a save.
   purchased tiers), and Bronze, Silver and Gold Mystery Chests (the portal toy's).
 - **At most 99 chests**: the pile and the waiting chests together. Room left = 99 - pile - waiting; the game checks the limit again
   against its pile when it adds them (chests earned since count).
-- **The game page** (Play): a Pill "Chests · 4" (just "Chests" before the game read a pile) at its top right, left of the achievements and
+- **The game page** (Play): a Pill "Chests · 4" (just "Chests" before the game read a pile) at its top right, left of Online, the achievements and
   the music; shown when the disc is ready, also while the game runs. A click opens the Chests page.
 - **The Chests page** (`ui/chests_page.cpp`; `Page::Chests`, a game sub-page like the achievements: B or Back returns to the game page):
   one card, "Imaginite chests" over "Save slot 1 · 4 in the pile · Room for 95 more", then one Slider per kind (each up to what the others

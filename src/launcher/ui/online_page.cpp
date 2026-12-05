@@ -831,6 +831,39 @@ namespace launcher_ui
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
     }
 
+    void App::DrawOnlineMode(const char* id, float width)
+    {
+        auto settings = online::ReadGameOnline(m_config, m_s->game.id);
+        const char* modes[] = { Tr("Solo"), Tr("Host"), Tr("Join") };
+        int mode = int(settings.mode);
+        if (!ui::Segmented(id, modes, &mode, width))
+            return;
+        settings.mode = online::Mode(mode);
+        online::WriteGameOnline(m_config, m_s->game.id, settings);
+        if (!SaveConfig())
+            Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+    }
+
+    void App::DrawOnlineMenu(const char* id)
+    {
+        ImGui::SetNextWindowSize(ImVec2(OnlineMenuWidth, 0));
+        if (!ui::BeginMenu(id))
+            return;
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ui::space::S, ui::space::S));
+        ImGui::Indent(ui::space::XS);
+        const float width = ImGui::GetContentRegionAvail().x - ui::space::XS;
+        ui::Text(ui::TextStyle::Caption, Tr("Play with a friend over the internet, each on your own computer."),
+            ui::color::InkSoft, width);
+        ui::Text(ui::TextStyle::Body, Tr("How PLAY starts the game"), ui::color::Ink, width);
+        DrawOnlineMode("##onlinemenumodes", width);
+        ImGui::Dummy(ImVec2(0, 0)); // the spacing above the tab's row
+        ImGui::Unindent(ui::space::XS);
+        ImGui::PopStyleVar();
+        if (ui::MenuItem(Tr("Open the Online tab"), { .icon = ui::Icon::Gear }))
+            OpenOnlineTab();
+        ui::EndMenu();
+    }
+
     void App::OpenOnlineTab()
     {
         m_gameTab = GameTab::Online;
@@ -842,22 +875,14 @@ namespace launcher_ui
         using online::Mode;
         auto& room = m_online;
         LoadOnlineFields();
-        auto settings = online::ReadGameOnline(m_config, m_s->game.id);
         ui::SectionHeader(Tr("Online"), Tr("Play with a friend over the internet, each on your own computer."), false);
         if (ui::BeginSettings("##onlinemode"))
         {
             ui::SettingRow(Tr("How PLAY starts the game"));
-            const char* modes[] = { Tr("Solo"), Tr("Host"), Tr("Join") };
-            int mode = int(settings.mode);
-            if (ui::Segmented("##onlinemodes", modes, &mode))
-            {
-                settings.mode = Mode(mode);
-                online::WriteGameOnline(m_config, m_s->game.id, settings);
-                if (!SaveConfig())
-                    Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
-            }
+            DrawOnlineMode("##onlinemodes");
             ui::EndSettings();
         }
+        auto settings = online::ReadGameOnline(m_config, m_s->game.id);
 
         const float width = ImGui::GetContentRegionAvail().x;
         if (settings.mode == Mode::Solo)
@@ -1872,6 +1897,7 @@ namespace launcher_ui
                 m_s->disc = DiscState::Ready;
                 m_s->installed.runtime = "display-only";
                 m_s->skipUpdate = true;
+                m_testOnlineMenu = step == 1; // Host with its Online menu open
                 m_testShot = step == 1 ? "online-game-host" : "online-game-join";
             }
             else
