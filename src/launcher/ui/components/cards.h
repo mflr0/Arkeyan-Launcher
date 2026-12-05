@@ -55,6 +55,7 @@ namespace ui
         ImVec2 artSize;
         float artDim = 0;
         unsigned fill = 0; // the game's colour
+        std::function<void(ImVec2 at, ImVec2 size)> logo; // the disc's logo, on the painting
         const char* name = "";
         const char* state = "";
         Status status = Status::Neutral;

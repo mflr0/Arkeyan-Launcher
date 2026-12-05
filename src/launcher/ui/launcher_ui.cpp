@@ -1895,10 +1895,18 @@ namespace launcher_ui
         }
     }
 
-    // The game's tile: its initials on its colour, on the ink line (at most GameTile across, centred in the box); a game
-    // not out yet: faded, no ink.
+    // The game's logo (with "Skylanders" on it) once its disc has been read, else its tile: its initials on its colour, on
+    // the ink line (at most GameTile across); a game not out yet: faded, no ink. Centred in the box.
     void App::DrawGameMark(ImDrawList* draw, const LauncherGameEntry& entry, ImVec2 at, ImVec2 size)
     {
+        const ArtTexture* logo =
+            entry.enabled ? CachedArt(entry.id, LauncherAssets::Role::Logo, int(size.x * 2.5f)) : nullptr;
+        if (logo != nullptr)
+        {
+            const float h = std::min(size.y, size.x * GameLogoH / GameLogoW);
+            DrawLogo(draw, *logo, ImVec2(at.x, at.y + (size.y - h) / 2), ImVec2(size.x, h), 1, false);
+            return;
+        }
         const float side = std::min({ size.x, size.y, GameTile });
         const ImVec2 min(std::round(at.x + (size.x - side) / 2), std::round(at.y + (size.y - side) / 2)),
             max(min.x + side, min.y + side), centre((min.x + max.x) / 2, (min.y + max.y) / 2);
@@ -2021,14 +2029,14 @@ namespace launcher_ui
             options.subtitle = line.text.c_str();
             options.status = &status;
             options.statusIcon = IconOf(line.state);
-            options.leadWidth = GameTile;
+            options.leadWidth = GameLogoW;
             options.exactHeight = gameRowH;
             options.note = version.empty() ? nullptr : version.c_str();
             options.selected = selected;
             options.selectedColor = ReadableAccent(entry.id, 3.0f); // the game's colour, bright enough on the sidebar
             options.progress = line.progress;
             options.progressColor = StyleOf(entry.id).fill;
-            options.imageWidth = GameTile;
+            options.imageWidth = GameLogoW;
             options.image = [&](ImDrawList* list, ImVec2 at, ImVec2 box) { DrawGameMark(list, entry, at, box); };
             if (ui::ListRow(entry.name, options) && !m_uninstalled)
             {
@@ -2053,7 +2061,7 @@ namespace launcher_ui
             ui::ListRowOptions options;
             options.trailing = count.c_str();
             options.icon = open ? ui::Icon::ChevronDown : ui::Icon::ChevronRight;
-            options.leadWidth = GameTile;
+            options.leadWidth = GameLogoW;
             options.dim = true;
             if (ui::ListRow(Tr("Coming later"), options))
             {
@@ -2068,7 +2076,7 @@ namespace launcher_ui
                     game.disabled = true;
                     game.dim = true;
                     game.imageWidth = ui::height::Small;
-                    game.leadWidth = GameTile;
+                    game.leadWidth = GameLogoW;
                     game.image = [&](ImDrawList* list, ImVec2 at, ImVec2 box) {
                         DrawGameMark(list, *entry, at, ImVec2(ui::height::Small, std::min(box.y, ui::height::Small)));
                     };
@@ -2085,8 +2093,8 @@ namespace launcher_ui
         ImGui::SetCursorPosY(ImGui::GetWindowHeight() - ui::space::L - footer);
         {
             ui::ListRowOptions options;
-            options.icon = ui::Icon::Star;
-            options.leadWidth = GameTile;
+            options.icon = ui::Icon::Chest;
+            options.leadWidth = GameLogoW;
             options.selected = m_page == Page::Collection;
             if (ui::ListRow(Tr("Collection"), options))
                 GoTo(options.selected ? m_backPage : Page::Collection);
@@ -2096,7 +2104,7 @@ namespace launcher_ui
         {
             ui::ListRowOptions options;
             options.icon = ui::Icon::Gear;
-            options.leadWidth = GameTile;
+            options.leadWidth = GameLogoW;
             options.selected = m_page == Page::Settings;
             if (ui::ListRow(Tr("Settings"), options))
                 GoTo(options.selected ? m_backPage : Page::Settings);
@@ -2388,6 +2396,9 @@ namespace launcher_ui
                 card.artDim = ArtDim;
             }
             card.fill = StyleOf(entry.id).fill; // until its disc is read
+            if (const ArtTexture* logo = CachedArt(entry.id, LauncherAssets::Role::Logo, 640))
+                card.logo = [&, logo](
+                                ImVec2 logoAt, ImVec2 logoSize) { DrawLogo(draw, *logo, logoAt, logoSize, 1, false); };
             card.name = GameName(entry.id, GameNameForm::Short);
             const SlotLine line = SlotStatus(&SlotFor(*FindGame(entry.id)));
             card.state = line.text.c_str();

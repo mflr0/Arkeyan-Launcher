@@ -766,7 +766,7 @@ namespace launcher_ui
         // A logo inside `size` at `at` (centred, aspect kept), with a soft shadow; `alpha` 0..1.
         void DrawLogo(
             ImDrawList* draw, const ArtTexture& logo, ImVec2 at, ImVec2 size, float alpha = 1, bool shadow = true);
-        // A game's mark in a sidebar row: its logo once its disc was read, else its initial on its colour.
+        // A game's mark in a sidebar row: its logo once its disc was read, else its tile (its initials on its colour).
         void DrawGameMark(ImDrawList* draw, const LauncherGameEntry& entry, ImVec2 at, ImVec2 size);
         // The logo's arrival on the game page: 0 when it starts falling, 1 once landed (always 1 with reduced motion).
         float LogoDrop();

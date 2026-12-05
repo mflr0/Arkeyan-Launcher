@@ -159,6 +159,10 @@ namespace ui
         else
             draw->AddRectFilled(min, stripEnd, Col(options.fill), radius::Card, ImDrawFlags_RoundCornersTop);
         draw->AddLine(ImVec2(min.x, stripEnd.y), stripEnd, Col(color::InkLine), stroke::Ink);
+        // The disc's logo on its painting: 76 % of the card's width, the strip's height less S above and below.
+        if (const float logoW = std::round(size.x * 0.76f), logoH = stripEnd.y - min.y - 2 * space::S;
+            options.logo && logoH > 0)
+            options.logo(ImVec2(min.x + std::round((size.x - logoW) / 2), min.y + space::S), ImVec2(logoW, logoH));
 
         // The name, then the state: its icon and its words, on the name's left edge.
         const float x = min.x + space::M, textW = size.x - 2 * space::M;

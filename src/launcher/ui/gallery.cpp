@@ -466,7 +466,7 @@ namespace launcher_ui
             installing.selected = true;
             installing.progress = 0.92f;
             installing.progressColor = StyleOf("trapteam").fill;
-            installing.imageWidth = GameTile; // the tile's place
+            installing.imageWidth = GameLogoW; // the logo's place
             installing.image = [](ImDrawList* draw, ImVec2 at, ImVec2 size) {
                 draw->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), ui::Col(ui::color::Dim), ui::radius::Control);
             };

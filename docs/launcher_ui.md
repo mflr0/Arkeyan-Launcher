@@ -192,7 +192,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 | | |
 |---|---|
 | When | Home's two big pieces (`components/cards.h`): `HeroCard`, the next step at the top; `GameCard`, one game in the grid. |
-| API | `ImVec2 ui::HeroCard(at, size, actionSize, HeroCardOptions{art, artSize, artDim, heading, series, name, sentence, logo, detail})` draws the card and returns where the caller puts the action (`actionSize` big): under the words when the card is tall enough for them and a `NameMinSize` name, else at the card's right, centred. Over the painting cropped to the card (else the night sky), a shade from the left; then the heading (Caption bold), "Skylanders" and the game's name in Bungee (at most 48, fitted), or the disc's logo (`logo`, at most 96 high), or a sentence; then `detail`. `HeroCardMinHeight()`, `HeroCardMaxHeight` 248. `GameCardButton(id, at, size)` is the item (a stop, a hand under the pointer); `DrawGameCard(at, size, state, GameCardOptions{art, artSize, artDim, fill, name, state, status, stateIcon})` the painting in a strip (else the game's `fill`), an ink rule, then the band (`GameCardBandHeight()`): the name in Body bold and the state's icon and words in Caption. |
+| API | `ImVec2 ui::HeroCard(at, size, actionSize, HeroCardOptions{art, artSize, artDim, heading, series, name, sentence, logo, detail})` draws the card and returns where the caller puts the action (`actionSize` big): under the words when the card is tall enough for them and a `NameMinSize` name, else at the card's right, centred. Over the painting cropped to the card (else the night sky), a shade from the left; then the heading (Caption bold), "Skylanders" and the game's name in Bungee (at most 48, fitted), or the disc's logo (`logo`, at most 96 high), or a sentence; then `detail`. `HeroCardMinHeight()`, `HeroCardMaxHeight` 248. `GameCardButton(id, at, size)` is the item (a stop, a hand under the pointer); `DrawGameCard(at, size, state, GameCardOptions{art, artSize, artDim, fill, logo, name, state, status, stateIcon})` the painting in a strip (else the game's `fill`) with the disc's logo on it (`logo`: 76 % of the card's width, the strip's height less S above and below), an ink rule, then the band (`GameCardBandHeight()`): the name in Body bold and the state's icon and words in Caption. |
 | States | Both on the ink line. GameCard: under the pointer it rises 2 points from its ink; focus ring; pressed opens the game. |
 
 ### Button
@@ -297,7 +297,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 | | |
 |---|---|
 | When | One row of a list or a menu-like page: a backup, a trashed figure, a setting that opens a page, a game. |
-| API | `bool ui::ListRow(title, ListRowOptions{subtitle, trailing, icon, chevron, selected, disabled, width, image, imageWidth, note, status, statusIcon, leadWidth, progress, progressColor, dim})`; `Normal` high, `Large` with a subtitle; the whole row is pressable. `image` draws a picture at the row's left, `imageWidth` wide and the row's height less `XXS` above and below (a game's logo, a figure's). `leadWidth`: the leading column (the icon or the image centred in it), one per list, so every row's title starts on one edge. `status`: the subtitle's state, its icon (`statusIcon`, else the status's) on the subtitle's line, at the title's left edge, centred on its capitals. One line: the title's capitals on the row's middle; two: the title and the subtitle centred as a block; `trailing` on the title's baseline. `progress` (an install running): a bar on the row's bottom edge, across the row between its round corners, in `progressColor`; under the text's column it read as the subtitle's underline. |
+| API | `bool ui::ListRow(title, ListRowOptions{subtitle, trailing, icon, chevron, selected, disabled, width, image, imageWidth, note, status, statusIcon, leadWidth, progress, progressColor, dim})`; `Normal` high, `Large` with a subtitle; the whole row is pressable. `image` draws a picture at the row's left, `imageWidth` wide and the row's height less `XXS` above and below (a game's logo, a figure's). `leadWidth`: the leading column (the icon or the image centred in it), one per list, so every row's title starts on one edge. `status`: the subtitle's state, its icon (`statusIcon`, else the status's) on the subtitle's line, at the title's left edge, centred on its capitals. One line: the title's capitals on the row's middle; two: the title and the subtitle centred as a block; `trailing` on the title's baseline. A title too long for its room is set smaller first (down to Caption, on its baseline), then cut. `progress` (an install running): a bar on the row's bottom edge, across the row between its round corners, in `progressColor`; under the text's column it read as the subtitle's underline. |
 | States | Hover, pressed, focus ring, disabled; selected: the raised grey, a hairline round it and the bar on its left edge, away from its corners (`selectedColor`: a game's row has its colour, else the accent). Title and subtitle are cut with "..." before the trailing part. |
 
 ### Settings rows
@@ -409,7 +409,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 Phase B applies these on every screen it touches.
 - **One fold, one dropdown, one menu**, the same in the launcher's settings, a game's and the dialogs: content that unfolds
   in place is a Disclosure (never a chevron Button or a ListRow), one choice among many a Select, a list of actions a Menu.
-- **A game's colour**: its sidebar tile is its `GameStyle::fill`, the initials in Bungee, white or dark, whichever reads. On
+- **A game's colour**: its sidebar tile (before its disc is read) is its `GameStyle::fill`, the initials in Bungee, white or dark, whichever reads. On
   that game's pages the selected tab's
   line, the step in progress, the progress bars and the focus ring wear it too (`Context::accent`); switches, sliders and
   primary buttons keep the launcher's blue.
@@ -724,15 +724,17 @@ every game shows its real state and art at once ("Update all" on the Games headi
      `LAUNCHER_VERSION`: `LauncherVersion()`; a Beta badge beside it on a test build); then the profile's row and, S below,
      "Your games"; all on the rows' content edge. The name is Home's link for the pointer (a hand on it), not a keyboard or
      pad stop: no ring.
-   - The playable games as rows, then one "Coming later" row for the others. Each game has its **tile** in the row's left
-     column (`GameTile` 40, `radius::Control`): its colour on the ink line, its initials in Bungee (SA, G, SF, SC, SR); a
-     game coming later: faded, no ink.
+   - The playable games as rows, then one "Coming later" row for the others. Each game has its **disc's logo** in the row's
+     left column (`GameLogoW` x `GameLogoH`, 72 x 38) once the disc is read, else its **tile** (`GameTile` 40,
+     `radius::Control`): its colour on the ink line, its initials in Bungee (SA, G, SF, SC, SR); a game coming later: faded,
+     no ink.
    - The name, then under it the game's state: **its icon and its words on one line** (`IconOf(SlotState)`, "A game's
      states", below), the icon at the name's left edge, centred on the words' capitals. The selected game's row has the
      bar in its colour while its Play page is open (Collection and Settings: the accent).
-   - Every row has the same leading column (`GameTile` wide: the tile, the chevron of "Coming later", the
+   - Every row has the same leading column (`GameLogoW` wide: the logo or the tile, the chevron of "Coming later", the
      icons of Collection and Settings centred in it): all the titles start on one edge.
-   - Collection and Settings at the bottom (sentence case), rows with an icon, L from the window's foot.
+   - Collection and Settings at the bottom (sentence case), rows with an icon (a chest, `Icon::Chest`, drawn: Lucide has
+     none; also on "Open the Toy Box"; a gear), L from the window's foot.
    - Rows are reachable with the keyboard and the pad like the others.
    - In the smallest window the games' rows shrink (from `Large` down to `Normal` + XS), so the list and its Coming later
      row fit without scrolling.
@@ -1063,7 +1065,7 @@ page backdrops and logos are read, decoded, cropped and shrunk on one thread of 
 (`App::UploadPictures`), so opening the Collection or scrolling a long shelf never waits for the disk. The newest request
 runs first: what was just scrolled into view.
 - **While a picture is not ready** the card shows its own fill (no picture, no initials), the Play page its night sky,
-  the sidebar the game's initials; the picture **fades in** over 150 ms when it arrives (`FadeIn`), at once with reduced
+  the sidebar the game's tile; the picture **fades in** over 150 ms when it arrives (`FadeIn`), at once with reduced
   motion. A swapper waits for its joined picture instead of showing the top first.
 - **Keys:** a figure's picture is kept by toy, variant, kind and use (icon, picture, swapper), not by file, so a card
   already drawn neither reads its file nor looks its path up again; the disc's pictures arriving (`ClearIcons`,

@@ -1335,7 +1335,7 @@ namespace launcher_ui
         ImGui::SetCursorScreenPos(ImVec2(at.x + ui::space::M, openY));
         if (ui::Button(live ? Tr("Toy Box window") : Tr("Open the Toy Box"),
                 { .kind = ui::ButtonKind::Secondary,
-                    .icon = live ? ui::Icon::External : ui::Icon::Star,
+                    .icon = live ? ui::Icon::External : ui::Icon::Chest,
                     .width = size.x - 2 * ui::space::M,
                     .overArt = true,
                     .tooltip = live ? Tr("The Toy Box in its own window, to keep beside the game") : nullptr }))

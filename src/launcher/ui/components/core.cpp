@@ -333,7 +333,8 @@ namespace ui
             case Icon::Trophy: return lucide::Trophy;
             case Icon::External: return lucide::ExternalLink;
             case Icon::Stop:
-            case Icon::Monitor: break;
+            case Icon::Monitor:
+            case Icon::Chest: break;
             case Icon::Sound: return lucide::Volume2;
             case Icon::Muted: return lucide::VolumeX;
             case Icon::Reset: return lucide::RotateCcw;
@@ -358,6 +359,23 @@ namespace ui
             draw->AddRect(point(3, 3), point(21, 17), color, size / 12, 0, size / 12);
             draw->AddLine(point(12, 17), point(12, 21), color, size / 12);
             draw->AddLine(point(8, 21), point(16, 21), color, size / 12);
+            return;
+        }
+        if (icon == Icon::Chest)
+        {
+            // One outline, its lid rounder than its foot, the seam across, the clasp on the seam. Half a point in, as AddRect
+            // draws, so the strokes sit on whole pixels.
+            const float unit = size / 24, line = size / 12;
+            const ImVec2 min(point(3, 4).x + 0.5f, point(3, 4).y + 0.5f),
+                max(point(21, 20).x - 0.5f, point(21, 20).y - 0.5f);
+            draw->PathArcTo(ImVec2(min.x + 4 * unit, min.y + 4 * unit), 4 * unit, IM_PI, 1.5f * IM_PI);
+            draw->PathArcTo(ImVec2(max.x - 4 * unit, min.y + 4 * unit), 4 * unit, 1.5f * IM_PI, 2 * IM_PI);
+            draw->PathArcTo(ImVec2(max.x - 2 * unit, max.y - 2 * unit), 2 * unit, 0, 0.5f * IM_PI);
+            draw->PathArcTo(ImVec2(min.x + 2 * unit, max.y - 2 * unit), 2 * unit, 0.5f * IM_PI, IM_PI);
+            draw->PathStroke(color, ImDrawFlags_Closed, line);
+            const float seam = point(0, 10).y + 0.5f;
+            draw->AddLine(ImVec2(min.x, seam), ImVec2(max.x, seam), color, line);
+            draw->AddRectFilled(point(10, 8), point(14, 13), color, unit);
             return;
         }
         const unsigned glyph = Glyph(icon);

@@ -91,8 +91,9 @@ namespace LauncherTheme
     inline constexpr float LogoDropMs = 300, LogoDropDistance = 44;
     inline constexpr int BackdropArtW = 1024; // the painting's width as a texture (Giants' is 1600 px)
     inline constexpr float ArtDim = 0.25f; // alpha of Scrim over every game's painting (the game page, Home's cards)
-    // The sidebar's game rows: the game's tile on the left (its initials on its colour), the name and status beside it.
-    inline constexpr float GameTile = 40;
+    // The sidebar's game rows: the logo's box on the left (until the disc is read: the game's tile, its initials on its
+    // colour), the name and status beside it.
+    inline constexpr float GameLogoW = 72, GameLogoH = 38, GameTile = 40;
 
     // ImGui widget colours and shapes for the whole window.
     void Apply(ImGuiStyle& style);

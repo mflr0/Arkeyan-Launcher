@@ -225,10 +225,15 @@ namespace ui
         // The title (and subtitle) cut with "..." before the trailing part, never under it.
         const float room = right - x;
         const unsigned titleInk = options.dim ? color::Dim : color::Ink;
-        PushText(titleStyle, titleBold);
+        // Smaller (down to Caption) before it is cut, on its baseline: SuperChargers Racing beside its logo.
+        const float titleSize = std::min(SizeOf(titleStyle),
+            std::floor(
+                std::max(type::Caption, FitSize(FontOf(titleStyle, titleBold), SizeOf(titleStyle), title, room))));
+        ImGui::PushFont(FontOf(titleStyle, titleBold), titleSize);
         const std::string shown = Ellipsize(title, room);
-        DrawText(draw, ImVec2(x, titleTop), Col(titleInk), shown.c_str());
-        PopText();
+        DrawText(draw, ImVec2(x, std::round(baseline - Baseline(titleStyle, titleBold, titleSize))), Col(titleInk),
+            shown.c_str());
+        ImGui::PopFont();
         if (options.subtitle != nullptr)
         {
             // The state's icon on the subtitle's line, centred on its capitals, at the title's left edge.
