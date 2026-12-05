@@ -78,19 +78,72 @@ namespace ui
     }
     // ---- Card ------------------------------------------------------------------------------------------------------
 
+    namespace
+    {
+        // A rounded rectangle's outline in dashes (the empty seat's dashed ring, as a card's edge).
+        void DashedRect(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding, ImU32 color, float thickness)
+        {
+            constexpr float Dash = 6, Gap = 5;
+            draw->PathRect(min, max, rounding);
+            std::vector<ImVec2> path(draw->_Path.begin(), draw->_Path.end());
+            draw->PathClear();
+            if (path.empty())
+                return;
+            path.push_back(path.front());
+            float along = 0; // into the current dash and its gap
+            for (size_t i = 1; i < path.size(); i++)
+            {
+                const ImVec2 a = path[i - 1], b = path[i];
+                const float length = std::hypot(b.x - a.x, b.y - a.y);
+                for (float t = 0; t < length;)
+                {
+                    const bool on = along < Dash;
+                    const float step = std::min(length - t, (on ? Dash : Dash + Gap) - along);
+                    if (on)
+                    {
+                        if (draw->_Path.Size == 0)
+                            draw->PathLineTo(ImLerp(a, b, t / length));
+                        draw->PathLineTo(ImLerp(a, b, (t + step) / length));
+                    }
+                    t += step;
+                    along += step;
+                    if (on && along >= Dash)
+                        draw->PathStroke(color, 0, thickness);
+                    if (along >= Dash + Gap)
+                        along = 0;
+                }
+            }
+            draw->PathStroke(color, 0, thickness);
+        }
+    }
+
     void BeginCard(const char* id, ImVec2 size, const CardOptions& options)
     {
         const Elevation& level = elevation::Card;
-        ImGui::PushStyleColor(ImGuiCol_ChildBg,
-            options.inset ? LauncherTheme::Rgb(color::Inset) : LauncherTheme::Rgb(level.fill, level.fillAlpha));
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, options.dashed  ? IM_COL32(0, 0, 0, 0)
+                                                : options.inset ? LauncherTheme::Rgb(color::Inset)
+                                                                : LauncherTheme::Rgb(level.fill, level.fillAlpha));
         ImGui::PushStyleColor(ImGuiCol_Border, LauncherTheme::Rgb(options.edge != 0 ? options.edge : color::Hairline));
-        ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, options.panel ? radius::Panel : radius::Card);
-        ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, options.inset ? 0.0f : level.border);
+        const float rounding = options.panel ? radius::Panel : radius::Card;
+        ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, rounding);
+        ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, options.inset || options.dashed ? 0.0f : level.border);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(options.padding, options.padding));
         ImGui::BeginChild(id, size,
             ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding | ImGuiChildFlags_NavFlattened |
                 options.flags);
         ImGui::SetScrollX(0.0f);
+        if (options.dashed)
+        {
+            // The child's clip leaves out half its padding: the edge is drawn with the whole window's.
+            const ImVec2 min = ImGui::GetWindowPos(),
+                         max(min.x + ImGui::GetWindowWidth(), min.y + ImGui::GetWindowHeight());
+            ImDrawList* draw = ImGui::GetWindowDrawList();
+            draw->PushClipRect(min, max);
+            const float half = stroke::Edge / 2;
+            DashedRect(draw, ImVec2(min.x + half, min.y + half), ImVec2(max.x - half, max.y - half), rounding,
+                Col(color::Edge), stroke::Edge);
+            draw->PopClipRect();
+        }
     }
 
     void EndCard()

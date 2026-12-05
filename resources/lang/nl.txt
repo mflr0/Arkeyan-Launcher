@@ -1247,7 +1247,6 @@ Couldn't read your picture; choose it again in your profile.	Je afbeelding kon n
 Couldn't read your saves; check that their folder is accessible.	Je opgeslagen spellen konden niet worden gelezen; controleer de toegang tot de map.
 Couldn't restore the session's saves or figures; check the data folder and restart.	De opgeslagen spellen of figuren van de sessie konden niet worden hersteld; controleer de gegevensmap en start opnieuw.
 Couldn't start the online game; check your game installation and try again.	Het onlinespel kon niet starten; controleer de spelinstallatie en probeer het opnieuw.
-Game default	Spelstandaard
 Host	Hosten
 Join	Deelnemen
 Leave	Verlaten
@@ -1263,8 +1262,9 @@ Check that you both have the same game, disc and launcher.	Controleer of jullie 
 Check that your friend's room is open: they pressed HOST A ROOM.	Controleer of de kamer van je vriend open is: je vriend heeft op KAMER HOSTEN gedrukt.
 Choose figures	Figuren kiezen
 Choose your figures and press I'm ready. Your friend starts the game.	Kies je figuren en druk op "Ik ben klaar". Je vriend start het spel.
-Connection: {} · {} ms · input delay 1 frame	Verbinding: {} · {} ms · invoervertraging 1 frame
-Connection: {} · {} ms · input delay {} frames	Verbinding: {} · {} ms · invoervertraging {} frames
+Connection	Verbinding
+{} ms round trip · input delay 1 frame	{} ms heen en terug · invoervertraging 1 frame
+{} ms round trip · input delay {} frames	{} ms heen en terug · invoervertraging {} frames
 Cross-platform sessions	Sessies tussen systemen
 Details for your router	Details voor je router
 Everyone is ready: press Start.	Iedereen is klaar: druk op Starten.
@@ -1287,7 +1287,8 @@ No figures on the portal yet	Nog geen figuren op de portal
 Not in the same home? Their router may block it: their room shows them how to fix it.	Niet in hetzelfde huis? De router van je vriend kan de verbinding blokkeren: in de kamer staat hoe je vriend dit kan oplossen.
 Not ready	Niet klaar
 On the game's page, in place of PLAY.	Op de spelpagina, in plaats van PLAY.
-On the portal: {}	Op de portal: {}
+On your portal	Op jouw portal
+On their portal	Op hun portal
 Online play needs the same edition of the disc on both computers, for example both USA.	Voor online spelen is op beide computers dezelfde schijfeditie nodig, bijvoorbeeld allebei USA.
 Open my router automatically	Mijn router automatisch openen
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Mijn router automatisch openen" vraagt je router om toegang via UPnP of NAT-PMP.
@@ -1334,7 +1335,7 @@ Your game versions differ	Jullie spelversies verschillen
 Your games don't match	Jullie spellen komen niet overeen
 Your launchers aren't the same version	Jullie launcherversies verschillen
 Your router lets friends in from anywhere.	Je router laat vrienden van overal binnen.
-slow	traag
+Slow	Traag
 Port	Poort
 Start	Starten
 The connection failed; open or join a room again.	De verbinding is mislukt; open een kamer of neem opnieuw deel.
@@ -1351,7 +1352,9 @@ Your room	Jouw kamer
 Your rooms aren't compatible; update both launchers.	Jullie kamers zijn niet compatibel; werk beide launchers bij.
 Your saves exceed 64 MB; remove unused saves first.	Je opgeslagen spellen zijn groter dan 64 MB; verwijder eerst ongebruikte spellen.
 Your systems differ; both players must allow cross-platform sessions.	Jullie systemen verschillen; sta allebei sessies tussen systemen toe.
-{} FPS · Text: {} · Voices: {}	{} FPS · Tekst: {} · Stemmen: {}
+Your game: {} FPS	Jouw spel: {} FPS
+Your game: {} FPS · text and voices in {}	Jouw spel: {} FPS · tekst en stemmen in {}
+Your game: {} FPS · text in {}, voices in {}	Jouw spel: {} FPS · tekst in {}, stemmen in {}
 This port isn't valid; choose a number from 1 to 65535.	Deze poort is ongeldig; kies een getal van 1 tot 65535.
 The games lost sync; reopen the room and try again	De spellen lopen niet meer gelijk; open de kamer opnieuw en probeer het nog eens
 Your frame rates differ; choose the same frame rate	Jullie beeldsnelheden verschillen; kies dezelfde beeldsnelheid
@@ -1374,7 +1377,6 @@ Your router didn't let your friend in by itself, so a friend elsewhere can't joi
 Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 too.	Je router ging niet open, dus deze code gebruikt IPv6. Het werkt als het internet van je vriend ook IPv6 heeft.
 Your router isn't opened automatically: to join over the internet, a friend elsewhere needs the port opened.	Je router wordt niet automatisch geopend: om via internet deel te nemen, moet voor een vriend elders de poort open staan.
 {} (you)	{} (jij)
-Not ready yet: choosing their figures	Nog niet klaar: kiest de figuren
 A room code is needed	Een kamercode is nodig
 An address alone can't open a room any more: ask your friend for the room code.	Met alleen een adres kun je geen kamer meer openen: vraag je vriend om de kamercode.
 Copy the whole room code from your friend's room: letters and digits in groups of four.	Kopieer de hele kamercode van je vriend: letters en cijfers in groepjes van vier.
@@ -1390,9 +1392,9 @@ Your game stopped during the session. Play together again from where you saved.	
 {}'s PC played this game at about {} FPS: the session will go at that pace.	De pc van {} speelde dit spel op ongeveer {} FPS: de sessie gaat in dat tempo.
 This connection is very slow: the game will be slow to answer your buttons.	Deze verbinding is erg traag: het spel reageert traag op je knoppen.
 Your PC played this game at about {} FPS: the session will go at that pace.	Je pc speelde dit spel op ongeveer {} FPS: de sessie gaat in dat tempo.
-perfect	perfect
-playable	speelbaar
-very slow	erg traag
+Perfect	Perfect
+Playable	Speelbaar
+Very slow	Erg traag
 Testing the connection with your friend...	De verbinding met je vriend wordt getest...
 The round trip varies by {} ms: the input delay grows to absorb it.	De reactietijd schommelt {} ms: de invoervertraging groeit om dat op te vangen.
 

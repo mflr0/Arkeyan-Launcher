@@ -21,8 +21,9 @@ session. On the game page, PLAY then reads **HOST A ROOM** or **JOIN A ROOM**, a
 
 ## The room
 
-The host's room shows two cards side by side, the same height. The empty one invites: the room code to send (hidden
-until **Show**; **Copy** works either way) and how far it reaches (see "Room codes"). When a friend elsewhere cannot get
+The host's room shows two cards side by side, the same height. The empty one, a dashed outline, invites: the room code
+to send in an inset field (hidden until **Show**; **Copy** works either way), the paths it holds, how far it reaches (a
+check when a friend anywhere gets in; see "Room codes") and a reminder to share it only with that friend. When a friend elsewhere cannot get
 in, **How to fix it** gives the ways: forward the port (UDP) in the router's settings
 (when the router refused or automatic opening is off), or a virtual network on both computers.
 There is one room code for every path. Opening the router and finding the public address take a few seconds; the
@@ -35,17 +36,22 @@ the resolved endpoint is added to the same room code. Share the code only with t
 The line below it names the paths it holds: home, internet and recognised virtual networks. A public address the
 router did not open stays in the code as a try, but the line does not promise the internet then.
 
-Each player's card shows their name (yours followed by "(you)"), picture, colour, role, readiness and the figures on
-their portal, with **Choose figures** and, once both are in, **I'm ready**. Choose figures opens a picker in the
+Each player's card shows their name (yours followed by "(you)"), picture, colour and role, a **Ready** or **Not ready**
+pill at its top right, and one row per figure on their portal (its initial in a round token, its name, its seat), with
+**Choose figures** and, once both are in, **I'm ready** at the card's foot. Choose figures opens a picker in the
 room, showing only the active profile's figures compatible with this game and seat. Each player chooses their own
 Skylander, including both halves of a swapper; the host also chooses the shared item and adventure pack. The picker
 writes the same portal seats as Collection. Escape or B closes it. With no compatible figures, **Add a figure** opens
 Collection's add flow while keeping the room open. Each player brings their own Player 1 figures; the host also
-brings the shared figures. The guest's figures occupy Player 2's seats in the game. The connection (good, fair or slow,
-the round trip and the input delay) appears once the guest is in; the host's frame rate and game languages head the room.
-Beside **Start** (host only) and **Leave**, one sentence says what the room waits for. **Leave** closes the room.
+brings the shared figures. The guest's figures occupy Player 2's seats in the game. A **Connection** row (the round trip
+and the input delay, with a Perfect, Playable, Slow or Very slow pill; a loader while the first test runs) appears once
+the guest is in. A muted line above the card names the game both run, the host's frame rate and game languages ("Your
+game: 30 FPS · text and voices in English"). Under a hairline, one sentence says what the room waits for, with **Leave**
+and **Start** (host only) at the right. **Leave** closes the room.
 Back, sidebar navigation and LB/RB keep it open, including when browsing another game, Collection or Settings. While a room is open, the profile row in the sidebar shows the room instead of "Change profile" and returns to
-the room's game and Online page; that line shows waiting, connecting, friend present, readiness or starting. A refused guest leaves a notice in the host's room.
+the room's game and Online page; that line shows waiting, connecting, friend present, readiness or starting, after a
+grey turning loader while the room waits for the friend, a green check once both are ready, the info icon when the
+friend waits for you and the warning icon when something in the room needs fixing. A refused guest leaves a notice in the host's room.
 
 Away from the room, toasts announce a friend joining, becoming ready or leaving, the host starting, and a room ending
 with its reason. The room keeps polling on every page; a session started by the host launches from any page.

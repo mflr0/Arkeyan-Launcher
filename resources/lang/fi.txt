@@ -1248,7 +1248,6 @@ Couldn't read your picture; choose it again in your profile.	Kuvaasi ei voitu lu
 Couldn't read your saves; check that their folder is accessible.	Tallennuksiasi ei voitu lukea; tarkista, että niiden kansioon on pääsy.
 Couldn't restore the session's saves or figures; check the data folder and restart.	Pelin tallennuksia tai hahmoja ei voitu palauttaa; tarkista datakansio ja käynnistä uudelleen.
 Couldn't start the online game; check your game installation and try again.	Verkkopeliä ei voitu käynnistää; tarkista pelin asennus ja yritä uudelleen.
-Game default	Pelin oletus
 Host	Isännöi
 Join	Liity
 Leave	Poistu
@@ -1264,8 +1263,9 @@ Check that you both have the same game, disc and launcher.	Tarkistakaa, että te
 Check that your friend's room is open: they pressed HOST A ROOM.	Tarkista, että ystäväsi huone on auki: hän on painanut ISÄNNÖI HUONETTA.
 Choose figures	Valitse hahmot
 Choose your figures and press I'm ready. Your friend starts the game.	Valitse hahmosi ja paina "Olen valmis". Ystäväsi aloittaa pelin.
-Connection: {} · {} ms · input delay 1 frame	Yhteys: {} · {} ms · syöteviive 1 ruutu
-Connection: {} · {} ms · input delay {} frames	Yhteys: {} · {} ms · syöteviive {} ruutua
+Connection	Yhteys
+{} ms round trip · input delay 1 frame	{} ms edestakainen viive · syöteviive 1 ruutu
+{} ms round trip · input delay {} frames	{} ms edestakainen viive · syöteviive {} ruutua
 Cross-platform sessions	Pelit eri järjestelmien välillä
 Details for your router	Reitittimen tiedot
 Everyone is ready: press Start.	Kaikki ovat valmiita: paina Aloita.
@@ -1288,7 +1288,8 @@ No figures on the portal yet	Portaalissa ei ole vielä hahmoja
 Not in the same home? Their router may block it: their room shows them how to fix it.	Ette ole samassa kodissa? Ystäväsi reititin voi estää yhteyden: hänen huoneensa kertoo, miten ongelman voi korjata.
 Not ready	Ei valmis
 On the game's page, in place of PLAY.	Pelin sivulla PELAA-painikkeen tilalla.
-On the portal: {}	Portaalissa: {}
+On your portal	Portaalissasi
+On their portal	Toisen portaalissa
 Online play needs the same edition of the disc on both computers, for example both USA.	Verkkopeli vaatii saman levyversion molemmilla tietokoneilla, esimerkiksi molemmilla USA.
 Open my router automatically	Avaa reitittimeni automaattisesti
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Avaa reitittimeni automaattisesti" lähettää reitittimellesi pyynnön UPnP- tai NAT-PMP-protokollalla.
@@ -1335,7 +1336,7 @@ Your game versions differ	Peliversionne eroavat
 Your games don't match	Pelinne eivät täsmää
 Your launchers aren't the same version	Käynnistysohjelmienne versiot eroavat
 Your router lets friends in from anywhere.	Reitittimesi päästää ystävät sisään mistä tahansa.
-slow	hidas
+Slow	Hidas
 Port	Portti
 Start	Aloita
 The connection failed; open or join a room again.	Yhteys epäonnistui; avaa huone tai liity uudelleen.
@@ -1352,7 +1353,9 @@ Your room	Huoneesi
 Your rooms aren't compatible; update both launchers.	Huoneenne eivät ole yhteensopivia; päivittäkää molemmat käynnistysohjelmat.
 Your saves exceed 64 MB; remove unused saves first.	Tallennuksesi ylittävät 64 Mt; poista ensin tarpeettomat tallennukset.
 Your systems differ; both players must allow cross-platform sessions.	Järjestelmänne eroavat; molempien on sallittava pelit eri järjestelmien välillä.
-{} FPS · Text: {} · Voices: {}	{} FPS · Teksti: {} · Äänet: {}
+Your game: {} FPS	Pelisi: {} FPS
+Your game: {} FPS · text and voices in {}	Pelisi: {} FPS · tekstit ja äänet: {}
+Your game: {} FPS · text in {}, voices in {}	Pelisi: {} FPS · tekstit: {}, äänet: {}
 This port isn't valid; choose a number from 1 to 65535.	Portti ei kelpaa; valitse luku väliltä 1–65535.
 The games lost sync; reopen the room and try again	Pelit eivät enää ole samassa tahdissa; avaa huone uudelleen ja yritä taas
 Your frame rates differ; choose the same frame rate	Kuvataajuutenne eroavat; valitkaa sama kuvataajuus
@@ -1375,7 +1378,6 @@ Your router didn't let your friend in by itself, so a friend elsewhere can't joi
 Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 too.	Reititin ei auennut, joten tämä koodi käyttää IPv6:ta. Se toimii, jos myös ystäväsi internetissä on IPv6.
 Your router isn't opened automatically: to join over the internet, a friend elsewhere needs the port opened.	Reititintä ei avata automaattisesti: muualla oleva ystävä tarvitsee avatun portin liittyäkseen internetin kautta.
 {} (you)	{} (sinä)
-Not ready yet: choosing their figures	Ei vielä valmis: valitsee hahmojaan
 A room code is needed	Tarvitset huonekoodin
 An address alone can't open a room any more: ask your friend for the room code.	Pelkkä osoite ei enää avaa huonetta: pyydä ystävältäsi huonekoodi.
 Copy the whole room code from your friend's room: letters and digits in groups of four.	Kopioi ystäväsi huoneen koko koodi: kirjaimia ja numeroita neljän ryhmissä.
@@ -1391,9 +1393,9 @@ Your game stopped during the session. Play together again from where you saved.	
 {}'s PC played this game at about {} FPS: the session will go at that pace.	Pelaajan {} PC pyöritti peliä noin {} FPS:n nopeudella: istunto etenee sillä tahdilla.
 This connection is very slow: the game will be slow to answer your buttons.	Tämä yhteys on hyvin hidas: peli vastaa painikkeisiisi hitaasti.
 Your PC played this game at about {} FPS: the session will go at that pace.	PC:si pyöritti peliä noin {} FPS:n nopeudella: istunto etenee sillä tahdilla.
-perfect	täydellinen
-playable	pelattava
-very slow	hyvin hidas
+Perfect	Täydellinen
+Playable	Pelattava
+Very slow	Hyvin hidas
 Testing the connection with your friend...	Testataan yhteyttä ystävääsi...
 The round trip varies by {} ms: the input delay grows to absorb it.	Vasteaika vaihtelee {} ms: ohjausviive kasvaa tasoittaakseen sen.
 

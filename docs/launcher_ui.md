@@ -283,8 +283,8 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 ### Card
 | | |
 |---|---|
-| When | A group of content on a page. `panel`: a page's big card (Settings); a tile otherwise; `inset`: a sunken area inside a card. |
-| API | `ui::BeginCard(id, size, CardOptions{panel, inset, padding, flags})` ... `ui::EndCard()`; `ImGuiChildFlags_AutoResizeY` for one as tall as its content. |
+| When | A group of content on a page. `panel`: a page's big card (Settings); a tile otherwise; `inset`: a sunken area inside a card; `dashed`: a place still to fill (the online room's empty seat), no fill and a dashed edge. |
+| API | `ui::BeginCard(id, size, CardOptions{panel, inset, dashed, padding, flags})` ... `ui::EndCard()`; `ImGuiChildFlags_AutoResizeY` for one as tall as its content. |
 | States | None of its own (its content has them). |
 
 ### Roomy child (a scrolling area)
@@ -375,7 +375,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 | | |
 |---|---|
 | When | A state in a word: ready, needs a disc, checking, failed. Never a coloured dot alone. |
-| API | `ui::StatusPill(Status::{Neutral, Info, Success, Warning, Error, Busy}, text, icon)` (`PillHeight` 24; `icon`: the state's own, else the status's); `ui::DrawStatusIcon(draw, status, [icon,] centre, size)` for the icon alone; `ColorOf`, `IconOf`. A game's state has its own icon (`IconOf(SlotState)`): a disc (needs a disc), a download (ready to install), an arrow in a circle (update), a pause; else its status's. |
+| API | `ui::StatusPill(Status::{Neutral, Info, Success, Warning, Error, Busy}, text, icon)` (`PillHeight` 24; `icon`: the state's own, else the status's; `StatusPillWidth(text)` to place it); `ui::DrawStatusIcon(draw, status, [icon,] centre, size)` for the icon alone (`Icon::Loader` turns in any status's colour); `ColorOf`, `IconOf`. A game's state has its own icon (`IconOf(SlotState)`): a disc (needs a disc), a download (ready to install), an arrow in a circle (update), a pause; else its status's. |
 | States | Each status has its colour and its icon: a dashed circle (not known yet), an i, a checked circle, a triangle, a crossed circle, the turning loader. |
 
 ### ProgressBar, IndeterminateBar, Spinner
@@ -903,9 +903,12 @@ with the other game shown meanwhile, then a failed build: `ArkeyanLauncherTest` 
 Online play is a mode of each game, set in its settings' **Online** tab (Solo, Host, Join; the steps of the mode, its
 fields, the cross-platform switch and **Details for your router**). In Host or Join, the game page's main action reads
 **HOST A ROOM** or **JOIN A ROOM**. The page's **Online** button, at the top right beside the achievements and the speaker,
-names the mode ("Online · Host") and opens a menu: the same Solo, Host, Join choice, and **Open the Online tab**. The room page uses the settings-page column and card: two player cards of one height (the empty one with
-the room code, masked until **Show**, and how far it reaches), the connection once the guest is in, and one sentence
-beside Start and Leave saying what is missing. Errors are help cards (warning edge, title, both sides' values, one action
+names the mode ("Online · Host") and opens a menu: the same Solo, Host, Join choice, and **Open the Online tab**. The room page uses the settings-page column and card, under a muted line naming the game both run ("Your
+game: 30 FPS · text and voices in English"): two player cards of one height (each with its Ready or Not ready status
+pill, its figures as rows and its buttons at the foot; the empty one with a dashed edge (`CardOptions::dashed`), the room
+code in an inset field, masked until **Show**, and how far it reaches), a Connection settings row once the guest is in
+(its status pill at the right), and, under a hairline, one sentence saying what is missing with Leave and Start at the
+right. Errors are help cards (warning edge, title, both sides' values, one action
 button). The shared controls provide mouse, keyboard and pad focus. During a session the hero reads “Online with <pseudo>”.
 After the game ends, recovery shows one translated error toast for an abnormal session end, with a next step; a normal
 quit is silent. Startup performs the same recovery after a closed launcher. French Online text uses “vous”.
@@ -914,7 +917,8 @@ See [Online co-op](online.md) for the player steps, protocol, launch variables, 
 fixtures (`ARKEYAN_LAUNCHER_TEST_ONLINE_UI=1` with `ARKEYAN_LAUNCHER_SHOTS`).
 
 While a room is open, the profile row (`DrawProfileButton`) shows the room's status in place of "Change profile", with
-the subtitle's status icon (warning: waiting, info: friend present, success: both ready), and a "Room · <game>" tooltip;
+the subtitle's status icon (a grey turning loader, `Icon::Loader` in the neutral colour: waiting for the friend; success:
+both ready; info: the friend waits for you; warning: a refused guest or an input error), and a "Room · <game>" tooltip;
 pressed, it opens the room's game and Online page instead of the profile menu. No row of its own: at 1024x680 the seven
 games and Coming later still fit. Waiting, connecting, friend present, ready and starting states remain visible across
 pages.
