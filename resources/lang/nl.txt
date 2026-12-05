@@ -119,6 +119,9 @@ Builds the game on your PC: about {} min, {} GB, internet needed once.	Bouwt het
 Built for this disc.	Gemaakt voor deze schijf.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Gebouwd met SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit en Bungee. MIT-licentie.
 Button glyphs	Knopsymbolen
+Keyboard and mouse	Toetsenbord en muis
+Shared with Player 1	Gedeeld met Speler 1
+Two people can play with one gamepad.	Speel met z'n tweeën met één gamepad.
 CHECKING...	CONTROLEREN...
 Caches and logs	Caches en logs
 Caches cleared	Caches gewist

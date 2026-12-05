@@ -94,6 +94,9 @@ namespace launcher_ui
     inline constexpr Choice GlyphChoices[] = { { "auto", N_("Automatic") }, { "xbox360", "Xbox 360" },
         { "xboxone", N_("Xbox One / Series"), "xbox" }, { "playstation", "PlayStation" }, { "nintendo", "Nintendo" },
         { "keyboard", N_("Keyboard") } };
+    // [input] keyboard_player: who the keyboard and the mouse play as, the first gamepad being the other player.
+    inline constexpr Choice KeyboardPlayerChoices[] = { { "shared", N_("Shared with Player 1") },
+        { "player1", N_("Player 1") }, { "player2", N_("Player 2") } };
     inline constexpr Choice FilterChoices[] = { { "1", N_("Trilinear") }, { "2", N_("Anisotropic 2x") },
         { "4", N_("Anisotropic 4x") }, { "8", N_("Anisotropic 8x") }, { "16", N_("Anisotropic 16x") } };
     // The game's FXAA pass (Swap Force, Trap Team): the values are the runtime's edge_smoothing (docs/settings.md).

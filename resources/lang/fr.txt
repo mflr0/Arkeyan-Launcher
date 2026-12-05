@@ -65,6 +65,9 @@ Automatic	Automatique
 Back	Retour
 Built for this disc.	Construit pour ce disque.
 Button glyphs	Icônes des boutons
+Keyboard and mouse	Clavier et souris
+Shared with Player 1	Partagés avec Joueur 1
+Two people can play with one gamepad.	Jouez à deux avec une seule manette.
 CHECKING...	VÉRIFICATION...
 Caches cleared	Caches vidés
 Can't read the disc	Disque illisible

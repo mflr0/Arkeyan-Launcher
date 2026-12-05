@@ -3022,6 +3022,12 @@ namespace launcher_ui
             }
             ui::SettingRow(Tr("Button glyphs"), nullptr);
             SettingSelect("##glyphs", "input", "glyphs", GlyphChoices, 0);
+            // A player of its own needs both the keyboard and a gamepad: Automatic only.
+            if (current == "auto")
+            {
+                ui::SettingRow(Tr("Keyboard and mouse"), Tr("Two people can play with one gamepad."));
+                SettingSelect("##keyboardplayer", "input", "keyboard_player", KeyboardPlayerChoices, 0);
+            }
             ui::EndSettings();
         }
         DrawGlobalControls();
