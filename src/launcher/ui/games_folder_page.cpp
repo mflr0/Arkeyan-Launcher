@@ -11,16 +11,7 @@ namespace launcher_ui
 {
     namespace
     {
-        // The folder dialog answers on a thread of its own: the folder waits here for the window's next frame.
-        std::mutex g_gamesMutex;
-        std::string g_gamesFolder;
-
-        void SDLCALL GamesFolderChosen(void*, const char* const* folders, int)
-        {
-            std::lock_guard lock(g_gamesMutex);
-            if (folders != nullptr && folders[0] != nullptr)
-                g_gamesFolder = folders[0];
-        }
+        FolderAnswer g_gamesFolder; // the games' new folder
 
         bool Portable() { return !datadir::PortableRoot(datadir::ProgramFolder()).empty(); }
     }
@@ -40,11 +31,8 @@ namespace launcher_ui
     {
         if (Portable())
             return;
-        {
-            std::lock_guard lock(g_gamesMutex);
-            if (!g_gamesFolder.empty())
-                ChooseGamesFolder(datadir::FromText(std::exchange(g_gamesFolder, std::string())));
-        }
+        if (const std::string folder = g_gamesFolder.Take(); !folder.empty())
+            ChooseGamesFolder(datadir::FromText(folder));
         const bool moving = m_gamesMove.Running(), busy = GamesBusy();
         const std::filesystem::path current = ChosenGamesFolder(m_config);
         ui::SectionHeader(Tr("Games folder"), busy && !moving
@@ -88,7 +76,7 @@ namespace launcher_ui
         if (ui::Button(Tr("Choose..."), choose))
         {
             const std::string start = datadir::Text(current.empty() ? LauncherDataFolder() : current);
-            SDL_ShowOpenFolderDialog(GamesFolderChosen, nullptr, m_window, start.c_str(), false);
+            SDL_ShowOpenFolderDialog(FolderAnswer::Chosen, &g_gamesFolder, m_window, start.c_str(), false);
         }
         ImGui::SameLine(0, ui::space::S);
         if (ui::Button(Tr("Show in folder"), folder))

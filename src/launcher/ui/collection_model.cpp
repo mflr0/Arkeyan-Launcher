@@ -554,6 +554,10 @@ namespace launcher_ui
         for (const collection::Figure& figure : figures)
             if (figure.path == canonical)
                 return &figure;
+        // A file that is not there is no figure's (equivalent would open every figure's file for it, every frame).
+        std::error_code missing;
+        if (!fs::exists(datadir::FromText(path), missing))
+            return nullptr;
         for (const collection::Figure& figure : figures)
         {
             std::error_code error;

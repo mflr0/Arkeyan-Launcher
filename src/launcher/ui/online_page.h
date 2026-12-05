@@ -125,7 +125,6 @@ namespace launcher_ui
         std::vector<uint8_t> pictureBytes[2];
     };
 
-    std::string MaskedAddress(std::string_view address); // dots for the IP, the port kept
     std::string MaskedCode(std::string_view code); // the letters hidden, the dashes kept
     const char* OnlineErrorText(online::Error error, online::Mismatch mismatch);
     std::string OnlineEndText(std::string_view reason);

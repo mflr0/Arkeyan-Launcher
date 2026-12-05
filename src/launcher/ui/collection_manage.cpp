@@ -3,6 +3,7 @@
 #include "launcher/ui/launcher_app.h"
 #include "launcher/env.h"
 #include "launcher/ui/launcher_ui.h"
+#include "shared/collection/datadir.h"
 #include <algorithm>
 #include <atomic>
 #include <fmt/format.h>
@@ -24,29 +25,6 @@ namespace launcher_ui
             constexpr const char* DeleteForGoodHint = N_("Hold to delete it for good.");
         }
 
-        struct DialogResult
-        {
-            std::atomic<bool> done{ false };
-            std::vector<std::string> paths;
-        };
-
-        void Wait(DialogResult& result)
-        {
-            while (!result.done)
-            {
-                SDL_PumpEvents();
-                SDL_Delay(10);
-            }
-        }
-
-        void Collect(void* userdata, const char* const* files, int)
-        {
-            auto* result = static_cast<DialogResult*>(userdata);
-            for (const char* const* file = files; file != nullptr && *file != nullptr; file++)
-                result->paths.emplace_back(*file);
-            result->done = true;
-        }
-
         std::vector<std::string> ChooseFigureFiles(SDL_Window* window)
         {
             static std::string filterName;
@@ -54,56 +32,92 @@ namespace launcher_ui
                 Tr("Figure dumps (.sky, .bin, .dmp)"); // the dialog is asynchronous: the text must outlive this call
             static SDL_DialogFileFilter filters[1];
             filters[0] = { filterName.c_str(), "sky;bin;dmp" };
-            DialogResult result;
-            SDL_PropertiesID properties = SDL_CreateProperties();
-            SDL_SetPointerProperty(
-                properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, const_cast<SDL_DialogFileFilter*>(filters));
-            SDL_SetNumberProperty(properties, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, 1);
-            SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, Tr("Import figures"));
-            SDL_SetBooleanProperty(properties, SDL_PROP_FILE_DIALOG_MANY_BOOLEAN, true);
-            SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
-            SDL_ShowFileDialogWithProperties(SDL_FILEDIALOG_OPENFILE, Collect, &result, properties);
-            SDL_DestroyProperties(properties);
-            Wait(result);
-            return result.paths;
+            return ChooseFiles(window, SDL_FILEDIALOG_OPENFILE, Tr("Import figures"), filters, true);
         }
 
         std::string ChooseFolder(SDL_Window* window, const char* title)
         {
-            DialogResult result;
-            SDL_PropertiesID properties = SDL_CreateProperties();
-            SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, title);
-            SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
-            SDL_ShowFileDialogWithProperties(SDL_FILEDIALOG_OPENFOLDER, Collect, &result, properties);
-            SDL_DestroyProperties(properties);
-            Wait(result);
-            return result.paths.empty() ? std::string() : result.paths.front();
+            const std::vector<std::string> paths = ChooseFiles(window, SDL_FILEDIALOG_OPENFOLDER, title, {}, false);
+            return paths.empty() ? std::string() : paths.front();
         }
+
+        // The figures to a folder the player picks: what to tell, empty when the player cancels.
+        std::string ExportFigures(SDL_Window* window, const std::vector<std::string>& paths)
+        {
+            const std::string folder = ChooseFolder(window, Tr("Export the figures to"));
+            if (folder.empty())
+                return {};
+            const int count = collection::Export(paths, folder);
+            return count == 1 ? Tf("Exported {} figure to {}", count, folder)
+                              : Tf("Exported {} figures to {}", count, folder);
+        }
+    }
+
+    std::vector<std::string> ChooseFiles(SDL_Window* window, SDL_FileDialogType type, const char* title,
+        std::span<const SDL_DialogFileFilter> filters, bool many)
+    {
+        struct Result
+        {
+            std::atomic<bool> done{ false };
+            std::vector<std::string> paths;
+        } result;
+        SDL_PropertiesID properties = SDL_CreateProperties();
+        if (!filters.empty())
+        {
+            SDL_SetPointerProperty(
+                properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, const_cast<SDL_DialogFileFilter*>(filters.data()));
+            SDL_SetNumberProperty(properties, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, int(filters.size()));
+        }
+        if (title != nullptr)
+            SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, title);
+        SDL_SetBooleanProperty(properties, SDL_PROP_FILE_DIALOG_MANY_BOOLEAN, many);
+        SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
+        SDL_ShowFileDialogWithProperties(
+            type,
+            [](void* userdata, const char* const* files, int) {
+                auto* chosen = static_cast<Result*>(userdata);
+                for (const char* const* file = files; file != nullptr && *file != nullptr; file++)
+                    chosen->paths.emplace_back(*file);
+                chosen->done = true;
+            },
+            &result, properties);
+        SDL_DestroyProperties(properties);
+        while (!result.done)
+        {
+            SDL_PumpEvents();
+            SDL_Delay(10);
+        }
+        return result.paths;
+    }
+
+    void SDLCALL FolderAnswer::Chosen(void* self, const char* const* folders, int)
+    {
+        auto* answer = static_cast<FolderAnswer*>(self);
+        std::lock_guard lock(answer->mutex);
+        if (folders != nullptr && folders[0] != nullptr)
+            answer->folder = folders[0];
+    }
+
+    std::string FolderAnswer::Take()
+    {
+        std::lock_guard lock(mutex);
+        return std::exchange(folder, std::string());
     }
 
     void CollectionPage::ExportTo(const std::vector<std::string>& paths)
     {
-        std::string folder = ChooseFolder(m_app.m_window, Tr("Export the figures to"));
-        if (folder.empty())
-            return;
-        int count = collection::Export(paths, folder);
-        Toast(
-            count == 1 ? Tf("Exported {} figure to {}", count, folder) : Tf("Exported {} figures to {}", count, folder),
-            ui::ToastKind::Success);
+        if (const std::string told = ExportFigures(m_app.m_window, paths); !told.empty())
+            Toast(told, ui::ToastKind::Success);
     }
 
     // "Export first" before uninstalling: every figure of the collection, to a folder the player picks.
     void App::ExportFiguresFirst()
     {
-        std::string folder = ChooseFolder(m_window, Tr("Export the figures to"));
-        if (folder.empty())
-            return;
         std::vector<std::string> paths;
         for (const Figure& figure : collection::List())
             paths.push_back(figure.path);
-        int count = collection::Export(paths, folder);
-        Toast(count == 1 ? Tf("Exported {} figure to {}", count, folder)
-                         : Tf("Exported {} figures to {}", count, folder));
+        if (const std::string told = ExportFigures(m_window, paths); !told.empty())
+            Toast(told, ui::ToastKind::Success);
     }
 
     void CollectionPage::DrawManage()
@@ -276,8 +290,7 @@ namespace launcher_ui
         {
             SDL_CreateDirectory(collection::Folder().c_str());
             {
-                std::string path = collection::Folder();
-                OpenFolder(std::filesystem::path(std::u8string(path.begin(), path.end())));
+                OpenFolder(datadir::FromText(collection::Folder()));
             }
         }
     }

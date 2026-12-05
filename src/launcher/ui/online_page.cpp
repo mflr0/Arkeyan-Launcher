@@ -231,15 +231,6 @@ namespace launcher_ui
         return text;
     }
 
-    std::string MaskedAddress(std::string_view address)
-    {
-        const size_t colon = address.rfind(':');
-        std::string masked(8, '*');
-        if (colon != std::string_view::npos)
-            masked += address.substr(colon);
-        return masked;
-    }
-
     std::string MaskedCode(std::string_view code)
     {
         std::string masked(code);
@@ -754,7 +745,10 @@ namespace launcher_ui
         }
         GameLaunch launch = PrepareGameLaunch(slot->game, m_config, GameSettingsPath(), slot->installed.runtime);
         if (GameSettingsPath() != m_configPath)
+        {
             launch.variables.emplace_back("ARKEYAN_SETTINGS", GameSettingsPath());
+            m_gameSettingsGiven = m_config;
+        }
         online::SessionPlan plan;
         plan.host = status.host;
         plan.hostAddress = status.endpoint.ip;
@@ -1453,7 +1447,8 @@ namespace launcher_ui
                 {
                     if (room.pictures[i])
                         SDL_DestroyTexture(room.pictures[i]);
-                    room.pictures[i] = player.picture.empty() ? nullptr : LoadPng(m_renderer, player.picture);
+                    // From the network: a profile's picture is 256 px, refuse a bigger one before decoding it.
+                    room.pictures[i] = player.picture.empty() ? nullptr : LoadPng(m_renderer, player.picture, 512);
                     room.pictureBytes[i] = player.picture;
                 }
                 const float size = ui::height::Large;

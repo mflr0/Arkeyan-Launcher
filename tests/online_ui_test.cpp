@@ -923,9 +923,19 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
         Expect(launcher_ui::OnlineHelpFor(online::Error::CannotConnect, online::Mismatch::None, mine, theirs).action ==
                    Action::Retry,
             "an unanswered join can be tried again");
-        Expect(launcher_ui::MaskedAddress("203.0.113.4:47640") == "********:47640" &&
-                   launcher_ui::MaskedAddress("203.0.113.4").find("203") == std::string::npos,
-            "a masked address hides the IP and keeps the port");
+        // The other player's picture comes over the network: its size is read from its header, before any decoding.
+        auto header = [](uint32_t width, uint32_t height) {
+            std::vector<uint8_t> png = { 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 'I', 'H', 'D', 'R' };
+            for (const uint32_t side : { width, height })
+                for (int shift = 24; shift >= 0; shift -= 8)
+                    png.push_back(uint8_t(side >> shift));
+            png.insert(png.end(), { 8, 6, 0, 0, 0, 0, 0, 0, 0 }); // 8-bit RGBA, then the chunk's CRC (unread)
+            png.insert(png.end(), { 0, 0, 0, 0, 'I', 'E', 'N', 'D', 0xAE, 0x42, 0x60, 0x82 });
+            return png;
+        };
+        Expect(launcher_ui::PngFits(header(256, 256), 512) && !launcher_ui::PngFits(header(16384, 8192), 512) &&
+                   !launcher_ui::PngFits(std::vector<uint8_t>{ 1, 2, 3 }, 512),
+            "a received picture over 512 px, or not a picture, is refused before it is decoded");
     }
     auto wait = [](auto condition) {
         const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
