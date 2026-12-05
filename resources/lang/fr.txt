@@ -1399,11 +1399,12 @@ Your frame rates differ; choose the same frame rate	Vos fréquences d'images dif
 The portal figures didn't match; choose your figures again in Collection	Les figurines du portail diffèrent ; choisissez vos figurines dans Collection
 The online session ended unexpectedly; reopen the room and try again	La partie en ligne s'est arrêtée ; rouvrez le salon et réessayez
 Another program uses it. Choose another port in the Online tab, for example 47641, and send your friend the new room code.	Un autre programme l'utilise. Choisissez un autre port dans l'onglet En ligne, par exemple 47641, et envoyez le nouveau code du salon à votre ami.
-Check the room code: ask them to copy it again.	Vérifiez le code du salon : demandez-lui de le copier à nouveau.
+Their room code may have changed: ask them to copy it again.	Le code du salon a peut-être changé : demandez-lui de le copier à nouveau.
 Get the room code	Obtenir le code du salon
 Getting your room code...	Obtention du code du salon...
 Paste your friend's room code first.	Collez d'abord le code du salon de votre ami.
 Room code	Code du salon
+New code	Nouveau code
 Room code copied. Paste it in a message to your friend.	Code du salon copié. Collez-le dans un message à votre ami.
 Send your friend this room code:	Envoyez ce code du salon à votre ami :
 The host didn't answer; check the room code and ask them to open the room.	L'hôte n'a pas répondu ; vérifiez le code du salon et demandez-lui d'ouvrir le salon.

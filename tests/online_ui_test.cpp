@@ -617,8 +617,6 @@ namespace launcher_ui
                 LauncherConfig config;
                 config["ssa.online"]["mode"] = "host";
                 App app(*FindGame("ssa"), LauncherConfigPath(), config);
-                app.m_online.lastSecret = 0x1234567890;
-                app.m_online.keepSecret = false;
                 app.RecoverOnline();
                 Expect(!fs::exists(session / "saves" / "online-replay.txt"), "the replay request is consumed");
                 // No disc in this test: opening the room stops at the disc check, which shows the game's page.
@@ -810,6 +808,11 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
                    back.address == set.address && back.crossPlatform &&
                    online::ReadGameOnline(fresh, "ssa").mode == online::Mode::Solo,
             "online settings are kept per game");
+        Expect(back.secret == 0 && !fresh["giants.online"].contains("secret"), "no room code secret before hosting");
+        set.secret = 0xA1B2C3D4E5;
+        online::WriteGameOnline(fresh, "giants", set);
+        Expect(online::ReadGameOnline(fresh, "giants").secret == set.secret,
+            "the host's room code secret is kept, so reopening the room gives the same code");
         Expect(online::VersionLabel("0.10.0", true) == "0.10.0-o" &&
                    online::VersionLabel("0.10.0", false) == "0.10.0" && online::VersionLabel("", true).empty(),
             "a game set to play online shows -o after its version");

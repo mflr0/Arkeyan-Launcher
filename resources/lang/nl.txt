@@ -1369,11 +1369,12 @@ Your frame rates differ; choose the same frame rate	Jullie beeldsnelheden versch
 The portal figures didn't match; choose your figures again in Collection	De portaalfiguren komen niet overeen; kies je figuren opnieuw in Verzameling
 The online session ended unexpectedly; reopen the room and try again	De onlinesessie is onverwacht gestopt; open de kamer opnieuw en probeer het nog eens
 Another program uses it. Choose another port in the Online tab, for example 47641, and send your friend the new room code.	Een ander programma gebruikt hem. Kies een andere poort op het tabblad Online, bijvoorbeeld 47641, en stuur je vriend de nieuwe kamercode.
-Check the room code: ask them to copy it again.	Controleer de kamercode: vraag of hij hem opnieuw kopieert.
+Their room code may have changed: ask them to copy it again.	De kamercode is misschien veranderd: vraag of hij hem opnieuw kopieert.
 Get the room code	De kamercode ophalen
 Getting your room code...	Kamercode ophalen...
 Paste your friend's room code first.	Plak eerst de kamercode van je vriend.
 Room code	Kamercode
+New code	Nieuwe code
 Room code copied. Paste it in a message to your friend.	Kamercode gekopieerd. Plak hem in een bericht aan je vriend.
 Send your friend this room code:	Stuur je vriend deze kamercode:
 The host didn't answer; check the room code and ask them to open the room.	De host antwoordde niet; controleer de kamercode en vraag hem de kamer te openen.
