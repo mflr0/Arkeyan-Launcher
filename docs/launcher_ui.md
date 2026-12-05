@@ -95,12 +95,12 @@ settings rows, big buttons; was `GameRowH`), `Main` 64 with `MainWidth` 300 and 
 
 **Lines** (`ui::stroke`). `Hairline` 1 (card edges, dividers), `Edge` 1.5 (what shows a state: a toggle's track, a danger
 button, a field being edited), `Selection` 3 (the line under the selected tab, the bar of a selected row; was `TabUnderlineH`),
-`Ink` 2 (the ink line).
+`Ink` 1 (the ink line).
 
 **The ink line** (`ui::ink`, `color::InkLine` 0A0C11): what comes from the games (Home's cards, the next step's card, the main
-action, a game's tile, a figure's medallion on the portal) has a 2-point ink edge drawn inside its face (`ui::InkEdge`) and a
-flat ink offset under it, no blur (`ui::InkUnder`): `Offset` 4, `SmallOffset` 2 under what is under 48 points. Pressed, the main
-action sinks 2 points into its offset; under the pointer a card rises 2 points from it. The launcher's own controls (buttons,
+action, a game's tile, a figure's medallion on the portal) has a 1-point ink edge drawn inside its face (`ui::InkEdge`) and a
+flat ink offset under it, no blur (`ui::InkUnder`): `Offset` 2, `SmallOffset` 1 under what is under 48 points. Pressed, the main
+action sinks 1 point into its offset; under the pointer a card rises 1 point from it. The launcher's own controls (buttons,
 fields, menus) have no ink: they stay flat greys with a hairline, but for the knob one moves on a slider: a light piece on the ink
 line (`SmallOffset`) that sinks into it when pressed.
 
@@ -194,7 +194,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 |---|---|
 | When | Home's two big pieces (`components/cards.h`): `HeroCard`, the next step at the top; `GameCard`, one game in the grid. |
 | API | `ImVec2 ui::HeroCard(at, size, actionSize, HeroCardOptions{art, artSize, artDim, heading, series, name, sentence, logo, detail})` draws the card and returns where the caller puts the action (`actionSize` big): under the words when the card is tall enough for them and a `NameMinSize` name, else at the card's right, centred. Over the painting cropped to the card (else the night sky), a shade from the left; then the heading (Caption bold), "Skylanders" and the game's name in Bungee (at most 48, fitted), or the disc's logo (`logo`, at most 96 high), or a sentence; then `detail`. `HeroCardMinHeight()`, `HeroCardMaxHeight` 248. `GameCardButton(id, at, size)` is the item (a stop, a hand under the pointer); `DrawGameCard(at, size, state, GameCardOptions{art, artSize, artDim, fill, logo, name, state, status, stateIcon})` the painting in a strip (else the game's `fill`) with the disc's logo on it (`logo`: 76 % of the card's width, the strip's height less S above and below), an ink rule, then the band (`GameCardBandHeight()`): the name in Body bold and the state's icon and words in Caption. |
-| States | Both on the ink line. GameCard: under the pointer it rises 2 points from its ink; focus ring; pressed opens the game. |
+| States | Both on the ink line. GameCard: under the pointer it rises 1 point from its ink; focus ring; pressed opens the game. |
 
 ### Button
 | | |
@@ -208,7 +208,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 |---|---|
 | When | The game page's main action: PLAY, INSTALL, UPDATE, CHOOSE DISC, with the game's settings in a gear button S on its right; Home's next step (no gear). |
 | API | `MainActionResult ui::MainAction(MainActionOptions{label, enabled, progress, indeterminate, style, gearTooltip, takeFocus, showFocus, icon, danger, gear, width})` at the cursor; `result.hit` is `Main`, `Settings` or `None`. `style` is the game's `GameStyle` (its `fill` flat, its `ink` for the label), else the launcher's blue. `gear` false: the action alone. `App::DrawMainAction` calls it on the game page. |
-| States | The face on the ink line (`ink::Offset`), its label in Bungee `type::Action`. Hover and focus 8 % lighter; pressed, the face sinks 2 points into its offset; disabled: the raised grey with a `Dim` label (5:1; the gear lights again under the pointer); busy with a known end: dark, tinted up to `progress`, a bar along the bottom, the label ending in the percentage; `indeterminate`: a band sweeping along that bar. The gear: `OverArt` grey, its own focus ring. `danger`: Stop alone, `height::Large`, the danger fill and edge, white label. The gallery shows every state, then each game's colour. ("Each game's look".) |
+| States | The face on the ink line (`ink::Offset`), its label in Bungee `type::Action`. Hover and focus 8 % lighter; pressed, the face sinks 1 point into its offset; disabled: the raised grey with a `Dim` label (5:1; the gear lights again under the pointer); busy with a known end: dark, tinted up to `progress`, a bar along the bottom, the label ending in the percentage; `indeterminate`: a band sweeping along that bar. The gear: `OverArt` grey, its own focus ring. `danger`: Stop alone, `height::Large`, the danger fill and edge, white label. The gallery shows every state, then each game's colour. ("Each game's look".) |
 
 ### Pill
 | | |
