@@ -193,7 +193,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 | | |
 |---|---|
 | When | Home's two big pieces (`components/cards.h`): `HeroCard`, the next step at the top; `GameCard`, one game in the grid. |
-| API | `ImVec2 ui::HeroCard(at, size, actionSize, HeroCardOptions{art, artSize, artDim, heading, series, name, sentence, logo, detail})` draws the card and returns where the caller puts the action (`actionSize` big): under the words when the card is tall enough for them and a `NameMinSize` name, else at the card's right, centred. Over the painting cropped to the card (else the night sky), a shade from the left; then the heading (Caption bold), "Skylanders" and the game's name in Bungee (at most 48, fitted), or a sentence; then `detail`. The disc's logo (`logo`, drawn fitted and centred in the box it is given) goes on the painting's right, past the action, when the action fits under the words; the name is drawn in its place otherwise. `HeroCardMinHeight()`, `HeroCardMaxHeight` 248. `GameCardButton(id, at, size)` is the item (a stop, a hand under the pointer); `DrawGameCard(at, size, state, GameCardOptions{art, artSize, artDim, fill, logo, name, state, status, stateIcon})` the painting in a strip (else the game's `fill`) with the disc's logo on it (`logo`: 76 % of the card's width, the strip's height less S above and below), an ink rule, then the band (`GameCardBandHeight()`): the name in Body bold and the state's icon and words in Caption. |
+| API | `ImVec2 ui::HeroCard(at, size, actionSize, HeroCardOptions{art, artSize, artDim, heading, series, name, sentence, logo, detail, aside, asideSide})` draws the card and returns where the caller puts the action (`actionSize` big): under the words when the card is tall enough for them and a `NameMinSize` name, else at the card's right, centred. Over the painting cropped to the card (else the night sky), a shade from the left; then the heading (Caption bold), "Skylanders" and the game's name in Bungee (at most 48, fitted), or a sentence; then `detail`. The disc's logo (`logo`, drawn fitted and centred in the box it is given) goes on the painting's right, past the action, when the action fits under the words; the name is drawn in its place otherwise. `aside` draws a square `asideSide` across (Home's figure button) over the action's right end, the words kept clear of it, or at the action's left when the action is at the card's right. `HeroCardMinHeight()`, `HeroCardMaxHeight` 248. `GameCardButton(id, at, size)` is the item (a stop, a hand under the pointer); `DrawGameCard(at, size, state, GameCardOptions{art, artSize, artDim, fill, logo, name, state, status, stateIcon})` the painting in a strip (else the game's `fill`) with the disc's logo on it (`logo`: 76 % of the card's width, the strip's height less S above and below), an ink rule, then the band (`GameCardBandHeight()`): the name in Body bold and the state's icon and words in Caption. |
 | States | Both on the ink line. GameCard: under the pointer it rises 1 point from its ink and the game's colour (`fill`) lines the inside of its ink edge (Selection weight); focus ring; pressed opens the game. |
 
 ### Button
@@ -711,7 +711,10 @@ The launcher opens on **Home**, the menu page (the ARKEYAN name goes back to it)
   (Ready to play), else Get started (the steps); over its painting (else the night sky), the disc's logo on the right, or
   "Skylanders" and the game's name on the left when the card is too low for the action under the words; its action is that game page's main action in the game's colour (`MainAction` without the gear), or
   Choose a disc in the launcher's blue. The card is 248 high at most and lower (down to `HeroCardMinHeight()`) when the
-  window is short; the action moves from under the words to the card's right when they no longer fit above it.
+  window is short; the action moves from under the words to the card's right when they no longer fit above it. Over
+  the action's right end, player 1's figure in that game's Toy Box in its medallion (`CollectionPage::PlayerOneButton`,
+  as the portal card draws it; an empty seat's + when none): it opens Collection choosing for that seat, or the Toy Box
+  window while the game runs.
 - **Games** (Title), with "Update all" on its row's right when two or more games have an update.
 - **A card per playable game**, `GameCardColumns` (four) a row, L apart (`ui::GameCard`): its painting from the disc in a
   strip half the card's width high (shorter once the next step's card is at its least: `ui::SplitHome`), else its colour;
@@ -925,7 +928,8 @@ pages.
 Navigating with the sidebar, LB/RB or Back keeps the room open.
 
 **Choose figures** in the local player card opens the shared modal shell in place. A scrolling list groups compatible
-figures by the player's seat and, for the host, shared item/adventure-pack seats. The guest chooses their local first
+figures by the player's seat and, for the host, shared item/adventure-pack seats, each figure in its medallion as the
+game page's portal card shows it (`CollectionPage::DrawMedallion`, with that game's pictures). The guest chooses their local first
 player seat, which the session maps to player two. Selecting a swapper keeps its paired halves. All rows and actions
 use the existing focus and modal navigation, including Escape/B to close. An empty collection offers **Add a figure**
 through Collection's add flow. The room continues polling and refreshing its inputs from the same seats file.

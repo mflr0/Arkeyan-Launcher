@@ -1579,22 +1579,7 @@ namespace launcher_ui
                 row.imageWidth = ui::height::Normal;
                 row.image = [&](ImDrawList* draw, ImVec2 picture, ImVec2 box) {
                     const float side = std::min(box.x, box.y);
-                    picture.y += (box.y - side) / 2;
-                    if (figure != nullptr) // a medallion on the ink line, the figure in it
-                    {
-                        const ImVec2 end(picture.x + side, picture.y + side);
-                        ui::InkUnder(draw, picture, end, side / 2, ui::ink::SmallOffset);
-                        draw->AddCircleFilled(
-                            ImVec2(picture.x + side / 2, picture.y + side / 2), side / 2, ui::Col(ui::color::Raised));
-                        const float inset = ui::stroke::Ink + 1;
-                        const ImVec2 inner(picture.x + inset, picture.y + inset);
-                        if (realPortal || !DrawSwapper(draw, CardOf(*figure), inner, side - 2 * inset))
-                            DrawPicture(draw, figure->toy, figure->Kind(), figure->variant, inner, side - 2 * inset,
-                                HeldVillain(*figure));
-                        ui::InkEdge(draw, picture, end, side / 2);
-                    }
-                    else
-                        ui::DrawEmptySeat(draw, picture, side);
+                    DrawMedallion(draw, figure, ImVec2(picture.x, picture.y + (box.y - side) / 2), side, !realPortal);
                 };
                 if (ui::ListRow((name + "##hero-seat").c_str(), row))
                 {
@@ -1646,6 +1631,56 @@ namespace launcher_ui
         }
         ImGui::PopStyleVar();
         ui::EndCard();
+    }
+
+    void CollectionPage::DrawMedallion(
+        ImDrawList* draw, const collection::Figure* figure, ImVec2 at, float side, bool swapper)
+    {
+        if (figure == nullptr)
+        {
+            ui::DrawEmptySeat(draw, at, side);
+            return;
+        }
+        // A medallion on the ink line, the figure in it.
+        const ImVec2 end(at.x + side, at.y + side);
+        ui::InkUnder(draw, at, end, side / 2, ui::ink::SmallOffset);
+        draw->AddCircleFilled(ImVec2(at.x + side / 2, at.y + side / 2), side / 2, ui::Col(ui::color::Raised));
+        const float inset = ui::stroke::Ink + 1;
+        const ImVec2 inner(at.x + inset, at.y + inset);
+        if (!swapper || !DrawSwapper(draw, CardOf(*figure), inner, side - 2 * inset))
+            DrawPicture(
+                draw, figure->toy, figure->Kind(), figure->variant, inner, side - 2 * inset, HeldVillain(*figure));
+        ui::InkEdge(draw, at, end, side / 2);
+    }
+
+    bool CollectionPage::PlayerOneButton(const std::string& game, ImVec2 at, float side, const char* tooltip)
+    {
+        // The seats read as the portal card reads them, without opening Collection's own flows.
+        if (m_model.gameId != game)
+        {
+            SelectPortalGame(game);
+            m_heroLoaded = true;
+        }
+        if (!m_heroLoaded)
+        {
+            m_model.Load();
+            m_heroLoaded = true;
+        }
+        m_model.PollInBackground(SDL_GetTicks());
+        ImGui::SetCursorScreenPos(at);
+        const bool pressed = ui::Hit("##home-figure", ImVec2(side, side));
+        const ui::State state = ui::ItemState();
+        if (state.hovered)
+            ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+        const Figure* figure =
+            m_model.Game() != nullptr && !m_model.seats.empty() ? m_model.Find(m_model.seats[0]) : nullptr;
+        DrawMedallion(ImGui::GetWindowDrawList(), figure, at, side, true);
+        const ImVec2 end(at.x + side, at.y + side);
+        if (state.focused)
+            ui::FocusRing(at, end, side / 2);
+        if (ui::WantsTooltip(state))
+            ui::Bubble(tooltip, at, end);
+        return pressed;
     }
 
     void CollectionPage::DrawLiveLine(ImVec2 at, float room)

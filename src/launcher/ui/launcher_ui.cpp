@@ -2365,12 +2365,38 @@ namespace launcher_ui
         action.label = label.c_str();
         action.gear = false;
         action.width = std::min(ui::height::MainWidth, std::floor(width * ui::HeroActionShare));
+        // Player 1's figure in that game's Toy Box, over the action: a click chooses another (the Toy Box window while
+        // the game runs).
+        bool figure = false;
+        const std::string figureTip = Tf("Choose a figure for {}", Tr("Player 1"));
+        if (const collection::Game* toys =
+                next != nullptr ? collection::Catalogue::Get().FindGame(next->game.id) : nullptr;
+            toys != nullptr && !toys->seats.empty())
+        {
+            hero.asideSide = ui::height::Normal;
+            hero.aside = [&](ImVec2 at, float side) {
+                figure = next->collection->PlayerOneButton(next->game.id, at, side, figureTip.c_str());
+            };
+        }
         const ImVec2 actionAt =
             ui::HeroCard(origin, ImVec2(width, heroH), ImVec2(action.width, ui::height::Main), hero);
         ImGui::SetCursorScreenPos(actionAt);
         const bool act = ui::MainAction(action).hit == ui::MainActionHit::Main;
         if (action.enabled)
             TakeFocus(FocusTo::Page);
+        if (figure)
+        {
+            if (next != m_s)
+                SelectGame(next->game);
+            if (m_session.Running() == m_s->game.id)
+                OpenToyboxWindow();
+            else
+            {
+                m_s->collection->ChooseSeat(0);
+                GoTo(Page::Collection);
+            }
+            return;
+        }
         if (act && next == nullptr)
         {
             if (Installing()) // as a dropped disc: the install is using this game's

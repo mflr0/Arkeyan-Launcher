@@ -67,25 +67,29 @@ namespace ui
 
         // The action under the words when the card is tall enough for both, else at its right, centred.
         // The disc's logo on the painting's right, when the action fits under the words; else the name, in words.
-        const float inner = size.y - 2 * space::L;
-        const bool logo = options.logo && inner - space::M - action.y - HeroWordsHeight(options, true) >= 0;
+        // The aside (Home's figure button) beside the words, over the action's right end: their row is as high as both.
+        const float inner = size.y - 2 * space::L, aside = options.aside ? options.asideSide : 0;
+        const float rest = inner - space::M - action.y, beside = aside > 0 ? aside + space::S : 0;
+        const bool logo = options.logo && rest - std::max(HeroWordsHeight(options, true), aside) >= 0;
         const float words = HeroWordsHeight(options, logo);
         const bool sentence = options.name == nullptr && !logo;
         const float least = logo ? 0 : sentence ? type::Body : NameMinSize;
-        const bool under = inner - space::M - action.y - words >= least;
-        const float textW = std::max(1.0f, logo    ? action.x + space::L
-                                           : under ? size.x - 2 * space::XL
-                                                   : size.x - 2 * space::XL - action.x - space::L);
-        const float room = (under ? inner - space::M - action.y : inner) - words;
+        const bool under = rest - std::max(words + least, aside) >= 0;
+        const float textW = std::max(1.0f, aside > 0 && under ? action.x - beside
+                                           : logo             ? action.x + space::L
+                                           : under            ? size.x - 2 * space::XL
+                                                              : size.x - 2 * space::XL - action.x - space::L - beside);
+        const float room = (under ? rest : inner) - words;
         float titleH = type::Body;
         if (logo)
             titleH = 0;
         else if (!sentence)
             titleH =
                 std::floor(std::min({ NameSize, room, FitSize(Ctx().fonts.title, NameSize, options.name, textW) }));
-        const float blockH = words + titleH;
+        const float blockH = words + titleH, rowH = under ? std::max(blockH, aside) : blockH;
         const float x = at.x + space::XL;
-        float y = std::round(at.y + (size.y - (under ? blockH + space::M + action.y : blockH)) / 2);
+        const float top = std::round(at.y + (size.y - (under ? rowH + space::M + action.y : blockH)) / 2);
+        float y = top + std::round((rowH - blockH) / 2);
 
         PushText(TextStyle::Caption, true);
         DrawText(draw, ImVec2(x, y), Col(color::InkSoft), Ellipsize(options.heading, textW).c_str());
@@ -125,8 +129,15 @@ namespace ui
             y += type::Body;
         }
         InkEdge(draw, at, end, radius::Card);
-        return under ? ImVec2(x, y + space::M)
-                     : ImVec2(end.x - space::XL - action.x, std::round(at.y + (size.y - action.y) / 2));
+        const ImVec2 actionAt = under
+                                    ? ImVec2(x, top + rowH + space::M)
+                                    : ImVec2(end.x - space::XL - action.x, std::round(at.y + (size.y - action.y) / 2));
+        if (aside > 0)
+            options.aside(under
+                              ? ImVec2(x + action.x - aside, std::round(top + (rowH - aside) / 2))
+                              : ImVec2(actionAt.x - space::S - aside, std::round(actionAt.y + (action.y - aside) / 2)),
+                aside);
+        return actionAt;
     }
 
     HomeHeights SplitHome(float flexible, size_t rows, float stripIdeal)

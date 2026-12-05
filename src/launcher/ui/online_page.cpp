@@ -1117,6 +1117,9 @@ namespace launcher_ui
             const float body = OverlayBody(
                 ui::height::Large + ui::height::Normal + ui::space::XL, ui::height::Large, ui::height::Large * 5);
             ui::BeginRoomyChild("##roomseats", ImVec2(0, body), ImGuiChildFlags_NavFlattened);
+            // The pictures as the game's Collection draws them (its slot's page and textures).
+            const GameInfo* roomGame = FindGame(m_online.game);
+            CollectionPage* pictures = roomGame != nullptr ? SlotFor(*roomGame).collection.get() : nullptr;
             bool any = false;
             for (const auto& figure : m_roomFigures.figures)
                 if (!m_roomFigures.Incompatible(figure))
@@ -1136,7 +1139,17 @@ namespace launcher_ui
                     const std::string label =
                         game->seats[seat].player == 1 && !status.host ? Tr("Player 2") : SeatTagText(game->seats[seat]);
                     ui::SectionHeader(label.c_str(), nullptr, seat != 0);
-                    if (ui::ListRow(Tr("Empty"), { .selected = m_roomFigures.seats[seat].empty() }))
+                    // Each figure in its medallion, as on the game page's portal card; the empty seat's + first.
+                    const collection::Figure* shown = nullptr;
+                    ui::ListRowOptions row;
+                    row.imageWidth = ui::height::Normal;
+                    row.image = [&](ImDrawList* draw, ImVec2 at, ImVec2 box) {
+                        const float side = std::min(box.x, box.y);
+                        if (pictures != nullptr)
+                            pictures->DrawMedallion(draw, shown, ImVec2(at.x, at.y + (box.y - side) / 2), side, true);
+                    };
+                    row.selected = m_roomFigures.seats[seat].empty();
+                    if (ui::ListRow(Tr("Empty"), row))
                         change = { seat, {} };
                     for (const auto& figure : m_roomFigures.figures)
                     {
@@ -1145,8 +1158,10 @@ namespace launcher_ui
                             continue;
                         ImGui::PushID(figure.path.c_str());
                         const std::string name = figure.DisplayName();
-                        if (ui::ListRow(name.c_str(), { .selected = m_roomFigures.seats[seat] == figure.path,
-                                                          .disabled = figure.lock.Busy() }))
+                        shown = &figure;
+                        row.selected = m_roomFigures.seats[seat] == figure.path;
+                        row.disabled = figure.lock.Busy();
+                        if (ui::ListRow(name.c_str(), row))
                             change = { seat, figure.path };
                         ImGui::PopID();
                     }

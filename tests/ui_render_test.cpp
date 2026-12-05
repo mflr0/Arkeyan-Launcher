@@ -310,6 +310,19 @@ int UiRenderChecks(const std::filesystem::path& scratch)
             expect(logoAt.x < 0, "a hero at its least shows the name, not the logo");
             const ImVec2 actionAt = ui::HeroCard(at, size, action, hero);
             expect(logoAt.x >= actionAt.x + action.x, "the hero's logo is on the right, past its action");
+            // Home's figure button: over the action's right end, clear of it; at its left when the action is at the right.
+            ImVec2 asideAt(-1, -1);
+            hero.asideSide = ui::height::Normal;
+            hero.aside = [&](ImVec2 where, float) { asideAt = where; };
+            const ImVec2 under = ui::HeroCard(ImVec2(at.x, 1000), size, action, hero);
+            expect(asideAt.x + hero.asideSide == under.x + action.x && asideAt.y + hero.asideSide <= under.y,
+                "the figure button is over the action's right end");
+            const ImVec2 beside =
+                ui::HeroCard(ImVec2(at.x, 1000), ImVec2(size.x, ui::HeroCardMinHeight()), action, hero);
+            expect(asideAt.x + hero.asideSide < beside.x && asideAt.y >= beside.y &&
+                       asideAt.y + hero.asideSide <= beside.y + action.y,
+                "the figure button is at the action's left when the action is at the right");
+            hero.aside = nullptr;
             ImGui::End();
             ImGui::Render();
             SDL_SetRenderScale(renderer, density, density);

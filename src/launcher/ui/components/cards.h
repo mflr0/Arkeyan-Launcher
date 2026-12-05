@@ -22,6 +22,10 @@ namespace ui
         const char* sentence = "";
         std::function<void(ImVec2 at, ImVec2 size)> logo; // the disc's logo, in place of the series and the name
         const char* detail = "";
+        // A square `asideSide` across, drawn by the caller (Home's figure button): beside the words, over the action's
+        // right end; at the action's left when the action is at the card's right.
+        std::function<void(ImVec2 at, float side)> aside;
+        float asideSide = 0;
     };
     inline constexpr float HeroCardMaxHeight = 248;
     float HeroCardMinHeight();
