@@ -112,7 +112,7 @@ turns Lucide's loader. The icons come from `resources/fonts/Lucide.ttf`, Lucide'
 built into the executable (`cmake/embed_fonts.cmake`); to add one, put its Lucide name in `tools/lucide_subset.py`'s list, run
 `python3 tools/lucide_subset.py <the lucide-static npm package, untarred>` (it rewrites the font and
 `components/lucide.h`), then map it in `DrawIcon` (`components/core.cpp`). The speaker uses `volume-2` and `volume-x`; a key or button back to the global one, `rotate-ccw`. Drawn by hand on Lucide's 24-point grid: the chest
-(`Icon::Chest`, Lucide has none), Stop and Monitor; and the GitHub mark (Lucide has no brand marks).
+(`Icon::Chest`, Lucide has none), Stop, Monitor and Lucide's globe (`Icon::Globe`, Online; not in the font subset); and the GitHub mark (Lucide has no brand marks).
 
 **Text lines** (`ui::CapMiddle`, `ui::CapTop`, `ui::Baseline`). What is centred is the capitals: a line of text beside an
 icon or in a control has its capitals' middle on the icon's centre or the control's middle; two sizes on one line share a
@@ -193,8 +193,8 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 | | |
 |---|---|
 | When | Home's two big pieces (`components/cards.h`): `HeroCard`, the next step at the top; `GameCard`, one game in the grid. |
-| API | `ImVec2 ui::HeroCard(at, size, actionSize, HeroCardOptions{art, artSize, artDim, heading, series, name, sentence, logo, detail})` draws the card and returns where the caller puts the action (`actionSize` big): under the words when the card is tall enough for them and a `NameMinSize` name, else at the card's right, centred. Over the painting cropped to the card (else the night sky), a shade from the left; then the heading (Caption bold), "Skylanders" and the game's name in Bungee (at most 48, fitted), or the disc's logo (`logo`, at most 96 high), or a sentence; then `detail`. `HeroCardMinHeight()`, `HeroCardMaxHeight` 248. `GameCardButton(id, at, size)` is the item (a stop, a hand under the pointer); `DrawGameCard(at, size, state, GameCardOptions{art, artSize, artDim, fill, logo, name, state, status, stateIcon})` the painting in a strip (else the game's `fill`) with the disc's logo on it (`logo`: 76 % of the card's width, the strip's height less S above and below), an ink rule, then the band (`GameCardBandHeight()`): the name in Body bold and the state's icon and words in Caption. |
-| States | Both on the ink line. GameCard: under the pointer it rises 1 point from its ink; focus ring; pressed opens the game. |
+| API | `ImVec2 ui::HeroCard(at, size, actionSize, HeroCardOptions{art, artSize, artDim, heading, series, name, sentence, logo, detail})` draws the card and returns where the caller puts the action (`actionSize` big): under the words when the card is tall enough for them and a `NameMinSize` name, else at the card's right, centred. Over the painting cropped to the card (else the night sky), a shade from the left; then the heading (Caption bold), "Skylanders" and the game's name in Bungee (at most 48, fitted), or a sentence; then `detail`. The disc's logo (`logo`, drawn fitted and centred in the box it is given) goes on the painting's right, past the action, when the action fits under the words; the name is drawn in its place otherwise. `HeroCardMinHeight()`, `HeroCardMaxHeight` 248. `GameCardButton(id, at, size)` is the item (a stop, a hand under the pointer); `DrawGameCard(at, size, state, GameCardOptions{art, artSize, artDim, fill, logo, name, state, status, stateIcon})` the painting in a strip (else the game's `fill`) with the disc's logo on it (`logo`: 76 % of the card's width, the strip's height less S above and below), an ink rule, then the band (`GameCardBandHeight()`): the name in Body bold and the state's icon and words in Caption. |
+| States | Both on the ink line. GameCard: under the pointer it rises 1 point from its ink and the game's colour (`fill`) lines the inside of its ink edge (Selection weight); focus ring; pressed opens the game. |
 
 ### Button
 | | |
@@ -208,7 +208,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 |---|---|
 | When | The game page's main action: PLAY, INSTALL, UPDATE, CHOOSE DISC, with the game's settings in a gear button S on its right; Home's next step (no gear). |
 | API | `MainActionResult ui::MainAction(MainActionOptions{label, enabled, progress, indeterminate, style, gearTooltip, takeFocus, showFocus, icon, danger, gear, width})` at the cursor; `result.hit` is `Main`, `Settings` or `None`. `style` is the game's `GameStyle` (its `fill` flat, its `ink` for the label), else the launcher's blue. `gear` false: the action alone. `App::DrawMainAction` calls it on the game page. |
-| States | The face on the ink line (`ink::Offset`), its label in Bungee `type::Action`. Hover and focus 8 % lighter; pressed, the face sinks 1 point into its offset; disabled: the raised grey with a `Dim` label (5:1; the gear lights again under the pointer); busy with a known end: dark, tinted up to `progress`, a bar along the bottom, the label ending in the percentage; `indeterminate`: a band sweeping along that bar. The gear: `OverArt` grey, its own focus ring. `danger`: Stop alone, `height::Large`, the danger fill and edge, white label. The gallery shows every state, then each game's colour. ("Each game's look".) |
+| States | The face on the ink line (`ink::Offset`), its label in Bungee `type::Action`. Hover and focus 18 % away from the label's colour (lighter under a dark label, darker under a white one); under the pointer the face also rises 1 point from its ink (a hand cursor), pressed it sinks 1 point into its offset; disabled: the raised grey with a `Dim` label (5:1; the gear lights again under the pointer); busy with a known end: dark, tinted up to `progress`, a bar along the bottom, the label ending in the percentage; `indeterminate`: a band sweeping along that bar. The gear: `OverArt` grey, its own focus ring. `danger`: Stop alone, `height::Large`, the danger fill and edge, white label. The gallery shows every state, then each game's colour. ("Each game's look".) |
 
 ### Pill
 | | |
@@ -708,8 +708,8 @@ Pause), keyboard and controller side by side. What each game names its own way (
 
 The launcher opens on **Home**, the menu page (the ARKEYAN name goes back to it), from the top down:
 - **The next step** (`ui::HeroCard`): Continue (the game played last, how long and when), else an installed game's state
-  (Ready to play), else Get started (the steps); "Skylanders" and the game's name (or its disc's logo) over its painting,
-  else the night sky; its action is that game page's main action in the game's colour (`MainAction` without the gear), or
+  (Ready to play), else Get started (the steps); over its painting (else the night sky), the disc's logo on the right, or
+  "Skylanders" and the game's name on the left when the card is too low for the action under the words; its action is that game page's main action in the game's colour (`MainAction` without the gear), or
   Choose a disc in the launcher's blue. The card is 248 high at most and lower (down to `HeroCardMinHeight()`) when the
   window is short; the action moves from under the words to the card's right when they no longer fit above it.
 - **Games** (Title), with "Update all" on its row's right when two or more games have an update.
@@ -760,7 +760,7 @@ The portal column narrows from 400 to 264 points at small window sizes; longer n
 
 - **Ready**: the logo or name, Ready to play (with the recorded play time and last-played date when available), Play,
   a separate settings button, and only the controller picker below: "Controller" in Caption over a select-styled button
-  as wide as the main action (`spread`; a pad's long name trimmed in its middle), its menu opening above it. The top right has, from the left, the chests, Online (once the game is installed), the achievements and the music, `Normal` high as the gear (`overArt`): the speaker a `square` IconButton, the others Secondary Buttons ("Chests · 4" by a chest; "Online", or "Online · Host", with a chevron; "12 / 40" by a trophy). The disc
+  as wide as the main action (`spread`; a pad's long name trimmed in its middle), its menu opening above it. The top right has, from the left, the chests, Online (once the game is installed), the achievements and the music, `Normal` high as the gear (`overArt`): the speaker a `square` IconButton, the others Secondary Buttons ("Chests · 4" by a chest; "Online", or "Online · Host", by a globe, with a chevron; "12 / 40" by a trophy). The disc
   is changed in the game's settings; Change disc... shows here only for a damaged disc (without one, Choose disc).
 - **Needs a disc**: Needs your disc (the sidebar's words), Choose disc and settings; the hint explains window-wide .iso dropping and local
   reading. The right card gives Choose your disc, Install (the existing time and space estimates), and Play.

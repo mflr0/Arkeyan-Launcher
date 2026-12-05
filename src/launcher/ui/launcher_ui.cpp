@@ -2349,9 +2349,7 @@ namespace launcher_ui
             hero.series = "Skylanders";
             hero.name = GameName(next->game.id, GameNameForm::Short);
             if (heroLogo != nullptr)
-                hero.logo = [&](ImVec2 at, ImVec2 box) {
-                    DrawLogo(draw, *heroLogo, at, ImVec2(std::min(box.x, box.y * heroLogo->aspect), box.y), 1, false);
-                };
+                hero.logo = [&](ImVec2 at, ImVec2 box) { DrawLogo(draw, *heroLogo, at, box, 1, false); };
             if (played)
                 detail = Tf("{} played", FormatPlayTime(m_homePlay.totalSeconds)) + " \xC2\xB7 " +
                          Tf("Last played: {}", FormatLastPlayed(m_homePlay.lastEnd, int64_t(std::time(nullptr))));
@@ -2996,7 +2994,9 @@ namespace launcher_ui
                                           : mode == online::Mode::Host ? Tf("Online · {}", Tr("Host"))
                                                                        : Tf("Online · {}", Tr("Join"))) +
                                       "##online";
-            const ui::ButtonOptions options = { .trailing = ui::Icon::ChevronDown, .overArt = true };
+            const ui::ButtonOptions options = {
+                .icon = ui::Icon::Globe, .trailing = ui::Icon::ChevronDown, .overArt = true
+            };
             place(ui::ButtonWidth(label.c_str(), options));
             if (ui::Button(label.c_str(), options) || std::exchange(m_testOnlineMenu, false))
                 ui::OpenMenu("##onlinemenu", { .alignRight = true });

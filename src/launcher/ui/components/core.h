@@ -192,7 +192,8 @@ namespace ui
         Sound,
         Muted, // the speaker, on and crossed
         Reset, // an arrow turning back: a setting back to what it inherits
-        Chest // the collection and the Toy Box (drawn: Lucide has no chest)
+        Chest, // the collection and the Toy Box (drawn: Lucide has no chest)
+        Globe // online play (drawn: Lucide's globe)
     };
     void DrawIcon(ImDrawList* draw, Icon icon, ImVec2 centre, float size, ImU32 color);
     // The loader icon turning (an indeterminate wait); still when motion is reduced.
