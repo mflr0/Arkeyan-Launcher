@@ -2976,7 +2976,8 @@ namespace launcher_ui
             if (ui::Button(count.c_str(), progress))
                 GoTo(Page::Achievements);
         }
-        if (m_s->game.platform != GamePlatform::Wii) // a Wii game has no online play yet
+        // Once installed, as the music; a Wii game has no online play yet.
+        if (m_s->game.platform != GamePlatform::Wii && GameInstalled(m_s->game.id))
         {
             const online::Mode mode = online::ReadGameOnline(m_config, m_s->game.id).mode;
             const std::string label = (mode == online::Mode::Solo      ? std::string(Tr("Online"))
