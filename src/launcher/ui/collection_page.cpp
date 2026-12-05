@@ -51,6 +51,17 @@ namespace launcher_ui
         return Tr(Names[std::min<size_t>(size_t(element), 10)]);
     }
 
+    std::string CardElementName(const collection::Card& card)
+    {
+        auto name = [](const collection::Figure* half) {
+            return half != nullptr && half->toy != nullptr && half->toy->element != collection::Element::None
+                       ? ElementName(half->toy->element)
+                       : std::string();
+        };
+        const std::string top = name(card.first), bottom = name(card.second);
+        return bottom.empty() || bottom == top ? top : top.empty() ? bottom : top + " / " + bottom;
+    }
+
     std::string CategoryLabel(collection::Category category)
     {
         static const char* const Names[] = { N_("Skylanders"), N_("Giants"), N_("Swap Force tops"),
@@ -351,7 +362,7 @@ namespace launcher_ui
     }
 
     void CollectionPage::DrawCornerIcons(ImDrawList* draw, const collection::Toy* toy, const collection::Toy* typed,
-        int battleClass, ImVec2 at, float size)
+        const collection::Toy* lower, int battleClass, ImVec2 at, float size)
     {
         if (toy == nullptr)
             return;
@@ -366,9 +377,41 @@ namespace launcher_ui
             return found->second;
         };
         const std::string game = m_model.gameId;
-        const FigureIconTexture& element = icon(
-            fmt::format("{} e{}", game, toy->type), [game, toy] { return collection::ElementIconPath(game, *toy); });
-        if (element.texture != nullptr)
+        auto elementOf = [&](const collection::Toy* of) -> const FigureIconTexture& {
+            return icon(
+                fmt::format("{} e{}", game, of->type), [game, of] { return collection::ElementIconPath(game, *of); });
+        };
+        const FigureIconTexture& element = elementOf(toy);
+        // A swapper of two elements: one icon cut from its top right corner to its bottom left one, the top's element
+        // above the cut, the bottom's below.
+        auto half = [&](const FigureIconTexture& picture, const collection::Toy& of, bool upper) {
+            if (picture.texture != nullptr)
+            {
+                const float scale = std::min(size / picture.width, size / picture.height);
+                const float w = picture.width * scale, h = picture.height * scale;
+                const ImVec2 a(at.x + (size - w) / 2, at.y + (size - h) / 2), b(a.x + w, a.y + h);
+                const ImVec2 topRight(b.x, a.y), bottomLeft(a.x, b.y);
+                const ImU32 col = ui::Col(0xFFFFFF, FadeIn(picture.readyAt));
+                if (upper)
+                    draw->AddImageQuad(Ref(picture.texture), a, topRight, bottomLeft, bottomLeft, ImVec2(0, 0),
+                        ImVec2(1, 0), ImVec2(0, 1), ImVec2(0, 1), col);
+                else
+                    draw->AddImageQuad(Ref(picture.texture), topRight, b, bottomLeft, bottomLeft, ImVec2(1, 0),
+                        ImVec2(1, 1), ImVec2(0, 1), ImVec2(0, 1), col);
+            }
+            else if (!picture.pending)
+            {
+                const float from = upper ? IM_PI * 0.75f : IM_PI * -0.25f;
+                draw->PathArcTo(ImVec2(at.x + size / 2, at.y + size / 2), size / 3, from, from + IM_PI);
+                draw->PathFillConvex(ui::Col(CornerRgb(of)));
+            }
+        };
+        if (lower != nullptr && lower->element != toy->element)
+        {
+            half(element, *toy, true);
+            half(elementOf(lower), *lower, false);
+        }
+        else if (element.texture != nullptr)
             DrawFitted(draw, element, at, size);
         else if (!element.pending)
             draw->AddCircleFilled(ImVec2(at.x + size / 2, at.y + size / 2), size / 3, ui::Col(CornerRgb(*toy)));
@@ -2147,7 +2190,8 @@ namespace launcher_ui
         // Marks, as on the Toy Box's cards: the element and type icons top left; the seat, then the favorite star, top
         // right. The version is in the name.
         const collection::Card card = CardOf(figure);
-        DrawCornerIcons(draw, figure.toy, card.Swapper() ? card.second->toy : figure.toy, figure.battleClass,
+        DrawCornerIcons(draw, figure.toy, card.Swapper() ? card.second->toy : figure.toy,
+            card.Swapper() ? card.second->toy : nullptr, figure.battleClass,
             ImVec2(at.x + ui::space::XS, at.y + ui::space::XS), ui::icon::Normal);
         // The favorite star, in the top right corner: empty, filled once the figure is a favorite; a click toggles it (the pad
         // has it on the figure's sheet).
