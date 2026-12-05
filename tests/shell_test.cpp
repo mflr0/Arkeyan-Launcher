@@ -1327,6 +1327,12 @@ namespace
         found = FindInstallKit({});
         SHELL_EXPECT(found && found->folder == DownloadedKitsFolder() / "v0.10.0");
         std::filesystem::remove_all(DownloadedKitsFolder() / "v0.10.0");
+        // A work folder left by a cut-short kit install is never a kit, however its name reads.
+        WriteBytes(DownloadedKitsFolder() / "v99.0.0.old" / "SSABuild", "leftover");
+        WriteBytes(DownloadedKitsFolder() / "v99.0.0.old" / "SSABuild.exe", "leftover");
+        found = FindInstallKit({});
+        SHELL_EXPECT(found && found->folder == kitDir);
+        std::filesystem::remove_all(DownloadedKitsFolder() / "v99.0.0.old");
         // No release of that tag: the latest.
         std::string latestZip = MakeZip(
             updates / "dl-latest" / KitAssetName(), { { "SSABuild", "latest kit" }, { "SSABuild.exe", "latest kit" } });

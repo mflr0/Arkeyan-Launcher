@@ -1093,7 +1093,7 @@ bool PruneDownloadedKits(const fs::path& root, std::string_view target, std::str
             if (ec)
                 break;
             const std::string tag = ToUtf8(entry.path().filename());
-            if (fs::is_directory(status) && !tag.starts_with(".") && IsNewer(tag, target))
+            if (fs::is_directory(status) && !tag.starts_with(".") && !IsKitWorkFolder(tag) && IsNewer(tag, target))
             {
                 fs::remove_all(entry.path(), ec);
                 if (ec)
