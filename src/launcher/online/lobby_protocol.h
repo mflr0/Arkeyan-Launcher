@@ -20,6 +20,7 @@ namespace online
     inline constexpr uint16_t DefaultPort = 47640;
     inline constexpr size_t MaxFrameBytes = 4 * 1024 * 1024; // a whole frame: the biggest is a save chunk
     inline constexpr size_t SaveChunkBytes = 64 * 1024;
+    inline constexpr size_t MaxSaveFiles = 256; // the most a guest takes
     inline constexpr size_t MaxPictureBytes = 512 * 1024;
     inline constexpr size_t MaxFigures = 16;
     inline constexpr size_t FigureDumpBytes = 1024;

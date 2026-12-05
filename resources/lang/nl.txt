@@ -1359,6 +1359,7 @@ Your launcher versions differ; update both launchers.	Jullie launcherversies ver
 Your room	Jouw kamer
 Your rooms aren't compatible; update both launchers.	Jullie kamers zijn niet compatibel; werk beide launchers bij.
 Your saves exceed 64 MB; remove unused saves first.	Je opgeslagen spellen zijn groter dan 64 MB; verwijder eerst ongebruikte spellen.
+Your saves hold more than 256 files; remove unused saves first.	Je opgeslagen spellen bevatten meer dan 256 bestanden; verwijder eerst ongebruikte spellen.
 Your systems differ; both players must allow cross-platform sessions.	Jullie systemen verschillen; sta allebei sessies tussen systemen toe.
 Your game: {} FPS	Jouw spel: {} FPS
 Your game: {} FPS · text and voices in {}	Jouw spel: {} FPS · tekst en stemmen in {}

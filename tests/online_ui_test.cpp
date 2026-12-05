@@ -868,6 +868,12 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
     auto large = online::ReadRoomInputs(config, profile, *game, sha, true, portal, saves);
     Expect(large.error == online::InputError::SaveTooLarge, "saves over 64 MB refused before reading");
     fs::remove(saves / "empty.dat");
+    // More files than a guest takes: refused on the host, before anyone joins.
+    for (int i = 0; i < 260; ++i)
+        Write(saves / "many" / (std::to_string(i) + ".dat"), "x");
+    auto many = online::ReadRoomInputs(config, profile, *game, sha, true, portal, saves);
+    Expect(many.error == online::InputError::SaveTooManyFiles, "saves over 256 files refused before reading");
+    fs::remove_all(saves / "many");
     Write(saves / "outside-link.dat", "");
     fs::remove(saves / "outside-link.dat");
     std::error_code linkError;

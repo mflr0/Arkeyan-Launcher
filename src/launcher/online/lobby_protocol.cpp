@@ -227,7 +227,7 @@ namespace online
         settings.saveBytes = r.U32();
         settings.saveFiles = r.U16();
         return r.AtEnd() && (settings.fpsLimit == 30 || settings.fpsLimit == 60) && nightmare <= 1 &&
-               settings.saveBytes <= 64u * 1024 * 1024 && settings.saveFiles <= 256;
+               settings.saveBytes <= 64u * 1024 * 1024 && settings.saveFiles <= MaxSaveFiles;
     }
 
     bool SafeSavePath(std::string_view path)

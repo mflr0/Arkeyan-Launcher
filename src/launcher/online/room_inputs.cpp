@@ -12,7 +12,6 @@
 #include <fstream>
 #include <cctype>
 #include <cstdlib>
-#include <limits>
 
 namespace online
 {
@@ -207,9 +206,14 @@ namespace online
                 const uint64_t size = it->file_size(ec);
                 if (ec)
                     break;
-                if (size > MaxSave - total || inputs.save.size() >= std::numeric_limits<uint16_t>::max())
+                if (size > MaxSave - total)
                 {
                     inputs.error = InputError::SaveTooLarge;
+                    return inputs;
+                }
+                if (inputs.save.size() >= MaxSaveFiles)
+                {
+                    inputs.error = InputError::SaveTooManyFiles;
                     return inputs;
                 }
                 SaveFile file;

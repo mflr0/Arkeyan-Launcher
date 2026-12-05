@@ -26,6 +26,8 @@ namespace launcher_ui
             case online::InputError::Save:
                 return Tr("Couldn't read your saves; check that their folder is accessible.");
             case online::InputError::SaveTooLarge: return Tr("Your saves exceed 64 MB; remove unused saves first.");
+            case online::InputError::SaveTooManyFiles:
+                return Tr("Your saves hold more than 256 files; remove unused saves first.");
             case online::InputError::None: return "";
             }
             return "";

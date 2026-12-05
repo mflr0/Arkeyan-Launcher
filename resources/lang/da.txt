@@ -1359,6 +1359,7 @@ Your launcher versions differ; update both launchers.	Jeres startprogramversione
 Your room	Dit rum
 Your rooms aren't compatible; update both launchers.	Jeres rum er ikke kompatible; opdater begge startprogrammer.
 Your saves exceed 64 MB; remove unused saves first.	Dine gemte spil fylder over 64 MB; fjern ubrugte gemte spil først.
+Your saves hold more than 256 files; remove unused saves first.	Dine gemte spil har over 256 filer; fjern ubrugte gemte spil først.
 Your systems differ; both players must allow cross-platform sessions.	Jeres systemer er forskellige; begge skal tillade spil mellem systemer.
 Your game: {} FPS	Dit spil: {} FPS
 Your game: {} FPS · text and voices in {}	Dit spil: {} FPS · tekst og stemmer på {}
