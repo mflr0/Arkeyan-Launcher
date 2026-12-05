@@ -181,7 +181,7 @@ At the first visit to the page (`CollectionPage::Open`):
 - **The bar** (2026-10-27, the Toy Box's too, same words and order; `docs/runtime/host/toybox_ux.md` of the game's repo
   holds the design): the **search field** first and wide ("Search 20 figures"), then one **Sort and filter**
   button (its tooltip) that says the sort and how many filters are on ("Sort: Element (2)"), as wide as its longest text.
-  It opens a small panel: **Sort by** (a Select), a divider, **Show only** over three Selects, **Element**, **Works in**
+  It opens a small panel: **Sort by** (a Select), a divider, **Show only** over three Selects, **Element** (a swapper under either half's), **Works in**
   (the toys a game reads: Giants reads every Spyro's Adventure toy, Spyro's Adventure no Giants toy) and **Type** (the
   types the collection has), then **Clear all** (a quiet Ghost link at the right; it keeps the sort). Works in starts on the shown game: the shelf hides
   what it can't take; All games shows those too, dimmed, to manage them. Last, **Select** (issue #187): select mode,
@@ -217,13 +217,14 @@ At the first visit to the page (`CollectionPage::Open`):
   are left out (Manage > Tidy). A card: the picture, the name (the label, else the toy's name with the game's nickname:
   "Gill Grunt (Splash)"; the version is in it), the level line for the portal's game with the type's title first
   ("Giant · Level 15", `collection::LevelText`; each piece translated), the element icon top left (a disc in the element's
-  colour until a disc gives the icons, `collection::ElementIconPath`) with the type icon under it when there is one (a
+  colour until a disc gives the icons, `collection::ElementIconPath`; a swapper whose halves differ splits it from top
+  right to bottom left, the top's element above, the bottom's below) with the type icon under it when there is one (a
   swapper's bottom movement, a Giant, a Trap Master, a Sensei's or a made crystal's class: `TypeIconPath`,
   `ClassIconPath`), and top right P1/P2/"On" for the seats, then the star, with a "Toy" badge left of it on a real toy's
   copy (`Figure::realCopy`, Settings > Controls > Portal of Power > Keep a copy of real toys); its sheet says that changes
   made here go to the toy the next time it is placed. The Toy Box draws the same card.
-- **The sheet** (a click on a card when no seat is being chosen, right click, X, F2): the picture with its element and
-  type, in a Modal (Large, titled with the figure's name, the cross at the top right; B and Escape close it); the toy's
+- **The sheet** (a click on a card when no seat is being chosen, right click, X, F2): the picture with its element
+  ("Fire / Water" for a swapper whose halves differ, `CardElementName`) and type, in a Modal (Large, titled with the figure's name, the cross at the top right; B and Escape close it); the toy's
   name when the title is a label, then its version and the game it came with ("Series · Giants", when the catalogue knows
   them), where it sits (a status pill "On Player 1 at the next start of Spyro's Adventure", "Not on the portal") or which
   game holds it (a warning pill); **three actions** in a row: **Put on the portal** (Secondary with a chevron; a menu of the seats: "(replaces

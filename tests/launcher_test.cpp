@@ -1396,7 +1396,26 @@ static void StarterPackChecks()
     EXPECT(!model.ShowsStarterBanner(false, false));
     model.gameId = "imaginators";
     EXPECT(model.ShowsStarterBanner(false, false)); // the game chosen decides
-    for (const std::string& path : { giantPath, made.top, made.bottom })
+
+    // A swapper has two elements, one per half: the sheet names both, the Element filter finds it under either.
+    const collection::SwapperPaths mixed = collection::CreateSwapper(2004, 1014); // Blast Zone top, Freeze Blade bottom
+    collection::Figure mixedTop, mixedBottom, washBottom;
+    EXPECT(collection::Read(mixed.top, mixedTop) && collection::Read(mixed.bottom, mixedBottom) &&
+           collection::Read(made.bottom, washBottom));
+    EXPECT(launcher_ui::CardElementName({ &mixedTop, &mixedBottom }) == "Fire / Water");
+    EXPECT(launcher_ui::CardElementName({ &swapper, &washBottom }) == "Water");
+    EXPECT(launcher_ui::CardElementName({ &giant, nullptr }) == launcher_ui::ElementName(giant.toy->element));
+    model.gameId = "swapforce";
+    model.figures = { giant, mixedTop, mixedBottom };
+    for (collection::Element element : { collection::Element::Fire, collection::Element::Water })
+    {
+        launcher_ui::ShelfFilter filter;
+        filter.element = int(element);
+        std::vector<collection::Figure> shown;
+        model.Shelf(filter, shown);
+        EXPECT(shown.size() == 2 && collection::Cards(shown).size() == 1);
+    }
+    for (const std::string& path : { giantPath, made.top, made.bottom, mixed.top, mixed.bottom })
         EXPECT(collection::Delete(path));
     printf("Collection: starter packs checked\n");
 }
