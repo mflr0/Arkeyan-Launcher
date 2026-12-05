@@ -192,6 +192,12 @@ namespace collection
             if (file != nullptr)
             {
                 written = fwrite(text.data(), 1, text.size(), file) == text.size();
+                // On the disk before the rename: a power cut leaves the old file or the new one, never an empty dump.
+#ifdef _WIN32
+                written = fflush(file) == 0 && _commit(fd) == 0 && written;
+#else
+                written = fflush(file) == 0 && fsync(fd) == 0 && written;
+#endif
                 written = fclose(file) == 0 && written;
             }
 #ifdef _WIN32
