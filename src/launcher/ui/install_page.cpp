@@ -202,6 +202,8 @@ namespace launcher_ui
             Toast(Tr("Wait for the HD textures to finish"), ui::ToastKind::Error);
             return;
         }
+        if (KitChangingFirst())
+            return;
         if (!UpdatingAll() && DefenderNoticeFirst([this] { StartInstall(); }))
             return;
         if (GamesFolderMissingFirst([this] { StartInstall(); })) // an unplugged drive: never built somewhere else
@@ -541,6 +543,8 @@ namespace launcher_ui
             if (m_s->kit && m_s->kit->gamesFolder)
                 m_config["install." + m_s->installSha]["games_folder"] = "1";
             SetInstallState(m_s->installSha, nullptr);
+            if (!AnyInstalling() && !AnyHdTextures()) // else the older kits go after a later install
+                RemoveOlderKits(m_s->installer.KitFolder());
             // What the install wrote, for the file check at the next starts.
             m_integrity.WriteGameList(GameInstallFolder(m_s->installSha), datadir::FromText(progress.runtime));
             std::erase_if(m_findings, [&](const IntegrityFinding& finding) { return finding.id == m_s->game.id; });

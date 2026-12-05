@@ -928,6 +928,8 @@ Virtual portal	Virtuell portal
 Virtual portal chosen.	Virtuell portal vald.
 Volume	Volym
 Wait for the HD textures to finish	Vänta tills HD-texturerna är klara
+Wait for the game tools to be repaired	Vänta tills spelverktygen är reparerade
+Wait for Arkeyan Launcher's update to finish	Vänta tills uppdateringen av Arkeyan Launcher är klar
 Wait for the copy to finish	Vänta tills kopieringen är klar
 Wait for the export to finish	Vänta tills exporten är klar
 Wait for the game to finish.	Vänta tills spelet är klart.

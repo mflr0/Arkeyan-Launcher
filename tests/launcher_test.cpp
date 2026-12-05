@@ -282,7 +282,9 @@ namespace
             std::ofstream(data / "toolchains" / "llvm-mingw-x" / "ssabuild-ready.txt") << "ok";
             std::ofstream(data / "toolchains" / "llvm-mingw-x.zip") << "zip";
             std::ofstream(data / "toolchains" / "other.zip") << "not extracted";
-            CleanAfterInstall(data / "SSA", data / "kit" / "v0.3.0");
+            CleanAfterInstall(data / "SSA");
+            EXPECT(fs::exists(data / "kit" / "v0.2.0")); // another game may be building with it: RemoveOlderKits, later
+            RemoveOlderKits(data / "kit" / "v0.3.0");
             EXPECT(!fs::exists(data / "kit" / "v0.2.0") && fs::exists(data / "kit" / "v0.3.0") &&
                    fs::exists(data / "kit" / "v0.10.0"));
             EXPECT(
@@ -290,7 +292,7 @@ namespace
             EXPECT(
                 !fs::exists(data / "toolchains" / "llvm-mingw-x.zip") && fs::exists(data / "toolchains" / "other.zip"));
             // A kit that is not a downloaded one (next to the launcher) leaves them all alone.
-            CleanAfterInstall(data / "SSA", scratch / "elsewhere" / "v9.0.0");
+            RemoveOlderKits(scratch / "elsewhere" / "v9.0.0");
             EXPECT(fs::exists(data / "kit" / "v0.3.0") && fs::exists(data / "kit" / "v0.10.0"));
             SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_DATA");
         }

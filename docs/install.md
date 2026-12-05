@@ -334,8 +334,11 @@ macOS together with `ARKEYAN_LAUNCHER_UNINSTALL_TRASH`).
 ### Housekeeping
 
 After a **successful** install: `arkeyan-work/` (or `ssabuild-work/` from an older kit; 2-3 GB) is deleted and its `logs/` kept as `install-logs/` in the game's data folder (an update
-therefore rebuilds everything); the kits in `kit/` older than the one that built the game are deleted; a compiler archive
-(`toolchains/*.zip`) whose extracted copy is ready is deleted. Each log keeps one previous run (`.prev.log`). The art
+therefore rebuilds everything); the kits in `kit/` older than the one that built the game are deleted, unless another
+install or HD texture job still runs (it may use one: they go after a later install); a compiler archive
+(`toolchains/*.zip`) whose extracted copy is ready is deleted. A kit never changes under a build: the launcher's update
+and a kit's Repair wait for installs and HD textures, which wait for a Repair or a downgrade (a notification says so).
+Each log keeps one previous run (`.prev.log`). The art
 cache `<Game>/launcher-cache` holds three pictures (logo, background, title icon; `docs/launcher_ui.md`, "Disc art") and the
 achievements' list with their pictures (`achievements/`, "Achievements and play time"), and the menu theme the kit's `Arkeyan-Builder --menu-music` decoded (`menu_music.wav`, "Game music"); it needs no trimming; the per-title folders of older launchers in it are removed at the next disc check.
 

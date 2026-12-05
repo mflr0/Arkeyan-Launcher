@@ -104,11 +104,8 @@ namespace launcher_ui
     {
         if (finding.id == "kit")
         {
-            if (AnyInstalling() || m_kitRepair.Running())
-            {
-                Toast(Tr("Wait for the installation to finish"), ui::ToastKind::Error);
+            if (KitInUseFirst() || KitChangingFirst())
                 return;
-            }
             const InstallKit* kit = nullptr;
             for (const InstallKit& checked : m_checkedKits)
                 if (SameFolder(checked.builder.parent_path(), finding.folder))
@@ -289,6 +286,10 @@ namespace launcher_ui
             m_integrityOpen = false;
             RepairFinding(finding);
             expect(m_kitRepair.Running(), "Repair downloads the kit");
+            StartInstall();
+            expect(!slot.installView && !m_toasts.Items().empty() &&
+                       m_toasts.Items().back().text == Tr("Wait for the game tools to be repaired"),
+                "INSTALL waits for the repair: it rewrites the kit");
             m_testStep++;
             break;
         }

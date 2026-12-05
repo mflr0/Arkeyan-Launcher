@@ -626,6 +626,29 @@ namespace launcher_ui
         return false;
     }
 
+    bool App::KitInUseFirst()
+    {
+        if (AnyInstalling())
+            Toast(Tr("Wait for the installation to finish"), ui::ToastKind::Error);
+        else if (AnyHdTextures())
+            Toast(Tr("Wait for the HD textures to finish"), ui::ToastKind::Error);
+        else
+            return false;
+        return true;
+    }
+
+    bool App::KitChangingFirst()
+    {
+        const UpdateManager::State update = m_updates.Snapshot(); // a downgrade removes the newer kits
+        if (m_kitRepair.Running())
+            Toast(Tr("Wait for the game tools to be repaired"), ui::ToastKind::Error);
+        else if (m_updates.Busy() && update.downgrade && update.phase != UpdateManager::Phase::Checking)
+            Toast(Tr("Wait for Arkeyan Launcher's update to finish"), ui::ToastKind::Error);
+        else
+            return false;
+        return true;
+    }
+
     bool App::AnyVerifying() const
     {
         for (const auto& slot : m_slots)

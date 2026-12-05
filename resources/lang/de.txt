@@ -925,6 +925,8 @@ Virtual portal	Virtuelles Portal
 Virtual portal chosen.	Virtuelles Portal gewählt.
 Volume	Lautstärke
 Wait for the HD textures to finish	Warte, bis die HD-Texturen fertig sind
+Wait for the game tools to be repaired	Warte, bis die Spiel-Tools repariert sind
+Wait for Arkeyan Launcher's update to finish	Warte, bis die Aktualisierung von Arkeyan Launcher fertig ist
 Wait for the copy to finish	Warte, bis das Kopieren fertig ist
 Wait for the export to finish	Warte, bis der Export fertig ist
 Wait for the game to finish.	Warte, bis das Spiel fertig ist.

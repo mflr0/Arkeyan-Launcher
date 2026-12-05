@@ -111,11 +111,11 @@ void RecordInstalledGame(LauncherConfig& config, const std::string& xexSha256, c
     const std::string& kitVersion, const std::string& gameVersion = {});
 
 // After a successful install (docs/install.md, "Housekeeping"): the build's work folder (2-3 GB) goes but its logs stay in
-// <logFolder>/install-logs (the game's data folder; empty: gameFolder), the kits older than `kitFolder` (a downloaded kit,
-// kit/<release tag>/) go, and so do compiler archives that are already extracted. Never touches a kit that is not under
-// DownloadedKitsFolder().
-void CleanAfterInstall(const std::filesystem::path& gameFolder, const std::filesystem::path& kitFolder,
-    const std::filesystem::path& logFolder = {});
+// <logFolder>/install-logs (the game's data folder; empty: gameFolder), and compiler archives that are already extracted go.
+void CleanAfterInstall(const std::filesystem::path& gameFolder, const std::filesystem::path& logFolder = {});
+// The kits older than `kitFolder` (a downloaded kit, kit/<release tag>/). Never touches a kit that is not under
+// DownloadedKitsFolder(). Only once no other build runs: one may be using an older kit.
+void RemoveOlderKits(const std::filesystem::path& kitFolder);
 
 // A game built by a kit up to 0.3.0 still uses the older folders (SSARecomp/...). Installs from 0.3.1 on leave
 // "layout.txt" in the game folder; a runtime under `gameFolder` without it is such an older build, and the launcher
@@ -204,6 +204,7 @@ public:
     std::string FullLog();
     bool Running() const { return m_running; }
     uint32_t ProcessId() const { return m_pid; } // Arkeyan-Builder's, while it runs
+    const std::filesystem::path& KitFolder() const { return m_kitFolder; } // the kit of the last start
 
 private:
     bool Launch(const std::optional<InstallKit>& kit, const std::string& iso, const std::filesystem::path& out,

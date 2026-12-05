@@ -876,6 +876,10 @@ namespace launcher_ui
         void PollSlots();
         bool AnyInstalling() const;
         bool AnyVerifying() const;
+        // The game tools can't change under a build (docs/install.md, "Housekeeping"); each says why and returns true when
+        // its action must wait: KitInUseFirst before a step that removes or rewrites kits, KitChangingFirst before a build.
+        bool KitInUseFirst();
+        bool KitChangingFirst();
         // At start-up, the other games' discs are checked too, one after the other in the background (each as its first
         // visit would), so every game shows its real state and art at once.
         std::vector<std::string> m_discQueue;

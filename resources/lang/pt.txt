@@ -927,6 +927,8 @@ Virtual portal	Portal virtual
 Virtual portal chosen.	Portal virtual escolhido.
 Volume	Volume
 Wait for the HD textures to finish	Espera que as texturas HD terminem
+Wait for the game tools to be repaired	Espera que a reparação das ferramentas do jogo termine
+Wait for Arkeyan Launcher's update to finish	Espera que a atualização do Arkeyan Launcher termine
 Wait for the copy to finish	Espera que a cópia termine
 Wait for the export to finish	Espera que a exportação termine
 Wait for the game to finish.	Espera que o jogo termine.
