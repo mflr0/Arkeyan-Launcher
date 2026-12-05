@@ -47,7 +47,8 @@ namespace launcher_ui
     float OverlayBody(float chrome, float least, float most);
     // The footer of a view inside the overlay: Cancel, then the confirm button (primary), bottom right on the current line
     // (ui::ModalActions' layout; it closes the dialog, this does not). `confirm` null: Cancel alone.
-    ui::ModalResult OverlayActions(const char* cancel, const char* confirm = nullptr, bool confirmDisabled = false);
+    ui::ModalResult OverlayActions(const char* cancel, const char* confirm = nullptr, bool confirmDisabled = false,
+        ui::Icon confirmIcon = ui::Icon::None);
     // "Doom Stone" for "Doom Stone (top)" or "(bottom)": a swapper's halves are named after it.
     std::string WithoutHalf(std::string name);
     // A swapper half's own name, as the game splits it: "Blast" for Blast Zone's top, "Zone" for its bottom, "Nitro Magna"

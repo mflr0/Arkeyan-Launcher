@@ -23,7 +23,7 @@
 1 gamepad connected.	1 håndkontroll tilkoblet.
 1 to {}	1 til {}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Åpne Windows-sikkerhet, og velg Virus- og trusselbeskyttelse > Beskyttelseslogg.
-16 characters at most	Maks 16 tegn
+The name the game shows, up to 16 characters	Navnet spillet viser, maks 16 tegn
 16:9 (with bars)	16:9 (med svarte kanter)
 1st Power / Accept	Kraft 1 / Godta
 2. Open the blocked item, then Actions > Allow on device.	2. Åpne det blokkerte elementet, og velg Handlinger > Tillat på enhet.
@@ -101,6 +101,7 @@ Backed up	Sikkerhetskopiert
 Backspace	Backspace
 Backup restored	Sikkerhetskopi gjenopprettet
 Backups	Sikkerhetskopier
+{} · last: {}	{} · siste: {}
 Balanced	Balansert
 Basic	Enkel
 Before you beat the game. Your save is untouched.	Før du fullførte spillet. Lagringen din er urørt.
@@ -290,6 +291,7 @@ Edit profile	Rediger profil
 Element	Element
 Empty	Tom
 Empty: the toy's name	Tom: figurens navn
+Name in the lists	Navn i listene
 Eon's Elite	Eon's Elite
 Erase	Visk ut
 Escape	Escape
@@ -326,7 +328,7 @@ Finishing	Fullfører
 Fire	Ild
 Flocked	Flokket
 Folders	Mapper
-For {}	For {}
+Search toys	Søk etter figurer
 Forward side button	Fremre sideknapp
 Found	Funnet
 Found, not answering	Funnet, svarer ikke
@@ -564,6 +566,8 @@ Not enough free space: about 6 GB needed.	Ikke nok ledig plass: det trengs ca. 6
 Not enough space: {} needed, {} free.	Ikke nok plass: {} trengs, {} ledig.
 Not for this game	Annet spill
 Not for {}	Ikke for {}
+Not on the portal	Ikke på portalen
+On the portal for	På portalen for
 Not in the catalog. Name one to show it.	Ikke i katalogen. Gi den et navn for å vise den.
 Not needed: the game plays from its copied data.	Ikke nødvendig: spillet kjører fra de kopierte dataene.
 Not now	Ikke nå
@@ -930,7 +934,7 @@ Wait for the installation to finish	Vent til installasjonen er ferdig
 Water	Vann
 Welcome, {}	Velkommen, {}
 What goes	Hva som fjernes
-What it wears in the game	Det den har på seg i spillet
+As {} gives one	Slik {} gir en
 What's new	Nytt
 What's new in {}	Nytt i {}
 Wheel down	Hjul ned
@@ -999,7 +1003,7 @@ yesterday	i går
 {} GB	{} GB
 {} KB	{} KB
 {} MB	{} MB
-{} XP · {}	{} XP · {}
+{} XP	{} XP
 {} Xbox, PlayStation and Switch pads are compatible.	{} Xbox-, PlayStation- og Switch-håndkontroller er kompatible.
 {} accepts this portal.	{} godtar denne portalen.
 {} already plays from its copied game data	{} kjører allerede fra de kopierte spilldataene
@@ -1039,14 +1043,15 @@ yesterday	i går
 {} rejects this portal: {}.	{} avviser denne portalen: {}.
 {} settings	{}-innstillinger
 {} stopped unexpectedly (exit code {}).\n\nPress Report to save a report file with the log and where the game stopped.	{} stoppet uventet (avslutningskode {}).\n\nTrykk Rapporter for å lagre en rapportfil med loggen og stedet der spillet stoppet.
-{} to level {}	{} til nivå {}
+{} XP to level {}	{} XP til nivå {}
 {} warns about this portal: {}.	{} advarer om denne portalen: {}.
 {} x {} for the 3D scene	{} x {} for 3D-scenen
 {} · Evolved	{} · utviklet
 {} · empty	{} · tom
 {} · type {} · variant {:04X}	{} · type {} · variant {:04X}
 {} · {}	{} · {}
-{} · {} played	{} · {} spilt
+last played in {}: {}	sist spilt i {}: {}
+never played in a game	aldri spilt i et spill
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{} %

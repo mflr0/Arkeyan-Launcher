@@ -153,7 +153,7 @@ namespace launcher_ui
         const float selectW = (room - 2 * ui::space::S) / 4;
         ui::SelectOptions gameOptions;
         gameOptions.width = selectW;
-        if (ui::BeginSelect("##addgame", Tf("For {}", ShortGameName(m_addGame)).c_str(), gameOptions))
+        if (ui::BeginSelect("##addgame", ShortGameName(m_addGame).c_str(), gameOptions))
         {
             for (const collection::Game& game : catalogue.Games())
                 if (ui::SelectOption(ShortGameName(game.id).c_str(), game.id == m_addGame))
@@ -164,8 +164,8 @@ namespace launcher_ui
             ui::EndSelect();
         }
         ImGui::SameLine(0, ui::space::S);
-        ui::SearchField("##addsearch", m_addSearch, sizeof(m_addSearch), Tr("Search the catalog"),
-            room - 2 * selectW - 2 * ui::space::S);
+        ui::SearchField(
+            "##addsearch", m_addSearch, sizeof(m_addSearch), Tr("Search toys"), room - 2 * selectW - 2 * ui::space::S);
         // Type: the same menu as the shelf's bar, led by what the seat of the + takes.
         ImGui::SameLine(0, ui::space::S);
         ui::SelectOptions typeOptions;
@@ -543,7 +543,7 @@ namespace launcher_ui
         ImGui::SameLine(0, ui::space::S);
         const std::string create = Tf("Create {}", ui::Ellipsize(versionName.c_str(), ui::height::SettingControl / 2));
         const ui::ModalResult result =
-            OverlayActions(Tr("Close"), create.c_str(), !CanCreateFor(m_addGame, chosen->type));
+            OverlayActions(Tr("Close"), create.c_str(), !CanCreateFor(m_addGame, chosen->type), ui::Icon::Plus);
         if (result == ui::ModalResult::Cancel)
             CloseOverlay();
         else if (result == ui::ModalResult::Confirm)

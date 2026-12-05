@@ -23,7 +23,7 @@
 1 gamepad connected.	1 peliohjain kytkettynä.
 1 to {}	1–{}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Avaa Windows-suojaus ja sitten Virus- ja uhkien torjunta > Suojaushistoria.
-16 characters at most	Enintään 16 merkkiä
+The name the game shows, up to 16 characters	Pelin näyttämä nimi, enintään 16 merkkiä
 16:9 (with bars)	16:9 (palkeilla)
 1st Power / Accept	Voima 1 / Hyväksy
 2. Open the blocked item, then Actions > Allow on device.	2. Avaa estetty kohde ja valitse Toiminnot > Salli laitteella.
@@ -101,6 +101,7 @@ Backed up	Varmuuskopioitu
 Backspace	Askelpalautin
 Backup restored	Varmuuskopio palautettu
 Backups	Varmuuskopiot
+{} · last: {}	{} · viimeisin: {}
 Balanced	Tasapainotettu
 Basic	Perus
 Before you beat the game. Your save is untouched.	Ennen pelin läpäisyä. Tallennuksesi säilyy koskemattomana.
@@ -290,6 +291,7 @@ Edit profile	Muokkaa profiilia
 Element	Elementti
 Empty	Tyhjä
 Empty: the toy's name	Tyhjä: lelun nimi
+Name in the lists	Nimi listoissa
 Eon's Elite	Eonin eliitti
 Erase	Pyyhi
 Escape	Escape
@@ -326,7 +328,7 @@ Finishing	Viimeistellään
 Fire	Tuli
 Flocked	Samettinen
 Folders	Kansiot
-For {}	Pelille {}
+Search toys	Hae leluja
 Forward side button	Etusivupainike
 Found	Löytyi
 Found, not answering	Löytyi, ei vastaa
@@ -564,6 +566,8 @@ Not enough free space: about 6 GB needed.	Vapaata tilaa ei ole tarpeeksi: tarvit
 Not enough space: {} needed, {} free.	Tilaa ei ole tarpeeksi: tarvitaan {}, vapaana {}.
 Not for this game	Ei tälle pelille
 Not for {}	Ei pelille {}
+Not on the portal	Ei portaalissa
+On the portal for	Portaalissa pelille
 Not in the catalog. Name one to show it.	Ei luettelossa. Nimeä se, niin se näkyy.
 Not needed: the game plays from its copied data.	Ei tarvita: peli toimii kopioiduilla tiedoillaan.
 Not now	Ei nyt
@@ -930,7 +934,7 @@ Wait for the installation to finish	Odota asennuksen valmistumista
 Water	Vesi
 Welcome, {}	Tervetuloa, {}
 What goes	Mitä poistuu
-What it wears in the game	Mitä sillä on päällä pelissä
+As {} gives one	Kuten {} sen antaa
 What's new	Uutta
 What's new in {}	Uutta versiossa {}
 Wheel down	Rulla alas
@@ -999,7 +1003,7 @@ yesterday	eilen
 {} GB	{} Gt
 {} KB	{} kt
 {} MB	{} Mt
-{} XP · {}	{} KP · {}
+{} XP	{} KP
 {} Xbox, PlayStation and Switch pads are compatible.	{} Xbox-, PlayStation- ja Switch-ohjaimet ovat yhteensopivia.
 {} accepts this portal.	{} hyväksyy tämän portaalin.
 {} already plays from its copied game data	{} pelaa jo kopioiduista pelitiedoistaan
@@ -1039,14 +1043,15 @@ yesterday	eilen
 {} rejects this portal: {}.	{} hylkää tämän portaalin: {}.
 {} settings	Asetukset: {}
 {} stopped unexpectedly (exit code {}).\n\nPress Report to save a report file with the log and where the game stopped.	{} pysähtyi odottamatta (poistumiskoodi {}).\n\nTallenna raporttitiedosto lokeineen ja pysähtymiskohtineen painamalla Raportoi.
-{} to level {}	{} tasolle {}
+{} XP to level {}	{} KP tasolle {}
 {} warns about this portal: {}.	{} varoittaa tästä portaalista: {}.
 {} x {} for the 3D scene	{} x {} 3D-kuvalle
 {} · Evolved	{} · Kehittynyt
 {} · empty	{} · tyhjä
 {} · type {} · variant {:04X}	{} · tyyppi {} · variantti {:04X}
 {} · {}	{} · {}
-{} · {} played	{} · pelattu {}
+last played in {}: {}	viimeksi pelattu pelissä {}: {}
+never played in a game	ei vielä pelattu missään pelissä
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{} %

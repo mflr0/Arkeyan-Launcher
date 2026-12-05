@@ -490,20 +490,22 @@ nothing yet	0 octet
 # The Collection page, the figure sheet, Add a figure and Manage
 {} backup	{} copie
 {} backups	{} copies
-What it wears in the game	Ce qu'il porte dans le jeu
+As {} gives one	Comme {} le donne
 level {} · {} gold	niveau {} · {} or
 maximum level	niveau maximum
-{} XP · {}	{} XP · {}
-{} to level {}	{} avant le niveau {}
+{} XP	{} XP
+{} XP to level {}	{} XP avant le niveau {}
 {} · {}	{} · {}
-{} · {} played	{} · {} de jeu
+last played in {}: {}	dernière partie dans {} : {}
+never played in a game	jamais jouée dans un jeu
  (replaces {})	 (remplace {})
 0 to {}	0 à {}
 1 to {}	1 à {}
-16 characters at most	16 caractères au maximum
+The name the game shows, up to 16 characters	Le nom affiché par le jeu, 16 caractères au maximum
 Add a figure	Ajouter une figurine
 Collection	Collection
 Empty: the toy's name	Vide : le nom du jouet
+Name in the lists	Nom dans les listes
 Experience	Expérience
 Figure sheet	Fiche
 Hold to move them to the trash.	Maintenez pour les mettre à la corbeille.
@@ -543,6 +545,7 @@ Back up now	Sauvegarder maintenant
 Backed up	Sauvegardé
 Backup restored	Copie restaurée
 Backups	Copies de secours
+{} · last: {}	{} · dernière : {}
 Choose	Choisir
 Choose a figure for {}	Choisir une figurine pour {}
 Pick a figure.	Choisissez une figurine.
@@ -596,7 +599,7 @@ imported	importée
 portal	du portail
 Fire	Feu
 Flocked	Floqué
-For {}	Pour {}
+Search toys	Rechercher des jouets
 Giants	Géants
 Glow in the Dark	Phosphorescent
 Gold	Or
@@ -653,6 +656,8 @@ No hat	Sans chapeau
 None	Aucun
 None yet	Aucune pour l'instant
 Not for {}	Pas pour {}
+Not on the portal	Pas sur le portail
+On the portal for	Sur le portail pour
 Not for this game	Pas pour ce jeu
 Nothing for this seat yet	Rien pour cette place pour l'instant
 Blank figures from old versions. Tidy trashes them.	Figurines vierges d'anciennes versions. Ranger les met à la corbeille.
