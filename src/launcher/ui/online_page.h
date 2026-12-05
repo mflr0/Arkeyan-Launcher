@@ -107,10 +107,9 @@ namespace launcher_ui
         float cardHeight = 0; // the taller player card's, last frame: both are drawn that tall
         int previewRouter = -1; // tests: 0 asking the router, 1 opened, 2 refused, 3 refused with IPv6
         int loggedReach = -1;   // the invite's reach last logged
-        // "Play together again": the host reopens its room with the last code; the guest joins again until the host's
-        // room answers (rejoinUntil, SDL ticks).
-        uint64_t lastSecret = 0, rejoinUntil = 0, rejoinAt = 0;
-        bool keepSecret = false, beginPending = false;
+        // "Play together again": the guest joins again until the host's room answers (rejoinUntil, SDL ticks).
+        uint64_t rejoinUntil = 0, rejoinAt = 0;
+        bool beginPending = false;
         uint16_t joinedPort = online::DefaultPort;
         std::string game, joinedHost, error, with;
         std::vector<online::LocalAddress> localAddresses;

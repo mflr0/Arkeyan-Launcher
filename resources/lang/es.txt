@@ -1369,11 +1369,12 @@ Your frame rates differ; choose the same frame rate	Vuestras tasas de fotogramas
 The portal figures didn't match; choose your figures again in Collection	Las figuras del portal no coinciden; vuelve a elegir tus figuras en Colección
 The online session ended unexpectedly; reopen the room and try again	La partida en línea terminó de forma inesperada; vuelve a abrir la sala e inténtalo de nuevo
 Another program uses it. Choose another port in the Online tab, for example 47641, and send your friend the new room code.	Otro programa lo usa. Elige otro puerto en la pestaña En línea, por ejemplo 47641, y envía a tu amigo el nuevo código de sala.
-Check the room code: ask them to copy it again.	Comprueba el código de sala: pídele que lo copie de nuevo.
+Their room code may have changed: ask them to copy it again.	Puede que el código de sala haya cambiado: pídele que lo copie de nuevo.
 Get the room code	Obtener el código de sala
 Getting your room code...	Obteniendo tu código de sala...
 Paste your friend's room code first.	Pega primero el código de sala de tu amigo.
 Room code	Código de sala
+New code	Nuevo código
 Room code copied. Paste it in a message to your friend.	Código de sala copiado. Pégalo en un mensaje para tu amigo.
 Send your friend this room code:	Envía a tu amigo este código de sala:
 The host didn't answer; check the room code and ask them to open the room.	El anfitrión no respondió; comprueba el código de sala y pídele que abra la sala.

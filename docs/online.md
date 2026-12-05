@@ -161,8 +161,10 @@ the room.
 
 ## Room codes
 
-A room code holds one to six endpoints and a fresh random 40-bit secret chosen with `RandomBytes` when the room
-opens. Closing and reopening the room chooses another secret, except for **Play together again**. The secret is
+A room code holds one to six endpoints and a random 40-bit secret chosen with `RandomBytes` the first time a game's
+room opens and kept in its `[<game>.online] secret`, so reopening the room gives the friend the same code while the
+addresses stay the same. **New code**, beside **Copy** until a friend joins, draws another secret and reopens the room;
+a friend with the old code then gets the help card of a room that didn't answer, which says the code may have changed. The secret is
 required to enter, even when the address and port are known. `src/launcher/online/room_code.h` writes Crockford base 32
 (`0-9` and `A-Z` without `I L O U`), in groups of four. Reading ignores case, dashes and whitespace, and reads `O`, `I`,
 `L` as `0`, `1`, `1`. The previous single-address format is not supported.
@@ -282,7 +284,7 @@ once; closing it cannot trigger another launch with the old session key.
 
 When a session stops, the room is set up again with the same code once the saves and figures are back. The game's
 banner (R or Y while it waits for the other player) and its F3 menu after a session ("Play together again") quit with
-`online-replay.txt` in the session's saves: the host's launcher reopens its room with the last secret and port, the
+`online-replay.txt` in the session's saves: the host's launcher reopens its room with its kept secret and port, the
 guest's joins the code it has, again every 3 seconds for 2 minutes while the host's room is not there yet. A game that
 stopped without writing `online-ended.txt` (a crash; closing the window writes `quit`) opens the room's page with
 "Your game stopped during the session" and **Try again**, which does the same. Both start from the host's last save.

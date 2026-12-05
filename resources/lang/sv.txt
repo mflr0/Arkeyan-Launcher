@@ -1370,11 +1370,12 @@ Your frame rates differ; choose the same frame rate	Era bildfrekvenser skiljer s
 The portal figures didn't match; choose your figures again in Collection	Portalfigurerna stämmer inte överens; välj dina figurer igen i Samling
 The online session ended unexpectedly; reopen the room and try again	Onlinespelet avslutades oväntat; öppna rummet igen och försök på nytt
 Another program uses it. Choose another port in the Online tab, for example 47641, and send your friend the new room code.	Ett annat program använder den. Välj en annan port på fliken Online, till exempel 47641, och skicka den nya rumskoden till din vän.
-Check the room code: ask them to copy it again.	Kontrollera rumskoden: be din vän kopiera den igen.
+Their room code may have changed: ask them to copy it again.	Rumskoden kan ha ändrats: be din vän kopiera den igen.
 Get the room code	Hämta rumskoden
 Getting your room code...	Hämtar rumskoden...
 Paste your friend's room code first.	Klistra in din väns rumskod först.
 Room code	Rumskod
+New code	Ny kod
 Room code copied. Paste it in a message to your friend.	Rumskoden kopierad. Klistra in den i ett meddelande till din vän.
 Send your friend this room code:	Skicka din vän den här rumskoden:
 The host didn't answer; check the room code and ask them to open the room.	Värden svarade inte; kontrollera rumskoden och be hen öppna rummet.

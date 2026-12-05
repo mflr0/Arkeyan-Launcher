@@ -1370,11 +1370,12 @@ Your frame rates differ; choose the same frame rate	Kuvataajuutenne eroavat; val
 The portal figures didn't match; choose your figures again in Collection	Portaalin hahmot eivät täsmää; valitse hahmosi uudelleen Kokoelmasta
 The online session ended unexpectedly; reopen the room and try again	Verkkopeli päättyi odottamatta; avaa huone uudelleen ja yritä taas
 Another program uses it. Choose another port in the Online tab, for example 47641, and send your friend the new room code.	Toinen ohjelma käyttää sitä. Valitse Online-välilehdeltä toinen portti, esimerkiksi 47641, ja lähetä ystävällesi uusi huonekoodi.
-Check the room code: ask them to copy it again.	Tarkista huonekoodi: pyydä ystävääsi kopioimaan se uudelleen.
+Their room code may have changed: ask them to copy it again.	Huonekoodi on ehkä vaihtunut: pyydä ystävääsi kopioimaan se uudelleen.
 Get the room code	Hae huonekoodi
 Getting your room code...	Haetaan huonekoodia...
 Paste your friend's room code first.	Liitä ensin ystäväsi huonekoodi.
 Room code	Huonekoodi
+New code	Uusi koodi
 Room code copied. Paste it in a message to your friend.	Huonekoodi kopioitu. Liitä se viestiin ystävällesi.
 Send your friend this room code:	Lähetä ystävällesi tämä huonekoodi:
 The host didn't answer; check the room code and ask them to open the room.	Isäntä ei vastannut; tarkista huonekoodi ja pyydä häntä avaamaan huone.

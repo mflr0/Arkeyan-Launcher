@@ -111,6 +111,7 @@ namespace online
         online.automatic = Bool(Get(config, section, "open_port", "1"));
         online.address = Get(config, section, "address");
         online.crossPlatform = Bool(Get(config, section, "cross_platform", "0"));
+        online.secret = std::strtoull(Get(config, section, "secret").c_str(), nullptr, 10);
         return online;
     }
 
@@ -123,6 +124,10 @@ namespace online
         section["address"] = online.address;
         section.erase("password");
         section["cross_platform"] = online.crossPlatform ? "1" : "0";
+        if (online.secret)
+            section["secret"] = std::to_string(online.secret);
+        else
+            section.erase("secret");
     }
 
     RoomInputs ReadRoomInputs(const LauncherConfig& config, const profiles::Profile& profile,

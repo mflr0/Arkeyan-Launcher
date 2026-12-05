@@ -434,7 +434,7 @@ namespace launcher_ui
         case Error::CannotConnect:
             help.title = Tr("Your friend's room didn't answer");
             help.lines.push_back(Tr("Check that your friend's room is open: they pressed HOST A ROOM."));
-            help.lines.push_back(Tr("Check the room code: ask them to copy it again."));
+            help.lines.push_back(Tr("Their room code may have changed: ask them to copy it again."));
             help.lines.push_back(Tr("Not in the same home? Their router may block it: their room shows them how to "
                                     "fix it."));
             help.action = Action::Retry;
@@ -506,7 +506,7 @@ namespace launcher_ui
         if (!m_online.recovering)
             m_online.error.clear();
         m_online.launched = false;
-        m_online.beginPending = m_online.keepSecret = false;
+        m_online.beginPending = false;
         m_online.rejoinUntil = m_online.rejoinAt = 0;
         m_online.preview.reset();
     }
@@ -600,7 +600,6 @@ namespace launcher_ui
         LoadOnlineFields();
         const auto settings = online::ReadGameOnline(m_config, game);
         room.mode = settings.mode;
-        room.keepSecret = room.mode == online::Mode::Host && room.lastSecret != 0;
         room.rejoinUntil = room.mode == online::Mode::Join ? SDL_GetTicks() + 120000 : 0;
         // At startup (a launcher reopened after the session) the window and its focus are not there yet.
         if (ImGui::GetCurrentContext())
@@ -1251,11 +1250,17 @@ namespace launcher_ui
             options.player = room.inputs.player;
             options.settings = room.inputs.settings;
             options.save = room.inputs.save;
-            options.secret = room.keepSecret ? room.lastSecret : 0;
-            room.keepSecret = false;
+            auto saved = ReadGameOnline(m_config, room.game);
+            options.secret = saved.secret;
             if (!room.lobby.Host(std::move(options)))
                 return false;
-            room.lastSecret = room.lobby.Secret();
+            if (saved.secret != room.lobby.Secret())
+            {
+                saved.secret = room.lobby.Secret();
+                WriteGameOnline(m_config, room.game, saved);
+                if (!SaveConfig())
+                    Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+            }
             room.localAddresses = online::LocalAddresses();
             room.addressesAt = SDL_GetTicks() + 5000;
             room.lastCode.clear();
@@ -1392,6 +1397,20 @@ namespace launcher_ui
             {
                 SDL_SetClipboardText(invite.code.c_str());
                 Toast(Tr("Room code copied. Paste it in a message to your friend."));
+            }
+            // Only before a friend joins: a new code reopens the room.
+            if (!status.haveRemote)
+            {
+                ImGui::SameLine(0, ui::space::XS);
+                if (ui::Button(Tr("New code"), { .size = ui::Size::Small }) && !room.preview)
+                {
+                    auto saved = online::ReadGameOnline(m_config, room.game);
+                    saved.secret = 0;
+                    online::WriteGameOnline(m_config, room.game, saved);
+                    room.lobby.Leave();
+                    room.router.Close();
+                    BeginRoom();
+                }
             }
             TakeFocus(FocusTo::Page);
             ui::Text(ui::TextStyle::Caption, invite.paths.c_str(), ui::color::InkSoft, width);

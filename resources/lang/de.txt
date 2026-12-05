@@ -1367,11 +1367,12 @@ Your frame rates differ; choose the same frame rate	Eure Bildraten unterscheiden
 The portal figures didn't match; choose your figures again in Collection	Die Portalfiguren stimmen nicht überein; wähle deine Figuren erneut in der Sammlung
 The online session ended unexpectedly; reopen the room and try again	Die Online-Sitzung endete unerwartet; öffne den Raum erneut und versuche es noch einmal
 Another program uses it. Choose another port in the Online tab, for example 47641, and send your friend the new room code.	Ein anderes Programm nutzt ihn. Wähle im Tab Online einen anderen Port, zum Beispiel 47641, und sende deinem Freund den neuen Raumcode.
-Check the room code: ask them to copy it again.	Prüfe den Raumcode: Bitte ihn, ihn noch einmal zu kopieren.
+Their room code may have changed: ask them to copy it again.	Der Raumcode hat sich vielleicht geändert: Bitte ihn, ihn noch einmal zu kopieren.
 Get the room code	Raumcode holen
 Getting your room code...	Raumcode wird geholt...
 Paste your friend's room code first.	Füge zuerst den Raumcode deines Freundes ein.
 Room code	Raumcode
+New code	Neuer Code
 Room code copied. Paste it in a message to your friend.	Raumcode kopiert. Füge ihn in eine Nachricht an deinen Freund ein.
 Send your friend this room code:	Sende deinem Freund diesen Raumcode:
 The host didn't answer; check the room code and ask them to open the room.	Der Host hat nicht geantwortet; prüfe den Raumcode und bitte ihn, den Raum zu öffnen.

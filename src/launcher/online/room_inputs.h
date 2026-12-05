@@ -41,6 +41,7 @@ namespace online
         bool automatic = true; // ask the router to open the port (UPnP, NAT-PMP)
         std::string address;   // Join: the host's "IP:port"
         bool crossPlatform = false; // this player allows a session with another system
+        uint64_t secret = 0; // Host: the room code's secret, kept so the friend's code still works; 0 draws one
     };
     GameOnline ReadGameOnline(const LauncherConfig& config, std::string_view game);
     // A game's version as shown: "-o" after it when the game is set to play online (the game shows the same in a
