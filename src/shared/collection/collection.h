@@ -415,8 +415,6 @@ namespace collection
         Name,
         Toy
     };
-    GroupBy ParseGroupBy(const std::string& id);
-    OrderBy ParseOrderBy(const std::string& id);
 
     struct Section
     {

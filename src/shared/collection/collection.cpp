@@ -2398,28 +2398,6 @@ namespace collection
 
     // --- Sections --------------------------------------------------------------------------------------------------------
 
-    GroupBy ParseGroupBy(const std::string& id)
-    {
-        static const char* const Ids[] = { "smart", "element", "game", "category", "series", "level", "name" };
-        for (size_t i = 0; i < std::size(Ids); i++)
-        {
-            if (id == Ids[i])
-                return GroupBy(i);
-        }
-        return GroupBy::Smart;
-    }
-
-    OrderBy ParseOrderBy(const std::string& id)
-    {
-        static const char* const Ids[] = { "recent", "level", "name", "toy" };
-        for (size_t i = 0; i < std::size(Ids); i++)
-        {
-            if (id == Ids[i])
-                return OrderBy(i);
-        }
-        return OrderBy::Recent;
-    }
-
     namespace
     {
         // The elements in the order the games' menus show them.

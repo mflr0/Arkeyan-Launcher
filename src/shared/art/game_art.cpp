@@ -885,8 +885,8 @@ namespace art
                     uint32_t r = pixel & 0xFF, g = pixel >> 8 & 0xFF, b = pixel >> 16 & 0xFF,
                              luma = (r * 3 + g * 6 + b) / 10;
                     uint32_t keep = luma <= 64 ? 0 : luma >= 192 ? 255 : (luma - 64) * 2;
-                    const float dx = float(i % image.width) + 0.5f - centreX,
-                                dy = float(i / image.width) + 0.5f - centreY;
+                    const size_t row = i / image.width, column = i % image.width;
+                    const float dx = float(column) + 0.5f - centreX, dy = float(row) + 0.5f - centreY;
                     const float distance = dx * dx + dy * dy;
                     const uint32_t chroma = std::max({ r, g, b }) - std::min({ r, g, b });
                     if (distance > inside * inside || (distance > frame * frame && chroma < 96))
@@ -1167,6 +1167,27 @@ namespace art
     {
         fprintf(stderr, "[art] %.*s: scenes not read (%s)\n", int(game.size()), game.data(), failure.what());
         return 0;
+    }
+
+    std::vector<std::string> WriteScenes(std::string_view game, const Disc& disc, const std::filesystem::path& folder)
+    try
+    {
+        const Manifest* where = FindManifest(game);
+        std::error_code error;
+        std::vector<std::string> written;
+        std::filesystem::create_directories(folder, error);
+        if (where == nullptr || error)
+            return written;
+        ReadScenes(*where, disc, folder, nullptr);
+        for (const std::string& name : SceneNames(game))
+            if (Exists(folder / (name + ".png")))
+                written.push_back(name);
+        return written;
+    }
+    catch (const std::exception& failure) // a malformed disc: no art, the caller goes on
+    {
+        fprintf(stderr, "[art] %.*s: scenes not read (%s)\n", int(game.size()), game.data(), failure.what());
+        return {};
     }
 
     std::string PickScene(const std::vector<std::string>& names, std::string_view last, uint32_t random)

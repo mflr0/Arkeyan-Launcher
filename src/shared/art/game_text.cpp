@@ -10,8 +10,6 @@
 #include <algorithm>
 #include <cctype>
 #include <charconv>
-#include <charconv>
-#include <cctype>
 #include <cstring>
 #include <fstream>
 #include <map>
@@ -979,8 +977,8 @@ namespace art
             const auto& paths = packs.contains("en") ? packs.at("en") : packs.begin()->second;
             const auto files = disc.files ? disc.files() : std::vector<std::string>();
             std::set<std::string> levelFiles;
-            for (const auto& file : files)
-                levelFiles.insert(Normal(file));
+            for (const auto& path : files)
+                levelFiles.insert(Normal(path));
             auto present = [&](const std::string& id) {
                 return files.empty() || levelFiles.contains("level/" + id + ".bld");
             };
@@ -1035,10 +1033,10 @@ namespace art
                     continue;
                 for (const auto& path : files)
                 {
-                    std::string file = Normal(path);
-                    if (!file.starts_with("level/" + prefix) || !file.ends_with(".bld"))
+                    std::string level = Normal(path);
+                    if (!level.starts_with("level/" + prefix) || !level.ends_with(".bld"))
                         continue;
-                    std::string id = file.substr(6, file.size() - 10);
+                    std::string id = level.substr(6, level.size() - 10);
                     if (!std::all_of(
                             id.begin() + prefix.size(), id.end(), [](unsigned char c) { return std::isdigit(c); }))
                         continue;

@@ -223,45 +223,6 @@ namespace datadir
 
     fs::path FromText(std::string_view utf8) { return fs::path(std::u8string(utf8.begin(), utf8.end())); }
 
-    uint64_t TrimFolder(const fs::path& folder, uint64_t maxBytes)
-    {
-        struct Item
-        {
-            fs::path path;
-            uint64_t size;
-            fs::file_time_type time;
-        };
-        std::vector<Item> items;
-        uint64_t total = 0;
-        std::error_code error;
-        for (fs::recursive_directory_iterator it(folder, error), end; !error && it != end; it.increment(error))
-        {
-            std::error_code entryError;
-            if (!it->is_regular_file(entryError))
-                continue;
-            uint64_t size = it->file_size(entryError);
-            fs::file_time_type time = it->last_write_time(entryError);
-            if (entryError)
-                continue;
-            items.push_back({ it->path(), size, time });
-            total += size;
-        }
-        std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) { return a.time < b.time; });
-        uint64_t freed = 0;
-        for (const Item& item : items)
-        {
-            if (total <= maxBytes)
-                break;
-            std::error_code removeError;
-            if (fs::remove(item.path, removeError))
-            {
-                total -= item.size;
-                freed += item.size;
-            }
-        }
-        return freed;
-    }
-
     // --- Migration -----------------------------------------------------------------------------------------------------
 
     namespace

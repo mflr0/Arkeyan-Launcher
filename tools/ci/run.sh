@@ -5,10 +5,12 @@
 #
 #   tools/ci/run.sh [--quick] [--only job,job] [--root DIR] [--dist DIR] [--serial] [--force]
 #
-# Jobs: names (no former name outside tools/ci/naming_allow.txt), format, pr (when TITLE, BASE and HEAD are set: tools/check_pull_request.sh), macos, linux, sanitizers, windows,
+# Jobs: names (no former name outside tools/ci/naming_allow.txt), shared (src/shared/ as the forge's copy, when a forge
+# checkout is beside this one: tools/sync_collection.sh --check), format, pr (when TITLE, BASE and HEAD are set: tools/check_pull_request.sh), macos, linux, sanitizers, windows,
 # appimage (added to linux by --dist), run at the same time (--serial: one after the other); macos runs by default on a
 # Mac only (--only macos runs it anywhere). A job that passed on the same tree (commits, uncommitted and untracked files
-# but the docs, submodule commits, VERSION) is skipped, except names and pr, and with --dist; --force runs it again.
+# but the docs, submodule commits, VERSION) is skipped, except names, shared and pr, and with --dist; --force runs it
+# again.
 # --quick runs format and macos, off a Mac format and linux (the pre-push hook). --root checks another checkout
 # (tools/ci/check_pr.sh). --dist
 # copies the release files (ArkeyanLauncher.exe, ArkeyanLauncher-x86_64.AppImage, ArkeyanLauncher-macOS.dmg and .zip)
@@ -34,7 +36,7 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
-[ -n "$jobs" ] || jobs=names,format,pr,${mac:+macos,}linux,sanitizers,windows
+[ -n "$jobs" ] || jobs=names,shared,format,pr,${mac:+macos,}linux,sanitizers,windows
 # The AppImage is a release file: built with --dist.
 case ",$jobs," in *,linux,*) [ -z "$dist" ] || jobs+=,appimage ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
@@ -129,6 +131,14 @@ names() {
     python3 -I "$root/tools/ci/check_names.py" --root "$root" && python3 -I "$root/tools/ci/check_names_test.py"
 }
 
+shared() {
+    if [ ! -d "$root/../forge/runtime/host" ]; then
+        echo "no ../forge checkout: skipped"
+        return 0
+    fi
+    "$root/tools/sync_collection.sh" --check "$root/../forge"
+}
+
 pr() {
     if [ -z "${TITLE:-}" ] || [ -z "${BASE:-}" ] || [ -z "${HEAD:-}" ]; then
         echo "no pull request (TITLE, BASE, HEAD unset): skipped"
@@ -166,7 +176,7 @@ trap 'trap - TERM; kill -TERM 0; exit 130' INT TERM
 names=(); runs=(); pids=()
 for job in ${jobs//,/ }; do
     case $job in
-        names | format | pr | macos) run=$job ;;
+        names | shared | format | pr | macos) run=$job ;;
         linux | sanitizers) run="container $job linux $native" ;;
         appimage) run="container appimage linux linux/amd64" ;;
         windows) run="container windows windows linux/amd64" ;;
@@ -174,7 +184,7 @@ for job in ${jobs//,/ }; do
     esac
     rm -f "$logs/$job.result" "$logs/$job.parallel.log"
     names+=("$job"); runs+=("$run")
-    if [ $force -eq 0 ] && [ -z "$dist" ] && [ "$job" != pr ] && [ "$job" != names ] &&
+    if [ $force -eq 0 ] && [ -z "$dist" ] && [ "$job" != pr ] && [ "$job" != names ] && [ "$job" != shared ] &&
         [ "$(cat "$logs/$job.pass" 2>/dev/null)" = "$state" ]; then
         echo "SKIP 0" >"$logs/$job.result"
         pids+=("")
