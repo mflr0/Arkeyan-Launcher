@@ -14,8 +14,10 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
 3. With no kit (below), a kit from an older release than the launcher's, or a kit that does not build this disc's game
    (`games=` in its `kit.txt`; a kit without it builds Spyro's Adventure only), INSTALL first downloads the kit of the
    launcher's own release: the checklist starts with **Downloading the game tools** (a bar in MB,
-   retry with **Retry**; a failure says "The game tools couldn't be downloaded"). Arkeyan-Builder never runs on a disc its kit
-   cannot build. A kit the player chose (`ARKEYAN_LAUNCHER_KIT`, `[launcher] kit=`) is never replaced: if it lacks the game, INSTALL
+   retry with **Retry**; a failure says "The game tools couldn't be downloaded"). The downloads share one folder, so one
+   runs at a time (`KitDownloadBusy`): meanwhile another game's INSTALL or "Find my edition" says "Wait for the game tools
+   to finish downloading", and an install already past its disc check waits, then goes on with the kit it finds.
+   Arkeyan-Builder never runs on a disc its kit cannot build. A kit the player chose (`ARKEYAN_LAUNCHER_KIT`, `[launcher] kit=`) is never replaced: if it lacks the game, INSTALL
    says "These game tools can't build <game>" and stops. Linux (from 0.3.1) gets
    `skylanders-kit-linux-x64.zip` the same way: its Arkeyan-Builder downloads zig as the compiler, no root needed. See `docs/updates.md`
    for the release it comes from.

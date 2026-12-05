@@ -621,7 +621,18 @@ namespace launcher_ui
     bool App::AnyInstalling() const
     {
         for (const auto& slot : m_slots)
-            if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck)
+            if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck || slot->kitWaiting)
+                return true;
+        return false;
+    }
+
+    // Every tools download works in the same folder (DownloadKit): one at a time.
+    bool App::KitDownloadBusy(const GameSlot& self) const
+    {
+        if (m_kitRepair.Running())
+            return true;
+        for (const auto& slot : m_slots)
+            if (slot.get() != &self && slot->kitDownload.Running())
                 return true;
         return false;
     }
@@ -1798,7 +1809,7 @@ namespace launcher_ui
         auto line = [](S state, const char* text, unsigned dot, const char* button, bool enabled = true,
                         float progress = -1) { return SlotLine{ text, dot, progress, state, button, enabled }; };
         const bool built = !slot->installed.runtime.empty();
-        if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck)
+        if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck || slot->kitWaiting)
         {
             InstallProgress snapshot = InstallSnapshot(*slot);
             InstallChecklist list = MakeInstallChecklist(snapshot, SDL_GetTicks(), slot->game.id);

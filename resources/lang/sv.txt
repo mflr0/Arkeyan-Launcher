@@ -928,6 +928,7 @@ Virtual portal	Virtuell portal
 Virtual portal chosen.	Virtuell portal vald.
 Volume	Volym
 Wait for the HD textures to finish	Vänta tills HD-texturerna är klara
+Wait for the game tools to finish downloading	Vänta tills spelverktygen har hämtats
 Wait for the copy to finish	Vänta tills kopieringen är klar
 Wait for the export to finish	Vänta tills exporten är klar
 Wait for the game to finish.	Vänta tills spelet är klart.
