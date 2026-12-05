@@ -225,6 +225,28 @@ int UiRenderChecks(const std::filesystem::path& scratch)
             ui::ProgressBar(0.5f, 300, false);
             expect(coloured(draw, from), "a progress bar wears the game's colour");
         });
+        // A sidebar row's install bar spans the text's column, not the logo's: across the whole row it looked too long.
+        drawTabs(plain, ui::Glyphs::Keyboard, [&](ImDrawList* draw, int) {
+            ui::ListRowOptions row;
+            row.subtitle = "Six";
+            row.leadWidth = LauncherTheme::GameLogoW;
+            row.width = LauncherTheme::SidebarW - 2 * ui::space::S;
+            row.progress = 1;
+            row.progressColor = GameColour;
+            const float left = ImGui::GetCursorScreenPos().x;
+            const int from = draw->VtxBuffer.Size;
+            ui::ListRow("One", row);
+            float barLeft = 1e9f, barRight = -1e9f;
+            for (int v = from; v < draw->VtxBuffer.Size; v++)
+                if (draw->VtxBuffer[v].col == ui::Col(GameColour))
+                {
+                    barLeft = std::min(barLeft, draw->VtxBuffer[v].pos.x);
+                    barRight = std::max(barRight, draw->VtxBuffer[v].pos.x);
+                }
+            expect(barLeft < barRight && barLeft >= left + ui::space::S + row.leadWidth + ui::space::S &&
+                       barRight <= left + row.width - ui::space::S,
+                "a list row's install bar spans the text's column");
+        });
         ui::Ctx().accent = savedAccent;
         // The one fold: what it holds shows only open, lined up under the title; a summary or an action keeps the row's height.
         drawTabs(plain, ui::Glyphs::Keyboard, [&](ImDrawList*, int) {
