@@ -82,7 +82,9 @@ in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz
   remains required. The built game lives in `<data>/Racing/`, or `<games folder>/Racing/`; player data stays in
   `<data>/Racing/`. Saves and `nand/` live in `Racing/saves/`, under the active profile when selected, or under
   `ARKEYAN_SAVE_DIR` when overridden. The virtual portal's seats are written to that saves folder's `portal.txt`.
-- Racing's settings offer Disc, Saves and Game. Xbox video, keys, audio, language and online settings, XEX metadata,
+- Racing's settings offer Language, Disc, Saves and Game. Its language is the console's: the launcher offers the six
+  languages of its disc a Wii console has (`StoredDiscLanguages`) and passes the choice as `ARKEYAN_LANGUAGE`, which
+  the game writes into the console's settings. Xbox video, keys, audio, voice and online settings, XEX metadata,
   achievements extraction, copied game data, portable exports and HD textures are skipped or hidden.
   The shared collection and portal pages remain available, using SuperChargers' figure compatibility and seats,
   including the Wii vehicles.
@@ -91,8 +93,8 @@ in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz
   read by the launcher as an Xbox disc's, so before any kit is there: `src/shared/vfs.cpp` opens the RVZ
   (`src/shared/disc/`, zstd for its groups) and `src/shared/art/pkz.cpp` decodes the textures that
   `resources/games/racing/art.json` names. Until then the card and the game page write its name and the game page keeps
-  the drawn sky. Racing's portraits, menu music and app
-  icon are still missing; no game art is shipped. Gameplay and a real Racing kit install
+  the drawn sky. Racing's portraits and menu music are still missing; its app icon, as an Xbox game's, comes from the
+  kit's Arkeyan-Builder (0.10.0 kits). No game art is shipped. Gameplay and a real Racing kit install
   still need validation with the player's disc on each supported system.
 - Synthetic coverage lives in `RacingChecks` in `tests/launcher_test.cpp`: header bounds and malformed data, supported
   and unsupported IDs, cross-platform refusal, registry, collection, settings, paths, builder success/failure and a
