@@ -101,6 +101,9 @@ std::string LauncherConfigPath();
 const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& config);
 LauncherConfig LoadLauncherConfig(const std::string& path);
 bool SaveLauncherConfig(const std::string& path, const LauncherConfig& config);
+// What a game changed in the settings file it was given (`after` against `before`, what it was given) put into `config`;
+// the rest of `config` stays as the launcher has it now (an install finished meanwhile, another game's settings).
+void MergeGameChanges(LauncherConfig& config, const LauncherConfig& before, const LauncherConfig& after);
 // After "Uninstall everything" has removed the settings file: SaveLauncherConfig writes nothing any more.
 void FreezeLauncherConfig();
 

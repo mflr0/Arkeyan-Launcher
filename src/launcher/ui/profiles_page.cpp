@@ -96,8 +96,9 @@ namespace launcher_ui
         std::error_code error;
         if (!std::filesystem::exists(file, error))
             return;
-        // What the game changed (its F3 menu writes the video settings) comes back into the launcher's settings.
-        m_config = LoadLauncherConfig(datadir::Text(file));
+        // What the game changed (its F3 menu writes the video settings) comes back into the launcher's settings; what the
+        // launcher changed meanwhile (an install finished, another game's settings) stays.
+        MergeGameChanges(m_config, m_gameSettingsGiven, LoadLauncherConfig(datadir::Text(file)));
         if (!SaveConfig())
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
     }
@@ -284,33 +285,8 @@ namespace launcher_ui
     std::string ChoosePicture(SDL_Window* window)
     {
         static const SDL_DialogFileFilter filters[] = { { "Image (PNG, JPEG)", "png;jpg;jpeg" } };
-        struct Result
-        {
-            std::atomic<bool> done{ false };
-            std::string path;
-        };
-        Result result;
-        SDL_PropertiesID properties = SDL_CreateProperties();
-        SDL_SetPointerProperty(
-            properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, const_cast<SDL_DialogFileFilter*>(filters));
-        SDL_SetNumberProperty(properties, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, 1);
-        SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
-        SDL_ShowFileDialogWithProperties(
-            SDL_FILEDIALOG_OPENFILE,
-            [](void* userdata, const char* const* files, int) {
-                auto* r = static_cast<Result*>(userdata);
-                if (files != nullptr && files[0] != nullptr)
-                    r->path = files[0];
-                r->done = true;
-            },
-            &result, properties);
-        SDL_DestroyProperties(properties);
-        while (!result.done)
-        {
-            SDL_PumpEvents();
-            SDL_Delay(10);
-        }
-        return result.path;
+        const std::vector<std::string> paths = ChooseFiles(window, SDL_FILEDIALOG_OPENFILE, nullptr, filters, false);
+        return paths.empty() ? std::string() : paths.front();
     }
 
     void App::OpenProfileEditor(const std::string& id)
@@ -508,7 +484,9 @@ namespace launcher_ui
                 if (wasActive)
                     SwitchProfile(m_profiles.profiles.front().id == id ? m_profiles.profiles[1].id
                                                                        : m_profiles.profiles.front().id);
-                if (!profiles::Remove(m_profiles, id, profiles::Folder() / ".trash") || !profiles::Save(m_profiles))
+                // Still the active one (a game running, a room to leave first): it stays.
+                if (m_profiles.active == id || !profiles::Remove(m_profiles, id, profiles::Folder() / ".trash") ||
+                    !profiles::Save(m_profiles))
                     Toast(Tr("Couldn't remove the profile"), ui::ToastKind::Error);
             }
             if (!open || result != ui::ModalResult::None)

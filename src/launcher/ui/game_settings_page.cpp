@@ -688,16 +688,7 @@ namespace launcher_ui
 
     namespace
     {
-        // The folder dialog answers on a thread of its own: the folder waits here for the window's next frame.
-        std::mutex g_portableMutex;
-        std::string g_portableFolder;
-
-        void SDLCALL PortableFolderChosen(void*, const char* const* folders, int)
-        {
-            std::lock_guard lock(g_portableMutex);
-            if (folders != nullptr && folders[0] != nullptr)
-                g_portableFolder = folders[0];
-        }
+        FolderAnswer g_portableFolder; // the portable copy's folder
 
         constexpr const char* SystemName()
         {
@@ -717,11 +708,8 @@ namespace launcher_ui
     {
         if (m_s->game.platform == GamePlatform::Wii)
             return;
-        {
-            std::lock_guard lock(g_portableMutex);
-            if (!g_portableFolder.empty())
-                StartPortableExport(datadir::FromText(std::exchange(g_portableFolder, std::string())));
-        }
+        if (const std::string folder = g_portableFolder.Take(); !folder.empty())
+            StartPortableExport(datadir::FromText(folder));
         const bool built = !m_s->installed.runtime.empty(), ready = built && m_s->disc == DiscState::Ready;
         const bool running = m_s->portableJob.Running();
         std::string hint = !built   ? Tr("Install the game first.")
@@ -810,7 +798,7 @@ namespace launcher_ui
                 else
                 {
                     const std::string desktop = datadir::Text(DesktopFolder());
-                    SDL_ShowOpenFolderDialog(PortableFolderChosen, nullptr, m_window, desktop.c_str(), false);
+                    SDL_ShowOpenFolderDialog(FolderAnswer::Chosen, &g_portableFolder, m_window, desktop.c_str(), false);
                 }
             }
             ui::EndModal();
@@ -1034,8 +1022,7 @@ namespace launcher_ui
             if (ui::Button(figures, folder))
             {
                 SDL_CreateDirectory(m_s->collection->Folder().c_str());
-                std::string path = m_s->collection->Folder();
-                OpenFolder(std::filesystem::path(std::u8string(path.begin(), path.end())));
+                OpenFolder(datadir::FromText(m_s->collection->Folder()));
             }
         });
         disclosure("##repair", Tr("Repair or uninstall"), GameSection::Repair, {}, [&] { DrawGameRepair(); });

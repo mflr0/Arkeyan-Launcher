@@ -190,7 +190,9 @@ namespace launcher_ui
     bool ReadWholeFile(const std::string& path, std::vector<uint8_t>& out);
     // The save dialog's answer for the problem report (support page): writes the text it was given to the file chosen. Tests call it.
     void SDLCALL SaveReport(void* userdata, const char* const* files, int filter);
-    SDL_Texture* LoadPng(SDL_Renderer* renderer, std::span<const uint8_t> png);
+    // `maxSide`: a picture wider or higher than that is refused before it is decoded (PngFits); 0: any.
+    SDL_Texture* LoadPng(SDL_Renderer* renderer, std::span<const uint8_t> png, int maxSide = 0);
+    bool PngFits(std::span<const uint8_t> png, int maxSide);
     SDL_Texture* LoadPngFile(SDL_Renderer* renderer, const std::string& path);
     SDL_Texture* LoadRgba(SDL_Renderer* renderer, const std::vector<uint8_t>& rgba, int width, int height);
     ImTextureRef Ref(SDL_Texture* texture);
@@ -198,6 +200,18 @@ namespace launcher_ui
     bool OpenFolder(const std::filesystem::path& folder);
     // The system's file dialog for one picture (PNG, JPEG); empty when the player cancels.
     std::string ChoosePicture(SDL_Window* window);
+    // The system's file dialog, waited for: the files (or the folder) chosen, none when the player cancels.
+    std::vector<std::string> ChooseFiles(SDL_Window* window, SDL_FileDialogType type, const char* title,
+        std::span<const SDL_DialogFileFilter> filters, bool many);
+    // A folder dialog left open beside the window: the answer arrives on a thread of its own (Chosen, `this` as its
+    // userdata) and waits here for the window's next frame (Take: the folder, once).
+    struct FolderAnswer
+    {
+        static void SDLCALL Chosen(void* self, const char* const* folders, int filter);
+        std::string Take();
+        std::mutex mutex;
+        std::string folder;
+    };
     // A PNG or JPEG file as RGBA; empty when it is not one.
     collection::Image ReadPicture(const std::string& path);
 
@@ -638,6 +652,7 @@ namespace launcher_ui
         void StartCopy();
         void FinishCopy();
         void RemoveCopy();
+        bool CopyInUse() const; // the game runs from the copy, an install or a portable export reads it
         // game_data_page.cpp: the image check. Wanted once a disc is verified (its kept result read back when the file
         // is unchanged), run by RunDiscChecks, shown as the Disc section's pill; the dialog after a game whose movies didn't
         // open (OfferDiscCheck, from PollGame).
@@ -944,6 +959,7 @@ namespace launcher_ui
 
         std::string m_configPath;
         LauncherConfig& m_config;
+        LauncherConfig m_gameSettingsGiven; // a profile's game.ini as its game started (TakeBackGameSettings)
         profiles::List m_profiles;
         std::vector<std::pair<std::string, std::optional<std::string>>> m_profileEnv; // as the launcher found them
         std::map<std::string, ArtTexture> m_avatars; // the profiles' pictures, by file

@@ -117,8 +117,17 @@ namespace launcher_ui
         return file.good();
     }
 
-    SDL_Texture* LoadPng(SDL_Renderer* renderer, std::span<const uint8_t> png)
+    bool PngFits(std::span<const uint8_t> png, int maxSide)
     {
+        int width = 0, height = 0, channels = 0;
+        return stbi_info_from_memory(png.data(), int(png.size()), &width, &height, &channels) != 0 &&
+               width <= maxSide && height <= maxSide;
+    }
+
+    SDL_Texture* LoadPng(SDL_Renderer* renderer, std::span<const uint8_t> png, int maxSide)
+    {
+        if (maxSide > 0 && !PngFits(png, maxSide))
+            return nullptr;
         int width, height, channels;
         stbi_uc* pixels = stbi_load_from_memory(png.data(), int(png.size()), &width, &height, &channels, 4);
         if (pixels == nullptr)
@@ -1229,7 +1238,10 @@ namespace launcher_ui
                 Set(m_s->game.id, "iso", m_s->discPath);
             GameLaunch launch = PrepareGameLaunch(m_s->game, m_config, GameSettingsPath(), m_s->installed.runtime);
             if (GameSettingsPath() != m_configPath) // a profile's own settings file (profiles_page.cpp)
+            {
                 launch.variables.emplace_back("ARKEYAN_SETTINGS", GameSettingsPath());
+                m_gameSettingsGiven = m_config;
+            }
             RememberProfileGame(m_s->game.id);
             std::string error;
             if (launch.runtime.empty())

@@ -3832,6 +3832,19 @@ static int RunChecks(int argc, char** argv)
 
     printf("Game table: %zu game(s); \"ssa\" = %s, %zu release(s)\n", g_games.size(), game.name, game.releases.size());
     EXPECT(FindGame("unknown") == nullptr);
+    // A profile's game hands back only what it changed: an install finished while it ran stays, its own video setting
+    // comes back, a key it removed goes.
+    {
+        const LauncherConfig given = { { "video", { { "scale", "1" }, { "fps", "30" } } },
+            { "ssa", { { "iso", "a" } } } };
+        LauncherConfig now = given;
+        now["install.abc"]["runtime"] = "built";
+        now["ssa"]["iso"] = "b";
+        const LauncherConfig ended = { { "video", { { "scale", "2" } } }, { "ssa", { { "iso", "a" } } } };
+        MergeGameChanges(now, given, ended);
+        EXPECT(now["video"]["scale"] == "2" && !now["video"].contains("fps") &&
+               now["install.abc"]["runtime"] == "built" && now["ssa"]["iso"] == "b");
+    }
     const GameInfo* giants = FindGame("giants");
     EXPECT(g_games.size() == 7 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
            giants->releases.size() == 1);

@@ -592,6 +592,27 @@ namespace
     }
 }
 
+void MergeGameChanges(LauncherConfig& config, const LauncherConfig& before, const LauncherConfig& after)
+{
+    auto value = [](const LauncherConfig& from, const std::string& section,
+                     const std::string& key) -> const std::string* {
+        const auto keys = from.find(section);
+        if (keys == from.end())
+            return nullptr;
+        const auto entry = keys->second.find(key);
+        return entry != keys->second.end() ? &entry->second : nullptr;
+    };
+    for (const auto& [section, keys] : after)
+        for (const auto& [key, now] : keys)
+            if (const std::string* was = value(before, section, key); was == nullptr || *was != now)
+                config[section][key] = now;
+    for (const auto& [section, keys] : before)
+        for (const auto& [key, was] : keys)
+            if (value(after, section, key) == nullptr)
+                if (const auto mine = config.find(section); mine != config.end())
+                    mine->second.erase(key);
+}
+
 bool SaveLauncherConfig(const std::string& path, const LauncherConfig& config)
 {
     if (g_configFrozen)
