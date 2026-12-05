@@ -1,6 +1,4 @@
 #include "launcher/online/stun.h"
-#include "launcher/online/lobby.h"
-#include "launcher/online/net_socket.h"
 #include <cstring>
 
 #if defined(_WIN32)
@@ -8,11 +6,7 @@
 #include <ws2tcpip.h>
 #else
 #include <arpa/inet.h>
-#include <netdb.h>
 #include <netinet/in.h>
-#include <poll.h>
-#include <sys/socket.h>
-#include <unistd.h>
 #endif
 
 namespace online::stun
@@ -66,75 +60,6 @@ namespace online::stun
             mapped.port = port;
             return true;
         }
-
-#if defined(_WIN32)
-        using Raw = SOCKET;
-        const Raw NoSocket = INVALID_SOCKET;
-        void CloseRaw(Raw raw) { closesocket(raw); }
-        int Wait(Raw raw, int timeoutMs)
-        {
-            WSAPOLLFD fd{ raw, POLLIN, 0 };
-            return WSAPoll(&fd, 1, timeoutMs);
-        }
-#else
-        using Raw = int;
-        const Raw NoSocket = -1;
-        void CloseRaw(Raw raw) { close(raw); }
-        int Wait(Raw raw, int timeoutMs)
-        {
-            pollfd fd{ raw, POLLIN, 0 };
-            return poll(&fd, 1, timeoutMs);
-        }
-#endif
-
-        bool Ask(std::string_view server, int family, std::chrono::milliseconds timeout, Endpoint& mapped)
-        {
-            const size_t colon = server.rfind(':');
-            const std::string name(server.substr(0, colon)), service(server.substr(colon + 1));
-            addrinfo hints{}, *found = nullptr;
-            hints.ai_family = family;
-            hints.ai_socktype = SOCK_DGRAM;
-            hints.ai_protocol = IPPROTO_UDP;
-            if (getaddrinfo(name.c_str(), service.c_str(), &hints, &found) != 0 || !found)
-                return false;
-            bool ok = false;
-            const Raw raw = socket(found->ai_family, found->ai_socktype, found->ai_protocol);
-            if (raw != NoSocket)
-            {
-                Id id{};
-                RandomBytes(id);
-                const auto request = BindingRequest(id);
-                // Three tries in the time given: a lost datagram is sent again.
-                const int slice = int(timeout.count() / 3);
-                for (int attempt = 0; attempt < 3 && !ok; ++attempt)
-                {
-                    if (sendto(raw, reinterpret_cast<const char*>(request.data()), int(request.size()), 0,
-                            found->ai_addr, socklen_t(found->ai_addrlen)) < 0)
-                        break;
-                    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(slice);
-                    for (;;)
-                    {
-                        const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(
-                            deadline - std::chrono::steady_clock::now())
-                                              .count();
-                        if (left <= 0 || Wait(raw, int(left)) <= 0)
-                            break;
-                        uint8_t buffer[512];
-                        const auto got = recv(raw, reinterpret_cast<char*>(buffer), int(sizeof(buffer)), 0);
-                        if (got <= 0)
-                            break;
-                        if (ParseBindingResponse(std::span<const uint8_t>(buffer, size_t(got)), id, mapped))
-                        {
-                            ok = true;
-                            break;
-                        }
-                    }
-                }
-                CloseRaw(raw);
-            }
-            freeaddrinfo(found);
-            return ok;
-        }
     }
 
     std::vector<uint8_t> BindingRequest(const Id& id)
@@ -173,19 +98,5 @@ namespace online::stun
         if (havePlain)
             mapped = plain;
         return havePlain;
-    }
-
-    Result Lookup(std::chrono::milliseconds perServer)
-    {
-        Result result;
-        if (!net::Startup())
-            return result;
-        for (const auto server : Servers)
-            if (Ask(server, AF_INET, perServer, result.v4))
-                break;
-        for (const auto server : Servers)
-            if (Ask(server, AF_INET6, perServer, result.v6))
-                break;
-        return result;
     }
 }

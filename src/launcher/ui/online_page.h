@@ -20,24 +20,21 @@ namespace launcher_ui
     public:
         using MapFunction = std::function<netplay::portmap::Mapping(const netplay::portmap::Options&)>;
         using UnmapFunction = std::function<void(const netplay::portmap::Mapping&, const netplay::portmap::Options&)>;
-        using LookupFunction = std::function<online::stun::Result()>;
         explicit RouterLease(MapFunction map = netplay::portmap::Map, UnmapFunction unmap = netplay::portmap::Unmap,
-            std::chrono::milliseconds renewal = std::chrono::hours(1), LookupFunction lookup = {})
-            : m_map(std::move(map)), m_unmap(std::move(unmap)), m_lookup(std::move(lookup)), m_renewal(renewal)
+            std::chrono::milliseconds renewal = std::chrono::hours(1))
+            : m_map(std::move(map)), m_unmap(std::move(unmap)), m_renewal(renewal)
         {}
         ~RouterLease();
         // The lobby owns STUN so discovery and the room use the same UDP socket.
         void Open(uint16_t port, bool map = true);
         void Close();
         netplay::portmap::Mapping Get();
-        online::stun::Result Seen();
         bool Pending();
 
     private:
         void Work();
         MapFunction m_map;
         UnmapFunction m_unmap;
-        LookupFunction m_lookup;
         std::chrono::milliseconds m_renewal;
         std::mutex m_mutex;
         std::condition_variable m_wake;
@@ -46,7 +43,6 @@ namespace launcher_ui
         uint64_t m_generation = 0;
         uint16_t m_port = online::DefaultPort;
         netplay::portmap::Mapping m_mapping;
-        online::stun::Result m_seen;
     };
 
     // What the host's room tells the friend: the room code, the address it holds, and how far it reaches.
