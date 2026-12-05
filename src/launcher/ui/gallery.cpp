@@ -104,8 +104,7 @@ namespace launcher_ui
     void App::DrawGallery()
     {
         const ImVec2 size = ImGui::GetIO().DisplaySize;
-        ImGui::GetBackgroundDrawList()->AddRectFilledMultiColor(
-            ImVec2(0, 0), size, Rgb(PageTop), Rgb(PageTop), Rgb(PageBottom), Rgb(PageBottom));
+        ImGui::GetBackgroundDrawList()->AddRectFilled(ImVec2(0, 0), size, Rgb(PageFill));
         ImGui::SetNextWindowPos(ImVec2(0, 0));
         ImGui::SetNextWindowSize(size);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(ui::space::XL, ui::space::L));
@@ -271,7 +270,7 @@ namespace launcher_ui
                                    : std::string_view(c.label) == "UPDATE" ? ui::Icon::Update
                                                                            : ui::Icon::Play; // the game page's
                     const unsigned accent = ui::Ctx().accent;
-                    ui::Ctx().accent = StyleOf(Games[g]).glow; // the focus ring in the game's colour, as on its page
+                    ui::Ctx().accent = StyleOf(Games[g]).fill; // the focus ring in the game's colour, as on its page
                     ui::PreviewState(c.state);
                     ui::MainAction(options);
                     ui::Ctx().accent = accent;
@@ -466,8 +465,8 @@ namespace launcher_ui
             installing.subtitle = updating.c_str();
             installing.selected = true;
             installing.progress = 0.92f;
-            installing.progressColor = StyleOf("trapteam").top;
-            installing.imageWidth = GameLogoW; // the logo's place
+            installing.progressColor = StyleOf("trapteam").fill;
+            installing.imageWidth = GameTile; // the tile's place
             installing.image = [](ImDrawList* draw, ImVec2 at, ImVec2 size) {
                 draw->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), ui::Col(ui::color::Dim), ui::radius::Control);
             };
@@ -485,7 +484,7 @@ namespace launcher_ui
         }
         case 6: // Badges, chips, status, progress
         {
-            Caption("Badge: element colours, a rare tag, a seat, Dark");
+            Caption("Badge: element colours, a rare tag, a seat, Dark; Tag: a game coming later");
             for (unsigned element : Elements)
             {
                 ui::Badge(Tr("Water"), element);
@@ -497,6 +496,11 @@ namespace launcher_ui
             ui::Badge(seat.c_str(), Accent);
             ImGui::SameLine(0, ui::space::XS);
             ui::Badge(Tr("Dark"), 0x1A1A22);
+            ImGui::SameLine(0, ui::space::L);
+            const ImVec2 tagAt = ImGui::GetCursorScreenPos(); // centred on the badges' line
+            ImGui::SetCursorScreenPos(
+                ImVec2(tagAt.x, std::round(tagAt.y - (ui::height::Small - ui::BadgeSize(Tr("Dark")).y) / 2)));
+            ui::Tag(GameName("cloudpatrol", GameNameForm::Short), 0x7FD4FF);
             ImGui::Dummy(ImVec2(0, ui::space::XS));
 
             Caption(

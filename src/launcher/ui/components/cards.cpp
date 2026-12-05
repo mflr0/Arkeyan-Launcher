@@ -1,44 +1,132 @@
 // Home's big pieces (cards.h).
 #include "launcher/ui/components/cards.h"
 #include <algorithm>
+#include <cmath>
 #include <string>
 
 namespace ui
 {
     namespace
     {
-        constexpr float LogoShare = 0.76f; // of the card's width
-        constexpr float NameShare = 0.84f;
+        constexpr float NameSize = 48; // the hero's game name, at most
+        constexpr float NameMinSize = 28; // and at least, before the action moves to the right
+        constexpr float LogoHeight = 96; // the hero's disc logo, at most
+
+        // A painting cropped to fill min..max, its centre kept.
+        void Cover(ImDrawList* draw, ImTextureRef art, ImVec2 artSize, ImVec2 min, ImVec2 max, float rounding,
+            ImDrawFlags flags, ImU32 tint)
+        {
+            const float w = max.x - min.x, h = max.y - min.y;
+            const float scale = std::max(w / artSize.x, h / artSize.y), u = w / (artSize.x * scale),
+                        v = h / (artSize.y * scale);
+            draw->AddImageRounded(art, min, max, ImVec2((1 - u) / 2, (1 - v) / 2), ImVec2((1 + u) / 2, (1 + v) / 2),
+                tint, rounding, flags);
+        }
+
+        // The hero's words without the name's (or the logo's) own height.
+        float HeroWordsHeight(const HeroCardOptions& options)
+        {
+            float h = type::Caption + space::XS;
+            if (options.name != nullptr && !options.logo && options.series != nullptr)
+                h += type::Body + space::XXS;
+            if (options.detail != nullptr && options.detail[0] != 0)
+                h += space::XS + type::Body;
+            return h;
+        }
     }
 
-    float BannerHeadingHeight() { return type::Display + space::S; }
-    float BannerBlockHeight() { return BannerHeadingHeight() + height::Large + space::L; }
+    float HeroCardMinHeight()
+    {
+        return std::max(
+            2 * space::L + type::Caption + space::XS + type::Body + space::XXS + NameMinSize + space::XS + type::Body,
+            2 * space::L + height::Main);
+    }
 
-    bool Banner(ImVec2 at, float width, const BannerOptions& options)
+    ImVec2 HeroCard(ImVec2 at, ImVec2 size, ImVec2 action, const HeroCardOptions& options)
     {
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        PushText(TextStyle::Display);
-        DrawText(draw, at, Col(color::Ink), options.heading);
+        const ImVec2 end(at.x + size.x, at.y + size.y);
+        InkUnder(draw, at, end, radius::Card, ink::Offset);
+        if (options.artSize.x > 0 && options.artSize.y > 0)
+        {
+            Cover(
+                draw, options.art, options.artSize, at, end, radius::Card, ImDrawFlags_RoundCornersAll, Col(0xFFFFFF));
+            draw->AddRectFilled(at, end, Col(color::Scrim, options.artDim), radius::Card);
+        }
+        else
+            GradientRect(draw, at, end, Col(LauncherTheme::SkyTop), Col(LauncherTheme::SkyBottom), radius::Card);
+        // The shade under the words: dark on the left, clear past the card's middle.
+        const float shadeMid = at.x + size.x * 0.32f, shadeEnd = at.x + size.x * 0.6f;
+        GradientRect(draw, at, ImVec2(shadeMid, end.y), Col(color::Scrim, 0.92f), Col(color::Scrim, 0.78f),
+            radius::Card, ImDrawFlags_RoundCornersLeft, true);
+        GradientRect(draw, ImVec2(shadeMid, at.y), ImVec2(shadeEnd, end.y), Col(color::Scrim, 0.78f),
+            Col(color::Scrim, 0), 0, 0, true);
+
+        // The action under the words when the card is tall enough for both, else at its right, centred.
+        const float inner = size.y - 2 * space::L, words = HeroWordsHeight(options);
+        const bool sentence = options.name == nullptr && !options.logo;
+        const float least = sentence ? type::Body : NameMinSize;
+        const bool under = inner - space::M - action.y - words >= least;
+        const float textW =
+            std::max(1.0f, under ? size.x - 2 * space::XL : size.x - 2 * space::XL - action.x - space::L);
+        const float room = (under ? inner - space::M - action.y : inner) - words;
+        float titleH = type::Body;
+        if (options.logo)
+            titleH = std::min(LogoHeight, room);
+        else if (!sentence)
+            titleH =
+                std::floor(std::min({ NameSize, room, FitSize(Ctx().fonts.title, NameSize, options.name, textW) }));
+        const float blockH = words + titleH;
+        const float x = at.x + space::XL;
+        float y = std::round(at.y + (size.y - (under ? blockH + space::M + action.y : blockH)) / 2);
+
+        PushText(TextStyle::Caption, true);
+        DrawText(draw, ImVec2(x, y), Col(color::InkSoft), Ellipsize(options.heading, textW).c_str());
         PopText();
-        const float top = at.y + BannerHeadingHeight();
-        const float buttonW = ButtonWidth(options.action, options.button);
-        const float textW = std::max(1.0f, width - buttonW - space::L);
-        auto fitted = [&](ImFont* font, float size, float y, const char* text, unsigned ink) {
-            ImGui::PushFont(font, FitSize(font, size, text, textW));
-            DrawText(draw, ImVec2(at.x, y), Col(ink), text);
+        y += type::Caption + space::XS;
+        if (options.logo)
+            options.logo(ImVec2(x, y), ImVec2(textW, titleH));
+        else if (sentence)
+        {
+            ImGui::PushFont(Ctx().fonts.bold, FitSize(Ctx().fonts.bold, type::Body, options.sentence, textW));
+            DrawText(draw, ImVec2(x, y), Col(color::Ink), options.sentence);
             ImGui::PopFont();
-        };
-        fitted(Ctx().fonts.bold, options.bigTitle ? type::Title : type::Body, top, options.title, color::Ink);
-        fitted(Ctx().fonts.text, type::Body, top + height::Large - type::Body - space::XXS, options.detail,
-            color::InkSoft);
-        ImGui::SetCursorScreenPos(ImVec2(at.x + width - buttonW, top));
-        return Button((std::string(options.action) + options.actionId).c_str(), options.button);
+        }
+        else
+        {
+            if (options.series != nullptr)
+            {
+                PushText(TextStyle::Body);
+                DrawText(draw, ImVec2(x, y), Col(color::InkSoft), options.series);
+                PopText();
+                y += type::Body + space::XXS;
+            }
+            ImGui::PushFont(Ctx().fonts.title, titleH);
+            DrawText(draw, ImVec2(x, y), Col(color::Ink), options.name);
+            ImGui::PopFont();
+        }
+        y += titleH;
+        if (options.detail != nullptr && options.detail[0] != 0)
+        {
+            y += space::XS;
+            PushText(TextStyle::Body);
+            DrawText(draw, ImVec2(x, y), Col(color::InkSoft), Ellipsize(options.detail, textW).c_str());
+            PopText();
+            y += type::Body;
+        }
+        InkEdge(draw, at, end, radius::Card);
+        return under ? ImVec2(x, y + space::M)
+                     : ImVec2(end.x - space::XL - action.x, std::round(at.y + (size.y - action.y) / 2));
     }
 
-    float GameCardNameSize(const char* name, float cardWidth)
+    HomeHeights SplitHome(float flexible, size_t rows, float stripIdeal)
     {
-        return FitSize(Ctx().fonts.title, type::Display, name, cardWidth * NameShare);
+        const float n = float(std::max<size_t>(rows, 1));
+        const float hero = std::clamp(std::floor(flexible - n * stripIdeal), HeroCardMinHeight(), HeroCardMaxHeight);
+        return { hero, std::clamp(std::floor((flexible - hero) / n), 0.0f, std::max(0.0f, stripIdeal)) };
     }
+
+    float GameCardBandHeight() { return space::S + type::Body + space::XXS + icon::Small + space::S; }
 
     GameCardState GameCardButton(const char* id, ImVec2 at, ImVec2 size)
     {
@@ -55,42 +143,44 @@ namespace ui
     void DrawGameCard(ImVec2 at, ImVec2 size, const GameCardState& state, const GameCardOptions& options)
     {
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        const ImVec2 end(at.x + size.x, at.y + size.y);
-        SoftShadow(draw, at, end, radius::Panel, space::XS, space::S, elevation::Raised.shadowAlpha);
+        // Under the pointer it rises from its ink.
+        const float lift = state.hovered ? ink::Offset - ink::SmallOffset : 0;
+        const ImVec2 min(at.x, at.y - lift), max(at.x + size.x, at.y + size.y - lift);
+        InkUnder(draw, min, max, radius::Card, ink::Offset + lift);
+        draw->AddRectFilled(min, max, Col(color::Surface), radius::Card);
+        const ImVec2 stripEnd(max.x, max.y - GameCardBandHeight());
         if (options.artSize.x > 0 && options.artSize.y > 0)
         {
-            const float w = options.artSize.x, h = options.artSize.y;
-            const float scale = std::max(size.x / w, size.y / h), u = size.x / (w * scale), v = size.y / (h * scale);
-            draw->AddImageRounded(options.art, at, end, ImVec2((1 - u) / 2, (1 - v) / 2),
-                ImVec2((1 + u) / 2, (1 + v) / 2), Col(0xFFFFFF, state.hovered ? 1.0f : 0.88f), radius::Panel);
-            draw->AddRectFilled(at, end, Col(color::Scrim, options.artDim), radius::Panel);
+            Cover(draw, options.art, options.artSize, min, stripEnd, radius::Card, ImDrawFlags_RoundCornersTop,
+                Col(0xFFFFFF));
+            draw->AddRectFilled(
+                min, stripEnd, Col(color::Scrim, options.artDim), radius::Card, ImDrawFlags_RoundCornersTop);
         }
         else
-            GradientRect(draw, at, end, options.fillTop, options.fillBottom, radius::Panel);
-        // The bottom fades to dark for the state; the logo sits in the upper part.
-        GradientRect(draw, ImVec2(at.x, at.y + size.y * 0.45f), end, Col(color::Scrim, 0), Col(color::Scrim, 0.92f),
-            radius::Panel, ImDrawFlags_RoundCornersBottom);
-        // What the state takes at the foot is left out of the logo's box.
-        const float footH = space::S + PillHeight + space::XS;
-        const float logoTop = at.y + space::S, logoH = std::max(0.0f, size.y - footH - space::S);
-        if (options.logo)
-            options.logo(ImVec2(at.x + size.x * 0.12f, logoTop), ImVec2(size.x * LogoShare, logoH));
-        else
-        {
-            ImGui::PushFont(Ctx().fonts.title, options.nameSize);
-            const ImVec2 text = ImGui::CalcTextSize(options.name);
-            draw->AddText(
-                ImVec2(at.x + (size.x - text.x) / 2, logoTop + (logoH - text.y) / 2), Col(color::Ink), options.name);
-            ImGui::PopFont();
-        }
-        ImGui::SetCursorScreenPos(ImVec2(at.x + space::S, end.y - space::S - PillHeight));
+            draw->AddRectFilled(min, stripEnd, Col(options.fill), radius::Card, ImDrawFlags_RoundCornersTop);
+        draw->AddLine(ImVec2(min.x, stripEnd.y), stripEnd, Col(color::InkLine), stroke::Ink);
+
+        // The name, then the state: its icon and its words, on the name's left edge.
+        const float x = min.x + space::M, textW = size.x - 2 * space::M;
+        const float nameY = stripEnd.y + space::S;
+        // At Body, smaller (down to Caption) before it is cut: SuperChargers Racing beside SuperChargers. One baseline.
+        const float nameSize =
+            std::floor(std::max(type::Caption, FitSize(Ctx().fonts.bold, type::Body, options.name, textW)));
+        ImGui::PushFont(Ctx().fonts.bold, nameSize);
+        DrawText(draw,
+            ImVec2(x, std::round(nameY + Baseline(TextStyle::Body, true) - Baseline(TextStyle::Body, true, nameSize))),
+            Col(color::Ink), Ellipsize(options.name, textW).c_str());
+        ImGui::PopFont();
+        const float stateMid = std::round(nameY + type::Body + space::XXS + icon::Small / 2);
+        DrawStatusIcon(draw, options.status,
+            options.stateIcon != Icon::None ? options.stateIcon : IconOf(options.status),
+            ImVec2(x + icon::Small / 2, stateMid), icon::Small);
         PushText(TextStyle::Caption);
-        const std::string shown = Ellipsize(options.state, size.x - 2 * space::S - 2 * space::M - icon::Small);
+        DrawText(draw, ImVec2(x + icon::Small + space::XS, std::round(stateMid - CapMiddle(TextStyle::Caption))),
+            Col(color::InkSoft), Ellipsize(options.state, textW - icon::Small - space::XS).c_str());
         PopText();
-        StatusPill(options.status, shown.c_str(), options.stateIcon);
-        draw->AddRect(at, end, state.hovered ? options.hoverEdge : Col(color::Ink, 0.11f), radius::Panel, 0,
-            state.hovered ? stroke::Selection : stroke::Hairline);
-        if (state.focused) // around the card (its state pill is the last item drawn)
-            FocusRing(at, end, radius::Panel);
+        InkEdge(draw, min, max, radius::Card);
+        if (state.focused)
+            FocusRing(min, max, radius::Card);
     }
 }

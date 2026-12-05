@@ -66,7 +66,6 @@ Back	Retour
 Built for this disc.	Construit pour ce disque.
 Button glyphs	Icônes des boutons
 CHECKING...	VÉRIFICATION...
-COMING LATER	BIENTÔT
 Caches cleared	Caches vidés
 Can't read the disc	Disque illisible
 Cancel	Annuler
@@ -224,7 +223,6 @@ Move down	Bas
 Move left	Gauche
 Move right	Droite
 Move up	Haut
-Native PC ports	Portages PC natifs
 Needs your disc	Disque requis
 No backups yet.	Aucune copie de secours pour l'instant.
 No game log yet.	Pas encore de journal du jeu.
@@ -252,7 +250,6 @@ Edge smoothing	Lissage des bords
 FXAA also softens texture detail; Gentle keeps more of it.	Le FXAA adoucit aussi le détail des textures ; Doux en garde davantage.
 Gentle	Doux
 PLAY	JOUER
-PLAY WITH	JOUER AVEC
 Play {}	Jouer à {}
 Play {} with Arkeyan Launcher	Jouer à {} avec Arkeyan Launcher
 Plug in the portal, then test it.	Branchez le portail, puis testez-le.
@@ -454,7 +451,7 @@ Working	En cours
 Wrong disc	Mauvais disque
 Xbox One / Series	Xbox One / Series
 Xbox portal	Portail Xbox
-YOUR GAMES	VOS JEUX
+Your games	Vos jeux
 Zoom: automatic	Zoom : automatique
 Zoom: {:g}%	Zoom : {:g} %
 about {0} h {1:02} min left	environ {0} h {1:02} min restantes

@@ -559,7 +559,7 @@ namespace launcher_ui
         std::string DrawPlayHeading(
             const PlayState& play, const ArtTexture* logo, ImVec2 titleAt, ImVec2 titleSize, ImVec2 at, float leftW);
         void DrawPlayAction(const PlayState& play, ImVec2 at, float leftW, const std::string& status);
-        void DrawPlayPickers(bool running, ImVec2 at);
+        void DrawPlayPickers(bool running, ImVec2 at, float width);
         void DrawPlayHint(const PlayState& play, ImVec2 at, float leftW);
         void DrawPlayDiscError(float left, float leftW);
         void DrawPlayDiscActions(const PlayState& play, ImVec2 at, float leftW, float pillY);

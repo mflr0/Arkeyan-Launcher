@@ -84,9 +84,10 @@ namespace ui
         }
 
         // The content of a button: [prefix] [icon] label [trailing], centred in min..max, one point lower when pressed.
+        // `spread`: a select's face, the content at the left and the trailing icon at the right edge.
         void DrawContent(ImDrawList* draw, ImVec2 min, ImVec2 max, const char* label, TextStyle style, Icon icon,
-            bool spinner, Icon trailing, unsigned ink, bool pressed, const char* prefix = nullptr,
-            unsigned iconInk = 0) // iconInk: an rgb, 0 the ink
+            bool spinner, Icon trailing, unsigned ink, bool pressed, const char* prefix = nullptr, unsigned iconInk = 0,
+            bool spread = false) // iconInk: an rgb, 0 the ink
         {
             const char* end = LabelEnd(label);
             PushText(style, true);
@@ -97,7 +98,7 @@ namespace ui
             bool hasText = end != label, lead = icon != Icon::None || spinner;
             float width =
                 prefixW + text.x + (lead ? IconSize + (hasText ? space::XS : 0) : 0) + TrailingWidth(trailing);
-            float x = std::round((min.x + max.x - width) / 2),
+            float x = spread ? min.x + space::M : std::round((min.x + max.x - width) / 2),
                   mid = std::round((min.y + max.y) / 2) + (pressed ? 1.0f : 0.0f);
             if (prefix != nullptr) // the words, then a dot XS apart from them and from the icon
             {
@@ -115,7 +116,10 @@ namespace ui
             if (hasText) // the capitals' middle on the button's: the icons beside the label line up with it
                 DrawText(draw, ImVec2(x, std::round(mid - CapMiddle(style, true))), Col(ink), label, end);
             if (trailing != Icon::None)
-                DrawIcon(draw, trailing, ImVec2(x + text.x + TrailingGap(trailing) + TrailingSize / 2, mid),
+                DrawIcon(draw, trailing,
+                    ImVec2(spread ? max.x - space::M - TrailingSize / 2
+                                  : x + text.x + TrailingGap(trailing) + TrailingSize / 2,
+                        mid),
                     TrailingSize, Col(TrailingInk(trailing, ink)));
             PopText();
         }
@@ -137,7 +141,8 @@ namespace ui
         float text = TextSize(LabelStyle(options.size), label, end, true).x;
         bool lead = options.icon != Icon::None || options.loading;
         float content = text + (lead ? IconSize + (end != label ? space::XS : 0) : 0) + TrailingWidth(options.trailing);
-        return std::max(options.width, std::ceil(content + 2 * SidePad(options.size)));
+        // A select's face (`spread`) keeps M at its edges, as DrawContent draws it.
+        return std::max(options.width, std::ceil(content + 2 * (options.spread ? space::M : SidePad(options.size))));
     }
 
     bool Button(const char* label, const ButtonOptions& options)
@@ -199,7 +204,7 @@ namespace ui
         // A hold button shows what it does (a bin for a removal) when it says so; the timer only when it has no icon of its own.
         Icon icon = options.icon; // a hold button has none of its own: the sweep and the hint say how it works
         DrawContent(draw, min, max, label, LabelStyle(options.size), icon, options.loading, options.trailing, paint.ink,
-            state.pressed);
+            state.pressed, nullptr, 0, options.spread);
         ImGui::EndDisabled();
         FocusRingIf(state, rounding);
 
@@ -340,20 +345,6 @@ namespace ui
 
     namespace
     {
-        // The main action's face as drawn.
-        struct Look
-        {
-            bool hovered = false, held = false, enabled = true;
-        };
-
-        // A fill in its state: lighter under the pointer (or the focus), darker pressed, greyed when disabled.
-        unsigned Shade(unsigned rgb, const Look& look)
-        {
-            if (!look.enabled)
-                return Mix(rgb, 0x4A4A54, 0.7f);
-            return look.held ? Lift(rgb, -0.1f) : look.hovered ? Lift(rgb, 0.1f) : rgb;
-        }
-
         // A busy button's progress on its face: the done part tinted in the game's colour, and a bar along the bottom edge,
         // both following the face's corners. Indeterminate: a band sweeping along that bar.
         void DrawProgress(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding, ImDrawFlags flags, unsigned rgb,
@@ -411,16 +402,16 @@ namespace ui
             const unsigned fill = state.pressed                    ? color::DangerFillPressed
                                   : state.hovered || state.focused ? color::DangerFillHover
                                                                    : color::DangerFill;
-            draw->AddRectFilled(at, end, Col(fill, DisabledAlpha), radius::Control);
+            draw->AddRectFilled(at, end, Col(fill), radius::Control);
             draw->AddRect(at, end, Col(color::Danger), radius::Control, 0, stroke::Edge);
             const float lead = icon::Normal + space::S;
             const float size =
-                FitSize(Ctx().fonts.title, type::Title, options.label, options.width - 2 * space::M - lead);
+                FitSize(Ctx().fonts.title, type::Action, options.label, options.width - 2 * space::M - lead);
             ImGui::PushFont(Ctx().fonts.title, size);
             const float x = result.mainCentre.x - (lead + ImGui::CalcTextSize(options.label).x) / 2;
             const float mid = result.mainCentre.y + (state.pressed ? stroke::Hairline : 0);
             DrawIcon(draw, options.icon, ImVec2(x + icon::Normal / 2, mid), icon::Normal, Col(color::Danger));
-            DrawText(draw, ImVec2(x + lead, mid - CapMiddle(TextStyle::Title, false, size)), Col(color::Danger),
+            DrawText(draw, ImVec2(x + lead, mid - CapMiddle(TextStyle::Display, false, size)), Col(color::Ink),
                 options.label);
             ImGui::PopFont();
             FocusRingIf(state, radius::Control);
@@ -435,10 +426,10 @@ namespace ui
             return StopAction(options);
         MainActionResult result;
         const ImVec2 at = ImGui::GetCursorScreenPos();
-        const ImVec2 end(at.x + options.width, at.y + height::Main);
+        const ImVec2 slotEnd(at.x + options.width, at.y + height::Main);
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        result.mainCentre = ImVec2((at.x + end.x) / 2, (at.y + end.y) / 2);
-        result.gearCentre = ImVec2(end.x + space::S + height::MainGear / 2, result.mainCentre.y);
+        result.mainCentre = ImVec2((at.x + slotEnd.x) / 2, (at.y + slotEnd.y) / 2);
+        result.gearCentre = ImVec2(slotEnd.x + space::S + height::MainGear / 2, result.mainCentre.y);
         ImGui::BeginDisabled(!options.enabled);
         if (Hit("##main", ImVec2(options.width, height::Main)))
             result.hit = MainActionHit::Main;
@@ -450,50 +441,48 @@ namespace ui
             state.focused = options.showFocus;
         }
         const bool busy = options.progress >= 0 || options.indeterminate;
-        // In the shown game's colours (its logo's, StyleOf) when it has them: so that each game's page has its own
-        // action.
-        const bool styled = options.style != nullptr && !busy;
-        const unsigned fill = busy                             ? color::OverArt
-                              : state.pressed                  ? color::AccentFillPressed
-                              : state.hovered || state.focused ? color::AccentFillHover
-                                                               : color::AccentFill;
-        unsigned ink = busy ? color::Ink : color::OnAccent;
-        if (styled)
-        {
-            const LauncherTheme::GameStyle& style = *options.style;
-            const unsigned top = Mix(style.top, style.bottom, 0.2f), bottom = Mix(style.top, style.bottom, 0.58f);
-            Look look;
-            look.enabled = options.enabled;
-            look.hovered = options.enabled && (state.hovered || state.focused);
-            look.held = options.enabled && state.pressed;
-            GradientRect(draw, at, end, Col(Shade(top, look), options.enabled ? 1 : DisabledAlpha),
-                Col(Shade(bottom, look), options.enabled ? 1 : DisabledAlpha), radius::Card,
-                ImDrawFlags_RoundCornersAll);
-            draw->AddLine(ImVec2(at.x + radius::Card, at.y + 0.5f), ImVec2(end.x - radius::Card, at.y + 0.5f),
-                Col(0xFFFFFF, options.enabled ? 0.27f : 0.1f));
-            ink = InkOn(Mix(top, bottom, 0.5f), style.outline);
-        }
-        else
-            draw->AddRectFilled(at, end, Col(fill, options.enabled || busy ? 1 : DisabledAlpha), radius::Card);
+        // The shown game's colour (its logo's, StyleOf), flat, on the ink line: each game's page has its own action.
+        // Pressed, the face sinks into its offset.
+        const bool held = options.enabled && state.pressed;
+        const float sink = held ? ink::Offset - ink::SmallOffset : 0;
+        const ImVec2 face(at.x, at.y + sink), end(slotEnd.x, slotEnd.y + sink);
+        // Lighter under the pointer or the focus; disabled, the raised grey with a quiet label that still reads.
+        const bool off = !options.enabled && !busy;
+        const unsigned base = options.style != nullptr ? options.style->fill : color::AccentFill;
+        const unsigned fill = busy                                                  ? color::OverArt
+                              : off                                                 ? color::Raised
+                              : options.enabled && (state.hovered || state.focused) ? Lift(base, 0.08f)
+                                                                                    : base;
+        const unsigned ink = busy                       ? color::Ink
+                             : off                      ? color::Dim
+                             : options.style != nullptr ? options.style->ink
+                                                        : color::OnAccent;
+        InkUnder(draw, face, end, radius::Card, held ? ink::SmallOffset : ink::Offset);
+        draw->AddRectFilled(face, end, Col(fill), radius::Card);
         std::string label = options.label;
         if (options.progress >= 0 && !options.indeterminate)
             label += " " + FormatPercent(options.progress);
         const float lead = options.icon == Icon::None ? 0 : icon::Normal + space::S;
         ImGui::PushFont(Ctx().fonts.title,
-            FitSize(Ctx().fonts.title, type::Title, label.c_str(), options.width - 2 * space::M - lead));
+            FitSize(Ctx().fonts.title, type::Action, label.c_str(), options.width - 2 * space::M - lead));
         const float total = ImGui::CalcTextSize(label.c_str()).x + lead;
         if (lead > 0)
             DrawIcon(draw, options.icon,
-                ImVec2(result.mainCentre.x - total / 2 + icon::Normal / 2, result.mainCentre.y), icon::Normal,
+                ImVec2(result.mainCentre.x - total / 2 + icon::Normal / 2, result.mainCentre.y + sink), icon::Normal,
                 Col(ink));
-        DrawCapsLabel(
-            draw, ImVec2(at.x + lead, at.y), end, label.c_str(), Col(ink, options.enabled || busy ? 1 : DisabledAlpha));
+        DrawCapsLabel(draw, ImVec2(face.x + lead, face.y), end, label.c_str(), Col(ink));
         ImGui::PopFont();
         if (options.progress >= 0 || options.indeterminate)
-            DrawProgress(draw, at, end, radius::Card, 0, Ctx().accent, options.progress, options.indeterminate);
+            DrawProgress(draw, face, end, radius::Card, 0, Ctx().accent, options.progress, options.indeterminate);
+        InkEdge(draw, face, end, radius::Card);
         FocusRingIf(state, radius::Card);
 
-        const ImVec2 gearAt(end.x + space::S, at.y), gearEnd(gearAt.x + height::MainGear, end.y);
+        if (!options.gear)
+        {
+            result.gearCentre = ImVec2(-1, -1);
+            return result;
+        }
+        const ImVec2 gearAt(slotEnd.x + space::S, at.y), gearEnd(gearAt.x + height::MainGear, slotEnd.y);
         ImGui::SetCursorScreenPos(gearAt);
         if (Hit("##gamesettings", ImVec2(height::MainGear, height::Main)))
             result.hit = MainActionHit::Settings;

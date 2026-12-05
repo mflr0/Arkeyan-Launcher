@@ -59,6 +59,33 @@ namespace ui
         ImGui::Dummy(DrawBadge(ImGui::GetWindowDrawList(), at, text, fill, ink));
     }
 
+    // ---- Tag -------------------------------------------------------------------------------------------------------
+
+    namespace
+    {
+        constexpr float TagDot = space::XS; // the dot's diameter
+    }
+
+    float TagWidth(const char* text)
+    {
+        return std::ceil(space::S + TagDot + space::XS + TextSize(TextStyle::Caption, text).x + space::S);
+    }
+
+    void Tag(const char* text, unsigned dot)
+    {
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        const ImVec2 at = ImGui::GetCursorScreenPos(), end(at.x + TagWidth(text), at.y + height::Small);
+        const float mid = std::round((at.y + end.y) / 2);
+        draw->AddRectFilled(at, end, Col(color::Surface), height::Small / 2);
+        draw->AddRect(at, end, Col(color::Hairline), height::Small / 2, 0, stroke::Hairline);
+        draw->AddCircleFilled(ImVec2(at.x + space::S + TagDot / 2, mid), TagDot / 2, Col(dot));
+        PushText(TextStyle::Caption);
+        DrawText(draw, ImVec2(at.x + space::S + TagDot + space::XS, std::round(mid - CapMiddle(TextStyle::Caption))),
+            Col(color::InkSoft), text);
+        PopText();
+        ImGui::Dummy(ImVec2(end.x - at.x, end.y - at.y));
+    }
+
     // ---- Chip ------------------------------------------------------------------------------------------------------
 
     bool Chip(const char* label, const ChipOptions& options)

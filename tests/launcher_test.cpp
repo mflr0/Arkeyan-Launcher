@@ -3126,7 +3126,7 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
     EXPECT(std::string(g_games[4].id) == "superchargers" && std::string(g_games[5].id) == "racing" &&
            std::string(g_games[6].id) == "imaginators");
     EXPECT(GameVideoSection("racing") == "racing.video" && datadir::GameFolderName("racing") == "Racing");
-    EXPECT(LauncherTheme::StyleOf("racing").top == LauncherTheme::SuperChargersStyle.top);
+    EXPECT(LauncherTheme::StyleOf("racing").fill == LauncherTheme::SuperChargersStyle.fill);
     const auto& catalogue = collection::Catalogue::Get();
     const collection::Game* figures = catalogue.FindGame("racing");
     EXPECT(figures != nullptr && figures->seats.size() == catalogue.FindGame("superchargers")->seats.size());
@@ -3760,9 +3760,9 @@ static int RunChecks(int argc, char** argv)
            swapForce->releases.size() == 2 && swapForce->releases[0].titleId == 0x415608E9 &&
            std::string(swapForce->releases[0].defaultXexSha256).size() == 64);
     EXPECT(std::string(
-               LauncherTheme::StyleOf("swapforce").top == LauncherTheme::SwapForceStyle.top ? "own" : "launcher") ==
+               LauncherTheme::StyleOf("swapforce").fill == LauncherTheme::SwapForceStyle.fill ? "own" : "launcher") ==
                "own" &&
-           LauncherTheme::StyleOf("swapforce").top != LauncherTheme::StyleOf("giants").top);
+           LauncherTheme::StyleOf("swapforce").fill != LauncherTheme::StyleOf("giants").fill);
     EXPECT(giants != nullptr && giants->releases[0].titleId == 0x415608DA &&
            std::string(giants->releases[0].defaultXexSha256).size() == 64);
 
@@ -3811,11 +3811,11 @@ static int RunChecks(int argc, char** argv)
     }
     EXPECT(datadir::GameFolderName("superchargers") == "SuperChargers" &&
            datadir::GameFolderName("imaginators") == "Imaginators");
-    EXPECT(LauncherTheme::StyleOf("superchargers").top == LauncherTheme::SuperChargersStyle.top &&
-           LauncherTheme::StyleOf("imaginators").top == LauncherTheme::ImaginatorsStyle.top);
+    EXPECT(LauncherTheme::StyleOf("superchargers").fill == LauncherTheme::SuperChargersStyle.fill &&
+           LauncherTheme::StyleOf("imaginators").fill == LauncherTheme::ImaginatorsStyle.fill);
     EXPECT(!GameKeys("imaginators").empty() &&
            !GameKeys("superchargers").empty()); // each its own list (settings_test.cpp)
-    EXPECT(LauncherTheme::StyleOf("trapteam").top == LauncherTheme::TrapTeamStyle.top);
+    EXPECT(LauncherTheme::StyleOf("trapteam").fill == LauncherTheme::TrapTeamStyle.fill);
     EXPECT(datadir::GameFolderName("trapteam") == "TrapTeam");
 
     // The per-game video contract round-trips the fallback without changing another game's choice.

@@ -121,7 +121,6 @@ Built for this disc.	Byggd för den här skivan.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Byggd med SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit och Bungee. MIT-licens.
 Button glyphs	Knappsymboler
 CHECKING...	KONTROLLERAR...
-COMING LATER	KOMMER SENARE
 Caches and logs	Cacheminnen och loggar
 Caches cleared	Cacheminnena är rensade
 Can't read the disc	Kan inte läsa skivan
@@ -532,7 +531,6 @@ Name	Namn
 Name (optional)	Namn (valfritt)
 Name this toy	Namnge figuren
 Named: shown at the next start	Namngiven: visas vid nästa start
-Native PC ports	Nativa PC-portar
 Native PC ports of Skylanders. No game code or art: it comes from your disc.	Nativa PC-portar av Skylanders. Ingen spelkod eller grafik ingår: den kommer från din skiva.
 Needs newer game tools: reinstall the game to get them.	Kräver nyare spelverktyg: installera om spelet för att få dem.
 Needs your disc	Kräver din skiva
@@ -613,7 +611,6 @@ Other files in the figures folder stay.	Andra filer i figurmappen blir kvar.
 Other seat	Annan plats
 Performance	Prestanda
 PLAY	SPELA
-PLAY WITH	SPELA MED
 Pages	Sidor
 Pause	Paus
 Pick a figure.	Välj en figur.
@@ -954,7 +951,7 @@ Works in {}	Fungerar i {}
 Wrong disc	Fel skiva
 Xbox One / Series	Xbox One / Series
 Xbox portal	Xbox-portal
-YOUR GAMES	DINA SPEL
+Your games	Dina spel
 Yesterday {}	Igår {}
 You can set up your portal while you wait.	Du kan ställa in din portal medan du väntar.
 Your disc images are never touched.	Dina skivavbilder rörs aldrig.

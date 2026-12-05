@@ -1,8 +1,9 @@
 #pragma once
 
 // The launcher's look in one place: colours, sizes and fonts. Change these first; the screens only use names from here.
-// Art direction: the game's sky behind (a drawn night sky before a disc is verified), neutral dark greys for the surfaces,
-// one blue accent, an orange bar for the sidebar's selection, the eight element colours, chunky rounded buttons. There is no publisher artwork: the backdrop is drawn, game art comes from the player's own disc.
+// Art direction ("ink and portal", #151): the game's sky behind (a drawn night sky before a disc is verified), night-blue
+// greys for the surfaces, one sky-blue accent, each game's colour flat on its own things with one ink line under them (the
+// toys' paint), the eight element colours. There is no publisher artwork: game art comes from the player's own disc.
 #include <imgui.h>
 
 namespace LauncherTheme
@@ -16,45 +17,43 @@ namespace LauncherTheme
     inline constexpr unsigned SkyTop = 0x0B0F2E;
     inline constexpr unsigned SkyBottom = 0x2A1A5E;
     inline constexpr unsigned PortalGlow = 0x5B3FD0;
-    // Every page but the game's (Home, Collection, Settings): a plain gradient in the sidebar's grey, top to bottom.
-    inline constexpr unsigned PageTop = 0x32323C, PageBottom = 0x1E1E24;
+    // Every page but the game's (Home, Collection, Settings): the page's night grey, flat.
+    inline constexpr unsigned PageFill = 0x13161D;
 
-    // The sidebar: a cool dark grey (a touch of blue), light ink. The bottom band and its buttons are shades of the same grey.
-    inline constexpr unsigned Sidebar = 0x26262C; // Sidebar background color
-    inline constexpr unsigned SidebarInk = 0xF2F2F2;   // light text on the dark sidebar
-    inline constexpr unsigned Ready = 0x2EEA8F;     // green dot: the disc is verified
-    // The band under the game art, one step lighter than the sidebar; its buttons sit a step darker than the band, lighten
-    // under the mouse and darken when pressed. Every shade keeps the sidebar's hue (blue a little above red and green).
-    inline constexpr unsigned BottomBar = 0x3A3A44, BottomBarTop = 0x42424D; // a light gradient, top to bottom
-    inline constexpr unsigned BottomBarRaised = 0x2C2C34, BottomBarRaisedHover = 0x34343E,
-                              BottomBarRaisedActive = 0x26262C;
-    inline constexpr unsigned BottomBarBorder = 0x50505E;
-    inline constexpr unsigned BottomBarInk = 0xF2F2F2;
-    inline constexpr unsigned BadgeInk = 0x15171C; // initials on the coloured game badges
-    // Surfaces (settings cards, fields, buttons, menus): the sidebar's neutral greys, each with its hover and pressed shade.
-    inline constexpr unsigned Panel = 0x26262C;
-    inline constexpr unsigned PanelRaised = 0x3A3A42, PanelRaisedHover = 0x47474F, PanelRaisedActive = 0x55555E;
-    inline constexpr unsigned Field = 0x1C1C21, FieldHover = 0x2A2A31, FieldActive = 0x34343C;
-    inline constexpr unsigned Border = 0x4A4A55;
-    inline constexpr unsigned BorderBright = 0x7A7A88;
+    // The sidebar: the surface grey, light ink. Every grey keeps the night's hue (blue above red and green).
+    inline constexpr unsigned Sidebar = 0x1B1F28;
+    inline constexpr unsigned SidebarInk = 0xF3F5F9; // light text on the dark sidebar
+    inline constexpr unsigned Ready = 0x2EEA8F; // green dot: the disc is verified
+    // On the game's art: the surface grey, lighter under the mouse, darker when pressed.
+    inline constexpr unsigned BottomBar = 0x252A35; // the update page's band
+    inline constexpr unsigned BottomBarRaised = 0x1B1F28, BottomBarRaisedHover = 0x2D3340,
+                              BottomBarRaisedActive = 0x14171E;
+    inline constexpr unsigned BottomBarBorder = 0x343A47;
+    inline constexpr unsigned BadgeInk = 0x0A0C11; // initials on a coming game's badge
+    // Surfaces (settings cards, fields, buttons, menus), darkest to lightest, each with its hover and pressed shade.
+    inline constexpr unsigned Panel = 0x1B1F28;
+    inline constexpr unsigned PanelRaised = 0x252A35, PanelRaisedHover = 0x2B3140, PanelRaisedActive = 0x323948;
+    inline constexpr unsigned Field = 0x0E1117, FieldHover = 0x151922, FieldActive = 0x1C212B;
+    inline constexpr unsigned Border = 0x2E333E;
+    inline constexpr unsigned BorderBright = 0x6A7387;
 
-    inline constexpr unsigned Text = 0xF4F4F6;
-    inline constexpr unsigned TextSecondary = 0xD0D0D8;
+    inline constexpr unsigned Text = 0xF3F5F9;
+    inline constexpr unsigned TextSecondary = 0xC2C8D4;
     inline constexpr unsigned TextDim =
-        0xB8B8C4; // was 0x9C9CA8: 4.1:1 on the raised greys, now 4.5:1 or more (docs/launcher_ui.md, Legibility)
+        0x9099AB; // 4.5:1 or more on every surface but a pressed one (docs/launcher_ui.md)
+    // The ink line under what comes from the games (cards, Play, their tiles, the figures): 2 points round it and a flat
+    // offset under it, no blur.
+    inline constexpr unsigned InkLine = 0x0A0C11;
 
-    // The launcher's accent, the blue of the main button (close to the Skylanders logo's sky blue): toggles, sliders, and
+    // The launcher's accent, the sky blue (close to the Skylanders logo's): its own primary action, toggles, sliders, and
     // on its own pages the tabs, bars and focus, which wear the game's colour on a game's pages. The sidebar's selected
-    // row has its game's colour, or the orange bar for Collection and Settings.
+    // row has its game's colour, or the accent for Collection and Settings.
     inline constexpr unsigned Accent = 0x6BBAFF;
     inline constexpr unsigned AccentHover = 0x8ECBFF;
-    inline constexpr unsigned AccentDark = 0x2F86E0; // bevel under accent buttons, lines marking a selection
+    inline constexpr unsigned AccentDark = 0x2F86E0; // a pressed accent button, lines marking a selection
     inline constexpr unsigned AccentInk = 0x0A1B33; // text on the accent
-    inline constexpr unsigned Play = Accent; // the main button (CHOOSE ISO / PLAY)
-    inline constexpr unsigned PlayDark = AccentDark;
-    inline constexpr unsigned PlayInk = AccentInk;
-    inline constexpr unsigned SidebarBar = 0xF08A12; // orange, the sidebar's selected row only
-    inline constexpr unsigned Danger = 0xFF817A; // was 0xF85149: 3.4:1 on the raised greys
+    inline constexpr unsigned SidebarBar = Accent; // the bar of a selected row that is not a game's
+    inline constexpr unsigned Danger = 0xFF817A;
     inline constexpr unsigned Ok = 0x48D17A;
 
     // Element colours: air, earth, fire, water, magic, tech, life, undead.
@@ -66,49 +65,34 @@ namespace LauncherTheme
     inline constexpr float MinUiScale = 0.75f, MaxUiScale = 3.0f; // [launcher] ui_scale and the Ctrl +/- zoom
     inline constexpr float SidebarW = 270;
     inline constexpr float Pad = 24;
-    inline constexpr float Radius = 14, RadiusSmall = 10, RadiusLarge = 22;
-    inline constexpr float PlayButtonW = 300, PlayButtonH = 64,
-                           PlayGearW = 64; // the action button: its main half, height, gear half
-    inline constexpr float BottomBarH = 150; // the band with the main button, under the game art
-    inline constexpr float TabUnderlineH = 3,
-                           TabGap = 34; // settings tabs: the line under the selected one, the space between them
-    inline constexpr float ControllerW = 190,
-                           ControllerGap = 40; // the controller picker, and its space before the main button
+    inline constexpr float RadiusSmall = 10, RadiusLarge = 22;
+    inline constexpr float ControllerW = 190; // the controller menu's names
 
     // Fonts: Outfit for text, Bungee for titles and buttons (both SIL OFL 1.1, resources/fonts).
-    inline constexpr float TextSize = 17, SmallSize = 14, TitleSize = 22, HeadlineSize = 34, HeroSize = 48;
-    inline constexpr float CaptionSize = 12; // the smallest text there is, at 1x
-    inline constexpr int BolderPasses = 2;
+    inline constexpr float TextSize = 17, TitleSize = 22;
 
-    // Each game's own colours, for what belongs to the game on its page: the action button (docs/launcher_ui.md, "Each
-    // game's look"), and the Home cards' glow. Taken from the game's logo: Spyro's Adventure's sky blue to deep blue,
-    // Giants' gold to orange, Swap Force's lime to green, Trap Team's title red.
+    // Each game's own colour, flat, from its logo, for what belongs to the game: Play, its tile, its Home card's fill
+    // before the disc is read, its selected row's bar, its focus ring (docs/launcher_ui.md, "Each game's look").
     struct GameStyle
     {
-        unsigned top, bottom; // the logo's colours, top to bottom (the button's gradient is drawn between them)
-        unsigned outline; // its dark ink: the label and the gear when white wouldn't read on the fill
-        unsigned glow; // the Home card under the pointer
+        unsigned fill; // the logo's main colour
+        unsigned ink; // the label on it: 5:1 or more
     };
-    inline constexpr GameStyle SpyrosAdventureStyle = { 0x7CC8FF, 0x2C7FD8, 0x0C2A5C, 0x6BBAFF };
-    inline constexpr GameStyle GiantsStyle = { 0xFFD23C, 0xF06A10, 0x3A1404, 0xFFB43A };
-    inline constexpr GameStyle SwapForceStyle = { 0xD9EC45, 0x6FB42E, 0x0F2E22, 0xBFE04A };
-    inline constexpr GameStyle TrapTeamStyle = { 0xE1001B, 0x941018, 0x5A0808,
-        0xDE0018 }; // the title's red: its letters, shade and darkest tone
-    inline constexpr GameStyle SuperChargersStyle = { 0xF09800, 0xE01010, 0x081020,
-        0xF07008 }; // the title's letters, orange to red; its navy outline
-    inline constexpr GameStyle ImaginatorsStyle = { 0x60A8D8, 0x0070A0, 0x0A1A3A,
-        0x58A8D8 }; // the title's blue letters, light to deep; dark navy ink
+    inline constexpr GameStyle SpyrosAdventureStyle = { 0x62B2F5, 0x0C2A5C }; // sky blue, navy
+    inline constexpr GameStyle GiantsStyle = { 0xFBB431, 0x3A1404 }; // gold, dark brown
+    inline constexpr GameStyle SwapForceStyle = { 0xA9D63D, 0x0F2E22 }; // lime, dark green
+    inline constexpr GameStyle TrapTeamStyle = { 0xD4142A, 0xFFFFFF }; // the title's red, white
+    inline constexpr GameStyle SuperChargersStyle = { 0xF58A0C, 0x081020 }; // the title's orange, its navy outline
+    inline constexpr GameStyle ImaginatorsStyle = { 0x3FA6D4, 0x061428 }; // the title's blue, dark navy
     // The game's style by catalogue id; the launcher's own blue for a game without one.
     const GameStyle& StyleOf(const char* game);
 
-    // The game page: how the logo arrives (once per visit, docs/launcher_ui.md), its shadow, the backdrop's shading.
+    // The game page: how the logo arrives (once per visit, docs/launcher_ui.md).
     inline constexpr float LogoDropMs = 300, LogoDropDistance = 44;
-    inline constexpr unsigned BackdropTopShade = 120,
-                              BackdropBottomShade = 235; // alpha of SkyTop over the game's painting
     inline constexpr int BackdropArtW = 1024; // the painting's width as a texture (Giants' is 1600 px)
     inline constexpr float ArtDim = 0.25f; // alpha of Scrim over every game's painting (the game page, Home's cards)
-    // The sidebar's game rows: the logo's box on the left, the name and status beside it.
-    inline constexpr float GameLogoW = 72, GameLogoH = 38;
+    // The sidebar's game rows: the game's tile on the left (its initials on its colour), the name and status beside it.
+    inline constexpr float GameTile = 40;
 
     // ImGui widget colours and shapes for the whole window.
     void Apply(ImGuiStyle& style);

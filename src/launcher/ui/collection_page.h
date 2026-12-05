@@ -108,6 +108,8 @@ namespace launcher_ui
         void Draw();
         void OpenAdd(int seat = -1); // Add a figure; from an empty seat's +: what it makes goes on that seat
         void DrawHeroPortal(ImVec2 at, ImVec2 size, bool live);
+        // The least height of DrawHeroPortal's card for `seats` rows of two lines (Imaginators' seven need more).
+        static float HeroPortalHeight(size_t seats);
         void TestHeroPortal(bool installing, bool running);
         // The pictures come from the disc once it is verified: drop the cached textures.
         void ClearIcons();

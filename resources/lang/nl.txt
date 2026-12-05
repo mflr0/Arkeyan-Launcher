@@ -120,7 +120,6 @@ Built for this disc.	Gemaakt voor deze schijf.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Gebouwd met SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit en Bungee. MIT-licentie.
 Button glyphs	Knopsymbolen
 CHECKING...	CONTROLEREN...
-COMING LATER	KOMT LATER
 Caches and logs	Caches en logs
 Caches cleared	Caches gewist
 Can't read the disc	Kan de schijf niet lezen
@@ -531,7 +530,6 @@ Name	Naam
 Name (optional)	Naam (optioneel)
 Name this toy	Geef dit poppetje een naam
 Named: shown at the next start	Benoemd: zichtbaar bij de volgende start
-Native PC ports	Native pc-ports
 Native PC ports of Skylanders. No game code or art: it comes from your disc.	Native pc-ports van Skylanders. Geen spelcode of afbeeldingen: die komen van je eigen schijf.
 Needs newer game tools: reinstall the game to get them.	Heeft nieuwere spelhulpmiddelen nodig: installeer het spel opnieuw om ze te krijgen.
 Needs your disc	Heeft je schijf nodig
@@ -612,7 +610,6 @@ Other files in the figures folder stay.	Andere bestanden in de figurenmap blijve
 Other seat	Andere plek
 Performance	Prestaties
 PLAY	PLAY
-PLAY WITH	SPELEN MET
 Pages	Pagina's
 Pause	Pauze
 Pick a figure.	Kies een figuur.
@@ -953,7 +950,7 @@ Works in {}	Werkt in {}
 Wrong disc	Verkeerde schijf
 Xbox One / Series	Xbox One / Series
 Xbox portal	Xbox-portal
-YOUR GAMES	JOUW SPELLEN
+Your games	Jouw spellen
 Yesterday {}	Gisteren {}
 You can set up your portal while you wait.	Je kunt je portal instellen terwijl je wacht.
 Your disc images are never touched.	Je schijfimages worden nooit aangeraakt.

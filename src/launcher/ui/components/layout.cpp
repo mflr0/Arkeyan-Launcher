@@ -162,10 +162,13 @@ namespace ui
                     : state.hovered ? color::RaisedHover
                                     : color::Raised),
                 radius::Control);
-        if (options.selected)
-            draw->AddRectFilled(min, ImVec2(min.x + stroke::Selection + 2, max.y),
-                Col(options.selectedColor != 0 ? options.selectedColor : color::Selected), radius::Control,
-                ImDrawFlags_RoundCornersLeft);
+        if (options.selected) // a hairline round it, and the bar on its left edge, away from its corners
+        {
+            draw->AddRect(min, max, Col(color::Hairline), radius::Control, 0, stroke::Hairline);
+            const float inset = std::min(float(space::S), h / 4);
+            draw->AddRectFilled(ImVec2(min.x, min.y + inset), ImVec2(min.x + stroke::Selection, max.y - inset),
+                Col(options.selectedColor != 0 ? options.selectedColor : color::Selected), stroke::Selection / 2);
+        }
 
         // The leading column (an icon, or the caller's image), centred in `leadWidth` when the list gives one: the titles of a
         // list's rows then start on one edge.

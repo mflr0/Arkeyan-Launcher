@@ -68,8 +68,8 @@ namespace ui
         const Fonts& fonts = g_context.fonts;
         switch (style)
         {
-        case TextStyle::Title:
         case TextStyle::Display: return fonts.title;
+        case TextStyle::Title:
         case TextStyle::Label: return fonts.bold;
         default: return bold ? fonts.bold : fonts.text;
         }
@@ -230,31 +230,33 @@ namespace ui
             FocusRing(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), rounding, flags);
     }
 
-    void SoftShadow(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding, float offsetY, float spread, float alpha)
+    void InkUnder(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding, float offset)
     {
-        constexpr int Layers = 5;
-        for (int i = Layers; i >= 1; i--)
-        {
-            float grow = spread * float(i) / Layers;
-            draw->AddRectFilled(ImVec2(min.x - grow, min.y - grow + offsetY),
-                ImVec2(max.x + grow, max.y + grow + offsetY),
-                ImGui::GetColorU32(IM_COL32(0, 0, 0, int(alpha * 255 / Layers))), rounding + grow);
-        }
+        draw->AddRectFilled(
+            ImVec2(min.x, min.y + offset), ImVec2(max.x, max.y + offset), Col(color::InkLine), rounding);
     }
 
-    void GradientRect(
-        ImDrawList* draw, ImVec2 min, ImVec2 max, ImU32 top, ImU32 bottom, float rounding, ImDrawFlags flags)
+    void InkEdge(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding)
     {
-        // ImGui draws the shape; its vertices are then coloured by height, alpha included. The anti-aliased fringe's
-        // vertices keep their transparency (else the edges come out hard and half a pixel wider).
+        // The line inside the face, as a CSS border (AddRect already moves a line half a point in).
+        const float half = stroke::Ink / 2 - 0.5f;
+        draw->AddRect(ImVec2(min.x + half, min.y + half), ImVec2(max.x - half, max.y - half), Col(color::InkLine),
+            std::max(0.0f, rounding - half), 0, stroke::Ink);
+    }
+
+    void GradientRect(ImDrawList* draw, ImVec2 min, ImVec2 max, ImU32 top, ImU32 bottom, float rounding,
+        ImDrawFlags flags, bool across)
+    {
+        // ImGui draws the shape; its vertices are then coloured by height (or across), alpha included. The anti-aliased
+        // fringe's vertices keep their transparency (else the edges come out hard and half a pixel wider).
         int first = draw->VtxBuffer.Size;
         draw->AddRectFilled(min, max, IM_COL32_WHITE, rounding, flags);
         ImVec4 a = ImGui::ColorConvertU32ToFloat4(top), b = ImGui::ColorConvertU32ToFloat4(bottom);
-        float height = std::max(1.0f, max.y - min.y);
+        const float from = across ? min.x : min.y, length = std::max(1.0f, across ? max.x - min.x : max.y - min.y);
         for (int i = first; i < draw->VtxBuffer.Size; i++)
         {
             ImDrawVert& vertex = draw->VtxBuffer[i];
-            float t = std::clamp((vertex.pos.y - min.y) / height, 0.0f, 1.0f),
+            float t = std::clamp(((across ? vertex.pos.x : vertex.pos.y) - from) / length, 0.0f, 1.0f),
                   coverage = float(vertex.col >> IM_COL32_A_SHIFT & 0xFF) / 255;
             vertex.col = ImGui::ColorConvertFloat4ToU32(ImVec4(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t,
                 a.z + (b.z - a.z) * t, (a.w + (b.w - a.w) * t) * coverage));

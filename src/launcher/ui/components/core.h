@@ -133,10 +133,14 @@ namespace ui
     void FocusRing(ImVec2 min, ImVec2 max, float rounding, ImDrawFlags flags = 0);
     // The ring around the last item when `state.focused`.
     void FocusRingIf(const State& state, float rounding, ImDrawFlags flags = 0);
-    void SoftShadow(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding, float offsetY, float spread, float alpha);
-    // A rounded rectangle filled with a vertical gradient, alpha included (`flags`: which corners are rounded).
-    void GradientRect(
-        ImDrawList* draw, ImVec2 min, ImVec2 max, ImU32 top, ImU32 bottom, float rounding, ImDrawFlags flags = 0);
+    // The ink line (tokens.h, "ink") of a face min..max: InkUnder before the face (its flat offset, `offset` points down),
+    // InkEdge after what the face holds (the line round it, inside the face). A circle: `rounding` half its side.
+    void InkUnder(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding, float offset);
+    void InkEdge(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding);
+    // A rounded rectangle filled with a vertical gradient, alpha included (`flags`: which corners are rounded); `across`:
+    // from left (`top`) to right (`bottom`).
+    void GradientRect(ImDrawList* draw, ImVec2 min, ImVec2 max, ImU32 top, ImU32 bottom, float rounding,
+        ImDrawFlags flags = 0, bool across = false);
     // A short text in a bubble under min..max (above it when there is no room below), kept inside the window: the tooltip
     // of a control and the hint of a hold button. Drawn this frame only.
     void Bubble(const char* text, ImVec2 min, ImVec2 max);

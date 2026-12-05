@@ -47,11 +47,18 @@ namespace launcher_ui
 
     namespace
     {
+        // The game page's controller picker: its caption, then the select.
+        constexpr float PickerH = ui::type::Caption + ui::space::XS + ui::height::Normal;
+        // The game page's main action, beside its gear, in a column `leftW` wide; the picker under it is as wide.
+        float ActionWidth(float leftW)
+        {
+            return std::min(ui::height::MainWidth, leftW - ui::height::MainGear - ui::space::S);
+        }
+
         // The window's words that changed in the polish pass (the rest are still inline, for #4).
         namespace strings
         {
             constexpr const char* ChooseDisc = N_("Choose disc");
-            constexpr const char* PlayWith = N_("PLAY WITH");
             constexpr const char* DiscGone = N_("The disc image isn't there. Choose it again.");
             constexpr const char* LauncherLanguageHint = N_("\"System default\" follows your system.");
             constexpr const char* DataFolderHint = N_("Settings, saves, figures and builds.");
@@ -1694,8 +1701,7 @@ namespace launcher_ui
         // The game's art belongs to the game's page; the launcher's own pages get a plain colour.
         if (m_page != Page::Play)
         {
-            draw->AddRectFilledMultiColor(
-                ImVec2(0, 0), size, Rgb(PageTop), Rgb(PageTop), Rgb(PageBottom), Rgb(PageBottom));
+            draw->AddRectFilled(ImVec2(0, 0), size, Rgb(PageFill));
             return;
         }
         draw->AddRectFilledMultiColor(ImVec2(0, 0), size, Rgb(SkyTop), Rgb(SkyTop), Rgb(SkyBottom), Rgb(SkyBottom));
@@ -1889,30 +1895,34 @@ namespace launcher_ui
         }
     }
 
-    // The game's logo (with "Skylanders" on it) once its disc has been read, else its initials on its colour (at most
-    // height::Normal across); centred in the box.
+    // The game's tile: its initials on its colour, on the ink line (at most GameTile across, centred in the box); a game
+    // not out yet: faded, no ink.
     void App::DrawGameMark(ImDrawList* draw, const LauncherGameEntry& entry, ImVec2 at, ImVec2 size)
     {
-        const ArtTexture* logo =
-            entry.enabled ? CachedArt(entry.id, LauncherAssets::Role::Logo, int(size.x * 2.5f)) : nullptr;
-        if (logo != nullptr)
-        {
-            const float h = std::min(size.y, size.x * GameLogoH / GameLogoW);
-            DrawLogo(draw, *logo, ImVec2(at.x, at.y + (size.y - h) / 2), ImVec2(size.x, h), 1, false);
-            return;
-        }
-        const ImVec2 centre(at.x + size.x / 2, at.y + size.y / 2);
-        const float radius = std::min(size.y, ui::height::Normal) / 2;
-        draw->AddCircleFilled(centre, radius, ui::Col(entry.accent, entry.enabled ? 1.0f : 0.35f));
-        ImGui::PushFont(ui::Ctx().fonts.title, radius);
-        // The first letters of its words, two at most: SA, G, SF.
+        const float side = std::min({ size.x, size.y, GameTile });
+        const ImVec2 min(std::round(at.x + (size.x - side) / 2), std::round(at.y + (size.y - side) / 2)),
+            max(min.x + side, min.y + side), centre((min.x + max.x) / 2, (min.y + max.y) / 2);
+        if (entry.enabled)
+            ui::InkUnder(draw, min, max, ui::radius::Control, ui::ink::SmallOffset);
+        draw->AddRectFilled(min, max, ui::Col(entry.accent, entry.enabled ? 1.0f : 0.35f), ui::radius::Control);
+        if (entry.enabled)
+            ui::InkEdge(draw, min, max, ui::radius::Control);
+        const float letterSize = std::round(side / 3);
+        ImGui::PushFont(ui::Ctx().fonts.title, letterSize);
+        // The first letters of its words, two at most (SA, G, SF, SR); one word: its capitals (SC).
         char letters[3] = {};
         for (const char* c = entry.name; *c != 0 && letters[1] == 0; c++)
             if (c == entry.name || c[-1] == ' ')
                 letters[letters[0] == 0 ? 0 : 1] = *c;
-        const ImVec2 extent = ImGui::CalcTextSize(letters);
+        if (letters[1] == 0 && std::strchr(entry.name, ' ') == nullptr)
+            for (const char* c = entry.name + 1; *c != 0 && letters[1] == 0; c++)
+                if (*c >= 'A' && *c <= 'Z')
+                    letters[1] = *c;
+        const float width = ImGui::CalcTextSize(letters).x;
         const unsigned ink = entry.enabled ? ui::InkOn(entry.accent, BadgeInk) : BadgeInk;
-        draw->AddText(ImVec2(centre.x - extent.x / 2, centre.y - extent.y / 2), Rgb(ink), letters);
+        draw->AddText(ImVec2(std::round(centre.x - width / 2),
+                          std::round(centre.y - ui::CapMiddle(ui::TextStyle::Display, false, letterSize))),
+            Rgb(ink), letters);
         ImGui::PopFont();
     }
 
@@ -1930,52 +1940,43 @@ namespace launcher_ui
         ImGui::PushStyleColor(ImGuiCol_NavCursor, 0); // the rows draw their own ring (FocusRing), not ImGui's as well
         ImDrawList* draw = ImGui::GetWindowDrawList();
 
-        // The title: a link to Home for the pointer, not a stop for the keyboard or the pad (no ring: Home is the start page,
-        // the games are the rows below). The launcher's version beside it, on its baseline; everything on the rows' left edge.
+        // The name, ARKEYAN, and under it "Launcher" and its version: a link to Home for the pointer, not a stop for the
+        // keyboard or the pad (no ring: Home is the start page, the games are the rows below); on the rows' left edge.
         const float left = ImGui::GetCursorScreenPos().x + ui::space::S;
         {
             const ImVec2 titleAt(left, ImGui::GetCursorScreenPos().y);
-            const std::string version = "v" + LauncherVersion();
+            const std::string line = "Launcher \xC2\xB7 v" + LauncherVersion();
             const bool beta = IsBetaVersion(LauncherVersion());
-            const float versionW = ui::TextSize(ui::TextStyle::Caption, version.c_str(), nullptr, true).x +
-                                   (beta ? ui::space::XS + ui::BadgeSize(Tr("Beta")).x : 0.0f);
-            const float room = SidebarW - 2 * ui::space::S - 2 * ui::space::S - versionW - ui::space::XS;
-            const float titleSize = ui::FitSize(ui::Ctx().fonts.title, ui::type::Title, "ARKEYAN LAUNCHER", room);
-            ImGui::PushFont(ui::Ctx().fonts.title, titleSize);
-            const ImVec2 titleExtent = ImGui::CalcTextSize("ARKEYAN LAUNCHER");
+            ImGui::PushFont(ui::Ctx().fonts.title, ui::type::Title);
+            const ImVec2 titleExtent = ImGui::CalcTextSize("ARKEYAN");
             ImGui::PopFont();
+            const ImVec2 lineExtent = ui::TextSize(ui::TextStyle::Caption, line.c_str());
+            const ImVec2 lineAt(left, titleAt.y + titleExtent.y);
             ImGui::SetCursorScreenPos(titleAt);
-            if (ImGui::InvisibleButton("##home", titleExtent)) // no ImGuiButtonFlags_EnableNav: the pointer's only
+            // no ImGuiButtonFlags_EnableNav: the pointer's only
+            if (ImGui::InvisibleButton(
+                    "##home", ImVec2(std::max(titleExtent.x, lineExtent.x), titleExtent.y + lineExtent.y)))
                 GoTo(Page::Home);
             const bool hovered = ImGui::IsItemHovered();
             if (hovered)
                 ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
-            ImGui::PushFont(ui::Ctx().fonts.title, titleSize);
-            draw->AddText(titleAt, ui::Col(hovered ? 0xFFFFFF : SidebarInk), "ARKEYAN LAUNCHER");
+            ImGui::PushFont(ui::Ctx().fonts.title, ui::type::Title);
+            draw->AddText(titleAt, ui::Col(hovered ? 0xFFFFFF : SidebarInk), "ARKEYAN");
             ImGui::PopFont();
-            const float baseline = titleAt.y + ui::Baseline(ui::TextStyle::Title, false, titleSize);
-            ui::PushText(ui::TextStyle::Caption, true);
-            const ImVec2 versionAt(
-                titleAt.x + titleExtent.x + ui::space::XS, baseline - ui::Baseline(ui::TextStyle::Caption, true));
-            ui::DrawText(draw, versionAt, ui::Col(ui::color::Dim), version.c_str());
+            ui::PushText(ui::TextStyle::Caption);
+            ui::DrawText(draw, lineAt, ui::Col(ui::color::Dim), line.c_str());
             ui::PopText();
             if (beta) // a test build says so, beside its version
                 ui::DrawBadge(draw,
-                    ImVec2(versionAt.x + ui::TextSize(ui::TextStyle::Caption, version.c_str(), nullptr, true).x +
-                               ui::space::XS,
-                        versionAt.y - ui::space::XXS / 2),
+                    ImVec2(lineAt.x + lineExtent.x + ui::space::XS,
+                        std::round(lineAt.y + (lineExtent.y - ui::BadgeSize(Tr("Beta")).y) / 2)),
                     Tr("Beta"), ui::color::Warning);
-            // Under it, the tagline; a section's air (L), then the list's overline and the rows.
-            float y = titleAt.y + titleExtent.y + ui::space::XXS;
-            ui::PushText(ui::TextStyle::Caption);
-            ui::DrawText(draw, ImVec2(left, y), ui::Col(ui::color::Dim), Tr("Native PC ports"));
-            ui::PopText();
-            // Who plays (profiles_page.cpp).
-            ImGui::SetCursorScreenPos(ImVec2(left - ui::space::S, y + ui::type::Caption + ui::space::M));
+            // Who plays (profiles_page.cpp), then the list's title and the rows.
+            ImGui::SetCursorScreenPos(ImVec2(left - ui::space::S, lineAt.y + lineExtent.y + ui::space::M));
             DrawProfileButton();
-            y = ImGui::GetCursorScreenPos().y + ui::space::S;
-            ui::PushText(ui::TextStyle::Caption, true);
-            ui::DrawText(draw, ImVec2(left, y), ui::Col(ui::color::Dim), Tr("YOUR GAMES"));
+            const float y = ImGui::GetCursorScreenPos().y + ui::space::S;
+            ui::PushText(ui::TextStyle::Caption);
+            ui::DrawText(draw, ImVec2(left, y), ui::Col(ui::color::Dim), Tr("Your games"));
             ui::PopText();
             ImGui::SetCursorScreenPos(ImVec2(left - ui::space::S, y + ui::type::Caption + ui::space::XS));
         }
@@ -2020,14 +2021,14 @@ namespace launcher_ui
             options.subtitle = line.text.c_str();
             options.status = &status;
             options.statusIcon = IconOf(line.state);
-            options.leadWidth = GameLogoW;
+            options.leadWidth = GameTile;
             options.exactHeight = gameRowH;
             options.note = version.empty() ? nullptr : version.c_str();
             options.selected = selected;
             options.selectedColor = ReadableAccent(entry.id, 3.0f); // the game's colour, bright enough on the sidebar
             options.progress = line.progress;
-            options.progressColor = StyleOf(entry.id).top;
-            options.imageWidth = GameLogoW;
+            options.progressColor = StyleOf(entry.id).fill;
+            options.imageWidth = GameTile;
             options.image = [&](ImDrawList* list, ImVec2 at, ImVec2 box) { DrawGameMark(list, entry, at, box); };
             if (ui::ListRow(entry.name, options) && !m_uninstalled)
             {
@@ -2052,7 +2053,7 @@ namespace launcher_ui
             ui::ListRowOptions options;
             options.trailing = count.c_str();
             options.icon = open ? ui::Icon::ChevronDown : ui::Icon::ChevronRight;
-            options.leadWidth = GameLogoW;
+            options.leadWidth = GameTile;
             options.dim = true;
             if (ui::ListRow(Tr("Coming later"), options))
             {
@@ -2067,7 +2068,7 @@ namespace launcher_ui
                     game.disabled = true;
                     game.dim = true;
                     game.imageWidth = ui::height::Small;
-                    game.leadWidth = GameLogoW;
+                    game.leadWidth = GameTile;
                     game.image = [&](ImDrawList* list, ImVec2 at, ImVec2 box) {
                         DrawGameMark(list, *entry, at, ImVec2(ui::height::Small, std::min(box.y, ui::height::Small)));
                     };
@@ -2085,7 +2086,7 @@ namespace launcher_ui
         {
             ui::ListRowOptions options;
             options.icon = ui::Icon::Star;
-            options.leadWidth = GameLogoW;
+            options.leadWidth = GameTile;
             options.selected = m_page == Page::Collection;
             if (ui::ListRow(Tr("Collection"), options))
                 GoTo(options.selected ? m_backPage : Page::Collection);
@@ -2095,7 +2096,7 @@ namespace launcher_ui
         {
             ui::ListRowOptions options;
             options.icon = ui::Icon::Gear;
-            options.leadWidth = GameLogoW;
+            options.leadWidth = GameTile;
             options.selected = m_page == Page::Settings;
             if (ui::ListRow(Tr("Settings"), options))
                 GoTo(options.selected ? m_backPage : Page::Settings);
@@ -2115,9 +2116,9 @@ namespace launcher_ui
     // other. While it runs the game and its progress show in its place, with Cancel.
     void App::DrawUpdateAll(ImVec2 right)
     {
-        // On the title's line (its capitals' middle), at the page's right edge.
+        // On the heading's row (height::Normal, from right.y), at the page's right edge.
         const ImVec2 back = ImGui::GetCursorScreenPos();
-        const float y = std::round(right.y + ui::CapMiddle(ui::TextStyle::Display) - ui::height::Normal / 2);
+        const float y = right.y;
         if (UpdatingAll())
         {
             std::string text;
@@ -2216,43 +2217,106 @@ namespace launcher_ui
                     break;
                 }
         const SlotLine nextLine = next != nullptr ? SlotStatus(next) : SlotLine{};
-        const char* heading = next == nullptr ? Tr("Get started") : played ? Tr("Continue") : nextLine.text.c_str();
-        std::string first, second;
-        ui::ButtonOptions action;
-        action.kind = ui::ButtonKind::Primary;
-        action.size = ui::Size::Large;
+
+        // The page from the top down: the next step, the games' heading, their cards, then at the foot the games still
+        // to come and the project's links (beside them, or under them when the window is narrow), and the pad legend.
+        const float legendH = PlayBandH(); // the pad legend's band at the foot, as on the game page
+        const float bottom = std::min(origin.y + ImGui::GetContentRegionAvail().y, size.y - legendH - ui::space::M);
+        const float mark = ui::height::Normal;
+        ui::ButtonOptions report;
+        report.icon = ui::Icon::Warning;
+        const float reportW = ui::ButtonWidth(Tr("Report a problem"), report);
+        const float linksW = reportW + 2 * (ui::space::S + mark);
+        const float laterCaptionW = ui::TextSize(ui::TextStyle::Caption, Tr("Coming later")).x;
+        float laterW = later.empty() ? 0 : laterCaptionW;
+        for (const LauncherGameEntry* entry : later)
+            laterW += ui::space::S + ui::TagWidth(entry->name);
+        // Narrow: the tags on their own lines over the links, wrapped to the page's width. Each tag's x from the page's
+        // left edge, and its line.
+        const bool laterAbove = laterW > width - linksW - ui::space::L;
+        std::vector<ImVec2> tagAt;
+        int laterLines = 1;
+        for (float x = laterCaptionW + ui::space::S; const LauncherGameEntry* entry : later)
+        {
+            const float w = ui::TagWidth(entry->name);
+            if (laterAbove && x + w > width)
+            {
+                laterLines++;
+                x = 0;
+            }
+            tagAt.emplace_back(x, float(laterLines - 1));
+            x += w + ui::space::S;
+        }
+        const float footerTop = bottom - ui::height::Normal;
+        const float laterH = float(laterLines) * ui::height::Small + float(laterLines - 1) * ui::space::XS;
+        const float laterTop = laterAbove ? footerTop - ui::space::M - laterH
+                                          : std::round(footerTop + (ui::height::Normal - ui::height::Small) / 2);
+        const float gridBottom = (laterAbove && !later.empty() ? laterTop : footerTop) - ui::space::L;
+
+        // The cards: GameCardColumns a row; the painting's strip and the next step's card share the height (SplitHome).
+        constexpr size_t Columns = ui::GameCardColumns;
+        const float gap = ui::space::L;
+        const size_t rows = std::max<size_t>((playable.size() + Columns - 1) / Columns, 1);
+        const float cardW = std::floor((width - gap * float(Columns - 1)) / float(Columns));
+        const float band = ui::GameCardBandHeight();
+        const float headingH = ui::height::Normal; // the heading's row: as high as Update all
+        const float flexible = gridBottom - origin.y -
+                               (ui::space::L + headingH + ui::space::M + float(rows) * band + float(rows - 1) * gap);
+        const ui::HomeHeights heights = ui::SplitHome(flexible, rows, std::round(cardW / 2));
+        const float heroH = heights.hero, strip = heights.strip;
+
+        // The next step: the game played last, an installed one or how to start, and its action.
+        ui::HeroCardOptions hero;
+        std::string detail;
+        const ArtTexture* heroLogo = nullptr;
+        if (next != nullptr)
+        {
+            if (const ArtTexture* art = CachedArt(next->game.id, LauncherAssets::Role::HeroBackground, BackdropArtW))
+            {
+                hero.art = Ref(art->texture);
+                SDL_GetTextureSize(art->texture, &hero.artSize.x, &hero.artSize.y);
+                hero.artDim = ArtDim;
+            }
+            heroLogo = CachedArt(next->game.id, LauncherAssets::Role::Logo, 0);
+        }
+        hero.heading = next == nullptr ? Tr("Get started") : played ? Tr("Continue") : nextLine.text.c_str();
+        ui::MainActionOptions action;
         std::string label;
         if (next == nullptr)
         {
-            first = Tr("Drop an .iso here, or choose it.");
-            second = Tr("1. Choose a disc   2. Install   3. Play");
+            hero.sentence = Tr("Drop an .iso here, or choose it.");
+            detail = Tr("1. Choose a disc   2. Install   3. Play");
             label = Tr("Choose a disc");
             action.icon = ui::Icon::Disc;
         }
         else
         {
-            first = GameName(next->game.id);
+            hero.series = "Skylanders";
+            hero.name = GameName(next->game.id, GameNameForm::Short);
+            if (heroLogo != nullptr)
+                hero.logo = [&](ImVec2 at, ImVec2 box) {
+                    DrawLogo(draw, *heroLogo, at, ImVec2(std::min(box.x, box.y * heroLogo->aspect), box.y), 1, false);
+                };
             if (played)
-                second = Tf("{} played", FormatPlayTime(m_homePlay.totalSeconds)) + " \xC2\xB7 " +
+                detail = Tf("{} played", FormatPlayTime(m_homePlay.totalSeconds)) + " \xC2\xB7 " +
                          Tf("Last played: {}", FormatLastPlayed(m_homePlay.lastEnd, int64_t(std::time(nullptr))));
             label = nextLine.button;
-            action.disabled = !nextLine.buttonEnabled;
+            action.enabled = nextLine.buttonEnabled;
+            action.style = &StyleOf(next->game.id);
             action.icon = next->disc != DiscState::Ready ? ui::Icon::Disc
                           : NeedsInstall(*next)          ? ui::Icon::Download
                           : UpdateAvailable(*next)       ? ui::Icon::Update
                                                          : ui::Icon::Play;
         }
-        ui::BannerOptions banner;
-        banner.heading = heading;
-        banner.title = first.c_str();
-        banner.detail = second.c_str();
-        banner.bigTitle = next != nullptr;
-        banner.action = label.c_str();
-        banner.actionId = "##home-main";
-        banner.button = action;
-        DrawUpdateAll(ImVec2(origin.x + width, origin.y));
-        const bool act = ui::Banner(origin, width, banner);
-        if (!action.disabled)
+        hero.detail = detail.c_str();
+        action.label = label.c_str();
+        action.gear = false;
+        action.width = std::min(ui::height::MainWidth, std::floor(width * ui::HeroActionShare));
+        const ImVec2 actionAt =
+            ui::HeroCard(origin, ImVec2(width, heroH), ImVec2(action.width, ui::height::Main), hero);
+        ImGui::SetCursorScreenPos(actionAt);
+        const bool act = ui::MainAction(action).hit == ui::MainActionHit::Main;
+        if (action.enabled)
             TakeFocus(FocusTo::Page);
         if (act && next == nullptr)
         {
@@ -2286,30 +2350,24 @@ namespace launcher_ui
                 PlayNow();
             return;
         }
-        const float top = origin.y + ui::BannerBlockHeight();
-        ImGui::SetCursorScreenPos(ImVec2(origin.x, top));
 
-        // The playable games: a card each, the game's painting behind its logo or short name, its state at the bottom.
-        const float gap = ui::space::M;
-        constexpr size_t Columns = 3;
-        const size_t rows = std::max<size_t>((playable.size() + Columns - 1) / Columns, 1);
-        const float cardW = (width - gap * float(Columns - 1)) / float(Columns);
-        const float legendH = PlayBandH(); // the pad legend's band at the foot, as on the game page
-        // The coming-later row, the links and the legend.
-        const float below = ui::space::L + ui::type::Caption + ui::space::XS + ui::BadgeSize("M").y + ui::space::S +
-                            ui::height::Normal + ui::space::M + legendH;
-        const float cardH = std::min(cardW * 0.75f, (size.y - top - below - gap * float(rows - 1)) / float(rows));
-        const ImVec2 row = ImGui::GetCursorScreenPos();
-        // One name a card: the disc's logo, else the short name like a logo's big word, all at one size.
-        float logoNameSize = ui::type::Display;
-        for (const LauncherGameEntry* entry : playable)
-            logoNameSize =
-                std::min(logoNameSize, ui::GameCardNameSize(GameName(entry->id, GameNameForm::Short), cardW));
-        const ImVec2 cardSize(cardW, cardH);
+        // "Games", and Update all on its row's right.
+        const float headingTop = origin.y + heroH + ui::space::L;
+        ImGui::PushFont(ui::Ctx().fonts.bold, ui::type::Title);
+        ui::DrawText(draw,
+            ImVec2(origin.x, std::round(headingTop + headingH / 2 - ui::CapMiddle(ui::TextStyle::Title))),
+            ui::Col(ui::color::Ink), Tr("Games"));
+        ImGui::PopFont();
+        DrawUpdateAll(ImVec2(origin.x + width, headingTop));
+
+        // The playable games: a card each, the game's painting in its strip, its name and state under it.
+        const ImVec2 row(origin.x, headingTop + headingH + ui::space::M);
+        const ImVec2 cardSize(cardW, strip + band);
         for (size_t i = 0; i < playable.size(); i++)
         {
             const LauncherGameEntry& entry = *playable[i];
-            const ImVec2 at(row.x + float(i % Columns) * (cardW + gap), row.y + float(i / Columns) * (cardH + gap));
+            const ImVec2 at(
+                row.x + float(i % Columns) * (cardW + gap), row.y + float(i / Columns) * (cardSize.y + gap));
             ImGui::PushID(entry.id);
             const ui::GameCardState state = ui::GameCardButton("##card", at, cardSize);
             if (state.pressed)
@@ -2318,11 +2376,10 @@ namespace launcher_ui
                     SelectGame(*FindGame(entry.id));
                 GoTo(Page::Play);
             }
-            if (action.disabled && std::string_view(entry.id) == m_s->game.id) // the main action can't take the focus
+            if (!action.enabled && std::string_view(entry.id) == m_s->game.id) // the main action can't take the focus
                 TakeFocus(FocusTo::Page);
             ImGui::PopID();
 
-            const GameStyle& style = StyleOf(entry.id);
             ui::GameCardOptions card;
             if (const ArtTexture* art = CachedArt(entry.id, LauncherAssets::Role::HeroBackground, 640))
             {
@@ -2330,14 +2387,8 @@ namespace launcher_ui
                 SDL_GetTextureSize(art->texture, &card.artSize.x, &card.artSize.y);
                 card.artDim = ArtDim;
             }
-            // Until it is read: the game's colours, as its buttons have them.
-            card.fillTop = Rgb(style.bottom);
-            card.fillBottom = Rgb(style.outline);
-            card.hoverEdge = Rgb(style.glow);
-            if (const ArtTexture* logo = CachedArt(entry.id, LauncherAssets::Role::Logo, 640))
-                card.logo = [&, logo](ImVec2 logoAt, ImVec2 logoSize) { DrawLogo(draw, *logo, logoAt, logoSize); };
+            card.fill = StyleOf(entry.id).fill; // until its disc is read
             card.name = GameName(entry.id, GameNameForm::Short);
-            card.nameSize = logoNameSize;
             const SlotLine line = SlotStatus(&SlotFor(*FindGame(entry.id)));
             card.state = line.text.c_str();
             card.status = StatusOf(line.state);
@@ -2346,45 +2397,36 @@ namespace launcher_ui
             if (m_testSidebar)
                 m_drawn[std::string("home:") + entry.id] = line.text;
         }
-        // The games still to come, a section's air (L) below: their names, in their colours, quietly.
-        const float laterTop = row.y + float(rows) * cardH + gap * float(rows - 1) + ui::space::L;
-        ui::PushText(ui::TextStyle::Caption, true);
-        ui::DrawText(draw, ImVec2(row.x, laterTop), ui::Col(ui::color::Dim), Tr("COMING LATER"));
-        ui::PopText();
-        ImGui::SetCursorScreenPos(ImVec2(row.x, laterTop + ui::type::Caption + ui::space::XS));
-        for (size_t i = 0; i < later.size(); i++)
+
+        // The games still to come: a caption and a tag each, in their colours, quietly.
+        if (!later.empty())
         {
-            const float w = ui::BadgeSize(later[i]->name).x;
-            if (i > 0)
+            ui::PushText(ui::TextStyle::Caption);
+            ui::DrawText(draw,
+                ImVec2(origin.x, std::round(laterTop + ui::height::Small / 2 - ui::CapMiddle(ui::TextStyle::Caption))),
+                ui::Col(ui::color::Dim), Tr("Coming later"));
+            ui::PopText();
+            for (size_t i = 0; i < later.size(); i++)
             {
-                if (ImGui::GetCursorScreenPos().x + ui::space::XS + w > origin.x + width)
-                    ImGui::Dummy(ImVec2(0, 0));
-                else
-                    ImGui::SameLine(0, ui::space::XS);
+                ImGui::SetCursorScreenPos(
+                    ImVec2(origin.x + tagAt[i].x, laterTop + tagAt[i].y * (ui::height::Small + ui::space::XS)));
+                ui::Tag(later[i]->name, later[i]->accent);
             }
-            ui::Badge(later[i]->name, ui::Mix(ui::color::Surface, later[i]->accent, 0.35f), ui::color::Ink);
         }
 
         // The project's links, bottom right: Report a problem, the Discord mark and the GitHub mark.
-        const float mark = ui::HeightOf(ui::Size::Normal);
-        ui::ButtonOptions report;
-        report.overArt = true;
-        report.icon = ui::Icon::Warning;
-        const float reportW = ui::ButtonWidth(Tr("Report a problem"), report);
-        const ImVec2 iconAt(size.x - ui::space::XL - mark, size.y - legendH - ui::space::M - mark);
-        const ImVec2 discordAt(iconAt.x - ui::space::S - mark, iconAt.y);
-        ImGui::SetCursorScreenPos(ImVec2(discordAt.x - ui::space::S - reportW, iconAt.y));
+        const ImVec2 githubAt(origin.x + width - mark, footerTop);
+        const ImVec2 discordAt(githubAt.x - ui::space::S - mark, footerTop);
+        ImGui::SetCursorScreenPos(ImVec2(discordAt.x - ui::space::S - reportW, footerTop));
         if (ui::Button(Tr("Report a problem"), report))
             OpenProblemReport();
         ImGui::SetCursorScreenPos(discordAt);
         ui::IconButtonOptions discord;
-        discord.overArt = true;
         discord.image = m_discord != nullptr ? Ref(m_discord) : ImTextureRef();
         if (ui::IconButton("##discord", ui::Icon::External, Tr("Arkeyan Launcher on Discord"), discord))
             SDL_OpenURL(Discord);
-        ImGui::SetCursorScreenPos(iconAt);
+        ImGui::SetCursorScreenPos(githubAt);
         ui::IconButtonOptions github;
-        github.overArt = true;
         github.image = m_github != nullptr ? Ref(m_github) : ImTextureRef();
         if (ui::IconButton("##github", ui::Icon::Info, Tr("Arkeyan Launcher on GitHub"), github))
             SDL_OpenURL(Project);
@@ -2442,7 +2484,11 @@ namespace launcher_ui
         const bool detailed = m_s->installView && (!installing || m_s->installLog);
         const PlayState play{ state, running, stopping, showGame, installing, noDisc, ready, verifying, install, update,
             detailed };
-        const float panelH = panelW < ui::hero::PanelWidth ? ui::hero::CompactPanelHeight : ui::hero::PanelHeight;
+        const bool compact = panelW < ui::hero::PanelWidth;
+        const collection::Game* figures = collection::Catalogue::Get().FindGame(m_s->game.id);
+        const float panelH = noDisc ? (compact ? ui::hero::CompactStepsHeight : ui::hero::StepsHeight)
+                                    : std::max(compact ? ui::hero::CompactPanelHeight : ui::hero::PanelHeight,
+                                          CollectionPage::HeroPortalHeight(figures ? figures->seats.size() : 0));
 
         // One lower edge for the portal and the commands; the painting remains visible between the columns.
         float hintH = 2 * ui::type::Body + ui::space::XS;
@@ -2454,7 +2500,7 @@ namespace launcher_ui
                                         ui::height::Normal + ui::space::XS);
             ui::PopText();
         }
-        const float pillY = foot - ui::height::Small - hintH - ui::space::M;
+        const float pillY = foot - PickerH - hintH - ui::space::M;
         // The same rows running or not (the logo, the status and the button do not move when the game starts): the running
         // game's hint takes the pickers' row.
         const float buttonY =
@@ -2480,7 +2526,7 @@ namespace launcher_ui
         else
             DrawInstall(ImVec2(left, position.y + margin), ImVec2(leftW, pillY - position.y - margin - ui::space::M));
 
-        DrawPlayPickers(running, ImVec2(left, pillY));
+        DrawPlayPickers(running, ImVec2(left, pillY), ActionWidth(leftW));
 
         DrawPlayHint(play, ImVec2(left, pillY), leftW);
 
@@ -2600,7 +2646,7 @@ namespace launcher_ui
                       : play.update  ? ui::Icon::Update
                                      : ui::Icon::Play;
         action.danger = play.running;
-        action.width = std::min(ui::height::MainWidth, leftW - ui::height::MainGear - ui::space::S);
+        action.width = ActionWidth(leftW);
         ui::ButtonOptions showOptions;
         showOptions.size = ui::Size::Large;
         showOptions.icon = ui::Icon::Monitor;
@@ -2659,7 +2705,7 @@ namespace launcher_ui
         }
     }
 
-    void App::DrawPlayPickers(bool running, ImVec2 at)
+    void App::DrawPlayPickers(bool running, ImVec2 at, float width)
     {
         const float left = at.x, pillY = at.y;
         if (m_testHero || m_testRunning)
@@ -2668,36 +2714,47 @@ namespace launcher_ui
         {
             // These are the same device choices as in Settings.
             const std::string device = CurrentDevice();
-            const std::string deviceName = device == "auto"       ? Tr("Automatic")
-                                           : device == "keyboard" ? Tr("Keyboard")
-                                                                  : LauncherMiddleEllipsis(DeviceLabel(), 13);
+            const std::string label = DeviceLabel();
+            std::string deviceName = device == "auto" ? Tr("Automatic") : device == "keyboard" ? Tr("Keyboard") : label;
+            // A pad's name, trimmed in its middle to the select's room (its icon and its chevron beside it).
+            const float room = width - 2 * ui::space::M - ui::icon::Normal - ui::icon::Small - 2 * ui::space::XS;
+            for (size_t keep = 24; device != "auto" && device != "keyboard" && keep > 8 &&
+                                   ui::TextSize(ui::TextStyle::Body, deviceName.c_str(), nullptr, true).x > room;
+                keep--)
+                deviceName = LauncherMiddleEllipsis(label, keep);
             const std::string pickerId = deviceName + "##controller";
-            const std::string pickerTip = Tf("Controller: {}", DeviceLabel());
-            ui::PillOptions picker;
+            const std::string pickerTip = Tf("Controller: {}", label);
+            ui::ButtonOptions picker;
             picker.icon = ui::Icon::Gamepad;
             picker.trailing = ui::Icon::ChevronDown;
+            picker.width = width;
+            picker.spread = true;
             picker.overArt = true;
             picker.tooltip = pickerTip.c_str();
-            const float pickerW = std::min(ui::PillWidth(pickerId.c_str(), picker), ControllerW);
-            picker.width = pickerW;
-            // The controller picker: what the game listens to, a menu of the choices above it (the pad icon says what it picks, the
-            // tooltip says it in words).
-            ImGui::SetCursorScreenPos(ImVec2(left, pillY));
-            if (ui::Pill(pickerId.c_str(), picker) || m_testControllers)
-            {
-                m_testControllers = false;
-                RefreshGamepads();
-                ui::OpenMenu("##controllers", { .above = true });
-            }
+            // The controller picker: its caption, then what the game listens to as a select, a menu of the choices above it.
+            ui::PushText(ui::TextStyle::Caption);
+            ui::DrawText(
+                ImGui::GetWindowDrawList(), ImVec2(left, pillY), ui::Col(ui::color::InkSoft), Tr("Controller"));
+            ui::PopText();
+            ImGui::SetCursorScreenPos(ImVec2(left, pillY + PickerH - ui::height::Normal));
+            const bool open = ui::Button(pickerId.c_str(), picker) || m_testControllers;
             if (m_testInstall)
             {
                 const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
                 m_drawn["install-controller-rect"] = fmt::format("{},{},{},{}", min.x, min.y, max.x, max.y);
             }
-            // PLAY WITH: the choices, the one in use checked.
+            if (open)
+            {
+                m_testControllers = false;
+                RefreshGamepads();
+                // Anchored on the caption and the select together: the menu above covers neither.
+                ImGui::SetCursorScreenPos(ImVec2(left, pillY));
+                ImGui::Dummy(ImVec2(width, PickerH));
+                ui::OpenMenu("##controllers", { .above = true });
+            }
+            // The choices, the one in use checked.
             if (ui::BeginMenu("##controllers"))
             {
-                ui::Text(ui::TextStyle::Caption, Tr(strings::PlayWith), ui::color::Dim, -1, true);
                 for (const auto& [value, name] : DeviceOptions())
                 {
                     ui::PushText(ui::TextStyle::Body);
@@ -2757,8 +2814,8 @@ namespace launcher_ui
     {
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const float left = at.x, pillY = at.y;
-        ImGui::SetCursorScreenPos(ImVec2(left, play.running ? pillY + (ui::height::Small - ui::type::Body) / 2
-                                                            : pillY + ui::height::Small + ui::space::M));
+        ImGui::SetCursorScreenPos(ImVec2(
+            left, play.running ? std::round(pillY + (PickerH - ui::type::Body) / 2) : pillY + PickerH + ui::space::M));
         if (play.noDisc)
             ui::Text(ui::TextStyle::Body,
                 m_s->game.platform == GamePlatform::Wii
@@ -2829,7 +2886,7 @@ namespace launcher_ui
         }
         if (play.ready && !play.detailed && !play.installing && !play.running && (play.install || DiscDamaged(*m_s)))
         {
-            ImGui::SetCursorScreenPos(ImVec2(left, pillY + ui::height::Small + ui::space::M));
+            ImGui::SetCursorScreenPos(ImVec2(left, pillY + PickerH + ui::space::M));
             if (DiscDamaged(*m_s))
                 ui::Text(ui::TextStyle::Caption, Tr("Copy the disc again, then choose the new image."),
                     ui::color::Danger, leftW);
@@ -3322,10 +3379,13 @@ namespace launcher_ui
 
     void App::DrawToast()
     {
-        // Above the game page's band and Home's buttons, so no control is covered; a message closed with the keyboard or the
+        // Above the game page's band and Home's links (their row over the band); a message closed with the keyboard or the
         // pad gives the focus back to the page.
         float wrap = std::min(ToastWidth, ImGui::GetIO().DisplaySize.x - SidebarW - 2 * Pad - 80);
-        if (m_toasts.Draw(m_page == Page::Play ? PlayBandH() : m_page == Page::Home ? BottomBarH : 0.0f, wrap))
+        const float inset = m_page == Page::Play   ? PlayBandH()
+                            : m_page == Page::Home ? PlayBandH() + ui::space::M + ui::height::Normal
+                                                   : 0.0f;
+        if (m_toasts.Draw(inset, wrap))
             RequestFocus(FocusTo::Page);
     }
 
@@ -3728,16 +3788,16 @@ void LauncherTheme::Apply(ImGuiStyle& style)
 std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& config)
 {
     // The names are game_names.h's (the short one: the sidebar's rows).
-    // A badge is its game's colour; Imaginators takes its card's deep blue, apart from Spyro's Adventure's sky blue.
+    // A tile is its game's colour (its GameStyle's).
     static const LauncherGameEntry catalog[] = {
-        { "ssa", GameName("ssa", GameNameForm::Short), LauncherTheme::SpyrosAdventureStyle.glow, true },
-        { "giants", GameName("giants", GameNameForm::Short), LauncherTheme::GiantsStyle.glow, true },
-        { "swapforce", GameName("swapforce", GameNameForm::Short), LauncherTheme::SwapForceStyle.glow, true },
-        { "trapteam", GameName("trapteam", GameNameForm::Short), LauncherTheme::TrapTeamStyle.glow, true },
-        { "superchargers", GameName("superchargers", GameNameForm::Short), LauncherTheme::SuperChargersStyle.glow,
+        { "ssa", GameName("ssa", GameNameForm::Short), LauncherTheme::SpyrosAdventureStyle.fill, true },
+        { "giants", GameName("giants", GameNameForm::Short), LauncherTheme::GiantsStyle.fill, true },
+        { "swapforce", GameName("swapforce", GameNameForm::Short), LauncherTheme::SwapForceStyle.fill, true },
+        { "trapteam", GameName("trapteam", GameNameForm::Short), LauncherTheme::TrapTeamStyle.fill, true },
+        { "superchargers", GameName("superchargers", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill,
             true },
-        { "racing", GameName("racing", GameNameForm::Short), LauncherTheme::SuperChargersStyle.glow, true },
-        { "imaginators", GameName("imaginators", GameNameForm::Short), LauncherTheme::ImaginatorsStyle.bottom, true },
+        { "racing", GameName("racing", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill, true },
+        { "imaginators", GameName("imaginators", GameNameForm::Short), LauncherTheme::ImaginatorsStyle.fill, true },
         { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), 0x7FD4FF, false },
         { "lostislands", GameName("lostislands", GameNameForm::Short), 0x7BD88F, false },
     };
