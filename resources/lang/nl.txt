@@ -22,7 +22,7 @@
 1 gamepad connected.	1 gamepad aangesloten.
 1 to {}	1 tot {}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Open Windows-beveiliging en ga naar Virus- en bedreigingsbeveiliging > Beveiligingsgeschiedenis.
-16 characters at most	Maximaal 16 tekens
+The name the game shows, up to 16 characters	De naam die het spel toont, maximaal 16 tekens
 16:9 (with bars)	16:9 (met balken)
 1st Power / Accept	1e kracht / Accepteren
 2. Open the blocked item, then Actions > Allow on device.	2. Open het geblokkeerde item en kies Acties > Toestaan op apparaat.
@@ -100,6 +100,7 @@ Backed up	Back-up gemaakt
 Backspace	Backspace
 Backup restored	Back-up hersteld
 Backups	Back-ups
+{} · last: {}	{} · laatste: {}
 Balanced	Gebalanceerd
 Basic	Standaard
 Before you beat the game. Your save is untouched.	Voordat je het spel uitspeelt. Je savegame blijft ongewijzigd.
@@ -289,6 +290,7 @@ Edit profile	Profiel bewerken
 Element	Element
 Empty	Leeg
 Empty: the toy's name	Leeg: de naam van het poppetje
+Name in the lists	Naam in de lijsten
 Eon's Elite	Eon's Elite
 Erase	Wissen
 Escape	Escape
@@ -325,7 +327,7 @@ Finishing	Afronden
 Fire	Vuur
 Flocked	Fluwelen
 Folders	Mappen
-For {}	Voor {}
+Search toys	Poppetjes zoeken
 Forward side button	Zijknop voor
 Found	Gevonden
 Found, not answering	Gevonden, antwoordt niet
@@ -563,6 +565,8 @@ Not enough free space: about 6 GB needed.	Niet genoeg vrije ruimte: ongeveer 6 G
 Not enough space: {} needed, {} free.	Niet genoeg ruimte: {} nodig, {} vrij.
 Not for this game	Past hier niet
 Not for {}	Niet voor {}
+Not on the portal	Niet op de portal
+On the portal for	Op de portal voor
 Not in the catalog. Name one to show it.	Niet in de catalogus. Geef een naam om het te tonen.
 Not needed: the game plays from its copied data.	Niet nodig: het spel draait vanaf zijn gekopieerde gegevens.
 Not now	Niet nu
@@ -929,7 +933,7 @@ Wait for the installation to finish	Wacht tot de installatie klaar is
 Water	Water
 Welcome, {}	Welkom, {}
 What goes	Wat er verdwijnt
-What it wears in the game	Wat het in het spel draagt
+As {} gives one	Zoals {} er een geeft
 What's new	Wat is er nieuw
 What's new in {}	Wat is er nieuw in {}
 Wheel down	Wiel omlaag
@@ -998,7 +1002,7 @@ yesterday	gisteren
 {} GB	{} GB
 {} KB	{} KB
 {} MB	{} MB
-{} XP · {}	{} XP · {}
+{} XP	{} XP
 {} Xbox, PlayStation and Switch pads are compatible.	{} Xbox-, PlayStation- en Switch-controllers zijn compatibel.
 {} accepts this portal.	{} accepteert deze portal.
 {} already plays from its copied game data	{} draait al vanaf zijn gekopieerde spelgegevens
@@ -1038,14 +1042,15 @@ yesterday	gisteren
 {} rejects this portal: {}.	{} weigert deze portal: {}.
 {} settings	Instellingen van {}
 {} stopped unexpectedly (exit code {}).\n\nPress Report to save a report file with the log and where the game stopped.	{} is onverwacht gestopt (exitcode {}).\n\nDruk op Rapporteren om een rapportbestand op te slaan met de log en waar het spel stopte.
-{} to level {}	{} naar niveau {}
+{} XP to level {}	{} XP naar niveau {}
 {} warns about this portal: {}.	{} waarschuwt voor deze portal: {}.
 {} x {} for the 3D scene	{} x {} voor de 3D-scène
 {} · Evolved	{} · Evolved
 {} · empty	{} · leeg
 {} · type {} · variant {:04X}	{} · type {} · variant {:04X}
 {} · {}	{} · {}
-{} · {} played	{} · {} gespeeld
+last played in {}: {}	laatst gespeeld in {}: {}
+never played in a game	nog in geen spel gespeeld
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{}%

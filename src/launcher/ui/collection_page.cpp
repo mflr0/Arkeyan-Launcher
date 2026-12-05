@@ -1119,84 +1119,30 @@ namespace launcher_ui
         ui::Text(ui::TextStyle::Display, m_model.Live() ? Tr("Toy Box") : Tr("Collection"), ui::color::Ink,
             -1); // the window is the Toy Box
         const ImVec2 title = ImGui::GetItemRectSize();
-        float x = ImGui::GetItemRectMax().x + ui::space::M;
-        const int shown = int(m_model.figures.size()) - m_hiddenStarters;
-        const size_t favourites =
-            std::count_if(m_model.figures.begin(), m_model.figures.end(), [](const Figure& f) { return f.favourite; });
-        std::string summary = FigureCountText(shown);
-        if (favourites > 0)
-            summary += favourites == 1 ? Tf(" · {} favorite", favourites) : Tf(" · {} favorites", favourites);
-        ui::Tooltip(summary.c_str());
+        const float x = ImGui::GetItemRectMax().x + ui::space::M;
 
-        // Add a figure, and the rest of the collection's work under "...".
+        // Add a figure, and the rest of the collection's work under Manage.
         ui::ButtonOptions add;
         add.kind = ui::ButtonKind::Primary;
         add.icon = ui::Icon::Plus;
+        ui::ButtonOptions manage;
+        manage.trailing = ImGui::IsPopupOpen("##collectionmenu") ? ui::Icon::ChevronUp : ui::Icon::ChevronDown;
         const float addWidth = ui::ButtonWidth(Tr("Add a figure"), add);
         // On the title's line: the buttons' middle on its capitals' middle.
         const float middle = top.y + ui::CapMiddle(ui::TextStyle::Display);
         const float buttonsY = std::round(middle - ui::height::Normal / 2);
         const float row = std::max(title.y, buttonsY + ui::height::Normal - top.y);
-        const float addX = top.x + width - addWidth - ui::space::S - ui::height::Normal;
+        const float addX = top.x + width - addWidth - ui::space::S - ui::ButtonWidth(Tr("Manage"), manage);
         const float end = addX - ui::space::M;
 
-        // The game the seats are for, then what still has room before the buttons.
-        const bool running = !m_model.Live() && m_model.RunningGame() == m_model.gameId;
-        const bool hasWindow = running && m_app.m_session.Running() == m_model.gameId;
+        // Beside the title: the real portal's state, or the Toy Box window's link to its game.
         if (m_model.Live())
             DrawLiveLine(ImVec2(x, buttonsY), end - x);
-        else
+        else if (const std::string portal = m_app.m_portal.Current().Line();
+            !portal.empty() && x + ui::PillWidth(portal.c_str()) <= end)
         {
-            ui::SelectOptions games;
-            for (const collection::Game& g : collection::Catalogue::Get().Games())
-                if (!SessionFile(g).empty())
-                    games.width = std::max(games.width, ui::SelectWidth(ShortGameName(g.id).c_str()));
-            games.width = std::max(2 * ui::height::Normal, std::min(games.width, end - x));
-            ImGui::SetCursorScreenPos(ImVec2(x, buttonsY));
-            if (ui::BeginSelect("##portalgame", ShortGameName(m_model.gameId).c_str(), games))
-            {
-                for (const collection::Game& g : collection::Catalogue::Get().Games())
-                    if (!SessionFile(g).empty() &&
-                        ui::SelectOption(ShortGameName(g.id).c_str(), g.id == m_model.gameId))
-                        SelectPortalGame(g.id);
-                ui::EndSelect();
-            }
-            else
-                ui::Tooltip(Tr("The figures on the portal when the game starts"));
-            x += games.width + ui::space::M;
-            auto pillFits = [&](const std::string& text) {
-                return x + ui::PillWidth(text.c_str()) + ui::space::L <= end;
-            };
-            const float pillY = std::round(middle - ui::PillHeight / 2);
-            if (hasWindow)
-            {
-                // Its Toy Box in a window of its own, beside the game (toybox_window.cpp).
-                const ui::ButtonOptions window{ .kind = ui::ButtonKind::Secondary,
-                    .size = ui::Size::Small,
-                    .tooltip = Tr("The Toy Box in its own window, to keep beside the game") };
-                const float w = ui::ButtonWidth(Tr("Toy Box window"), window);
-                if (x + w <= end)
-                {
-                    ImGui::SetCursorScreenPos(ImVec2(x, std::round(middle - ui::height::Small / 2)));
-                    if (ui::Button(Tr("Toy Box window"), window))
-                        m_app.OpenToyboxWindow();
-                    x += w + ui::space::S;
-                }
-            }
-            if (running)
-            {
-                const std::string text = Tf("{} is running: use its Toy Box", ShortGameName(m_model.gameId));
-                if (pillFits(text))
-                {
-                    ImGui::SetCursorScreenPos(ImVec2(x, pillY));
-                    ui::StatusPill(ui::Status::Info, text.c_str());
-                }
-            }
-            else if (const std::string portal = m_app.m_portal.Current().Line(); !portal.empty() && pillFits(portal))
-            {
-                ImGui::SetCursorScreenPos(ImVec2(x, pillY));
-                m_app.DrawPortalStatus();
-            }
+            ImGui::SetCursorScreenPos(ImVec2(x, std::round(middle - ui::PillHeight / 2)));
+            m_app.DrawPortalStatus();
         }
 
         ImGui::SetCursorScreenPos(ImVec2(addX, buttonsY));
@@ -1204,7 +1150,9 @@ namespace launcher_ui
             OpenAdd();
         m_app.TakeFocus(FocusTo::Page);
         ImGui::SameLine(0, ui::space::S);
-        if (ui::IconButton("##manage", ui::Icon::More, Tr("Manage"), { ui::ButtonKind::Secondary }) || m_testMenu == 1)
+        const bool running = !m_model.Live() && m_model.RunningGame() == m_model.gameId;
+        const bool hasWindow = running && m_app.m_session.Running() == m_model.gameId;
+        if (ui::Button(Tr("Manage"), manage) || m_testMenu == 1)
         {
             ui::OpenMenu("##collectionmenu", { .alignRight = true });
             m_testMenu = 0;
@@ -1240,7 +1188,67 @@ namespace launcher_ui
                 m_app.OpenToyboxWindow();
             ui::EndMenu();
         }
-        ImGui::SetCursorScreenPos(ImVec2(top.x, top.y + row + ui::space::M));
+
+        // What the page holds, under the title.
+        ImGui::SetCursorScreenPos(ImVec2(top.x, top.y + title.y + ui::space::XXS));
+        const int shown = int(m_model.figures.size()) - m_hiddenStarters;
+        const size_t favourites =
+            std::count_if(m_model.figures.begin(), m_model.figures.end(), [](const Figure& f) { return f.favourite; });
+        std::string summary = FigureCountText(shown);
+        if (favourites > 0)
+            summary += favourites == 1 ? Tf(" · {} favorite", favourites) : Tf(" · {} favorites", favourites);
+        ui::Text(ui::TextStyle::Caption, summary.c_str(), ui::color::InkSoft, -1);
+        const float line = std::max(top.y + row, ImGui::GetItemRectMax().y) + ui::space::M;
+        if (m_model.Live())
+        {
+            ImGui::SetCursorScreenPos(ImVec2(top.x, line));
+            return;
+        }
+
+        // The game the seats are for; while it runs, its Toy Box and a window for it.
+        const float textY = std::round(line + ui::height::Normal / 2 - ui::CapMiddle(ui::TextStyle::Body));
+        ImGui::SetCursorScreenPos(ImVec2(top.x, textY));
+        ui::Text(ui::TextStyle::Body, Tr("On the portal for"), ui::color::InkSoft, -1);
+        ui::SelectOptions games;
+        for (const collection::Game& g : collection::Catalogue::Get().Games())
+            if (!SessionFile(g).empty())
+                games.width = std::max(games.width, ui::SelectWidth(ShortGameName(g.id).c_str()));
+        ImGui::SetCursorScreenPos(ImVec2(ImGui::GetItemRectMax().x + ui::space::S, line));
+        if (ui::BeginSelect("##portalgame", ShortGameName(m_model.gameId).c_str(), games))
+        {
+            for (const collection::Game& g : collection::Catalogue::Get().Games())
+                if (!SessionFile(g).empty() && ui::SelectOption(ShortGameName(g.id).c_str(), g.id == m_model.gameId))
+                    SelectPortalGame(g.id);
+            ui::EndSelect();
+        }
+        else
+            ui::Tooltip(Tr("The figures on the portal when the game starts"));
+        float after = ImGui::GetItemRectMax().x + ui::space::M;
+        const float right = top.x + width, mid = line + ui::height::Normal / 2;
+        if (running)
+        {
+            const std::string text = Tf("{} is running: use its Toy Box", ShortGameName(m_model.gameId));
+            if (after + ui::PillWidth(text.c_str()) <= right)
+            {
+                ImGui::SetCursorScreenPos(ImVec2(after, std::round(mid - ui::PillHeight / 2)));
+                ui::StatusPill(ui::Status::Info, text.c_str());
+                after = ImGui::GetItemRectMax().x + ui::space::S;
+            }
+        }
+        if (hasWindow)
+        {
+            // Its Toy Box in a window of its own, beside the game (toybox_window.cpp); Manage has it too.
+            const ui::ButtonOptions window{ .kind = ui::ButtonKind::Secondary,
+                .size = ui::Size::Small,
+                .tooltip = Tr("The Toy Box in its own window, to keep beside the game") };
+            if (after + ui::ButtonWidth(Tr("Toy Box window"), window) <= right)
+            {
+                ImGui::SetCursorScreenPos(ImVec2(after, std::round(mid - ui::height::Small / 2)));
+                if (ui::Button(Tr("Toy Box window"), window))
+                    m_app.OpenToyboxWindow();
+            }
+        }
+        ImGui::SetCursorScreenPos(ImVec2(top.x, line + ui::height::Normal + ui::space::S));
     }
 
     void CollectionPage::DrawSeatMenu()
@@ -1769,13 +1777,25 @@ namespace launcher_ui
         const float cancelWidth = choosing ? ui::ButtonWidth(Tr("Cancel"), cancel) + ui::space::S : 0;
         if (choosing && !m_searchChoosing && active == 0 && m_search[0] == 0)
         {
-            // Choosing for a seat: the banner takes the bar's row, so the shelf stays put; its search brings the bar back.
+            // Choosing for a seat: a band in the Info tint takes the bar's row, so the shelf stays put; its search
+            // brings the bar back.
             const ImVec2 at = ImGui::GetCursorScreenPos();
-            const float right = at.x + ImGui::GetContentRegionAvail().x, middle = at.y + ui::height::Normal / 2;
-            const float searchX = right - cancelWidth - ui::height::Normal;
-            const float room = searchX - ui::space::S - at.x;
+            const ImVec2 end(at.x + ImGui::GetContentRegionAvail().x, at.y + ui::height::Normal);
+            const float middle = at.y + ui::height::Normal / 2;
             ImDrawList* draw = ImGui::GetWindowDrawList();
-            PutText(draw, ImVec2(at.x, middle - ui::type::Body / 2), ui::TextStyle::Body, true, ui::color::Info,
+            draw->AddRectFilled(
+                at, end, ui::Col(ui::Mix(ui::color::Surface, ui::color::Info, 0.16f)), ui::radius::Control);
+            draw->AddRect(ImVec2(at.x + 0.5f, at.y + 0.5f), ImVec2(end.x - 0.5f, end.y - 0.5f),
+                ui::Col(ui::color::Info, 0.5f), ui::radius::Control, 0, ui::stroke::Hairline);
+            const ImVec2 portal(at.x + ui::space::S + ui::icon::Normal / 2, middle);
+            ui::DrawIcon(draw, ui::Icon::Info, portal, ui::icon::Normal, ui::Col(ui::color::Info));
+            ui::ButtonOptions stop;
+            stop.size = ui::Size::Small;
+            const ui::IconButtonOptions find{ .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small };
+            const float stopX = end.x - ui::space::XXS - ui::ButtonWidth(Tr("Cancel"), stop);
+            const float searchX = stopX - ui::space::XXS - ui::height::Small;
+            const float textX = portal.x + ui::icon::Normal / 2 + ui::space::XS, room = searchX - ui::space::S - textX;
+            PutText(draw, ImVec2(textX, middle - ui::type::Body / 2), ui::TextStyle::Body, true, ui::color::Ink,
                 seat.c_str(), room);
             ui::PushText(ui::TextStyle::Body, true);
             const float after = ImGui::CalcTextSize(seat.c_str()).x + ui::space::S;
@@ -1785,14 +1805,17 @@ namespace launcher_ui
             const bool explained = after + ImGui::CalcTextSize(only.c_str()).x <= room;
             ui::PopText();
             if (explained)
-                PutText(draw, ImVec2(at.x + after, middle - ui::type::Caption / 2), ui::TextStyle::Caption, false,
+                PutText(draw, ImVec2(textX + after, middle - ui::type::Caption / 2), ui::TextStyle::Caption, false,
                     ui::color::InkSoft, only.c_str(), room - after);
-            ImGui::SetCursorScreenPos(ImVec2(searchX, at.y));
-            if (ui::IconButton("##choosesearch", ui::Icon::Search, Tr("Search")))
+            const float buttonY = std::round(middle - ui::height::Small / 2);
+            ImGui::SetCursorScreenPos(ImVec2(searchX, buttonY));
+            if (ui::IconButton("##choosesearch", ui::Icon::Search, Tr("Search"), find))
                 m_searchChoosing = m_focusSearch = true;
-            ImGui::SameLine(0, ui::space::S);
-            if (ui::Button(Tr("Cancel"), cancel))
+            ImGui::SetCursorScreenPos(ImVec2(stopX, buttonY));
+            if (ui::Button(Tr("Cancel"), stop))
                 Choose(-1);
+            ImGui::SetCursorScreenPos(ImVec2(at.x, end.y));
+            ImGui::Dummy(ImVec2(0, 0));
             return;
         }
 
@@ -1936,9 +1959,12 @@ namespace launcher_ui
                         if (ui::SelectOption(CategoryLabel(Category(category)).c_str(), m_filter.category == category))
                             m_filter.category = category;
             });
+        // A quiet link at the right, as under the bar.
         ui::ButtonOptions clear;
-        clear.width = -1;
+        clear.kind = ui::ButtonKind::Ghost;
+        clear.size = ui::Size::Small;
         clear.disabled = active == 0 && m_search[0] == 0;
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + room - ui::ButtonWidth(Tr("Clear all"), clear));
         if (ui::Button(Tr("Clear all"), clear))
             ClearFilters();
         ImGui::PopStyleVar();
@@ -2196,7 +2222,16 @@ namespace launcher_ui
             draw->AddRectFilled(
                 at, end, ui::Col(ui::color::Scrim, float(ui::elevation::ScrimAlpha) / 255.0f), ui::radius::Card);
         centred(ui::TextStyle::Caption, true, dim ? ui::color::Dim : ui::color::Ink, Name(figure), textY);
-        if (std::string detail = Detail(figure); !detail.empty())
+        std::string detail = Detail(figure);
+        if (dim) // the game by name where the card is wide enough
+        {
+            std::string named = Tf("Not for {}", ShortGameName(m_model.gameId));
+            ui::PushText(ui::TextStyle::Caption);
+            if (ImGui::CalcTextSize(named.c_str()).x <= room)
+                detail = std::move(named);
+            ui::PopText();
+        }
+        if (!detail.empty())
             centred(ui::TextStyle::Caption, false, !dim && busy ? ui::color::Success : ui::color::Dim, detail,
                 textY + ui::type::Caption + ui::space::XXS);
         return pressed;

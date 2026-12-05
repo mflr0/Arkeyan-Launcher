@@ -22,7 +22,7 @@
 1 gamepad connected.	1 mando conectado.
 1 to {}	De 1 a {}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Abre Seguridad de Windows y ve a Protección antivirus y contra amenazas > Historial de protección.
-16 characters at most	16 caracteres como máximo
+The name the game shows, up to 16 characters	El nombre que muestra el juego, 16 caracteres como máximo
 16:9 (with bars)	16:9 (con barras)
 1st Power / Accept	1.er poder / Aceptar
 2. Open the blocked item, then Actions > Allow on device.	2. Abre el elemento bloqueado y elige Acciones > Permitir en el dispositivo.
@@ -100,6 +100,7 @@ Backed up	Copia hecha
 Backspace	Retroceso
 Backup restored	Copia restaurada
 Backups	Copias
+{} · last: {}	{} · la última: {}
 Balanced	Equilibrado
 Basic	Básico
 Before you beat the game. Your save is untouched.	Antes de pasarte el juego. Tu partida no se toca.
@@ -289,6 +290,7 @@ Edit profile	Editar perfil
 Element	Elemento
 Empty	Vacío
 Empty: the toy's name	Vacío: el nombre del juguete
+Name in the lists	Nombre en las listas
 Eon's Elite	Eon's Elite
 Erase	Borrar
 Escape	Escape
@@ -325,7 +327,7 @@ Finishing	Terminando
 Fire	Fuego
 Flocked	Aterciopelado
 Folders	Carpetas
-For {}	Para {}
+Search toys	Buscar juguetes
 Forward side button	Botón lateral delantero
 Found	Encontrado
 Found, not answering	Encontrado, no responde
@@ -563,6 +565,8 @@ Not enough free space: about 6 GB needed.	No hay espacio libre suficiente: hacen
 Not enough space: {} needed, {} free.	No hay espacio suficiente: hacen falta {}, hay {} libres.
 Not for this game	Otro juego
 Not for {}	No es para {}
+Not on the portal	No está en el portal
+On the portal for	En el portal para
 Not in the catalog. Name one to show it.	No está en el catálogo. Ponle nombre para mostrarlo.
 Not needed: the game plays from its copied data.	No hace falta: el juego funciona con sus datos copiados.
 Not now	Ahora no
@@ -929,7 +933,7 @@ Wait for the installation to finish	Espera a que termine la instalación
 Water	Agua
 Welcome, {}	Te damos la bienvenida, {}
 What goes	Qué se quita
-What it wears in the game	Lo que lleva en el juego
+As {} gives one	Como lo da {}
 What's new	Novedades
 What's new in {}	Novedades de {}
 Wheel down	Rueda abajo
@@ -998,7 +1002,7 @@ yesterday	ayer
 {} GB	{} GB
 {} KB	{} KB
 {} MB	{} MB
-{} XP · {}	{} PX · {}
+{} XP	{} PX
 {} Xbox, PlayStation and Switch pads are compatible.	{} Los mandos de Xbox, PlayStation y Switch son compatibles.
 {} accepts this portal.	{} acepta este portal.
 {} already plays from its copied game data	{} ya funciona con sus datos de juego copiados
@@ -1038,14 +1042,15 @@ yesterday	ayer
 {} rejects this portal: {}.	{} rechaza este portal: {}.
 {} settings	Ajustes de {}
 {} stopped unexpectedly (exit code {}).\n\nPress Report to save a report file with the log and where the game stopped.	{} se detuvo de forma inesperada (código de salida {}).\n\nPulsa Informar para guardar un archivo de informe con el registro y el punto donde se detuvo el juego.
-{} to level {}	{} al nivel {}
+{} XP to level {}	{} PX para el nivel {}
 {} warns about this portal: {}.	{} avisa de este portal: {}.
 {} x {} for the 3D scene	{} x {} para la escena 3D
 {} · Evolved	{} · Evolucionado
 {} · empty	{} · vacío
 {} · type {} · variant {:04X}	{} · tipo {} · variante {:04X}
 {} · {}	{} · {}
-{} · {} played	{} · {} de juego
+last played in {}: {}	última partida en {}: {}
+never played in a game	nunca jugado en un juego
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{}%

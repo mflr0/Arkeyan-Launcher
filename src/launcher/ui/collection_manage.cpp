@@ -885,6 +885,7 @@ namespace launcher_ui
                     }
             Reload();
             m_filter.sort = collection::Sort::Name;
+            m_allGames = m_shelfTop = true; // Works in > All games: the ones Trap Team can't read show too
             break;
         case 48:
             m_model.seats[1] = collection::PathOf("missing.sky");
