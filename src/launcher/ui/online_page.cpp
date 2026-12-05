@@ -897,7 +897,7 @@ namespace launcher_ui
             ui::SectionHeader(Tr("How it works"));
             if (settings.mode == Mode::Host)
             {
-                ui::GuideStep(1, Tr("Press HOST A ROOM"), Tr("On the game's page, in place of PLAY."), width, true);
+                ui::GuideStep(1, Tr("Press HOST A ROOM"), Tr("On the game's page, in place of PLAY."), width);
                 ui::GuideStep(2, Tr("Invite your friend"),
                     Tr("In the room, copy your room code and send it to them by message."), width);
                 ui::GuideStep(3, Tr("Your friend joins"),
@@ -908,7 +908,7 @@ namespace launcher_ui
             else
             {
                 ui::GuideStep(
-                    1, Tr("Get the room code"), Tr("Your friend opens a room and sends you its code."), width, true);
+                    1, Tr("Get the room code"), Tr("Your friend opens a room and sends you its code."), width);
                 ui::GuideStep(2, Tr("Paste it below"), Tr("Paste the whole code in Room code."), width);
                 ui::GuideStep(3, Tr("Press JOIN A ROOM"), Tr("On the game's page, in place of PLAY."), width);
                 ui::GuideStep(4, Tr("Get ready"),
@@ -1569,7 +1569,7 @@ namespace launcher_ui
         using namespace online;
         auto& room = m_online;
         const Status status = room.preview ? *room.preview : room.lobby.Get();
-        BeginSettingsPage("##onlinecolumn", Tr("Online"), true, true);
+        BeginSettingsPage("##onlinecolumn", Tr("Online room"), ShortGameName(m_s->game.id).c_str(), true, true);
         BeginCard("##online", ImVec2(0, 0), ImGuiChildFlags_AutoResizeY);
         const float width = ImGui::GetContentRegionAvail().x;
         const bool idle = status.state == State::Idle || status.state == State::Ended;

@@ -55,6 +55,7 @@ namespace ui
     // The icon and the text in a tinted pill, PillHeight high (`icon`: the state's own, else the status's).
     inline constexpr float PillHeight = 24;
     void StatusPill(Status status, const char* text, Icon icon = Icon::None);
+    float StatusPillWidth(const char* text);
     void StatusLine(
         Status status, const char* text, float width = -1, Icon icon = Icon::None); // `icon`: as StatusPill's
 

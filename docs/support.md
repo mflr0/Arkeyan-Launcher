@@ -102,7 +102,7 @@ portal (Trap Team's; Windows names it "Xbox Gaming Device"), `24C6:FA00` Xbox 36
 
 ## Test the portal
 
-Settings > Controls > Portal of Power. The button runs `<runtime> --portal-probe` (the game, so it needs to be installed)
+Settings > Portal, the **Test** row's **Test the portal** button. It runs `<runtime> --portal-probe` (the game, so it needs to be installed)
 and reads its stdout, at most 15 s:
 
 ```

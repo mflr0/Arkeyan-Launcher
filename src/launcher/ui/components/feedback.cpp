@@ -179,13 +179,17 @@ namespace ui
             DrawIcon(draw, icon, centre, size, Col(ColorOf(status)));
     }
 
-    void StatusPill(Status status, const char* text, Icon icon)
+    float StatusPillWidth(const char* text)
     {
         // [XS] icon [XXS] text [XS + 2]: the icon's own margin (Lucide's 2 of 24) evens the ends.
+        return std::ceil(
+            space::XS + icon::Small + space::XXS + TextSize(TextStyle::Caption, text, nullptr, true).x + space::XS + 2);
+    }
+
+    void StatusPill(Status status, const char* text, Icon icon)
+    {
         const float iconSize = icon::Small, h = PillHeight;
-        const float textW = TextSize(TextStyle::Caption, text, nullptr, true).x;
-        const ImVec2 min = ImGui::GetCursorScreenPos(),
-                     max(min.x + std::ceil(space::XS + iconSize + space::XXS + textW + space::XS + 2), min.y + h);
+        const ImVec2 min = ImGui::GetCursorScreenPos(), max(min.x + StatusPillWidth(text), min.y + h);
         ImGui::Dummy(ImVec2(max.x - min.x, h));
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const unsigned tone = ColorOf(status);

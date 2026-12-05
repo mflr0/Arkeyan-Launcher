@@ -129,10 +129,10 @@ game update. Wherever the notes are shown (What's new) HTML comments are removed
 - When the channel's games line gives a version different from the built one (including an older version after changing
   channel, or a build that recorded none), the game's main button
   reads **UPDATE** and the sidebar says "Update available". Under the button one muted line says the version on offer, the
-  download (the kit's size; none when the kit in use is already the right one) and the time ("0.8.2 · 41 MB · ~15 min"), then
-  the link **Play without updating** (below). One click fetches the kit of the release
+  download (the kit's size; none when the kit in use is already the right one) and the time ("0.8.2 · 41 MB · ~15 min"), and
+  on the same row the link **Play without updating** (below). One click fetches the kit of the release
   `kit` names if the kit in use differs, then rebuilds the game (Arkeyan-Builder is incremental); PLAY is back at the end.
-- **Play without updating**, a small link under that line, under the UPDATE button, plays what is built (offline,
+- **Play without updating**, a small link after that line, under the UPDATE button, plays what is built (offline,
   in a hurry) and sets the offer aside until the launcher is closed.
 - **Update all** (Home): when **two or more** games have an update, a button at the right of the "Library" title updates them
   one after the other, in the order of the sidebar, each as its own UPDATE would (`App::StartUpdateAll`, `install_page.cpp`: the

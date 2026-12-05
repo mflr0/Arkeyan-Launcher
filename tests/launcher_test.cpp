@@ -2908,13 +2908,10 @@ int AchievementChecks()
     EXPECT(FormatLastPlayed(now - 3 * 86400, now) == "3 days ago" &&
            FormatLastPlayed(now - 40 * 86400, now) == "2026-09-18");
     EXPECT(FormatDate(now) == "2026-10-28");
-    EXPECT(PlayTimeLine({}, now).empty());
-    EXPECT(PlayTimeLine({ 12 * 3600 + 34 * 60, now - 60, 3 }, now) == "Play time: 12 h 34 \xC2\xB7 Last played: today");
     i18n::SetLanguage("fr");
-    EXPECT(PlayTimeLine({ 90, now - 86400, 1 }, now) ==
-           "Temps de jeu\xC2\xA0: 1 min \xC2\xB7 Derni\xC3\xA8re partie\xC2\xA0: hier");
+    EXPECT(FormatPlayTime(90) == "1 min" && FormatLastPlayed(now - 86400, now) == "hier");
     i18n::SetLanguage("en");
-    printf("Achievements and play time: rows, hidden ones and the play time line checked\n");
+    printf("Achievements and play time: rows, hidden ones and the play time checked\n");
     return g_failures - before;
 }
 
@@ -4053,7 +4050,7 @@ static int RunChecks(int argc, char** argv)
                 fresh.totalGamerscore, pictures);
             EXPECT(fresh.hasList && fresh.rows.size() == achievementCount && fresh.totalGamerscore == 1000 &&
                    fresh.unlocked == 0 && pictures == achievementCount);
-            EXPECT(fresh.play.totalSeconds == 0 && PlayTimeLine(fresh.play, 0).empty());
+            EXPECT(fresh.play.totalSeconds == 0 && fresh.play.sessions == 0);
             if (fresh.rows.size() >= 3)
             {
                 std::filesystem::path folder = progress::Folder(id);

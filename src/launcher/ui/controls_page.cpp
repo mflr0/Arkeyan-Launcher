@@ -760,17 +760,18 @@ namespace launcher_ui
         const auto pads = ToyboxPads();
         if (ui::BeginSettings("##toyboxkeys", KeyColumn, PadColumn))
         {
-            // Physical shortcuts stay independent of the games' button remaps.
+            // Physical shortcuts stay independent of the games' button remaps. The Toy Box's three actions first, then
+            // the swap wheel and the game menu, which have no key of their own here.
             for (int row = 0; row < 5; row++)
             {
-                const ToyboxPad* pad = row == 0   ? &pads[0]
-                                       : row == 1 ? &pads[1]
-                                       : row == 2 ? &pads[3]
-                                       : row == 3 ? &pads[4]
+                const ToyboxPad* pad = row == 0   ? &pads[1]
+                                       : row == 1 ? &pads[3]
+                                       : row == 2 ? &pads[4]
+                                       : row == 3 ? &pads[0]
                                                   : &pads[2];
-                const ToyboxKey* key = row >= 1 && row <= 3 ? &keys[size_t(row - 1)] : nullptr;
+                const ToyboxKey* key = row <= 2 ? &keys[size_t(row)] : nullptr;
                 const char* label = key != nullptr ? key->label : pad->label;
-                ui::SettingRow(Tr(label), row == 0 ? Tr("Hold to open the swap wheel.") : nullptr);
+                ui::SettingRow(Tr(label), row == 3 ? Tr("Hold to open the swap wheel.") : nullptr);
                 if (key != nullptr)
                 {
                     ui::KeyButtonOptions options;
