@@ -1377,6 +1377,20 @@ namespace
         SetEnv("ARKEYAN_SAVE_DIR", (scratch / "elsewhere-saves").string());
         SETTINGS_EXPECT(FoldersOf("ssa").saves == scratch / "elsewhere-saves");
         SetEnv("ARKEYAN_SAVE_DIR", "");
+        // Another profile's achievements and play time are its own: deleting its data never takes the first profile's.
+        SetEnv("ARKEYAN_PROFILE_DIR", (scratch / "kaos").string());
+        {
+            const GameFolders kaos = FoldersOf("giants");
+            SETTINGS_EXPECT(kaos.player == scratch / "kaos" / "Giants");
+            fs::create_directories(kaos.game);
+            fs::create_directories(kaos.player);
+            Write(kaos.game / "achievements.txt", "first");
+            Write(kaos.player / "achievements.txt", "kaos");
+            SETTINGS_EXPECT(MeasureGameData(kaos).saves == 4 && DeleteGameData(kaos).ok);
+            SETTINGS_EXPECT(
+                fs::exists(kaos.game / "achievements.txt") && !fs::exists(kaos.player / "achievements.txt"));
+        }
+        SetEnv("ARKEYAN_PROFILE_DIR", "");
         {
             const fs::path file = scratch / "config.ini", protectedFile = scratch / "protected.txt";
             Write(protectedFile, "keep");

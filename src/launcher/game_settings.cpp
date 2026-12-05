@@ -3,6 +3,7 @@
 #include "launcher/game_install.h"
 #include "shared/dir_list.h"
 #include "shared/collection/datadir.h"
+#include "shared/collection/progress.h"
 #include "shared/collection/save_backup.h"
 #include <algorithm>
 #include <array>
@@ -123,9 +124,10 @@ namespace
             paths.push_back(folders.saves);
             paths.push_back(savebackup::BackupRoot(folders.saves));
         }
-        paths.push_back(folders.game / "portal.txt");
-        paths.push_back(folders.game / "achievements.txt");
-        paths.push_back(folders.game / "playtime.txt");
+        const fs::path& player = folders.player.empty() ? folders.game : folders.player;
+        paths.push_back(player / "portal.txt");
+        paths.push_back(player / "achievements.txt");
+        paths.push_back(player / "playtime.txt");
         return paths;
     }
 
@@ -348,6 +350,7 @@ GameFolders FoldersOf(std::string_view gameId)
     GameFolders folders;
     folders.game = GameDataFolder(gameId);
     folders.saves = savebackup::Root(gameId);
+    folders.player = progress::Folder(gameId);
     if (const fs::path files = GameFilesFolder(gameId); files != folders.game)
         folders.files = files;
     return folders;
