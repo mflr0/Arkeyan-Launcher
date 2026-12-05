@@ -82,7 +82,9 @@ in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz
   remains required. The built game lives in `<data>/Racing/`, or `<games folder>/Racing/`; player data stays in
   `<data>/Racing/`. Saves and `nand/` live in `Racing/saves/`, under the active profile when selected, or under
   `ARKEYAN_SAVE_DIR` when overridden. The virtual portal's seats are written to that saves folder's `portal.txt`.
-- Racing's settings offer Disc, Saves and Game. Xbox video, keys, audio, language and online settings, XEX metadata,
+- Racing's settings offer Language, Disc, Saves and Game. Its language is the console's: the launcher offers the six
+  languages of its disc a Wii console has (`StoredDiscLanguages`) and passes the choice as `ARKEYAN_LANGUAGE`, which
+  the game writes into the console's settings. Xbox video, keys, audio, voice and online settings, XEX metadata,
   achievements extraction, copied game data, portable exports and HD textures are skipped or hidden.
   The shared collection and portal pages remain available, using SuperChargers' figure compatibility and seats,
   including the Wii vehicles.
