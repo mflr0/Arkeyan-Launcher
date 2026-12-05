@@ -250,7 +250,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 |---|---|
 | When | A setting that is on or off and acts at once. In a settings row give it "##id": the row's label is its label. |
 | API | `bool ui::Toggle(label, &value, disabled)`: the switch (56 by 32), then its label. |
-| States | A groove without an edge: grey off (`RaisedPressed`), the shown game's colour on (`Context::accent`, the launcher's blue elsewhere); the flat light knob (the slider's, `Small` less `XXS` each side) slides (`motion::Fast`); hover lighter, off and on; pressed, the knob widens by `XXS`; focus ring around the track; disabled. |
+| States | A groove without an edge: grey off (`RaisedPressed`), the shown game's colour on (`Context::accent`, the launcher's blue elsewhere), deepened until the light knob stands out on it (`OnGroove`: 3.5:1, 3:1 under the pointer); the flat light knob (the slider's, `Small` less `XXS` each side) slides (`motion::Fast`); hover lighter, off and on; pressed, the knob widens by `XXS`; focus ring around the track; disabled. |
 
 ### Checkbox
 | | |

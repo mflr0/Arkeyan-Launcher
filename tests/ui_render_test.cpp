@@ -263,7 +263,13 @@ int UiRenderChecks(const std::filesystem::path& scratch)
             expect(ui::Contrast(entry.accent, ui::InkOn(entry.accent, LauncherTheme::BadgeInk)) >= 4.5f,
                 "a tile's initials read on its colour");
             expect(ui::Contrast(style.fill, style.ink) >= 5.0f, "a game's ink reads on its colour (5:1)");
+            for (const unsigned accent : { style.fill, ui::Mix(style.fill, 0xFFFFFF, 0.5f) }) // its page's, lightened
+                expect(ui::Contrast(ui::OnGroove(accent, false), ui::color::Ink) >= 3.5f &&
+                           ui::Contrast(ui::OnGroove(accent, true), ui::color::Ink) >= 3.0f,
+                    "a toggle's light knob stands out on the game's colour, under the pointer too");
         }
+        expect(ui::Contrast(ui::OnGroove(LauncherTheme::Accent, true), ui::color::Ink) >= 3.0f,
+            "a toggle's light knob stands out on the launcher's blue");
         // Home's heights: the hero keeps its least height before the strips do (1024x680, two rows, an update's banner,
         // a wrapped footer left 202 points), and takes no more than its greatest.
         for (const float flexible : { 100.0f, 202.0f, 330.0f, 600.0f })

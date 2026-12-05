@@ -372,9 +372,20 @@ namespace ui
                 ImVec2(at.x - r - grow, at.y - r), ImVec2(at.x + r + grow, at.y + r), Col(color::Ink), r);
         }
 
-        // A toggle's and a slider's groove: no edge; grey, and the shown game's colour (Context::accent) where it is on.
-        // Lighter under the pointer, both.
-        unsigned Groove(bool on, bool lit) { return Lift(on ? Ctx().accent : color::RaisedPressed, lit ? 0.12f : 0); }
+        // A toggle's and a slider's groove: no edge; grey, and the shown game's colour (Context::accent, deepened) where
+        // it is on. Lighter under the pointer, both.
+        unsigned Groove(bool on, bool lit)
+        {
+            return on ? OnGroove(Ctx().accent, lit) : Lift(color::RaisedPressed, lit ? 0.12f : 0);
+        }
+    }
+
+    unsigned OnGroove(unsigned accent, bool lit)
+    {
+        unsigned groove = accent;
+        for (float t = 0.05f; Contrast(groove, color::Ink) < 3.5f && t <= 1.0f; t += 0.05f)
+            groove = Lift(accent, -t);
+        return lit ? Lift(groove, 0.08f) : groove;
     }
 
     bool Toggle(const char* label, bool* value, bool disabled)
