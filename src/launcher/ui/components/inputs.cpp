@@ -362,17 +362,20 @@ namespace ui
 
     namespace
     {
-        // A slider's knob: a light piece on the ink line, the part one moves (the only ink among the launcher's own
-        // controls). Pressed, it sinks into its offset, as the main action does.
+        // The knob of a toggle and a slider: a light piece, the same in both states, on its flat ink offset (as the main
+        // action) and with no ring (a ringed one was turned down). Pressed, it sinks into its offset.
         void Knob(ImDrawList* draw, ImVec2 centre, float side, bool pressed)
         {
-            // Circles, not InkUnder / InkEdge's rounded squares: at this size their corners would show as an octagon. The
-            // light face over a whole ink disc, no ring on its edge: no rim of light outside the ink.
             const float sink = pressed ? ink::SmallOffset : 0, r = side / 2;
             const ImVec2 at(std::round(centre.x), std::round(centre.y) + sink);
             draw->AddCircleFilled(ImVec2(at.x, at.y + ink::SmallOffset - sink), r, Col(color::InkLine));
-            draw->AddCircleFilled(at, r, Col(color::InkLine));
-            draw->AddCircleFilled(at, r - stroke::Ink, Col(color::Ink));
+            draw->AddCircleFilled(at, r, Col(color::Ink));
+        }
+
+        // A toggle's and a slider's groove: no edge; grey, and the shown game's colour (Context::accent) where it is on.
+        unsigned Groove(bool on, bool lit)
+        {
+            return on ? Lift(Ctx().accent, lit ? 0.15f : 0) : lit ? color::RaisedHover : color::RaisedPressed;
         }
     }
 
@@ -391,16 +394,9 @@ namespace ui
         const float t = Ease(ImGui::GetItemID(), *value ? 1.0f : 0.0f);
         const bool on = *value, lit = state.hovered || state.pressed;
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        draw->AddRectFilled(min, max,
-            Col(on    ? (lit ? color::AccentFillHover : color::AccentFill)
-                : lit ? color::InsetHover
-                      : color::Inset),
-            h / 2);
-        draw->AddRect(ImVec2(min.x + 0.5f, min.y + 0.5f), ImVec2(max.x - 0.5f, max.y - 0.5f),
-            Col(on ? color::AccentFillPressed : color::Edge), h / 2, 0, stroke::Edge);
-        const float knobR = h / 2 - space::XXS - 1, left = min.x + h / 2, right = max.x - h / 2;
-        draw->AddCircleFilled(ImVec2(left + (right - left) * t, min.y + h / 2), knobR * (state.pressed ? 1.12f : 1.0f),
-            Col(on ? color::OnAccent : color::InkSoft), 24);
+        draw->AddRectFilled(min, max, Col(Groove(on, lit)), h / 2);
+        const float left = min.x + h / 2, right = max.x - h / 2;
+        Knob(draw, ImVec2(left + (right - left) * t, min.y + h / 2), h - 2 * space::XXS, state.pressed);
         if (end != label)
         {
             PushText(TextStyle::Body);
@@ -500,13 +496,11 @@ namespace ui
         const float t = max > min ? float(*value - min) / float(max - min) : 0.0f, x = left + (right - left) * t,
                     mid = at.y + h / 2;
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        draw->AddRectFilled(
-            ImVec2(at.x, mid - track / 2), ImVec2(at.x + width, mid + track / 2), Col(color::Inset), track / 2);
-        draw->AddRect(
-            ImVec2(at.x, mid - track / 2), ImVec2(at.x + width, mid + track / 2), Col(color::Edge), track / 2);
         const bool lit = state.hovered || state.pressed;
-        draw->AddRectFilled(ImVec2(at.x, mid - track / 2), ImVec2(x, mid + track / 2),
-            Col(lit ? color::AccentFillHover : color::AccentFill), track / 2);
+        draw->AddRectFilled(
+            ImVec2(at.x, mid - track / 2), ImVec2(at.x + width, mid + track / 2), Col(Groove(false, lit)), track / 2);
+        draw->AddRectFilled(
+            ImVec2(at.x, mid - track / 2), ImVec2(x, mid + track / 2), Col(Groove(true, lit)), track / 2);
         Knob(draw, ImVec2(x, mid), 2 * knob, state.pressed);
         if (options.showValue)
         {
