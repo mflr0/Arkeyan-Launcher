@@ -559,7 +559,7 @@ namespace launcher_ui
         std::string DrawPlayHeading(
             const PlayState& play, const ArtTexture* logo, ImVec2 titleAt, ImVec2 titleSize, ImVec2 at, float leftW);
         void DrawPlayAction(const PlayState& play, ImVec2 at, float leftW, const std::string& status);
-        void DrawPlayPickers(bool running, ImVec2 at);
+        void DrawPlayPickers(bool running, ImVec2 at, float width);
         void DrawPlayHint(const PlayState& play, ImVec2 at, float leftW);
         void DrawPlayDiscError(float left, float leftW);
         void DrawPlayDiscActions(const PlayState& play, ImVec2 at, float leftW, float pillY);
@@ -766,7 +766,7 @@ namespace launcher_ui
         // A logo inside `size` at `at` (centred, aspect kept), with a soft shadow; `alpha` 0..1.
         void DrawLogo(
             ImDrawList* draw, const ArtTexture& logo, ImVec2 at, ImVec2 size, float alpha = 1, bool shadow = true);
-        // A game's mark in a sidebar row: its logo once its disc was read, else its initial on its colour.
+        // A game's mark in a sidebar row: its logo once its disc was read, else its tile (its initials on its colour).
         void DrawGameMark(ImDrawList* draw, const LauncherGameEntry& entry, ImVec2 at, ImVec2 size);
         // The logo's arrival on the game page: 0 when it starts falling, 1 once landed (always 1 with reduced motion).
         float LogoDrop();
@@ -791,6 +791,7 @@ namespace launcher_ui
         // The game music's switch and level, in Settings > Launcher and in the game page's speaker menu.
         void DrawGameMusicSwitch(const char* label);
         void DrawGameMusicVolume(float width = -1);
+        void DrawGameMusicMenu(const char* id); // the two in the speaker's menu, under the last item
         static constexpr float MusicMenuWidth = 260;
 
         // A page's centred column (the cursor is at its left): it reaches a few points past each side and over the page's

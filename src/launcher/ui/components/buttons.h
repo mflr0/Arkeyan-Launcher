@@ -31,6 +31,7 @@ namespace ui
         bool loading = false;       // a spinner in place of the icon; not pressable meanwhile
         bool hold = false; // acts once held for a second (HoldConfirm): no icon, the sweep and "Hold to confirm" say so
         bool overArt = false; // on the game's art or the band: the band's darker greys (Secondary and Ghost)
+        bool spread = false; // a select's face: the icon and the label at the left, `trailing` at the right edge
         const char* tooltip = nullptr; // also the hint of a hold button (default "Hold to confirm")
     };
 
@@ -63,6 +64,7 @@ namespace ui
         bool selected = false;
         bool disabled = false;
         bool overArt = false;
+        bool square = false; // a rounded square (radius::Control), as the buttons beside it; else round
         ImTextureRef image; // a picture in place of the icon (a brand's mark), tinted with the ink
     };
     bool IconButton(const char* id, Icon icon, const char* tooltip, const IconButtonOptions& options = {});
@@ -79,8 +81,9 @@ namespace ui
     bool KeyButton(const char* id, const char* key, const KeyButtonOptions& options = {});
     float KeyButtonWidth(const char* key, const KeyButtonOptions& options = {});
 
-    // The game page's main action (PLAY, INSTALL, UPDATE, CHOOSE DISC) in the game's colours, and the game's settings in a
-    // gear button space::S on its right, height::Main high, at the cursor; danger: Stop alone, height::Large high.
+    // The game page's main action (PLAY, INSTALL, UPDATE, CHOOSE DISC) in the game's colour on the ink line, and the
+    // game's settings in a gear button space::S on its right, height::Main high, at the cursor; danger: Stop alone,
+    // height::Large high.
     struct MainActionOptions
     {
         const char* label = "";
@@ -93,6 +96,7 @@ namespace ui
         bool showFocus = false; // and shows its ring
         Icon icon = Icon::None;
         bool danger = false; // the running game's stop action
+        bool gear = true; // the game's settings beside it (none: the action alone, as on Home)
         float width = height::MainWidth;
     };
     enum class MainActionHit

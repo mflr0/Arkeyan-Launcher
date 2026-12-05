@@ -16,6 +16,9 @@ namespace ui
     ImVec2 DrawBadge(
         ImDrawList* draw, ImVec2 at, const char* text, unsigned fill, unsigned ink = 0); // returns its size
     void Badge(const char* text, unsigned fill, unsigned ink = 0); // at the cursor, as an item
+    // ---- Tag: a quiet word with its colour's dot (a game coming later), height::Small high, not pressable. ----
+    float TagWidth(const char* text);
+    void Tag(const char* text, unsigned dot); // at the cursor, as an item
 
     // ---- Chip: a filter that is on or off (a check when on), or the sort order (an arrow; never removable, never a filter). ----
     enum class ChipKind

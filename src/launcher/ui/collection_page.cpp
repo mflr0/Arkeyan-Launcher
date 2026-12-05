@@ -1284,6 +1284,15 @@ namespace launcher_ui
         }
     }
 
+    float CollectionPage::HeroPortalHeight(size_t seats)
+    {
+        constexpr float Row = 36; // a seat's name and its level, the figure beside them
+        const float top = ui::space::M + ui::height::Small + ui::space::XS; // the title's row
+        const float bottom =
+            ui::space::S + ui::height::Normal + ui::space::S + ui::height::Small + ui::space::M; // Toy Box
+        return top + float(seats) * Row + float(seats > 0 ? seats - 1 : 0) * ui::space::XS + bottom;
+    }
+
     void CollectionPage::DrawHeroPortal(ImVec2 at, ImVec2 size, bool live)
     {
         // Read Collection's seats without opening its migration or editing flows.
@@ -1305,20 +1314,12 @@ namespace launcher_ui
         ui::BeginCard(
             "##hero-portal", size, { .panel = true, .padding = ui::space::M, .edge = live ? ui::color::Success : 0 });
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ui::space::S, ui::space::XS));
-        // While the game runs, the button opens the Toy Box window beside it (toybox_window.cpp); else the Collection page.
-        const ui::ButtonOptions open{ .kind = ui::ButtonKind::Secondary,
-            .size = ui::Size::Small,
-            .tooltip = live ? Tr("The Toy Box in its own window, to keep beside the game") : Tr("Open the Toy Box") };
-        const float titleW = ui::TextSize(ui::TextStyle::Body, Tr("On the portal"), nullptr, true).x +
-                             (live ? ui::BadgeSize(Tr("Live")).x + ui::space::S : 0);
-        const char* wide = live ? Tr("Toy Box window") : Tr("Open the Toy Box");
-        const char* openLabel =
-            titleW + ui::space::S + ui::ButtonWidth(wide, open) <= size.x - 2 * ui::space::M ? wide : Tr("Toy Box");
-        const float linkW = ui::ButtonWidth(openLabel, open);
+        // From the top: the title (and Live while the game runs), the seats, the Toy Box's button across the card, then
+        // the portal's line.
         const float headerY = at.y + ui::space::M;
-        ImGui::SetCursorScreenPos(ImVec2(at.x + ui::space::M,
-            std::round(headerY + ui::height::Small / 2 - ui::CapMiddle(ui::TextStyle::Body, true))));
-        ui::Text(ui::TextStyle::Body, Tr("On the portal"), ui::color::Dim, -1, true);
+        ImGui::SetCursorScreenPos(ImVec2(
+            at.x + ui::space::M, std::round(headerY + ui::height::Small / 2 - ui::CapMiddle(ui::TextStyle::Title))));
+        ui::Text(ui::TextStyle::Title, Tr("On the portal"), ui::color::Ink, -1);
         const float labelRight = ImGui::GetItemRectMax().x;
         if (live) // on the title's line, so the seats do not move when the game starts
         {
@@ -1327,20 +1328,27 @@ namespace launcher_ui
                 ImVec2(labelRight + ui::space::S, std::round(headerY + (ui::height::Small - badge.y) / 2)));
             ui::Badge(Tr("Live"), ui::color::Success);
         }
-        ImGui::SetCursorScreenPos(ImVec2(at.x + size.x - ui::space::M - linkW, headerY));
-        if (ui::Button(openLabel, open))
+        const float rowsY = headerY + ui::height::Small + ui::space::XS; // as HeroPortalHeight
+        const float portalY = at.y + size.y - ui::space::M - ui::height::Small; // the portal's line, under the seats
+        const float openY = portalY - ui::space::S - ui::height::Normal;
+        // While the game runs, the button opens the Toy Box window beside it (toybox_window.cpp); else the Collection page.
+        ImGui::SetCursorScreenPos(ImVec2(at.x + ui::space::M, openY));
+        if (ui::Button(live ? Tr("Toy Box window") : Tr("Open the Toy Box"),
+                { .kind = ui::ButtonKind::Secondary,
+                    .icon = live ? ui::Icon::External : ui::Icon::Chest,
+                    .width = size.x - 2 * ui::space::M,
+                    .overArt = true,
+                    .tooltip = live ? Tr("The Toy Box in its own window, to keep beside the game") : nullptr }))
         {
             if (live)
                 m_app.OpenToyboxWindow();
             else
                 m_app.GoTo(Page::Collection);
         }
-        const float rowsY = headerY + ui::height::Small + ui::space::XS;
         const collection::Game* game = m_model.Game();
         // Every seat the game has, as in its Collection: Trap Team's trap, SuperChargers' vehicles, the adventure pack.
         const size_t count = game != nullptr ? game->seats.size() : 0;
-        const float portalY = at.y + size.y - ui::space::M - ui::height::Small; // the portal's line, under the seats
-        const float rowH = count == 0 ? 0 : (portalY - ui::space::XS - rowsY - (count - 1) * ui::space::XS) / count;
+        const float rowH = count == 0 ? 0 : (openY - ui::space::S - rowsY - (count - 1) * ui::space::XS) / count;
         // A real portal plugged in: the seats of the session file are not on the game's portal. Player 1 as the game
         // plays it; the other seats are only known to the Toy Box window, over its link.
         bool realPortal = false;
@@ -1409,11 +1417,18 @@ namespace launcher_ui
                 row.image = [&](ImDrawList* draw, ImVec2 picture, ImVec2 box) {
                     const float side = std::min(box.x, box.y);
                     picture.y += (box.y - side) / 2;
-                    if (figure != nullptr)
+                    if (figure != nullptr) // a medallion on the ink line, the figure in it
                     {
-                        if (realPortal || !DrawSwapper(draw, CardOf(*figure), picture, side))
-                            DrawPicture(draw, figure->toy, figure->Kind(), figure->variant, picture, side,
+                        const ImVec2 end(picture.x + side, picture.y + side);
+                        ui::InkUnder(draw, picture, end, side / 2, ui::ink::SmallOffset);
+                        draw->AddCircleFilled(
+                            ImVec2(picture.x + side / 2, picture.y + side / 2), side / 2, ui::Col(ui::color::Raised));
+                        const float inset = ui::stroke::Ink + 1;
+                        const ImVec2 inner(picture.x + inset, picture.y + inset);
+                        if (realPortal || !DrawSwapper(draw, CardOf(*figure), inner, side - 2 * inset))
+                            DrawPicture(draw, figure->toy, figure->Kind(), figure->variant, inner, side - 2 * inset,
                                 HeldVillain(*figure));
+                        ui::InkEdge(draw, picture, end, side / 2);
                     }
                     else
                         ui::DrawEmptySeat(draw, picture, side);

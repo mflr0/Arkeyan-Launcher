@@ -121,7 +121,6 @@ Built for this disc.	Tehty tälle levylle.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Tehty näillä: SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit ja Bungee. MIT-lisenssi.
 Button glyphs	Painikekuvakkeet
 CHECKING...	TARKISTETAAN...
-COMING LATER	TULOSSA MYÖHEMMIN
 Caches and logs	Välimuistit ja lokit
 Caches cleared	Välimuistit tyhjennetty
 Can't read the disc	Levyä ei voi lukea
@@ -532,7 +531,6 @@ Name	Nimi
 Name (optional)	Nimi (valinnainen)
 Name this toy	Nimeä tämä lelu
 Named: shown at the next start	Nimetty: näkyy seuraavassa käynnistyksessä
-Native PC ports	Natiivit PC-portit
 Native PC ports of Skylanders. No game code or art: it comes from your disc.	Skylandersin natiivit PC-portit. Ei pelikoodia eikä grafiikkaa: ne tulevat levyltäsi.
 Needs newer game tools: reinstall the game to get them.	Tarvitsee uudemmat pelityökalut: asenna peli uudelleen, niin saat ne.
 Needs your disc	Tarvitsee levysi
@@ -613,7 +611,6 @@ Other files in the figures folder stay.	Hahmokansion muut tiedostot säilyvät.
 Other seat	Toinen paikka
 Performance	Suorituskyky
 PLAY	PELAA
-PLAY WITH	PELAA KÄYTTÄEN
 Pages	Sivut
 Pause	Tauko
 Pick a figure.	Valitse hahmo.
@@ -954,7 +951,7 @@ Works in {}	Toimii pelissä {}
 Wrong disc	Väärä levy
 Xbox One / Series	Xbox One / Series
 Xbox portal	Xbox-portaali
-YOUR GAMES	PELISI
+Your games	Pelisi
 Yesterday {}	Eilen {}
 You can set up your portal while you wait.	Voit määrittää portaalisi odottaessasi.
 Your disc images are never touched.	Levykuviasi ei koskaan muokata.

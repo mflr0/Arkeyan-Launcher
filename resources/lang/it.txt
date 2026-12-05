@@ -120,7 +120,6 @@ Built for this disc.	Costruito per questo disco.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Realizzato con SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit e Bungee. Licenza MIT.
 Button glyphs	Icone dei tasti
 CHECKING...	VERIFICA...
-COMING LATER	PROSSIMAMENTE
 Caches and logs	Cache e registri
 Caches cleared	Cache svuotate
 Can't read the disc	Disco illeggibile
@@ -531,7 +530,6 @@ Name	Nome
 Name (optional)	Nome (facoltativo)
 Name this toy	Nomina il giocattolo
 Named: shown at the next start	Con nome: appare al prossimo avvio
-Native PC ports	Port PC nativi
 Native PC ports of Skylanders. No game code or art: it comes from your disc.	Port PC nativi di Skylanders. Nessun codice né immagine del gioco: vengono dal tuo disco.
 Needs newer game tools: reinstall the game to get them.	Servono strumenti di gioco più recenti: reinstalla il gioco per averli.
 Needs your disc	Serve il tuo disco
@@ -612,7 +610,6 @@ Other files in the figures folder stay.	Gli altri file nella cartella delle figu
 Other seat	Altro posto
 Performance	Prestazioni
 PLAY	GIOCA
-PLAY WITH	GIOCA CON
 Pages	Pagine
 Pause	Pausa
 Pick a figure.	Scegli una figura.
@@ -953,7 +950,7 @@ Works in {}	Funziona in {}
 Wrong disc	Disco sbagliato
 Xbox One / Series	Xbox One / Series
 Xbox portal	Portale Xbox
-YOUR GAMES	I TUOI GIOCHI
+Your games	I tuoi giochi
 Yesterday {}	Ieri {}
 You can set up your portal while you wait.	Puoi configurare il portale mentre aspetti.
 Your disc images are never touched.	Le tue immagini disco non vengono mai toccate.

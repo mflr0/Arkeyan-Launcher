@@ -68,8 +68,8 @@ namespace ui
         const Fonts& fonts = g_context.fonts;
         switch (style)
         {
-        case TextStyle::Title:
         case TextStyle::Display: return fonts.title;
+        case TextStyle::Title:
         case TextStyle::Label: return fonts.bold;
         default: return bold ? fonts.bold : fonts.text;
         }
@@ -230,31 +230,32 @@ namespace ui
             FocusRing(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), rounding, flags);
     }
 
-    void SoftShadow(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding, float offsetY, float spread, float alpha)
+    void InkUnder(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding, float offset)
     {
-        constexpr int Layers = 5;
-        for (int i = Layers; i >= 1; i--)
-        {
-            float grow = spread * float(i) / Layers;
-            draw->AddRectFilled(ImVec2(min.x - grow, min.y - grow + offsetY),
-                ImVec2(max.x + grow, max.y + grow + offsetY),
-                ImGui::GetColorU32(IM_COL32(0, 0, 0, int(alpha * 255 / Layers))), rounding + grow);
-        }
+        draw->AddRectFilled(
+            ImVec2(min.x, min.y + offset), ImVec2(max.x, max.y + offset), Col(color::InkLine), rounding);
     }
 
-    void GradientRect(
-        ImDrawList* draw, ImVec2 min, ImVec2 max, ImU32 top, ImU32 bottom, float rounding, ImDrawFlags flags)
+    void InkEdge(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding)
     {
-        // ImGui draws the shape; its vertices are then coloured by height, alpha included. The anti-aliased fringe's
-        // vertices keep their transparency (else the edges come out hard and half a pixel wider).
+        // The line inside the face, as a CSS border, one point wider out over the face's own edge (AddRect centres it half
+        // a point in): drawn on that edge, the two smoothings left a rim of the face's colour outside the ink.
+        draw->AddRect(min, max, Col(color::InkLine), std::max(0.0f, rounding - 0.5f), 0, stroke::Ink + 1);
+    }
+
+    void GradientRect(ImDrawList* draw, ImVec2 min, ImVec2 max, ImU32 top, ImU32 bottom, float rounding,
+        ImDrawFlags flags, bool across)
+    {
+        // ImGui draws the shape; its vertices are then coloured by height (or across), alpha included. The anti-aliased
+        // fringe's vertices keep their transparency (else the edges come out hard and half a pixel wider).
         int first = draw->VtxBuffer.Size;
         draw->AddRectFilled(min, max, IM_COL32_WHITE, rounding, flags);
         ImVec4 a = ImGui::ColorConvertU32ToFloat4(top), b = ImGui::ColorConvertU32ToFloat4(bottom);
-        float height = std::max(1.0f, max.y - min.y);
+        const float from = across ? min.x : min.y, length = std::max(1.0f, across ? max.x - min.x : max.y - min.y);
         for (int i = first; i < draw->VtxBuffer.Size; i++)
         {
             ImDrawVert& vertex = draw->VtxBuffer[i];
-            float t = std::clamp((vertex.pos.y - min.y) / height, 0.0f, 1.0f),
+            float t = std::clamp(((across ? vertex.pos.x : vertex.pos.y) - from) / length, 0.0f, 1.0f),
                   coverage = float(vertex.col >> IM_COL32_A_SHIFT & 0xFF) / 255;
             vertex.col = ImGui::ColorConvertFloat4ToU32(ImVec4(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t,
                 a.z + (b.z - a.z) * t, (a.w + (b.w - a.w) * t) * coverage));
@@ -331,7 +332,8 @@ namespace ui
             case Icon::Trophy: return lucide::Trophy;
             case Icon::External: return lucide::ExternalLink;
             case Icon::Stop:
-            case Icon::Monitor: break;
+            case Icon::Monitor:
+            case Icon::Chest: break;
             case Icon::Sound: return lucide::Volume2;
             case Icon::Muted: return lucide::VolumeX;
             case Icon::Reset: return lucide::RotateCcw;
@@ -356,6 +358,23 @@ namespace ui
             draw->AddRect(point(3, 3), point(21, 17), color, size / 12, 0, size / 12);
             draw->AddLine(point(12, 17), point(12, 21), color, size / 12);
             draw->AddLine(point(8, 21), point(16, 21), color, size / 12);
+            return;
+        }
+        if (icon == Icon::Chest)
+        {
+            // One outline, its lid rounder than its foot, the seam across, the clasp on the seam. Half a point in, as AddRect
+            // draws, so the strokes sit on whole pixels.
+            const float unit = size / 24, line = size / 12;
+            const ImVec2 min(point(3, 4).x + 0.5f, point(3, 4).y + 0.5f),
+                max(point(21, 20).x - 0.5f, point(21, 20).y - 0.5f);
+            draw->PathArcTo(ImVec2(min.x + 4 * unit, min.y + 4 * unit), 4 * unit, IM_PI, 1.5f * IM_PI);
+            draw->PathArcTo(ImVec2(max.x - 4 * unit, min.y + 4 * unit), 4 * unit, 1.5f * IM_PI, 2 * IM_PI);
+            draw->PathArcTo(ImVec2(max.x - 2 * unit, max.y - 2 * unit), 2 * unit, 0, 0.5f * IM_PI);
+            draw->PathArcTo(ImVec2(min.x + 2 * unit, max.y - 2 * unit), 2 * unit, 0.5f * IM_PI, IM_PI);
+            draw->PathStroke(color, ImDrawFlags_Closed, line);
+            const float seam = point(0, 10).y + 0.5f;
+            draw->AddLine(ImVec2(min.x, seam), ImVec2(max.x, seam), color, line);
+            draw->AddRectFilled(point(10, 8), point(14, 13), color, unit);
             return;
         }
         const unsigned glyph = Glyph(icon);
