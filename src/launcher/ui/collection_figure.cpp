@@ -587,26 +587,7 @@ namespace launcher_ui
                     draw, *card.second, ImVec2(origin.x + Picture * 0.66f, origin.y + Picture * 0.66f), Picture * 0.3f);
         }
         ImGui::Dummy(ImVec2(Picture, Picture));
-        float used = 0;
-        auto badge = [&](const std::string& text, unsigned fill) {
-            const float w = ui::BadgeSize(text.c_str()).x;
-            if (used > 0 && used + ui::space::XS + w <= Picture)
-            {
-                ImGui::SameLine(0, ui::space::XS);
-                used += ui::space::XS + w;
-            }
-            else
-                used = w;
-            ui::Badge(text.c_str(), fill);
-        };
-        if (f.Kind() != collection::VariantKind::Base)
-            badge(KindLabel(f.Kind()), collection::VariantKindRgb(f.Kind()));
-        if (const std::string elements = CardElementName(card); !elements.empty())
-            badge(elements, ui::color::Raised);
-        if (card.Swapper())
-            badge(Tr("Swapper"), ui::color::Raised);
-        else if (f.toy != nullptr)
-            badge(CategoryLabel(f.toy->category), ui::color::Raised);
+        DrawSheetBadges(card, Picture);
         if (f.toy != nullptr)
         {
             ui::ButtonOptions picture;

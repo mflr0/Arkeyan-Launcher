@@ -523,6 +523,16 @@ namespace launcher_ui
                 ImVec2(tagAt.x, std::round(tagAt.y - (ui::height::Small - ui::BadgeSize(Tr("Dark")).y) / 2)));
             ui::Tag(GameName("cloudpatrol", GameNameForm::Short), 0x7FD4FF);
             ImGui::Dummy(ImVec2(0, ui::space::XS));
+            Caption("MarkBadge: a mark then its word on its colour's tint; two colours cut diagonally; on grey");
+            const ui::BadgeMark dot = [](ImDrawList* draw, ImVec2 at, float size, unsigned ink) {
+                draw->AddCircleFilled(ImVec2(at.x + size / 2, at.y + size / 2), size / 3, ui::Col(ink));
+            };
+            ui::MarkBadge(Tr("Legendary"), dot, { 0xF2B21B, {} });
+            ImGui::SameLine(0, ui::space::XS);
+            ui::MarkBadge(Tr("Water"), dot, { Elements[0], Elements[1] });
+            ImGui::SameLine(0, ui::space::XS);
+            ui::MarkBadge(Tr("Swapper"), dot);
+            ImGui::Dummy(ImVec2(0, ui::space::XS));
 
             Caption(
                 "Chip: filter off, hover, focus, on (accent, an element), disabled; sort ascending, descending, focus");

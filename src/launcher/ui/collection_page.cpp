@@ -361,27 +361,92 @@ namespace launcher_ui
         }
     }
 
-    void CollectionPage::DrawCornerIcons(ImDrawList* draw, const collection::Toy* toy, const collection::Toy* typed,
-        const collection::Toy* lower, int battleClass, ImVec2 at, float size)
+    std::vector<SheetBadge> SheetBadges(const collection::Card& card)
     {
+        std::vector<SheetBadge> badges;
+        const collection::Figure& f = *card.first;
+        if (f.Kind() != collection::VariantKind::Base)
+            badges.push_back({ KindLabel(f.Kind()), SheetBadge::Mark::Version, nullptr, nullptr, 0,
+                collection::VariantKindRgb(f.Kind()), {} });
+        const collection::Toy* toy = f.toy;
         if (toy == nullptr)
-            return;
+            return badges;
+        const collection::Toy* bottom = card.Swapper() ? card.second->toy : nullptr;
+        const bool family = toy->category == collection::Category::MagicItem ||
+                            toy->category == collection::Category::Adventure ||
+                            toy->category == collection::Category::Trophy;
+        auto element = [](const collection::Toy* of) {
+            return of != nullptr ? of->element : collection::Element::None;
+        };
+        if (const std::string elements = CardElementName(card); !elements.empty())
+        {
+            // The top's element, the bottom's below the cut when it differs (a swapper's top with none: the bottom's).
+            const collection::Toy* first = element(toy) != collection::Element::None ? toy : bottom;
+            const collection::Toy* lower = bottom != nullptr && first == toy &&
+                                                   element(bottom) != collection::Element::None &&
+                                                   element(bottom) != element(toy)
+                                               ? bottom
+                                               : nullptr;
+            badges.push_back({ elements, SheetBadge::Mark::Element, first, lower, 0, CornerRgb(*first),
+                lower != nullptr ? std::optional<unsigned>(CornerRgb(*lower)) : std::nullopt });
+        }
+        else if (!family && !toy->elementIcon.empty()) // Kaos: his own mark and his name, as on his card
+            badges.push_back({ toy->name, SheetBadge::Mark::Element, toy, nullptr, 0, CornerRgb(*toy), {} });
+        if (card.Swapper()) // the bottom's movement
+            badges.push_back({ Tr("Swapper"), SheetBadge::Mark::Type, bottom, nullptr, 0, {}, {} });
+        else if (family) // the family's own mark, in its colour
+            badges.push_back(
+                { CategoryLabel(toy->category), SheetBadge::Mark::Element, toy, nullptr, 0, CornerRgb(*toy), {} });
+        else
+            badges.push_back(
+                { CategoryLabel(toy->category), SheetBadge::Mark::Type, toy, nullptr, f.battleClass, {}, {} });
+        return badges;
+    }
+
+    const FigureIconTexture& CollectionPage::CornerIcon(const std::string& key, std::function<std::string()> find)
+    {
         // Read once per key on the loader's thread; ClearIcons (a disc's pictures were just read) asks again.
-        auto icon = [&](const std::string& key, std::function<std::string()> find) -> const FigureIconTexture& {
-            auto [found, added] = m_icons->textures.try_emplace(fmt::format("{}corner {}", FigurePictureKey, key));
-            if (added)
-                m_app.m_pictures.Request(found->first, [find = std::move(find)] {
-                    const std::string path = find();
-                    return path.empty() ? DecodedPicture{} : FromImage(collection::LoadPng(path));
-                });
-            return found->second;
-        };
+        auto [found, added] = m_icons->textures.try_emplace(fmt::format("{}corner {}", FigurePictureKey, key));
+        if (added)
+            m_app.m_pictures.Request(found->first, [find = std::move(find)] {
+                const std::string path = find();
+                return path.empty() ? DecodedPicture{} : FromImage(collection::LoadPng(path));
+            });
+        return found->second;
+    }
+
+    const FigureIconTexture& CollectionPage::ElementIcon(const collection::Toy& toy)
+    {
         const std::string game = m_model.gameId;
-        auto elementOf = [&](const collection::Toy* of) -> const FigureIconTexture& {
-            return icon(
-                fmt::format("{} e{}", game, of->type), [game, of] { return collection::ElementIconPath(game, *of); });
-        };
-        const FigureIconTexture& element = elementOf(toy);
+        return CornerIcon(fmt::format("{} e{}", game, toy.type),
+            [game, of = &toy] { return collection::ElementIconPath(game, *of); });
+    }
+
+    const FigureIconTexture* CollectionPage::TypeIcon(const collection::Toy* typed, int battleClass)
+    {
+        const std::string game = m_model.gameId;
+        if (battleClass != 0)
+            return &CornerIcon(fmt::format("{} c{}", game, battleClass),
+                [game, battleClass] { return collection::ClassIconPath(game, battleClass); });
+        if (typed != nullptr)
+            return &CornerIcon(fmt::format("{} t{}", game, typed->type),
+                [game, typed] { return collection::TypeIconPath(game, *typed); });
+        return nullptr;
+    }
+
+    const FigureIconTexture& CollectionPage::KindMarkIcon(collection::VariantKind kind)
+    {
+        std::string key = fmt::format("{}mark {}", FigurePictureKey, int(kind));
+        auto [found, added] = m_icons->textures.try_emplace(key);
+        if (added)
+            m_app.m_pictures.Request(key, [kind] { return FromImage(collection::VariantKindMark(kind, 64)); });
+        return found->second;
+    }
+
+    void CollectionPage::DrawElementIcon(
+        ImDrawList* draw, const collection::Toy& toy, const collection::Toy* lower, ImVec2 at, float size)
+    {
+        const FigureIconTexture& element = ElementIcon(toy);
         // A swapper of two elements: one icon cut from its top right corner to its bottom left one, the top's element
         // above the cut, the bottom's below.
         auto half = [&](const FigureIconTexture& picture, const collection::Toy& of, bool upper) {
@@ -406,23 +471,70 @@ namespace launcher_ui
                 draw->PathFillConvex(ui::Col(CornerRgb(of)));
             }
         };
-        if (lower != nullptr && lower->element != toy->element)
+        if (lower != nullptr && lower->element != toy.element)
         {
-            half(element, *toy, true);
-            half(elementOf(lower), *lower, false);
+            half(element, toy, true);
+            half(ElementIcon(*lower), *lower, false);
         }
         else if (element.texture != nullptr)
             DrawFitted(draw, element, at, size);
         else if (!element.pending)
-            draw->AddCircleFilled(ImVec2(at.x + size / 2, at.y + size / 2), size / 3, ui::Col(CornerRgb(*toy)));
-        const FigureIconTexture& type =
-            battleClass != 0   ? icon(fmt::format("{} c{}", game, battleClass),
-                                     [game, battleClass] { return collection::ClassIconPath(game, battleClass); })
-            : typed != nullptr ? icon(fmt::format("{} t{}", game, typed->type),
-                                     [game, typed] { return collection::TypeIconPath(game, *typed); })
-                               : element;
-        if (&type != &element && type.texture != nullptr)
-            DrawFitted(draw, type, ImVec2(at.x, at.y + size + ui::space::XXS), size);
+            draw->AddCircleFilled(ImVec2(at.x + size / 2, at.y + size / 2), size / 3, ui::Col(CornerRgb(toy)));
+    }
+
+    void CollectionPage::DrawCornerIcons(ImDrawList* draw, const collection::Toy* toy, const collection::Toy* typed,
+        const collection::Toy* lower, int battleClass, ImVec2 at, float size)
+    {
+        if (toy == nullptr)
+            return;
+        DrawElementIcon(draw, *toy, lower, at, size);
+        if (const FigureIconTexture* type = TypeIcon(typed, battleClass); type != nullptr && type->texture != nullptr)
+            DrawFitted(draw, *type, ImVec2(at.x, at.y + size + ui::space::XXS), size);
+    }
+
+    void CollectionPage::DrawSheetBadges(const collection::Card& card, float width)
+    {
+        float used = 0;
+        for (const SheetBadge& badge : SheetBadges(card))
+        {
+            ui::BadgeMark mark;
+            switch (badge.mark)
+            {
+            case SheetBadge::Mark::Version:
+            {
+                const collection::VariantKind kind = card.first->Kind();
+                mark = [this, kind](ImDrawList* draw, ImVec2 at, float size, unsigned ink) {
+                    const FigureIconTexture& picture = KindMarkIcon(kind);
+                    if (picture.texture != nullptr)
+                        draw->AddImage(Ref(picture.texture), at, ImVec2(at.x + size, at.y + size), ImVec2(0, 0),
+                            ImVec2(1, 1), ui::Col(ink, FadeIn(picture.readyAt)));
+                };
+                break;
+            }
+            case SheetBadge::Mark::Element:
+                mark = [this, &badge](ImDrawList* draw, ImVec2 at, float size, unsigned) {
+                    DrawElementIcon(draw, *badge.toy, badge.lower, at, size);
+                };
+                break;
+            case SheetBadge::Mark::Type:
+                // Only once a disc gave the icon: no room kept for one that may never come.
+                if (const FigureIconTexture* type = TypeIcon(badge.toy, badge.battleClass);
+                    type != nullptr && type->texture != nullptr)
+                    mark = [this, type](ImDrawList* draw, ImVec2 at, float size, unsigned) {
+                        DrawFitted(draw, *type, at, size);
+                    };
+                break;
+            }
+            const float w = ui::MarkBadgeSize(badge.text.c_str(), bool(mark)).x;
+            if (used > 0 && used + ui::space::XS + w <= width)
+            {
+                ImGui::SameLine(0, ui::space::XS);
+                used += ui::space::XS + w;
+            }
+            else
+                used = w;
+            ui::MarkBadge(badge.text.c_str(), mark, { badge.color, badge.lowerColor });
+        }
     }
 
     ImTextureRef CollectionPage::HatPicture(uint16_t hat)

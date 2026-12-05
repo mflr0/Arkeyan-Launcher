@@ -1405,6 +1405,60 @@ static void StarterPackChecks()
     EXPECT(launcher_ui::CardElementName({ &mixedTop, &mixedBottom }) == "Fire / Water");
     EXPECT(launcher_ui::CardElementName({ &swapper, &washBottom }) == "Water");
     EXPECT(launcher_ui::CardElementName({ &giant, nullptr }) == launcher_ui::ElementName(giant.toy->element));
+    // The sheet's badges, each with its mark and colour: one element badge cut in two for a swapper of two elements, the
+    // bottom's movement before "Swapper", Kaos' own mark and name, an item family's mark in its colour, a version's mark.
+    {
+        using Mark = launcher_ui::SheetBadge::Mark;
+        const auto mixedBadges = launcher_ui::SheetBadges({ &mixedTop, &mixedBottom });
+        EXPECT(mixedBadges.size() == 2);
+        if (mixedBadges.size() == 2)
+        {
+            EXPECT(mixedBadges[0].text == "Fire / Water" && mixedBadges[0].mark == Mark::Element &&
+                   mixedBadges[0].toy == mixedTop.toy && mixedBadges[0].lower == mixedBottom.toy &&
+                   mixedBadges[0].color == collection::ElementRgb(collection::Element::Fire) &&
+                   mixedBadges[0].lowerColor == collection::ElementRgb(collection::Element::Water));
+            EXPECT(mixedBadges[1].text == "Swapper" && mixedBadges[1].mark == Mark::Type &&
+                   mixedBadges[1].toy == mixedBottom.toy && !mixedBadges[1].color);
+        }
+        const auto washBadges = launcher_ui::SheetBadges({ &swapper, &washBottom });
+        EXPECT(washBadges.size() == 2 && washBadges[0].text == "Water" && washBadges[0].lower == nullptr &&
+               !washBadges[0].lowerColor);
+        const auto giantBadges = launcher_ui::SheetBadges({ &giant, nullptr });
+        EXPECT(giantBadges.size() == 2 && giantBadges[0].mark == Mark::Element && giantBadges[0].toy == giant.toy &&
+               giantBadges[1].text == launcher_ui::CategoryLabel(collection::Category::Giant) &&
+               giantBadges[1].mark == Mark::Type && giantBadges[1].toy == giant.toy && !giantBadges[1].color);
+        collection::Figure kaos, item, legendary;
+        EXPECT(collection::Read(collection::Create(627), kaos) && collection::Read(collection::Create(200), item));
+        const auto kaosBadges = launcher_ui::SheetBadges({ &kaos, nullptr });
+        EXPECT(kaosBadges.size() == 2 && kaosBadges[0].text == "Kaos" && kaosBadges[0].mark == Mark::Element &&
+               kaosBadges[0].toy == kaos.toy && kaosBadges[1].mark == Mark::Type);
+        const auto itemBadges = launcher_ui::SheetBadges({ &item, nullptr });
+        EXPECT(itemBadges.size() == 1 && itemBadges[0].text == launcher_ui::CategoryLabel(item.toy->category) &&
+               itemBadges[0].mark == Mark::Element && itemBadges[0].color == 0x1E8F82u);
+        for (const collection::Toy& toy : collection::Catalogue::Get().Toys())
+            for (const collection::Variant& variant : toy.variants)
+                if (variant.kind == collection::VariantKind::Legendary && legendary.toy == nullptr)
+                    EXPECT(collection::Read(collection::Create(toy.type, variant.id), legendary));
+        const auto legendaryBadges = launcher_ui::SheetBadges({ &legendary, nullptr });
+        EXPECT(legendaryBadges.size() == 3 && legendaryBadges[0].mark == Mark::Version &&
+               legendaryBadges[0].text == launcher_ui::KindLabel(collection::VariantKind::Legendary) &&
+               legendaryBadges[0].color == collection::VariantKindRgb(collection::VariantKind::Legendary));
+        // The version's mark alone: white, centred, on a clear square; nothing for Base.
+        EXPECT(collection::VariantKindMark(collection::VariantKind::Base, 32).Empty());
+        for (collection::VariantKind kind : { collection::VariantKind::Legendary, collection::VariantKind::Dark,
+                 collection::VariantKind::Series, collection::VariantKind::Shape })
+        {
+            const collection::Image mark = collection::VariantKindMark(kind, 32);
+            size_t white = 0;
+            for (uint32_t pixel : mark.rgba)
+                white += (pixel >> 24) == 0xFF && (pixel & 0xFFFFFF) == 0xFFFFFF;
+            EXPECT(mark.width == 32 && mark.height == 32 && white >= 40 && (mark.rgba.front() >> 24) == 0 &&
+                   (mark.rgba.back() >> 24) == 0);
+            // A full centre, except where the mark has a hole there (Series' two dots, Dark's crescent).
+            const bool centre = (mark.rgba[16 * 32 + 16] >> 24) == 0xFF;
+            EXPECT(centre == (kind != collection::VariantKind::Series && kind != collection::VariantKind::Dark));
+        }
+    }
     model.gameId = "swapforce";
     model.figures = { giant, mixedTop, mixedBottom };
     for (collection::Element element : { collection::Element::Fire, collection::Element::Water })

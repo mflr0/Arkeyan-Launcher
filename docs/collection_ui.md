@@ -223,8 +223,12 @@ At the first visit to the page (`CollectionPage::Open`):
   `ClassIconPath`), and top right P1/P2/"On" for the seats, then the star, with a "Toy" badge left of it on a real toy's
   copy (`Figure::realCopy`, Settings > Controls > Portal of Power > Keep a copy of real toys); its sheet says that changes
   made here go to the toy the next time it is placed. The Toy Box draws the same card.
-- **The sheet** (a click on a card when no seat is being chosen, right click, X, F2): the picture with its element
-  ("Fire / Water" for a swapper whose halves differ, `CardElementName`) and type, in a Modal (Large, titled with the figure's name, the cross at the top right; B and Escape close it); the toy's
+- **The sheet** (a click on a card when no seat is being chosen, right click, X, F2): the picture with its badges
+  (`SheetBadges`, `ui::MarkBadge`), each an icon then its word on a tint of its colour: the version (its drawn mark,
+  `collection::VariantKindMark`), the element ("Fire / Water" for a swapper whose halves differ, `CardElementName`: one
+  badge cut diagonally as the card's corner; Kaos: his own icon and name) with the disc's icon (a dot in its colour
+  without one), and the type (the disc's type icon when it has one, on grey; a swapper: the bottom's movement and
+  "Swapper"; magic items, adventure packs and trophies: their family's mark in its colour), in a Modal (Large, titled with the figure's name, the cross at the top right; B and Escape close it); the toy's
   name when the title is a label, then its version and the game it came with ("Series · Giants", when the catalogue knows
   them), where it sits (a status pill "On Player 1 at the next start of Spyro's Adventure", "Not on the portal") or which
   game holds it (a warning pill); **three actions** in a row: **Put on the portal** (Secondary with a chevron; a menu of the seats: "(replaces
@@ -383,7 +387,7 @@ At the first visit to the page (`CollectionPage::Open`):
   `73-trophy-sheet` is a Sky Trophy's sheet with the villains it captured, `74-trophy-edit` its Edit. `75-sheet-upgrades`
   and `76-edit-upgrades` show Gill Grunt's upgrades in Giants (the end of the sheet's Details, then of Edit), from a
   scratch `ARKEYAN_DATA` holding Giants' `upgrades.json` when it has one. `77-swapper-edit-bottom` is Doom Stone's Edit
-  on Bottom (#338).
+  on Bottom (#338). `78-legendary-sheet`, `79-item-sheet` and `80-kaos-sheet` show the sheet's badges (#378).
 - `ArkeyanLauncherTest`'s `select` review (issue #187): the bar's Select, a tick and an untick, a Shift range, Select all
   keeping a pick the search hides, one question deleting every pick and emptying its seat, the pad's X on a card and B.
 - End to end with the real game: seats prepared by the launcher, the game started with the same
