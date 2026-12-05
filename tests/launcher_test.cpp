@@ -4320,6 +4320,12 @@ static int RunChecks(int argc, char** argv)
     EXPECT(std::size(launcher_ui::AspectChoices) == std::size(aspectValues));
     for (size_t i = 0; i < std::min(std::size(aspectValues), std::size(launcher_ui::AspectChoices)); i++)
         EXPECT(std::string(launcher_ui::AspectChoices[i].value) == aspectValues[i]);
+    // Two players: the values the game reads for [input] keyboard_player, shared first (the default).
+    const char* const keyboardPlayerValues[] = { "shared", "player1", "player2" };
+    EXPECT(std::size(launcher_ui::KeyboardPlayerChoices) == std::size(keyboardPlayerValues));
+    for (size_t i = 0; i < std::min(std::size(keyboardPlayerValues), std::size(launcher_ui::KeyboardPlayerChoices));
+        i++)
+        EXPECT(std::string(launcher_ui::KeyboardPlayerChoices[i].value) == keyboardPlayerValues[i]);
 
     EXPECT(!LauncherFullscreen(helperConfig));
     helperConfig["launcher"]["fullscreen"] = "YES";

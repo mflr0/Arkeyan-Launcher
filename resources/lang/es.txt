@@ -111,6 +111,9 @@ Builds the game on your PC: about {} min, {} GB, internet needed once.	Crea el j
 Built for this disc.	Creado para este disco.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Creado con SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit y Bungee. Licencia MIT.
 Button glyphs	Iconos de botones
+Keyboard and mouse	Teclado y ratón
+Shared with Player 1	Compartidos con Jugador 1
+Two people can play with one gamepad.	Dos personas pueden jugar con un solo mando.
 CHECKING...	COMPROBANDO...
 Caches and logs	Cachés y registros
 Caches cleared	Cachés vaciadas

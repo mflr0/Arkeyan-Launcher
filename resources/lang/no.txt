@@ -112,6 +112,9 @@ Builds the game on your PC: about {} min, {} GB, internet needed once.	Bygger sp
 Built for this disc.	Bygget for denne platen.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Laget med SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit og Bungee. MIT-lisensiert.
 Button glyphs	Knappesymboler
+Keyboard and mouse	Tastatur og mus
+Shared with Player 1	Delt med Spiller 1
+Two people can play with one gamepad.	To kan spille med én håndkontroll.
 CHECKING...	KONTROLLERER...
 Caches and logs	Hurtigbuffere og logger
 Caches cleared	Hurtigbuffere tømt
