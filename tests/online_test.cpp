@@ -828,6 +828,20 @@ namespace
     void RoomChecks()
     {
         {
+            // Packets too big for the room, ahead of the guest's: each skipped, not one read per window tick.
+            Room room;
+            ONLINE_EXPECT(room.Open());
+            std::string error;
+            const net::Handle stray = room.io->Bind(0, error);
+            for (int i = 0; i < 1000; ++i)
+                room.io->Send(stray, std::vector<uint8_t>(4000, 1), { "127.0.0.1", room.port });
+            room.Join(room.guest);
+            ONLINE_EXPECT(room.Until(
+                [&] { return room.host.Get().state == State::InRoom && room.guest.Get().state == State::InRoom; },
+                nullptr, 800)); // before: one bad packet a poll, 1000 polls
+            room.io->Release(stray);
+        }
+        {
             // The connection test: ten pings a second for ten seconds once both are in, then the median and jitter.
             Room room;
             ONLINE_EXPECT(room.Open());
