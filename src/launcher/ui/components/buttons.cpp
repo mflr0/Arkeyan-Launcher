@@ -443,12 +443,11 @@ namespace ui
         }
         const bool busy = options.progress >= 0 || options.indeterminate;
         // The shown game's colour (its logo's, StyleOf), flat, on the ink line: each game's page has its own action.
-        // Under the pointer the face rises from its ink, as a game's card, and lightens well (8 % read as a frozen page);
-        // pressed, it sinks into its offset.
+        // Under the pointer it changes colour well (8 % read as a frozen page), a hand over it; pressed, it sinks into its
+        // offset.
         const bool held = options.enabled && state.pressed;
-        const bool risen = options.enabled && !busy && state.hovered && !held;
-        const float sink = held ? ink::Offset - ink::SmallOffset : risen ? ink::SmallOffset - ink::Offset : 0;
-        if (risen)
+        const float sink = held ? ink::Offset - ink::SmallOffset : 0;
+        if (options.enabled && !busy && state.hovered)
             ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
         const ImVec2 face(at.x, at.y + sink), end(slotEnd.x, slotEnd.y + sink);
         // Under the pointer or the focus, away from its label's colour (lighter under a dark label, darker under Trap
