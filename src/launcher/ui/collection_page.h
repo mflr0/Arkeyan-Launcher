@@ -130,6 +130,19 @@ namespace launcher_ui
         void Draw();
         void OpenAdd(int seat = -1); // Add a figure; from an empty seat's +: what it makes goes on that seat
         void DrawHeroPortal(ImVec2 at, ImVec2 size, bool live);
+        // A figure in its medallion on the ink line, `side` across at `at`, as the portal card's seats show it; an empty
+        // seat's + when `figure` is null. `swapper`: a swapper's two halves joined, when this page's collection has both.
+        void DrawMedallion(ImDrawList* draw, const collection::Figure* figure, ImVec2 at, float side, bool swapper);
+        // Home's figure button: `game`'s first seat (player 1) in its medallion, `side` across, read as the portal card
+        // reads it, `tooltip` under the pointer. True when pressed: the caller selects the game, then ChooseSeat.
+        bool PlayerOneButton(const std::string& game, ImVec2 at, float side, const char* tooltip);
+        // Collection, choosing a figure for `seat` (as a click on the portal card's seat).
+        void ChooseSeat(int seat)
+        {
+            if (!m_opened)
+                Open();
+            Choose(seat);
+        }
         // The least height of DrawHeroPortal's card for `seats` rows of two lines (Imaginators' seven need more).
         static float HeroPortalHeight(size_t seats);
         void TestHeroPortal(bool installing, bool running);

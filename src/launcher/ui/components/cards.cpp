@@ -10,7 +10,6 @@ namespace ui
     {
         constexpr float NameSize = 48; // the hero's game name, at most
         constexpr float NameMinSize = 28; // and at least, before the action moves to the right
-        constexpr float LogoHeight = 96; // the hero's disc logo, at most
 
         // A painting cropped to fill min..max, its centre kept.
         void Cover(ImDrawList* draw, ImTextureRef art, ImVec2 artSize, ImVec2 min, ImVec2 max, float rounding,
@@ -23,11 +22,11 @@ namespace ui
                 tint, rounding, flags);
         }
 
-        // The hero's words without the name's (or the logo's) own height.
-        float HeroWordsHeight(const HeroCardOptions& options)
+        // The hero's words without the name's own height (`logo`: the logo is on the right, no name).
+        float HeroWordsHeight(const HeroCardOptions& options, bool logo)
         {
             float h = type::Caption + space::XS;
-            if (options.name != nullptr && !options.logo && options.series != nullptr)
+            if (options.name != nullptr && !logo && options.series != nullptr)
                 h += type::Body + space::XXS;
             if (options.detail != nullptr && options.detail[0] != 0)
                 h += space::XS + type::Body;
@@ -55,37 +54,52 @@ namespace ui
         }
         else
             GradientRect(draw, at, end, Col(LauncherTheme::SkyTop), Col(LauncherTheme::SkyBottom), radius::Card);
-        // The shade under the words: dark on the left, clear past the card's middle.
+        // The shade under the words: dark on the left, clear past the card's middle. Two pieces without smoothing: their
+        // smoothed edges met in a light line (the outer edges are under the ink line).
         const float shadeMid = at.x + size.x * 0.32f, shadeEnd = at.x + size.x * 0.6f;
+        const ImDrawListFlags smooth = draw->Flags;
+        draw->Flags &= ~ImDrawListFlags_AntiAliasedFill;
         GradientRect(draw, at, ImVec2(shadeMid, end.y), Col(color::Scrim, 0.92f), Col(color::Scrim, 0.78f),
             radius::Card, ImDrawFlags_RoundCornersLeft, true);
         GradientRect(draw, ImVec2(shadeMid, at.y), ImVec2(shadeEnd, end.y), Col(color::Scrim, 0.78f),
             Col(color::Scrim, 0), 0, 0, true);
+        draw->Flags = smooth;
 
         // The action under the words when the card is tall enough for both, else at its right, centred.
-        const float inner = size.y - 2 * space::L, words = HeroWordsHeight(options);
-        const bool sentence = options.name == nullptr && !options.logo;
-        const float least = sentence ? type::Body : NameMinSize;
-        const bool under = inner - space::M - action.y - words >= least;
-        const float textW =
-            std::max(1.0f, under ? size.x - 2 * space::XL : size.x - 2 * space::XL - action.x - space::L);
-        const float room = (under ? inner - space::M - action.y : inner) - words;
+        // The disc's logo on the painting's right, when the action fits under the words; else the name, in words.
+        // The aside (Home's figure button) beside the words, over the action's right end: their row is as high as both.
+        const float inner = size.y - 2 * space::L, aside = options.aside ? options.asideSide : 0;
+        const float rest = inner - space::M - action.y, beside = aside > 0 ? aside + space::S : 0;
+        const bool logo = options.logo && rest - std::max(HeroWordsHeight(options, true), aside) >= 0;
+        const float words = HeroWordsHeight(options, logo);
+        const bool sentence = options.name == nullptr && !logo;
+        const float least = logo ? 0 : sentence ? type::Body : NameMinSize;
+        const bool under = rest - std::max(words + least, aside) >= 0;
+        const float textW = std::max(1.0f, aside > 0 && under ? action.x - beside
+                                           : logo             ? action.x + space::L
+                                           : under            ? size.x - 2 * space::XL
+                                                              : size.x - 2 * space::XL - action.x - space::L - beside);
+        const float room = (under ? rest : inner) - words;
         float titleH = type::Body;
-        if (options.logo)
-            titleH = std::min(LogoHeight, room);
+        if (logo)
+            titleH = 0;
         else if (!sentence)
             titleH =
                 std::floor(std::min({ NameSize, room, FitSize(Ctx().fonts.title, NameSize, options.name, textW) }));
-        const float blockH = words + titleH;
+        const float blockH = words + titleH, rowH = under ? std::max(blockH, aside) : blockH;
         const float x = at.x + space::XL;
-        float y = std::round(at.y + (size.y - (under ? blockH + space::M + action.y : blockH)) / 2);
+        const float top = std::round(at.y + (size.y - (under ? rowH + space::M + action.y : blockH)) / 2);
+        float y = top + std::round((rowH - blockH) / 2);
 
         PushText(TextStyle::Caption, true);
         DrawText(draw, ImVec2(x, y), Col(color::InkSoft), Ellipsize(options.heading, textW).c_str());
         PopText();
         y += type::Caption + space::XS;
-        if (options.logo)
-            options.logo(ImVec2(x, y), ImVec2(textW, titleH));
+        if (logo)
+        {
+            const float left = x + action.x + space::XL;
+            options.logo(ImVec2(left, at.y + space::L), ImVec2(std::max(0.0f, end.x - space::XL - left), inner));
+        }
         else if (sentence)
         {
             ImGui::PushFont(Ctx().fonts.bold, FitSize(Ctx().fonts.bold, type::Body, options.sentence, textW));
@@ -115,8 +129,15 @@ namespace ui
             y += type::Body;
         }
         InkEdge(draw, at, end, radius::Card);
-        return under ? ImVec2(x, y + space::M)
-                     : ImVec2(end.x - space::XL - action.x, std::round(at.y + (size.y - action.y) / 2));
+        const ImVec2 actionAt = under
+                                    ? ImVec2(x, top + rowH + space::M)
+                                    : ImVec2(end.x - space::XL - action.x, std::round(at.y + (size.y - action.y) / 2));
+        if (aside > 0)
+            options.aside(under
+                              ? ImVec2(x + action.x - aside, std::round(top + (rowH - aside) / 2))
+                              : ImVec2(actionAt.x - space::S - aside, std::round(actionAt.y + (action.y - aside) / 2)),
+                aside);
+        return actionAt;
     }
 
     HomeHeights SplitHome(float flexible, size_t rows, float stripIdeal)
@@ -184,6 +205,12 @@ namespace ui
             Col(color::InkSoft), Ellipsize(options.state, textW - icon::Small - space::XS).c_str());
         PopText();
         InkEdge(draw, min, max, radius::Card);
+        if (state.hovered) // risen, the game's colour inside its ink line
+        {
+            const float in = stroke::Ink + stroke::Selection / 2;
+            draw->AddRect(ImVec2(min.x + in, min.y + in), ImVec2(max.x - in, max.y - in), Col(options.fill),
+                radius::Card - in, 0, stroke::Selection);
+        }
         if (state.focused)
             FocusRing(min, max, radius::Card);
     }

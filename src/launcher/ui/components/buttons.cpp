@@ -443,22 +443,27 @@ namespace ui
         }
         const bool busy = options.progress >= 0 || options.indeterminate;
         // The shown game's colour (its logo's, StyleOf), flat, on the ink line: each game's page has its own action.
-        // Pressed, the face sinks into its offset.
+        // Under the pointer it changes colour well (8 % read as a frozen page), a hand over it; pressed, it sinks into its
+        // offset.
         const bool held = options.enabled && state.pressed;
         const float sink = held ? ink::Offset - ink::SmallOffset : 0;
+        if (options.enabled && !busy && state.hovered)
+            ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
         const ImVec2 face(at.x, at.y + sink), end(slotEnd.x, slotEnd.y + sink);
-        // Lighter under the pointer or the focus; disabled, the raised grey with a quiet label that still reads.
+        // Under the pointer or the focus, away from its label's colour (lighter under a dark label, darker under Trap
+        // Team's white: the label reads better still); disabled, the raised grey with a quiet label that still reads.
         const bool off = !options.enabled && !busy;
         const unsigned base = options.style != nullptr ? options.style->fill : color::AccentFill;
-        const unsigned fill = busy                                                  ? color::OverArt
-                              : off                                                 ? color::Raised
-                              : options.enabled && (state.hovered || state.focused) ? Lift(base, 0.08f)
-                                                                                    : base;
         const unsigned ink = busy                       ? color::Ink
                              : off                      ? color::Dim
                              : options.style != nullptr ? options.style->ink
                                                         : color::OnAccent;
-        InkUnder(draw, face, end, radius::Card, held ? ink::SmallOffset : ink::Offset);
+        const float hover = Luminance(ink) > Luminance(base) ? -0.18f : 0.18f;
+        const unsigned fill = busy                                                  ? color::OverArt
+                              : off                                                 ? color::Raised
+                              : options.enabled && (state.hovered || state.focused) ? Lift(base, hover)
+                                                                                    : base;
+        InkUnder(draw, face, end, radius::Card, ink::Offset - sink); // its foot stays put
         draw->AddRectFilled(face, end, Col(fill), radius::Card);
         std::string label = options.label;
         if (options.progress >= 0 && !options.indeterminate)

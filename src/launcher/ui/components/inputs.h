@@ -44,6 +44,9 @@ namespace ui
 
     // A switch: on (accent) or off, its label after it ("##id" for none: a settings row's label is the row's).
     bool Toggle(const char* label, bool* value, bool disabled = false);
+    // A toggle's groove when it is on, and a slider's fill: `accent` darkened until the light knob stands out on it (3.5:1;
+    // `lit`, a little lighter under the pointer, still 3:1).
+    unsigned OnGroove(unsigned accent, bool lit);
     // A box with a check, its label after it: one of several independent options.
     bool Checkbox(const char* label, bool* value, bool disabled = false);
     // A round choice among several, its label after it; true when chosen.

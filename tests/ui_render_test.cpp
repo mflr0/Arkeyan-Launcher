@@ -285,7 +285,13 @@ int UiRenderChecks(const std::filesystem::path& scratch)
             expect(ui::Contrast(entry.accent, ui::InkOn(entry.accent, LauncherTheme::BadgeInk)) >= 4.5f,
                 "a tile's initials read on its colour");
             expect(ui::Contrast(style.fill, style.ink) >= 5.0f, "a game's ink reads on its colour (5:1)");
+            for (const unsigned accent : { style.fill, ui::Mix(style.fill, 0xFFFFFF, 0.5f) }) // its page's, lightened
+                expect(ui::Contrast(ui::OnGroove(accent, false), ui::color::Ink) >= 3.5f &&
+                           ui::Contrast(ui::OnGroove(accent, true), ui::color::Ink) >= 3.0f,
+                    "a toggle's light knob stands out on the game's colour, under the pointer too");
         }
+        expect(ui::Contrast(ui::OnGroove(LauncherTheme::Accent, true), ui::color::Ink) >= 3.0f,
+            "a toggle's light knob stands out on the launcher's blue");
         // Home's heights: the hero keeps its least height before the strips do (1024x680, two rows, an update's banner,
         // a wrapped footer left 202 points), and takes no more than its greatest.
         for (const float flexible : { 100.0f, 202.0f, 330.0f, 600.0f })
@@ -299,6 +305,88 @@ int UiRenderChecks(const std::filesystem::path& scratch)
         }
         expect(ui::SplitHome(600, 2, 78).strip == 78 && ui::SplitHome(600, 2, 78).hero == ui::HeroCardMaxHeight,
             "with room, Home's strips are half a card and its hero its greatest");
+        // Home's hero, at 1x and on a scaled display: its shade grows lighter to the right with no light line where its
+        // two parts meet (their smoothed edges did); the disc's logo goes on the right, past the action, when the action
+        // fits under the words, and the name in its place when the card is at its least.
+        for (const float density : { 1.0f, 1.25f })
+        {
+            io.DisplayFramebufferScale = ImVec2(density, density);
+            io.DisplaySize = ImVec2(1024 / density, 256 / density);
+            ImGui_ImplSDLRenderer3_NewFrame();
+            ImGui::NewFrame();
+            ImGui::SetNextWindowPos(ImVec2(0, 0));
+            ImGui::SetNextWindowSize(io.DisplaySize);
+            ImGui::Begin("Hero", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings);
+            const ImVec2 at(8, 8), size(640, 180), action(240, ui::height::Main);
+            ui::HeroCardOptions hero;
+            hero.heading = "One";
+            hero.series = "Six";
+            hero.name = "One";
+            ImVec2 logoAt(-1, -1);
+            hero.logo = [&](ImVec2 where, ImVec2 box) {
+                logoAt = where;
+                ImGui::GetWindowDrawList()->AddRect(
+                    where, ImVec2(where.x + box.x, where.y + box.y), ui::Col(GameColour));
+            };
+            ui::HeroCard(ImVec2(at.x, 1000), ImVec2(size.x, ui::HeroCardMinHeight()), action, hero); // out of sight
+            expect(logoAt.x < 0, "a hero at its least shows the name, not the logo");
+            const ImVec2 actionAt = ui::HeroCard(at, size, action, hero);
+            expect(logoAt.x >= actionAt.x + action.x, "the hero's logo is on the right, past its action");
+            // Home's figure button: over the action's right end, clear of it; at its left when the action is at the right.
+            ImVec2 asideAt(-1, -1);
+            hero.asideSide = ui::height::Normal;
+            hero.aside = [&](ImVec2 where, float) { asideAt = where; };
+            const ImVec2 under = ui::HeroCard(ImVec2(at.x, 1000), size, action, hero);
+            expect(asideAt.x + hero.asideSide == under.x + action.x && asideAt.y + hero.asideSide <= under.y,
+                "the figure button is over the action's right end");
+            const ImVec2 beside =
+                ui::HeroCard(ImVec2(at.x, 1000), ImVec2(size.x, ui::HeroCardMinHeight()), action, hero);
+            expect(asideAt.x + hero.asideSide < beside.x && asideAt.y >= beside.y &&
+                       asideAt.y + hero.asideSide <= beside.y + action.y,
+                "the figure button is at the action's left when the action is at the right");
+            hero.aside = nullptr;
+            ImGui::End();
+            ImGui::Render();
+            SDL_SetRenderScale(renderer, density, density);
+            SDL_SetRenderDrawColor(renderer, 28, 28, 33, 255);
+            SDL_RenderClear(renderer);
+            ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
+            SDL_RenderPresent(renderer);
+            const int y = int((at.y + size.y / 2) * density), seam = int((at.x + size.x * 0.32f) * density);
+            int last = -1;
+            bool steady = true;
+            for (int x = seam - 6; x <= seam + 6; x++)
+            {
+                const Uint8* pixel = static_cast<const Uint8*>(surface->pixels) + y * surface->pitch + x * 4;
+                const int light = pixel[0] + pixel[1] + pixel[2];
+                steady = steady && light + 2 >= last;
+                last = light;
+            }
+            expect(steady, "the hero's shade has no line where its two parts meet");
+            stbi_write_png((scratch / ("hero-" + std::to_string(int(density * 100)) + ".png")).string().c_str(), 1024,
+                256, 4, surface->pixels, surface->pitch);
+        }
+        io.DisplayFramebufferScale = ImVec2(1, 1);
+        io.DisplaySize = ImVec2(1024, 256);
+        // A game's card: risen under the pointer, the game's colour inside its ink line; at rest, its ink alone. And the
+        // Online button's globe, drawn (the icon font has none).
+        drawTabs(plain, ui::Glyphs::Keyboard, [&](ImDrawList* draw, int) {
+            ui::GameCardOptions card;
+            card.art = ImGui::GetIO().Fonts->TexRef; // any picture: without one the strip is the game's colour
+            card.artSize = ImVec2(64, 64);
+            card.fill = GameColour;
+            card.name = "One";
+            card.state = "Six";
+            int from = draw->VtxBuffer.Size;
+            ui::DrawGameCard(ImVec2(8, 8), ImVec2(200, 100), {}, card);
+            expect(!coloured(draw, from), "a game's card at rest keeps its ink edge alone");
+            from = draw->VtxBuffer.Size;
+            ui::DrawGameCard(ImVec2(8, 8), ImVec2(200, 100), { .hovered = true }, card);
+            expect(coloured(draw, from), "a game's card under the pointer wears its colour inside its ink");
+            from = draw->VtxBuffer.Size;
+            ui::DrawIcon(draw, ui::Icon::Globe, ImVec2(300, 40), ui::icon::Normal, ui::Col(GameColour));
+            expect(coloured(draw, from), "the globe is drawn");
+        });
         ui::Ctx().glyphs = savedGlyphs;
     }
     ui::Ctx().fonts = savedFonts;

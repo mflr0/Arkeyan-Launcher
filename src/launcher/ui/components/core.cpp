@@ -333,7 +333,8 @@ namespace ui
             case Icon::External: return lucide::ExternalLink;
             case Icon::Stop:
             case Icon::Monitor:
-            case Icon::Chest: break;
+            case Icon::Chest:
+            case Icon::Globe: break;
             case Icon::Sound: return lucide::Volume2;
             case Icon::Muted: return lucide::VolumeX;
             case Icon::Reset: return lucide::RotateCcw;
@@ -375,6 +376,18 @@ namespace ui
             const float seam = point(0, 10).y + 0.5f;
             draw->AddLine(ImVec2(min.x, seam), ImVec2(max.x, seam), color, line);
             draw->AddRectFilled(point(10, 8), point(14, 13), color, unit);
+            return;
+        }
+        if (icon == Icon::Globe)
+        {
+            // Lucide's globe: the circle, the equator, and the meridian's two arcs (radius 14.5 through the poles).
+            const float unit = size / 24, line = size / 12, half = std::asin(10 / 14.5f);
+            draw->AddCircle(c, 10 * unit, color, 0, line);
+            draw->AddLine(ImVec2(c.x - 10 * unit, c.y), ImVec2(c.x + 10 * unit, c.y), color, line);
+            draw->PathArcTo(ImVec2(c.x + 10.5f * unit, c.y), 14.5f * unit, IM_PI - half, IM_PI + half);
+            draw->PathStroke(color, 0, line);
+            draw->PathArcTo(ImVec2(c.x - 10.5f * unit, c.y), 14.5f * unit, -half, half);
+            draw->PathStroke(color, 0, line);
             return;
         }
         const unsigned glyph = Glyph(icon);
