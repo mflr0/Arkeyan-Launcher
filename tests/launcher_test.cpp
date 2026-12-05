@@ -252,6 +252,11 @@ namespace
         EXPECT(std::filesystem::exists(scratch / "game" / "install.prev.log"));
         EXPECT(std::filesystem::exists(scratch / "game" / "install-logs" / "link.log"));
         EXPECT(done.state == InstallProgress::State::Done && done.steps.size() == 10);
+        // The progress the install page reads carries every field: the movies warning, this machine's threads.
+        EXPECT(!done.moviesIncomplete && done.threads > 0 && done.jobs > 0);
+        SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_MOVIES_SHORT", "1", true);
+        EXPECT(run(nullptr).moviesIncomplete);
+        SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_MOVIES_SHORT");
         EXPECT(std::filesystem::path(done.runtime).filename().string().starts_with("SSARecomp"));
         EXPECT(std::filesystem::exists(scratch / "game" / "install.log"));
         // A game built by this launcher is marked; one without the mark is an older build (kit 0.3.0 or before).
