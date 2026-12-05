@@ -14,6 +14,7 @@
 #include "shared/dir_list.h"
 #include "shared/mini_json.h"
 #include "shared/runtime_names.h"
+#include "shared/toybox_socket.h"
 #include "test_env.h"
 #include <SDL3/SDL.h>
 #include <cstdio>
@@ -26,6 +27,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <thread>
 
 namespace
 {
@@ -1076,6 +1078,26 @@ namespace
         HttpResult missing = HttpDownload(FileUrl(updates / "nowhere.bin"), updates / "got4" / "x");
         SHELL_EXPECT(!missing.ok && !missing.error.empty() && !std::filesystem::exists(updates / "got4" / "x.part"));
         SHELL_EXPECT(!HttpDownload("http://example.test/x", updates / "got4" / "y").ok); // never plain http
+        // A transfer cut after its first bytes fails as a download, not as a damaged file once the checksum runs.
+        toyboxsocket::Startup();
+        int port = 0;
+        toyboxsocket::Handle listener = toyboxsocket::Listen(port);
+        std::thread server([&] {
+            if (toyboxsocket::Wait(&listener, 1, 10000) == 0)
+                return;
+            toyboxsocket::Handle client = toyboxsocket::Accept(listener);
+            char request[2048];
+            toyboxsocket::Receive(client, request, sizeof(request));
+            toyboxsocket::Send(client, "HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\nten bytes!");
+            toyboxsocket::Close(client);
+        });
+        HttpResult cut =
+            HttpDownload("http://127.0.0.1:" + std::to_string(port) + "/cut.bin", updates / "got4" / "cut");
+        server.join();
+        toyboxsocket::Close(listener);
+        SHELL_EXPECT(listener != toyboxsocket::Invalid && !cut.ok && cut.error.find("failed") != std::string::npos &&
+                     !std::filesystem::exists(updates / "got4" / "cut") &&
+                     !std::filesystem::exists(updates / "got4" / "cut.part"));
 
         DownloadHashChecks(updates);
 
