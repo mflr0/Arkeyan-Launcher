@@ -133,8 +133,10 @@ namespace savebackup
             return false;
         if (stamp.size() == StampLength + 1)
             return false;
+        if (stamp[StampLength + 1] < '1' || stamp[StampLength + 1] > '9')
+            return false;
         return std::all_of(
-            stamp.begin() + std::ptrdiff_t(StampLength + 1), stamp.end(), [](char c) { return c >= '1' && c <= '9'; });
+            stamp.begin() + std::ptrdiff_t(StampLength + 2), stamp.end(), [](char c) { return c >= '0' && c <= '9'; });
     }
 
     // --- Atomic files ------------------------------------------------------------------------------------------------
