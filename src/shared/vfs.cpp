@@ -1,5 +1,7 @@
 #include "shared/vfs.h"
+#include "shared/disc/wii_disc.h"
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <filesystem>
 
@@ -24,6 +26,8 @@ std::string DiscFileSystem::Normalize(std::string path)
         path.pop_back();
     return path;
 }
+
+DiscFileSystem::DiscFileSystem() = default;
 
 DiscFileSystem::~DiscFileSystem()
 {
@@ -69,6 +73,28 @@ bool DiscFileSystem::OpenFolder(const char* path)
     return !error && Find("default.xex") != nullptr;
 }
 
+// A Wii disc's RVZ: the game partition's files, read through the image (entries hold offsets in the partition's data).
+bool DiscFileSystem::OpenWii(const char* path)
+{
+    auto wii = std::make_unique<disc::WiiDisc>();
+    std::string error;
+    if (!wii->Open(path, error))
+    {
+        fprintf(stderr, "[file] %s: %s\n", path, error.c_str());
+        return false;
+    }
+    m_entries[""] = { 0, 0, true, "", "" };
+    for (const disc::WiiDisc::File& file : wii->Files())
+    {
+        if (m_entries.size() > MaxEntries)
+            return false;
+        m_entries[Normalize(file.path)] = { file.offset, file.size, file.directory,
+            file.path.substr(file.path.rfind('/') + 1), "" };
+    }
+    m_wii = std::move(wii);
+    return Find("sys/main.dol") != nullptr;
+}
+
 bool DiscFileSystem::Open(const char* isoPath)
 {
     if (m_file != InvalidPlatformFile)
@@ -76,9 +102,18 @@ bool DiscFileSystem::Open(const char* isoPath)
     m_file = InvalidPlatformFile;
     m_entries.clear();
     m_folder = false;
+    m_wii.reset();
     std::error_code directoryError;
     if (fs::is_directory(FromUtf8(isoPath), directoryError))
         return OpenFolder(isoPath);
+    if (disc::RvzImage::IsRvz(isoPath))
+    {
+        if (OpenWii(isoPath))
+            return true;
+        m_entries.clear();
+        m_wii.reset();
+        return false;
+    }
     m_file = PlatformOpenFile(isoPath);
     if (m_file == InvalidPlatformFile)
         return false;
@@ -208,6 +243,8 @@ uint32_t DiscFileSystem::Read(const Entry& entry, uint64_t position, void* buffe
         return 0;
 
     size = uint32_t(std::min<uint64_t>(size, entry.size - position));
+    if (m_wii != nullptr)
+        return m_wii->Read(entry.offset + position, buffer, size) ? size : 0;
     if (m_folder)
     {
         PlatformFile file = PlatformOpenFile(entry.host.c_str());

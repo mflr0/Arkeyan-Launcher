@@ -42,7 +42,8 @@ if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>") # no VC++ runtime to install
 endif()
 
-if(NOT EXISTS ${CMAKE_SOURCE_DIR}/lib/SDL/CMakeLists.txt OR NOT EXISTS ${CMAKE_SOURCE_DIR}/lib/XenonRecomp/thirdparty/fmt/CMakeLists.txt)
+if(NOT EXISTS ${CMAKE_SOURCE_DIR}/lib/SDL/CMakeLists.txt OR NOT EXISTS ${CMAKE_SOURCE_DIR}/lib/XenonRecomp/thirdparty/fmt/CMakeLists.txt
+   OR NOT EXISTS ${CMAKE_SOURCE_DIR}/lib/zstd/build/cmake/CMakeLists.txt)
     message(FATAL_ERROR "Submodules missing: run `git submodule update --init --recursive`")
 endif()
 
@@ -140,6 +141,12 @@ add_library(imgui STATIC ${IMGUI_ROOT}/imgui.cpp ${IMGUI_ROOT}/imgui_draw.cpp ${
 target_include_directories(imgui PUBLIC ${IMGUI_ROOT} ${IMGUI_ROOT}/backends)
 target_link_libraries(imgui PUBLIC SDL3::SDL3-static)
 
+# zstd unpacks the groups of a Wii disc's RVZ image (src/shared/disc/rvz.cpp).
+set(ZSTD_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
+set(ZSTD_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+set(ZSTD_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+add_subdirectory(lib/zstd/build/cmake EXCLUDE_FROM_ALL)
+
 # Everything but the window: disc checks, settings, title metadata. Shared by the app and the test.
 add_library(ArkeyanLauncherCore STATIC
     src/launcher/launcher.cpp
@@ -214,6 +221,11 @@ add_library(ArkeyanLauncherCore STATIC
     src/shared/art/lux_images.cpp
     src/shared/art/stfs.cpp
     src/shared/art/xenos_texture.cpp
+    src/shared/art/pkz.cpp
+    src/shared/wii/gx_texture.cpp
+    src/shared/disc/rvz.cpp
+    src/shared/disc/sha1.cpp
+    src/shared/disc/wii_disc.cpp
     src/shared/stb_impl.cpp
     src/shared/vfs.cpp
     src/shared/platform/platform_file.cpp
@@ -266,6 +278,7 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/ui/game_stopped.cpp)
 target_include_directories(ArkeyanLauncherCore PUBLIC src PRIVATE lib/stb lib/miniz)
 target_link_libraries(ArkeyanLauncherCore PUBLIC SDL3::SDL3-static fmt::fmt XenonXex imgui)
+target_link_libraries(ArkeyanLauncherCore PRIVATE libzstd_static)
 target_compile_definitions(ArkeyanLauncherCore PRIVATE LAUNCHER_VERSION_STRING="${LAUNCHER_VERSION}" ARKEYAN_SOURCE_FONT_DIR="${CMAKE_SOURCE_DIR}/resources/fonts")
 if(APPLE)
     target_link_libraries(ArkeyanLauncherCore PUBLIC "-framework CoreGraphics" "-framework CoreFoundation" "-framework IOKit")

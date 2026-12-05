@@ -226,7 +226,7 @@ namespace launcher_ui
     {
         m_s->discChecked.reset();
         m_s->discCheckWanted = false;
-        if (m_s->game.platform == GamePlatform::Wii || m_s->disc != DiscState::Ready)
+        if (m_s->disc != DiscState::Ready)
             return;
         auto& section = m_config[m_s->game.id];
         const std::string stamp = disccheck::Stamp(m_s->discPath);
@@ -249,10 +249,7 @@ namespace launcher_ui
         return slot.disc == DiscState::Ready && slot.discChecked && disccheck::Damaged(slot.discChecked->verdict);
     }
 
-    bool App::DiscChecking(const GameSlot& slot)
-    {
-        return slot.game.platform == GamePlatform::Xbox360 && slot.disc == DiscState::Ready && !slot.discChecked;
-    }
+    bool App::DiscChecking(const GameSlot& slot) { return slot.disc == DiscState::Ready && !slot.discChecked; }
 
     // One check at a time, none while a game runs (both read the disc) or a disc is verified: an install waiting for its
     // check first, then the shown game, then the others.
@@ -329,7 +326,7 @@ namespace launcher_ui
     void App::DrawDiscCheck()
     {
         using disccheck::Verdict;
-        if (m_s->game.platform == GamePlatform::Wii || m_s->disc != DiscState::Ready)
+        if (m_s->disc != DiscState::Ready)
             return;
         if (!m_s->discChecked)
         {

@@ -1,7 +1,7 @@
 #pragma once
 
 // A file the kit's Arkeyan-Builder decodes from the player's own disc for the launcher, which has no reader for it: the
-// menu theme (game_music.h), a Wii game's logo (assets/launcher_assets.h).
+// menu theme (game_music.h).
 #include <filesystem>
 #include <string>
 
