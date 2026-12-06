@@ -646,8 +646,8 @@ GitHub issue) and the GitHub link bottom right. The launcher's own language is i
 5. Game settings (the Settings button on a game's Play page) - **that game's own settings**, five tabs: Picture, Controls
    (Keyboard or Controller), Sound and language, Manage (compact rows: difficulty, disc, saves, desktop shortcut, portable
    copy, folders, then Repair or uninstall; Disc, Saves and the last unfold in place, and a link to one opens it), Online
-   ([online.md](online.md)); a Wii game shows its Language (the console's: text and voices together) above Manage, without
-   tabs. The
+   ([online.md](online.md)); a Wii game shows its Sound (Volume only: its sound is stereo) and Language (the console's: text and
+   voices together) above Manage, without tabs. The
    sidebar keeps the game selected; B / Escape or **Back** return to its Play page:
    - Picture, in three sections: **Display** (fullscreen, widescreen, frame rate limit and Drop to 30 FPS at 60, VSync, FPS
      counter, skip intro movies), **Image quality** (resolution scale, FSR 3 (a switch) with FSR 3 quality and Frame generation
@@ -1566,4 +1566,4 @@ Racing appears after SuperChargers. It accepts Wii RVZ images and uses SuperChar
 scenes (its races' loading screens), read from its disc by the launcher at the disc check, with no kit; before that its name is written out, and its game page keeps the drawn sky. Its settings show its Language (the console's) above Manage, without tabs; the shared portal and collection
 remain available. Its image check reads the whole disc; copied data, portable exports, HD textures and Xbox runtime settings are hidden.
 The source, install and runtime contracts and missing art are listed in [install.md](install.md#superchargers-racing-wii).
-`ARKEYAN_LAUNCHER_TEST_GAMETABS=racing` captures Language and Manage with Disc, Saves and Repair unfolded; the pad walk includes its Play page and that tab.
+`ARKEYAN_LAUNCHER_TEST_GAMETABS=racing` captures Sound, Language and Manage with Disc, Saves and Repair unfolded; the pad walk includes its Play page and that tab.

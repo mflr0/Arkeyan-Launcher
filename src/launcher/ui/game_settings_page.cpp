@@ -84,7 +84,7 @@ namespace launcher_ui
             N_("Online") };
         const bool wii = m_s->game.platform == GamePlatform::Wii;
         if (wii)
-            m_gameTab = GameTab::Manage; // a Wii game has no picture, controls, sound or online settings yet: no tabs
+            m_gameTab = GameTab::Manage; // a Wii game has no picture, controls or online settings yet: no tabs
         else
         {
             int tab = int(m_gameTab);
@@ -103,9 +103,11 @@ namespace launcher_ui
             DrawGameLanguage();
             break;
         case GameTab::Manage:
-            if (wii) // its one setting: the console's language
+            if (wii) // its settings: the volume and the console's language
             {
-                ui::SectionHeader(Tr("Language"), nullptr, false);
+                ui::SectionHeader(Tr("Sound"), nullptr, false);
+                DrawGameSound();
+                ui::SectionHeader(Tr("Language"));
                 DrawGameLanguage();
                 ui::SectionHeader(Tr("Manage"));
             }
@@ -440,10 +442,17 @@ namespace launcher_ui
         if (!ui::BeginSettings("##sound"))
             return;
         const std::string audioSection = std::string(m_s->game.id) + ".audio";
-        ui::SettingRow(Tr("Volume"), Tr("The game's volume (F3 in game)."));
+        const bool wii = m_s->game.platform == GamePlatform::Wii;
+        // The Wii host has no F3 menu.
+        ui::SettingRow(Tr("Volume"), wii ? nullptr : Tr("The game's volume (F3 in game)."));
         int volume = std::clamp(int(SettingInt(m_config, audioSection.c_str(), "volume", 100)), 0, 100);
         if (ui::Slider("##volume", &volume, 0, 100, { .step = 10 }))
             Set(audioSection.c_str(), "volume", std::to_string(volume));
+        if (wii) // its sound is stereo: no speakers to choose
+        {
+            ui::EndSettings();
+            return;
+        }
 
         ui::SettingRow(Tr("Speakers"), Tr("Auto: 5.1 when the device has six channels."));
         SettingSelect("##speakers", audioSection.c_str(), "speakers", SpeakerChoices, 0);
