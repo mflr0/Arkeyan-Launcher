@@ -38,13 +38,7 @@ static void LauncherControlChecks(const std::filesystem::path& scratch)
     bool ended = false;
     if (process != nullptr)
     {
-        for (uint64_t start = SDL_GetTicks(); SDL_GetTicks() - start < 30000 && !ended; SDL_Delay(20))
-            ended = SDL_WaitProcess(process, false, &exitCode);
-        if (!ended)
-        {
-            SDL_KillProcess(process, true);
-            SDL_WaitProcess(process, true, &exitCode);
-        }
+        ended = TestWaitChild(process, 30000, &exitCode);
         SDL_DestroyProcess(process);
     }
     if (log != nullptr)
