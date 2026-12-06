@@ -153,8 +153,9 @@ also runs recovery, deferring it while the session's game marker is live. Errors
 recovery attempt.
 
 Recovery also reads `saves/online-ended.txt` (`reason=<code>`). A missing reason or `quit` is silent; `timeout`, `desync`,
-`transport`, `protocol`, `game`, `image`, `runtime`, `platform`, `fps`, `seats` and `invalid` show one translated error
-toast explaining what happened and what to do. Startup resolves the launcher's language before making the toast.
+`transport`, `protocol`, `game`, `image`, `runtime`, `platform`, `fps`, `seats`, `password` and `invalid` show one translated
+error toast explaining what happened and what to do (`password`, a game whose session key the host refused, says the
+room code is wrong or old). Startup resolves the launcher's language before making the toast.
 Unknown codes use a general retry message. Successful recovery removes the end marker along with the destination record,
 so another recovery does not repeat the toast. Failed recovery keeps both records for retry, including after leaving
 the room.

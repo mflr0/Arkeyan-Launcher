@@ -585,7 +585,7 @@ namespace launcher_ui
                     "successful recovery consumes manifest, destination and end reason");
             };
             for (const char* reason : { "quit", "timeout", "desync", "transport", "protocol", "game", "image",
-                     "runtime", "platform", "fps", "seats", "invalid", "unknown" })
+                     "runtime", "platform", "fps", "seats", "invalid", "password", "unknown" })
             {
                 prepare(true, *reason ? reason : nullptr);
                 LauncherConfig config;
@@ -696,6 +696,8 @@ namespace launcher_ui
                 Expect(!app.m_online.recovering && app.m_toasts.Items().size() == 1,
                     "retry recovers once after the destination becomes writable");
             }
+            Expect(OnlineEndText("password") == "This room code is wrong or old: ask your friend to copy it again",
+                "a game refused for its room key says the code is wrong, not that the other player stopped");
             i18n::SetLanguage("fr");
             Expect(OnlineEndText("timeout") ==
                        "L'autre joueur ne répond plus\u00a0; vérifiez votre connexion et reconnectez-vous",
