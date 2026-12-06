@@ -1360,6 +1360,7 @@ Your launcher versions differ; update both launchers.	Käynnistysohjelmienne ver
 Your room	Huoneesi
 Your rooms aren't compatible; update both launchers.	Huoneenne eivät ole yhteensopivia; päivittäkää molemmat käynnistysohjelmat.
 Your saves exceed 64 MB; remove unused saves first.	Tallennuksesi ylittävät 64 Mt; poista ensin tarpeettomat tallennukset.
+Your saves hold more than 256 files; remove unused saves first.	Tallennuksissasi on yli 256 tiedostoa; poista ensin tarpeettomat tallennukset.
 Your systems differ; both players must allow cross-platform sessions.	Järjestelmänne eroavat; molempien on sallittava pelit eri järjestelmien välillä.
 Your game: {} FPS	Pelisi: {} FPS
 Your game: {} FPS · text and voices in {}	Pelisi: {} FPS · tekstit ja äänet: {}

@@ -1360,6 +1360,7 @@ Your launcher versions differ; update both launchers.	Era startprogramsversioner
 Your room	Ditt rum
 Your rooms aren't compatible; update both launchers.	Era rum är inte kompatibla; uppdatera båda startprogrammen.
 Your saves exceed 64 MB; remove unused saves first.	Dina sparfiler överstiger 64 MB; ta bort oanvända sparfiler först.
+Your saves hold more than 256 files; remove unused saves first.	Dina sparfiler är fler än 256; ta bort oanvända sparfiler först.
 Your systems differ; both players must allow cross-platform sessions.	Era system skiljer sig; båda måste tillåta spel mellan system.
 Your game: {} FPS	Ditt spel: {} FPS
 Your game: {} FPS · text and voices in {}	Ditt spel: {} FPS · text och röster på {}

@@ -1359,6 +1359,7 @@ Your launcher versions differ; update both launchers.	Vuestras versiones del lan
 Your room	Tu sala
 Your rooms aren't compatible; update both launchers.	Vuestras salas no son compatibles; actualizad ambos lanzadores.
 Your saves exceed 64 MB; remove unused saves first.	Tus partidas superan los 64 MB; borra primero las que no uses.
+Your saves hold more than 256 files; remove unused saves first.	Tus partidas tienen más de 256 archivos; borra primero las que no uses.
 Your systems differ; both players must allow cross-platform sessions.	Vuestros sistemas son distintos; ambos debéis permitir partidas entre sistemas.
 Your game: {} FPS	Tu juego: {} FPS
 Your game: {} FPS · text and voices in {}	Tu juego: {} FPS · textos y voces en {}

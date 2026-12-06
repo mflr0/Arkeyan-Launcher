@@ -13,7 +13,8 @@ namespace online
         Picture,
         Figure,
         Save,
-        SaveTooLarge
+        SaveTooLarge,
+        SaveTooManyFiles
     };
 
     struct RoomInputs
