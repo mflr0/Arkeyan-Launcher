@@ -418,12 +418,15 @@ namespace launcher_ui
         // says "cannot claim interface", and the game cannot reach the portal) and list them as a gamepad (#82).
         for (const char* hint : { SDL_HINT_HIDAPI_IGNORE_DEVICES, SDL_HINT_JOYSTICK_BLACKLIST_DEVICES })
             SDL_SetHint(hint, "0x1430/0x1f17,0x1430/0x09aa,0x1430/0x09ab,0x24c6/0xfa00");
-        if (!SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
+        if (!SDL_InitSubSystem(SDL_INIT_VIDEO))
             return false;
         // The offscreen driver (screenshot test) has no GPU: no graphics context for the window, software drawing.
         const char* driver = SDL_GetCurrentVideoDriver();
         bool offscreen =
             driver != nullptr && (std::string_view(driver) == "offscreen" || std::string_view(driver) == "dummy");
+        // A test window's pad is its script's: a real pad's state, polled every frame, would undo the script's presses.
+        if (!offscreen && !SDL_InitSubSystem(SDL_INIT_GAMEPAD))
+            return false;
         SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN;
         if (ParseBool(SettingGet(m_config, "launcher", "fullscreen")))
             flags |= SDL_WINDOW_FULLSCREEN;

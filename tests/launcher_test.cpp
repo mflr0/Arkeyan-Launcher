@@ -2613,7 +2613,7 @@ static void SeatXChecks(const std::filesystem::path& scratch)
         "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() + "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() +
         "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
         "' ARKEYAN_LAUNCHER_TEST_SEATX=1 '" + LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
-    EXPECT(std::system(command.c_str()) == 0);
+    EXPECT(TestRunShell(command));
     std::ifstream in(root / "out.txt");
     std::string line;
     int emptied = 0;
@@ -2648,7 +2648,7 @@ static void NavChecks(const std::filesystem::path& scratch, const std::string& i
                           "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
                           "' ARKEYAN_LAUNCHER_TEST_DROP='" + quoted + "' ARKEYAN_LAUNCHER_TEST_NAV=1 '" +
                           LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
-    EXPECT(std::system(command.c_str()) == 0);
+    EXPECT(TestRunShell(command));
     std::ifstream in(root / "out.txt");
     std::string line;
     int shots = 0;
@@ -2689,13 +2689,33 @@ static void LoopingDiscStartChecks(const std::filesystem::path& scratch)
                           "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
                           "' ARKEYAN_LAUNCHER_TEST_EXPERIMENTAL=ssa perl -e 'alarm 120; exec @ARGV' '" +
                           LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
-    EXPECT(std::system(command.c_str()) == 0); // not killed for its memory, not stopped by the alarm
+    EXPECT(TestRunShell(command)); // not killed for its memory, not stopped by the alarm
     std::error_code error;
     EXPECT(std::filesystem::exists(
         root / "shots" / "ssa-02-page.png", error)); // the game's page was drawn, with the disc refused
     printf("Looping disc image registered: the launcher starts and refuses it\n");
 #else
     (void)scratch;
+#endif
+}
+
+// A child past its limit is killed even when it ignores SIGTERM, and counts as failed (TestRunShell, TestWaitChild).
+static void ChildLimitChecks()
+{
+#if !defined(_WIN32)
+    const uint64_t start = SDL_GetTicks();
+    EXPECT(!TestRunShell("trap '' TERM; sleep 60", 1000));
+    const char* arguments[] = { "/bin/sh", "-c", "trap '' TERM; exec sleep 60", nullptr };
+    SDL_Process* process = SDL_CreateProcess(arguments, false);
+    EXPECT(process != nullptr);
+    if (process != nullptr)
+    {
+        int code = 0;
+        EXPECT(!TestWaitChild(process, 1000, &code) && code != 0);
+        SDL_DestroyProcess(process);
+    }
+    EXPECT(SDL_GetTicks() - start < 2 * (1000 + TestChildGraceMs) + 10000);
+    printf("Test children: one past its limit is killed, SIGTERM or not\n");
 #endif
 }
 
@@ -2715,7 +2735,11 @@ static void PadWalkChecks(const std::filesystem::path& scratch, const std::strin
         "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
         (iso.empty() ? std::string("'") : "' ARKEYAN_LAUNCHER_TEST_DROP='" + quoted + "'") +
         " ARKEYAN_LAUNCHER_TEST_PADWALK=quick '" + LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
-    EXPECT(std::system(command.c_str()) == 0);
+    // The walk's own limit (pad_walk.cpp: ARKEYAN_LAUNCHER_TEST_PADWALK_MINUTES, else 15 in quick), and five more.
+    const char* minutes = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_PADWALK_MINUTES");
+    const uint64_t walkMinutes = minutes != nullptr ? std::strtoull(minutes, nullptr, 10) : 0;
+    const uint64_t padWalkLimitMs = ((walkMinutes > 0 ? walkMinutes : 15) + 5) * 60000;
+    EXPECT(TestRunShell(command, padWalkLimitMs));
     std::ifstream in(root / "out.txt");
     std::string line;
     int views = 0;
@@ -2731,7 +2755,7 @@ static void PadWalkChecks(const std::filesystem::path& scratch, const std::strin
     // The smallest window: the sidebar fits.
     const std::string smallWindow =
         "ARKEYAN_LAUNCHER_TEST_SIZE=1024x680 ARKEYAN_LAUNCHER_TEST_PADWALK_VIEW=01- " + command;
-    EXPECT(std::system(smallWindow.c_str()) == 0);
+    EXPECT(TestRunShell(smallWindow, padWalkLimitMs));
     std::ifstream smallOut(root / "out.txt");
     while (std::getline(smallOut, line))
     {
@@ -2766,7 +2790,7 @@ static void RunningChecks(const std::filesystem::path& scratch, const std::strin
                           "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
                           "' ARKEYAN_LAUNCHER_TEST_DROP='" + quoted + "' ARKEYAN_LAUNCHER_TEST_RUNNING=1 '" +
                           LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
-    EXPECT(std::system(command.c_str()) == 0);
+    EXPECT(TestRunShell(command));
     std::ifstream in(root / "out.txt");
     std::string line;
     int shots = 0;
@@ -3033,13 +3057,7 @@ static void InstallCardChecks(const std::filesystem::path& scratch)
         bool ended = false;
         if (process != nullptr)
         {
-            for (uint64_t start = SDL_GetTicks(); SDL_GetTicks() - start < timeoutMs && !ended; SDL_Delay(20))
-                ended = SDL_WaitProcess(process, false, &exitCode);
-            if (!ended)
-            {
-                SDL_KillProcess(process, true);
-                SDL_WaitProcess(process, true, &exitCode);
-            }
+            ended = TestWaitChild(process, timeoutMs, &exitCode);
             SDL_DestroyProcess(process);
         }
         if (log != nullptr)
@@ -3767,13 +3785,14 @@ static int RunChecks(int argc, char** argv)
             printf("Online room checks: cannot start %s: %s\n", argv[0], SDL_GetError());
         else
         {
-            SDL_WaitProcess(process, true, &code);
+            TestWaitChild(process, TestChildLimitMs, &code);
             SDL_DestroyProcess(process);
         }
         EXPECT(code == 0);
     }
     LauncherControlChecks(scratch);
 #if !defined(_WIN32)
+    ChildLimitChecks();
     PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
 #else
     printf(
@@ -3814,7 +3833,7 @@ static int RunChecks(int argc, char** argv)
         int code = -1;
         if (process != nullptr)
         {
-            SDL_WaitProcess(process, true, &code);
+            TestWaitChild(process, TestChildLimitMs, &code);
             SDL_DestroyProcess(process);
         }
         if (code != 0)
@@ -3957,7 +3976,7 @@ static int RunChecks(int argc, char** argv)
             EXPECT(process != nullptr);
             if (process != nullptr)
             {
-                EXPECT(SDL_WaitProcess(process, true, &code) && code == 0);
+                EXPECT(TestWaitChild(process, TestChildLimitMs, &code) && code == 0);
                 SDL_DestroyProcess(process);
             }
         }
@@ -3969,7 +3988,7 @@ static int RunChecks(int argc, char** argv)
             EXPECT(process != nullptr);
             if (process != nullptr)
             {
-                EXPECT(SDL_WaitProcess(process, true, &code) && code == 0);
+                EXPECT(TestWaitChild(process, TestChildLimitMs, &code) && code == 0);
                 SDL_DestroyProcess(process);
             }
         }
@@ -3982,7 +4001,7 @@ static int RunChecks(int argc, char** argv)
             EXPECT(process != nullptr);
             if (process != nullptr)
             {
-                EXPECT(SDL_WaitProcess(process, true, &code) && code == 0);
+                EXPECT(TestWaitChild(process, TestChildLimitMs, &code) && code == 0);
                 SDL_DestroyProcess(process);
             }
         }

@@ -237,7 +237,7 @@ int AccentChecksInChild(const char* executable, const fs::path& scratch)
         return 1;
     }
     int code = -1;
-    SDL_WaitProcess(process, true, &code);
+    TestWaitChild(process, TestChildLimitMs, &code);
     SDL_DestroyProcess(process);
     if (code != 0)
         printf("FAIL accent_test: the accented folder checks ended with %d\n", code);
