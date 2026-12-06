@@ -181,14 +181,20 @@ namespace online
     };
     Mismatch Compare(const Hello& mine, const Hello& theirs);
 
-    // HMAC-SHA256, and the keys of one direction of a session: from the five secret bytes and both nonces.
+    // HMAC-SHA256, and the keys of one direction of a session: from the room key and both nonces.
     std::array<uint8_t, 32> HmacSha256(std::span<const uint8_t> key, std::span<const uint8_t> message);
+    // PBKDF2-HMAC-SHA256, its first 32 bytes.
+    CipherKey Pbkdf2Sha256(std::span<const uint8_t> password, std::span<const uint8_t> salt, uint32_t rounds);
+    // The room key every other key comes from: the code's five secret bytes stretched, computed once per room, so that
+    // each offline guess from a captured packet costs RoomKeyRounds rounds, not one.
+    inline constexpr uint32_t RoomKeyRounds = 1u << 18;
+    CipherKey RoomKey(uint64_t secret);
     struct Keys
     {
         std::array<uint8_t, 32> hostToGuest{}, guestToHost{};
         CipherKey hostCipher{}, guestCipher{};
     };
-    Keys DeriveKeys(uint64_t secret, const Nonce& hostNonce, const Nonce& guestNonce);
+    Keys DeriveKeys(const CipherKey& roomKey, const Nonce& hostNonce, const Nonce& guestNonce);
     // What each side proves it knows: the key of its own direction, tagged with its role.
     Tag ProofOf(const Keys& keys, bool host);
 

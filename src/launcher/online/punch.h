@@ -13,7 +13,7 @@ namespace online
         using Tunnel = std::function<bool(const net::Endpoint&)>; // net::TunnelRoute, or a test's stand-in
         // The guest's head start for direct paths over an IPv6 tunnel that answers first.
         static constexpr uint64_t EveryMs = 100, TimeoutMs = 10000, TunnelGraceMs = 2000;
-        Punch(uint64_t secret, bool host, uint64_t now, Send send, Tunnel tunnel = {});
+        Punch(const CipherKey& roomKey, bool host, uint64_t now, Send send, Tunnel tunnel = {});
         void Add(const std::vector<net::Endpoint>& candidates, uint64_t now);
         void Poll(uint64_t now);
         bool Receive(

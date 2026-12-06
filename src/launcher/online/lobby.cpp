@@ -40,6 +40,7 @@ namespace online
             for (const uint8_t byte : secret)
                 m_secret = (m_secret << 8) | byte;
         }
+        m_roomKey = RoomKey(m_secret);
         options.hello.host = true;
         RandomBytes(options.hello.nonce);
         options.settings.saveFiles = uint16_t(options.save.size());
@@ -62,7 +63,7 @@ namespace online
         m_status.localPort = m_io->Port(m_socket);
         m_discovery.Start(m_hostOptions.discover);
         m_punch = std::make_unique<Punch>(
-            m_secret, true, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
+            m_roomKey, true, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
             [this](const auto& to) { return m_io->Tunnel(to); });
         SDL_Log("[online] room open on port %u", m_hostOptions.port);
         return true;
@@ -82,6 +83,7 @@ namespace online
             End(net::ParseAddress(options.address, DefaultPort, host, port) ? Error::CodeRequired : Error::BadAddress);
             return false;
         }
+        m_roomKey = RoomKey(m_secret);
         m_socket = m_io->Bind(0, error);
         if (m_socket == net::Invalid)
         {
@@ -96,7 +98,7 @@ namespace online
         m_status.localPort = m_io->Port(m_socket);
         m_discovery.Start(m_joinOptions.discover);
         m_punch = std::make_unique<Punch>(
-            m_secret, false, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
+            m_roomKey, false, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
             [this](const auto& to) { return m_io->Tunnel(to); });
         m_rooms = { RoomId(endpoints) };
         m_punch->Rooms(m_rooms);
@@ -247,7 +249,7 @@ namespace online
         m_status.state = State::Waiting;
         m_status.lastRefusal = refusal;
         m_punch = std::make_unique<Punch>(
-            m_secret, true, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
+            m_roomKey, true, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
             [this](const auto& to) { return m_io->Tunnel(to); });
         m_punch->Rooms(m_rooms);
         m_discovery.Start(m_hostOptions.discover);
@@ -411,7 +413,7 @@ namespace online
         }
         const Nonce& hostNonce = m_status.host ? m_mine.nonce : theirs.nonce;
         const Nonce& guestNonce = m_status.host ? theirs.nonce : m_mine.nonce;
-        m_keys = DeriveKeys(m_secret, hostNonce, guestNonce);
+        m_keys = DeriveKeys(m_roomKey, hostNonce, guestNonce);
         m_haveKeys = true;
         m_step = Step::AwaitProof;
         // The guest proves first; the host answers only to a guest that knows the code.

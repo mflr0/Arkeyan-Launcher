@@ -170,11 +170,11 @@ namespace
         std::vector<Packet> link;
         std::vector<uint8_t> oldAnswer;
         bool hostSent = false, guestSent = false;
-        Punch host(secret, true, 0, [&](const auto& to, auto bytes) {
+        Punch host(RoomKey(secret), true, 0, [&](const auto& to, auto bytes) {
             hostSent = true;
             link.push_back({ false, hostEndpoints[0], to, { bytes.begin(), bytes.end() } });
         });
-        Punch guest(secret, false, 0, [&](const auto& to, auto bytes) {
+        Punch guest(RoomKey(secret), false, 0, [&](const auto& to, auto bytes) {
             guestSent = true;
             link.push_back({ true, guestEndpoints[0], to, { bytes.begin(), bytes.end() } });
         });
@@ -210,10 +210,10 @@ namespace
         Expect(host.StreamKey(true) == guest.StreamKey(true) && host.StreamKey(false) == guest.StreamKey(false) &&
                    host.StreamKey(true) != host.StreamKey(false),
             "fresh directional stream keys agree");
-        Punch fresh(secret, false, 0, [](const auto&, auto) {});
+        Punch fresh(RoomKey(secret), false, 0, [](const auto&, auto) {});
         Expect(!fresh.Receive(hostEndpoints[0], oldAnswer, 1) && !fresh.Connected(),
             "earlier punch answer cannot select a new peer");
-        Punch wrong(secret + 1, false, 0, [](const auto&, auto) {});
+        Punch wrong(RoomKey(secret + 1), false, 0, [](const auto&, auto) {});
         Expect(!wrong.Receive(hostEndpoints[0], oldAnswer, 1), "wrong secret rejected");
         Expect(!fresh.Expired(9999) && fresh.Expired(10000), "punch deadline is ten seconds");
         Expect(!fresh.Receive(hostEndpoints[0], oldAnswer, 10001), "late punch rejected");
@@ -244,7 +244,7 @@ namespace
         const auto run = [&](uint64_t guestSecret, std::vector<uint64_t> guestRooms, std::vector<uint64_t> hostRooms) {
             Result result;
             std::vector<std::pair<bool, std::vector<uint8_t>>> wire;
-            Punch host(7, true, 0, [&](const auto& to, auto bytes) {
+            Punch host(RoomKey(7), true, 0, [&](const auto& to, auto bytes) {
                 ++result.answers;
                 result.largest = std::max(result.largest, bytes.size());
                 result.elsewhere |= to != guestEndpoint;
@@ -252,7 +252,7 @@ namespace
                     result.refusal.assign(bytes.begin(), bytes.end());
                 wire.push_back({ false, { bytes.begin(), bytes.end() } });
             });
-            Punch guest(guestSecret, false, 0, [&](const auto&, auto bytes) {
+            Punch guest(RoomKey(guestSecret), false, 0, [&](const auto&, auto bytes) {
                 result.asks += bytes.size() == 46;
                 wire.push_back({ true, { bytes.begin(), bytes.end() } });
             });
@@ -293,7 +293,7 @@ namespace
         const auto oldWrong = run(8, {}, { room });
         Expect(!oldWrong.connected && oldWrong.refused == ByeReason(0) && oldWrong.answers == 0,
             "an older guest with a wrong secret gets no answer, as before");
-        Punch another(8, false, 0, [](const auto&, auto) {});
+        Punch another(RoomKey(8), false, 0, [](const auto&, auto) {});
         another.Rooms({ room });
         for (int i = 0; i < 5; ++i)
             another.Receive(lan, wrong.refusal, 0);
@@ -327,11 +327,11 @@ namespace
             std::vector<Packet> link;
             net::Endpoint via; // the host's address the guest's packet reached, the one its answer leaves from
             Punch host(
-                7, true, 0,
+                RoomKey(7), true, 0,
                 [&](const auto& to, auto bytes) { link.push_back({ false, via, to, { bytes.begin(), bytes.end() } }); },
                 isTunnel);
             Punch guest(
-                7, false, 0,
+                RoomKey(7), false, 0,
                 [&](const auto& to, auto bytes) {
                     link.push_back({ true, guestEndpoint, to, { bytes.begin(), bytes.end() } });
                 },
@@ -384,9 +384,9 @@ namespace
         std::vector<Packet> wire;
         bool dropped = false;
         const net::Endpoint hostEndpoint{ "192.0.2.1", 47640 }, guestEndpoint{ "198.51.100.1", 50001 };
-        Punch host(
-            42, true, 0, [&](const auto&, auto bytes) { wire.push_back({ false, { bytes.begin(), bytes.end() } }); });
-        Punch guest(42, false, 0, [&](const auto&, auto bytes) {
+        Punch host(RoomKey(42), true, 0,
+            [&](const auto&, auto bytes) { wire.push_back({ false, { bytes.begin(), bytes.end() } }); });
+        Punch guest(RoomKey(42), false, 0, [&](const auto&, auto bytes) {
             if (bytes[4] == 3 && !dropped)
             {
                 dropped = true;

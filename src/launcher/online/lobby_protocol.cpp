@@ -17,14 +17,7 @@ namespace online
             Sha256 sha;
             sha.Update(first);
             sha.Update(second);
-            const std::string hex = sha.FinishHex();
-            std::array<uint8_t, 32> out{};
-            for (size_t i = 0; i < out.size(); ++i)
-            {
-                const auto nibble = [](char c) { return uint8_t(c <= '9' ? c - '0' : c - 'a' + 10); };
-                out[i] = uint8_t(nibble(hex[2 * i]) << 4 | nibble(hex[2 * i + 1]));
-            }
-            return out;
+            return sha.Finish();
         }
 
         std::span<const uint8_t> AsBytes(std::string_view text)
@@ -324,17 +317,61 @@ namespace online
         return Digest(outer, innerHash);
     }
 
-    Keys DeriveKeys(uint64_t secret, const Nonce& hostNonce, const Nonce& guestNonce)
+    CipherKey Pbkdf2Sha256(std::span<const uint8_t> password, std::span<const uint8_t> salt, uint32_t rounds)
+    {
+        std::array<uint8_t, 64> block{};
+        if (password.size() > block.size())
+        {
+            const auto hashed = Digest(password);
+            std::copy(hashed.begin(), hashed.end(), block.begin());
+        }
+        else
+            std::copy(password.begin(), password.end(), block.begin());
+        std::array<uint8_t, 64> pad{};
+        Sha256 inner, outer;
+        for (size_t i = 0; i < block.size(); ++i)
+            pad[i] = uint8_t(block[i] ^ 0x36);
+        inner.Update(pad);
+        for (size_t i = 0; i < block.size(); ++i)
+            pad[i] = uint8_t(block[i] ^ 0x5C);
+        outer.Update(pad);
+        // The padded key's two blocks hashed once, each round starts from a copy: two blocks a round, as a searcher's.
+        const auto mac = [&](std::span<const uint8_t> first, std::span<const uint8_t> second = {}) {
+            Sha256 in = inner;
+            in.Update(first);
+            in.Update(second);
+            Sha256 out = outer;
+            out.Update(in.Finish());
+            return out.Finish();
+        };
+        constexpr std::array<uint8_t, 4> firstBlock = { 0, 0, 0, 1 };
+        auto u = mac(salt, firstBlock);
+        CipherKey key = u;
+        for (uint32_t round = 1; round < rounds; ++round)
+        {
+            u = mac(u);
+            for (size_t i = 0; i < key.size(); ++i)
+                key[i] ^= u[i];
+        }
+        return key;
+    }
+
+    CipherKey RoomKey(uint64_t secret)
+    {
+        std::array<uint8_t, 5> secretBytes{};
+        for (size_t i = 0; i < secretBytes.size(); ++i)
+            secretBytes[i] = uint8_t(secret >> (8 * (4 - i)));
+        return Pbkdf2Sha256(secretBytes, AsBytes("arkeyan room key"), RoomKeyRounds);
+    }
+
+    Keys DeriveKeys(const CipherKey& roomKey, const Nonce& hostNonce, const Nonce& guestNonce)
     {
         std::vector<uint8_t> salt;
         const auto label = AsBytes("arkeyan lobby v2");
         salt.insert(salt.end(), label.begin(), label.end());
         salt.insert(salt.end(), hostNonce.begin(), hostNonce.end());
         salt.insert(salt.end(), guestNonce.begin(), guestNonce.end());
-        std::array<uint8_t, 5> secretBytes{};
-        for (size_t i = 0; i < secretBytes.size(); ++i)
-            secretBytes[i] = uint8_t(secret >> (8 * (4 - i)));
-        const auto root = HmacSha256(secretBytes, salt);
+        const auto root = HmacSha256(roomKey, salt);
         Keys keys;
         keys.hostToGuest = HmacSha256(root, AsBytes("host to guest"));
         keys.guestToHost = HmacSha256(root, AsBytes("guest to host"));
