@@ -978,6 +978,40 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
         Expect(wait([&] { return unmaps == 1; }), "closing room removes the lease");
     }
     Expect(udpOnly, "router maps UDP only");
+    {
+        // A renewal that takes the router's time: the room's code stays on screen meanwhile.
+        std::mutex renewMutex;
+        std::condition_variable renewGate;
+        int calls = 0;
+        bool held = false, go = false;
+        launcher_ui::RouterLease lease(
+            [&](const auto& options) {
+                std::unique_lock lock(renewMutex);
+                if (++calls == 2)
+                {
+                    held = true;
+                    renewGate.notify_one();
+                    renewGate.wait(lock, [&] { return go; });
+                }
+                netplay::portmap::Mapping mapping;
+                mapping.ok = true;
+                mapping.externalPort = options.port;
+                return mapping;
+            },
+            [](const auto&, const auto&) {}, std::chrono::milliseconds(20), [] { return online::stun::Result{}; });
+        lease.Open(47640);
+        {
+            std::unique_lock lock(renewMutex);
+            Expect(renewGate.wait_for(lock, std::chrono::seconds(2), [&] { return held; }), "the lease is renewed");
+        }
+        Expect(!lease.Pending() && lease.Get().ok, "a renewal does not hide the room code");
+        {
+            std::lock_guard lock(renewMutex);
+            go = true;
+        }
+        renewGate.notify_one();
+        lease.Close();
+    }
     std::mutex gateMutex;
     std::condition_variable gate;
     bool entered = false, release = false;

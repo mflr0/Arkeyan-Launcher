@@ -119,8 +119,7 @@ namespace launcher_ui
             }
             options.port = m_port;
             const bool mapPort = m_mapPort;
-            const uint64_t generation = seen;
-            m_pending = true;
+            const uint64_t generation = seen; // pending since Open: a renewal keeps the code on screen
             lock.unlock();
             netplay::portmap::Mapping result;
             if (mapPort)
