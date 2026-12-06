@@ -122,7 +122,8 @@ namespace launcher_ui
         const std::string tag = "v" + LauncherVersion();
         if (m_testBegan == 0)
             m_testBegan = now;
-        if (now - m_testBegan > 120000)
+        // A hang's bound: the image check reads the whole disc, slowly on a loaded machine.
+        if (now - m_testBegan > 600000)
         {
             fprintf(stderr, "kit script: install error \"%s\", kit error \"%s\"\n", InstallSnapshot(slot).error.c_str(),
                 slot.kitError.c_str());
@@ -140,7 +141,9 @@ namespace launcher_ui
                 SelectGame(ssa);
                 return;
             }
-            if (SlotFor(ssa).disc == DiscState::Verifying || SlotFor(giants).disc == DiscState::Verifying)
+            // An install waits for the image check first (StartInstall): the steps below expect it to start at once.
+            if (SlotFor(ssa).disc == DiscState::Verifying || SlotFor(giants).disc == DiscState::Verifying ||
+                DiscChecking(slot))
                 return;
             expect(slot.disc == DiscState::Ready, "the disc is ready");
             m_s = &slot;
@@ -210,7 +213,8 @@ namespace launcher_ui
         }();
         if (m_testBegan == 0)
             m_testBegan = now;
-        if (now - m_testBegan > 240000)
+        // A hang's bound: the image checks read both discs, slowly on a loaded machine.
+        if (now - m_testBegan > 600000)
         {
             expect(false, "timeout");
             m_running = false;
@@ -227,7 +231,9 @@ namespace launcher_ui
                 SelectGame(ssa);
                 return;
             }
-            if (a.disc == DiscState::Verifying || (!offline && g.disc == DiscState::Verifying))
+            // An install waits for the image check first (StartInstall): the steps below expect it to start at once.
+            if (a.disc == DiscState::Verifying || (!offline && g.disc == DiscState::Verifying) || DiscChecking(a) ||
+                DiscChecking(g))
                 return;
             expect(a.disc == DiscState::Ready && (offline || g.disc == DiscState::Ready), "the discs are ready");
             m_testStep = offline ? 20 : 1;

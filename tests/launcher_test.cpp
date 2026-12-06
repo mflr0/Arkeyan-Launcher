@@ -3023,9 +3023,8 @@ int AchievementChecks()
 static void InstallCardChecks(const std::filesystem::path& scratch)
 {
     namespace fs = std::filesystem;
-    uint64_t timeoutMs = 120000;
-    if (const char* value = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_TIMEOUT_MS"))
-        timeoutMs = std::clamp<uint64_t>(std::strtoull(value, nullptr, 10), 30000, 300000);
+    // A hang's bound, not a speed bar: two CI runs sharing a Mac with emulated jobs took a child past 2 minutes.
+    const uint64_t timeoutMs = 10 * 60000;
     auto scenario = [&](const char* language, const char* size) {
         int g_failures = 0; // Each child contributes its own result after it has finished.
         const fs::path root = scratch / "install-card" / language / size;

@@ -41,7 +41,7 @@ case "$job" in
         cmake --build /work/build --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder
         # ASLR off (children inherit it): clang-15's AddressSanitizer crashes at start on kernels with 32 bits of mmap
         # randomness (vm.mmap_rnd_bits), where a mapping can land on its shadow memory.
-        ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 ARKEYAN_LAUNCHER_TEST_TIMEOUT_MS=300000 \
+        ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 \
             ARKEYAN_LAUNCHER_TEST_PADWALK_MINUTES=45 SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy \
             setarch "$(uname -m)" -R /work/build/ArkeyanLauncherTest --no-disc "$scratch"
         ;;
