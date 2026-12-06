@@ -120,8 +120,11 @@ namespace savebackup
     // --- The running game's marker -----------------------------------------------------------------------------------
 
     // The marker of a running game: <saves>-backup/game.lock with its process id. GameRunning() also drops a marker
-    // whose process is gone (a crash), and a missing or unreadable marker is not running. SetGameRunning(true) writes
-    // the current process, false removes it.
+    // whose process is gone (a crash), and a missing marker, or one unreadable for 10 s, is not running.
+    // SetGameRunning(true) writes the current process, false removes the marker only when it is this process's.
     bool GameRunning(const std::filesystem::path& saveDir = {});
     void SetGameRunning(bool running, const std::filesystem::path& saveDir = {});
+    // Removes the marker if process `pid` wrote it: the launcher, once the game it started has ended (a crash leaves the
+    // marker, and Windows reuses process ids).
+    void ClearGameRunning(long pid, const std::filesystem::path& saveDir = {});
 }
