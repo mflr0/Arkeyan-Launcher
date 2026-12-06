@@ -84,6 +84,11 @@ int ProfilesChecks(const std::filesystem::path& scratch)
     // Removal: never the last profile; the active one falls back to the first; the folder goes to the trash given.
     fs::create_directories(kaosFolder / "Collection");
     std::ofstream(kaosFolder / "Collection" / "x.sky") << "x";
+    // A trash it cannot move the folder into (here a file): nothing deleted, the profile kept.
+    std::ofstream(scratch / "not-a-trash") << "x";
+    PROFILES_EXPECT(!profiles::Remove(again, kaosId, scratch / "not-a-trash"));
+    PROFILES_EXPECT(
+        again.profiles.size() == 2 && again.active == kaosId && fs::exists(kaosFolder / "Collection" / "x.sky"));
     PROFILES_EXPECT(profiles::Remove(again, kaosId, scratch / "profiles-trash"));
     PROFILES_EXPECT(again.profiles.size() == 1 && again.active == "first" && !fs::exists(kaosFolder) &&
                     fs::exists(scratch / "profiles-trash" / (kaosId + " Kaos le Grand") / "Collection" / "x.sky"));

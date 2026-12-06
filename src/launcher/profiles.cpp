@@ -200,22 +200,25 @@ namespace profiles
         if (list.profiles.size() < 2 || list.Find(id) == nullptr)
             return false;
         const Profile gone = *list.Find(id);
+        std::error_code error;
+        const fs::path folder = FolderOf(gone);
+        if (!folder.empty() && fs::exists(folder, error))
+        {
+            if (trash.empty())
+                fs::remove_all(folder, error);
+            else
+            {
+                // Never deleted instead when the move fails (a file held open): the profile stays, whole.
+                fs::create_directories(trash, error);
+                fs::rename(folder, trash / (gone.name.empty() ? gone.id : gone.id + " " + gone.name), error);
+            }
+            if (error)
+                return false;
+        }
         std::erase_if(list.profiles, [&](const Profile& profile) { return profile.id == id; });
         if (list.active == id)
             list.active = list.profiles.front().id;
-        std::error_code error;
-        const fs::path folder = FolderOf(gone);
-        if (folder.empty() || !fs::exists(folder, error))
-            return true;
-        if (!trash.empty())
-        {
-            fs::create_directories(trash, error);
-            fs::rename(folder, trash / (gone.name.empty() ? gone.id : gone.id + " " + gone.name), error);
-            if (!error)
-                return true;
-        }
-        fs::remove_all(folder, error);
-        return !error;
+        return true;
     }
 
     std::string CleanName(const std::string& name)
