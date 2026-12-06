@@ -5,6 +5,7 @@
 #include "launcher/env.h"
 #include "launcher/game_install.h"
 #include "launcher/game_run.h"
+#include "launcher/game_settings.h"
 #include "launcher/install_checklist.h"
 #include "launcher/launcher.h"
 #include "launcher/report.h"

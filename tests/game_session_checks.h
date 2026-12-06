@@ -102,6 +102,15 @@ inline void GameControlChecks(const std::filesystem::path& scratch)
     };
     SHELL_EXPECT(started(1) == "1 -" && started(2) == "1 vulkan" && !fs::exists(root / "gpu.3"));
 
+    // A crash leaves the marker; the launcher that saw its game end removes it (Windows reuses process numbers).
+    const fs::path saves = FoldersOf("ssa").saves;
+    const fs::path lock = savebackup::BackupRoot(saves) / "game.lock";
+    GameLaunch crash = launch("crash", "crash");
+    crash.variables.emplace_back("ARKEYAN_FAKE_GAME_SAVES", saves.string());
+    SHELL_EXPECT(!saves.empty() && session.Start("ssa", crash, "--fake-game", error));
+    ended = waitEnd(session);
+    SHELL_EXPECT(ended && ended->exitCode == 1 && !ended->stopped && !fs::exists(lock));
+
     GameSession marked({ "ssa" }, [](const std::string&) { return true; }, windows);
     marked.Poll(SDL_GetTicks());
     queried = shown = 0;

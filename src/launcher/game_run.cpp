@@ -2,6 +2,7 @@
 #include "launcher/report.h"
 #include "shared/runtime_names.h"
 #include "shared/collection/datadir.h"
+#include "shared/collection/save_backup.h"
 #include "launcher/env.h"
 #include "launcher/i18n.h"
 #include "launcher/game_install.h"
@@ -548,6 +549,9 @@ std::optional<GameSession::Ended> GameSession::Poll(uint64_t nowMs)
                 return Ended{ m_game, true, exitCode, false, true };
             fprintf(stderr, "launcher: %s not started again: %s\n", m_game.c_str(), error.c_str());
         }
+        // A crash leaves the game's marker behind, and Windows may give its process number to another program.
+        if (const std::filesystem::path saves = FoldersOf(m_game).saves; !saves.empty())
+            savebackup::SetGameRunning(false, saves);
         return Ended{ std::exchange(m_game, std::string()), true, exitCode, std::exchange(m_stopping, false) };
     }
     if (nowMs < m_nextLook)

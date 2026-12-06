@@ -1,6 +1,7 @@
 #pragma once
 
 // Re-exec the test binary in this mode to exercise process ownership without a game or a compiler at test time.
+#include "shared/collection/save_backup.h"
 #include <SDL3/SDL.h>
 #include <cstdlib>
 #include <fstream>
@@ -25,6 +26,12 @@ namespace fake_game
         const bool stubborn = mode != nullptr && std::strcmp(mode, "stubborn") == 0;
         // A game whose Direct3D 12 shows nothing: it exits with the restart code at every start, and writes what it was
         // started with (<ready>.<n>: ARKEYAN_LAUNCHER_RESTARTS and ARKEYAN_GPU_BACKEND), so the check sees one restart only.
+        // A crash: the game's marker written, then left behind.
+        if (mode != nullptr && std::strcmp(mode, "crash") == 0)
+        {
+            savebackup::SetGameRunning(true, std::getenv("ARKEYAN_FAKE_GAME_SAVES"));
+            return 1;
+        }
         if (mode != nullptr && std::strcmp(mode, "gpu-restart") == 0)
         {
             const char* ready = std::getenv("ARKEYAN_FAKE_GAME_READY");
