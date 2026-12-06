@@ -134,12 +134,13 @@ namespace online
                     }
                     if (host == plan.host && i < plan.localFigureFiles.size())
                     {
-                        // A swapper's bottom goes back to the collection file its top names as its partner.
+                        // A swapper's bottom goes back to its partner file, beside its top (maybe another profile's).
                         collection::Figure top;
                         if (half == 0)
                             manifest << "figure=" << name << "|" << plan.localFigureFiles[i] << "\n";
                         else if (collection::Read(plan.localFigureFiles[i], top) && !top.partner.empty())
-                            manifest << "figure=" << name << "|" << collection::PathOf(top.partner) << "\n";
+                            manifest << "figure=" << name << "|" << launcher_ui::BesideFigure(top.path, top.partner)
+                                     << "\n";
                     }
                 }
             }

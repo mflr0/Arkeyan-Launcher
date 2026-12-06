@@ -1391,6 +1391,22 @@ namespace
                 fs::exists(kaos.game / "achievements.txt") && !fs::exists(kaos.player / "achievements.txt"));
         }
         SetEnv("ARKEYAN_PROFILE_DIR", "");
+        // A link in a folder that goes (a junction on Windows too): the link goes, never what it points at.
+        {
+            const fs::path tree = scratch / "linked-tree", kept = scratch / "link-target";
+            fs::create_directories(tree / "sub");
+            fs::create_directories(kept);
+            Write(kept / "keep.txt", "keep");
+            std::error_code error;
+            fs::create_directory_symlink(kept, tree / "sub" / "link", error);
+            if (!error)
+            {
+                SETTINGS_EXPECT(datadir::IsLink(tree / "sub" / "link") && !datadir::IsLink(tree / "sub"));
+                SETTINGS_EXPECT(datadir::RemoveTree(tree, error) == 3 && !error && !fs::exists(tree) &&
+                                fs::exists(kept / "keep.txt"));
+            }
+            SETTINGS_EXPECT(datadir::RemoveTree(tree, error) == 0 && !error);
+        }
         {
             const fs::path file = scratch / "config.ini", protectedFile = scratch / "protected.txt";
             Write(protectedFile, "keep");

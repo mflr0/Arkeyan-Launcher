@@ -164,7 +164,7 @@ namespace launcher_ui
         {
             Set(m_s->game.id, "hd_textures", "0");
             std::error_code error;
-            std::filesystem::remove_all(HdTexturesFolder(), error);
+            datadir::RemoveTree(HdTexturesFolder(), error);
         }
         if (progress.state == State::Cancelled)
         {

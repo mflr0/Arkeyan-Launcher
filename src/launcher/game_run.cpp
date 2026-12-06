@@ -517,6 +517,7 @@ std::optional<GameSession::Ended> GameSession::Poll(uint64_t nowMs)
             }
             return std::nullopt;
         }
+        const uint32_t pid = Pid(); // read before the process is destroyed: the game's marker holds it
 #if defined(_WIN32)
         if (m_handle != nullptr)
         {
@@ -551,7 +552,7 @@ std::optional<GameSession::Ended> GameSession::Poll(uint64_t nowMs)
         }
         // A crash leaves the game's marker behind, and Windows may give its process number to another program.
         if (const std::filesystem::path saves = FoldersOf(m_game).saves; !saves.empty())
-            savebackup::SetGameRunning(false, saves);
+            savebackup::ClearGameRunning(long(pid), saves);
         return Ended{ std::exchange(m_game, std::string()), true, exitCode, std::exchange(m_stopping, false) };
     }
     if (nowMs < m_nextLook)

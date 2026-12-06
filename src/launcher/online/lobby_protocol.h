@@ -64,7 +64,7 @@ namespace online
         uint16_t variant = 0;
         uint8_t seat = 0; // the catalogue seat it sits on (0: the first)
         std::string name;
-        std::vector<uint8_t> dump; // FigureDumpBytes; for swappers two figures, one per half
+        std::vector<uint8_t> dump; // FigureDumpBytes; a swapper's two halves, top then bottom
     };
 
     struct Player

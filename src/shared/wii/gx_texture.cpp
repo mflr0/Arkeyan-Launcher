@@ -1,4 +1,4 @@
-#include "shared/wii/gx_texture.h"
+#include "wii/gx_texture.h"
 #include <algorithm>
 #include <limits>
 

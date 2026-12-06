@@ -189,7 +189,8 @@ std::optional<InstallKit> FindInstallKit(
     for (const auto& entry : ListDirectory(DownloadedKitsFolder(), error))
     {
         std::string name = Utf8(entry.path().filename());
-        auto kit = entry.is_directory(error) && !name.starts_with(".") ? KitIn(entry.path()) : std::nullopt;
+        auto kit = entry.is_directory(error) && !name.starts_with(".") && !IsKitWorkFolder(name) ? KitIn(entry.path())
+                                                                                                 : std::nullopt;
         SemVer tag = ParseSemVer(name);
         if (kit && (!best || name == releaseTag || (best->tag != releaseTag && CompareSemVer(tag, bestTag) > 0)))
         {
@@ -543,7 +544,8 @@ void RemoveOlderKits(const std::filesystem::path& kitFolder)
     for (const auto& entry : ListDirectory(root, error))
     {
         SemVer tag = ParseSemVer(Utf8(entry.path().filename()));
-        if (built.valid && tag.valid && entry.is_directory(error) && CompareSemVer(tag, built) < 0)
+        if (built.valid && tag.valid && entry.is_directory(error) && !IsKitWorkFolder(Utf8(entry.path().filename())) &&
+            CompareSemVer(tag, built) < 0)
             fs::remove_all(entry.path(), error);
     }
 }
