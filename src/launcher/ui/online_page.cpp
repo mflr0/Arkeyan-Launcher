@@ -184,6 +184,8 @@ namespace launcher_ui
             text = OnlineErrorText(Error::Timeout, Mismatch::None);
         else if (reason == "transport")
             text = OnlineErrorText(Error::Broken, Mismatch::None);
+        else if (reason == "password")
+            text = OnlineErrorText(Error::WrongCode, Mismatch::None);
         else if (reason == "protocol")
             text = OnlineErrorText(Error::Mismatch, Mismatch::Protocol);
         else if (reason == "game")
