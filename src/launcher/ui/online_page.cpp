@@ -1649,7 +1649,10 @@ namespace launcher_ui
     {
         using namespace online;
         auto& room = m_online;
-        const Status status = room.preview ? *room.preview : room.lobby.Get();
+        // Not a copy of the lobby's status each frame (it holds the host's save); the preview is copied because
+        // CloseOnline resets it below while `status` is still read.
+        const Status preview = room.preview ? *room.preview : Status{};
+        const Status& status = room.preview ? preview : room.lobby.Get();
         BeginSettingsPage("##onlinecolumn", Tr("Online room"), ShortGameName(m_s->game.id).c_str(), true, true);
         const bool idle = status.state == State::Idle || status.state == State::Ended;
         const bool connecting = status.state == State::Connecting || status.state == State::Greeting;
