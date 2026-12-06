@@ -1,5 +1,5 @@
 #include "pkz.h"
-#include "shared/wii/gx_texture.h"
+#include "wii/gx_texture.h"
 #include <cstring>
 #include <utility>
 

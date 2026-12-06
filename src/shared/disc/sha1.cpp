@@ -1,4 +1,4 @@
-#include "shared/disc/sha1.h"
+#include "disc/sha1.h"
 #include <cstring>
 
 namespace disc

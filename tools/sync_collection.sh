@@ -18,10 +18,15 @@ done
 for f in json catalogue collection icons datadir save_backup game_data file_list portable_pack upgrades search progress achievements; do
     pairs+=("runtime/host/collection/$f.h:src/shared/collection/$f.h" "runtime/host/collection/$f.cpp:src/shared/collection/$f.cpp")
 done
-for f in xenos_texture alchemy_archive lux_images game_art game_text disc_languages; do
+for f in xenos_texture alchemy_archive lux_images game_art game_text disc_languages pkz stfs; do
     pairs+=("runtime/host/art/$f.h:src/shared/art/$f.h" "runtime/host/art/$f.cpp:src/shared/art/$f.cpp")
 done
 pairs+=("runtime/host/dir_list.h:src/shared/dir_list.h" "runtime/host/env.h:src/shared/env.h")
+pairs+=("runtime/host/pad_key.h:src/shared/pad_key.h")
+# The Wii disc readers (Racing's disc check and logo).
+for f in disc/rvz disc/sha1 disc/wii_disc wii/gx_texture; do
+    pairs+=("runtime/$f.h:src/shared/$f.h" "runtime/$f.cpp:src/shared/$f.cpp")
+done
 for f in toybox_link toybox_socket; do
     pairs+=("runtime/host/$f.h:src/shared/$f.h" "runtime/host/$f.cpp:src/shared/$f.cpp")
 done

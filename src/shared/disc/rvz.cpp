@@ -1,4 +1,4 @@
-#include "shared/disc/rvz.h"
+#include "disc/rvz.h"
 #include <algorithm>
 #include <cstring>
 #include <filesystem>
@@ -155,6 +155,11 @@ namespace disc
         std::vector<uint8_t>& out, std::string& error) const
     {
         const size_t size = count * entrySize;
+        if (storedSize > m_fileSize)
+        {
+            error = "a table runs past the end of the file";
+            return false;
+        }
         std::vector<uint8_t> stored(storedSize);
         if (!ReadFile(offset, stored.data(), storedSize))
         {
@@ -201,7 +206,7 @@ namespace disc
         // Version 1.0 is the first; 0.3 the oldest a reader of 1.0 may read.
         const uint32_t compatible = Be32(header1 + 8);
         const uint32_t header2Size = Be32(header1 + 12);
-        if (compatible > 0x01000000 || header2Size < Header2Size ||
+        if (compatible > 0x01000000 || header2Size < Header2Size || header2Size > m_fileSize ||
             Sha1::Of(header1, 0x34) != *reinterpret_cast<const Sha1Digest*>(header1 + 0x34))
         {
             error = "the RVZ's header is damaged or from a newer version";
@@ -249,8 +254,10 @@ namespace disc
         const uint64_t groupOffset = Be64(header2 + 0xC8);
         const uint32_t groupSize = Be32(header2 + 0xD0);
         const uint64_t maxGroups = m_discSize / m_chunkSize + MaxRawEntries + 2 * MaxPartitions + 1;
-        if (partitionCount > MaxPartitions || (partitionCount != 0 && partitionEntrySize < PartitionEntrySize) ||
-            rawCount > MaxRawEntries || groupCount > maxGroups)
+        if (partitionCount > MaxPartitions ||
+            (partitionCount != 0 && (partitionEntrySize < PartitionEntrySize || partitionEntrySize > 0x1000)) ||
+            uint64_t(partitionCount) * partitionEntrySize > m_fileSize || rawCount > MaxRawEntries ||
+            groupCount > maxGroups)
         {
             error = "the RVZ's tables are damaged";
             Close();
@@ -432,6 +439,9 @@ namespace disc
         for (auto it = m_cache.begin(); it != m_cache.end(); ++it)
             if ((*it)->index == index)
             {
+                // Two tables may name one group with different sizes; only a crafted file does.
+                if ((*it)->data.size() != size || (*it)->sectorExceptions.size() != sectors)
+                    return nullptr;
                 m_cache.splice(m_cache.begin(), m_cache, it);
                 return m_cache.front();
             }
@@ -526,6 +536,8 @@ namespace disc
             if (group == nullptr)
                 return false;
             const uint64_t at = inGroup * uint64_t(WiiSectorDataSize) + offset % WiiSectorDataSize;
+            if (at >= group->data.size())
+                return false;
             const uint64_t take = std::min<uint64_t>(size, group->data.size() - at);
             memcpy(bytes, group->data.data() + at, take);
             bytes += take, offset += take, size -= take;
