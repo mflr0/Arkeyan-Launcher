@@ -11,21 +11,21 @@
 # Mac only (--only macos runs it anywhere). A job that passed on the same tree (commits, uncommitted and untracked files
 # but the docs, submodule commits, VERSION) is skipped, except names, shared and pr, and with --dist; --force runs it
 # again.
-# --quick runs format and macos, off a Mac format and linux (the pre-push hook). --root checks another checkout
-# (tools/ci/check_pr.sh). --dist
-# copies the release files (ArkeyanLauncher.exe, ArkeyanLauncher-x86_64.AppImage, ArkeyanLauncher-macOS.dmg and .zip)
-# there. VERSION=vX.Y.Z builds that version (tools/release_local.sh). CMAKE_BUILD_PARALLEL_LEVEL=N sets the compiles of
-# each build (4 by default; raise it for a job run alone). Logs: <root>/.scratch/ci/<job>.log.
+# --quick runs shared, format and macos, off a Mac shared, format and linux (the pre-push hook; there shared only warns
+# of a difference). --root checks another checkout (tools/ci/check_pr.sh). --dist copies the release files
+# (ArkeyanLauncher.exe, ArkeyanLauncher-x86_64.AppImage, ArkeyanLauncher-macOS.dmg and .zip) there. VERSION=vX.Y.Z
+# builds that version (tools/release_local.sh). CMAKE_BUILD_PARALLEL_LEVEL=N sets the compiles of each build
+# (4 by default; raise it for a job run alone). Logs: <root>/.scratch/ci/<job>.log.
 # Needs Docker, CMake, Ninja and rsvg-convert (brew install ninja librsvg). Exit code 0: every job passed.
 set -uo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
-jobs=""; dist=""; serial=0; force=0
+jobs=""; dist=""; serial=0; force=0; quick=0
 # The macos job builds with the host's compiler: off a Mac it is a native build the tests were never meant for.
 mac=""; [ "$(uname -s)" != Darwin ] || mac=macos
 while [ $# -gt 0 ]; do
     case $1 in
-        --quick) jobs=format,${mac:-linux} ;;
+        --quick) jobs=shared,format,${mac:-linux}; quick=1 ;;
         --only) shift; jobs=${1:?--only needs a list of jobs} ;;
         --root) shift; root=$(cd "${1:?--root needs a folder}" && pwd) ;;
         --dist) shift; mkdir -p "${1:?--dist needs a folder}"; dist=$(cd "$1" && pwd) ;;
@@ -36,7 +36,7 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
-[ -n "$jobs" ] || jobs=names,format,pr,${mac:+macos,}linux,sanitizers,windows
+[ -n "$jobs" ] || jobs=names,shared,format,pr,${mac:+macos,}linux,sanitizers,windows
 # The AppImage is a release file: built with --dist.
 case ",$jobs," in *,linux,*) [ -z "$dist" ] || jobs+=,appimage ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
@@ -131,13 +131,19 @@ names() {
     python3 -I "$root/tools/ci/check_names.py" --root "$root" && python3 -I "$root/tools/ci/check_names_test.py"
 }
 
-# Not in the default jobs until the copies' data files match too (art.json, catalogue.json): --only shared.
+# FORGE_DIR: the forge checkout to compare with, for a worktree whose sibling is not its pair (default ../forge).
 shared() {
-    if [ ! -d "$root/../forge/runtime/host" ]; then
-        echo "no ../forge checkout: skipped"
+    local forge=${FORGE_DIR:-$root/../forge}
+    if [ ! -d "$forge/runtime/host" ]; then
+        echo "no $forge checkout: skipped"
         return 0
     fi
-    "$root/tools/sync_collection.sh" --check "$root/../forge"
+    if [ $quick -eq 1 ]; then
+        # --quick (pre-push, pull requests) only warns: a forge checkout behind this branch must not stop a push.
+        "$root/tools/sync_collection.sh" --check "$forge" | sed 's/^/warning: /'
+        return 0
+    fi
+    "$root/tools/sync_collection.sh" --check "$forge"
 }
 
 pr() {
@@ -209,6 +215,7 @@ for i in "${!names[@]}"; do
     esac
     echo "$line"
     summary+="$line"$'\n'
+    [ "$job" != shared ] || grep -s '^warning: ' "$logs/$job.log" | sed 's/^/    /'
     [ "$result" != FAIL ] && continue
     if [ $serial -eq 0 ]; then again+=("$i"); else failed=1; tail -20 "$logs/$job.log" | sed 's/^/    /'; fi
 done

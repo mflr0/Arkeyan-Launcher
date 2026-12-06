@@ -359,9 +359,30 @@ namespace launcher_ui
                 const auto* swap = collection::Catalogue::Get().FindGame("swapforce");
                 auto inputs = online::ReadRoomInputs(config, app.m_profiles.Active(), *swap, std::string(64, 'a'),
                     false, SessionFile(*swap), data, false);
-                Expect(inputs.player.figures.size() == 2 && inputs.localFigureFiles.size() == 2 &&
-                           inputs.localFigureFiles[0] == topPath && inputs.localFigureFiles[1] == bottomPath,
-                    "room picker and inputs preserve both halves from the selected collection");
+                // One figure of both halves, as the session reads it (PrepareSession: a seat's two slots).
+                std::ifstream topFile(top, std::ios::binary), bottomFile(bottom, std::ios::binary);
+                std::vector<uint8_t> both((std::istreambuf_iterator<char>(topFile)), {});
+                both.insert(both.end(), std::istreambuf_iterator<char>(bottomFile), {});
+                Expect(inputs.error == online::InputError::None && inputs.player.figures.size() == 1 &&
+                           inputs.player.figures[0].dump == both && both.size() == 2 * online::FigureDumpBytes &&
+                           inputs.localFigureFiles == std::vector<std::string>{ topPath },
+                    "room inputs send a swapper as one figure of both halves");
+                online::SessionPlan plan;
+                plan.host = true;
+                plan.hostPlayer = inputs.player;
+                plan.localFigureFiles = inputs.localFigureFiles;
+                GameLaunch launch;
+                std::string error;
+                const fs::path session = data / "swapper-session";
+                Expect(
+                    online::PrepareSession(*swap, plan, session, launch, error), "a room's swapper prepares a session");
+                std::ifstream portal(session / "saves" / "portal.txt");
+                const std::string seatsText((std::istreambuf_iterator<char>(portal)), {});
+                std::ifstream manifestFile(session / "session.txt");
+                const std::string manifest((std::istreambuf_iterator<char>(manifestFile)), {});
+                Expect(seatsText.find("p1-0-bottom.sky") != std::string::npos &&
+                           manifest.find("p1-0-bottom.sky|" + bottomPath + "\n") != std::string::npos,
+                    "the session seats the bottom half and writes it back to its own file");
                 Expect(!app.SetRoomSeat(1, halves.top), "guest cannot change the other seat");
                 WriteSeats(*game, SessionFile(*game), seats);
             }
@@ -841,12 +862,13 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
         const auto swapPortal = datadir::Text(scratch / "swap-portal.txt");
         Expect(launcher_ui::WriteSeats(*swap, swapPortal, swapSeats), "swapper seat fixture");
         const auto inputs = online::ReadRoomInputs(config, profile, *swap, sha, false, swapPortal, saves);
-        Expect(inputs.error == online::InputError::None && inputs.player.figures.size() == 2 &&
-                   inputs.localFigureFiles == std::vector<std::string>{ halves.top, halves.bottom } &&
-                   inputs.player.figures[0].seat == inputs.player.figures[1].seat,
-            "both swapper halves keep the player's seat and own write-back files");
+        Expect(inputs.error == online::InputError::None && inputs.player.figures.size() == 1 &&
+                   inputs.player.figures[0].dump.size() == 2 * online::FigureDumpBytes &&
+                   inputs.localFigureFiles == std::vector<std::string>{ halves.top },
+            "a swapper is one figure of both halves in the player's seat");
         online::Player decoded;
-        Expect(online::Decode(online::Encode(inputs.player), decoded) && decoded.figures.size() == 2,
+        Expect(online::Decode(online::Encode(inputs.player), decoded) && decoded.figures.size() == 1 &&
+                   decoded.figures[0].dump == inputs.player.figures[0].dump,
             "swapper room description survives the protocol");
     }
     profile.id = "room-picture";
@@ -954,7 +976,7 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
             SDL_Delay(1);
         return condition();
     };
-    std::atomic<int> maps = 0, unmaps = 0, lookups = 0;
+    std::atomic<int> maps = 0, unmaps = 0;
     std::atomic<bool> udpOnly = true;
     {
         launcher_ui::RouterLease lease(
@@ -967,15 +989,9 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
                 mapping.externalPort = options.port;
                 return mapping;
             },
-            [&](const auto&, const auto&) { ++unmaps; }, std::chrono::milliseconds(20),
-            [&] {
-                ++lookups;
-                return online::stun::Result{ { "198.51.100.7", 0 }, { "2001:db8::7", 0 } };
-            });
+            [&](const auto&, const auto&) { ++unmaps; }, std::chrono::milliseconds(20));
         lease.Open(47640);
         Expect(wait([&] { return maps >= 2 && lease.Get().ok; }), "router lease is renewed on its worker");
-        Expect(lookups == 1 && lease.Seen().v4.ip == "198.51.100.7" && lease.Seen().v6.ip == "2001:db8::7",
-            "the public addresses are asked once per room, not at each renewal");
         lease.Close();
         Expect(wait([&] { return unmaps == 1; }), "closing room removes the lease");
     }
@@ -1000,7 +1016,7 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
                 mapping.externalPort = options.port;
                 return mapping;
             },
-            [](const auto&, const auto&) {}, std::chrono::milliseconds(20), [] { return online::stun::Result{}; });
+            [](const auto&, const auto&) {}, std::chrono::milliseconds(20));
         lease.Open(47640);
         {
             std::unique_lock lock(renewMutex);
@@ -1029,12 +1045,7 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
                 mapping.ok = true;
                 return mapping;
             },
-            [&](const auto&, const auto&) { ++unmaps; }, std::chrono::hours(1),
-            [&] {
-                ++lookups;
-                return online::stun::Result{};
-            });
-        lookups = 0;
+            [&](const auto&, const auto&) { ++unmaps; }, std::chrono::hours(1));
         lease.Open(47640);
         {
             std::unique_lock lock(gateMutex);
@@ -1049,7 +1060,6 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
         gate.notify_one();
         Expect(wait([&] { return unmaps == 1; }), "late router result is removed after leaving");
         Expect(!lease.Get().ok && !lease.Pending(), "late result cannot reopen the room");
-        Expect(lookups == 0, "a room closed while the router answers asks no public address");
     }
     {
         maps = 0;
@@ -1058,11 +1068,10 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
                 ++maps;
                 return netplay::portmap::Mapping{};
             },
-            [](const auto&, const auto&) {}, std::chrono::hours(1),
-            [] { return online::stun::Result{ { "198.51.100.7", 0 }, {} }; });
+            [](const auto&, const auto&) {}, std::chrono::hours(1));
         lease.Open(47640, false);
-        Expect(wait([&] { return !lease.Pending() && lease.Seen().v4.ip == "198.51.100.7"; }) && maps == 0,
-            "with automatic opening off, the router is not asked but the public address is");
+        Expect(
+            wait([&] { return !lease.Pending(); }) && maps == 0, "with automatic opening off, the router is not asked");
     }
     {
         using Reach = launcher_ui::Invite::Reach;

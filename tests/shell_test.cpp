@@ -1325,6 +1325,12 @@ namespace
                      !std::filesystem::exists(DownloadedKitsFolder() / ".download"));
         auto found = FindInstallKit({});
         SHELL_EXPECT(found && found->folder == kitDir && found->version == "b9");
+        // A work folder left by a cut-short kit install is never a kit, however its name reads.
+        WriteBytes(DownloadedKitsFolder() / "v99.0.0.old" / "SSABuild", "leftover");
+        WriteBytes(DownloadedKitsFolder() / "v99.0.0.old" / "SSABuild.exe", "leftover");
+        found = FindInstallKit({});
+        SHELL_EXPECT(found && found->folder == kitDir);
+        std::filesystem::remove_all(DownloadedKitsFolder() / "v99.0.0.old");
         // A newer downloaded kit wins, whatever the folder dates are.
         WriteBytes(DownloadedKitsFolder() / "v0.10.0" / "SSABuild", "newer");
         WriteBytes(DownloadedKitsFolder() / "v0.10.0" / "SSABuild.exe", "newer");

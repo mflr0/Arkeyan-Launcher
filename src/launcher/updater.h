@@ -28,6 +28,9 @@ inline bool IsNewer(std::string_view candidate, std::string_view current)
     SemVer a = ParseSemVer(candidate), b = ParseSemVer(current);
     return a.valid && b.valid && CompareSemVer(a, b) > 0;
 }
+// InstallKitZip's work folders beside the kits (<tag>.new, <tag>.old), left by a crash or a locked file: never a kit, and
+// "v0.10.0b3.old" would read as 0.10.0, newer than the kit itself.
+inline bool IsKitWorkFolder(std::string_view name) { return name.ends_with(".new") || name.ends_with(".old"); }
 std::string LauncherVersion(); // the built version, "0.1.0", or a test build's "0.9.8b1"
 // A test build's version ("0.9.8b1", "1.0.0-rc.1"): shown with a Beta badge, and it receives betas by default.
 bool IsBetaVersion(std::string_view version);

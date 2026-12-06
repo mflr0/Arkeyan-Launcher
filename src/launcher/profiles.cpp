@@ -205,7 +205,7 @@ namespace profiles
         if (!folder.empty() && fs::exists(folder, error))
         {
             if (trash.empty())
-                fs::remove_all(folder, error);
+                datadir::RemoveTree(folder, error);
             else
             {
                 // Never deleted instead when the move fails (a file held open): the profile stays, whole.

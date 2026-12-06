@@ -52,7 +52,6 @@ namespace launcher_ui
             m_mapPort = map;
             m_active = true;
             m_pending = true;
-            m_seen = {};
             ++m_generation;
         }
         if (!m_thread.joinable())
@@ -69,7 +68,6 @@ namespace launcher_ui
             m_pending = false;
             ++m_generation;
             m_mapping = {};
-            m_seen = {};
         }
         m_wake.notify_one();
     }
@@ -77,11 +75,6 @@ namespace launcher_ui
     {
         std::lock_guard lock(m_mutex);
         return m_mapping;
-    }
-    online::stun::Result RouterLease::Seen()
-    {
-        std::lock_guard lock(m_mutex);
-        return m_seen;
     }
     bool RouterLease::Pending()
     {
@@ -131,30 +124,12 @@ namespace launcher_ui
                 else
                     SDL_Log("[online] router: port %u not opened: %s", unsigned(options.port), result.error.c_str());
             }
-            // The public addresses once per room, not at each renewal; not at all for a room already closed.
-            std::optional<online::stun::Result> found;
-            if (changed && m_lookup)
-            {
-                bool current = false;
-                {
-                    std::lock_guard check(m_mutex);
-                    current = generation == m_generation && !m_quit;
-                }
-                if (current)
-                {
-                    found = m_lookup();
-                    SDL_Log("[online] public address (STUN): IPv4 %s, IPv6 %s",
-                        found->v4.ip.empty() ? "not found" : "found", found->v6.ip.empty() ? "not found" : "found");
-                }
-            }
             lock.lock();
             if (result.ok || !mapping.ok)
                 mapping = std::move(result);
             if (generation == m_generation && !m_quit)
             {
                 m_mapping = mapping;
-                if (found)
-                    m_seen = *found;
                 m_pending = false;
             }
             renew = mapPort ? steady_clock::now() + m_renewal : steady_clock::time_point::max();

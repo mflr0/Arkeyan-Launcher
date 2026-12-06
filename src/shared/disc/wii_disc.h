@@ -3,7 +3,7 @@
 // A Wii disc read from its RVZ image: the game's partition, its files, and the check of every partition's data against
 // the disc's own hash tree. Files are listed as a disc extractor lays them out: the partition's system files under
 // sys/ (boot.bin, bi2.bin, apploader.img, main.dol, fst.bin) and its file system under files/.
-#include "shared/disc/rvz.h"
+#include "disc/rvz.h"
 #include <cstdint>
 #include <functional>
 #include <string>
