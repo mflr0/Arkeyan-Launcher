@@ -1217,6 +1217,7 @@ namespace
 }
 
 int UdpChecks();
+int PortMapChecks(); // tests/portmap_test.cpp
 
 int OnlineChecks(const std::filesystem::path& scratch)
 {
@@ -1225,6 +1226,7 @@ int OnlineChecks(const std::filesystem::path& scratch)
     CipherChecks();
     MessageChecks();
     g_failures += UdpChecks();
+    g_failures += PortMapChecks();
     LocalAddressChecks();
     ThirdEndpointChecks(scratch);
     RoomChecks();
