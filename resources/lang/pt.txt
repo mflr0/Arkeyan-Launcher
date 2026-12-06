@@ -834,6 +834,10 @@ The portal test took too long and was stopped.	O teste do portal demorou demasia
 The release {} has no {}	A versão {} não tem {}
 The test failed	O teste falhou
 The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	As vozes das armadilhas: um portal Traptanium reproduz-as, senão o computador (F3 no jogo).
+Portal sound output	Saída do som do portal
+Where the computer plays the traps' voices, such as a controller's speaker.	Onde o computador reproduz as vozes das armadilhas, como o altifalante de um comando.
+Game sound	Som do jogo
+{} (not connected)	{} (não ligado)
 The trash is empty.	O lixo está vazio.
 The update failed: {}	A atualização falhou: {}
 The wheel is full: take a figure off it first	A roda está cheia: tira primeiro uma figura dela

@@ -832,6 +832,10 @@ The portal test took too long and was stopped.	Der Portaltest hat zu lange gedau
 The release {} has no {}	Das Release {} hat kein {}
 The test failed	Der Test ist fehlgeschlagen
 The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	Die Stimmen der Fallen: Ein Traptanium-Portal spielt sie ab, sonst der Computer (F3 im Spiel).
+Portal sound output	Ausgabe für den Portalton
+Where the computer plays the traps' voices, such as a controller's speaker.	Wo der Computer die Stimmen der Fallen abspielt, etwa im Lautsprecher eines Controllers.
+Game sound	Spielton
+{} (not connected)	{} (nicht verbunden)
 The trash is empty.	Der Papierkorb ist leer.
 The update failed: {}	Update fehlgeschlagen: {}
 The wheel is full: take a figure off it first	Das Rad ist voll: Nimm zuerst eine Figur herunter

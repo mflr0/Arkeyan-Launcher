@@ -834,6 +834,10 @@ The portal test took too long and was stopped.	De portaltest duurde te lang en i
 The release {} has no {}	De release {} heeft geen {}
 The test failed	De test is mislukt
 The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	De stemmen van de Traps: een Traptanium Portal speelt ze af, anders de computer (F3 in het spel).
+Portal sound output	Uitvoer van portalgeluid
+Where the computer plays the traps' voices, such as a controller's speaker.	Waar de computer de stemmen van de Traps afspeelt, zoals de luidspreker van een controller.
+Game sound	Spelgeluid
+{} (not connected)	{} (niet aangesloten)
 The trash is empty.	De prullenbak is leeg.
 The update failed: {}	Bijwerken is mislukt: {}
 The wheel is full: take a figure off it first	Het wiel is vol: haal er eerst een figuur af

@@ -835,6 +835,10 @@ The portal test took too long and was stopped.	Portaalitesti kesti liian kauan j
 The release {} has no {}	Julkaisussa {} ei ole kohdetta {}
 The test failed	Testi epäonnistui
 The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	Ansojen äänet: Traptanium-portaali toistaa ne, muuten tietokone (F3 pelissä).
+Portal sound output	Portaalin äänen ulostulo
+Where the computer plays the traps' voices, such as a controller's speaker.	Missä tietokone toistaa ansojen äänet, esimerkiksi ohjaimen kaiuttimessa.
+Game sound	Pelin ääni
+{} (not connected)	{} (ei kytketty)
 The trash is empty.	Roskakori on tyhjä.
 The update failed: {}	Päivitys epäonnistui: {}
 The wheel is full: take a figure off it first	Pyörä on täynnä: ota ensin hahmo pois

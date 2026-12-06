@@ -456,6 +456,27 @@ namespace launcher_ui
             bool portalSound = ParseBool(SettingGet(m_config, audioSection.c_str(), "portal_sound", "1"));
             if (ui::Toggle("##portalsound", &portalSound))
                 Set(audioSection.c_str(), "portal_sound", portalSound ? "1" : "0");
+            // Where the computer plays them ([trapteam.audio] portal_sound_device): the game's sound, or an output by its
+            // name, such as a controller's speaker. The outputs are listed only while the list is open.
+            if (portalSound)
+            {
+                ui::SettingRow(Tr("Portal sound output"),
+                    Tr("Where the computer plays the traps' voices, such as a controller's speaker."));
+                const std::string saved = SettingGet(m_config, audioSection.c_str(), "portal_sound_device");
+                if (ui::BeginSelect("##portalsounddevice", saved.empty() ? Tr("Game sound") : saved.c_str()))
+                {
+                    if (ui::SelectOption(Tr("Game sound"), saved.empty()))
+                        Set(audioSection.c_str(), "portal_sound_device", "");
+                    for (const auto& [name, connected] :
+                        gamemusic::PortalSoundOutputs(saved, gamemusic::PlaybackOutputNames()))
+                    {
+                        const std::string label = connected ? name : Tf("{} (not connected)", name);
+                        if (ui::SelectOption(label.c_str(), name == saved))
+                            Set(audioSection.c_str(), "portal_sound_device", name);
+                    }
+                    ui::EndSelect();
+                }
+            }
         }
         ui::EndSettings();
     }

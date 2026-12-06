@@ -834,6 +834,10 @@ The portal test took too long and was stopped.	Portaltesten tog for lang tid og 
 The release {} has no {}	Udgivelsen {} har ingen {}
 The test failed	Testen mislykkedes
 The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	Fældernes stemmer: En Traptanium Portal afspiller dem, ellers computeren (F3 i spillet).
+Portal sound output	Udgang til portallyd
+Where the computer plays the traps' voices, such as a controller's speaker.	Hvor computeren afspiller fældernes stemmer, f.eks. en controllers højttaler.
+Game sound	Spillets lyd
+{} (not connected)	{} (ikke tilsluttet)
 The trash is empty.	Papirkurven er tom.
 The update failed: {}	Opdateringen mislykkedes: {}
 The wheel is full: take a figure off it first	Hjulet er fuldt: Tag først en figur af det
