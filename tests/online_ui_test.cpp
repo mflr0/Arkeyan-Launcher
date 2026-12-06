@@ -359,9 +359,30 @@ namespace launcher_ui
                 const auto* swap = collection::Catalogue::Get().FindGame("swapforce");
                 auto inputs = online::ReadRoomInputs(config, app.m_profiles.Active(), *swap, std::string(64, 'a'),
                     false, SessionFile(*swap), data, false);
-                Expect(inputs.player.figures.size() == 2 && inputs.localFigureFiles.size() == 2 &&
-                           inputs.localFigureFiles[0] == topPath && inputs.localFigureFiles[1] == bottomPath,
-                    "room picker and inputs preserve both halves from the selected collection");
+                // One figure of both halves, as the session reads it (PrepareSession: a seat's two slots).
+                std::ifstream topFile(top, std::ios::binary), bottomFile(bottom, std::ios::binary);
+                std::vector<uint8_t> both((std::istreambuf_iterator<char>(topFile)), {});
+                both.insert(both.end(), std::istreambuf_iterator<char>(bottomFile), {});
+                Expect(inputs.error == online::InputError::None && inputs.player.figures.size() == 1 &&
+                           inputs.player.figures[0].dump == both && both.size() == 2 * online::FigureDumpBytes &&
+                           inputs.localFigureFiles == std::vector<std::string>{ topPath },
+                    "room inputs send a swapper as one figure of both halves");
+                online::SessionPlan plan;
+                plan.host = true;
+                plan.hostPlayer = inputs.player;
+                plan.localFigureFiles = inputs.localFigureFiles;
+                GameLaunch launch;
+                std::string error;
+                const fs::path session = data / "swapper-session";
+                Expect(
+                    online::PrepareSession(*swap, plan, session, launch, error), "a room's swapper prepares a session");
+                std::ifstream portal(session / "saves" / "portal.txt");
+                const std::string seatsText((std::istreambuf_iterator<char>(portal)), {});
+                std::ifstream manifestFile(session / "session.txt");
+                const std::string manifest((std::istreambuf_iterator<char>(manifestFile)), {});
+                Expect(seatsText.find("p1-0-bottom.sky") != std::string::npos &&
+                           manifest.find("p1-0-bottom.sky|" + bottomPath + "\n") != std::string::npos,
+                    "the session seats the bottom half and writes it back to its own file");
                 Expect(!app.SetRoomSeat(1, halves.top), "guest cannot change the other seat");
                 WriteSeats(*game, SessionFile(*game), seats);
             }
@@ -839,12 +860,13 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
         const auto swapPortal = datadir::Text(scratch / "swap-portal.txt");
         Expect(launcher_ui::WriteSeats(*swap, swapPortal, swapSeats), "swapper seat fixture");
         const auto inputs = online::ReadRoomInputs(config, profile, *swap, sha, false, swapPortal, saves);
-        Expect(inputs.error == online::InputError::None && inputs.player.figures.size() == 2 &&
-                   inputs.localFigureFiles == std::vector<std::string>{ halves.top, halves.bottom } &&
-                   inputs.player.figures[0].seat == inputs.player.figures[1].seat,
-            "both swapper halves keep the player's seat and own write-back files");
+        Expect(inputs.error == online::InputError::None && inputs.player.figures.size() == 1 &&
+                   inputs.player.figures[0].dump.size() == 2 * online::FigureDumpBytes &&
+                   inputs.localFigureFiles == std::vector<std::string>{ halves.top },
+            "a swapper is one figure of both halves in the player's seat");
         online::Player decoded;
-        Expect(online::Decode(online::Encode(inputs.player), decoded) && decoded.figures.size() == 2,
+        Expect(online::Decode(online::Encode(inputs.player), decoded) && decoded.figures.size() == 1 &&
+                   decoded.figures[0].dump == inputs.player.figures[0].dump,
             "swapper room description survives the protocol");
     }
     profile.id = "room-picture";
