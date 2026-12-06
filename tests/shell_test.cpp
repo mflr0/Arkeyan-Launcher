@@ -1364,6 +1364,12 @@ namespace
         KitDownloader::Snapshot_ result = downloader.Snapshot();
         SHELL_EXPECT(result.state == KitDownloader::State::Done && result.tag == "v77.0.0" &&
                      std::filesystem::exists(result.folder / "SSABuild"));
+        // A cancel, wherever it lands (the download or the unpacking), ends as cancelled: no install starts.
+        downloader.Start("x/y", launcherTag, updates / "data5" / "kit");
+        downloader.Cancel();
+        for (int i = 0; i < 500 && downloader.Running(); i++)
+            SDL_Delay(20);
+        SHELL_EXPECT(downloader.Snapshot().state == KitDownloader::State::Cancelled);
         TestUnsetEnv("ARKEYAN_LAUNCHER_DATA");
         TestUnsetEnv("ARKEYAN_LAUNCHER_UPDATE_URL");
         printf("Updater: versions, release JSON, SHA-256 check, swap with rollback, "

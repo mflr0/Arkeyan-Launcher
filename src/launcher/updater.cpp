@@ -1051,7 +1051,8 @@ void KitDownloader::Start(
         };
         fs::path folder = DownloadKit(repo, tag, kitRoot, progress, &m_cancel, error, &releaseTag, into);
         std::lock_guard lock(m_mutex);
-        m_state.state = !folder.empty() ? State::Done : m_cancel ? State::Cancelled : State::Failed;
+        // A cancel during the unpacking ends here too: the kit stays on disk for next time, the install does not start.
+        m_state.state = m_cancel ? State::Cancelled : !folder.empty() ? State::Done : State::Failed;
         m_state.error = error;
         m_state.tag = releaseTag;
         m_state.folder = folder;
