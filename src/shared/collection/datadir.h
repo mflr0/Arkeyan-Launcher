@@ -60,9 +60,6 @@ namespace datadir
     std::string Text(const std::filesystem::path& path);
     std::filesystem::path FromText(std::string_view utf8);
 
-    // Deletes the oldest files under `folder` until what is left is at most `maxBytes`. Returns the bytes freed.
-    uint64_t TrimFolder(const std::filesystem::path& folder, uint64_t maxBytes);
-
     // --- Migration from the older layouts -----------------------------------------------------------------------------
     //
     // Before 0.3.1, the game kept its data in <roaming>/SSARecomp (and, nested, <roaming>/SSARecomp/SSARecomp),

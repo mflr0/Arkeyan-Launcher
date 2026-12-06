@@ -65,7 +65,4 @@ namespace figures
     // Name of the toy's portrait in the title's UI images ("toy_<portrait>_hud", lower case, or `image`), empty if it
     // has none. Sidekicks use their full-size counterpart's.
     std::string PortraitImageName(const ToyInfo& toy);
-
-    // File name of the starter figure for a toy: "<toy type> <name>.sky", e.g. "014 Gill Grunt.sky".
-    std::string StarterFileName(const ToyInfo& toy);
 }

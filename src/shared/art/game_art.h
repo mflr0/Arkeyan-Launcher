@@ -113,6 +113,9 @@ namespace art
     // Reads the scenes the cache does not have, one by one; stops early (and reads again next time) once `stop` is raised.
     // The number of scene files afterwards.
     int ExtractScenes(std::string_view game, const Disc& disc, const std::atomic<bool>* stop = nullptr);
+    // The scenes as <name>.png in `folder`, not cached (Arkeyan-Builder writes them for a Wii game's launcher pages): the
+    // names written.
+    std::vector<std::string> WriteScenes(std::string_view game, const Disc& disc, const std::filesystem::path& folder);
     // One of `names` at random (`random` picks), never `last` unless it is the only one; empty if `names` is.
     std::string PickScene(const std::vector<std::string>& names, std::string_view last, uint32_t random);
 
