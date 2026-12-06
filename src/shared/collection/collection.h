@@ -239,7 +239,7 @@ namespace collection
     };
     struct RealCopy
     {
-        std::string path; // the copy; empty when there is none (a bad tag, a copy another program uses, a disk error)
+        std::string path; // the copy; empty when there is none (a bad tag, a copy any game holds, a disk error)
         RealSide side = RealSide::New;
         FigureData image{}; // what the game plays (Both: the copy as it is)
         uint64_t write = 0; // bit n: block n of `image` to send to the toy

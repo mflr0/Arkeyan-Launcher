@@ -2078,6 +2078,14 @@ namespace collection
             return { path, RealSide::CopyAhead, copy, write };
         }
 
+        // Held by this process too: an emulated slot of this game plays the file, and the toy's copy would be its second
+        // writer.
+        bool InPlay(const std::string& path)
+        {
+            const LockInfo lock = GetLock(path);
+            return lock.locked && !lock.stale;
+        }
+
         // The copy of `path` and its link, checked to be the toy's and free to change.
         bool OpenRealCopy(
             const std::string& path, const FigureData& toy, FigureData& copy, RealLink& link, std::string* error)
@@ -2123,7 +2131,7 @@ namespace collection
             SetOrigin(made, "portal");
             return { made, RealSide::New, tag, 0 };
         }
-        if (GetLock(path).Busy())
+        if (InPlay(path))
             return Refuse(error, "in use by " + GetLock(path).game), RealCopy{};
         const RealDiff diff = CompareReal(toy, copy, link);
         if (diff.both != 0 || (diff.toy != 0 && diff.copy != 0))
@@ -2142,6 +2150,8 @@ namespace collection
     {
         FigureData copy;
         RealLink link;
+        if (InPlay(path))
+            return Refuse(error, "in use by " + GetLock(path).game), RealCopy{};
         if (!OpenRealCopy(path, toy, copy, link, error))
             return {};
         return keepToy ? KeepToy(path, toy, copy, error)
