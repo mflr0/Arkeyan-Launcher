@@ -631,6 +631,7 @@ namespace launcher_ui
                 if (!m_online.lastCode.empty())
                     Toast(Tr("The room code changed: copy it again."));
                 m_online.lastCode = invite.code;
+                m_online.lobby.Published(invite.code);
             }
         }
 

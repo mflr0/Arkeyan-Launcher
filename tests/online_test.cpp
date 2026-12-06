@@ -920,6 +920,19 @@ namespace
         {
             Room room;
             ONLINE_EXPECT(room.Open());
+            room.host.Published(
+                EncodeRoomCode(std::array{ net::Endpoint{ "127.0.0.1", room.port } }, room.host.Secret()));
+            const uint64_t start = room.now;
+            room.Join(room.guest, true);
+            ONLINE_EXPECT(room.Until([&] { return room.guest.Get().state == State::Ended; }));
+            ONLINE_EXPECT(room.guest.Get().error == Error::WrongCode && room.now - start < 1000);
+            ONLINE_EXPECT(room.host.Get().state == State::Waiting);
+            room.Join(room.guest);
+            ONLINE_EXPECT(room.Until([&] { return room.guest.Get().state == State::InRoom; }));
+        }
+        {
+            Room room;
+            ONLINE_EXPECT(room.Open());
             Hello other = SampleHello();
             other.xexSha256 = std::string(64, 'b');
             room.Join(room.guest, false, other);

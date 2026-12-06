@@ -5,6 +5,20 @@
 
 namespace online
 {
+    namespace
+    {
+        // Constant time, so a forger cannot learn a tag byte by byte.
+        bool SameTag(std::span<const uint8_t> expected, std::span<const uint8_t> got)
+        {
+            if (expected.size() < got.size())
+                return false;
+            uint8_t different = 0;
+            for (size_t i = 0; i < got.size(); ++i)
+                different |= expected[i] ^ got[i];
+            return different == 0;
+        }
+    }
+
     Punch::Punch(uint64_t secret, bool host, uint64_t now, Send send, Tunnel tunnel)
         : m_host(host), m_started(now), m_next(now), m_send(std::move(send)), m_tunnel(std::move(tunnel))
     {
@@ -56,20 +70,74 @@ namespace online
             return;
         for (const auto& [endpoint, since] : m_candidates)
             if (now - since < TimeoutMs)
+            {
                 Emit(endpoint, 1, {});
+                // Beside the probe, not in it: an older host drops this one and still answers the probe.
+                if (!m_host && !m_rooms.empty())
+                {
+                    Writer w;
+                    w.U32(0x33504b41);
+                    w.U8(6);
+                    w.U8(0);
+                    w.Raw(m_nonce);
+                    w.U64(m_rooms.front());
+                    const auto tag = HmacSha256(m_key, w.Bytes());
+                    w.Raw(std::span(tag).first(TagBytes));
+                    m_send(endpoint, w.Bytes());
+                }
+            }
         m_next = now + EveryMs;
+    }
+
+    // The guest's code names this room (6, 46 bytes) and its tag fails: the host refuses (7, 22 bytes), keyed by the
+    // guest's own nonce and that room's id. Nothing in it comes from the secret, so it gives no offline guess, and it is
+    // smaller than the ask and goes only to its sender, so it cannot amplify.
+    bool Punch::WrongCode(const net::Endpoint& from, std::span<const uint8_t> packet, uint64_t now)
+    {
+        Reader r(packet);
+        if (r.U32() != 0x33504b41)
+            return false;
+        const uint8_t type = r.U8(), role = r.U8();
+        const auto refusal = [](const SessionKey& nonce, uint64_t room) {
+            Writer w;
+            w.U32(0x33504b41);
+            w.U8(7);
+            w.U8(1);
+            w.U64(room);
+            const auto tag = HmacSha256(nonce, w.Bytes());
+            std::vector<uint8_t> out(w.Bytes().begin(), w.Bytes().begin() + 6);
+            out.insert(out.end(), tag.begin(), tag.begin() + TagBytes);
+            return out;
+        };
+        if (m_host && type == 6 && role == 0 && packet.size() == 46)
+        {
+            SessionKey nonce{};
+            r.Raw(nonce);
+            const uint64_t room = r.U64();
+            if (!SameTag(HmacSha256(m_key, packet.first(30)), packet.subspan(30)) &&
+                std::find(m_rooms.begin(), m_rooms.end(), room) != m_rooms.end())
+                m_send(from, refusal(nonce, room));
+            return true;
+        }
+        if (!m_host && type == 7 && role == 1 && packet.size() == 22)
+        {
+            // Several, so that one ask damaged on the way (its tag then fails too) does not end the join.
+            if (!m_rooms.empty() && !Connected() && !Expired(now) &&
+                SameTag(refusal(m_nonce, m_rooms.front()), packet) && ++m_wrongCodes == 3)
+                m_refused = ByeReason::Code;
+            return true;
+        }
+        return false;
     }
 
     bool Punch::Receive(const net::Endpoint& from, std::span<const uint8_t> packet, uint64_t now, ByeReason refusal)
     {
+        if (packet.size() == 46 || packet.size() == 22)
+            return WrongCode(from, packet, now);
         if (packet.size() != 54)
             return false;
         const auto body = packet.first(38);
-        const auto tag = HmacSha256(m_key, body);
-        uint8_t different = 0;
-        for (size_t i = 0; i < TagBytes; ++i)
-            different |= tag[i] ^ packet[38 + i];
-        if (different)
+        if (!SameTag(HmacSha256(m_key, body), packet.subspan(38)))
             return false;
         Reader r(body);
         if (r.U32() != 0x33504b41)

@@ -11,5 +11,8 @@ namespace online
 {
     // Numeric addresses keep joining independent of DNS and of the host's interface names.
     std::string EncodeRoomCode(std::span<const net::Endpoint> endpoints, uint64_t secret);
+    // A digest of a code's addresses, the part that is not secret: the same for every secret, so an old code of a room
+    // still names it.
+    uint64_t RoomId(std::span<const net::Endpoint> endpoints);
     bool DecodeRoomCode(std::string_view text, std::vector<net::Endpoint>& endpoints, uint64_t& secret);
 }

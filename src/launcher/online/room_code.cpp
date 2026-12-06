@@ -87,6 +87,22 @@ namespace online
         return code;
     }
 
+    uint64_t RoomId(std::span<const net::Endpoint> endpoints)
+    {
+        Writer w;
+        for (const auto& endpoint : endpoints)
+        {
+            w.Text(endpoint.ip);
+            w.U16(endpoint.port);
+        }
+        constexpr std::string_view label = "arkeyan room id";
+        const auto digest = HmacSha256({ reinterpret_cast<const uint8_t*>(label.data()), label.size() }, w.Bytes());
+        uint64_t id = 0;
+        for (size_t i = 0; i < 8; ++i)
+            id = (id << 8) | digest[i];
+        return id;
+    }
+
     bool DecodeRoomCode(std::string_view text, std::vector<net::Endpoint>& endpoints, uint64_t& secret)
     {
         std::vector<bool> bits;
