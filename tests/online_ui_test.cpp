@@ -974,7 +974,7 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
             SDL_Delay(1);
         return condition();
     };
-    std::atomic<int> maps = 0, unmaps = 0, lookups = 0;
+    std::atomic<int> maps = 0, unmaps = 0;
     std::atomic<bool> udpOnly = true;
     {
         launcher_ui::RouterLease lease(
@@ -987,15 +987,9 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
                 mapping.externalPort = options.port;
                 return mapping;
             },
-            [&](const auto&, const auto&) { ++unmaps; }, std::chrono::milliseconds(20),
-            [&] {
-                ++lookups;
-                return online::stun::Result{ { "198.51.100.7", 0 }, { "2001:db8::7", 0 } };
-            });
+            [&](const auto&, const auto&) { ++unmaps; }, std::chrono::milliseconds(20));
         lease.Open(47640);
         Expect(wait([&] { return maps >= 2 && lease.Get().ok; }), "router lease is renewed on its worker");
-        Expect(lookups == 1 && lease.Seen().v4.ip == "198.51.100.7" && lease.Seen().v6.ip == "2001:db8::7",
-            "the public addresses are asked once per room, not at each renewal");
         lease.Close();
         Expect(wait([&] { return unmaps == 1; }), "closing room removes the lease");
     }
@@ -1020,7 +1014,7 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
                 mapping.externalPort = options.port;
                 return mapping;
             },
-            [](const auto&, const auto&) {}, std::chrono::milliseconds(20), [] { return online::stun::Result{}; });
+            [](const auto&, const auto&) {}, std::chrono::milliseconds(20));
         lease.Open(47640);
         {
             std::unique_lock lock(renewMutex);
@@ -1049,12 +1043,7 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
                 mapping.ok = true;
                 return mapping;
             },
-            [&](const auto&, const auto&) { ++unmaps; }, std::chrono::hours(1),
-            [&] {
-                ++lookups;
-                return online::stun::Result{};
-            });
-        lookups = 0;
+            [&](const auto&, const auto&) { ++unmaps; }, std::chrono::hours(1));
         lease.Open(47640);
         {
             std::unique_lock lock(gateMutex);
@@ -1069,7 +1058,6 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
         gate.notify_one();
         Expect(wait([&] { return unmaps == 1; }), "late router result is removed after leaving");
         Expect(!lease.Get().ok && !lease.Pending(), "late result cannot reopen the room");
-        Expect(lookups == 0, "a room closed while the router answers asks no public address");
     }
     {
         maps = 0;
@@ -1078,11 +1066,10 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
                 ++maps;
                 return netplay::portmap::Mapping{};
             },
-            [](const auto&, const auto&) {}, std::chrono::hours(1),
-            [] { return online::stun::Result{ { "198.51.100.7", 0 }, {} }; });
+            [](const auto&, const auto&) {}, std::chrono::hours(1));
         lease.Open(47640, false);
-        Expect(wait([&] { return !lease.Pending() && lease.Seen().v4.ip == "198.51.100.7"; }) && maps == 0,
-            "with automatic opening off, the router is not asked but the public address is");
+        Expect(
+            wait([&] { return !lease.Pending(); }) && maps == 0, "with automatic opening off, the router is not asked");
     }
     {
         using Reach = launcher_ui::Invite::Reach;
