@@ -89,6 +89,13 @@ namespace gamemusic
     // physical ids and names; 0 when every output is a portal's.
     bool IsPortalOutput(const std::string& name);
     uint32_t ChooseOutput(const std::string& defaultName, const std::vector<std::pair<uint32_t, std::string>>& outputs);
+    // Trap Team's portal sound output (its settings page, the game's [trapteam.audio] portal_sound_device): every output
+    // but a portal's, once each, in the system's order, then `saved` while it is not connected (false), so the choice
+    // stays while a controller is unplugged.
+    std::vector<std::pair<std::string, bool>> PortalSoundOutputs(
+        const std::string& saved, const std::vector<std::string>& outputs);
+    // The names of the system's playback outputs now (opens SDL's audio the first time).
+    std::vector<std::string> PlaybackOutputNames();
 
     class Player
     {

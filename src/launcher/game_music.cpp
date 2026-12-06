@@ -289,6 +289,40 @@ namespace gamemusic
         return 0;
     }
 
+    std::vector<std::pair<std::string, bool>> PortalSoundOutputs(
+        const std::string& saved, const std::vector<std::string>& outputs)
+    {
+        std::vector<std::pair<std::string, bool>> listed;
+        bool savedListed = saved.empty();
+        for (const std::string& name : outputs)
+        {
+            if (IsPortalOutput(name) ||
+                std::any_of(listed.begin(), listed.end(), [&](const auto& seen) { return seen.first == name; }))
+                continue;
+            listed.emplace_back(name, true);
+            savedListed |= name == saved;
+        }
+        if (!savedListed)
+            listed.emplace_back(saved, false);
+        return listed;
+    }
+
+    std::vector<std::string> PlaybackOutputNames()
+    {
+        std::vector<std::string> names;
+        if (!SDL_WasInit(SDL_INIT_AUDIO) && !SDL_InitSubSystem(SDL_INIT_AUDIO))
+            return names;
+        int count = 0;
+        if (SDL_AudioDeviceID* ids = SDL_GetAudioPlaybackDevices(&count))
+        {
+            for (int i = 0; i < count; i++)
+                if (const char* name = SDL_GetAudioDeviceName(ids[i]))
+                    names.push_back(name);
+            SDL_free(ids);
+        }
+        return names;
+    }
+
     namespace
     {
         std::string DefaultOutputName()

@@ -299,6 +299,10 @@ Volume	Volume
 The game's volume (F3 in game).	Le volume du jeu (F3 en jeu).
 Portal sound	Son du portail
 The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	Les voix des pièges : un portail Traptanium les joue, sinon l'ordinateur (F3 en jeu).
+Portal sound output	Sortie du son du portail
+Where the computer plays the traps' voices, such as a controller's speaker.	Où l'ordinateur joue les voix des pièges, par exemple le haut-parleur d'une manette.
+Game sound	Son du jeu
+{} (not connected)	{} (non connecté)
 FSR 3	FSR 3
 AMD upscaling: faster, nearly as sharp (F3 in game).	Mise à l'échelle AMD : plus rapide, presque aussi net (F3 en jeu).
 FSR 3 quality	Qualité FSR 3

@@ -672,7 +672,9 @@ GitHub issue) and the GitHub link bottom right. The launcher's own language is i
      the game or a Toy Box key has the same key, with a dot and a reset arrow when the game sets its
      own, and **Reset to defaults** (held). The game's own lines, `[<game>.input]`, over the global `[input]` (docs/settings.md,
      "The global layout and each game's keys", which also lists each game's rows and where their names come from).
-   - Sound and language, Sound: volume, speakers (Auto, Stereo, 5.1) and Trap Team's portal sound, `[<game>.audio]` (docs/settings.md).
+   - Sound and language, Sound: volume, speakers (Auto, Stereo, 5.1) and Trap Team's portal sound, with its output while it is on
+     (Game sound, then the system's outputs but a portal's; a saved one unplugged shows "(not connected)"), `[<game>.audio]`
+     (docs/settings.md).
    - Sound and language, Language: game text and game voices (`[<game>] language`, `voice_language`). Giants' disc has twelve languages for both (English,
      French, German, Spanish, Latin-American Spanish `es-419`, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish) and its
      voices default to **Same as text** (an empty `voice_language`); Spyro's Adventure has ten, its voices default to English; Swap Force's

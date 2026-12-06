@@ -488,6 +488,20 @@ namespace
         MUSIC_EXPECT(ChooseOutput("Speakers (Skylanders Portal)", outputs) == 2); // the portal became the default
         MUSIC_EXPECT(ChooseOutput("Headphones (USB Audio)", outputs) == 6);
         MUSIC_EXPECT(ChooseOutput("Speakers (Skylanders Portal)", { { 4, "Speakers (Skylanders Portal)" } }) == 0);
+
+        // Trap Team's portal sound output: every output but a portal's, once each, and the saved one last while it is
+        // not connected (true: connected).
+        using Listed = std::vector<std::pair<std::string, bool>>;
+        const std::vector<std::string> names = { "Speakers (Realtek(R) Audio)", "Speakers (Skylanders Portal)",
+            "Speakers (Wireless Controller)", "Speakers (Wireless Controller)" };
+        const Listed connected = { { "Speakers (Realtek(R) Audio)", true },
+            { "Speakers (Wireless Controller)", true } };
+        MUSIC_EXPECT(gamemusic::PortalSoundOutputs("", names) == connected);
+        MUSIC_EXPECT(gamemusic::PortalSoundOutputs("Speakers (Wireless Controller)", names) == connected);
+        Listed away = connected;
+        away.push_back({ "Headset (Wireless Controller)", false });
+        MUSIC_EXPECT(gamemusic::PortalSoundOutputs("Headset (Wireless Controller)", names) == away);
+        MUSIC_EXPECT(gamemusic::PortalSoundOutputs("", {}).empty());
     }
 }
 

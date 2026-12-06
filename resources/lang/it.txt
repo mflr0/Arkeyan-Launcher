@@ -834,6 +834,10 @@ The portal test took too long and was stopped.	La prova del portale ha richiesto
 The release {} has no {}	La versione {} non ha {}
 The test failed	Prova non riuscita
 The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	Le voci delle Trappole: le riproduce un portale Traptanium, altrimenti il computer (F3 nel gioco).
+Portal sound output	Uscita del suono del portale
+Where the computer plays the traps' voices, such as a controller's speaker.	Dove il computer riproduce le voci delle Trappole, ad esempio l'altoparlante di un controller.
+Game sound	Suono del gioco
+{} (not connected)	{} (non collegato)
 The trash is empty.	Il cestino è vuoto.
 The update failed: {}	Aggiornamento non riuscito: {}
 The wheel is full: take a figure off it first	La ruota è piena: togli prima una figura
