@@ -201,6 +201,8 @@ int main(int argc, char** argv)
     fflush(stdout);
     if (getenv("FAKE_ARKEYAN_BUILDER_HOLD") != NULL)
         SLEEP_MS((int)(atof(getenv("FAKE_ARKEYAN_BUILDER_HOLD")) * 1000));
+    if (getenv("FAKE_ARKEYAN_BUILDER_MOVIES_SHORT") != NULL)
+        printf("@warn movies-incomplete\n");
     printf("@log finished\n");
 
     char path[4096];

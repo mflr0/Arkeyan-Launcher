@@ -823,16 +823,10 @@ void GameInstaller::Join()
 InstallProgress GameInstaller::Snapshot(size_t logTail)
 {
     std::lock_guard lock(m_mutex);
-    InstallProgress copy;
-    copy.state = m_progress.state;
-    copy.steps = m_progress.steps;
-    copy.done = m_progress.done;
-    copy.total = m_progress.total;
-    copy.error = m_progress.error;
-    copy.startFailed = m_progress.startFailed;
-    copy.runtime = m_progress.runtime;
-    copy.action = m_progress.action;
-    copy.hdTextures = m_progress.hdTextures;
+    // Every field but the log, which can be long: only its last lines are copied.
+    std::vector<std::string> log = std::move(m_progress.log);
+    InstallProgress copy = m_progress;
+    m_progress.log = std::move(log);
     copy.logLines = m_progress.log.size();
     size_t first = m_progress.log.size() - std::min(logTail, m_progress.log.size());
     copy.log.assign(m_progress.log.begin() + first, m_progress.log.end());
