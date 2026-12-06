@@ -10,7 +10,7 @@
 #include "launcher/profiles.h"
 #include "shared/dir_list.h"
 #include "shared/collection/file_list.h"
-#include "shared/mini_json.h"
+#include "shared/collection/json.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cctype>
@@ -341,35 +341,34 @@ bool IsBetaVersion(std::string_view version)
 
 namespace
 {
-    void ReadRelease(const JsonValue& root, ReleaseInfo& release)
+    void ReadRelease(const collection::Json& root, ReleaseInfo& release)
     {
         release = {};
-        release.tag = root["tag_name"].Str();
-        release.name = root["name"].Str();
-        release.notes = root["body"].Str();
-        release.pageUrl = root["html_url"].Str();
-        release.prerelease = root["prerelease"].boolean;
-        const JsonValue& assets = root["assets"];
-        for (size_t i = 0; assets.IsArray() && i < assets.array.size(); i++)
-            release.assets.push_back({ assets[i]["name"].Str(), assets[i]["browser_download_url"].Str(),
-                uint64_t(assets[i]["size"].number) });
+        release.tag = root["tag_name"].AsString();
+        release.name = root["name"].AsString();
+        release.notes = root["body"].AsString();
+        release.pageUrl = root["html_url"].AsString();
+        release.prerelease = root["prerelease"].AsBool();
+        for (const collection::Json& asset : root["assets"].Items())
+            release.assets.push_back({ asset["name"].AsString(), asset["browser_download_url"].AsString(),
+                uint64_t(asset["size"].AsNumber()) });
     }
 }
 
 bool ParseRelease(const std::string& json, ReleaseInfo& release, std::string* error)
 {
-    JsonValue root;
+    collection::Json root;
     std::string parseError;
-    if (!ParseJson(json, root, &parseError))
+    if (!collection::Json::Parse(json, root, parseError))
     {
         if (error != nullptr)
             *error = Tf("The answer isn't valid JSON ({})", parseError);
         return false;
     }
-    if (root["tag_name"].Str().empty())
+    if (root["tag_name"].AsString().empty())
     {
         if (error != nullptr)
-            *error = root["message"].IsString() ? Tf("GitHub says: {}", root["message"].Str())
+            *error = root["message"].IsString() ? Tf("GitHub says: {}", root["message"].AsString())
                                                 : std::string(Tr("The answer has no release in it"));
         return false;
     }
@@ -380,9 +379,9 @@ bool ParseRelease(const std::string& json, ReleaseInfo& release, std::string* er
 bool ParseReleaseList(const std::string& json, std::vector<ReleaseInfo>& releases, std::string* error)
 {
     releases.clear();
-    JsonValue root;
+    collection::Json root;
     std::string parseError;
-    if (!ParseJson(json, root, &parseError))
+    if (!collection::Json::Parse(json, root, parseError))
     {
         if (error != nullptr)
             *error = Tf("The answer isn't valid JSON ({})", parseError);
@@ -391,16 +390,16 @@ bool ParseReleaseList(const std::string& json, std::vector<ReleaseInfo>& release
     if (!root.IsArray())
     {
         if (error != nullptr)
-            *error = root["message"].IsString() ? Tf("GitHub says: {}", root["message"].Str())
+            *error = root["message"].IsString() ? Tf("GitHub says: {}", root["message"].AsString())
                                                 : std::string(Tr("The answer has no release in it"));
         return false;
     }
-    for (size_t i = 0; i < root.array.size(); i++)
+    for (const collection::Json& item : root.Items())
     {
-        if (root[i]["tag_name"].Str().empty() || root[i]["draft"].boolean)
+        if (item["tag_name"].AsString().empty() || item["draft"].AsBool())
             continue;
         ReleaseInfo release;
-        ReadRelease(root[i], release);
+        ReadRelease(item, release);
         releases.push_back(std::move(release));
     }
     return true;

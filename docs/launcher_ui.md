@@ -33,8 +33,7 @@ component has becomes a component (or an option of one) first, with its states d
   pages, disc verification and the screenshot tests.
 - `src/launcher/install_checklist.{h,cpp}`, `ui/install_page.cpp` - the install card (docs/install.md);
   `game_run.{h,cpp}`, `ui/support_page.cpp` - game logs, the crash dialog, the portal test (docs/support.md);
-  `updater.{h,cpp}`, `ui/update_page.cpp` - updates, the banner and Help's About (docs/updates.md);
-  `shared/mini_json.{h,cpp}` - the JSON reader for GitHub's answer.
+  `updater.{h,cpp}`, `ui/update_page.cpp` - updates, the banner and Help's About (docs/updates.md).
 - `src/launcher/ui/collection_*.{h,cpp}` - the collection page on the shared library: the portal at the next start, the bar, the shelf, the figure sheet, Add a figure, Manage (`docs/collection_ui.md`).
 - `src/launcher/ui/game_look.cpp` - the game page in each game's own look: the main action's options (`DrawMainAction`), the logo's
   arrival (`LogoDrop`, `DrawHeroLogo`), the disc's pictures as textures (`LoadArt`, `CachedArt`), `SystemReducesMotion`.

@@ -265,7 +265,6 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/report.cpp
     src/launcher/problem_report.cpp
     src/launcher/updater.cpp
-    src/shared/mini_json.cpp
     src/shared/toybox_link.cpp
     src/shared/toybox_socket.cpp
     src/launcher/toybox_link_client.cpp
