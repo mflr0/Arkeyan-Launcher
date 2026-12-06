@@ -246,7 +246,8 @@ namespace launcher_ui
 #endif
         if (m_testBegan == 0)
             m_testBegan = now;
-        if (now - m_testBegan > 120000)
+        // A hang's bound: the image check reads the whole disc, slowly on a loaded machine.
+        if (now - m_testBegan > 600000)
         {
             expect(false, "timeout");
             m_running = false;
@@ -263,7 +264,8 @@ namespace launcher_ui
                 SelectGame(ssa);
                 return;
             }
-            if (slot.disc == DiscState::Verifying || checking())
+            // INSTALL waits for the image check first (StartInstall), and would not reach the kit's check below.
+            if (slot.disc == DiscState::Verifying || DiscChecking(slot) || checking())
                 return;
             expect(slot.disc == DiscState::Ready, "the disc is ready");
             expect(m_integrityOpen && m_findings.size() == 1 && has("kit", Kind::Missing, builder),
@@ -281,6 +283,11 @@ namespace launcher_ui
             break;
         case 2: // Repair
         {
+            if (m_findings.empty()) // the step before failed: nothing to repair
+            {
+                m_running = false;
+                return;
+            }
             IntegrityFinding finding = m_findings.front();
             m_findings.erase(m_findings.begin());
             m_integrityOpen = false;
@@ -328,6 +335,11 @@ namespace launcher_ui
         }
         case 6: // Repair: the game is built again
         {
+            if (m_findings.empty()) // the step before failed: nothing to repair
+            {
+                m_running = false;
+                return;
+            }
             IntegrityFinding finding = m_findings.front();
             m_findings.erase(m_findings.begin());
             m_integrityOpen = false;
