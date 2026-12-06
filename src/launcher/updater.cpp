@@ -1365,17 +1365,31 @@ void UpdateManager::UpdateLauncher()
             m_state.error.clear();
             m_state.note.clear();
         }
-        if (downgrade)
-        {
+        fs::path self = LauncherSelf();
+#if defined(__APPLE__)
+        const bool inPlace = !self.empty();
+#else
+        // A folder the player can't write to (Program Files, /opt): the download could not even land there.
+        const bool inPlace = !self.empty() && Writable(self.parent_path());
+#endif
+        auto copyData = [&] {
+            if (!downgrade)
+                return true;
             SetPhase(Phase::Copying, "launcher");
             std::string error;
             const std::string version = release.tag.starts_with("v") ? release.tag.substr(1) : release.tag;
             if (!CopyDowngradeData(DowngradeDataPaths(), version, error))
             {
                 Fail(error);
-                m_busy = false;
-                return;
+                return false;
             }
+            return true;
+        };
+        // Replaced in place, the data is copied once the download is checked: a failed one leaves no copy behind.
+        if (!inPlace && !copyData())
+        {
+            m_busy = false;
+            return;
         }
         auto prepareKits = [&] {
             std::string error;
@@ -1394,11 +1408,10 @@ void UpdateManager::UpdateLauncher()
                                    ? std::min(1.0f, float(double(bytes) / double(asset->size)))
                                    : -1.0f;
         };
-        fs::path self = LauncherSelf();
         std::error_code fsError;
         SetPhase(Phase::Downloading, "launcher");
 #if defined(__APPLE__)
-        if (self.empty())
+        if (!inPlace)
         {
             // The app can't be replaced where it is: the disk image, opened for the player to drag from.
             std::string error;
@@ -1417,7 +1430,7 @@ void UpdateManager::UpdateLauncher()
             return;
         }
 #else
-        if (self.empty())
+        if (!inPlace)
         {
             if (!prepareKits())
             {
@@ -1445,6 +1458,7 @@ void UpdateManager::UpdateLauncher()
         SetPhase(Phase::Installing, "launcher");
         fs::path fresh = file;
 #if defined(__APPLE__)
+        fs::remove_all(folder / "app", fsError); // an earlier try's bundle: never mixed with this one
         if (!ExtractZip(file, folder / "app", error))
         {
             fs::remove_all(folder, fsError);
@@ -1471,12 +1485,13 @@ void UpdateManager::UpdateLauncher()
         fs::permissions(fresh, fs::perms::owner_exec | fs::perms::group_exec | fs::perms::others_exec,
             fs::perm_options::add, fsError);
 #endif
-        if (!prepareKits())
+        if (!copyData() || !prepareKits())
         {
             fs::remove_all(folder, fsError);
             m_busy = false;
             return;
         }
+        SetPhase(Phase::Installing, "launcher");
         bool ok = ReplaceInPlace(self, fresh, error);
         if (ok)
         {
@@ -1486,7 +1501,10 @@ void UpdateManager::UpdateLauncher()
             m_state.launcherNewer = false;
         }
         else
+        {
+            fs::remove_all(folder, fsError);
             Fail(error);
+        }
         m_busy = false;
     });
 }
