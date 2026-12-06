@@ -31,6 +31,7 @@ namespace online
         m_status.host = true;
         m_wrongProofs.clear();
         m_refuseUntil = 0;
+        m_rooms.clear();
         m_secret = options.secret & 0xFFFFFFFFFFull;
         while (m_secret == 0)
         {
@@ -97,6 +98,8 @@ namespace online
         m_punch = std::make_unique<Punch>(
             m_secret, false, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
             [this](const auto& to) { return m_io->Tunnel(to); });
+        m_rooms = { RoomId(endpoints) };
+        m_punch->Rooms(m_rooms);
         m_punch->Add(endpoints, Now());
         m_status.state = State::Connecting;
         m_startedAt = Now();
@@ -246,7 +249,24 @@ namespace online
         m_punch = std::make_unique<Punch>(
             m_secret, true, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
             [this](const auto& to) { return m_io->Tunnel(to); });
+        m_punch->Rooms(m_rooms);
         m_discovery.Start(m_hostOptions.discover);
+    }
+
+    void Lobby::Published(std::string_view code)
+    {
+        std::vector<net::Endpoint> endpoints;
+        uint64_t secret = 0;
+        if (!m_status.host || !DecodeRoomCode(code, endpoints, secret) || secret != m_secret)
+            return;
+        const uint64_t id = RoomId(endpoints);
+        if (std::find(m_rooms.begin(), m_rooms.end(), id) != m_rooms.end())
+            return;
+        if (m_rooms.size() >= 16)
+            m_rooms.erase(m_rooms.begin());
+        m_rooms.push_back(id);
+        if (m_punch)
+            m_punch->Rooms(m_rooms);
     }
 
     void Lobby::Fail(Error error, Mismatch mismatch)
@@ -705,9 +725,11 @@ namespace online
             if (m_stream && from == m_status.endpoint)
                 m_stream->Receive(packet, now);
         }
-        if (m_punch->Refused() != ByeReason(0))
+        if (const ByeReason refused = m_punch->Refused(); refused != ByeReason(0))
         {
-            End(m_punch->Refused() == ByeReason::Full ? Error::RoomFull : Error::TooManyCodes);
+            End(refused == ByeReason::Full   ? Error::RoomFull
+                : refused == ByeReason::Code ? Error::WrongCode
+                                             : Error::TooManyCodes);
             return;
         }
         if (!m_stream)

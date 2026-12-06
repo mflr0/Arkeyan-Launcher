@@ -219,6 +219,88 @@ namespace
         Expect(!fresh.Receive(hostEndpoints[0], oldAnswer, 10001), "late punch rejected");
     }
 
+    // A wrong secret is told at once, only by the host of the code's room, with nothing to amplify.
+    void WrongCodeChecks()
+    {
+        using namespace online;
+        const net::Endpoint lan{ "192.168.1.10", 41000 }, guestEndpoint{ "192.168.1.20", 42000 };
+        const std::vector<net::Endpoint> code{ { "198.51.100.8", 41000 }, lan }, other{ { "203.0.113.9", 41000 }, lan };
+        const uint64_t room = RoomId(code);
+        std::vector<net::Endpoint> decoded;
+        uint64_t secret = 0;
+        Expect(DecodeRoomCode(EncodeRoomCode(code, 0x1111111111), decoded, secret) && RoomId(decoded) == room &&
+                   RoomId(other) != room,
+            "a room's id comes from its addresses only, so an old code of that host names it too");
+        struct Result
+        {
+            bool connected = false;
+            ByeReason refused{};
+            uint64_t at = 0;
+            size_t asks = 0, answers = 0, largest = 0;
+            bool elsewhere = false;
+            std::vector<uint8_t> refusal;
+        };
+        // An old guest sends no room id, and a host that shows no code (or an old one) refuses nothing.
+        const auto run = [&](uint64_t guestSecret, std::vector<uint64_t> guestRooms, std::vector<uint64_t> hostRooms) {
+            Result result;
+            std::vector<std::pair<bool, std::vector<uint8_t>>> wire;
+            Punch host(7, true, 0, [&](const auto& to, auto bytes) {
+                ++result.answers;
+                result.largest = std::max(result.largest, bytes.size());
+                result.elsewhere |= to != guestEndpoint;
+                if (bytes.size() == 22)
+                    result.refusal.assign(bytes.begin(), bytes.end());
+                wire.push_back({ false, { bytes.begin(), bytes.end() } });
+            });
+            Punch guest(guestSecret, false, 0, [&](const auto&, auto bytes) {
+                result.asks += bytes.size() == 46;
+                wire.push_back({ true, { bytes.begin(), bytes.end() } });
+            });
+            host.Rooms(hostRooms);
+            guest.Rooms(guestRooms);
+            guest.Add({ lan }, 0);
+            for (uint64_t now = 0;
+                now <= Punch::TimeoutMs && !(guest.Connected() && host.Connected()) && guest.Refused() == ByeReason(0);
+                now += 10)
+            {
+                result.at = now;
+                guest.Poll(now);
+                host.Poll(now);
+                auto packets = std::move(wire);
+                wire.clear();
+                for (const auto& [toHost, bytes] : packets)
+                    if (toHost)
+                        host.Receive(guestEndpoint, bytes, now);
+                    else
+                        guest.Receive(lan, bytes, now);
+            }
+            result.connected = guest.Connected() && host.Connected();
+            result.refused = guest.Refused();
+            return result;
+        };
+        const auto right = run(7, { room }, { room });
+        Expect(right.connected && right.refused == ByeReason(0), "the right secret connects and is never refused");
+        const auto wrong = run(8, { room }, { RoomId(other), room });
+        Expect(!wrong.connected && wrong.refused == ByeReason::Code && wrong.at < 500,
+            "a wrong secret for this room is refused within half a second");
+        Expect(wrong.largest == 22 && !wrong.elsewhere && wrong.answers <= wrong.asks,
+            "a refusal is smaller than the ask, one per ask, to its sender only");
+        const auto stranger = run(8, { room }, { RoomId(other) });
+        Expect(!stranger.connected && stranger.refused == ByeReason(0) && stranger.answers == 0,
+            "another room's host at the same address stays silent");
+        const auto oldGuest = run(7, {}, { room });
+        Expect(oldGuest.connected && oldGuest.asks == 0, "an older guest's probe still connects");
+        const auto oldWrong = run(8, {}, { room });
+        Expect(!oldWrong.connected && oldWrong.refused == ByeReason(0) && oldWrong.answers == 0,
+            "an older guest with a wrong secret gets no answer, as before");
+        Punch another(8, false, 0, [](const auto&, auto) {});
+        another.Rooms({ room });
+        for (int i = 0; i < 5; ++i)
+            another.Receive(lan, wrong.refusal, 0);
+        Expect(!wrong.refusal.empty() && another.Refused() == ByeReason(0),
+            "a refusal bound to another guest's nonce is ignored");
+    }
+
     // Teredo and 6to4 addresses, and the guest's head start for a direct path over a tunnel that answers first.
     void TunnelChecks()
     {
@@ -396,6 +478,7 @@ int UdpChecks()
     failures = 0;
     StreamChecks();
     PunchChecks();
+    WrongCodeChecks();
     TunnelChecks();
     ConfirmChecks();
     DiscoveryChecks();

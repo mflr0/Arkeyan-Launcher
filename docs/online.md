@@ -87,7 +87,13 @@ the ChaCha20 block counter starts at 1. A sequence must be exactly the next one;
 The host counts failed proofs in a sliding 60-second window. The fifth starts a 30-second pause for all new guests,
 including guests with a correct code, with a refusal notice in the room. Existing size, player, seat and save checks
 still apply. A rejected guest leaves the host's room open. Full-room and paused-room refusals are authenticated punch replies, bound to the guest's nonce. A code with a different
-secret is ignored before a stream exists; the guest then gets the help card of a room that didn't answer. Failed proofs after a valid punch
+secret is refused before a stream exists only by the host of that code's room: beside each probe the guest sends an ask
+(type 6, 46 bytes) with `RoomId`, a digest of the code's addresses (the part that is not secret, the same for an old code
+of that host), tagged like the probe. A host whose own shown codes (`Lobby::Published`) have that id and whose tag check
+fails answers type 7 (22 bytes, to the sender only): a tag keyed by the guest's nonce over the id, nothing from the
+secret, so no offline guess and no amplification. Another launcher at the same LAN address has another id and stays
+silent; an older host drops the ask and answers the probe. After three refusals the guest ends with WrongCode (about
+300 ms); otherwise it gets the help card of a room that didn't answer after ten seconds. Failed proofs after a valid punch
 still count toward the pause. After the hellos every frame requires authentication and encryption.
 
 | Type | Value | Payload and purpose |
@@ -328,7 +334,8 @@ loopback peers, port mapping against local fixtures, room codes (every length, l
 and session preparation and write-back. A deterministic fake datagram link runs the complete room scenarios without
 sockets too; if the sandbox refuses a UDP bind, the real loopback suite prints its skip reason. Stream tests send 5 MB
 in each direction with 20% loss, duplication and reordering, and check window anchoring, SACK, RTO, keepalive and silence.
-Punch tests simulate two NATs and a failed direct path, plus a direct handshake with a lost confirmation.
+Punch tests simulate two NATs and a failed direct path, plus a direct handshake with a lost confirmation, and the
+wrong-code refusal (another room's host at the same address, a refusal bound to another guest, an older guest's probe).
 Discovery checks inject a resolver to cover STUN server lookup, tunnel endpoints and a late lookup after Close,
 without DNS or STUN requests. Security checks include the RFC 8439 section 2.3.2 and 2.4.2 vectors,
 wire captures without known profile/save plaintext, altered ciphertext, replay, failed-proof windows and cooldown,

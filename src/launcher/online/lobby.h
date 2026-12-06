@@ -137,6 +137,8 @@ namespace online
         void Poll();
         const Status& Get() const { return m_status; }
         uint64_t Secret() const { return m_secret; }
+        // The host: a room code shown for this room, so a guest with its addresses and another secret is told at once.
+        void Published(std::string_view code);
         void ResolveTunnel(const std::string& address, uint16_t port) { m_discovery.ResolveTunnel(address, port); }
         net::Endpoint Tunnel() { return m_discovery.Tunnel(); }
 
@@ -177,6 +179,7 @@ namespace online
         net::Handle m_socket = net::Invalid;
         std::unique_ptr<UdpStream> m_stream;
         std::unique_ptr<Punch> m_punch;
+        std::vector<uint64_t> m_rooms; // see Punch::Rooms
         Discovery m_discovery;
         struct Probe
         {

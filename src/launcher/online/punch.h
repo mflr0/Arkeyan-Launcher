@@ -20,7 +20,11 @@ namespace online
             const net::Endpoint& from, std::span<const uint8_t> packet, uint64_t now, ByeReason refusal = ByeReason(0));
         bool Connected() const { return !m_peer.ip.empty(); }
         bool Expired(uint64_t now) const { return !m_host && !Connected() && now - m_started >= TimeoutMs; }
-        ByeReason Refused() const { return m_refused; }
+        ByeReason Refused() const { return m_refused; } // Full, Limited, or Code (the host's code has another secret)
+        // The host: the RoomId of each code shown for this room; the guest: its code's. A host answers a guest whose
+        // code has another secret only for these, so another launcher at the same LAN address never says the code is
+        // wrong.
+        void Rooms(std::vector<uint64_t> rooms) { m_rooms = std::move(rooms); }
         const net::Endpoint& Peer() const { return m_peer; }
         bool Tunneled() const { return m_tunneled; } // the path goes through an IPv6 tunnel
         CipherKey StreamKey(bool fromHost) const;
@@ -28,6 +32,7 @@ namespace online
     private:
         using SessionKey = std::array<uint8_t, 16>;
         void Emit(const net::Endpoint& to, uint8_t type, const SessionKey& echoed);
+        bool WrongCode(const net::Endpoint& from, std::span<const uint8_t> packet, uint64_t now);
         using Candidate = std::pair<net::Endpoint, uint64_t>;
         // Kept separate from the lobby nonces so reconnects cannot accept an earlier stream.
         CipherKey m_key;
@@ -40,5 +45,7 @@ namespace online
         std::vector<Candidate> m_candidates;
         net::Endpoint m_peer;
         ByeReason m_refused = ByeReason(0);
+        std::vector<uint64_t> m_rooms;
+        int m_wrongCodes = 0;
     };
 }
