@@ -661,8 +661,10 @@ namespace online
             uint8_t buffer[2048];
             net::Endpoint from;
             const long got = m_io->Receive(m_socket, buffer, sizeof buffer, from);
-            if (got < 0)
+            if (got == -1)
                 break;
+            if (got < 0) // Windows: a packet too big, or an earlier send that found no one; the next ones still wait
+                continue;
             const auto packet = std::span(buffer, size_t(got));
             bool stunAnswer = false;
             for (const auto& probe : m_probes)
