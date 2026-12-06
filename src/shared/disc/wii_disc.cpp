@@ -1,4 +1,4 @@
-#include "shared/disc/wii_disc.h"
+#include "disc/wii_disc.h"
 #include <algorithm>
 #include <cstring>
 

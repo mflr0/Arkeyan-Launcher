@@ -4,8 +4,8 @@
 // regions (headers, partition table, partition headers) and each partition's data already decrypted, without its
 // hashes (0x7C00 bytes of each 0x8000-byte sector), in compressed groups; padding the disc filled from its
 // junk generator is kept as the generator's seed. The layout: docs/runtime/wii/disc_rvz.md.
-#include "shared/disc/sha1.h"
-#include "shared/platform/platform.h"
+#include "disc/sha1.h"
+#include "platform/platform.h"
 #include <cstdint>
 #include <list>
 #include <memory>
