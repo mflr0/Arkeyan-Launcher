@@ -886,6 +886,12 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
                    inputs.player.figures[0].dump.size() == 2 * online::FigureDumpBytes &&
                    inputs.localFigureFiles == std::vector<std::string>{ halves.top },
             "a swapper is one figure of both halves in the player's seat");
+        collection::Figure top, bottom;
+        Expect(collection::Read(halves.top, top) && collection::Read(halves.bottom, bottom) &&
+                   inputs.player.figures.size() == 1 &&
+                   inputs.player.figures[0].name == collection::CardName({ &top, &bottom }) &&
+                   inputs.player.figures[0].name != top.DisplayName(),
+            "a swapper goes to the room with its whole name, not its top's");
         online::Player decoded;
         Expect(online::Decode(online::Encode(inputs.player), decoded) && decoded.figures.size() == 1 &&
                    decoded.figures[0].dump == inputs.player.figures[0].dump,

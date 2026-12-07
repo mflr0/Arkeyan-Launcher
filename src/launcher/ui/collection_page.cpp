@@ -1636,6 +1636,12 @@ namespace launcher_ui
     void CollectionPage::DrawMedallion(
         ImDrawList* draw, const collection::Figure* figure, ImVec2 at, float side, bool swapper)
     {
+        DrawMedallion(draw, figure != nullptr && swapper ? CardOf(*figure) : collection::Card{ figure }, at, side);
+    }
+
+    void CollectionPage::DrawMedallion(ImDrawList* draw, const collection::Card& card, ImVec2 at, float side)
+    {
+        const collection::Figure* figure = card.first;
         if (figure == nullptr)
         {
             ui::DrawEmptySeat(draw, at, side);
@@ -1647,7 +1653,7 @@ namespace launcher_ui
         draw->AddCircleFilled(ImVec2(at.x + side / 2, at.y + side / 2), side / 2, ui::Col(ui::color::Raised));
         const float inset = ui::stroke::Ink + 1;
         const ImVec2 inner(at.x + inset, at.y + inset);
-        if (!swapper || !DrawSwapper(draw, CardOf(*figure), inner, side - 2 * inset)) // the shelf card's portrait
+        if (!DrawSwapper(draw, card, inner, side - 2 * inset)) // the shelf card's portrait
             DrawIcon(draw, figure->toy, figure->Kind(), inner, side - 2 * inset, false, figure->variant,
                 HeldVillain(*figure));
         ui::InkEdge(draw, at, end, side / 2);

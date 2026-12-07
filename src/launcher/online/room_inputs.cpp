@@ -187,8 +187,14 @@ namespace online
                 bottom.size() != FigureDumpBytes)
                 inputs.error = InputError::Figure;
             else
-                inputs.player.figures.back().dump.insert(
-                    inputs.player.figures.back().dump.end(), bottom.begin(), bottom.end());
+            {
+                auto& entry = inputs.player.figures.back();
+                entry.dump.insert(entry.dump.end(), bottom.begin(), bottom.end());
+                // The room shows the swapper whole: its name from both halves, as Collection's card.
+                collection::Figure half;
+                if (collection::Read(launcher_ui::BesideFigure(top.path, top.partner), half))
+                    entry.name = collection::CardName({ &top, &half });
+            }
         }
         inputs.settings = RoomSettings(config, game.id);
         if (!host || !readSave)

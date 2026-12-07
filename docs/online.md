@@ -40,10 +40,11 @@ Each player's card shows their name (yours followed by "(you)"), picture, colour
 pill at its top right, and one row per figure on their portal (its initial in a round token, its name, its seat), with
 **Choose figures** and, once both are in, **I'm ready** at the card's foot. Choose figures opens a picker in the
 room, showing only the active profile's figures compatible with this game and seat. Each player chooses their own
-Skylander, including both halves of a swapper; the host also chooses the shared item and adventure pack. The picker
-writes the same portal seats as Collection. Escape or B closes it. With no compatible figures, **Add a figure** opens
-Collection's add flow while keeping the room open. Each player brings their own Player 1 figures; the host also
-brings the shared figures. The guest's figures occupy Player 2's seats in the game. A **Connection** row (the round trip
+Skylander, including both halves of a swapper, shown whole as in Collection (both halves' name and picture); the host
+also chooses the shared item and adventure pack. The picker writes the same portal seats as Collection. Escape or B
+closes it. With no compatible figures, **Add a figure** opens Collection's add flow while keeping the room open. Each
+player brings their own Player 1 figures; the host also brings the shared figures. The guest's figures occupy Player
+2's seats in the game. A **Connection** row (the round trip
 and the input delay, with a Perfect, Playable, Slow or Very slow pill; a loader while the first test runs) appears once
 the guest is in. A muted line above the card names the game both run, the host's frame rate and game languages ("Your
 game: 30 FPS · text and voices in English"). Under a hairline, one sentence says what the room waits for, with **Leave**
