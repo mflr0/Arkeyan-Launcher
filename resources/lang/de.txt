@@ -1394,12 +1394,10 @@ Your router isn't opened automatically: to join over the internet, a friend else
 A room code is needed	Ein Raumcode wird benötigt
 An address alone can't open a room any more: ask your friend for the room code.	Eine Adresse allein öffnet keinen Raum mehr: Bitte deinen Freund um den Raumcode.
 Copy the whole room code from your friend's room: letters and digits in groups of four.	Kopiere den ganzen Raumcode deines Freundes: Buchstaben und Ziffern in Vierergruppen.
-Guests paused for 30 seconds	Gäste für 30 Sekunden gesperrt
 In the room, copy your room code and send it to them by message.	Kopiere im Raum deinen Raumcode und schicke ihn deinem Freund als Nachricht.
 Paste the whole code in Room code.	Füge den ganzen Code unter Raumcode ein.
 The whole code your friend sent you.	Der ganze Code, den dein Freund dir geschickt hat.
 This room code is wrong or old: ask your friend to copy it again.	Dieser Raumcode ist falsch oder veraltet: Bitte deinen Freund, ihn erneut zu kopieren.
-Too many wrong room codes. Wait 30 seconds, then try again.	Zu viele falsche Raumcodes. Warte 30 Sekunden und versuche es erneut.
 Wrong room code	Falscher Raumcode
 Your friend opens a room and sends you its code.	Dein Freund öffnet einen Raum und schickt dir seinen Code.
 Your game stopped during the session. Play together again from where you saved.	Dein Spiel wurde während der Sitzung beendet. Spielt ab eurem letzten Speicherstand wieder zusammen.

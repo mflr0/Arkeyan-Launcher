@@ -20,7 +20,7 @@ namespace online
             const net::Endpoint& from, std::span<const uint8_t> packet, uint64_t now, ByeReason refusal = ByeReason(0));
         bool Connected() const { return !m_peer.ip.empty(); }
         bool Expired(uint64_t now) const { return !m_host && !Connected() && now - m_started >= TimeoutMs; }
-        ByeReason Refused() const { return m_refused; } // Full, Limited, or Code (the host's code has another secret)
+        ByeReason Refused() const { return m_refused; } // Full, or Code (the host's code has another secret)
         // The host: the RoomId of each code shown for this room; the guest: its code's. A host answers a guest whose
         // code has another secret only for these, so another launcher at the same LAN address never says the code is
         // wrong.

@@ -1397,12 +1397,10 @@ Your router isn't opened automatically: to join over the internet, a friend else
 A room code is needed	En rumskod behövs
 An address alone can't open a room any more: ask your friend for the room code.	Enbart en adress kan inte längre öppna ett rum: be din vän om rumskoden.
 Copy the whole room code from your friend's room: letters and digits in groups of four.	Kopiera hela rumskoden från din väns rum: bokstäver och siffror i grupper om fyra.
-Guests paused for 30 seconds	Gäster nekas i 30 sekunder
 In the room, copy your room code and send it to them by message.	Kopiera din rumskod i rummet och skicka den till din vän i ett meddelande.
 Paste the whole code in Room code.	Klistra in hela koden under Rumskod.
 The whole code your friend sent you.	Hela koden som din vän skickade till dig.
 This room code is wrong or old: ask your friend to copy it again.	Den här rumskoden är fel eller gammal: be din vän att kopiera den igen.
-Too many wrong room codes. Wait 30 seconds, then try again.	För många felaktiga rumskoder. Vänta 30 sekunder och försök igen.
 Wrong room code	Fel rumskod
 Your friend opens a room and sends you its code.	Din vän öppnar ett rum och skickar koden till dig.
 Your game stopped during the session. Play together again from where you saved.	Ditt spel stoppade under sessionen. Spela tillsammans igen från där ni sparade.

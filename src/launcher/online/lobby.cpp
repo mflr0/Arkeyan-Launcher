@@ -29,8 +29,6 @@ namespace online
         Leave();
         m_status = {};
         m_status.host = true;
-        m_wrongProofs.clear();
-        m_refuseUntil = 0;
         m_rooms.clear();
         m_secret = options.secret & 0xFFFFFFFFFFull;
         while (m_secret == 0)
@@ -166,7 +164,6 @@ namespace online
         case Error::Mismatch: return "the two sides do not match";
         case Error::WrongCode: return "wrong room code";
         case Error::CodeRequired: return "a room code is required";
-        case Error::TooManyCodes: return "too many wrong codes: guests refused for 30 s";
         case Error::RoomFull: return "the room is full";
         case Error::Left: return "the other player left";
         case Error::Broken: return "unexpected or malformed messages";
@@ -286,10 +283,9 @@ namespace online
         if (!m_failure)
         {
             m_failure = { error, mismatch };
-            const ByeReason reason = error == Error::WrongCode      ? ByeReason::Code
-                                     : error == Error::TooManyCodes ? ByeReason::Limited
-                                     : error == Error::Mismatch     ? ByeReason::Mismatch
-                                                                    : ByeReason::Protocol;
+            const ByeReason reason = error == Error::WrongCode  ? ByeReason::Code
+                                     : error == Error::Mismatch ? ByeReason::Mismatch
+                                                                : ByeReason::Protocol;
             SendBye(reason);
         }
     }
@@ -382,9 +378,9 @@ namespace online
     void Lobby::HandleHello(const Received& frame)
     {
         if (!m_status.host && frame.type == MessageType::Bye && frame.payload.size() == 1 &&
-            (ByeReason(frame.payload[0]) == ByeReason::Full || ByeReason(frame.payload[0]) == ByeReason::Limited))
+            ByeReason(frame.payload[0]) == ByeReason::Full)
         {
-            End(ByeReason(frame.payload[0]) == ByeReason::Full ? Error::RoomFull : Error::TooManyCodes);
+            End(Error::RoomFull);
             return;
         }
         Hello theirs;
@@ -436,7 +432,7 @@ namespace online
             difference = 1;
         if (frame.type != MessageType::Proof || difference != 0)
         {
-            WrongProof();
+            Fail(Error::WrongCode);
             return;
         }
         if (m_status.host)
@@ -573,7 +569,7 @@ namespace online
         if (m_step != Step::AwaitHello && !OpenFrame(frame, m_keys, !m_status.host))
         {
             if (m_step == Step::AwaitProof)
-                WrongProof();
+                Fail(Error::WrongCode);
             else
                 Fail(Error::Broken);
             return;
@@ -587,25 +583,6 @@ namespace online
         case Step::AwaitProof: HandleProof(frame); break;
         case Step::Room: HandleRoom(frame); break;
         }
-    }
-
-    void Lobby::WrongProof()
-    {
-        if (m_status.host)
-        {
-            const uint64_t now = Now();
-            std::erase_if(m_wrongProofs, [&](uint64_t at) { return now - at >= 60000; });
-            m_wrongProofs.push_back(now);
-            if (m_wrongProofs.size() >= 5)
-            {
-                m_refuseUntil = now + 30000;
-                m_wrongProofs.clear();
-                SDL_Log("[online] too many wrong codes: guests refused for 30 s");
-                Fail(Error::TooManyCodes);
-                return;
-            }
-        }
-        Fail(Error::WrongCode);
     }
 
     bool Lobby::ReadAll()
@@ -713,15 +690,11 @@ namespace online
             if (stunAnswer)
                 continue;
             const bool other = m_connected && from != m_status.endpoint;
-            const ByeReason refuse = m_status.host && now < m_refuseUntil ? ByeReason::Limited
-                                     : m_status.host && other             ? ByeReason::Full
-                                                                          : ByeReason(0);
+            const ByeReason refuse = m_status.host && other ? ByeReason::Full : ByeReason(0);
             if (m_punch->Receive(from, packet, now, refuse))
             {
                 if (!m_connected && m_punch->Connected())
                     Connected(now);
-                if (refuse == ByeReason::Limited)
-                    m_status.lastRefusal = { Error::TooManyCodes, Mismatch::None, "", now };
                 continue;
             }
             if (m_stream && from == m_status.endpoint)
@@ -729,9 +702,7 @@ namespace online
         }
         if (const ByeReason refused = m_punch->Refused(); refused != ByeReason(0))
         {
-            End(refused == ByeReason::Full   ? Error::RoomFull
-                : refused == ByeReason::Code ? Error::WrongCode
-                                             : Error::TooManyCodes);
+            End(refused == ByeReason::Full ? Error::RoomFull : Error::WrongCode);
             return;
         }
         if (!m_stream)

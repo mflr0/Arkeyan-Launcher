@@ -1397,12 +1397,10 @@ Your router isn't opened automatically: to join over the internet, a friend else
 A room code is needed	Tarvitset huonekoodin
 An address alone can't open a room any more: ask your friend for the room code.	Pelkkä osoite ei enää avaa huonetta: pyydä ystävältäsi huonekoodi.
 Copy the whole room code from your friend's room: letters and digits in groups of four.	Kopioi ystäväsi huoneen koko koodi: kirjaimia ja numeroita neljän ryhmissä.
-Guests paused for 30 seconds	Vieraat estetty 30 sekunniksi
 In the room, copy your room code and send it to them by message.	Kopioi huonekoodi huoneessa ja lähetä se ystävällesi viestillä.
 Paste the whole code in Room code.	Liitä koko koodi Huonekoodi-kenttään.
 The whole code your friend sent you.	Ystäväsi lähettämä koko koodi.
 This room code is wrong or old: ask your friend to copy it again.	Tämä huonekoodi on väärä tai vanha: pyydä ystävääsi kopioimaan se uudelleen.
-Too many wrong room codes. Wait 30 seconds, then try again.	Liian monta väärää huonekoodia. Odota 30 sekuntia ja yritä uudelleen.
 Wrong room code	Väärä huonekoodi
 Your friend opens a room and sends you its code.	Ystäväsi avaa huoneen ja lähettää sinulle sen koodin.
 Your game stopped during the session. Play together again from where you saved.	Pelisi pysähtyi istunnon aikana. Pelatkaa taas yhdessä viimeisimmästä tallennuksesta.

@@ -143,12 +143,12 @@ namespace online
         SessionKey nonce{}, echo{};
         r.Raw(nonce);
         r.Raw(echo);
-        if (role > 1 || bool(role) == m_host || type < 1 || type > 5)
+        if (role > 1 || bool(role) == m_host || type < 1 || type > 4)
             return false;
         if (type == 1)
         {
-            if (refusal == ByeReason::Full || refusal == ByeReason::Limited)
-                Emit(from, refusal == ByeReason::Full ? 4 : 5, nonce);
+            if (refusal == ByeReason::Full)
+                Emit(from, 4, nonce);
             else if (!Connected() || from == m_peer)
             {
                 Emit(from, 2, nonce);
@@ -161,10 +161,10 @@ namespace online
             return true;
         if (echo != m_nonce || (!m_host && now - m_started >= TimeoutMs))
             return false;
-        if (type == 4 || type == 5)
+        if (type == 4)
         {
             if (!Connected())
-                m_refused = type == 4 ? ByeReason::Full : ByeReason::Limited;
+                m_refused = ByeReason::Full;
             return true;
         }
         if (Connected() && (from != m_peer || nonce != m_remote))

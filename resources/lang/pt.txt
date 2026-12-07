@@ -1396,12 +1396,10 @@ Your router isn't opened automatically: to join over the internet, a friend else
 A room code is needed	É necessário um código de sala
 An address alone can't open a room any more: ask your friend for the room code.	Só um endereço já não abre uma sala: pede ao teu amigo o código da sala.
 Copy the whole room code from your friend's room: letters and digits in groups of four.	Copia o código completo da sala do teu amigo: letras e algarismos em grupos de quatro.
-Guests paused for 30 seconds	Convidados bloqueados por 30 segundos
 In the room, copy your room code and send it to them by message.	Na sala, copia o teu código e envia-o ao teu amigo por mensagem.
 Paste the whole code in Room code.	Cola o código completo em Código da sala.
 The whole code your friend sent you.	O código completo que o teu amigo te enviou.
 This room code is wrong or old: ask your friend to copy it again.	Este código de sala está errado ou é antigo: pede ao teu amigo que o copie novamente.
-Too many wrong room codes. Wait 30 seconds, then try again.	Demasiados códigos de sala errados. Espera 30 segundos e tenta novamente.
 Wrong room code	Código de sala errado
 Your friend opens a room and sends you its code.	O teu amigo abre uma sala e envia-te o código.
 Your game stopped during the session. Play together again from where you saved.	O teu jogo parou durante a sessão. Voltem a jogar juntos a partir de onde gravaram.

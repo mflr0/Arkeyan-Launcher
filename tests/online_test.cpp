@@ -578,25 +578,7 @@ namespace
             ONLINE_EXPECT(room.host.Get().state == State::Waiting);
         }
         {
-            Room room;
-            ONLINE_EXPECT(room.Open());
-            for (int attempt = 0; attempt < 5; ++attempt)
-            {
-                WireGuest guest;
-                ONLINE_EXPECT(guest.Enter(room, true));
-                ONLINE_EXPECT(
-                    room.host.Get().lastRefusal.error == (attempt == 4 ? Error::TooManyCodes : Error::WrongCode));
-            }
-            const uint64_t refusedAt = room.host.Get().lastRefusal.atMs;
-            room.now = refusedAt + 29900;
-            room.Join(room.guest);
-            ONLINE_EXPECT(room.Until([&] { return room.guest.Get().state == State::Ended; }));
-            ONLINE_EXPECT(room.guest.Get().error == Error::TooManyCodes);
-            room.now = refusedAt + 30000;
-            room.Join(room.guest);
-            ONLINE_EXPECT(room.Until([&] { return room.guest.Get().state == State::InRoom; }));
-        }
-        {
+            // Wrong proofs (only a peer with the secret gets this far) turn each away; none pauses the room.
             Room room;
             ONLINE_EXPECT(room.Open());
             for (int attempt = 0; attempt < 5; ++attempt)
@@ -604,7 +586,6 @@ namespace
                 WireGuest guest;
                 ONLINE_EXPECT(guest.Enter(room, true));
                 ONLINE_EXPECT(room.host.Get().lastRefusal.error == Error::WrongCode);
-                room.now += 60001;
             }
             room.Join(room.guest);
             ONLINE_EXPECT(room.Until([&] { return room.guest.Get().state == State::InRoom; }));

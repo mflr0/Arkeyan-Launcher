@@ -114,7 +114,6 @@ namespace online
         Code = 4,   // the tag did not match
         Protocol = 5,   // a malformed or unexpected message
         Timeout = 6,
-        Limited = 7,
     };
 
     // Little-endian building blocks, bounds-checked: a reader that runs past its end fails and stays failed.
