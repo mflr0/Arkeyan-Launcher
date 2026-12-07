@@ -37,7 +37,7 @@ The line below it names the paths it holds: home, internet and recognised virtua
 router did not open stays in the code as a try, but the line does not promise the internet then.
 
 Each player's card shows their name (yours followed by "(you)"), picture, colour and role, a **Ready** or **Not ready**
-pill at its top right, and one row per figure on their portal (its initial in a round token, its name, its seat), with
+pill at its top right, and one row per figure on their portal (its picture, its name, its seat), with
 **Choose figures** and, once both are in, **I'm ready** at the card's foot. Choose figures opens a picker in the
 room, showing only the active profile's figures compatible with this game and seat. Each player chooses their own
 Skylander, including both halves of a swapper, shown whole as in Collection (both halves' name and picture); the host
