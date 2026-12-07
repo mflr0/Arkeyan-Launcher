@@ -811,6 +811,7 @@ The frame rate in a corner of the game (F3 in game).	Los fotogramas por segundo 
 The game ({}) wasn't found next to Arkeyan Launcher.\n\nPut it in the same folder.	No se encontró el juego ({}) junto a Arkeyan Launcher.\n\nPonlo en la misma carpeta.
 The game didn't finish the portal test.	El juego no terminó la prueba del portal.
 The game in one file: it plays without the launcher or the disc image.	El juego en un solo archivo: funciona sin el launcher ni la imagen de disco.
+The game in one folder: it plays without the launcher or the disc image.	El juego en una sola carpeta: funciona sin el launcher ni la imagen de disco.
 The game is running: quit it first.	El juego está en ejecución: ciérralo primero.
 The game is running: quit it to restore a backup.	El juego está en ejecución: ciérralo para restaurar una copia.
 The game is running: use its Toy Box	El juego está en ejecución: usa su Toy Box
