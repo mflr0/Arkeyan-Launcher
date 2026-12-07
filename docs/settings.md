@@ -334,6 +334,7 @@ written. The page is captured as `shots/gpu-backend-<game>.png`.
 
 `[racing] iso=` remembers the original `.rvz` image. Racing's app starts without arguments and reads that section from
 the settings file passed as `ARKEYAN_SETTINGS`. The launcher offers Disc, Saves and Game tabs, plus the shared collection
-and portal controls. Xbox video, input, audio, language and online pages and HD textures are not offered for this host.
+and portal controls. Its Volume (`[racing.audio] volume`) and Language rows are above Manage; Xbox video, input, speakers and online
+pages and HD textures are not offered for this host.
 NAND saves live in `Racing/saves/nand/` (the active profile and `ARKEYAN_SAVE_DIR` override apply); its virtual portal reads
 `portal.txt` beside `nand/`. See [install.md](install.md#superchargers-racing-wii).
