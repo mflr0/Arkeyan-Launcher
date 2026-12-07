@@ -811,6 +811,7 @@ The frame rate in a corner of the game (F3 in game).	De framerate in een hoek va
 The game ({}) wasn't found next to Arkeyan Launcher.\n\nPut it in the same folder.	Het spel ({}) is niet gevonden naast Arkeyan Launcher.\n\nZet het in dezelfde map.
 The game didn't finish the portal test.	Het spel heeft de portaltest niet afgerond.
 The game in one file: it plays without the launcher or the disc image.	Het spel in één bestand: het draait zonder de launcher of het schijfimage.
+The game in one folder: it plays without the launcher or the disc image.	Het spel in één map: het draait zonder de launcher of het schijfimage.
 The game is running: quit it first.	Het spel draait: sluit het eerst af.
 The game is running: quit it to restore a backup.	Het spel draait: sluit het af om een back-up te herstellen.
 The game is running: use its Toy Box	Het spel draait: gebruik de Toy Box

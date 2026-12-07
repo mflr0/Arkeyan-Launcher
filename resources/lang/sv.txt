@@ -812,6 +812,7 @@ The frame rate in a corner of the game (F3 in game).	Bildfrekvensen i ett hörn 
 The game ({}) wasn't found next to Arkeyan Launcher.\n\nPut it in the same folder.	Spelet ({}) hittades inte bredvid Arkeyan Launcher.\n\nLägg det i samma mapp.
 The game didn't finish the portal test.	Spelet slutförde inte portaltestet.
 The game in one file: it plays without the launcher or the disc image.	Spelet i en fil: det körs utan launchern eller skivavbilden.
+The game in one folder: it plays without the launcher or the disc image.	Spelet i en mapp: det körs utan launchern eller skivavbilden.
 The game is running: quit it first.	Spelet körs: avsluta det först.
 The game is running: quit it to restore a backup.	Spelet körs: avsluta det för att återställa en säkerhetskopia.
 The game is running: use its Toy Box	Spelet körs: använd dess Toy Box

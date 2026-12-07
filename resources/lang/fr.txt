@@ -988,6 +988,7 @@ The figure was kept, but its seat couldn't be restored.	La figurine est conserv�
 # Portable copy (game settings > Game, launcher/portable_export.cpp).
 Portable copy	Copie portable
 The game in one file: it plays without the launcher or the disc image.	Le jeu en un seul fichier : il se lance sans le launcher ni l'image disque.
+The game in one folder: it plays without the launcher or the disc image.	Le jeu en un seul dossier : il se lance sans le launcher ni l'image disque.
 Exporting...	Export en cours...
 Exporting: {} of {}	Export : {} sur {}
 Export for {}	Exporter pour {}

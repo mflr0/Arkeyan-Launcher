@@ -812,6 +812,7 @@ The frame rate in a corner of the game (F3 in game).	Bildefrekvensen i et hjørn
 The game ({}) wasn't found next to Arkeyan Launcher.\n\nPut it in the same folder.	Fant ikke spillet ({}) ved siden av Arkeyan Launcher.\n\nLegg det i samme mappe.
 The game didn't finish the portal test.	Spillet fullførte ikke portaltesten.
 The game in one file: it plays without the launcher or the disc image.	Spillet i én fil: det kan spilles uten launcheren eller diskbildet.
+The game in one folder: it plays without the launcher or the disc image.	Spillet i én mappe: det kan spilles uten launcheren eller diskbildet.
 The game is running: quit it first.	Spillet kjører: avslutt det først.
 The game is running: quit it to restore a backup.	Spillet kjører: avslutt det for å gjenopprette en sikkerhetskopi.
 The game is running: use its Toy Box	Spillet kjører: bruk Toy Box i spillet

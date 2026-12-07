@@ -812,6 +812,7 @@ The frame rate in a corner of the game (F3 in game).	Kuvataajuus pelin nurkassa 
 The game ({}) wasn't found next to Arkeyan Launcher.\n\nPut it in the same folder.	Peliä ({}) ei löytynyt samasta kansiosta kuin Arkeyan Launcher.\n\nLaita se samaan kansioon.
 The game didn't finish the portal test.	Peli ei suorittanut portaalitestiä loppuun.
 The game in one file: it plays without the launcher or the disc image.	Peli yhdessä tiedostossa: se toimii ilman käynnistintä tai levykuvaa.
+The game in one folder: it plays without the launcher or the disc image.	Peli yhdessä kansiossa: se toimii ilman käynnistintä tai levykuvaa.
 The game is running: quit it first.	Peli on käynnissä: sulje se ensin.
 The game is running: quit it to restore a backup.	Peli on käynnissä: sulje se palauttaaksesi varmuuskopion.
 The game is running: use its Toy Box	Peli on käynnissä: käytä sen Toy Boxia

@@ -16,11 +16,22 @@ namespace fs = std::filesystem;
 const char* PortableExtension()
 {
 #if defined(_WIN32)
-    return ".exe";
+    return "";
 #elif defined(__APPLE__)
     return ".app";
 #else
     return ".AppImage";
+#endif
+}
+
+PortableLayout SystemPortableLayout()
+{
+#if defined(_WIN32)
+    return PortableLayout::Folder;
+#elif defined(__APPLE__)
+    return PortableLayout::Bundle;
+#else
+    return PortableLayout::Appended;
 #endif
 }
 
@@ -218,13 +229,9 @@ PortableResult ExportPortable(
         return fail(Tr("couldn't open the disc image"));
     const auto files = disc.Files();
     std::error_code error;
-    const fs::path bundle = BundleOf(spec.runtime);
-    if (!fs::is_regular_file(spec.runtime, error))
+    const fs::path bundle = spec.layout == PortableLayout::Bundle ? BundleOf(spec.runtime) : fs::path();
+    if (!fs::is_regular_file(spec.runtime, error) || (spec.layout == PortableLayout::Bundle && bundle.empty()))
         return fail(Tr("the installed game is missing: install it again"));
-#if defined(__APPLE__)
-    if (bundle.empty())
-        return fail(Tr("the installed game is missing: install it again"));
-#endif
     // Never into the installed game's folder: the copy, named like the game, would replace the game it is made from.
     const fs::path installed = bundle.empty() ? spec.runtime.parent_path() : bundle.parent_path();
     {
@@ -256,7 +263,10 @@ PortableResult ExportPortable(
         return result;
     }
 
-    const fs::path target = spec.folder / datadir::FromText(spec.name + PortableExtension());
+    const std::string extension = spec.layout == PortableLayout::Bundle   ? ".app"
+                                  : spec.layout == PortableLayout::Folder ? ""
+                                                                          : PortableExtension();
+    const fs::path target = spec.folder / datadir::FromText(spec.name + extension);
     const fs::path work = spec.folder / datadir::FromText("." + spec.name + ".export");
     auto cleanup = [&] {
         std::error_code ignored;
@@ -270,13 +280,21 @@ PortableResult ExportPortable(
             progress(done, total);
     };
 
-    // The game: its bundle (macOS), else its executable, which the pack follows.
+    // The game: its bundle (macOS), its executable with the pack beside it (Windows), or its executable, which the pack
+    // follows (Linux).
     fs::path packFile = made, program = made;
-    if (!bundle.empty())
+    if (spec.layout == PortableLayout::Bundle)
     {
         fs::copy(bundle, made, fs::copy_options::recursive | fs::copy_options::copy_symlinks, error);
         packFile = made / "Contents" / "Resources" / portable::PackName;
         program = made / "Contents" / "MacOS" / spec.runtime.filename();
+    }
+    else if (spec.layout == PortableLayout::Folder)
+    {
+        program = made / datadir::FromText(spec.name + datadir::Text(spec.runtime.extension()));
+        packFile = made / datadir::FromText(spec.name + portable::SidecarExtension);
+        if (fs::create_directories(made, error); !error)
+            fs::copy_file(spec.runtime, program, error);
     }
     else
         fs::copy_file(spec.runtime, made, error);
@@ -293,7 +311,7 @@ PortableResult ExportPortable(
     writer.progress = [&](uint64_t written) { report(copied + written); };
     std::string why;
     size_t count = 0;
-    bool ok = writer.Open(packFile, bundle.empty(), why);
+    bool ok = writer.Open(packFile, spec.layout == PortableLayout::Appended, why);
     for (const auto& [path, entry] : files)
     {
         const DiscFileSystem::Entry* file = entry;
@@ -351,9 +369,10 @@ PortableResult ExportPortable(
         return fail(why);
     }
 
-    // Read back: the index the game will read, every file there.
+    // Read back: the index the game will read, every file there, found where the game looks.
     std::vector<portable::Entry> entries;
-    if (!portable::ReadIndex(packFile, entries, &why) || entries.size() != count)
+    if (!portable::ReadIndex(packFile, entries, &why) || entries.size() != count ||
+        (spec.layout == PortableLayout::Folder && portable::FindOwnPack(program, entries) != packFile))
     {
         cleanup();
         return fail(Tf("the copy can't be read back: {}", why));

@@ -1,6 +1,6 @@
 # Portable copy
 
-A game the launcher installed can be exported as one file that plays on its own: no disc image and no launcher are needed
+A game the launcher installed can be exported as one file (a folder of two files on Windows) that plays on its own: no disc image and no launcher are needed
 to start it. The game's settings page, **Game** tab, **Portable copy** section, has one button for the system the launcher
 runs on: **Export for macOS**, **Export for Windows** or **Export for Linux**.
 The button is disabled, with "Install the game first." or "Choose the disc image first." under the section's title, until the game
@@ -14,7 +14,7 @@ Code: `src/launcher/portable_export.{h,cpp}` (the export, no UI), `src/launcher/
 ## What the player sees
 
 1. The button is enabled once the game is installed and its disc image (or its copied game data) is verified.
-2. A dialog says what the file is: it holds the player's game, for personal use only, not to be shared; it plays without
+2. The section's line says "The game in one file" ("The game in one folder" on Windows). A dialog says what the file is: it holds the player's game, for personal use only, not to be shared; it plays without
    the launcher or the disc image, with the same saves and settings as the installed game; it never updates (export again
    to update it); and its size (up to the disc's, plus the HD textures when they go in). Under it, the settings the copy
    carries (`Settings: 30 FPS · Resolution scale x2 · English`: changed on the Video and Language tabs) and, only when the
@@ -31,7 +31,7 @@ While an export runs, Reinstall, Clear caches, Delete saves and Uninstall are di
 | System | File | Layout |
 |---|---|---|
 | macOS | `Skylanders <game>.app` | the installed bundle, plus `Contents/Resources/game.skypack`; the bundle is signed again (ad hoc, `codesign --force --sign -`) |
-| Windows | `Skylanders <game>.exe` | the installed executable, then the pack appended to it |
+| Windows | `Skylanders <game>` (a folder) | `Skylanders <game>.exe`, the installed executable as it is, and `Skylanders <game>.skypack`, the pack, beside it: Windows refuses to start an executable file over 4 GB ("This app can't run on your PC"), so the pack can't follow it as on Linux. The player moves the whole folder; the game finds `<its name>.skypack`, or the folder's only `.skypack` when the `.exe` was renamed |
 | Linux | `Skylanders <game>.AppImage` | the installed executable, then the pack appended to it (a single executable file, not a squashfs image) |
 
 The pack holds the disc's files as they are (no padding, no compression), `portable.txt` (game, version, kit, the disc's
@@ -68,6 +68,8 @@ portable copy plays.
   disc files and a collection with a lock; the pack holds every file, the keys, the settings (the game's own frame rate,
   not the last game's) and the figures but not the lock, and the HD textures only when asked (counted in the room); the
   executable's own bytes are kept; not enough space, a cancel and a missing disc leave nothing; exporting again replaces the copy.
+  The Windows folder layout runs on every system (`PortableSpec::layout`): the `.exe` is byte for byte the installed one, the
+  `.skypack` beside it is the one the game finds (`portable::FindOwnPack`), and a second export replaces the folder.
 - `ArkeyanLauncherTest --export-portable <disc> <installed game's executable> <folder> [<collection>] [<launcher.ini>]`: the
   same export of a real installed game, for a manual check. `ARKEYAN_LAUNCHER_TEST_PORTABLE_DIR=<folder>` makes the dialog's
   button export there without asking.

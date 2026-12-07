@@ -744,7 +744,11 @@ namespace launcher_ui
         const bool running = m_s->portableJob.Running();
         std::string hint = !built   ? Tr("Install the game first.")
                            : !ready ? Tr("Choose the disc image first.")
+#if defined(_WIN32)
+                                    : Tr("The game in one folder: it plays without the launcher or the disc image.");
+#else
                                     : Tr("The game in one file: it plays without the launcher or the disc image.");
+#endif
         if (running)
         {
             const uint64_t total = m_s->portableJob.Total();

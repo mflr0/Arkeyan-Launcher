@@ -52,6 +52,19 @@ namespace
         std::vector<uint8_t> bytes = portable::ReadEntry(pack, *entry);
         return std::string(bytes.begin(), bytes.end());
     }
+
+    // Where an export of `spec` put its pack.
+    fs::path PackOf(const PortableSpec& spec)
+    {
+        switch (spec.layout)
+        {
+        case PortableLayout::Bundle:
+            return spec.folder / (spec.name + ".app") / "Contents" / "Resources" / portable::PackName;
+        case PortableLayout::Folder: return spec.folder / spec.name / (spec.name + portable::SidecarExtension);
+        case PortableLayout::Appended: break;
+        }
+        return spec.folder / (spec.name + PortableExtension());
+    }
 }
 
 int PortableChecks(const fs::path& scratch)
@@ -130,12 +143,13 @@ int PortableChecks(const fs::path& scratch)
     EXPECT(result.outcome == PortableResult::Outcome::Done);
     EXPECT(result.path == spec.folder / (spec.name + PortableExtension()) && fs::exists(result.path));
     EXPECT(lastTotal != 0 && lastDone == lastTotal);
+    const fs::path pack = PackOf(spec);
 #if defined(__APPLE__)
-    const fs::path pack = result.path / "Contents" / "Resources" / portable::PackName;
     EXPECT(Read(result.path / "Contents" / "MacOS" / "SSARecomp") == program); // the signed executable is left as it is
     EXPECT(fs::exists(result.path / "Contents" / "Resources" / "fonts" / "a.ttf"));
+#elif defined(_WIN32)
+    EXPECT(Read(result.path / (spec.name + ".exe")) == program);
 #else
-    const fs::path pack = result.path;
     EXPECT(Read(pack).compare(0, program.size(), program) == 0); // the executable's bytes, then the pack
 #endif
     std::vector<portable::Entry> entries;
@@ -186,12 +200,7 @@ int PortableChecks(const fs::path& scratch)
     result = ExportPortable(tight);
     EXPECT(result.outcome == PortableResult::Outcome::Done);
     std::vector<portable::Entry> without;
-    EXPECT(portable::ReadIndex(tight.folder / (tight.name + PortableExtension())
-#if defined(__APPLE__)
-                                   / "Contents" / "Resources" / portable::PackName
-#endif
-        ,
-        without, &error));
+    EXPECT(portable::ReadIndex(PackOf(tight), without, &error));
     EXPECT(std::none_of(without.begin(), without.end(),
         [](const portable::Entry& entry) { return entry.name.starts_with(portable::HdTexturesPrefix); }));
 
@@ -208,6 +217,34 @@ int PortableChecks(const fs::path& scratch)
     result = ExportPortable(spec);
     EXPECT(result.outcome == PortableResult::Outcome::Done && portable::ReadIndex(pack, entries, &error));
     EXPECT(EntryText(pack, entries, "keys.ini") == spec.keys);
+
+    // Windows: a folder holding the executable as it is and <name>.skypack beside it, where the game looks
+    // (portable::FindOwnPack). Windows refuses to start an executable file over 4 GB, so nothing is appended to it.
+    {
+        const fs::path exe = root / "game-win" / "SSARecomp.exe";
+        Write(exe, program);
+        PortableSpec windows = spec;
+        windows.layout = PortableLayout::Folder;
+        windows.runtime = exe;
+        windows.folder = root / "out-win";
+        for (int round = 0; round < 2; round++) // the second replaces the first
+        {
+            windows.keys = round == 0 ? spec.keys : "[ssa.input]\nkey_a=M\n";
+            result = ExportPortable(windows);
+            EXPECT(result.outcome == PortableResult::Outcome::Done);
+            EXPECT(result.path == windows.folder / windows.name && fs::is_directory(result.path));
+            const fs::path game = result.path / (windows.name + ".exe");
+            EXPECT(Read(game) == program);
+            const fs::path sidecar = PackOf(windows);
+            EXPECT(sidecar == result.path / (windows.name + ".skypack"));
+            std::vector<portable::Entry> found;
+            EXPECT(portable::FindOwnPack(game, found) == sidecar);
+            EXPECT(EntryText(sidecar, found, "keys.ini") == windows.keys);
+            EXPECT(portable::Find(found, "game/media/big.arc") != nullptr);
+            EXPECT(result.bytes == fs::file_size(game, ignored) + fs::file_size(sidecar, ignored));
+        }
+        EXPECT(!fs::exists(windows.folder / ("." + windows.name + ".export")));
+    }
 
     // A disc that is not there.
     spec.source = datadir::Text(root / "nothing.iso");
