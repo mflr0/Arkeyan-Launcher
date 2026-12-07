@@ -341,7 +341,9 @@ namespace online
         Start start;
         RandomBytes(start.sessionKey);
         const double frameMs = 1000.0 / m_hostOptions.settings.fpsLimit;
-        start.inputDelay = m_status.rttMs >= 0 ? InputDelayFor(m_status.rttMs, frameMs) : 2;
+        // The connection test's median: a few late answers lift the running average (rttMs) for seconds, not it.
+        const double rttMs = m_status.testRttMs >= 0 ? m_status.testRttMs : m_status.rttMs;
+        start.inputDelay = rttMs >= 0 ? InputDelayFor(rttMs, frameMs) : 2;
         start.port = m_hostOptions.port;
         Send(MessageType::Start, Encode(start));
         Flush();
@@ -349,7 +351,7 @@ namespace online
         m_status.inputDelay = start.inputDelay;
         m_startQueued = true;
         SDL_Log("[online] starting: input delay %u frames, round trip %.0f ms, %u FPS, save %u bytes in %u files",
-            start.inputDelay, m_status.rttMs, m_hostOptions.settings.fpsLimit, m_hostOptions.settings.saveBytes,
+            start.inputDelay, rttMs, m_hostOptions.settings.fpsLimit, m_hostOptions.settings.saveBytes,
             unsigned(m_hostOptions.settings.saveFiles));
         return true;
     }

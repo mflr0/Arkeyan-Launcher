@@ -268,7 +268,8 @@ seconds, each side pings ten times a second; then the room shows a
 verdict from the median round trip plus its jitter (the 90th percentile above the median): perfect under 80 ms,
 playable under 170, slow under 270, very slow beyond (`ConnectionVerdict`), with the live round trip and input delay
 after it, and a line when the jitter reaches 30 ms. The log keeps `[online] connection test: <n> round trips, median
-<ms>, jitter <ms>`. During play the game's own delay follows the network.
+<ms>, jitter <ms>`. The game starts from the input delay of that median (the live round trip only before the test
+ends): a few late answers lift the live one for seconds. During play the game's own delay follows the network.
 
 ## A slower PC, a slow connection
 
