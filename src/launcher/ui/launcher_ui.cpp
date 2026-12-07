@@ -3027,7 +3027,7 @@ namespace launcher_ui
                 .icon = ui::Icon::Globe, .trailing = ui::Icon::ChevronDown, .overArt = true
             };
             place(ui::ButtonWidth(label.c_str(), options));
-            if (ui::Button(label.c_str(), options) || std::exchange(m_testOnlineMenu, false))
+            if (ui::Button(label.c_str(), options) || std::exchange(m_openOnlineMenu, false))
                 ui::OpenMenu("##onlinemenu", { .alignRight = true });
             DrawOnlineMenu("##onlinemenu");
         }

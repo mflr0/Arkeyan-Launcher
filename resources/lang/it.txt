@@ -1380,6 +1380,7 @@ Get the room code	Ottieni il codice della stanza
 Getting your room code...	Recupero del codice della stanza...
 Paste your friend's room code first.	Incolla prima il codice della stanza del tuo amico.
 Room code	Codice della stanza
+Paste	Incolla
 New code	Nuovo codice
 Room code copied. Paste it in a message to your friend.	Codice della stanza copiato. Incollalo in un messaggio al tuo amico.
 Send your friend this room code:	Invia al tuo amico questo codice della stanza:

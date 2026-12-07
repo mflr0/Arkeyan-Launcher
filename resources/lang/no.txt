@@ -1381,6 +1381,7 @@ Get the room code	Hent romkoden
 Getting your room code...	Henter romkoden...
 Paste your friend's room code first.	Lim inn vennens romkode først.
 Room code	Romkode
+Paste	Lim inn
 New code	Ny kode
 Room code copied. Paste it in a message to your friend.	Romkoden er kopiert. Lim den inn i en melding til vennen din.
 Send your friend this room code:	Send vennen din denne romkoden:

@@ -1410,6 +1410,7 @@ Get the room code	Obtenir le code du salon
 Getting your room code...	Obtention du code du salon...
 Paste your friend's room code first.	Collez d'abord le code du salon de votre ami.
 Room code	Code du salon
+Paste	Coller
 New code	Nouveau code
 Room code copied. Paste it in a message to your friend.	Code du salon copié. Collez-le dans un message à votre ami.
 Send your friend this room code:	Envoyez ce code du salon à votre ami :

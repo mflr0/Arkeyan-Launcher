@@ -10,14 +10,14 @@ Online play is set up per game, in its settings (the gear beside PLAY), tab **On
 three choices: **Solo** (the game alone, as before), **Host** (PLAY opens a room) and **Join** (PLAY joins the friend's
 room). The choice stays after a session, so the same friends play again in one press. The tab shows the four steps of
 the chosen mode, then its fields: on Host, **Open my router automatically**; on Join, the
-**Room code** the friend sent (hidden until **Show**). An address alone cannot open a room. **Details for your router** holds the technical
+**Room code** the friend sent (hidden until **Show**; **Paste** fills it from the clipboard, without the spaces around it). An address alone cannot open a room. **Details for your router** holds the technical
 part: the port (47640, changed only when another program uses it), UDP, what the automatic opening does, and the
 virtual networks and tunnels for a router that cannot be opened. The settings live in `[<game>.online]` of
 `launcher.ini` (`mode`, `port`, `open_port`, `address`, `cross_platform`). The old room password is ignored and removed when the Online settings are saved.
 
 While a game is set to Host or Join, the sidebar shows `-o` after its version (`0.10.0-o`), as the game does in a
 session. On the game page, PLAY then reads **HOST A ROOM** or **JOIN A ROOM**, and the **Online** button at the top right (once the game is installed) says which
-("Online · Host"); its menu switches between Solo, Host and Join, or opens the Online tab. Join without a room code opens the tab instead. The friend's code is never shown on the game page.
+("Online · Host"); its menu switches between Solo, Host and Join, or opens the Online tab. On Join, the menu also holds the **Room code**, the same field as the tab's (hidden until **Show**, with **Paste**). JOIN A ROOM without a room code opens that menu.
 
 ## The room
 

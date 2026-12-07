@@ -553,7 +553,10 @@ namespace launcher_ui
         void RequestQuit();
         void DrawGameOnline(); // the game's Online tab: Solo, Host or Join, and what each needs
         void DrawOnlineMode(const char* id, float width = 0); // Solo, Host or Join, saved at once
-        void DrawOnlineMenu(const char* id); // the game page's Online menu: the mode, and the tab
+        void DrawOnlineMenu(const char* id); // the game page's Online menu: the mode, Join's room code, and the tab
+        // Join's room code: the masked field, Paste, Show; true when it changed. `onMenu`: buttons darker than the menu.
+        bool DrawRoomCodeField(float width, bool onMenu = false);
+        bool PasteRoomCode(std::string_view text); // the room code from the clipboard, trimmed, saved; false when blank
         static constexpr float OnlineMenuWidth = 300;
         void DrawRoomPlayers(const online::Status& status);
         void DrawRoomInvite(const online::Status& status);
@@ -1049,7 +1052,7 @@ namespace launcher_ui
         bool m_updateManual = false; // the running check was asked for: say the answer, even "up to date"
         bool m_updateLater = false; // the player closed the banner for this session
         bool m_testPlayWithout = false; // tests: press "Play without updating" on the next frame
-        bool m_testOnlineMenu = false; // tests: open the game page's Online menu on the next frame
+        bool m_openOnlineMenu = false; // open the game page's Online menu on the next frame
         std::vector<GameUpdate> m_gameUpdates; // the games line of the last answered check
         struct UpdateAllRun
         {
