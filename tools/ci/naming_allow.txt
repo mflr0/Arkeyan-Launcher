@@ -17,7 +17,6 @@ src/launcher/uninstall.cpp old\.(ssarecomp|skylauncher)
 * skylauncher-game(\.prev)?\.log|\.skylauncher-update|SSARecomp(\.prev)?\.log|ssabuild-work|ssabuild-ready\.txt
 * <SSARecomp prefs>|<roaming>/SSARecomp/|nested `SSARecomp/`|`Skylauncher/`|LOCALAPPDATA%\\(SSARecomp|Skylauncher)|SSARecomp/(figures|\.\.\.)
 * Application Support/(SSARecomp|Skylauncher)
-tools/sync_collection.sh SSARecomp/host
 
 # Executable, runtime and builder names older installs and kits still carry
 * "SSARecomp(\.exe)?"|`SSARecomp`, `SGRecomp`|SkyBuild|SSABuild|SSARecomp\.(app|exe)
