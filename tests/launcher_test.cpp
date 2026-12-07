@@ -2357,17 +2357,23 @@ static void ChannelSwitchChecks(const std::filesystem::path& scratch)
             std::strftime(stamp, sizeof(stamp), "%Y%m%d-%H%M%S", std::localtime(&time));
             put(root / ("collection-before-0.9.7-" + std::string(stamp)), "keep the existing copy");
         }
+        const auto blocked = datedCopies();
         manager.UpdateLauncher();
         while (manager.Busy())
             SDL_Delay(10);
         const auto state = manager.Snapshot();
         EXPECT(state.phase == UpdateManager::Phase::Failed);
-        EXPECT(state.error == "Couldn't copy saves and figures");
+        // A launcher replaced in place (the Windows test binary) downloads first: the empty release fails before any copy.
+        if (LauncherSelf().empty())
+            EXPECT(state.error == "Couldn't copy saves and figures");
+        else
+            EXPECT(!state.error.empty() && state.error != "Couldn't copy saves and figures");
+        EXPECT(datedCopies() == blocked);
         EXPECT(!state.restartNeeded && state.note.empty());
         EXPECT(fs::exists(kits / "v0.9.8b1" / "kit.txt"));
         for (const auto& [file, text] : originals)
             EXPECT(read(file) == text);
-        printf("Downgrade manager: copy failure cancelled the update; confirmation dialog screenshot saved\n");
+        printf("Downgrade manager: a failed copy or download cancels the update; dialog screenshot saved\n");
         TestUnsetEnv("ARKEYAN_LAUNCHER_UPDATE_URL");
     }
 }
