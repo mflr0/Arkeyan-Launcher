@@ -115,6 +115,7 @@ namespace ui
     float Luminance(unsigned rgb);
     float Contrast(unsigned a, unsigned b);
     unsigned InkOn(unsigned fill, unsigned dark); // white when it gets 3:1 on `fill` (large bold text), else `dark`
+    unsigned BestInk(unsigned fill); // white or color::OnAccent, whichever reads better on `fill`
     // A colour for the draw list, faded with ImGui's style alpha (a disabled control fades with it).
     ImU32 Col(unsigned rgb, float alpha = 1.0f);
     float Snap(float v); // on whole output pixels
