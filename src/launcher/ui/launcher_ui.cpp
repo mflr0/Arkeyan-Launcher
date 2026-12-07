@@ -3571,6 +3571,37 @@ namespace launcher_ui
                 }
             m_toyboxPadBlockInput = held;
         }
+        else
+        {
+            // ImGui moves the focus with the d-pad only: the left stick past half its travel holds that d-pad direction,
+            // so it steps and repeats as the d-pad does. The backend's queued d-pad event is rewritten, as a second event
+            // for the same key would undo it on the next frame.
+            static const ImGuiKey Dpad[] = { ImGuiKey_GamepadDpadLeft, ImGuiKey_GamepadDpadRight,
+                ImGuiKey_GamepadDpadUp, ImGuiKey_GamepadDpadDown };
+            bool stick[4] = {};
+            for (SDL_JoystickID id : m_gamepads)
+                if (SDL_Gamepad* pad = SDL_GetGamepadFromID(id))
+                {
+                    const Sint16 x = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX);
+                    const Sint16 y = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY);
+                    stick[0] = stick[0] || x < -16000;
+                    stick[1] = stick[1] || x > 16000;
+                    stick[2] = stick[2] || y < -16000;
+                    stick[3] = stick[3] || y > 16000;
+                }
+            for (int i = 0; i < 4; i++)
+            {
+                if (!stick[i])
+                    continue;
+                for (ImGuiInputEvent& e : GImGui->InputEventsQueue)
+                    if (e.Type == ImGuiInputEventType_Key && e.Key.Key == Dpad[i])
+                    {
+                        e.Key.Down = true;
+                        e.Key.AnalogValue = 1;
+                    }
+                frameIo.AddKeyEvent(Dpad[i], true);
+            }
+        }
         // The launcher's points are m_uiScale window units: a smaller page, drawn (and its fonts rasterized) denser.
         frameIo.DisplaySize = ImVec2(frameIo.DisplaySize.x / m_uiScale, frameIo.DisplaySize.y / m_uiScale);
         frameIo.DisplayFramebufferScale =
@@ -3731,10 +3762,10 @@ namespace launcher_ui
                 "13-install-details", "14-install-failed", "15-installed", "16-game-data", "17-install-interrupted" };
             static const char* const UpdateNames[] = { "20-update-banner", "21-whats-new", "22-about",
                 "23-about-checked", "24-update-failed" };
-            static const char* const NavNames[] = { "40-nav-start", "41-nav-sidebar", "42-nav-down",
-                "43-nav-collection", "44-nav-search", "45-nav-search-left", "46-nav-seat", "47-nav-choosing",
-                "48-nav-card", "49-nav-placed", "50-nav-sheet", "51-nav-back-to-play", "52-nav-settings-controls",
-                "53-nav-settings-back" };
+            static const char* const NavNames[] = { "40-nav-start", "41-nav-sidebar", "42-nav-down", "43-nav-stick",
+                "44-nav-collection", "45-nav-search", "46-nav-search-left", "47-nav-seat", "48-nav-choosing",
+                "49-nav-card", "50-nav-placed", "51-nav-sheet", "52-nav-back-to-play", "53-nav-settings-controls",
+                "54-nav-settings-back" };
             static const char* const UninstallNames[] = { "01-settings", "02-list", "03-ticked", "04-confirm",
                 "05-result" };
             if (m_testPadWalk || m_testExperimental || m_testProfiles || m_testHero || m_testHdTex || m_testButtons ||

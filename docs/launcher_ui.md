@@ -1393,8 +1393,8 @@ game's Picture tab, `04-` the launcher's Controls) (it creates a few figures in 
 
 `07-figure-sheet.png`, `08-new-figure.png`, `09-play-with.png` (the controller menu), `10-language.png`, `11-disc-gone.png`
 (INSTALL on an image that moved) and `12-logo-drop.png` (the logo early in its fall) (it creates a few figures in `ARKEYAN_COLLECTION` first: set it to a scratch folder). With `ARKEYAN_LAUNCHER_TEST_COLLECTION=1` it shows the collection's screens instead (`docs/collection_ui.md`).
-With `ARKEYAN_LAUNCHER_TEST_NAV=1` it sends keys as a player would (`40-` to `53-`): B to Home, B to the sidebar, down past the three
-games and Coming later, A into Collection, Y for the search, the D-pad to a seat, A to choose for it, down once (the
+With `ARKEYAN_LAUNCHER_TEST_NAV=1` it sends keys as a player would (`40-` to `54-`): B to Home, B to the sidebar, down past the six other
+games, a virtual pad's left stick down past Coming later, A into Collection, Y for the search, the D-pad to a seat, A to choose for it, down once (the
 shelf) and A to put a card there, X for a card's sheet, B back, then down to Settings, A, RT to its Controls tab, Escape. Each step's page is checked ("FAIL nav step";
 a timeout stops a run that went astray); `ArkeyanLauncherTest` runs it (`NavChecks`).
 With `ARKEYAN_LAUNCHER_TEST_PADWALK=1` it walks every page, tab and dialog with the pad ("Navigation model"; `pad_walk.cpp`):

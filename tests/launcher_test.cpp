@@ -2665,8 +2665,8 @@ static void NavChecks(const std::filesystem::path& scratch, const std::string& i
         EXPECT(line.find("FAIL") == std::string::npos);
         shots += line.find("launcher: shot") != std::string::npos;
     }
-    EXPECT(shots == 14);
-    printf("Pad navigation: %d of 14 steps\n", shots);
+    EXPECT(shots == 15);
+    printf("Pad navigation: %d of 15 steps\n", shots);
 }
 
 // Every page, tab and dialog walked with the pad (App::TestPadWalkScript, quick: until every control is reached): no control

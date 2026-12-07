@@ -807,27 +807,29 @@ namespace launcher_ui
     void App::TestNavScript(uint64_t now)
     {
         // A key is pressed and released, unless Hold (down only) or Release (up only) wraps it.
-        constexpr int Hold = 0x10000, Release = 0x20000;
+        // LStickDown: a virtual pad's left stick pushed down for 150 ms, under ImGui's key repeat delay.
+        constexpr int Hold = 0x10000, Release = 0x20000, LStickDown = 0x40000;
         static const std::vector<int> Steps[] = {
             {}, // 40: the game page
             { ImGuiKey_Escape, ImGuiKey_Escape }, // 41: B: Home; B again: the ring on the game's row in the sidebar
             { ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow,
-                ImGuiKey_DownArrow, ImGuiKey_DownArrow }, // 42: down: past the five other games and Coming later
-            { ImGuiKey_Space }, // 43: A: Collection, the ring on Add a figure
-            { ImGuiKey_GamepadFaceUp }, // 44: Y: the search box takes the keyboard
-            { ImGuiKey_Escape }, // 45: B: out of the search
-            { ImGuiKey_UpArrow }, // 46: up: to the seats, above the bar
-            { ImGuiKey_Space }, // 47: A: choosing for that seat (lit, the bar says so)
-            { ImGuiKey_DownArrow }, // 48: down: the shelf's first row (the banner's buttons are off to the right)
-            { ImGuiKey_Space }, // 49: A: it goes on the seat, the choosing ends
-            { ImGuiKey_GamepadFaceLeft }, // 50: X: the focused card's sheet
+                ImGuiKey_DownArrow, ImGuiKey_DownArrow }, // 42: down: past the six other games
+            { LStickDown }, // 43: a pad's left stick down a moment: past Coming later, one row as the d-pad's down
+            { ImGuiKey_Space }, // 44: A: Collection, the ring on Add a figure
+            { ImGuiKey_GamepadFaceUp }, // 45: Y: the search box takes the keyboard
+            { ImGuiKey_Escape }, // 46: B: out of the search
+            { ImGuiKey_UpArrow }, // 47: up: to the seats, above the bar
+            { ImGuiKey_Space }, // 48: A: choosing for that seat (lit, the bar says so)
+            { ImGuiKey_DownArrow }, // 49: down: the shelf's first row (the banner's buttons are off to the right)
+            { ImGuiKey_Space }, // 50: A: it goes on the seat, the choosing ends
+            { ImGuiKey_GamepadFaceLeft }, // 51: X: the focused card's sheet
             { ImGuiKey_GamepadFaceRight, ImGuiKey_GamepadFaceRight,
-                ImGuiKey_GamepadFaceRight }, // 51: B, B: closed, back to Home; B: the game's row
+                ImGuiKey_GamepadFaceRight }, // 52: B, B: closed, back to Home; B: the game's row
             // (a frame late: in the next step, downs would move the grid)
             { ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow,
-                ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_Space,
-                ImGuiKey_GamepadR2 }, // 52: down to Settings, A, RT: Settings > Controls
-            { ImGuiKey_Escape }, // 53: Escape: back to Home
+                ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_Space,
+                ImGuiKey_GamepadR2 }, // 53: down to Settings, A, RT: Settings > Controls
+            { ImGuiKey_Escape }, // 54: Escape: back to Home
         };
         // Where each step's keys must have led (checked when the next step begins): the sidebar's rows, the collection, the
         // settings; a step that went elsewhere would open what the next keys press (a file chooser: the run would wait).
@@ -849,12 +851,12 @@ namespace launcher_ui
         switch (m_testStep)
         {
         case 2: expect(m_page == Page::Home, "B on the game page goes to Home"); break;
-        case 4: expect(m_page == Page::Collection, "A on the sidebar's Collection row opens the collection"); break;
-        case 12: expect(m_page == Page::Home, "B, B close the sheet and the collection"); break;
-        case 13:
+        case 5: expect(m_page == Page::Collection, "A on the sidebar's Collection row opens the collection"); break;
+        case 13: expect(m_page == Page::Home, "B, B close the sheet and the collection"); break;
+        case 14:
             expect(m_page == Page::Settings && m_tab == SettingsTab::Controls, "Settings, then RT: its Controls tab");
             break;
-        case 14: expect(m_page == Page::Home, "Escape leaves Settings for Home"); break;
+        case 15: expect(m_page == Page::Home, "Escape leaves Settings for Home"); break;
         default: break;
         }
         if (m_testStep >= int(std::size(Steps)))
@@ -862,8 +864,27 @@ namespace launcher_ui
             m_running = false;
             return;
         }
+        static SDL_Joystick* pad = nullptr; // the stick's pad, plugged in from the start as a player's would be
         if (m_testStep == 0)
         {
+            if (pad == nullptr)
+            {
+                // The window starts without pads (offscreen): only this one is let in, never a real pad plugged in here.
+                SDL_SetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT, "0x1209/0x0516");
+                SDL_InitSubSystem(SDL_INIT_GAMEPAD);
+                SDL_VirtualJoystickDesc desc;
+                SDL_INIT_INTERFACE(&desc);
+                desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+                desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+                desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+                desc.axis_mask = (1u << SDL_GAMEPAD_AXIS_COUNT) - 1;
+                desc.button_mask = (1u << SDL_GAMEPAD_BUTTON_COUNT) - 1;
+                desc.vendor_id = 0x1209;
+                desc.product_id = 0x0516;
+                desc.name = "nav test pad";
+                pad = SDL_OpenJoystick(SDL_AttachVirtualJoystick(&desc));
+                expect(pad != nullptr, SDL_GetError());
+            }
             m_page = Page::Play;
             m_s->collection->Seed();
             if (m_s->disc == DiscState::None && !m_testDrop.empty())
@@ -874,9 +895,17 @@ namespace launcher_ui
         }
         // ImGui's input queue spreads the events over frames, in order.
         ImGuiIO& io = ImGui::GetIO();
+        if (pad != nullptr)
+            SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTY, 0);
         bool holding = false;
         for (int step : Steps[m_testStep])
         {
+            if (step == LStickDown)
+            {
+                SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTY, SDL_JOYSTICK_AXIS_MAX);
+                m_testAt = now + 150;
+                return;
+            }
             ImGuiKey key = ImGuiKey(step & 0xFFFF);
             if (!(step & Release))
                 io.AddKeyEvent(key, true);
