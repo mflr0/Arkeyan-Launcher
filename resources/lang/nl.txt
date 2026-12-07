@@ -1380,6 +1380,7 @@ Get the room code	De kamercode ophalen
 Getting your room code...	Kamercode ophalen...
 Paste your friend's room code first.	Plak eerst de kamercode van je vriend.
 Room code	Kamercode
+Paste	Plakken
 New code	Nieuwe code
 Room code copied. Paste it in a message to your friend.	Kamercode gekopieerd. Plak hem in een bericht aan je vriend.
 Send your friend this room code:	Stuur je vriend deze kamercode:

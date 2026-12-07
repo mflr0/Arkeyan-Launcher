@@ -907,7 +907,7 @@ with the other game shown meanwhile, then a failed build: `ArkeyanLauncherTest` 
 Online play is a mode of each game, set in its settings' **Online** tab (Solo, Host, Join; the steps of the mode, its
 fields, the cross-platform switch and **Details for your router**). In Host or Join, the game page's main action reads
 **HOST A ROOM** or **JOIN A ROOM**. The page's **Online** button, at the top right beside the achievements and the speaker,
-names the mode ("Online · Host") and opens a menu: the same Solo, Host, Join choice, and **Open the Online tab**. The room page uses the settings-page column and card, under a muted line naming the game both run ("Your
+names the mode ("Online · Host") and opens a menu: the same Solo, Host, Join choice, on Join the **Room code** field (with **Paste** and **Show**, as in the tab), and **Open the Online tab**. The room page uses the settings-page column and card, under a muted line naming the game both run ("Your
 game: 30 FPS · text and voices in English"): two player cards of one height (each with its Ready or Not ready status
 pill, its figures as rows and its buttons at the foot; the empty one with a dashed edge (`CardOptions::dashed`), the room
 code in an inset field, masked until **Show**, and how far it reaches), a Connection settings row once the guest is in

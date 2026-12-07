@@ -1380,6 +1380,7 @@ Get the room code	Hent rumkoden
 Getting your room code...	Henter rumkoden...
 Paste your friend's room code first.	Indsæt først din vens rumkode.
 Room code	Rumkode
+Paste	Indsæt
 New code	Ny kode
 Room code copied. Paste it in a message to your friend.	Rumkoden er kopieret. Indsæt den i en besked til din ven.
 Send your friend this room code:	Send din ven denne rumkode:

@@ -1381,6 +1381,7 @@ Get the room code	Hae huonekoodi
 Getting your room code...	Haetaan huonekoodia...
 Paste your friend's room code first.	Liitä ensin ystäväsi huonekoodi.
 Room code	Huonekoodi
+Paste	Liitä
 New code	Uusi koodi
 Room code copied. Paste it in a message to your friend.	Huonekoodi kopioitu. Liitä se viestiin ystävällesi.
 Send your friend this room code:	Lähetä ystävällesi tämä huonekoodi:

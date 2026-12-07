@@ -1380,6 +1380,7 @@ Get the room code	Obter o código da sala
 Getting your room code...	A obter o código da sala...
 Paste your friend's room code first.	Cola primeiro o código da sala do teu amigo.
 Room code	Código da sala
+Paste	Colar
 New code	Novo código
 Room code copied. Paste it in a message to your friend.	Código da sala copiado. Cola-o numa mensagem para o teu amigo.
 Send your friend this room code:	Envia ao teu amigo este código da sala:

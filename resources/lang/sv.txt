@@ -1381,6 +1381,7 @@ Get the room code	Hämta rumskoden
 Getting your room code...	Hämtar rumskoden...
 Paste your friend's room code first.	Klistra in din väns rumskod först.
 Room code	Rumskod
+Paste	Klistra in
 New code	Ny kod
 Room code copied. Paste it in a message to your friend.	Rumskoden kopierad. Klistra in den i ett meddelande till din vän.
 Send your friend this room code:	Skicka din vän den här rumskoden:

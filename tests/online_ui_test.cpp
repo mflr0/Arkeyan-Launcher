@@ -547,6 +547,25 @@ namespace launcher_ui
             }
         }
 
+        // The game page's Online menu takes the room code in Join mode, so JOIN A ROOM without one opens it there.
+        static void RoomCodeInMenu()
+        {
+            using namespace online_ui_checks;
+            LauncherConfig config;
+            config["ssa.online"]["mode"] = "join";
+            App app(*FindGame("ssa"), LauncherConfigPath(), config);
+            app.m_page = Page::Play;
+            app.StartOnline();
+            Expect(!app.m_toasts.Items().empty() && app.m_page == Page::Play && app.m_openOnlineMenu,
+                "JOIN A ROOM without a code opens the game page's Online menu");
+            app.PasteRoomCode(" \tK7QD-M2XA-PQ4R \r\n");
+            Expect(std::string(app.m_online.address) == "K7QD-M2XA-PQ4R" &&
+                       online::ReadGameOnline(app.m_config, "ssa").address == "K7QD-M2XA-PQ4R",
+                "Paste fills the room code from the clipboard, trimmed, and saves it");
+            app.PasteRoomCode("   ");
+            Expect(std::string(app.m_online.address) == "K7QD-M2XA-PQ4R", "pasting blank text keeps the room code");
+        }
+
         static void Recovery(const std::filesystem::path& scratch)
         {
             using namespace online_ui_checks;
@@ -735,6 +754,7 @@ namespace launcher_ui
                     "startup applies the launcher's language before making the end toast");
             }
             RoomBugs(data);
+            RoomCodeInMenu();
             i18n::SetLanguage(language);
             for (const auto& [name, value] : variables)
                 if (value)

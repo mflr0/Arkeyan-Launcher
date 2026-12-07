@@ -828,12 +828,59 @@ namespace launcher_ui
             ui::color::InkSoft, width);
         ui::Text(ui::TextStyle::Body, Tr("How PLAY starts the game"), ui::color::Ink, width);
         DrawOnlineMode("##onlinemenumodes", width);
+        if (online::ReadGameOnline(m_config, m_s->game.id).mode == online::Mode::Join)
+        {
+            LoadOnlineFields();
+            ui::Text(ui::TextStyle::Body, Tr("Room code"), ui::color::Ink, width);
+            if (DrawRoomCodeField(width, true))
+                SaveOnlineFields();
+        }
         ImGui::Dummy(ImVec2(0, 0)); // the spacing above the tab's row
         ImGui::Unindent(ui::space::XS);
         ImGui::PopStyleVar();
         if (ui::MenuItem(Tr("Open the Online tab"), { .icon = ui::Icon::Gear }))
             OpenOnlineTab();
         ui::EndMenu();
+    }
+
+    bool App::DrawRoomCodeField(float width, bool onMenu)
+    {
+        auto& room = m_online;
+        const char* show = room.showAddress ? Tr("Hide") : Tr("Show");
+        // A menu's fill is the Secondary button's own: the darker over-art paint keeps the buttons visible there.
+        const ui::ButtonOptions options = { .overArt = onMenu };
+        const float buttons = ui::ButtonWidth(Tr("Paste"), options) + ui::space::S + ui::ButtonWidth(show, options);
+        const bool beside = width - buttons - ui::space::S >= 200; // else the buttons go under the field, at the right
+        bool changed = ui::TextField("##onlineaddress", room.address, sizeof room.address,
+            { .hint = "XXXX-XXXX-XXXX-XXXX-XXXX",
+                .width = beside ? width - buttons - ui::space::S : width,
+                .flags = room.showAddress ? 0 : ImGuiInputTextFlags_Password });
+        if (beside)
+            ImGui::SameLine(0, ui::space::S);
+        else
+            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, width - buttons));
+        if (ui::Button(Tr("Paste"), options))
+        {
+            char* text = SDL_GetClipboardText();
+            if (text != nullptr)
+                PasteRoomCode(text);
+            SDL_free(text);
+        }
+        ImGui::SameLine(0, ui::space::S);
+        if (ui::Button(show, options))
+            room.showAddress = !room.showAddress;
+        return changed;
+    }
+
+    bool App::PasteRoomCode(std::string_view text)
+    {
+        const size_t first = text.find_first_not_of(" \t\r\n");
+        if (first == std::string_view::npos)
+            return false;
+        const std::string_view code = text.substr(first, text.find_last_not_of(" \t\r\n") - first + 1);
+        fmt::format_to_n(m_online.address, sizeof m_online.address - 1, "{}", code).out[0] = '\0';
+        SaveOnlineFields();
+        return true;
     }
 
     void App::OpenOnlineTab()
@@ -903,14 +950,7 @@ namespace launcher_ui
                 else
                 {
                     ui::SettingRow(Tr("Room code"), Tr("The whole code your friend sent you."));
-                    const float show = ui::ButtonWidth(room.showAddress ? Tr("Hide") : Tr("Show"));
-                    changed |= ui::TextField("##onlineaddress", room.address, sizeof room.address,
-                        { .hint = "XXXX-XXXX-XXXX-XXXX-XXXX",
-                            .width = ImGui::GetContentRegionAvail().x - show - ui::space::S,
-                            .flags = room.showAddress ? 0 : ImGuiInputTextFlags_Password });
-                    ImGui::SameLine(0, ui::space::S);
-                    if (ui::Button(room.showAddress ? Tr("Hide") : Tr("Show")))
-                        room.showAddress = !room.showAddress;
+                    changed |= DrawRoomCodeField(ImGui::GetContentRegionAvail().x);
                 }
                 ui::SettingRow(Tr("Cross-platform sessions"),
                     Tr("Play with a friend on another system. Not tested yet: both must turn it on."));
@@ -1172,7 +1212,7 @@ namespace launcher_ui
         if (settings.mode == online::Mode::Join && settings.address.empty())
         {
             Toast(Tr("Paste your friend's room code first."));
-            OpenOnlineTab();
+            m_openOnlineMenu = true;
             return;
         }
         m_online.mode = settings.mode;
@@ -1987,7 +2027,7 @@ namespace launcher_ui
                 m_s->disc = DiscState::Ready;
                 m_s->installed.runtime = "display-only";
                 m_s->skipUpdate = true;
-                m_testOnlineMenu = step == 1; // Host with its Online menu open
+                m_openOnlineMenu = true; // Host and Join with their Online menu open
                 m_testShot = step == 1 ? "online-game-host" : "online-game-join";
             }
             else
