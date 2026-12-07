@@ -1566,7 +1566,9 @@ namespace launcher_ui
                 ImGui::Dummy(ImVec2(size, size));
                 ImGui::SameLine(0, ui::space::M);
                 const bool ready = local ? status.localReady : status.remoteReady;
-                const char* readiness = ready ? Tr("Ready") : Tr("Not ready");
+                // A stuck link: the other card's last known state may be stale.
+                const bool stalled = !local && status.stalled;
+                const char* readiness = stalled ? Tr("Very slow") : ready ? Tr("Ready") : Tr("Not ready");
                 const float pill = ui::StatusPillWidth(readiness);
                 ImGui::BeginGroup();
                 // Both players may keep the default name: the local card says which one is you.
@@ -1578,7 +1580,10 @@ namespace launcher_ui
                 ImGui::EndGroup();
                 const ImVec2 under = ImGui::GetCursorScreenPos();
                 ImGui::SetCursorScreenPos(ImVec2(at.x + width - pill, at.y + (size - ui::PillHeight) / 2));
-                ui::StatusPill(ready ? ui::Status::Success : ui::Status::Neutral, readiness);
+                ui::StatusPill(stalled ? ui::Status::Warning
+                               : ready ? ui::Status::Success
+                                       : ui::Status::Neutral,
+                    readiness);
                 ImGui::SetCursorScreenPos(under);
                 ui::Text(ui::TextStyle::Caption, local ? Tr("On your portal") : Tr("On their portal"),
                     ui::color::InkSoft, width);
@@ -1807,6 +1812,8 @@ namespace launcher_ui
             std::string waiting;
             if (!status.haveRemote)
                 waiting = Tr("Waiting for player 2 to join.");
+            else if (status.stalled)
+                waiting = Tf("The connection with {} is very slow right now.", friendName);
             else if (!status.localReady)
                 waiting = Tr("Press I'm ready when your figures are set.");
             else if (!status.remoteReady)
@@ -1831,7 +1838,8 @@ namespace launcher_ui
             const float rowH = std::max(ui::height::Normal, textH);
             const ImVec2 at = ImGui::GetCursorScreenPos();
             ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + (rowH - textH) / 2));
-            ui::Text(ui::TextStyle::Body, waiting.c_str(), ui::color::InkSoft, textWidth);
+            ui::Text(ui::TextStyle::Body, waiting.c_str(), status.stalled ? ui::color::Warning : ui::color::InkSoft,
+                textWidth);
             ImGui::SetCursorScreenPos(ImVec2(at.x + width - buttons, at.y + (rowH - ui::height::Normal) / 2));
             if (ui::Button(Tr("Leave")))
             {

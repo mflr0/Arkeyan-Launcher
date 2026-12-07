@@ -1331,6 +1331,7 @@ Try again. If it keeps failing, both restart the launcher.	Prøv igen. Hvis det 
 Waiting for player 2	Venter på spiller 2
 Waiting for player 2 to join.	Venter på, at spiller 2 deltager.
 Waiting for {} to be ready.	Venter på, at {} er klar.
+The connection with {} is very slow right now.	Forbindelsen med {} er meget langsom lige nu.
 You both choose your figures and press I'm ready. Then you press Start.	I vælger begge jeres figurer og trykker på "Jeg er klar". Derefter trykker du på Start.
 You both need this game with the same disc edition, and the same launcher version.	I skal begge have dette spil med samme diskudgave og samme version af startprogrammet.
 You chose different games	I valgte forskellige spil

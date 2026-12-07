@@ -448,6 +448,8 @@ namespace online
         m_status.state = State::InRoom;
         m_status.lastRefusal = {};
         m_nextPing = Now();
+        m_pingAt.reset();
+        m_status.stalled = false;
         m_saveCrossed = false;
         m_testSamples.clear();
         SDL_Log("[online] %s in the room", m_status.host ? "guest" : "host");
@@ -508,6 +510,8 @@ namespace online
             Reader r(frame.payload);
             const uint64_t stamp = r.U64();
             ok = r.AtEnd() && stamp <= Now();
+            if (ok)
+                m_pingAt.reset();
             // A ping sent before the save crossed waited behind it: its round trip is the transfer's, not the link's.
             if (ok && m_saveCrossed && stamp >= m_testStart)
             {
@@ -774,15 +778,25 @@ namespace online
             m_nextPing = now;
             m_status.rttMs = -1;
         }
-        if (m_status.state == State::InRoom && !m_startQueued && !m_guestStartAt && now >= m_nextPing)
+        if (m_status.state == State::InRoom && !m_startQueued && !m_guestStartAt && !m_pingAt && now >= m_nextPing)
         {
             Writer w;
             w.U64(now);
             Send(MessageType::Ping, w.Bytes());
+            m_pingAt = now;
             const bool testing = m_saveCrossed && !m_status.testDone && now - m_testStart < TestMs;
             m_nextPing = now + (testing ? TestPingEveryMs : PingEveryMs);
             if (m_saveCrossed && !testing && !m_status.testDone)
                 FinishTest();
+        }
+        // Before the save has crossed, a ping waits behind it: only the time since the crossing counts.
+        const bool stalled = m_status.state == State::InRoom && m_saveCrossed && m_pingAt &&
+                             now - std::max(*m_pingAt, m_testStart) >= StalledMs;
+        if (stalled != m_status.stalled)
+        {
+            m_status.stalled = stalled;
+            SDL_Log(
+                "[online] %s", stalled ? "no answer for 3 s: the connection is stuck" : "the connection answers again");
         }
         Flush();
         if (m_stream && ((m_startQueued && m_stream->Drained()) || (m_guestStartAt && now >= m_guestStartAt)))

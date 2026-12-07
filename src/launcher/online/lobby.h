@@ -101,6 +101,9 @@ namespace online
         uint32_t testSamples = 0;
         bool testDone = false;
         uint8_t inputDelay = 2;
+        // A ping unanswered for StalledMs once the save has crossed: the link is stuck, and the room says so instead
+        // of showing what it last heard.
+        bool stalled = false;
         // The guest's copy of the host's settings and save (the host's own are its options).
         bool haveSettings = false;
         Settings settings;
@@ -120,6 +123,7 @@ namespace online
         static constexpr uint64_t PingEveryMs = 1000;
         static constexpr uint64_t RttLogEveryMs = 10000;
         static constexpr uint64_t TestMs = 10000, TestPingEveryMs = 100;
+        static constexpr uint64_t StalledMs = 3000;
 
         explicit Lobby(Clock clock = {}, std::shared_ptr<net::DatagramIo> io = {});
         ~Lobby();
@@ -204,6 +208,8 @@ namespace online
         uint32_t m_sendSequence = 0, m_receiveSequence = 0;
         Step m_step = Step::AwaitHello;
         uint64_t m_startedAt = 0, m_nextPing = 0, m_nextRttLog = 0, m_testStart = 0;
+        // The ping in flight: one at a time, or on a slow link they queue in the stream in front of Ready and Start.
+        std::optional<uint64_t> m_pingAt;
         bool m_saveCrossed = false;
         uint64_t m_openingEnd = 0; // the host: the stream's byte count once the room's opening (with the save) is in
         std::vector<double> m_testSamples;

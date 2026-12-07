@@ -1331,6 +1331,7 @@ Try again. If it keeps failing, both restart the launcher.	Riprovate. Se continu
 Waiting for player 2	In attesa del giocatore 2
 Waiting for player 2 to join.	In attesa che il giocatore 2 si unisca.
 Waiting for {} to be ready.	In attesa che {} sia pronto.
+The connection with {} is very slow right now.	La connessione con {} è molto lenta in questo momento.
 You both choose your figures and press I'm ready. Then you press Start.	Scegliete entrambi le vostre figure e premete "Sono pronto". Poi tu premi Avvia.
 You both need this game with the same disc edition, and the same launcher version.	Dovete avere entrambi questo gioco con la stessa edizione del disco e la stessa versione del launcher.
 You chose different games	Avete scelto giochi diversi
