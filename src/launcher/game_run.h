@@ -137,6 +137,9 @@ private:
 
 // The last `maxBytes` of a file, from the start of a line; empty when missing.
 std::string ReadLogTail(const std::filesystem::path& file, size_t maxBytes = 256 * 1024);
+// The text with each byte that is not UTF-8 made U+FFFD and NUL bytes dropped: macOS's clipboard takes nothing from a
+// text holding one such byte (a log quotes the game's own strings as they are).
+std::string ValidUtf8(const std::string& text);
 // A game run's log. The game's own Arkeyan.log and the launcher's capture of what it printed (arkeyan-game.log) hold the
 // same lines: a copy carries one of them, the newest, saying which game and when (issue #20: two copies of a run, and no way
 // to tell an old run from the one just played).

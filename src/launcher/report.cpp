@@ -674,7 +674,7 @@ std::string launcher_report::BuildReport(const Sources& sources)
         if (!folder.empty())
             identity.isoFolder = datadir::Text(folder);
     }
-    return Anonymous(Sanitise(report), identity) + "\n";
+    return Anonymous(ValidUtf8(Sanitise(report)), identity) + "\n";
 }
 
 std::string launcher_report::CrashDetails(const std::string& log)

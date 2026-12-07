@@ -643,6 +643,10 @@ namespace
         closed.portals.push_back({ "hid", "1430", "0150", "Portal", true, "ok" });
         SHELL_EXPECT(PortalVerdict("auto", closed, usable) == "Real portal: the game will use it." && usable);
 
+        // macOS's clipboard takes nothing from a text with one byte that is not UTF-8 (#474).
+        SHELL_EXPECT(ValidUtf8(std::string("caf\xE9 \xC3\xA9t\xC3\xA9\0!\xE2\x82", 14)) ==
+                     "caf\xEF\xBF\xBD \xC3\xA9t\xC3\xA9!\xEF\xBF\xBD\xEF\xBF\xBD");
+
 #if !defined(_WIN32)
         // A stand-in runtime: a shell script that prints, then exits with a code, or
         // answers --portal-probe.

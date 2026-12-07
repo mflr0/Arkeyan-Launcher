@@ -583,6 +583,24 @@ std::string ReadLogTail(const std::filesystem::path& file, size_t maxBytes)
     return text;
 }
 
+std::string ValidUtf8(const std::string& text)
+{
+    std::string out;
+    out.reserve(text.size());
+    const char* at = text.data();
+    for (size_t left = text.size(); left > 0;)
+    {
+        const char* from = at;
+        if (SDL_StepUTF8(&at, &left) == SDL_INVALID_UNICODE_CODEPOINT)
+            out += "\xEF\xBF\xBD";
+        else if (at == from) // NUL: SDL does not step over it
+            at++, left--;
+        else
+            out.append(from, at);
+    }
+    return out;
+}
+
 namespace
 {
     std::time_t WrittenAt(const std::filesystem::path& file)
@@ -714,7 +732,7 @@ std::string GameLogText(size_t maxBytes)
     std::string part = log.file.empty() ? std::string() : ReadLogTail(log.file, maxBytes);
     if (part.empty())
         return {};
-    return fmt::format("===== Game log: {} =====\n{}\n", GameLogHeading(log), part);
+    return fmt::format("===== Game log: {} =====\n{}\n", GameLogHeading(log), ValidUtf8(part));
 }
 
 PortalProbeResult ParsePortalProbe(const std::string& output)
