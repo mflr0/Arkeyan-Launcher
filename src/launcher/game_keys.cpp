@@ -273,6 +273,8 @@ void SetGlobalKey(LauncherConfig& config, const GameKey& key, const std::string&
 
 std::string KeyDisplayName(const std::string& sdlName)
 {
+    if (sdlName == "none")
+        return "\xE2\x80\x94"; // a dash: no key
     std::string shown = sdlName;
     if (SDL_Scancode place = SDL_GetScancodeFromName(sdlName.c_str()); place != SDL_SCANCODE_UNKNOWN)
         if (const char* name = SDL_GetKeyName(SDL_GetKeyFromScancode(place, SDL_KMOD_NONE, false));
@@ -358,6 +360,8 @@ std::string PadButtonName(std::string_view pad, PadFamily family)
 bool GameKeyConflict(const LauncherConfig& config, std::string_view gameId, const GameKey& key)
 {
     const std::string name = GameKeyName(config, gameId, key);
+    if (name == "none")
+        return false; // no key: nothing to share
     for (const GameKey& other : GameKeys(gameId))
         if (&other != &key && SameKey(GameKeyName(config, gameId, other), name))
             return true;
@@ -370,6 +374,8 @@ bool GameKeyConflict(const LauncherConfig& config, std::string_view gameId, cons
 bool GlobalKeyConflict(const LauncherConfig& config, const GameKey& key)
 {
     const std::string name = GlobalKeyName(config, key);
+    if (name == "none")
+        return false; // no key: nothing to share
     for (const ToyboxKey& toybox : ToyboxKeys())
         if (SameKey(ToyboxKeyName(config, toybox), name))
             return true;
@@ -706,6 +712,8 @@ std::string ToyboxKeyName(const LauncherConfig& config, const ToyboxKey& key)
 bool ToyboxKeyConflict(const LauncherConfig& config, const ToyboxKey& key)
 {
     const std::string name = ToyboxKeyName(config, key);
+    if (name == "none")
+        return false; // no key: nothing to share
     for (const ToyboxKey& other : ToyboxKeys())
         if (&other != &key && SameKey(ToyboxKeyName(config, other), name))
             return true;

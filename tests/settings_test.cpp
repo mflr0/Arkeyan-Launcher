@@ -681,6 +681,29 @@ namespace
         SETTINGS_EXPECT(!GlobalKeyConflict(config, pause)); // no game uses it now
         SetGlobalKey(config, pause, "Return");
 
+        // No key: a game's row stores none for that game, its reset brings the inherited key back; an "All games" none is
+        // every inheriting game's; none never conflicts and shows a dash.
+        {
+            LauncherConfig none;
+            const GameKey& jump = find("ssa", "a");
+            SetGameKey(none, "ssa", jump, "none");
+            SETTINGS_EXPECT(none["ssa.input"]["key_a"] == "none" && GameKeyOwn(none, "ssa", jump) &&
+                            KeyDisplayName(GameKeyName(none, "ssa", jump)) == "\xE2\x80\x94");
+            SetGameKey(none, "ssa", find("ssa", "b"), "none");
+            SETTINGS_EXPECT(!GameKeyConflict(none, "ssa", jump));
+            ClearGameKey(none, "ssa", jump);
+            SETTINGS_EXPECT(GameKeyName(none, "ssa", jump) == "Space");
+            const GameKey& back = find("ssa", "back");
+            SetGlobalKey(none, back, "none");
+            SetGlobalKey(none, find("ssa", "start"), "none");
+            SETTINGS_EXPECT(none["input"]["key_back"] == "none" &&
+                            GameKeyName(none, "giants", find("giants", "back")) == "none" &&
+                            !GlobalKeyConflict(none, back) && !GameKeyConflict(none, "giants", find("giants", "back")));
+            none["input"]["key_toybox"] = "none";
+            none["input"]["key_toybox_add"] = "none";
+            SETTINGS_EXPECT(!ToyboxKeyConflict(none, ToyboxKeys()[0]) && !ToyboxKeyConflict(none, ToyboxKeys()[1]));
+        }
+
         // The upgrade from an older launcher: PLAY had copied the last game's keys into [input]. "ssa" was seeded (its
         // Move up as [input] had it, X changed), "giants" never, "swapforce" moved up with W. Nobody's keys change.
         {

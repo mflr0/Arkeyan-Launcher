@@ -852,6 +852,7 @@ This disc image is {}, not {}.	Esta imagem de disco é {}, não {}.
 This game has no folder.	Este jogo não tem pasta.
 This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Isto é {}, mas esta versão do disco ainda não é suportada (ID de média {:08X}, versão {}).\n\nSuportadas:{}
 This key is used by another action	Esta tecla é usada por outra ação
+Remove the key	Remover a tecla
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Parece o disco {} de {}, mas está danificado ou modificado. Copia o disco outra vez.
 This version of the game doesn't have the portal test yet. Update the game.	Esta versão do jogo ainda não tem o teste do portal. Atualiza o jogo.
 Three steps	Três passos

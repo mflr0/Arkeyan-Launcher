@@ -853,6 +853,7 @@ This disc image is {}, not {}.	Tämä levykuva on {}, ei {}.
 This game has no folder.	Tällä pelillä ei ole kansiota.
 This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Tämä on {}, mutta tätä levyversiota ei vielä tueta (media ID {:08X}, versio {}).\n\nTuetut:{}
 This key is used by another action	Toinen toiminto käyttää tätä näppäintä
+Remove the key	Poista näppäin
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Tämä näyttää {}-levyltä (peli: {}), mutta se on vioittunut tai muokattu. Kopioi levy uudelleen.
 This version of the game doesn't have the portal test yet. Update the game.	Pelin tässä versiossa ei ole vielä portaalitestiä. Päivitä peli.
 Three steps	Kolme vaihetta

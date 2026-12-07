@@ -163,8 +163,12 @@ game's section; PLAY copies nothing. `device`, `gamepad`, `glyphs` and the Toy B
 
 | Section | Key | Meaning |
 | --- | --- | --- |
-| `input` | `key_<action>` | The global key of an All games action (an SDL key name). Absent: the default key. |
-| `<game>.input` | `key_<action>` | The game's own key for an action. Absent: `[input]`'s, else the game's default key. |
+| `input` | `key_<action>` | The global key of an All games action (an SDL key name), or `none`: no key for every game that inherits it. Absent: the default key. |
+| `<game>.input` | `key_<action>` | The game's own key for an action, or `none`: no key in that game. Absent: `[input]`'s, else the game's default key. |
+
+The cross beside a key cap (on a movement or camera key: on the hovered or focused cap) stores `none`; the row shows a dash.
+On a game's tab the reset arrow brings back the inherited key; an All games row or a Toy Box key gets a key back by
+pressing one. A runtime older than this ignores `none` with a warning and keeps the default key.
 | `input` | `global` | `1` once the file has the global layout (the upgrade's mark). |
 
 - A key used twice is kept and marked red: two rows of one game, or a row and a Toy Box key (`GameKeyConflict`). The
@@ -192,7 +196,7 @@ written in `[input]` by hand reaches every game.
 | --- | --- | --- |
 | `input`, `<game>.input` | `mouse` | `1`: the mouse is used. Absent or `0`: off, and the game never hides or holds the pointer. The game's line wins. |
 | `input`, `<game>.input` | `mouse_<action>` | `Mouse Left`, `Mouse Right`, `Mouse Middle`, `Mouse 4`, `Mouse 5`, `Wheel Up`, `Wheel Down`, or `none`. Absent: the game's default (attacks only). |
-| `input` | `key_toybox`, `key_toybox_add`, `key_toybox_clear` | Open the Toy Box, add the next figure, clear the portal: F6, F7, F8 by default (Tab also opens the Toy Box while `key_toybox` is not set). Shared by the games, never per game. |
+| `input` | `key_toybox`, `key_toybox_add`, `key_toybox_clear` | Open the Toy Box, add the next figure, clear the portal: F6, F7, F8 by default (Tab also opens the Toy Box while `key_toybox` is not set), or `none` (no key; `key_toybox=none` leaves no Tab either). Shared by the games, never per game. |
 
 - The mouse names share the runtime's key list (ArkeyanRuntime's `host/mouse.h`).
 - **Reset to defaults** also clears the game's `mouse_` lines and its switch.

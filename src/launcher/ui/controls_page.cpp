@@ -5,6 +5,7 @@
 // (docs/settings.md, "The global layout and each game's keys").
 #include "launcher/ui/launcher_app.h"
 #include <fmt/format.h>
+#include <imgui_internal.h> // the focused item's id: a cross's clear button
 
 namespace launcher_ui
 {
@@ -27,7 +28,8 @@ namespace launcher_ui
         {
             None,
             Pressed,
-            Reset
+            Reset,
+            Clear
         };
 
         constexpr const char* Dash = "\xE2\x80\x94";
@@ -76,21 +78,30 @@ namespace launcher_ui
             ui::Text(ui::TextStyle::Caption, Tr(strings::DotLegend), ui::color::Dim);
         }
 
-        // A key cap on the control column's right edge, the reset arrow before it.
-        Hit KeyCapControl(const char* id, const char* shown, const ui::KeyButtonOptions& options, const char* resetTip)
+        // A key cap on the control column's right edge, the reset arrow before it, and before the cap a cross that leaves
+        // the action with no key (`clear`: the row has a key).
+        Hit KeyCapControl(const char* id, const char* shown, const ui::KeyButtonOptions& options, const char* resetTip,
+            bool clear = false)
         {
             const float capW = ui::KeyButtonWidth(shown, options);
+            const float clearW = clear ? ui::height::Normal + ui::space::XS : 0;
             Hit hit = Hit::None;
             ImGui::PushID(id);
             if (resetTip != nullptr)
             {
-                ui::AlignRight(ui::height::Normal + ui::space::XS + capW);
+                ui::AlignRight(ui::height::Normal + ui::space::XS + clearW + capW);
                 if (ui::IconButton("##reset", ui::Icon::Reset, resetTip))
                     hit = Hit::Reset;
                 ImGui::SameLine(0, ui::space::XS);
             }
             else
-                ui::AlignRight(capW);
+                ui::AlignRight(clearW + capW);
+            if (clear)
+            {
+                if (ui::IconButton("##clear", ui::Icon::Cross, Tr("Remove the key")))
+                    hit = Hit::Clear;
+                ImGui::SameLine(0, ui::space::XS);
+            }
             if (ui::KeyButton("##key", shown, options))
                 hit = Hit::Pressed;
             ImGui::PopID();
@@ -196,18 +207,48 @@ namespace launcher_ui
             options.conflict = GameKeyConflict(m_config, game, key);
             return options;
         };
+        const GameKey* clearKey = nullptr;
+        ImVec2 clearAt;
         auto keyCap = [&](const GameKey& key) {
             ui::KeyButtonOptions options = optionsOf(key);
             const std::string tip = Purpose(key, family);
             options.tooltip = options.conflict ? Tr("This key is used by another action") : tip.c_str();
             ImGui::PushID(key.action);
+            ImGui::SetNextItemAllowOverlap(); // the cross over its corner takes its own clicks
             if (ui::KeyButton("##key", shown(key).c_str(), options))
             {
                 m_toyboxPadCapturing = nullptr;
                 m_capturing = &key;
                 m_captureGame = game;
             }
+            // No room beside a cross's caps: the hovered or focused one shows the cross on its corner (drawn after the
+            // four caps, over its neighbours).
+            const ImVec2 capMin = ImGui::GetItemRectMin(), capMax = ImGui::GetItemRectMax();
+            const ImVec2 at(capMax.x - ui::height::Small / 2, capMin.y - ui::height::Small / 2);
+            if ((ImGui::IsItemHovered() || ImGui::IsItemFocused() || ImGui::GetFocusID() == ImGui::GetID("##clear") ||
+                    ImGui::IsMouseHoveringRect(at, ImVec2(at.x + ui::height::Small, at.y + ui::height::Small))) &&
+                !options.capturing && GameKeyName(m_config, game, key) != "none")
+            {
+                clearKey = &key;
+                clearAt = at;
+            }
             ImGui::PopID();
+        };
+        auto clearCross = [&] {
+            if (clearKey == nullptr)
+                return;
+            const ImVec2 after = ImGui::GetCursorScreenPos();
+            ImGui::SetCursorScreenPos(clearAt);
+            ImGui::PushID(clearKey->action);
+            if (ui::IconButton("##clear", ui::Icon::Cross, Tr("Remove the key"), { .size = ui::Size::Small }))
+            {
+                SetGameKey(m_config, game, *clearKey, "none");
+                if (!SaveConfig())
+                    Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+            }
+            ImGui::PopID();
+            ImGui::SetCursorScreenPos(after);
+            clearKey = nullptr;
         };
         auto capWidth = [&](const GameKey* key) { return ui::KeyButtonWidth(shown(*key).c_str(), optionsOf(*key)); };
 
@@ -279,6 +320,7 @@ namespace launcher_ui
             keyCap(*cross.down);
             ImGui::SetCursorScreenPos(ImVec2(x + wL + wD + 2 * ui::space::XS, below));
             keyCap(*cross.right);
+            clearCross();
         }
         // A hairline (M below the keys) parts them from the list, like the list's rows from each other.
         const float line = origin.y + crossH + ui::space::M;
@@ -291,15 +333,15 @@ namespace launcher_ui
     void App::DrawKeyCap(const std::string& game, const GameKey& key, const std::string& purpose)
     {
         const bool global = game.empty();
-        const std::string shown =
-            KeyDisplayName(global ? GlobalKeyName(m_config, key) : GameKeyName(m_config, game, key));
+        const std::string stored = global ? GlobalKeyName(m_config, key) : GameKeyName(m_config, game, key);
+        const std::string shown = KeyDisplayName(stored);
         const bool own = !global && GameKeyOwn(m_config, game, key);
         ui::KeyButtonOptions options;
         options.capturing = m_capturing == &key && m_captureGame == game;
         options.conflict = global ? GlobalKeyConflict(m_config, key) : GameKeyConflict(m_config, game, key);
         options.tooltip = options.conflict ? Tr("This key is used by another action") : purpose.c_str();
-        switch (KeyCapControl(
-            key.action, shown.c_str(), options, global ? nullptr : ResetTip(own, SharedAction(key.action))))
+        switch (KeyCapControl(key.action, shown.c_str(), options,
+            global ? nullptr : ResetTip(own, SharedAction(key.action)), stored != "none"))
         {
         case Hit::Pressed:
             m_toyboxPadCapturing = nullptr;
@@ -308,6 +350,14 @@ namespace launcher_ui
             break;
         case Hit::Reset:
             ClearGameKey(m_config, game, key);
+            if (!SaveConfig())
+                Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+            break;
+        case Hit::Clear:
+            if (global)
+                SetGlobalKey(m_config, key, "none");
+            else
+                SetGameKey(m_config, game, key, "none");
             if (!SaveConfig())
                 Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
             break;
@@ -370,6 +420,7 @@ namespace launcher_ui
                 if (!SaveConfig())
                     Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
                 break;
+            case Hit::Clear:
             case Hit::None: break;
             }
         }
@@ -779,8 +830,12 @@ namespace launcher_ui
                     options.conflict = ToyboxKeyConflict(m_config, *key);
                     if (options.conflict)
                         options.tooltip = Tr("This key is used by another action");
-                    const std::string name = KeyDisplayName(ToyboxKeyName(m_config, *key));
-                    if (KeyCapControl(key->line, name.c_str(), options, nullptr) == Hit::Pressed)
+                    const std::string stored = ToyboxKeyName(m_config, *key);
+                    const std::string name = KeyDisplayName(stored);
+                    const Hit hit = KeyCapControl(key->line, name.c_str(), options, nullptr, stored != "none");
+                    if (hit == Hit::Clear)
+                        Set("input", key->line, "none");
+                    else if (hit == Hit::Pressed)
                     {
                         m_toyboxPadCapturing = nullptr;
                         m_capturing = nullptr;

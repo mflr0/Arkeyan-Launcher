@@ -852,6 +852,7 @@ This disc image is {}, not {}.	Dette diskaftryk er {}, ikke {}.
 This game has no folder.	Dette spil har ingen mappe.
 This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Dette er {}, men denne diskversion understøttes ikke endnu (medie-id {:08X}, version {}).\n\nUnderstøttet:{}
 This key is used by another action	Denne tast bruges af en anden handling
+Remove the key	Fjern tasten
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Det ligner {}-disken til {}, men den er beskadiget eller ændret. Kopiér disken igen.
 This version of the game doesn't have the portal test yet. Update the game.	Denne version af spillet har ikke portaltesten endnu. Opdater spillet.
 Three steps	Tre trin

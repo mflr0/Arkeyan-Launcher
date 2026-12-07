@@ -852,6 +852,7 @@ This disc image is {}, not {}.	Dit schijfimage is {}, niet {}.
 This game has no folder.	Dit spel heeft geen map.
 This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Dit is {}, maar deze schijfversie wordt nog niet ondersteund (media-ID {:08X}, versie {}).\n\nOndersteund:{}
 This key is used by another action	Deze toets wordt door een andere actie gebruikt
+Remove the key	Toets verwijderen
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Dit lijkt de {}-schijf van {}, maar hij is beschadigd of aangepast. Kopieer de schijf opnieuw.
 This version of the game doesn't have the portal test yet. Update the game.	Deze versie van het spel heeft de portaltest nog niet. Werk het spel bij.
 Three steps	Drie stappen

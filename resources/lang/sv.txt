@@ -853,6 +853,7 @@ This disc image is {}, not {}.	Den här skivavbilden är {}, inte {}.
 This game has no folder.	Det här spelet har ingen mapp.
 This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Det här är {}, men den här skivversionen stöds inte ännu (media-ID {:08X}, version {}).\n\nStöds:{}
 This key is used by another action	Tangenten används av en annan åtgärd
+Remove the key	Ta bort tangenten
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Det här ser ut som {}-skivan för {}, men den är skadad eller ändrad. Kopiera skivan igen.
 This version of the game doesn't have the portal test yet. Update the game.	Den här versionen av spelet har inte portaltestet ännu. Uppdatera spelet.
 Three steps	Tre steg
