@@ -168,6 +168,7 @@ namespace online
 
         void WrongProof();
         uint64_t m_secret = 0, m_refuseUntil = 0;
+        CipherKey m_roomKey{}; // RoomKey(m_secret), stretched once per room
         std::vector<uint64_t> m_wrongProofs;
         Clock m_clock;
         std::shared_ptr<net::DatagramIo> m_io;

@@ -3,6 +3,7 @@
 // SHA-256 fed in pieces: a disc's files are hashed in blocks, never read whole (disc_check.h). Sha256Hex (launcher.h) is
 // the one-shot form. On an ARM CPU built with its SHA-256 instructions (Apple silicon) the blocks go through them, about
 // ten times faster than the portable code, which every other CPU uses.
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -14,7 +15,8 @@ class Sha256
 public:
     void Update(std::span<const uint8_t> data);
     void Update(std::string_view text) { Update({ reinterpret_cast<const uint8_t*>(text.data()), text.size() }); }
-    // The digest as lowercase hex. The object is spent: start a new one for the next.
+    // The digest, as bytes or lowercase hex. The object is spent: start a new one for the next.
+    std::array<uint8_t, 32> Finish();
     std::string FinishHex();
 
 private:

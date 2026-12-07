@@ -188,8 +188,29 @@ namespace
         Nonce n1{}, n2{};
         n1[0] = 1;
         n2[0] = 2;
-        const Keys k1 = DeriveKeys(0x123456789a, n1, n2), k2 = DeriveKeys(0x123456789a, n1, n2),
-                   k3 = DeriveKeys(0x123456789b, n1, n2), k4 = DeriveKeys(0x123456789a, n2, n1);
+        // The room key: PBKDF2-HMAC-SHA256 (its published vectors), and the stretched code secret pinned, since both
+        // players must derive the same one.
+        const auto hex = [](const CipherKey& key) {
+            std::string out;
+            for (const uint8_t byte : key)
+                out += { "0123456789abcdef"[byte >> 4], "0123456789abcdef"[byte & 15] };
+            return out;
+        };
+        const auto text = [](std::string_view s) {
+            return std::span(reinterpret_cast<const uint8_t*>(s.data()), s.size());
+        };
+        ONLINE_EXPECT(hex(Pbkdf2Sha256(text("passwd"), text("salt"), 1)) ==
+                      "55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc");
+        ONLINE_EXPECT(hex(Pbkdf2Sha256(text("password"), text("salt"), 2)) ==
+                      "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43");
+        ONLINE_EXPECT(hex(Pbkdf2Sha256(text("password"), text("salt"), 4096)) ==
+                      "c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a");
+        ONLINE_EXPECT(hex(RoomKey(0x123456789a)) == "5bc2a94b92926ab55c4f20a088a07c31bead8c73017ac45f7e1ccc2db0e4b5d7");
+        ONLINE_EXPECT(RoomKey(0x123456789a) != RoomKey(0x123456789b));
+
+        const CipherKey r1{ 1 }, r2{ 2 };
+        const Keys k1 = DeriveKeys(r1, n1, n2), k2 = DeriveKeys(r1, n1, n2), k3 = DeriveKeys(r2, n1, n2),
+                   k4 = DeriveKeys(r1, n2, n1);
         ONLINE_EXPECT(k1.hostToGuest == k2.hostToGuest && k1.hostToGuest != k3.hostToGuest &&
                       k1.hostToGuest != k4.hostToGuest && k1.hostToGuest != k1.guestToHost);
         ONLINE_EXPECT(ProofOf(k1, true) != ProofOf(k1, false));
@@ -513,7 +534,7 @@ namespace
             socket = room->io->Bind(0, error);
             if (socket == net::Invalid)
                 return false;
-            punch = std::make_unique<Punch>(room->host.Secret(), false, room->now,
+            punch = std::make_unique<Punch>(RoomKey(room->host.Secret()), false, room->now,
                 [this](const auto& to, auto bytes) { room->io->Send(socket, bytes, to); });
             punch->Add({ { "127.0.0.1", room->port } }, room->now);
             room->extra = [this] { Read(); };
@@ -532,7 +553,7 @@ namespace
             Hello hostHello;
             if (reply->type != MessageType::Hello || !Decode(reply->payload, hostHello))
                 return false;
-            keys = DeriveKeys(room->host.Secret() ^ uint64_t(wrongProof), hostHello.nonce, hello.nonce);
+            keys = DeriveKeys(RoomKey(room->host.Secret() ^ uint64_t(wrongProof)), hostHello.nonce, hello.nonce);
             const auto proof = ProofOf(keys, false);
             if (!Send(Frame(MessageType::Proof, 1, proof, &keys, false)))
                 return false;

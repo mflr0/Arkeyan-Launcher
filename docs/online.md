@@ -76,13 +76,18 @@ leaves `open-online.txt`, its id, in its saves; the launcher reads and removes i
 
 `src/launcher/online/lobby_protocol.h` defines protocol version 3. One reliable UDP stream carries the existing little-endian frames:
 `u32 length`, `u8 type`, `u32 sequence`, payload, a 16-byte authentication tag. Frames are at most 4 MB. Text is prefixed
-by a 16-bit byte count, blobs by a 32-bit count. Hellos carry random 32-byte nonces, fresh for each connection. The room's 40-bit secret, as five bytes in
-most-significant-byte order, and both nonces derive separate HMAC-SHA256 tag keys and ChaCha20 encryption keys
+by a 16-bit byte count, blobs by a 32-bit count. Hellos carry random 32-byte nonces, fresh for each connection. The room key (below) and both nonces derive separate HMAC-SHA256 tag keys and ChaCha20 encryption keys
 for each direction. Every payload after the hellos, including proofs, saves and Start, is encrypted before its tag
 is computed. The tag covers the type, sequence and ciphertext and is checked before decryption. The frame nonce
 is 12 bytes: a little-endian direction word (1 host, 2 guest), the little-endian sequence, then four zero bytes;
 the ChaCha20 block counter starts at 1. A sequence must be exactly the next one; a connection closes before the
 32-bit sequence can wrap. Headers and hellos are visible; room contents are private.
+
+Every key of a room comes from its room key, `RoomKey` in `lobby_protocol.h`: the code's 40-bit secret, as five bytes in
+most-significant-byte order, stretched by PBKDF2-HMAC-SHA256 (salt `arkeyan room key`, 2^18 rounds), once when the room
+opens and once when the guest enters the code. Probes and frames carry tags anyone on the path can capture, and the
+secret is short, so each offline guess must cost the whole stretch rather than one HMAC. Launchers from before the room
+key cannot meet one with it: each side's tags fail, and the guest ends with WrongCode.
 
 The host counts failed proofs in a sliding 60-second window. The fifth starts a 30-second pause for all new guests,
 including guests with a correct code, with a refusal notice in the room. Existing size, player, seat and save checks
@@ -228,7 +233,7 @@ The existing lobby frames, their encryption and their tags are unchanged inside 
 `punch.{h,cpp}` first establishes the datagram peer. At Join, the guest tries all addresses and ports in the code at once,
 sending authenticated probes every 100 ms for up to ten seconds. The host answers incoming probes; the guest's
 confirmation selects the endpoint on the host. Replies echo fresh random nonces, and confirmations repeat so a lost
-final packet does not strand one peer. Host and guest roles, both fresh nonces and the room secret derive distinct
+final packet does not strand one peer. Host and guest roles, both fresh nonces and the room key derive distinct
 directional stream tag keys. A full room refuses another authenticated guest with RoomFull and preserves its existing
 stream. The guest gives every endpoint from the code to `Punch::Add` and probes all of them at once. The first authenticated
 answer wins (`Punch::Peer`); later answers cannot change that choice. `Status::endpoint` and `Status::peer` keep the

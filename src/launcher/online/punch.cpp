@@ -19,14 +19,11 @@ namespace online
         }
     }
 
-    Punch::Punch(uint64_t secret, bool host, uint64_t now, Send send, Tunnel tunnel)
+    Punch::Punch(const CipherKey& roomKey, bool host, uint64_t now, Send send, Tunnel tunnel)
         : m_host(host), m_started(now), m_next(now), m_send(std::move(send)), m_tunnel(std::move(tunnel))
     {
-        Writer w;
-        for (int i = 4; i >= 0; --i)
-            w.U8(uint8_t(secret >> (8 * i)));
         constexpr std::string_view label = "arkeyan punch key";
-        m_key = HmacSha256(w.Bytes(), { reinterpret_cast<const uint8_t*>(label.data()), label.size() });
+        m_key = HmacSha256(roomKey, { reinterpret_cast<const uint8_t*>(label.data()), label.size() });
         RandomBytes(m_nonce);
     }
 
