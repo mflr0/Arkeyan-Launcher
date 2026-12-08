@@ -69,9 +69,12 @@ Automatic	Automatique
 Back	Retour
 Built for this disc.	Construit pour ce disque.
 Button glyphs	Icônes des boutons
-Keyboard and mouse	Clavier et souris
-Shared with Player 1	Partagés avec Joueur 1
-Two people can play with one gamepad.	Jouez à deux avec une seule manette.
+Automatic (one player, all devices)	Automatique (un joueur, tous les appareils)
+Keyboard only	Clavier seul
+{} only	{} seule
+Two players: keyboard P1, gamepad P2	Deux joueurs : clavier J1, manette J2
+Two players: gamepad P1, keyboard P2	Deux joueurs : manette J1, clavier J2
+Two players	Deux joueurs
 CHECKING...	VÉRIFICATION...
 Caches cleared	Caches vidés
 Can't read the disc	Disque illisible

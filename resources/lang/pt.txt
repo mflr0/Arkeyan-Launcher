@@ -111,9 +111,12 @@ Builds the game on your PC: about {} min, {} GB, internet needed once.	Cria o jo
 Built for this disc.	Feito para este disco.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Criado com SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit e Bungee. Licença MIT.
 Button glyphs	Símbolos dos botões
-Keyboard and mouse	Teclado e rato
-Shared with Player 1	Partilhados com Jogador 1
-Two people can play with one gamepad.	Dois podem jogar com um só comando.
+Automatic (one player, all devices)	Automático (um jogador, todos os dispositivos)
+Keyboard only	Só teclado
+{} only	Só {}
+Two players: keyboard P1, gamepad P2	Dois jogadores: teclado J1, comando J2
+Two players: gamepad P1, keyboard P2	Dois jogadores: comando J1, teclado J2
+Two players	Dois jogadores
 CHECKING...	A VERIFICAR...
 Caches and logs	Caches e registos
 Caches cleared	Caches limpas

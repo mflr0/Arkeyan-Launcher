@@ -1648,23 +1648,47 @@ namespace launcher_ui
 
     // The device the game listens to: "auto", "keyboard" or "gamepad:<pad key>" ([input] device= and gamepad=,
     // shared/pad_key.h). Two pads of one name read "(2)" on the second.
-    std::vector<std::pair<std::string, std::string>> App::DeviceOptions() const
+    std::vector<std::pair<std::string, std::string>> DeviceChoices(const std::vector<padkey::Pad>& pads)
     {
-        std::vector<std::pair<std::string, std::string>> options = { { "auto", Tr("Automatic") },
-            { "keyboard", Tr("Keyboard") } };
-        const std::vector<padkey::Pad> pads = GamepadList();
+        std::vector<std::pair<std::string, std::string>> options = {
+            { "auto", Tr("Automatic (one player, all devices)") }, { "keyboard", Tr("Keyboard only") }
+        };
         const std::vector<std::string> keys = padkey::Keys(pads), labels = padkey::Labels(pads, Tr("Gamepad"));
         for (size_t i = 0; i < pads.size(); i++)
-            options.emplace_back("gamepad:" + keys[i], labels[i]);
+            options.emplace_back("gamepad:" + keys[i], Tf("{} only", labels[i]));
+        options.emplace_back(TwoPlayersKeyboardFirst, Tr("Two players: keyboard P1, gamepad P2"));
+        options.emplace_back(TwoPlayersGamepadFirst, Tr("Two players: gamepad P1, keyboard P2"));
         return options;
     }
+
+    std::string DeviceChoice(const std::string& device, const std::string& keyboardPlayer)
+    {
+        if (device != "auto")
+            return device;
+        return keyboardPlayer == "player1"   ? TwoPlayersKeyboardFirst
+               : keyboardPlayer == "player2" ? TwoPlayersGamepadFirst
+                                             : "auto";
+    }
+
+    std::vector<std::pair<std::string, std::string>> DeviceChoiceSettings(const std::string& value)
+    {
+        if (value == TwoPlayersKeyboardFirst)
+            return { { "device", "auto" }, { "keyboard_player", "player1" } };
+        if (value == TwoPlayersGamepadFirst)
+            return { { "device", "auto" }, { "keyboard_player", "player2" } };
+        if (value.starts_with("gamepad:"))
+            return { { "device", "gamepad" }, { "gamepad", value.substr(8) }, { "keyboard_player", "shared" } };
+        return { { "device", value }, { "keyboard_player", "shared" } };
+    }
+
+    std::vector<std::pair<std::string, std::string>> App::DeviceOptions() const { return DeviceChoices(GamepadList()); }
 
     // An older saved value (an SDL GUID alone) reads as the key of the pad it names, so the list marks that pad.
     std::string App::CurrentDevice() const
     {
         std::string device = SettingGet(m_config, "input", "device", "auto");
         if (device != "gamepad")
-            return device;
+            return DeviceChoice(device, SettingGet(m_config, "input", "keyboard_player", "shared"));
         const std::string saved = SettingGet(m_config, "input", "gamepad");
         const std::vector<padkey::Pad> pads = GamepadList();
         const int found = padkey::Find(pads, saved);
@@ -1677,18 +1701,14 @@ namespace launcher_ui
         for (const auto& [value, label] : DeviceOptions())
             if (value == current)
                 return label;
-        return current.starts_with("gamepad:") ? Tr("Saved gamepad (not connected)") : Tr("Automatic");
+        return current.starts_with("gamepad:") ? Tr("Saved gamepad (not connected)")
+                                               : Tr("Automatic (one player, all devices)");
     }
 
     void App::SetDevice(const std::string& value)
     {
-        if (value.starts_with("gamepad:"))
-        {
-            Set("input", "device", "gamepad");
-            Set("input", "gamepad", value.substr(8));
-        }
-        else
-            Set("input", "device", value);
+        for (const auto& [key, setting] : DeviceChoiceSettings(value))
+            Set("input", key.c_str(), setting);
     }
 
     // ---- Widgets -------------------------------------------------------------------------------------------------
@@ -2799,11 +2819,15 @@ namespace launcher_ui
             // These are the same device choices as in Settings.
             const std::string device = CurrentDevice();
             const std::string label = DeviceLabel();
-            std::string deviceName = device == "auto" ? Tr("Automatic") : device == "keyboard" ? Tr("Keyboard") : label;
+            const bool pad = device.starts_with("gamepad:");
+            std::string deviceName = device == "auto"       ? Tr("Automatic")
+                                     : device == "keyboard" ? Tr("Keyboard")
+                                     : pad                  ? label
+                                                            : Tr("Two players");
             // A pad's name, trimmed in its middle to the select's room (its icon and its chevron beside it).
             const float room = width - 2 * ui::space::M - ui::icon::Normal - ui::icon::Small - 2 * ui::space::XS;
-            for (size_t keep = 24; device != "auto" && device != "keyboard" && keep > 8 &&
-                                   ui::TextSize(ui::TextStyle::Body, deviceName.c_str(), nullptr, true).x > room;
+            for (size_t keep = 24;
+                pad && keep > 8 && ui::TextSize(ui::TextStyle::Body, deviceName.c_str(), nullptr, true).x > room;
                 keep--)
                 deviceName = LauncherMiddleEllipsis(label, keep);
             const std::string pickerId = deviceName + "##controller";
@@ -2841,6 +2865,8 @@ namespace launcher_ui
             {
                 for (const auto& [value, name] : DeviceOptions())
                 {
+                    if (value == TwoPlayersKeyboardFirst)
+                        ui::MenuSeparator();
                     ui::PushText(ui::TextStyle::Body);
                     const std::string shown = ui::Ellipsize(name.c_str(), ControllerW + ui::space::XXL);
                     ui::PopText();
@@ -3122,18 +3148,16 @@ namespace launcher_ui
             if (ui::BeginSelect("##device", DeviceLabel().c_str()))
             {
                 for (const auto& [value, label] : DeviceOptions())
+                {
+                    if (value == TwoPlayersKeyboardFirst)
+                        ui::MenuSeparator(); // the same hairline as a menu's, in the select's list
                     if (ui::SelectOption(label.c_str(), value == current))
                         SetDevice(value);
+                }
                 ui::EndSelect();
             }
             ui::SettingRow(Tr("Button glyphs"), nullptr);
             SettingSelect("##glyphs", "input", "glyphs", GlyphChoices, 0);
-            // A player of its own needs both the keyboard and a gamepad: Automatic only.
-            if (current == "auto")
-            {
-                ui::SettingRow(Tr("Keyboard and mouse"), Tr("Two people can play with one gamepad."));
-                SettingSelect("##keyboardplayer", "input", "keyboard_player", KeyboardPlayerChoices, 0);
-            }
             ui::EndSettings();
         }
         DrawGlobalControls();

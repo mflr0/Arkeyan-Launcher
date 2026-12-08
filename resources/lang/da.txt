@@ -111,9 +111,12 @@ Builds the game on your PC: about {} min, {} GB, internet needed once.	Bygger sp
 Built for this disc.	Bygget til denne disk.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Bygget med SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit og Bungee. MIT-licens.
 Button glyphs	Knapikoner
-Keyboard and mouse	Tastatur og mus
-Shared with Player 1	Delt med Spiller 1
-Two people can play with one gamepad.	To kan spille med én gamepad.
+Automatic (one player, all devices)	Automatisk (én spiller, alle enheder)
+Keyboard only	Kun tastatur
+{} only	Kun {}
+Two players: keyboard P1, gamepad P2	To spillere: tastatur S1, gamepad S2
+Two players: gamepad P1, keyboard P2	To spillere: gamepad S1, tastatur S2
+Two players	To spillere
 CHECKING...	KONTROLLERER...
 Caches and logs	Cache og logfiler
 Caches cleared	Cache ryddet
