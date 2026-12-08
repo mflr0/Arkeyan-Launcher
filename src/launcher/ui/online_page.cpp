@@ -1158,25 +1158,27 @@ namespace launcher_ui
                         game->seats[seat].player == 1 && !status.host ? Tr("Player 2") : SeatTagText(game->seats[seat]);
                     ui::SectionHeader(label.c_str(), nullptr, seat != 0);
                     // Each figure in its medallion, as on the game page's portal card; the empty seat's + first.
-                    const collection::Figure* shown = nullptr;
+                    collection::Card shown;
                     ui::ListRowOptions row;
                     row.imageWidth = ui::height::Normal;
                     row.image = [&](ImDrawList* draw, ImVec2 at, ImVec2 box) {
                         const float side = std::min(box.x, box.y);
                         if (pictures != nullptr)
-                            pictures->DrawMedallion(draw, shown, ImVec2(at.x, at.y + (box.y - side) / 2), side, true);
+                            pictures->DrawMedallion(draw, shown, ImVec2(at.x, at.y + (box.y - side) / 2), side);
                     };
                     row.selected = m_roomFigures.seats[seat].empty();
                     if (ui::ListRow(Tr("Empty"), row))
                         change = { seat, {} };
-                    for (const auto& figure : m_roomFigures.figures)
+                    for (size_t i = 0; i < m_roomFigures.figures.size(); ++i)
                     {
+                        const auto& figure = m_roomFigures.figures[i];
                         if (m_roomFigures.Incompatible(figure) || !SeatAccepts(game->seats[seat], figure) ||
                             figure.IsSwapBottom())
                             continue;
                         ImGui::PushID(figure.path.c_str());
-                        const std::string name = figure.DisplayName();
-                        shown = &figure;
+                        // A swapper whole, as Collection's shelf shows it: both halves' name and picture.
+                        shown = collection::CardOf(m_roomFigures.figures, i);
+                        const std::string name = collection::CardName(shown);
                         row.selected = m_roomFigures.seats[seat] == figure.path;
                         row.disabled = figure.lock.Busy();
                         if (ui::ListRow(name.c_str(), row))
