@@ -1522,6 +1522,9 @@ namespace launcher_ui
         const float playerWidth = (ImGui::GetContentRegionAvail().x - ui::space::M) / 2;
         const float minHeight = room.cardHeight;
         const auto* game = collection::Catalogue::Get().FindGame(room.game.empty() ? m_s->game.id : room.game);
+        // The pictures as the room's picker draws them (the game's Collection page and textures).
+        const GameInfo* roomGame = FindGame(room.game.empty() ? m_s->game.id : room.game);
+        CollectionPage* pictures = roomGame != nullptr ? SlotFor(*roomGame).collection.get() : nullptr;
         float tallest = 0;
         for (int i = 0; i < 2; ++i)
         {
@@ -1589,20 +1592,22 @@ namespace launcher_ui
                 const float token = ui::PillHeight;
                 for (const auto& figure : player.figures)
                 {
-                    // A round token with the figure's initial, its name, then its seat.
+                    // The figure's picture in its medallion, as the picker shows it (a swapper's two halves joined),
+                    // its name, then its seat.
                     const ImVec2 row = ImGui::GetCursorScreenPos(), centre(row.x + token / 2, row.y + token / 2);
-                    draw->AddCircleFilled(centre, token / 2, ui::Col(ui::color::Surface));
-                    draw->AddCircle(centre, token / 2 - 0.5f, ui::Col(ui::color::Hairline), 0, ui::stroke::Hairline);
-                    size_t initial = 1;
-                    while (initial < figure.name.size() && (figure.name[initial] & 0xC0) == 0x80)
-                        initial++;
-                    const std::string letter = figure.name.substr(0, initial);
-                    ui::PushText(ui::TextStyle::Caption, true);
-                    ui::DrawText(draw,
-                        ImVec2(centre.x - ImGui::CalcTextSize(letter.c_str()).x / 2,
-                            centre.y - ui::CapMiddle(ui::TextStyle::Caption, true)),
-                        ui::Col(ui::color::Ink), letter.c_str());
-                    ui::PopText();
+                    // shortcut: reads the dumps again every frame (a few figures, sector 0 and stats only), keep the
+                    // halves with the status if the room ever shows many figures.
+                    std::array<collection::Figure, 2> halves;
+                    for (size_t h = 0; h < halves.size() && (h + 1) * FigureDumpBytes <= figure.dump.size(); ++h)
+                    {
+                        FigureData tag{};
+                        std::copy_n(figure.dump.begin() + h * FigureDumpBytes, FigureDumpBytes, tag.begin());
+                        halves[h] = collection::FigureOf(tag);
+                    }
+                    if (pictures != nullptr && !figure.dump.empty())
+                        pictures->DrawMedallion(draw,
+                            { &halves[0], figure.dump.size() >= 2 * FigureDumpBytes ? &halves[1] : nullptr }, row,
+                            token);
                     const auto* seat = game && figure.seat < game->seats.size() ? &game->seats[figure.seat] : nullptr;
                     const std::string where = "· " + (seat && seat->player == 0 ? SeatTagText(*seat)
                                                          : i == 0               ? std::string(Tr("Player 1"))
@@ -1882,15 +1887,18 @@ namespace launcher_ui
         room.previewRouter = -1;
         room.showFix = room.showDetails = false;
         room.localAddresses = { { "en0", "", "192.0.2.10" } };
-        room.inputs.player = { "Spyro", "E000000000000001", 4, {},
-            { { 16, 0, 0, "Spyro", std::vector<uint8_t>(FigureDumpBytes, 1) } } };
+        // Each figure's real tag, so its row shows its picture.
+        auto dump = [](uint16_t type) {
+            const FigureData tag = figures::CreateFigure(type);
+            return std::vector<uint8_t>(tag.begin(), tag.end());
+        };
+        room.inputs.player = { "Spyro", "E000000000000001", 4, {}, { { 16, 0, 0, "Spyro", dump(16) } } };
         room.inputs.settings = { 60, "en", "fr", false, 0, 0 };
         room.inputs.hello = { LobbyProtocolVersion, true, "0.10.0", "ssa", std::string(64, 'a'), "0.9.16",
             "macos-arm64" };
         status.remoteHello = { LobbyProtocolVersion, false, "0.9.10", "giants", std::string(64, 'b'), "0.9.15",
             "windows-x64" };
-        const Player kaos = { "Kaos", "E000000000000002", 7, {},
-            { { 7, 0, 0, "Gill Grunt", std::vector<uint8_t>(FigureDumpBytes, 2) } } };
+        const Player kaos = { "Kaos", "E000000000000002", 7, {}, { { 7, 0, 0, "Gill Grunt", dump(7) } } };
         auto setMode = [&](const char* mode) {
             m_config[std::string(m_s->game.id) + ".online"]["mode"] = mode;
             m_config[std::string(m_s->game.id) + ".online"]["address"] =
