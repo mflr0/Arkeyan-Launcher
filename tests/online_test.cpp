@@ -727,6 +727,29 @@ namespace
         ONLINE_EXPECT(h.inputDelay <= 3 && g.inputDelay <= 3);
     }
 
+    // A few late answers after the connection test lift the running round trip for seconds: the game starts from the
+    // test's median, not from them.
+    void LateAnswersStartChecks()
+    {
+        Room room;
+        auto fake = std::static_pointer_cast<online_tests::DatagramFake>(room.io);
+        fake->clock = &room.now;
+        fake->delayMs = 30;
+        ONLINE_EXPECT(room.Open());
+        room.Join(room.guest);
+        ONLINE_EXPECT(room.Until([&] { return room.host.Get().testDone && room.guest.Get().testDone; }, nullptr, 4000));
+        const double median = room.host.Get().testRttMs;
+        ONLINE_EXPECT(median >= 60 && median < 100);
+        fake->delayMs = 150;
+        ONLINE_EXPECT(room.Until([&] { return room.host.Get().rttMs > 150; }, nullptr, 4000));
+        room.host.SetReady(true);
+        room.guest.SetReady(true);
+        ONLINE_EXPECT(room.Until([&] { return room.host.Get().CanStart(); }));
+        ONLINE_EXPECT(room.host.StartGame());
+        ONLINE_EXPECT(room.host.Get().start.inputDelay == InputDelayFor(median, 1000.0 / 30));
+        ONLINE_EXPECT(room.host.Get().start.inputDelay < InputDelayFor(room.host.Get().rttMs, 1000.0 / 30));
+    }
+
     void LossyRoomChecks()
     {
         Room room;
@@ -1301,6 +1324,7 @@ int OnlineChecks(const std::filesystem::path& scratch)
     RoomChecks();
     SecurityChecks();
     LossyRoomChecks();
+    LateAnswersStartChecks();
     SlowLinkChecks();
     SlowLossyReadyChecks();
     std::string error;
