@@ -798,6 +798,36 @@ namespace
             SETTINGS_EXPECT(ToyboxKeyName(keys, toybox[1]) == "F7" && keys["ssa.input"]["key_a"] == "f7");
         }
 
+        // "none": a key taken away. A game's none is its own line (the reset arrow brings the inherited key back) and stays
+        // its own when [input] is none too; [input]'s none is every inheriting game's; none is never a conflict; a dash.
+        {
+            LauncherConfig keys;
+            const std::span<const ToyboxKey> toybox = ToyboxKeys();
+            const GameKey& jump = find("giants", "a");
+            SetGameKey(keys, "giants", jump, "none");
+            SETTINGS_EXPECT(keys["giants.input"]["key_a"] == "none" && GameKeyOwn(keys, "giants", jump) &&
+                            GameKeyName(keys, "giants", jump) == "none");
+            ClearGameKey(keys, "giants", jump);
+            SETTINGS_EXPECT(GameKeyName(keys, "giants", jump) == "Space");
+            const GameKey& up = find("ssa", "left_up");
+            SetGlobalKey(keys, up, "none");
+            for (const char* game : games)
+                SETTINGS_EXPECT(GameKeyName(keys, game, find(game, "left_up")) == "none" &&
+                                !GameKeyOwn(keys, game, find(game, "left_up")));
+            SetGameKey(keys, "ssa", up, "none");
+            SETTINGS_EXPECT(GameKeyOwn(keys, "ssa", up) && keys["ssa.input"]["key_left_up"] == "none");
+            SetGameKey(keys, "giants", find("giants", "left_down"), "none");
+            SetGameKey(keys, "giants", jump, "none");
+            for (const GameKey& key : GameKeys("giants"))
+                SETTINGS_EXPECT(!GameKeyConflict(keys, "giants", key));
+            SETTINGS_EXPECT(!GlobalKeyConflict(keys, up));
+            keys["input"]["key_toybox"] = "none";
+            keys["input"]["key_toybox_add"] = "none";
+            SETTINGS_EXPECT(ToyboxKeyName(keys, toybox[0]) == "none" && !ToyboxKeyConflict(keys, toybox[0]) &&
+                            !ToyboxKeyConflict(keys, toybox[1]));
+            SETTINGS_EXPECT(KeyDisplayName("none") == "\xE2\x80\x94");
+        }
+
         // Through the settings file, sections with a dot included.
         fs::path scratch = root / "keys.ini";
         SETTINGS_EXPECT(SaveLauncherConfig(scratch.string(), config));

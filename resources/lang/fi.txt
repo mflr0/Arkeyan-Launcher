@@ -1517,3 +1517,4 @@ Couldn't change {} of them: {}	{} ei voitu muuttaa: {}
 Soul Gem	Sielukivi
 Shield	Kilpi
 Weapon	Ase
+Remove the key	Poista näppäin
