@@ -35,11 +35,14 @@ namespace online_tests
         uint16_t Port(Handle handle) override { return m_sockets.at(handle).port; }
         long Receive(Handle handle, uint8_t* bytes, size_t size, Endpoint& from) override
         {
+            // The first packet already arrived: a reordered one ahead of it in the queue does not hold it back.
             auto& packets = m_sockets.at(handle).packets;
-            if (packets.empty() || (clock && packets.front().at > *clock))
+            const auto arrived =
+                std::find_if(packets.begin(), packets.end(), [&](const Packet& p) { return !clock || p.at <= *clock; });
+            if (arrived == packets.end())
                 return -1;
-            auto packet = std::move(packets.front());
-            packets.pop_front();
+            auto packet = std::move(*arrived);
+            packets.erase(arrived);
             if (packet.bytes.size() > size)
                 return -2;
             std::copy(packet.bytes.begin(), packet.bytes.end(), bytes);

@@ -760,6 +760,41 @@ namespace
         room.io->Release(reboundGuest);
     }
 
+    // A lossy 32 kbit/s link with 1 s each way: a Ready pressed 20 s after it worsened reaches the other side within
+    // seconds (the connection test's pings once piled up in front of it), and a stuck link is said to be stuck.
+    void SlowLossyReadyChecks()
+    {
+        Room room;
+        auto fake = std::static_pointer_cast<online_tests::DatagramFake>(room.io);
+        fake->clock = &room.now;
+        fake->delayMs = 30;
+        ONLINE_EXPECT(room.Open({ { "slot.bin", std::vector<uint8_t>(4096, 7) } }));
+        room.Join(room.guest);
+        ONLINE_EXPECT(room.Until([&] {
+            return room.guest.Get().saveReceived == 4096 && room.host.Get().haveRemote && room.guest.Get().haveRemote;
+        }));
+        // The link worsens once the room is open, as a player's did (round trip from 5 to 77 s).
+        fake->impaired = true;
+        fake->delayMs = 1000;
+        fake->bytesPerMs = 4;
+        room.Until([] { return false; }, nullptr, 4000); // 20 s
+        room.guest.SetReady(true);
+        const uint64_t pressed = room.now;
+        ONLINE_EXPECT(room.Until([&] { return room.host.Get().remoteReady; }, nullptr, 12000));
+        printf("online: a Ready over a lossy 32 kbit/s link took %llu ms\n", (unsigned long long)(room.now - pressed));
+        ONLINE_EXPECT(room.now - pressed < 5000);
+        // Without loss a 2 s round trip answers in time; at 12 s both rooms say the link is stuck, until it answers.
+        fake->impaired = false;
+        fake->bytesPerMs = 125;
+        fake->delayMs = 1000;
+        ONLINE_EXPECT(room.Until([&] { return !room.host.Get().stalled && !room.guest.Get().stalled; }, nullptr, 4000));
+        fake->delayMs = 6000;
+        ONLINE_EXPECT(room.Until([&] { return room.host.Get().stalled && room.guest.Get().stalled; }, nullptr, 4000));
+        fake->delayMs = 30;
+        ONLINE_EXPECT(room.Until([&] { return !room.host.Get().stalled && !room.guest.Get().stalled; }, nullptr, 4000));
+        ONLINE_EXPECT(room.host.Get().state == State::InRoom && room.guest.Get().state == State::InRoom);
+    }
+
     void LocalAddressChecks()
     {
         const std::vector<LocalAddress> interfaces{ { "radmin", "", "26.1.2.3" }, { "tailscale0", "", "100.64.1.2" },
@@ -1267,6 +1302,7 @@ int OnlineChecks(const std::filesystem::path& scratch)
     SecurityChecks();
     LossyRoomChecks();
     SlowLinkChecks();
+    SlowLossyReadyChecks();
     std::string error;
     const auto probe = net::BindUdp(0, error);
     if (probe == net::Invalid)

@@ -265,7 +265,11 @@ The test starts once both players are in and the host's save has crossed: the ho
 room's opening acknowledged (`UdpStream::Acknowledged`), the guest has the whole save. Before, the pings wait behind
 the save in the stream, and on a slow uplink behind the queue it fills: their round trip would be the transfer's
 (seconds on a 1 Mbit/s uplink), not the link's, so neither the test nor the live round trip counts them. Then, for ten
-seconds, each side pings ten times a second; then the room shows a
+seconds, each side pings up to ten times a second, then once a second. Each side keeps one ping in flight and sends
+the next only once its answer is back: on a slow, lossy link, pings queued in the stream would hold the room's own
+messages (Ready, figures, Start) behind them for a minute. A ping unanswered for 3 s (`Lobby::StalledMs`) marks the
+link stuck (`Status::stalled`): the other player's card shows **Very slow** in place of Ready or Not ready, and the
+room's line says the connection with them is very slow, until the answer comes. After the test, the room shows a
 verdict from the median round trip plus its jitter (the 90th percentile above the median): perfect under 80 ms,
 playable under 170, slow under 270, very slow beyond (`ConnectionVerdict`), with the live round trip and input delay
 after it, and a line when the jitter reaches 30 ms. The log keeps `[online] connection test: <n> round trips, median
@@ -313,7 +317,8 @@ The room writes `[online]` lines to the launcher's output and to `logs/launcher.
 `launcher.prev.log`), in words and never with an address (players share their logs): the room opening and its port; the router's answer (`port 47640 opened with UPnP (outside port 47640)`, or why
 not); whether STUN found an IPv4 and an IPv6 address; the room code's reach when it changes; a guest joining (IPv4 or
 IPv6) and the other player's launcher, game, version and system; each side's readiness; the round trip and the input
-delay every 10 seconds; the start (input delay, round trip, frame rate, save size); and every end or refusal with its
+delay every 10 seconds; a stuck link and its recovery (`no answer for 3 s: the connection is stuck`, `the connection
+answers again`); the start (input delay, round trip, frame rate, save size); and every end or refusal with its
 reason and, for a mismatch, both sides' values (`game version: 0.10.0 here, 0.9.17 there`).
 
 Additional path logs contain words and counts, never endpoints: `[online] punching: 1 candidates`,
@@ -338,7 +343,8 @@ startup and game-exit recovery, host and guest write-back, every end reason, and
 `ARKEYAN_LAUNCHER_TEST_ONLINE_UI_ONLY=1` selects it in `ArkeyanLauncherTest`. The existing `OnlineChecks` cover the room protocol,
 loopback peers, port mapping against local fixtures, room codes (every length, loose reading, typos) and STUN answers,
 and session preparation and write-back. A deterministic fake datagram link runs the complete room scenarios without
-sockets too; if the sandbox refuses a UDP bind, the real loopback suite prints its skip reason. Stream tests send 5 MB
+sockets too, including a lossy link with 1 s each way where a late Ready must cross within seconds and a stuck link
+must show on both sides; if the sandbox refuses a UDP bind, the real loopback suite prints its skip reason. Stream tests send 5 MB
 in each direction with 20% loss, duplication and reordering, and check window anchoring, SACK, RTO, keepalive and silence.
 Punch tests simulate two NATs and a failed direct path, plus a direct handshake with a lost confirmation, and the
 wrong-code refusal (another room's host at the same address, a refusal bound to another guest, an older guest's probe).

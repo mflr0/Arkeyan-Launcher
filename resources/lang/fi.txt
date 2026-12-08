@@ -1332,6 +1332,7 @@ Try again. If it keeps failing, both restart the launcher.	Yrittäkää uudellee
 Waiting for player 2	Odotetaan pelaajaa 2
 Waiting for player 2 to join.	Odotetaan pelaajan 2 liittymistä.
 Waiting for {} to be ready.	Odotetaan, että {} on valmis.
+The connection with {} is very slow right now.	Yhteys pelaajaan {} on juuri nyt hyvin hidas.
 You both choose your figures and press I'm ready. Then you press Start.	Valitsette molemmat hahmonne ja painatte "Olen valmis". Sitten sinä painat Aloita.
 You both need this game with the same disc edition, and the same launcher version.	Molemmilla on oltava tämä peli samalla levyversiolla ja sama käynnistysohjelman versio.
 You chose different games	Valitsitte eri pelit
