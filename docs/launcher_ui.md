@@ -235,7 +235,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 |---|---|
 | When | Two to four exclusive short choices that fit side by side (x1 / x2 / x3, Grid / List). More, or long labels: a Select. |
 | API | `bool ui::Segmented(id, labels, &current, width = 0, disabled)`; one track, `Normal` high; `width` 0: each segment as wide as the widest label. |
-| States | The chosen segment in the accent; hover and pressed on the others; focus ring on one segment; disabled. A label too long is cut with "...". |
+| States | The chosen segment in the shown game's colour (`Context::accent`, the launcher's blue elsewhere), its label white or dark, whichever reads better (`ui::BestInk`, as a badge's); hover and pressed on the others; focus ring on one segment; disabled. A label too long is cut with "...". |
 
 ### Select (combo)
 | | |

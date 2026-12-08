@@ -224,6 +224,10 @@ int UiRenderChecks(const std::filesystem::path& scratch)
             from = draw->VtxBuffer.Size;
             ui::ProgressBar(0.5f, 300, false);
             expect(coloured(draw, from), "a progress bar wears the game's colour");
+            from = draw->VtxBuffer.Size;
+            int choice = 1;
+            ui::Segmented("##testsegmented", plain, &choice);
+            expect(coloured(draw, from), "a two-choice button's chosen side wears the game's colour");
         });
         // A sidebar row's install bar spans the text's column, not the logo's: across the whole row it looked too long.
         drawTabs(plain, ui::Glyphs::Keyboard, [&](ImDrawList* draw, int) {
@@ -289,6 +293,13 @@ int UiRenderChecks(const std::filesystem::path& scratch)
                 expect(ui::Contrast(ui::OnGroove(accent, false), ui::color::Ink) >= 3.5f &&
                            ui::Contrast(ui::OnGroove(accent, true), ui::color::Ink) >= 3.0f,
                     "a toggle's light knob stands out on the game's colour, under the pointer too");
+            for (const unsigned accent : { style.fill, ui::Mix(style.fill, 0xFFFFFF, 0.5f) })
+                for (const float lift : { 0.0f, 0.12f, -0.15f }) // a chosen segment, under the pointer, pressed
+                {
+                    const unsigned fill = ui::Lift(accent, lift);
+                    expect(ui::Contrast(fill, ui::BestInk(fill)) >= 4.5f,
+                        "a two-choice button's label reads on the game's colour");
+                }
         }
         expect(ui::Contrast(ui::OnGroove(LauncherTheme::Accent, true), ui::color::Ink) >= 3.0f,
             "a toggle's light knob stands out on the launcher's blue");

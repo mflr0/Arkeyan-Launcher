@@ -25,11 +25,6 @@ namespace ui
     }
     namespace
     {
-        // Light or dark ink, whichever reads better on `fill`.
-        unsigned BestInk(unsigned fill)
-        {
-            return Contrast(0xFFFFFF, fill) >= Contrast(color::OnAccent, fill) ? 0xFFFFFF : color::OnAccent;
-        }
         bool VeryDark(unsigned rgb) { return Luminance(rgb) < 0.03f; }
     }
 

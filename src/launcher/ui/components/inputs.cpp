@@ -211,19 +211,17 @@ namespace ui
             }
             State state = ItemState(disabled);
             const bool on = *current == i;
+            // The chosen segment in the shown game's colour (Context::accent), as a toggle's groove and the tabs' line.
+            const unsigned fill = Lift(Ctx().accent, state.pressed ? -0.15f : state.hovered ? 0.12f : 0);
             if (on)
-                draw->AddRectFilled(a, b,
-                    Col(state.pressed   ? color::AccentFillPressed
-                        : state.hovered ? color::AccentFillHover
-                                        : color::AccentFill),
-                    radius::Control - inset);
+                draw->AddRectFilled(a, b, Col(fill), radius::Control - inset);
             else if (state.hovered || state.pressed)
                 draw->AddRectFilled(
                     a, b, Col(state.pressed ? color::InsetActive : color::InsetHover), radius::Control - inset);
             const std::string shown = Ellipsize(labels[i], segment - 2 * space::XS);
             ImVec2 text = ImGui::CalcTextSize(shown.c_str());
             DrawText(draw, ImVec2(std::round((a.x + b.x - text.x) / 2), std::round((a.y + b.y - text.y) / 2)),
-                Col(on ? color::OnAccent : color::InkSoft), shown.c_str());
+                Col(on ? BestInk(fill) : color::InkSoft), shown.c_str());
             FocusRingIf(state, radius::Control - inset);
         }
         PopText();

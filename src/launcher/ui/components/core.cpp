@@ -203,6 +203,11 @@ namespace ui
 
     unsigned InkOn(unsigned fill, unsigned dark) { return Contrast(0xFFFFFF, fill) >= 3.0f ? 0xFFFFFF : dark; }
 
+    unsigned BestInk(unsigned fill)
+    {
+        return Contrast(0xFFFFFF, fill) >= Contrast(color::OnAccent, fill) ? 0xFFFFFF : color::OnAccent;
+    }
+
     ImU32 Col(unsigned rgb, float alpha)
     {
         return ImGui::GetColorU32(LauncherTheme::Rgb(rgb, unsigned(std::clamp(alpha, 0.0f, 1.0f) * 255.0f + 0.5f)));
