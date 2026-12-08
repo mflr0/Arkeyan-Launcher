@@ -159,7 +159,6 @@ namespace launcher_ui
         case Error::PortInUse: return Tr("This port is busy; choose another port.");
         case Error::CodeRequired:
             return Tr("An address alone can't open a room any more: ask your friend for the room code.");
-        case Error::TooManyCodes: return Tr("Too many wrong room codes. Wait 30 seconds, then try again.");
         case Error::BadAddress: return Tr("This room code isn't valid; ask your friend to copy it again.");
         case Error::CannotConnect:
             return Tr("The host didn't answer; check the room code and ask them to open the room.");
@@ -397,11 +396,6 @@ namespace launcher_ui
             help.title = Tr("A room code is needed");
             help.lines.push_back(Tr("An address alone can't open a room any more: ask your friend for the room code."));
             help.action = Action::Settings;
-            break;
-        case Error::TooManyCodes:
-            help.title = Tr("Guests paused for 30 seconds");
-            help.lines.push_back(Tr("Too many wrong room codes. Wait 30 seconds, then try again."));
-            help.action = Action::Retry;
             break;
         case Error::BadAddress:
             help.title = Tr("This room code isn't right");

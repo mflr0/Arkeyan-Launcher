@@ -59,7 +59,6 @@ namespace online
         None,
         PortInUse,     // host: the port cannot be opened
         CodeRequired,  // an address without the room secret
-        TooManyCodes,  // guests temporarily refused after failed proofs
         BadAddress,    // guest: the address is not one
         CannotConnect, // guest: nothing answered there
         Timeout,       // the other side stopped answering
@@ -170,10 +169,8 @@ namespace online
         uint64_t Now() const;
         std::string MismatchDetail(Mismatch mismatch) const; // both sides' values, for the log
 
-        void WrongProof();
-        uint64_t m_secret = 0, m_refuseUntil = 0;
+        uint64_t m_secret = 0;
         CipherKey m_roomKey{}; // RoomKey(m_secret), stretched once per room
-        std::vector<uint64_t> m_wrongProofs;
         Clock m_clock;
         std::shared_ptr<net::DatagramIo> m_io;
         Status m_status;

@@ -90,17 +90,16 @@ opens and once when the guest enters the code. Probes and frames carry tags anyo
 secret is short, so each offline guess must cost the whole stretch rather than one HMAC. Launchers from before the room
 key cannot meet one with it: each side's tags fail, and the guest ends with WrongCode.
 
-The host counts failed proofs in a sliding 60-second window. The fifth starts a 30-second pause for all new guests,
-including guests with a correct code, with a refusal notice in the room. Existing size, player, seat and save checks
-still apply. A rejected guest leaves the host's room open. Full-room and paused-room refusals are authenticated punch replies, bound to the guest's nonce. A code with a different
+A guest whose proof fails is turned away with WrongCode; there is no pause after several, since only a peer that already
+has the secret gets past the punch to send a proof. Existing size, player, seat and save checks still apply. A rejected
+guest leaves the host's room open. A full-room refusal is an authenticated punch reply, bound to the guest's nonce. A code with a different
 secret is refused before a stream exists only by the host of that code's room: beside each probe the guest sends an ask
 (type 6, 46 bytes) with `RoomId`, a digest of the code's addresses (the part that is not secret, the same for an old code
 of that host), tagged like the probe. A host whose own shown codes (`Lobby::Published`) have that id and whose tag check
 fails answers type 7 (22 bytes, to the sender only): a tag keyed by the guest's nonce over the id, nothing from the
 secret, so no offline guess and no amplification. Another launcher at the same LAN address has another id and stays
 silent; an older host drops the ask and answers the probe. After three refusals the guest ends with WrongCode (about
-300 ms); otherwise it gets the help card of a room that didn't answer after ten seconds. Failed proofs after a valid punch
-still count toward the pause. After the hellos every frame requires authentication and encryption.
+300 ms); otherwise it gets the help card of a room that didn't answer after ten seconds. After the hellos every frame requires authentication and encryption.
 
 | Type | Value | Payload and purpose |
 |---|---|---|
@@ -113,7 +112,7 @@ still count toward the pause. After the hellos every frame requires authenticati
 | Pong | 7 | The received timestamp echoed back |
 | Ready | 8 | Player's ready flag; changing the player's figures clears readiness |
 | Start | 9 | 16-byte session key, input delay in frames, host's UDP port |
-| Bye | 10 | Left, full, mismatch, code, protocol, timeout or attempts-limit reason |
+| Bye | 10 | Left, full, mismatch, code, protocol or timeout reason |
 
 The hello uses `LauncherVersion()` (the build's `LAUNCHER_VERSION_STRING`), the verified page's executable SHA-256 and
 `FindInstalledGame(...).gameVersion`. Platform is the OS and architecture, for example `macos-arm64` or `linux-x64`.
@@ -351,7 +350,7 @@ Punch tests simulate two NATs and a failed direct path, plus a direct handshake 
 wrong-code refusal (another room's host at the same address, a refusal bound to another guest, an older guest's probe).
 Discovery checks inject a resolver to cover STUN server lookup, tunnel endpoints and a late lookup after Close,
 without DNS or STUN requests. Security checks include the RFC 8439 section 2.3.2 and 2.4.2 vectors,
-wire captures without known profile/save plaintext, altered ciphertext, replay, failed-proof windows and cooldown,
+wire captures without known profile/save plaintext, altered ciphertext, replay, failed proofs,
 and oversized players, invalid save chunks and unknown messages followed by a successful join.
 
 With scratch HOME, settings, data and collection folders, `SDL_VIDEO_DRIVER=offscreen`, `ARKEYAN_LAUNCHER_SHOTS=<scratch shots>`

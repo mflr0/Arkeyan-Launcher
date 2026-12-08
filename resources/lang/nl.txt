@@ -1397,12 +1397,10 @@ Your router isn't opened automatically: to join over the internet, a friend else
 A room code is needed	Een kamercode is nodig
 An address alone can't open a room any more: ask your friend for the room code.	Met alleen een adres kun je geen kamer meer openen: vraag je vriend om de kamercode.
 Copy the whole room code from your friend's room: letters and digits in groups of four.	Kopieer de hele kamercode van je vriend: letters en cijfers in groepjes van vier.
-Guests paused for 30 seconds	Gasten 30 seconden geweigerd
 In the room, copy your room code and send it to them by message.	Kopieer in de kamer je kamercode en stuur die in een bericht naar je vriend.
 Paste the whole code in Room code.	Plak de hele code bij Kamercode.
 The whole code your friend sent you.	De hele code die je vriend je heeft gestuurd.
 This room code is wrong or old: ask your friend to copy it again.	Deze kamercode is onjuist of oud: vraag je vriend om hem opnieuw te kopiëren.
-Too many wrong room codes. Wait 30 seconds, then try again.	Te veel onjuiste kamercodes. Wacht 30 seconden en probeer het opnieuw.
 Wrong room code	Onjuiste kamercode
 Your friend opens a room and sends you its code.	Je vriend opent een kamer en stuurt je de code.
 Your game stopped during the session. Play together again from where you saved.	Je spel stopte tijdens de sessie. Speel weer samen vanaf waar jullie hebben opgeslagen.

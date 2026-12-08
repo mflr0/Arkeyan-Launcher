@@ -1427,12 +1427,10 @@ Your router isn't opened automatically: to join over the internet, a friend else
 A room code is needed	Un code de salon est nécessaire
 An address alone can't open a room any more: ask your friend for the room code.	Une adresse seule ne suffit plus pour entrer : demandez le code du salon à votre ami.
 Copy the whole room code from your friend's room: letters and digits in groups of four.	Copiez le code entier du salon de votre ami : lettres et chiffres par groupes de quatre.
-Guests paused for 30 seconds	Invités refusés pendant 30 secondes
 In the room, copy your room code and send it to them by message.	Dans le salon, copiez votre code et envoyez-le à votre ami par message.
 Paste the whole code in Room code.	Collez le code entier dans Code du salon.
 The whole code your friend sent you.	Le code entier que votre ami vous a envoyé.
 This room code is wrong or old: ask your friend to copy it again.	Ce code de salon est incorrect ou ancien : demandez à votre ami de le copier à nouveau.
-Too many wrong room codes. Wait 30 seconds, then try again.	Trop de codes de salon incorrects. Attendez 30 secondes, puis réessayez.
 Wrong room code	Code de salon incorrect
 Your friend opens a room and sends you its code.	Votre ami ouvre un salon et vous envoie son code.
 Your game stopped during the session. Play together again from where you saved.	Votre jeu s'est arrêté pendant la session. Rejouez ensemble depuis votre dernière sauvegarde.
