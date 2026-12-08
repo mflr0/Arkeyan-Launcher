@@ -11,6 +11,7 @@
 #include "shared/collection/datadir.h"
 #include "shared/collection/json.h"
 #include "shared/collection/save_backup.h"
+#include "shared/collection/seat_slots.h"
 #include <fstream>
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -38,23 +39,9 @@ namespace launcher_ui
         return folder.empty() ? std::string() : datadir::Text(folder / "portal.txt");
     }
 
-    // Swap Force's portal has six slots: a player's swapper takes two (player 1 slots 0 and 1, player 2 slots 2 and 3), the
-    // magic item the fifth, the adventure pack the sixth. Every other game: one slot per seat, in order.
-    static bool TwoSlotSeats(const collection::Game& game) { return game.id == "swapforce"; }
+    int SeatFirstSlot(const collection::Game& game, size_t seat) { return collection::SeatSlot(game, seat); }
 
-    int SeatFirstSlot(const collection::Game& game, size_t seat)
-    {
-        if (!TwoSlotSeats(game))
-            return int(seat);
-        return seat < 2 ? int(seat) * 2 : int(seat) + 2;
-    }
-
-    int SlotSeat(const collection::Game& game, int slot)
-    {
-        if (!TwoSlotSeats(game))
-            return slot;
-        return slot < 4 ? slot / 2 : slot - 2;
-    }
+    int SlotSeat(const collection::Game& game, int slot) { return collection::SlotSeat(game, slot); }
 
     // The collection's own spelling of a dump's path (a portal.txt line may use another: backslashes, "//", a symlink), so the
     // seats, the shelf and the sheets all name a figure the same way. Anything else is left as it is.
@@ -158,7 +145,7 @@ namespace launcher_ui
                 i++;
         }
         for (Placed& p : placed)
-            p.slot = SlotSeat(game, p.slot);
+            p.slot = collection::SlotSeat(game, p.slot);
         std::vector<bool> done(placed.size());
         for (size_t i = 0; i < placed.size(); i++)
         {
@@ -199,7 +186,7 @@ namespace launcher_ui
             text += fmt::format("{} {}\n", slot, seats[i]);
             // A swapper's bottom goes in the slot after its top.
             collection::Figure top;
-            if (TwoSlotSeats(game) && i < 2 && collection::Read(seats[i], top) && top.IsSwapTop() &&
+            if (collection::SeatSlotCount(game, i) == 2 && collection::Read(seats[i], top) && top.IsSwapTop() &&
                 !top.partner.empty())
                 text += fmt::format("{} {}\n", slot + 1, BesideFigure(top.path, top.partner));
         }

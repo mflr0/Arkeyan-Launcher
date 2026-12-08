@@ -1198,8 +1198,11 @@ namespace
                    launcher_ui::SeatFirstSlot(sf, 3) == 5);
             EXPECT(launcher_ui::SlotSeat(sf, 1) == 0 && launcher_ui::SlotSeat(sf, 3) == 1 &&
                    launcher_ui::SlotSeat(sf, 4) == 2 && launcher_ui::SlotSeat(sf, 5) == 3);
-            EXPECT(launcher_ui::SeatFirstSlot(ssa, 3) == 3 &&
-                   launcher_ui::SlotSeat(ssa, 2) == 2); // the other games: one slot per seat
+            // Every game whose seats take swappers: the runtime's layout, player 2 on slot 2 (an online guest's
+            // figure on slot 1 showed as player 1's: issue #537).
+            EXPECT(launcher_ui::SeatFirstSlot(ssa, 1) == 2 && launcher_ui::SeatFirstSlot(ssa, 3) == 5 &&
+                   launcher_ui::SlotSeat(ssa, 1) == 0 && launcher_ui::SlotSeat(ssa, 2) == 1 &&
+                   launcher_ui::SlotSeat(ssa, 4) == 2);
             collection::SwapperPaths doom = collection::CreateSwapper(2003, 1003),
                                      blast = collection::CreateSwapper(2004, 1004);
             EXPECT(!doom.top.empty() && !doom.bottom.empty() && !blast.top.empty() && !blast.bottom.empty());
@@ -1771,7 +1774,13 @@ static void SweepChecks(const std::filesystem::path& scratch)
         const std::string session = launcher_ui::SessionFile(ssa);
         launcher_ui::CollectionModel model;
         model.Load();
-        const auto seatsBefore = model.seats;
+        // The games here share one portal.txt: restore its bytes, not the seats as SSA reads them (another game's
+        // swapper reads onto an SSA seat that SetSeat would refuse).
+        std::string portalBefore;
+        {
+            std::ifstream in(session, std::ios::binary);
+            portalBefore.assign(std::istreambuf_iterator<char>(in), {});
+        }
         EXPECT(collection::CreateMissing({ 11, 12 }) >= 1);
         std::vector<std::string> starters = collection::UntouchedStarters();
         EXPECT(starters.size() >= 2);
@@ -1786,7 +1795,7 @@ static void SweepChecks(const std::filesystem::path& scratch)
         EXPECT(collection::Tidy() == 1 && !fs::exists(seated)); // unseated, it goes
         for (const collection::TrashEntry& entry : collection::Trash())
             collection::DeleteForGood(entry.id);
-        EXPECT(model.SetSeat(1, seatsBefore[1]));
+        std::ofstream(session, std::ios::binary | std::ios::trunc) << portalBefore;
         model.Load();
     }
 
