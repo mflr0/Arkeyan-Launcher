@@ -68,7 +68,8 @@ namespace launcher_ui
         m_s->ownRuntime = FindRuntime(m_s->game, m_config);
 
         // An install of an earlier session that never finished (the launcher was closed, or it failed): shown again, with
-        // its steps read back from its log, so the player can resume it.
+        // its steps read back from its log, so the player can resume it. It shows on its own game's page; the page shown
+        // stays (this also runs for a game in the background: a disc read, a games folder move).
         if (m_s->installer.Running() || m_s->installView || m_s->check.xexSha256.empty())
             return;
         std::string section = "install." + m_s->check.xexSha256;
@@ -89,8 +90,6 @@ namespace launcher_ui
         m_s->installLog = false;
         m_toasts
             .Clear(); // the page comes back with the card's own buttons at the toasts' corner: nothing stale over them
-        if (m_shots.empty())
-            m_page = Page::Play;
     }
 
     bool App::NeedsInstall() const { return NeedsInstall(*m_s); }

@@ -38,6 +38,7 @@
 #include <stb_image.h>
 #include <stb_image_write.h>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace launcher_ui
@@ -678,6 +679,29 @@ namespace launcher_ui
             m_testStep++;
             break;
         case 3: // back to SSA while Giants installs: SSA is not installing, its state is as left
+        {
+            // An unfinished SSA install found while Giants is shown on Home (a disc read in the background, a games
+            // folder move): its card comes back on SSA's own page, and Home stays.
+            const std::filesystem::path log = GameDataFolder(ssa.id) / "install.log";
+            std::filesystem::create_directories(log.parent_path());
+            std::ofstream(log) << "@step disc Reading the disc\n@progress 2 4\n";
+            m_config["install." + m_testSha]["state"] = "failed";
+            const Page page = m_page;
+            const std::string shots = std::exchange(m_shots, {});
+            m_page = Page::Home;
+            m_s = &a;
+            SetActiveGame(ssa.id);
+            RefreshInstall();
+            m_s = &g;
+            SetActiveGame(giants.id);
+            expect(m_page == Page::Home && a.installView, "an unfinished install elsewhere keeps Home shown");
+            m_shots = shots;
+            m_page = page;
+            a.installView = false;
+            a.installPast = {};
+            m_config["install." + m_testSha].erase("state");
+            std::filesystem::remove(log);
+        }
             SelectGame(ssa);
             expect(m_s == &a && a.disc == DiscState::Ready && a.check.xexSha256 == m_testSha, "SSA back, as it was");
             expect(!Installing() && AnyInstalling() && NeedsInstall(), "the install belongs to Giants");
