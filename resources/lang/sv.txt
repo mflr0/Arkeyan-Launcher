@@ -1517,3 +1517,4 @@ Couldn't change {} of them: {}	{} kunde inte ändras: {}
 Soul Gem	Själsjuvel
 Shield	Sköld
 Weapon	Vapen
+Remove the key	Ta bort tangenten

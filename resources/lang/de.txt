@@ -1514,3 +1514,4 @@ Couldn't change {} of them: {}	{} konnten nicht geändert werden: {}
 Soul Gem	Seelenstein
 Shield	Schild
 Weapon	Waffe
+Remove the key	Taste entfernen

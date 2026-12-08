@@ -1516,3 +1516,4 @@ Couldn't change {} of them: {}	Impossibile modificarne {}: {}
 Soul Gem	Gemma dell'anima
 Shield	Scudo
 Weapon	Arma
+Remove the key	Rimuovi il tasto

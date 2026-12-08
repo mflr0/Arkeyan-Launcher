@@ -35,19 +35,24 @@ std::string GameInputSection(std::string_view gameId); // "giants.input"
 // The actions every game has (the moves, Back, Pause): their keys are Settings > Controls' "All games" rows.
 bool SharedAction(std::string_view action);
 
+// The stored value of an action with no key (key_<action>=none, key_toybox*=none): the game reads it as no key at all.
+inline constexpr const char* NoKey = "none";
+
 // The key's name now: the game's line, else [input]'s, else its default.
 std::string GameKeyName(const LauncherConfig& config, std::string_view gameId, const GameKey& key);
 // What a game without its own line gets: [input]'s, else the default.
 std::string GlobalKeyName(const LauncherConfig& config, const GameKey& key);
 // True when the game has its own line (shown in normal text with a reset arrow; else dimmed).
 bool GameKeyOwn(const LauncherConfig& config, std::string_view gameId, const GameKey& key);
-// The game's own key; the global one removes its line (it inherits again).
+// The game's own key (NoKey: none); the global one removes its line (it inherits again). A game's NoKey stays its own line
+// even when [input] has NoKey too, so a new global key does not come back to it.
 void SetGameKey(LauncherConfig& config, std::string_view gameId, const GameKey& key, const std::string& sdlName);
 void ClearGameKey(LauncherConfig& config, std::string_view gameId, const GameKey& key);
 // The global layout's key, in [input].
 void SetGlobalKey(LauncherConfig& config, const GameKey& key, const std::string& sdlName);
 // A stored key as the player reads it: the letter its place has on the player's keyboard layout (W's place is "Z" on
-// AZERTY), the named keys in the player's language ("Espace"). The stored value stays SDL's English scancode name.
+// AZERTY), the named keys in the player's language ("Espace"), a dash for NoKey. The stored value stays SDL's English
+// scancode name.
 std::string KeyDisplayName(const std::string& sdlName);
 // What a captured key stores: its place's SDL name (SDL_GetScancodeName), whatever the layout prints on it.
 std::string CapturedKeyName(SDL_Scancode scancode);
@@ -70,7 +75,7 @@ PadFamily PadFamilyFor(std::string_view glyphs, PadFamily seen);
 std::string PadButtonName(const GameKey& key, PadFamily family);
 std::string PadButtonName(
     std::string_view xbox360Name, PadFamily family); // the same, from the 360's name ("RB", "D-pad up")
-// True when another row of the same game, or a Toy Box key, has the same key.
+// True when another row of the same game, or a Toy Box key, has the same key (NoKey is never a conflict).
 bool GameKeyConflict(const LauncherConfig& config, std::string_view gameId, const GameKey& key);
 // An "All games" row: true when a game that inherits it has the same key on another row, or a Toy Box key has it.
 bool GlobalKeyConflict(const LauncherConfig& config, const GameKey& key);

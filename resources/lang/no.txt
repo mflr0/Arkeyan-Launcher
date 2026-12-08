@@ -1517,3 +1517,4 @@ Couldn't change {} of them: {}	{} kunne ikke endres: {}
 Soul Gem	Sjelestein
 Shield	Skjold
 Weapon	Våpen
+Remove the key	Fjern tasten

@@ -1516,3 +1516,4 @@ Couldn't change {} of them: {}	{} konden niet worden gewijzigd: {}
 Soul Gem	Zieljuweel
 Shield	Schild
 Weapon	Wapen
+Remove the key	Toets verwijderen

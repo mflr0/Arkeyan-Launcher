@@ -118,10 +118,11 @@ namespace
         return value == entry->second.end() || value->second.empty() ? nullptr : &value->second;
     }
 
-    // Names of one key place (SDL's lookup ignores case: a hand-edited "f7" is F7).
+    // Names of one key place (SDL's lookup ignores case: a hand-edited "f7" is F7); NoKey is no place, the same as nothing.
     bool SameKey(const std::string& a, const std::string& b)
     {
-        return SDL_GetScancodeFromName(a.c_str()) == SDL_GetScancodeFromName(b.c_str());
+        const SDL_Scancode place = SDL_GetScancodeFromName(a.c_str());
+        return place != SDL_SCANCODE_UNKNOWN && place == SDL_GetScancodeFromName(b.c_str());
     }
 
     // The game's line, else [input]'s.
@@ -273,6 +274,8 @@ void SetGlobalKey(LauncherConfig& config, const GameKey& key, const std::string&
 
 std::string KeyDisplayName(const std::string& sdlName)
 {
+    if (sdlName == NoKey)
+        return "\xE2\x80\x94";
     std::string shown = sdlName;
     if (SDL_Scancode place = SDL_GetScancodeFromName(sdlName.c_str()); place != SDL_SCANCODE_UNKNOWN)
         if (const char* name = SDL_GetKeyName(SDL_GetKeyFromScancode(place, SDL_KMOD_NONE, false));

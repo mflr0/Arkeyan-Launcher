@@ -1546,3 +1546,4 @@ Couldn't change {} of them: {}	{} n'ont pas pu être modifiées : {}
 Soul Gem	Gemme d'âme
 Shield	Bouclier
 Weapon	Arme
+Remove the key	Retirer la touche

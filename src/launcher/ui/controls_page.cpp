@@ -5,6 +5,7 @@
 // (docs/settings.md, "The global layout and each game's keys").
 #include "launcher/ui/launcher_app.h"
 #include <fmt/format.h>
+#include <imgui_internal.h>
 
 namespace launcher_ui
 {
@@ -21,13 +22,15 @@ namespace launcher_ui
             constexpr const char* GlobalIntro = N_("Games use these unless their own settings change them.");
             constexpr const char* Buttons = N_("Buttons");
             constexpr const char* StatsInfo = N_("Stats / Info"); // Back: each game names it its own way
+            constexpr const char* RemoveKey = N_("Remove the key");
         }
 
         enum class Hit
         {
             None,
             Pressed,
-            Reset
+            Reset,
+            Clear // the key taken away (NoKey)
         };
 
         constexpr const char* Dash = "\xE2\x80\x94";
@@ -76,23 +79,43 @@ namespace launcher_ui
             ui::Text(ui::TextStyle::Caption, Tr(strings::DotLegend), ui::color::Dim);
         }
 
-        // A key cap on the control column's right edge, the reset arrow before it.
-        Hit KeyCapControl(const char* id, const char* shown, const ui::KeyButtonOptions& options, const char* resetTip)
+        // True when the pad's X is pressed on the focused key cap `id` (in the current ID scope): it takes the key away.
+        bool PadRemovesKey(ImGuiID id)
+        {
+            return ImGui::GetFocusID() == id && ImGui::GetIO().NavVisible &&
+                   ui::PadAction(ui::PadButton::West, Tr(strings::RemoveKey));
+        }
+
+        // A key cap on the control column's right edge, the reset arrow and the cross that takes the key away (`clearTip`,
+        // null for none) before it.
+        Hit KeyCapControl(const char* id, const char* shown, const ui::KeyButtonOptions& options, const char* resetTip,
+            const char* clearTip = nullptr)
         {
             const float capW = ui::KeyButtonWidth(shown, options);
+            const float buttons = (resetTip != nullptr ? ui::height::Normal + ui::space::XS : 0) +
+                                  (clearTip != nullptr ? ui::height::Normal + ui::space::XS : 0);
             Hit hit = Hit::None;
             ImGui::PushID(id);
+            ui::AlignRight(buttons + capW);
             if (resetTip != nullptr)
             {
-                ui::AlignRight(ui::height::Normal + ui::space::XS + capW);
                 if (ui::IconButton("##reset", ui::Icon::Reset, resetTip))
                     hit = Hit::Reset;
                 ImGui::SameLine(0, ui::space::XS);
             }
-            else
-                ui::AlignRight(capW);
+            if (clearTip != nullptr)
+            {
+                ImGui::PushItemFlag(ImGuiItemFlags_NoNav, true); // the pad's: X on the cap
+                if (ui::IconButton("##clear", ui::Icon::Cross, clearTip))
+                    hit = Hit::Clear;
+                ImGui::PopItemFlag();
+                ImGui::SameLine(0, ui::space::XS);
+            }
+            const ImGuiID cap = ImGui::GetID("##key");
             if (ui::KeyButton("##key", shown, options))
                 hit = Hit::Pressed;
+            if (clearTip != nullptr && PadRemovesKey(cap))
+                hit = Hit::Clear;
             ImGui::PopID();
             return hit;
         }
@@ -196,20 +219,52 @@ namespace launcher_ui
             options.conflict = GameKeyConflict(m_config, game, key);
             return options;
         };
+        auto capWidth = [&](const GameKey* key) { return ui::KeyButtonWidth(shown(*key).c_str(), optionsOf(*key)); };
+        // A cap with a key shows a small cross on its corner while it is pointed at or has the pad's focus.
         auto keyCap = [&](const GameKey& key) {
             ui::KeyButtonOptions options = optionsOf(key);
             const std::string tip = Purpose(key, family);
             options.tooltip = options.conflict ? Tr("This key is used by another action") : tip.c_str();
+            const bool bound = !options.capturing && GameKeyName(m_config, game, key) != NoKey;
             ImGui::PushID(key.action);
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            const ImGuiID cap = ImGui::GetID("##key");
+            if (bound)
+                ImGui::SetNextItemAllowOverlap(); // the cross over its corner takes the pointer
             if (ui::KeyButton("##key", shown(key).c_str(), options))
             {
                 m_toyboxPadCapturing = nullptr;
                 m_capturing = &key;
                 m_captureGame = game;
             }
+            bool clear = bound && PadRemovesKey(cap);
+            constexpr float Badge = 20;
+            const ImVec2 centre(at.x + capWidth(&key) - ui::space::XXS, at.y + ui::space::XXS);
+            const ImVec2 badgeMin(centre.x - Badge / 2, centre.y - Badge / 2);
+            const bool pointed =
+                ImGui::IsWindowHovered() &&
+                (ImGui::IsMouseHoveringRect(at, ImVec2(at.x + capWidth(&key), at.y + ui::height::Normal)) ||
+                    ImGui::IsMouseHoveringRect(badgeMin, ImVec2(badgeMin.x + Badge, badgeMin.y + Badge)));
+            if (bound && (pointed || ImGui::GetFocusID() == cap))
+            {
+                ImGui::SetCursorScreenPos(badgeMin);
+                ImGui::PushItemFlag(ImGuiItemFlags_NoNav, true);
+                clear = ui::Hit("##clear", ImVec2(Badge, Badge)) || clear;
+                ImGui::PopItemFlag();
+                const bool over = ImGui::IsItemHovered();
+                ImDrawList* draw = ImGui::GetWindowDrawList();
+                draw->AddCircleFilled(centre, Badge / 2, ui::Col(over ? ui::color::RaisedHover : ui::color::Raised));
+                draw->AddCircle(centre, Badge / 2 - 0.5f, ui::Col(ui::color::Edge), 0, ui::stroke::Hairline);
+                ui::DrawIcon(draw, ui::Icon::Cross, centre, ui::icon::Small * 0.75f, ui::Col(ui::color::Ink));
+            }
             ImGui::PopID();
+            if (clear)
+            {
+                SetGameKey(m_config, game, key, NoKey);
+                if (!SaveConfig())
+                    Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+            }
         };
-        auto capWidth = [&](const GameKey* key) { return ui::KeyButtonWidth(shown(*key).c_str(), optionsOf(*key)); };
 
         struct Cross
         {
@@ -291,15 +346,16 @@ namespace launcher_ui
     void App::DrawKeyCap(const std::string& game, const GameKey& key, const std::string& purpose)
     {
         const bool global = game.empty();
-        const std::string shown =
-            KeyDisplayName(global ? GlobalKeyName(m_config, key) : GameKeyName(m_config, game, key));
+        const std::string stored = global ? GlobalKeyName(m_config, key) : GameKeyName(m_config, game, key);
+        const std::string shown = KeyDisplayName(stored);
         const bool own = !global && GameKeyOwn(m_config, game, key);
         ui::KeyButtonOptions options;
         options.capturing = m_capturing == &key && m_captureGame == game;
         options.conflict = global ? GlobalKeyConflict(m_config, key) : GameKeyConflict(m_config, game, key);
         options.tooltip = options.conflict ? Tr("This key is used by another action") : purpose.c_str();
+        const char* clearTip = !options.capturing && stored != NoKey ? Tr(strings::RemoveKey) : nullptr;
         switch (KeyCapControl(
-            key.action, shown.c_str(), options, global ? nullptr : ResetTip(own, SharedAction(key.action))))
+            key.action, shown.c_str(), options, global ? nullptr : ResetTip(own, SharedAction(key.action)), clearTip))
         {
         case Hit::Pressed:
             m_toyboxPadCapturing = nullptr;
@@ -308,6 +364,14 @@ namespace launcher_ui
             break;
         case Hit::Reset:
             ClearGameKey(m_config, game, key);
+            if (!SaveConfig())
+                Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+            break;
+        case Hit::Clear:
+            if (global)
+                SetGlobalKey(m_config, key, NoKey);
+            else
+                SetGameKey(m_config, game, key, NoKey);
             if (!SaveConfig())
                 Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
             break;
@@ -370,6 +434,7 @@ namespace launcher_ui
                 if (!SaveConfig())
                     Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
                 break;
+            case Hit::Clear:
             case Hit::None: break;
             }
         }
@@ -779,14 +844,19 @@ namespace launcher_ui
                     options.conflict = ToyboxKeyConflict(m_config, *key);
                     if (options.conflict)
                         options.tooltip = Tr("This key is used by another action");
-                    const std::string name = KeyDisplayName(ToyboxKeyName(m_config, *key));
-                    if (KeyCapControl(key->line, name.c_str(), options, nullptr) == Hit::Pressed)
+                    const std::string stored = ToyboxKeyName(m_config, *key);
+                    const std::string name = KeyDisplayName(stored);
+                    const char* clearTip = !options.capturing && stored != NoKey ? Tr(strings::RemoveKey) : nullptr;
+                    const Hit hit = KeyCapControl(key->line, name.c_str(), options, nullptr, clearTip);
+                    if (hit == Hit::Pressed)
                     {
                         m_toyboxPadCapturing = nullptr;
                         m_capturing = nullptr;
                         m_mouseCapturing = nullptr;
                         m_toyboxCapturing = key;
                     }
+                    else if (hit == Hit::Clear)
+                        Set("input", key->line, NoKey);
                 }
                 else if (row == 4)
                 {

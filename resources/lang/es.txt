@@ -1516,3 +1516,4 @@ Couldn't change {} of them: {}	No se pudieron cambiar {}: {}
 Soul Gem	Gema del alma
 Shield	Escudo
 Weapon	Arma
+Remove the key	Quitar la tecla
