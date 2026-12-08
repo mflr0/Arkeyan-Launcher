@@ -479,6 +479,7 @@ namespace launcher_ui
         if (!LoadFonts())
             return false;
         ImGui_ImplSDL3_InitForSDLRenderer(m_window, m_renderer);
+        ImGui_ImplSDL3_SetGamepadMode(ImGui_ImplSDL3_GamepadMode_Manual, nullptr, 0); // Frame feeds every pad's keys
         ImGui_ImplSDLRenderer3_Init(m_renderer);
 
         SDL_srand(7);
@@ -769,6 +770,9 @@ namespace launcher_ui
             ImGui_ImplSDL3_Shutdown();
             ImGui::DestroyContext();
         }
+        for (SDL_Gamepad* pad : m_openPads)
+            SDL_CloseGamepad(pad);
+        m_openPads.clear();
         for (auto& slot : m_slots)
         {
             slot->collection->ClearIcons();
@@ -1604,6 +1608,13 @@ namespace launcher_ui
     {
         m_gamepads.clear();
         const std::vector<padkey::Pad> pads = padkey::Connected(&m_gamepads);
+        std::vector<SDL_Gamepad*> open;
+        for (SDL_JoystickID id : m_gamepads)
+            if (SDL_Gamepad* pad = SDL_OpenGamepad(id))
+                open.push_back(pad);
+        for (SDL_Gamepad* pad : m_openPads) // after: a pad still there stays open
+            SDL_CloseGamepad(pad);
+        m_openPads = std::move(open);
         if (why == nullptr)
             return;
         SDL_Log("launcher: gamepads (%s): %zu", why, pads.size());
@@ -3549,15 +3560,14 @@ namespace launcher_ui
         UploadPictures();
         UpdateLanguage();
         ImGui_ImplSDLRenderer3_NewFrame();
-        // The backend polls pads as well as events: a captured B or bumper must not navigate away.
+        ImGui_ImplSDL3_NewFrame();
+        // A captured B or bumper must not navigate away.
         const bool capturingPad = m_toyboxPadCapturing != nullptr || m_toyboxPadBlockInput;
         ImGuiIO& frameIo = ImGui::GetIO();
-        if (capturingPad)
-            frameIo.SetAppAcceptingEvents(false);
-        ImGui_ImplSDL3_NewFrame();
+        if (!capturingPad && !m_openPads.empty())
+            ui::FeedPadKeys(frameIo, ui::ReadPads(m_openPads), m_stickDpad);
         if (capturingPad)
         {
-            frameIo.SetAppAcceptingEvents(true);
             for (int key = ImGuiKey_GamepadStart; key <= ImGuiKey_GamepadRStickDown; key++)
                 frameIo.AddKeyAnalogEvent(ImGuiKey(key), false, 0);
             bool held = false;

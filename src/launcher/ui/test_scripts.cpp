@@ -836,7 +836,8 @@ namespace launcher_ui
             {}, // 40: the game page
             { ImGuiKey_Escape, ImGuiKey_Escape }, // 41: B: Home; B again: the ring on the game's row in the sidebar
             { ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow,
-                ImGuiKey_DownArrow, ImGuiKey_DownArrow }, // 42: down: past the five other games and Coming later
+                ImGuiKey_DownArrow, ImGuiKey_DownArrow,
+                ImGuiKey_DownArrow }, // 42: down: past the six other games and Coming later
             { ImGuiKey_Space }, // 43: A: Collection, the ring on Add a figure
             { ImGuiKey_GamepadFaceUp }, // 44: Y: the search box takes the keyboard
             { ImGuiKey_Escape }, // 45: B: out of the search
@@ -849,7 +850,7 @@ namespace launcher_ui
                 ImGuiKey_GamepadFaceRight }, // 51: B, B: closed, back to Home; B: the game's row
             // (a frame late: in the next step, downs would move the grid)
             { ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow,
-                ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_Space,
+                ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_Space,
                 ImGuiKey_GamepadR2 }, // 52: down to Settings, A, RT: Settings > Controls
             { ImGuiKey_Escape }, // 53: Escape: back to Home
         };
