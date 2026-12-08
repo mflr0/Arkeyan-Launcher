@@ -1104,7 +1104,9 @@ and menu behaves the same way, the in-game Toy Box's:
   column: they go to the nearest row that way with a stop straight over or under the source (else the nearest row), then to the
   stop under the source when only one is (a grid keeps its column), else the one that row last had the focus on (rows
   remember their position), else its first. Left and right stay in the row, else go to the
-  nearest stop that way (the portal beside the game page's actions, a side panel). A page with columns says so
+  nearest stop that way (the portal beside the game page's actions, a side panel). The left stick is a D-pad
+  (`ui::FeedPadKeys`, `pad_input.cpp`): one direction at a time, the stronger axis, pressed past half way and let go under a
+  third, held to repeat; every connected pad drives the pages. A page with columns says so
   (`ui::NavColumn`: the game page's actions are 0, its portal and the pills over the painting 1): up and down stay in their
   column. A scrolling list scrolls on before the focus leaves it, and a move from outside a list never lands in its hidden part
   (a stop partly scrolled out is where its visible part is, however small that is).
@@ -1393,7 +1395,7 @@ game's Picture tab, `04-` the launcher's Controls) (it creates a few figures in 
 
 `07-figure-sheet.png`, `08-new-figure.png`, `09-play-with.png` (the controller menu), `10-language.png`, `11-disc-gone.png`
 (INSTALL on an image that moved) and `12-logo-drop.png` (the logo early in its fall) (it creates a few figures in `ARKEYAN_COLLECTION` first: set it to a scratch folder). With `ARKEYAN_LAUNCHER_TEST_COLLECTION=1` it shows the collection's screens instead (`docs/collection_ui.md`).
-With `ARKEYAN_LAUNCHER_TEST_NAV=1` it sends keys as a player would (`40-` to `53-`): B to Home, B to the sidebar, down past the three
+With `ARKEYAN_LAUNCHER_TEST_NAV=1` it sends keys as a player would (`40-` to `53-`): B to Home, B to the sidebar, down past the six other
 games and Coming later, A into Collection, Y for the search, the D-pad to a seat, A to choose for it, down once (the
 shelf) and A to put a card there, X for a card's sheet, B back, then down to Settings, A, RT to its Controls tab, Escape. Each step's page is checked ("FAIL nav step";
 a timeout stops a run that went astray); `ArkeyanLauncherTest` runs it (`NavChecks`).

@@ -2170,6 +2170,7 @@ int SeatRowsChecks(); // tests/seat_rows_test.cpp
 int PadKeyChecks(); // tests/pad_key_test.cpp
 int UiRenderChecks(const std::filesystem::path& scratch); // tests/ui_render_test.cpp
 int NavigationChecks(); // tests/navigation_test.cpp
+int PadInputChecks(); // tests/pad_input_test.cpp
 int AccentChecks(const std::filesystem::path& scratch); // tests/accent_test.cpp, in a process of its own
 int AccentChecksInChild(const char* executable, const std::filesystem::path& scratch);
 int MusicChecks(const std::filesystem::path& scratch); // tests/music_test.cpp
@@ -3689,7 +3690,7 @@ static int RunChecks(int argc, char** argv)
     if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_NAVIGATION_ONLY") !=
         nullptr) // only the navigation model and the pad walk (quick to rerun)
     {
-        int failures = NavigationChecks();
+        int failures = NavigationChecks() + PadInputChecks();
         PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
         return failures + g_failures == 0 ? 0 : 1;
     }
@@ -3820,6 +3821,7 @@ static int RunChecks(int argc, char** argv)
     g_failures += PadKeyChecks();
     g_failures += UiRenderChecks(scratch / "ui-render");
     g_failures += NavigationChecks();
+    g_failures += PadInputChecks();
     g_failures += AccentChecksInChild(argv[0], scratch);
     g_failures += MusicChecks(scratch);
     g_failures += ProfilesChecks(scratch);

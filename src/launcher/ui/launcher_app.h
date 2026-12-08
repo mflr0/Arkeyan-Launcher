@@ -26,6 +26,7 @@
 #include "launcher/profiles.h"
 #include "launcher/ui/launcher_ui.h"
 #include "launcher/ui/online_page.h"
+#include "launcher/ui/pad_input.h"
 #include "launcher/portal_status.h"
 #include "launcher/toybox_link_client.h"
 #include "launcher/uninstall.h"
@@ -1091,6 +1092,8 @@ namespace launcher_ui
         bool m_dragOver = false;
 
         std::vector<SDL_JoystickID> m_gamepads;
+        std::vector<SDL_Gamepad*> m_openPads; // m_gamepads opened: their buttons and sticks drive the pages
+        ui::StickDpad m_stickDpad;
         SDL_GamepadType m_lastPadType = SDL_GAMEPAD_TYPE_UNKNOWN; // the last pad connected
         const GameKey* m_capturing = nullptr; // the key row waiting for a key press
         std::string m_captureGame; // whose: a game's own line, empty for the global layout ([input])

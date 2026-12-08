@@ -51,11 +51,9 @@ namespace launcher_ui
         if (!ImGui::IsAnyItemActive())
         {
             const float step = ui::height::Large;
-            if (ImGui::IsKeyPressed(ImGuiKey_DownArrow) || ImGui::IsKeyPressed(ImGuiKey_GamepadDpadDown) ||
-                ImGui::IsKeyPressed(ImGuiKey_GamepadLStickDown))
+            if (ImGui::IsKeyPressed(ImGuiKey_DownArrow) || ImGui::IsKeyPressed(ImGuiKey_GamepadDpadDown))
                 ImGui::SetScrollY(ImGui::GetScrollY() + step);
-            if (ImGui::IsKeyPressed(ImGuiKey_UpArrow) || ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp) ||
-                ImGui::IsKeyPressed(ImGuiKey_GamepadLStickUp))
+            if (ImGui::IsKeyPressed(ImGuiKey_UpArrow) || ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp))
                 ImGui::SetScrollY(ImGui::GetScrollY() - step);
         }
         BeginCard("##achievements", ImVec2(0, 0), ImGuiChildFlags_AutoResizeY);
