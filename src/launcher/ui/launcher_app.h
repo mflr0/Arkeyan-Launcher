@@ -91,9 +91,16 @@ namespace launcher_ui
     inline constexpr Choice GlyphChoices[] = { { "auto", N_("Automatic") }, { "xbox360", "Xbox 360" },
         { "xboxone", N_("Xbox One / Series"), "xbox" }, { "playstation", "PlayStation" }, { "nintendo", "Nintendo" },
         { "keyboard", N_("Keyboard") } };
-    // [input] keyboard_player: who the keyboard and the mouse play as, the first gamepad being the other player.
-    inline constexpr Choice KeyboardPlayerChoices[] = { { "shared", N_("Shared with Player 1") },
-        { "player1", N_("Player 1") }, { "player2", N_("Player 2") } };
+    // The Controller list's two-player entries: [input] device=auto with keyboard_player=player1 or player2 (the
+    // keyboard and the mouse as one player, the first gamepad as the other).
+    inline constexpr const char* TwoPlayersKeyboardFirst = "two:keyboard";
+    inline constexpr const char* TwoPlayersGamepadFirst = "two:gamepad";
+    // The Controller list, as {value, label}: "auto", "keyboard", "gamepad:<pad key>" per pad, then the two-player entries.
+    std::vector<std::pair<std::string, std::string>> DeviceChoices(const std::vector<padkey::Pad>& pads);
+    // The list's value for the saved device (as App::CurrentDevice reads it) and [input] keyboard_player.
+    std::string DeviceChoice(const std::string& device, const std::string& keyboardPlayer);
+    // The [input] keys a value of the list writes: a single device or Automatic plays alone (keyboard_player=shared).
+    std::vector<std::pair<std::string, std::string>> DeviceChoiceSettings(const std::string& value);
     inline constexpr Choice FilterChoices[] = { { "1", N_("Trilinear") }, { "2", N_("Anisotropic 2x") },
         { "4", N_("Anisotropic 4x") }, { "8", N_("Anisotropic 8x") }, { "16", N_("Anisotropic 16x") } };
     // The game's FXAA pass (Swap Force, Trap Team): the values are the runtime's edge_smoothing (docs/settings.md).

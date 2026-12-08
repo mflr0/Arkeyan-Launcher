@@ -3968,6 +3968,38 @@ static int RunChecks(int argc, char** argv)
     EXPECT(LauncherWindowTitle() == "Arkeyan Launcher");
     TestUnsetEnv("ARKEYAN_LAUNCHER_WINDOW_TITLE");
 
+    // The Controller list: one player (Automatic, the keyboard, each pad), then the two two-player entries, each
+    // writing the [input] device / gamepad / keyboard_player the game reads, and read back from them.
+    {
+        using launcher_ui::DeviceChoice, launcher_ui::DeviceChoices, launcher_ui::DeviceChoiceSettings;
+        using Settings = std::vector<std::pair<std::string, std::string>>;
+        const auto choices = DeviceChoices({ { "guid-a", 0x045e, 0x028e, "Xbox Controller" } });
+        std::vector<std::string> values;
+        for (const auto& [value, label] : choices)
+            values.push_back(value);
+        EXPECT(values.size() == 5 && values[0] == "auto" && values[1] == "keyboard" &&
+               values[2].starts_with("gamepad:") && values[3] == launcher_ui::TwoPlayersKeyboardFirst &&
+               values[4] == launcher_ui::TwoPlayersGamepadFirst);
+        EXPECT(choices.size() == 5 && choices[3].second == "Two players: keyboard P1, gamepad P2" &&
+               choices[4].second == "Two players: gamepad P1, keyboard P2" && choices[1].second == "Keyboard only");
+        EXPECT(DeviceChoices({}).size() == 4); // no pad: the two-player entries still show
+        EXPECT((DeviceChoiceSettings("auto") == Settings{ { "device", "auto" }, { "keyboard_player", "shared" } }));
+        EXPECT((
+            DeviceChoiceSettings("keyboard") == Settings{ { "device", "keyboard" }, { "keyboard_player", "shared" } }));
+        EXPECT((DeviceChoiceSettings("gamepad:xinput-1") ==
+                Settings{ { "device", "gamepad" }, { "gamepad", "xinput-1" }, { "keyboard_player", "shared" } }));
+        EXPECT((DeviceChoiceSettings(launcher_ui::TwoPlayersKeyboardFirst) ==
+                Settings{ { "device", "auto" }, { "keyboard_player", "player1" } }));
+        EXPECT((DeviceChoiceSettings(launcher_ui::TwoPlayersGamepadFirst) ==
+                Settings{ { "device", "auto" }, { "keyboard_player", "player2" } }));
+        EXPECT(DeviceChoice("auto", "shared") == "auto" && DeviceChoice("auto", "") == "auto");
+        EXPECT(DeviceChoice("auto", "player1") == launcher_ui::TwoPlayersKeyboardFirst);
+        EXPECT(DeviceChoice("auto", "player2") == launcher_ui::TwoPlayersGamepadFirst);
+        // A single device ignores a split left from before (the game does too).
+        EXPECT(DeviceChoice("keyboard", "player1") == "keyboard");
+        EXPECT(DeviceChoice("gamepad:xinput-1", "player2") == "gamepad:xinput-1");
+    }
+
     if (!noDisc)
         g_failures += LevelNameDiscChecks();
     if (noDisc)
@@ -4418,12 +4450,6 @@ static int RunChecks(int argc, char** argv)
     EXPECT(std::size(launcher_ui::AspectChoices) == std::size(aspectValues));
     for (size_t i = 0; i < std::min(std::size(aspectValues), std::size(launcher_ui::AspectChoices)); i++)
         EXPECT(std::string(launcher_ui::AspectChoices[i].value) == aspectValues[i]);
-    // Two players: the values the game reads for [input] keyboard_player, shared first (the default).
-    const char* const keyboardPlayerValues[] = { "shared", "player1", "player2" };
-    EXPECT(std::size(launcher_ui::KeyboardPlayerChoices) == std::size(keyboardPlayerValues));
-    for (size_t i = 0; i < std::min(std::size(keyboardPlayerValues), std::size(launcher_ui::KeyboardPlayerChoices));
-        i++)
-        EXPECT(std::string(launcher_ui::KeyboardPlayerChoices[i].value) == keyboardPlayerValues[i]);
 
     EXPECT(!LauncherFullscreen(helperConfig));
     helperConfig["launcher"]["fullscreen"] = "YES";

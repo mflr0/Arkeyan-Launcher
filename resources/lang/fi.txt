@@ -112,9 +112,12 @@ Builds the game on your PC: about {} min, {} GB, internet needed once.	Rakentaa 
 Built for this disc.	Tehty tälle levylle.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Tehty näillä: SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit ja Bungee. MIT-lisenssi.
 Button glyphs	Painikekuvakkeet
-Keyboard and mouse	Näppäimistö ja hiiri
-Shared with Player 1	Jaettu Pelaaja 1:n kanssa
-Two people can play with one gamepad.	Kaksi voi pelata yhdellä peliohjaimella.
+Automatic (one player, all devices)	Automaattinen (yksi pelaaja, kaikki laitteet)
+Keyboard only	Vain näppäimistö
+{} only	Vain {}
+Two players: keyboard P1, gamepad P2	Kaksi pelaajaa: näppäimistö P1, peliohjain P2
+Two players: gamepad P1, keyboard P2	Kaksi pelaajaa: peliohjain P1, näppäimistö P2
+Two players	Kaksi pelaajaa
 CHECKING...	TARKISTETAAN...
 Caches and logs	Välimuistit ja lokit
 Caches cleared	Välimuistit tyhjennetty

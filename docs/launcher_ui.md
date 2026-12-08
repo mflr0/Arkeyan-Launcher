@@ -764,7 +764,10 @@ The portal column narrows from 400 to 264 points at small window sizes; longer n
 
 - **Ready**: the logo or name, Ready to play (with the recorded play time and last-played date when available), Play,
   a separate settings button, and only the controller picker below: "Controller" in Caption over a select-styled button
-  as wide as the main action (`spread`; a pad's long name trimmed in its middle), its menu opening above it. The top right has, from the left, the chests, Online (once the game is installed), the achievements and the music, `Normal` high as the gear (`overArt`): the speaker a `square` IconButton, the others Secondary Buttons ("Chests · 4" by a chest; "Online", or "Online · Host", by a globe, with a chevron; "12 / 40" by a trophy). The disc
+  as wide as the main action (`spread`; a pad's long name trimmed in its middle), its menu opening above it. The choices,
+  the same as Settings > Controls > Controller (`DeviceChoices`): Automatic (one player, all devices), Keyboard only, each
+  pad only, a hairline, then the two local two-player pairs (keyboard P1 and gamepad P2, or the reverse); the button reads
+  Automatic, Keyboard, the pad's name or Two players. The top right has, from the left, the chests, Online (once the game is installed), the achievements and the music, `Normal` high as the gear (`overArt`): the speaker a `square` IconButton, the others Secondary Buttons ("Chests · 4" by a chest; "Online", or "Online · Host", by a globe, with a chevron; "12 / 40" by a trophy). The disc
   is changed in the game's settings; Change disc... shows here only for a damaged disc (without one, Choose disc).
 - **Needs a disc**: Needs your disc (the sidebar's words), Choose disc and settings; the hint explains window-wide .iso dropping and local
   reading. The right card gives Choose your disc, Install (the existing time and space estimates), and Play.
