@@ -69,8 +69,9 @@ A Swap Force swapper is two toys, a top and a bottom, each its own dump. The lib
   Neither half is left empty.
 - **Putting it on the portal**: a click on a seat, a drag, or the sheet's "Put on the portal" places **both halves**. The seat
   holds the top; `portal.txt` gets two lines for it, the top in the first slot of its seat and the bottom in the next.
-  Swap Force's slots are **Player 1: 0 and 1, Player 2: 2 and 3, Magic item: 4, Adventure: 5**; a figure that is not a
-  swapper takes the first slot of its seat. Reading the file back, a bottom whose top is on the portal too is not a seat.
+  Every game whose seats take swappers (all of them today) gives each player seat two slots, as the game's Toy Box and an
+  online session do: **Player 1: 0 and 1, Player 2: 2 and 3**, then one per other seat in order (Swap Force: Magic item
+  4, Adventure 5); a figure that is not a swapper takes the first slot of its seat. Reading the file back, a bottom whose top is on the portal too is not a seat.
 - **The sheet** (the top's page) shows both halves ("Top: Doom Stone · Bottom: Doom Stone"), the top's level, **Change the
   bottom** and **Change the top**: a list of the other halves (one row each, those on a seat or in use left out), each by
   its own name ("Jet") with the swapper it is part of now under it ("Now with Blast Jet", or "On its own"); the card
@@ -114,8 +115,9 @@ At the first visit to the page (`CollectionPage::Open`):
   their `rejects` keep the Wii-only toys off their seats: Clown Cruiser and Barrel Blaster, and their drivers Hammer
   Slam Bowser and Turbo Charge Donkey Kong (neither disc defines them). A vehicle seat never takes a racing villain's
   vehicle (Toaster Bomber and the 13 others, `villain_vehicle` in the catalogue; #256): SuperChargers crashes when one
-  comes outside a race. `SeatTakes` is the library's `Seat::Takes`, so the Toy Box and the Collection agree. Swap Force's
-  portal has six slots (see "Swappers"): `SeatFirstSlot` and `SlotSeat` map the seats to them.
+  comes outside a race. `SeatTakes` is the library's `Seat::Takes`, so the Toy Box and the Collection agree. A player
+  seat has two slots (see "Swappers"): `SeatFirstSlot` and `SlotSeat` map the seats to them, through the library's
+  `collection::SeatSlot` (`src/shared/collection/seat_slots.h`), the runtime's own layout.
 - **While the game runs** the seats are read-only here, with "<game> is running: use its Toy Box" and a **Toy Box window**
   button beside the game's Select (Manage has it too): the Toy Box window is this page, live, the seats changed through
   the game (`toybox_window.md`).

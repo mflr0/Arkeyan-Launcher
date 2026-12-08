@@ -36,8 +36,8 @@ namespace launcher_ui
     // so a swapper's other half compares equal to its path on every system.
     std::string BesideFigure(const std::string& figurePath, const std::string& file);
     std::vector<std::string> ReadSeats(const collection::Game& game, const std::string& file);
-    // Seat i in slot i; Swap Force's six slots: player 1 on 0 and 1, player 2 on 2 and 3, the item on 4, the adventure pack on
-    // 5, a swapper's bottom (the top's partner) in the slot after its top. False if the file cannot be written.
+    // Each seat in its slot (collection::SeatSlot: two for a player seat where the seats take swappers), a swapper's
+    // bottom (the top's partner) in the slot after its top. False if the file cannot be written.
     bool WriteSeats(const collection::Game& game, const std::string& file, const std::vector<std::string>& seats);
     // The portal slot a seat starts at, and the seat of a slot, for the game.
     int SeatFirstSlot(const collection::Game& game, size_t seat);
