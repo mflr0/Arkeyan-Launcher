@@ -1551,3 +1551,29 @@ Soul Gem	Gemme d'âme
 Shield	Bouclier
 Weapon	Arme
 Remove the key	Retirer la touche
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Quittez d'abord le jeu
+Couldn't export the saves	Impossible d'exporter les sauvegardes
+No saves to export yet	Aucune sauvegarde à exporter pour l'instant
+Couldn't read the file	Impossible de lire le fichier
+This saves file is too big	Ce fichier de sauvegardes est trop gros
+This isn't a saves file	Ce n'est pas un fichier de sauvegardes
+This file comes from a newer launcher: update Arkeyan Launcher first	Ce fichier vient d'un launcher plus récent : mettez d'abord Arkeyan Launcher à jour
+Couldn't unpack the saves	Impossible de décompresser les sauvegardes
+This file has no saves of {}	Ce fichier ne contient aucune sauvegarde de {}
+Quit {} before importing saves	Quittez {} avant d'importer des sauvegardes
+Couldn't import the saves of {}: {}	Impossible d'importer les sauvegardes de {} : {}
+Hold to import; your current saves are kept first.	Maintenez pour importer ; vos sauvegardes actuelles sont gardées d'abord.
+Export...	Exporter...
+Import...	Importer...
+{} saves	Sauvegardes {}
+Saves file	Fichier de sauvegardes
+Export the saves	Exporter les sauvegardes
+Import saves	Importer des sauvegardes
+Saves exported	Sauvegardes exportées
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Sauvegardes importées d'un autre profil : si un jeu ne les ouvre pas, restaurez la dernière copie de secours
+Saves imported	Sauvegardes importées
+Saves imported: {}	Sauvegardes importées : {}
+All saves	Toutes les sauvegardes
+Every game's saves of {}.	Les sauvegardes de tous les jeux de {}.

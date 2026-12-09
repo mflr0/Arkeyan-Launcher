@@ -1521,3 +1521,29 @@ Soul Gem	Gemma dell'anima
 Shield	Scudo
 Weapon	Arma
 Remove the key	Rimuovi il tasto
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Chiudi prima il gioco
+Couldn't export the saves	Impossibile esportare i salvataggi
+No saves to export yet	Ancora nessun salvataggio da esportare
+Couldn't read the file	Impossibile leggere il file
+This saves file is too big	Questo file di salvataggi è troppo grande
+This isn't a saves file	Questo non è un file di salvataggi
+This file comes from a newer launcher: update Arkeyan Launcher first	Questo file viene da un launcher più recente: aggiorna prima Arkeyan Launcher
+Couldn't unpack the saves	Impossibile estrarre i salvataggi
+This file has no saves of {}	Questo file non contiene salvataggi di {}
+Quit {} before importing saves	Chiudi {} prima di importare i salvataggi
+Couldn't import the saves of {}: {}	Impossibile importare i salvataggi di {}: {}
+Hold to import; your current saves are kept first.	Tieni premuto per importare; prima vengono conservati i salvataggi attuali.
+Export...	Esporta...
+Import...	Importa...
+{} saves	Salvataggi {}
+Saves file	File di salvataggi
+Export the saves	Esporta i salvataggi
+Import saves	Importa salvataggi
+Saves exported	Salvataggi esportati
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Salvataggi importati da un altro profilo: se un gioco non li apre, ripristina l'ultimo backup
+Saves imported	Salvataggi importati
+Saves imported: {}	Salvataggi importati: {}
+All saves	Tutti i salvataggi
+Every game's saves of {}.	I salvataggi di tutti i giochi di {}.

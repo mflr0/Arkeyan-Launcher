@@ -1522,3 +1522,29 @@ Soul Gem	Sielukivi
 Shield	Kilpi
 Weapon	Ase
 Remove the key	Poista näppäin
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Sulje peli ensin
+Couldn't export the saves	Tallennuksia ei voitu viedä
+No saves to export yet	Ei vielä vietäviä tallennuksia
+Couldn't read the file	Tiedostoa ei voitu lukea
+This saves file is too big	Tämä tallennustiedosto on liian suuri
+This isn't a saves file	Tämä ei ole tallennustiedosto
+This file comes from a newer launcher: update Arkeyan Launcher first	Tämä tiedosto on uudemmasta launcherista: päivitä ensin Arkeyan Launcher
+Couldn't unpack the saves	Tallennuksia ei voitu purkaa
+This file has no saves of {}	Tiedostossa ei ole pelin {} tallennuksia
+Quit {} before importing saves	Sulje {} ennen tallennusten tuontia
+Couldn't import the saves of {}: {}	Pelin {} tallennuksia ei voitu tuoda: {}
+Hold to import; your current saves are kept first.	Pidä pohjassa tuodaksesi; nykyiset tallennuksesi säilytetään ensin.
+Export...	Vie...
+Import...	Tuo...
+{} saves	{} tallennukset
+Saves file	Tallennustiedosto
+Export the saves	Vie tallennukset
+Import saves	Tuo tallennuksia
+Saves exported	Tallennukset viety
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Tallennukset tuotu toisesta profiilista: jos peli ei avaa niitä, palauta uusin varmuuskopio
+Saves imported	Tallennukset tuotu
+Saves imported: {}	Tallennukset tuotu: {}
+All saves	Kaikki tallennukset
+Every game's saves of {}.	Kaikkien pelien tallennukset: {}.

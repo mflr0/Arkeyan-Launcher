@@ -27,6 +27,8 @@ the launcher's own settings belong to the computer and are shared by every profi
 The first profile is the data that was there before profiles: nothing moves. Its keys stay in `launcher.ini`, its Toy Box
 in `<data>/Collection/`, its saves in `<data>/<Game>/`, and it keeps the Xbox id every game already saw
 (`E000000000000001`), so its saves still open. Every other profile gets an offline id of its own (`E00000…`).
+The Profiles dialog's **All saves** exports every game's saves of the active profile to one file and imports such a file into it
+(docs/install.md, "Export and import saves").
 
 ## What a game is given
 The launcher's environment for the active profile (`profiles::Environment`): `ARKEYAN_PLAYER_NAME`, `ARKEYAN_PLAYER_PICTURE`,

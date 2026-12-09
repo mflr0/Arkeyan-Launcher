@@ -1522,3 +1522,29 @@ Soul Gem	Sjelestein
 Shield	Skjold
 Weapon	Våpen
 Remove the key	Fjern tasten
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Avslutt spillet først
+Couldn't export the saves	Kunne ikke eksportere lagringene
+No saves to export yet	Ingen lagringer å eksportere ennå
+Couldn't read the file	Kunne ikke lese filen
+This saves file is too big	Denne lagringsfilen er for stor
+This isn't a saves file	Dette er ikke en lagringsfil
+This file comes from a newer launcher: update Arkeyan Launcher first	Denne filen kommer fra en nyere launcher: oppdater Arkeyan Launcher først
+Couldn't unpack the saves	Kunne ikke pakke ut lagringene
+This file has no saves of {}	Denne filen har ingen lagringer fra {}
+Quit {} before importing saves	Avslutt {} før du importerer lagringer
+Couldn't import the saves of {}: {}	Kunne ikke importere lagringene fra {}: {}
+Hold to import; your current saves are kept first.	Hold inne for å importere; dagens lagringer tas vare på først.
+Export...	Eksporter...
+Import...	Importer...
+{} saves	{} lagringer
+Saves file	Lagringsfil
+Export the saves	Eksporter lagringene
+Import saves	Importer lagringer
+Saves exported	Lagringer eksportert
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Lagringer importert fra en annen profil: hvis et spill ikke åpner dem, gjenopprett den siste sikkerhetskopien
+Saves imported	Lagringer importert
+Saves imported: {}	Lagringer importert: {}
+All saves	Alle lagringer
+Every game's saves of {}.	Lagringene fra alle spill for {}.

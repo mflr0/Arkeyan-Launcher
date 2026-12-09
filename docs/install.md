@@ -244,7 +244,20 @@ as a backup of its own, then copies the chosen one back byte for byte; when that
 `SSA/saves-backup/game.lock` with its process id while it plays, and a marker a crash left behind is dropped once that
 process is gone. The code is the shared library's `save_backup.{h,cpp}` (`src/shared/collection/`, synced from
 ArkeyanRecomp by `tools/sync_collection.sh`), so the game and the launcher agree on the folder, the names and the rotation
-(the last 10, plus one per day for 7 days).
+(the last 10, plus one per day for 7 days). Restoring a backup an import made also puts back the achievements and play time it holds.
+
+**Export and import saves.** The game's settings > Saves has **Export...** and **Import...** (held a second); the Profiles dialog has
+the same for every game of the active profile (**All saves**). The file is a zip (`src/launcher/save_transfer.{h,cpp}`):
+`arkeyan-saves.ini` (`format=1`, the profile's Xbox id `xuid=`, `games=` the ids), then for each game `<id>/saves/...` (its saves folder,
+Racing's NAND included), `<id>/achievements.txt` and `<id>/playtime.txt`; never the backups, the portal seats or the figures. A game with
+nothing to export is left out. An import makes each game's saves exactly the file's (a save the file does not hold goes too) and replaces
+its achievements and play time, after keeping the current ones as a backup (`savebackup::ImportSaves`, progress files under `.progress/`);
+a game's settings take only that game from an all-games file, and the Profiles dialog takes every game in the file, installed or not,
+leaving the others alone. Export and import are refused while one of the games concerned runs (an import of several games then changes
+nothing). The file is unpacked first into the launcher's `saves-import/` folder, removed afterwards: only regular files under a known
+game's `saves/` and its two progress files, never a link or a name leaving the folder, at most 512 MB in all. A file from another profile
+or computer (another `xuid`) is imported too, with a warning: a game that keeps the Xbox id inside its saves may not open them, and the
+latest backup undoes the import. A newer `format` is refused.
 
 **Moving from the older layout.** Before 0.3.1 the data was in `<roaming>/SSARecomp/` (and its nested `SSARecomp/`),
 in `Skylauncher/` (`games/<sha256>/`, `kit/`; `%LOCALAPPDATA%\Skylauncher` on Windows) and, on Windows,

@@ -1521,3 +1521,29 @@ Soul Gem	Sjælejuvel
 Shield	Skjold
 Weapon	Våben
 Remove the key	Fjern tasten
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Afslut spillet først
+Couldn't export the saves	Kunne ikke eksportere de gemte spil
+No saves to export yet	Ingen gemte spil at eksportere endnu
+Couldn't read the file	Kunne ikke læse filen
+This saves file is too big	Denne fil med gemte spil er for stor
+This isn't a saves file	Dette er ikke en fil med gemte spil
+This file comes from a newer launcher: update Arkeyan Launcher first	Denne fil kommer fra en nyere launcher: opdater Arkeyan Launcher først
+Couldn't unpack the saves	Kunne ikke pakke de gemte spil ud
+This file has no saves of {}	Denne fil har ingen gemte spil fra {}
+Quit {} before importing saves	Afslut {}, før du importerer gemte spil
+Couldn't import the saves of {}: {}	Kunne ikke importere de gemte spil fra {}: {}
+Hold to import; your current saves are kept first.	Hold nede for at importere; dine nuværende gemte spil gemmes først.
+Export...	Eksportér...
+Import...	Importér...
+{} saves	{} gemte spil
+Saves file	Fil med gemte spil
+Export the saves	Eksportér de gemte spil
+Import saves	Importér gemte spil
+Saves exported	Gemte spil eksporteret
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Gemte spil importeret fra en anden profil: hvis et spil ikke kan åbne dem, så gendan den seneste backup
+Saves imported	Gemte spil importeret
+Saves imported: {}	Gemte spil importeret: {}
+All saves	Alle gemte spil
+Every game's saves of {}.	Alle spils gemte spil for {}.

@@ -1522,3 +1522,29 @@ Soul Gem	Själsjuvel
 Shield	Sköld
 Weapon	Vapen
 Remove the key	Ta bort tangenten
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Avsluta spelet först
+Couldn't export the saves	Kunde inte exportera sparfilerna
+No saves to export yet	Inga sparfiler att exportera än
+Couldn't read the file	Kunde inte läsa filen
+This saves file is too big	Den här filen med sparfiler är för stor
+This isn't a saves file	Det här är ingen fil med sparfiler
+This file comes from a newer launcher: update Arkeyan Launcher first	Den här filen kommer från en nyare launcher: uppdatera Arkeyan Launcher först
+Couldn't unpack the saves	Kunde inte packa upp sparfilerna
+This file has no saves of {}	Den här filen har inga sparfiler från {}
+Quit {} before importing saves	Avsluta {} innan du importerar sparfiler
+Couldn't import the saves of {}: {}	Kunde inte importera sparfilerna från {}: {}
+Hold to import; your current saves are kept first.	Håll in för att importera; dina nuvarande sparfiler sparas först.
+Export...	Exportera...
+Import...	Importera...
+{} saves	{} sparfiler
+Saves file	Fil med sparfiler
+Export the saves	Exportera sparfilerna
+Import saves	Importera sparfiler
+Saves exported	Sparfiler exporterade
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Sparfiler importerade från en annan profil: om ett spel inte öppnar dem, återställ den senaste säkerhetskopian
+Saves imported	Sparfiler importerade
+Saves imported: {}	Sparfiler importerade: {}
+All saves	Alla sparfiler
+Every game's saves of {}.	Alla spels sparfiler för {}.
