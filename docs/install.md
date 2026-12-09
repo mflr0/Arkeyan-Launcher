@@ -95,7 +95,9 @@ in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz
   read by the launcher as an Xbox disc's, so before any kit is there: `src/shared/vfs.cpp` opens the RVZ
   (`src/shared/disc/`, zstd for its groups) and `src/shared/art/pkz.cpp` decodes the textures that
   `resources/games/racing/art.json` names. Until then the card and the game page write its name and the game page keeps
-  the drawn sky. Racing's portraits and menu music are still missing; its app icon, as an Xbox game's, comes from the
+  the drawn sky. Its figures' portraits are read at the same disc check, before INSTALL: the textures
+  `resources/collection/catalogue.json` names for `racing` (342 toys and variants, `ICON_Portrait_*_DA` of
+  `FrontScreen.pkz`) go to `<data>/Racing/portraits/`. Its menu music is still missing; its app icon, as an Xbox game's, comes from the
   kit's Arkeyan-Builder (0.10.0 kits). No game art is shipped. Gameplay and a real Racing kit install
   still need validation with the player's disc on each supported system.
 - Synthetic coverage lives in `RacingChecks` in `tests/launcher_test.cpp`: header bounds and malformed data, supported

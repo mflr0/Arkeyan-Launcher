@@ -2,8 +2,9 @@
   "format": 1,
   "game": "racing",
   "engine": "wii",
-  "about": "Where SuperChargers Racing keeps its logo and its races' loading screens (the scenes) on the Wii disc: textures of its packages (docs/runtime/host/game_art.md). Names only: they are read from the player's own disc.",
+  "about": "Where SuperChargers Racing keeps its logo, its figures' portraits (the catalogue names them) and its races' loading screens (the scenes) on the Wii disc: textures of its packages (docs/runtime/host/game_art.md). Names only: they are read from the player's own disc.",
   "logo": { "pkz": "files/Data/FrontScreen.pkz", "picture": "ICON_GameTitle_DA" },
+  "portraits": { "pkz": "files/Data/FrontScreen.pkz" },
   "scenes": [ { "pkz": "files/Data/Common.pkz", "names": [
     "MENU_LoadingRace_AncientSwamp_D", "MENU_LoadingRace_ArkeyanFactory_D", "MENU_LoadingRace_ArkeyanRuins_D",
     "MENU_LoadingRace_BoneyPit_D", "MENU_LoadingRace_ChompyMountain_D", "MENU_LoadingRace_FrozenMountain_D",
