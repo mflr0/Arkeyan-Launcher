@@ -268,7 +268,7 @@ Delete	Slet
 Delete saves and data	Slet gemte spil og data
 Delete...	Slet...
 Deleted figures are kept 30 days.	Slettede figurer gemmes i 30 dage.
-Designed by dorydev, made by mflr0, UI/UX by Gumelia.	Designet af dorydev, lavet af mflr0, UI/UX af Gumelia.
+Designed by dorydev, made by mflr0 with help from Suolumi, UI/UX by Gumelia.	Designet af dorydev, lavet af mflr0 med hjælp fra Suolumi, UI/UX af Gumelia.
 Desktop shortcut	Genvej på skrivebordet
 Desktop shortcuts	Genveje på skrivebordet
 Details	Detaljer

@@ -269,7 +269,7 @@ Delete	Radera
 Delete saves and data	Radera sparfiler och data
 Delete...	Radera...
 Deleted figures are kept 30 days.	Raderade figurer sparas i 30 dagar.
-Designed by dorydev, made by mflr0, UI/UX by Gumelia.	Design av dorydev, gjord av mflr0, UI/UX av Gumelia.
+Designed by dorydev, made by mflr0 with help from Suolumi, UI/UX by Gumelia.	Design av dorydev, gjord av mflr0 med hjälp av Suolumi, UI/UX av Gumelia.
 Desktop shortcut	Skrivbordsgenväg
 Desktop shortcuts	Skrivbordsgenvägar
 Details	Detaljer

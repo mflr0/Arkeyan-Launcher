@@ -268,7 +268,7 @@ Delete	Apagar
 Delete saves and data	Apagar gravações e dados
 Delete...	Apagar...
 Deleted figures are kept 30 days.	As figuras apagadas ficam guardadas 30 dias.
-Designed by dorydev, made by mflr0, UI/UX by Gumelia.	Criado por dorydev, feito por mflr0, UI/UX por Gumelia.
+Designed by dorydev, made by mflr0 with help from Suolumi, UI/UX by Gumelia.	Criado por dorydev, feito por mflr0 com a ajuda de Suolumi, UI/UX por Gumelia.
 Desktop shortcut	Atalho no Ambiente de Trabalho
 Desktop shortcuts	Atalhos no Ambiente de Trabalho
 Details	Detalhes

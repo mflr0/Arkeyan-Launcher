@@ -266,7 +266,7 @@ Delete	Löschen
 Delete saves and data	Spielstände und Daten löschen
 Delete...	Löschen...
 Deleted figures are kept 30 days.	Gelöschte Figuren bleiben 30 Tage erhalten.
-Designed by dorydev, made by mflr0, UI/UX by Gumelia.	Entworfen von dorydev, gebaut von mflr0, UI/UX von Gumelia.
+Designed by dorydev, made by mflr0 with help from Suolumi, UI/UX by Gumelia.	Entworfen von dorydev, gebaut von mflr0 mit Hilfe von Suolumi, UI/UX von Gumelia.
 Desktop shortcut	Desktop-Verknüpfung
 Desktop shortcuts	Desktop-Verknüpfungen
 Details	Details
