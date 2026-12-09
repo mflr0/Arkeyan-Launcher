@@ -3,6 +3,7 @@
 // Running the game and what it leaves behind for support (docs/support.md): the launcher starts the runtime with its output
 // in arkeyan-game.log, watches it while the window stays open (GameSession: one game at a time), and reports an unexpected
 // exit. Arkeyan.log, written by the runtime itself, sits in the same folder. "Test the portal" runs the runtime's --portal-probe.
+#include "launcher/android_app.h"
 #include "launcher/launcher.h"
 #include <cstdint>
 #include <ctime>
@@ -106,11 +107,16 @@ public:
         bool stopped = false; // requested here: do not report a forced stop as a crash
         bool restarted =
             false; // it asked to start again with Vulkan (GameRestartExitCode): started again, still running
+        std::string error; // Android: the game's APK was not installed, or the game did not start
     };
     // Sees the game's exit, and the markers (`nowMs`: SDL_GetTicks). The game that stopped since the last call, if any.
     std::optional<Ended> Poll(uint64_t nowMs);
     const std::string& Running() const { return m_game; } // the game that runs, "" for none
+#if defined(__ANDROID__)
+    bool Ours() const { return m_process != nullptr || m_app; }
+#else
     bool Ours() const { return m_process != nullptr; }
+#endif
     uint32_t Pid() const;
     bool Stop(uint64_t nowMs);
     bool Stopping() const { return m_stopping; }
@@ -133,6 +139,13 @@ private:
     GameLaunch m_launch; // what was started, for the one restart
     std::string m_iso;
     bool m_restarted = false;
+#if defined(__ANDROID__)
+    // The game is an app of its own (docs/android.md, "The game"): installed first when its APK is newer, ended by a
+    // "quit" line in its press file, and over when it writes its exit file.
+    bool m_app = false, m_installing = false;
+    androidapp::GameStart m_start;
+    std::string m_pressFile;
+#endif
 };
 
 // The last `maxBytes` of a file, from the start of a line; empty when missing.

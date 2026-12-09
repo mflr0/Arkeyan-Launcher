@@ -415,8 +415,51 @@ bool GameSession::Start(const std::string& game, const GameLaunch& launch, const
 
 bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const std::string& iso, std::string& error)
 {
-    WaitGameLogs(); // the capture is renamed below
     std::error_code ignored;
+#if defined(__ANDROID__)
+    // The runtime is the game's APK: its package is installed (Android's prompt) when the APK is newer, then started with
+    // the disc and the variables as its intent's extras. Its output is not captured: it writes its own Arkeyan.log.
+    const std::filesystem::path folder = GameLogFolder();
+    std::filesystem::create_directories(folder, ignored);
+    m_start = {};
+    m_start.apk = launch.runtime;
+    m_start.package = "org.arkeyan.game." + game;
+    if (const GameInfo* info = FindGame(game); info == nullptr || info->platform == GamePlatform::Xbox360)
+        m_start.arguments.push_back(iso);
+    m_start.exitFile = Utf8(folder / (game + ".exited"));
+    m_pressFile = Utf8(folder / (game + ".presses.txt"));
+    std::filesystem::remove(Path(m_start.exitFile), ignored);
+    std::ofstream(Path(m_pressFile), std::ios::binary | std::ios::trunc);
+    if (SDL_Environment* environment = CreateGameEnvironment(launch.variables); environment != nullptr)
+    {
+        char** variables = SDL_GetEnvironmentVariables(environment);
+        for (char** variable = variables; variable != nullptr && *variable != nullptr; ++variable)
+            if (std::string_view text = *variable; text.starts_with("ARKEYAN_") || text.starts_with("SDL_"))
+                m_start.environment.emplace_back(text);
+        SDL_free(variables);
+        SDL_DestroyEnvironment(environment);
+    }
+    m_start.environment.push_back("ARKEYAN_PRESS_FILE=" + m_pressFile);
+    const int64_t installed = androidapp::InstalledVersion(m_start.package);
+    m_installing = installed < 0 || androidapp::ApkVersion(m_start.apk) > installed;
+    if (m_installing ? !androidapp::BeginInstall(m_start.apk) : !androidapp::StartGame(m_start))
+    {
+        std::string message;
+        if (m_installing)
+            androidapp::InstallStatus(message);
+        error = m_installing ? Tf("Android couldn't install the game: {}", message)
+                             : Tf("Couldn't start the game: {}", m_start.package);
+        m_installing = false;
+        return false;
+    }
+    m_app = true;
+    m_game = game;
+    m_stopping = false;
+    m_forceAt = 0;
+    fprintf(stderr, "launcher: %s %s\n", game.c_str(), m_installing ? "installing" : "started");
+    return true;
+#else
+    WaitGameLogs(); // the capture is renamed below
     // The output goes straight into the file (the previous run's kept as .prev): nothing of the launcher stands between the
     // game and its log, and a launcher that is closed leaves the game running.
     const std::filesystem::path folder = GameLogFolder(), capture = folder / CaptureLogName;
@@ -475,6 +518,7 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
     fprintf(stderr, "launcher: %s started (process %lld)\n", game.c_str(),
         (long long)SDL_GetNumberProperty(SDL_GetProcessProperties(process), SDL_PROP_PROCESS_PID_NUMBER, 0));
     return true;
+#endif
 }
 
 uint32_t GameSession::Pid() const
@@ -486,6 +530,20 @@ uint32_t GameSession::Pid() const
 
 bool GameSession::Stop(uint64_t nowMs)
 {
+#if defined(__ANDROID__)
+    if (m_app)
+    {
+        // No signal reaches another app: the game reads "quit" from its press file. One that does not answer (gone
+        // without its exit file) counts as ended after the timeout.
+        if (!m_stopping)
+        {
+            std::ofstream(Path(m_pressFile), std::ios::binary | std::ios::app) << "quit\n";
+            m_stopping = true;
+            m_forceAt = nowMs + StopTimeoutMs;
+        }
+        return true;
+    }
+#endif
     if (!Ours() || Pid() == 0)
         return false;
     if (m_stopping)
@@ -499,12 +557,61 @@ bool GameSession::Stop(uint64_t nowMs)
     return true;
 }
 
-bool GameSession::CanShow() const { return Ours() && Pid() != 0 && !m_stopping && m_windows.available(Pid()); }
+bool GameSession::CanShow() const
+{
+#if defined(__ANDROID__)
+    if (m_app)
+        return !m_installing && !m_stopping;
+#endif
+    return Ours() && Pid() != 0 && !m_stopping && m_windows.available(Pid());
+}
 
-bool GameSession::Show() { return CanShow() && m_windows.show(Pid()); }
+bool GameSession::Show()
+{
+#if defined(__ANDROID__)
+    if (m_app) // its task comes to the front: the same intent starts nothing new
+        return CanShow() && androidapp::StartGame(m_start);
+#endif
+    return CanShow() && m_windows.show(Pid());
+}
 
 std::optional<GameSession::Ended> GameSession::Poll(uint64_t nowMs)
 {
+#if defined(__ANDROID__)
+    if (m_app)
+    {
+        std::string error;
+        if (m_installing)
+        {
+            std::string message;
+            switch (androidapp::InstallStatus(message))
+            {
+            case androidapp::Install::Waiting: return std::nullopt;
+            case androidapp::Install::Installed:
+                m_installing = false;
+                if (!androidapp::StartGame(m_start))
+                    error = Tf("Couldn't start the game: {}", m_start.package);
+                break;
+            case androidapp::Install::Refused:
+                error = Tr("Android didn't install the game. Install it again and allow the install to play.");
+                break;
+            case androidapp::Install::Failed: error = Tf("Android couldn't install the game: {}", message); break;
+            }
+            if (error.empty())
+                return std::nullopt;
+        }
+        else
+        {
+            std::error_code ignored;
+            if (!std::filesystem::exists(Path(m_start.exitFile), ignored) && !(m_stopping && nowMs >= m_forceAt))
+                return std::nullopt;
+        }
+        m_app = m_installing = false;
+        m_nextLook = 0;
+        fprintf(stderr, "launcher: %s stopped\n", m_game.c_str());
+        return Ended{ std::exchange(m_game, std::string()), true, 0, std::exchange(m_stopping, false), false, error };
+    }
+#endif
     if (m_process != nullptr)
     {
         int exitCode = -1;

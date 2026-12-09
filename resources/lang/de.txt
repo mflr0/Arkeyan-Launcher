@@ -2,7 +2,10 @@
 @name Deutsch
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Diese Datei lässt sich von hier nicht öffnen. Wähle sie im Speicher deines Geräts, nicht unter „Zuletzt“.
-The game is built. Installing it on this device comes in a later version.	Das Spiel ist gebaut. Die Installation auf diesem Gerät folgt in einer späteren Version.
+Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android fragt, ob das Spiel installiert werden soll: Tippe auf Installieren. Es öffnet sich kurz und schließt sich von selbst.
+Android asks you to install the finished game: tap Install.	Android fragt, ob das fertige Spiel installiert werden soll: Tippe auf Installieren.
+Android didn't install the game. Install it again and allow the install to play.	Android hat das Spiel nicht installiert. Installiere es noch einmal und erlaube die Installation, um zu spielen.
+Android couldn't install the game: {}	Android konnte das Spiel nicht installieren: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nErlaube den Zugriff unter Systemeinstellungen > Datenschutz & Sicherheit > Dateien und Ordner.
 \n- {} (media ID {:08X}, version {})	\n- {} (Media-ID {:08X}, Version {})
  (replaces {})	 (ersetzt {})

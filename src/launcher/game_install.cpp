@@ -751,17 +751,67 @@ void GameInstaller::Read()
     // What a build costs on a handheld (the time, the biggest compiler, the memory left), for the log.
     const uint64_t startedAt = SDL_GetTicks();
     uint64_t lowestAvailableKb = androidapp::AvailableMemoryKb(), sampledAt = startedAt;
-    // @run-game: the game's APK is made, and Arkeyan-Builder waits for the launcher to install and run it (the movie
-    // pass). shortcut: the launcher cannot install it yet, so the build stops there; issue #482 does the install.
+    // @run-game <run.txt>: the game's APK is made; the launcher installs it and starts it once (the movie pass), then
+    // Arkeyan-Builder links again and emits @done <apk>, which the launcher installs too (docs/android.md, "The game").
     uint64_t builtAt = 0;
+    std::string androidError;
+    auto note = [&](const std::string& text) { // a line of the install card
+        logFile << "@log " << text << std::endl;
+        std::lock_guard lock(m_mutex);
+        m_progress.Apply("@log " + text, SDL_GetTicks());
+    };
+    auto fail = [&](const std::string& error) {
+        androidError = error;
+        logFile << "error: " << error << std::endl;
+        {
+            std::lock_guard lock(m_mutex);
+            m_progress.error = error;
+        }
+        KillBuilder(false);
+    };
+    // Waits for the player's answer to Android's prompt; the error to show, empty when installed or cancelled.
+    auto install = [&](const std::string& apk) {
+        std::string message;
+        androidapp::Install state =
+            androidapp::BeginInstall(apk) ? androidapp::Install::Waiting : androidapp::Install::Failed;
+        while (state == androidapp::Install::Waiting && !m_cancelled)
+        {
+            SDL_Delay(200);
+            state = androidapp::InstallStatus(message);
+        }
+        if (state == androidapp::Install::Failed)
+            androidapp::InstallStatus(message);
+        return state == androidapp::Install::Refused
+                   ? std::string(Tr("Android didn't install the game. Install it again and allow the install to play."))
+               : state == androidapp::Install::Failed ? Tf("Android couldn't install the game: {}", message)
+                                                      : std::string();
+    };
 #endif
     auto apply = [&](std::string_view line) {
         logFile << line << std::endl; // kept if the launcher dies
 #if defined(__ANDROID__)
-        if (builtAt == 0 && line.starts_with("@run-game"))
+        if (androidError.empty() && builtAt == 0 && line.starts_with("@run-game "))
         {
             builtAt = SDL_GetTicks();
-            KillBuilder(false);
+            std::ifstream file(Path(std::string(Trim(line.substr(10)))), std::ios::binary);
+            const androidapp::GameStart start = androidapp::ParseGameStart(
+                std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>()));
+            note(Tr("Android asks you to install the game: tap Install. It opens for a moment and closes by itself."));
+            std::string error =
+                start.package.empty() ? Tf("Couldn't start the game: {}", "run.txt") : install(start.apk);
+            if (error.empty() && !m_cancelled && !androidapp::StartGame(start))
+                error = Tf("Couldn't start the game: {}", start.package);
+            if (!error.empty())
+                fail(error);
+        }
+        else if (androidError.empty() && !m_hdOnly && line.starts_with("@done ") && line.ends_with(".apk"))
+        {
+            note(Tr("Android asks you to install the finished game: tap Install."));
+            if (std::string error = install(std::string(Trim(line.substr(6)))); !error.empty())
+            {
+                fail(error);
+                return; // no runtime: the build failed
+            }
         }
 #endif
         std::lock_guard lock(m_mutex);
@@ -808,13 +858,19 @@ void GameInstaller::Read()
     // ru_maxrss of the reaped children: the largest of Arkeyan-Builder and every compiler it waited for, in KB.
     rusage usage{};
     getrusage(RUSAGE_CHILDREN, &usage);
-    const std::string cost =
-        fmt::format("[android] build: {} s, largest process {} MB, lowest available memory {} MB of {} MB, {}",
-            ((builtAt != 0 ? builtAt : SDL_GetTicks()) - startedAt) / 1000, usage.ru_maxrss / 1024,
-            lowestAvailableKb / 1024, SDL_GetSystemRAM(),
-            builtAt != 0 ? std::string("game APK made") : fmt::format("exit code {}", exitCode));
-    apply(cost);
-    SDL_Log("%s", cost.c_str());
+    std::vector<std::string> cost{ fmt::format(
+        "[android] build: {} s, largest process {} MB, lowest available memory {} MB of {} MB, {}",
+        ((builtAt != 0 ? builtAt : SDL_GetTicks()) - startedAt) / 1000, usage.ru_maxrss / 1024,
+        lowestAvailableKb / 1024, SDL_GetSystemRAM(),
+        builtAt != 0 ? std::string("game APK made") : fmt::format("exit code {}", exitCode)) };
+    if (builtAt != 0) // the installs, the movie pass and the last link
+        cost.push_back(fmt::format(
+            "[android] install and movie pass: {} s, exit code {}", (SDL_GetTicks() - builtAt) / 1000, exitCode));
+    for (const std::string& line : cost)
+    {
+        apply(line);
+        SDL_Log("%s", line.c_str());
+    }
 #endif
     logFile.flush();
 
@@ -846,10 +902,6 @@ void GameInstaller::Read()
                                  : std::string(Tr(m_hdOnly ? N_("The HD textures stopped before they were made.")
                                                            : N_("The installer stopped before the game was built.")));
     }
-#if defined(__ANDROID__)
-    if (builtAt != 0)
-        progress.error = Tr("The game is built. Installing it on this device comes in a later version.");
-#endif
     m_pid = 0;
     m_running = false;
 }

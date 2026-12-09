@@ -1,8 +1,8 @@
 # Android
 
 A first Android build for arm64 handhelds (Android 9, API 28, and later): the player installs the launcher's APK, picks
-their own disc image and the launcher builds the game on the device. Installing and playing the built game, updates and
-release builds come later (issues #482, #483, #484). Part of #302.
+their own disc image, the launcher builds the game on the device, installs it as an app of its own and starts it. Updates
+and release builds come later (issues #483, #484). Part of #302.
 
 ## Why it is built this way
 An app with a current `targetSdk` may neither run nor load a file of its own data folder (Android 10's behaviour
@@ -48,12 +48,34 @@ At the end of a build, both the launcher log and `install.log` get its cost:
 ```
 [android] build: 1290 s, largest process 1460 MB, lowest available memory 2310 MB of 11846 MB, game APK made
 ```
-For now a build ends there: once the game's APK is made, Arkeyan-Builder emits `@run-game` (the movie pass, the
-forge's `docs/release/launcher/android.md`, "The shaders") and waits for the launcher to install and run the game. The
-launcher cannot yet (#482): it stops Arkeyan-Builder, logs the time up to that line, and the install card says the game
-is built and that installing it comes later. A build that fails before logs `exit code <n>` instead.
+The time is up to the game's first APK (`@run-game`, "The game" below); a build that fails before logs `exit code <n>`
+instead. The installs, the movie pass and the last link follow on a line of their own:
+```
+[android] install and movie pass: 240 s, exit code 0
+```
 "Largest process" is the peak resident memory of the largest of Arkeyan-Builder and the compilers it waited for
 (`getrusage(RUSAGE_CHILDREN)`); "lowest available memory" is `/proc/meminfo`'s `MemAvailable`, read every second.
+
+## The game
+Each game is an app of its own, `org.arkeyan.game.<id>` (the forge's `tools/arkeyan-builder/game_apk.cpp`), signed with
+the launcher's key. `LauncherActivity` installs and starts it; the C++ side calls it through JNI (`androidapp::BeginInstall`,
+`InstallStatus`, `StartGame`, `InstalledVersion`, `ApkVersion`, from any thread). The manifest asks for
+`REQUEST_INSTALL_PACKAGES` and lists the six packages under `<queries>` (package visibility, Android 11 and later).
+- **Installing**: a `PackageInstaller` session; its result comes back to a receiver, which first starts Android's prompt
+  (the player's tap; the first time Android also asks to allow installs from the launcher). Refused, the build fails:
+  "Android didn't install the game. Install it again and allow the install to play."
+- **The build** (the forge's `docs/release/launcher/android.md`, "The shaders"): after the first link Arkeyan-Builder emits
+  `@run-game <movies/run.txt>` and waits. The launcher reads the request (`androidapp::ParseGameStart`), says on the
+  install card that Android asks for a tap and that the game opens and closes by itself, installs the APK and starts the
+  game with the request's extras. The game ends itself; Arkeyan-Builder links again and emits `@done <apk>`, which the
+  launcher installs too (a second tap) before the build counts as done.
+- **PLAY**: the runtime is the built APK. When it is newer than the installed game (or the game is not installed),
+  Android's prompt comes first, then the game starts: `StartActivity` with the disc as its `arguments` and the launcher's
+  `ARKEYAN_`/`SDL_` variables as its `environment`. The game is over when it writes its exit file
+  (`logs/<id>.exited`). **Stop** writes `quit` to its press file (`logs/<id>.presses.txt`, `ARKEYAN_PRESS_FILE`); a game
+  that does not answer counts as ended after 5 s (close it from Android's recent apps). **Show the game** sends the same
+  intent, which brings its task to the front. The game's output is not captured: its own `Arkeyan.log` is the log.
+- The game's own home-screen icon starts it without a disc: not supported yet.
 
 ## Building
 `tools/android_apk.sh <forge checkout> [<kit .zip>]` builds `libmain.so` with the NDK and packs
@@ -67,7 +89,6 @@ Install it with `adb install -r dist/ArkeyanLauncher-android-arm64.apk`, or copy
 asks to allow installs from that app).
 
 ## Not yet
-- Installing and starting the built game's APK, the movie shader pass's `@run-game` and the build's last link (#482).
 - Downloads (the kit, updates): the desktops use `curl`, which Android lacks; Android's own HTTPS client through JNI
   will (#483). Whatever else the launcher starts as a process (the HD textures, the edition report, the portable copy,
   the Toy Box window) does not start on Android yet.

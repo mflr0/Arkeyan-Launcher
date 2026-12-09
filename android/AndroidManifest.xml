@@ -10,6 +10,16 @@
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <!-- The games the launcher builds: it installs their APKs and starts them (docs/android.md, "The game"). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <queries>
+        <package android:name="org.arkeyan.game.ssa" />
+        <package android:name="org.arkeyan.game.giants" />
+        <package android:name="org.arkeyan.game.swapforce" />
+        <package android:name="org.arkeyan.game.trapteam" />
+        <package android:name="org.arkeyan.game.superchargers" />
+        <package android:name="org.arkeyan.game.imaginators" />
+    </queries>
     <application android:label="Arkeyan Launcher" android:extractNativeLibs="true" android:hardwareAccelerated="true"
         android:requestLegacyExternalStorage="true" android:allowBackup="false"
         android:theme="@android:style/Theme.NoTitleBar.Fullscreen">

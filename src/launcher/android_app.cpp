@@ -6,6 +6,7 @@
 
 #if defined(__ANDROID__)
 #include <cerrno>
+#include <jni.h>
 #include <fcntl.h>
 #include <spawn.h>
 #include <sys/system_properties.h>
@@ -63,7 +64,145 @@ namespace androidapp
                (inside.empty() ? "" : "/" + inside);
     }
 
+    GameStart ParseGameStart(std::string_view text)
+    {
+        GameStart start;
+        while (!text.empty())
+        {
+            const size_t end = text.find('\n');
+            std::string_view line = text.substr(0, end);
+            text = end == std::string_view::npos ? std::string_view() : text.substr(end + 1);
+            if (line.ends_with('\r'))
+                line.remove_suffix(1);
+            const size_t space = line.find(' ');
+            if (space == std::string_view::npos)
+                continue;
+            const std::string_view key = line.substr(0, space);
+            std::string value(line.substr(space + 1));
+            if (key == "apk")
+                start.apk = std::move(value);
+            else if (key == "package")
+                start.package = std::move(value);
+            else if (key == "argument")
+                start.arguments.push_back(std::move(value));
+            else if (key == "environment")
+                start.environment.push_back(std::move(value));
+            else if (key == "exit_file")
+                start.exitFile = std::move(value);
+        }
+        if (start.apk.empty() || start.exitFile.empty())
+            start.package.clear();
+        return start;
+    }
+
 #if defined(__ANDROID__)
+    namespace
+    {
+        // The launcher's activity (LauncherActivity's methods), from any thread: SDL attaches it to Java.
+        struct Activity
+        {
+            JNIEnv* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+            jobject object = static_cast<jobject>(SDL_GetAndroidActivity());
+            jclass type = env != nullptr && object != nullptr ? env->GetObjectClass(object) : nullptr;
+            ~Activity()
+            {
+                if (env == nullptr)
+                    return;
+                if (env->ExceptionCheck())
+                    env->ExceptionClear();
+                if (type != nullptr)
+                    env->DeleteLocalRef(type);
+                if (object != nullptr)
+                    env->DeleteLocalRef(object);
+            }
+            jmethodID Method(const char* name, const char* signature) const
+            {
+                return type != nullptr ? env->GetMethodID(type, name, signature) : nullptr;
+            }
+            jstring String(const std::string& text) const { return env->NewStringUTF(text.c_str()); }
+            jobjectArray Strings(const std::vector<std::string>& texts) const
+            {
+                jclass string = env->FindClass("java/lang/String");
+                jobjectArray array = env->NewObjectArray(jsize(texts.size()), string, nullptr);
+                for (size_t i = 0; i < texts.size(); ++i)
+                {
+                    jstring item = String(texts[i]);
+                    env->SetObjectArrayElement(array, jsize(i), item);
+                    env->DeleteLocalRef(item);
+                }
+                env->DeleteLocalRef(string);
+                return array;
+            }
+        };
+
+        int64_t Version(const char* method, const std::string& name)
+        {
+            Activity activity;
+            jmethodID id = activity.Method(method, "(Ljava/lang/String;)J");
+            if (id == nullptr)
+                return -1;
+            jstring text = activity.String(name);
+            const int64_t version = activity.env->CallLongMethod(activity.object, id, text);
+            activity.env->DeleteLocalRef(text);
+            return activity.env->ExceptionCheck() ? -1 : version;
+        }
+    }
+
+    int64_t InstalledVersion(const std::string& package) { return Version("installedVersion", package); }
+
+    int64_t ApkVersion(const std::string& apk) { return Version("apkVersion", apk); }
+
+    bool BeginInstall(const std::string& apk)
+    {
+        Activity activity;
+        jmethodID id = activity.Method("installApk", "(Ljava/lang/String;)Z");
+        if (id == nullptr)
+            return false;
+        jstring text = activity.String(apk);
+        const bool started = activity.env->CallBooleanMethod(activity.object, id, text);
+        activity.env->DeleteLocalRef(text);
+        return started && !activity.env->ExceptionCheck();
+    }
+
+    Install InstallStatus(std::string& message)
+    {
+        Activity activity;
+        jmethodID status = activity.Method("installStatus", "()I"),
+                  text = activity.Method("installMessage", "()Ljava/lang/String;");
+        if (status == nullptr || text == nullptr)
+            return Install::Failed;
+        const int value = activity.env->CallIntMethod(activity.object, status);
+        if (auto string = static_cast<jstring>(activity.env->CallObjectMethod(activity.object, text));
+            string != nullptr)
+        {
+            const char* chars = activity.env->GetStringUTFChars(string, nullptr);
+            message = chars != nullptr ? chars : "";
+            activity.env->ReleaseStringUTFChars(string, chars);
+            activity.env->DeleteLocalRef(string);
+        }
+        // LauncherActivity's INSTALL_ values.
+        return value == 0   ? Install::Waiting
+               : value == 1 ? Install::Installed
+               : value == 2 ? Install::Refused
+                            : Install::Failed;
+    }
+
+    bool StartGame(const GameStart& start)
+    {
+        Activity activity;
+        jmethodID id = activity.Method(
+            "startGame", "(Ljava/lang/String;[Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;)Z");
+        if (id == nullptr)
+            return false;
+        jstring package = activity.String(start.package), exitFile = activity.String(start.exitFile);
+        jobjectArray arguments = activity.Strings(start.arguments), environment = activity.Strings(start.environment);
+        const bool started =
+            activity.env->CallBooleanMethod(activity.object, id, package, arguments, environment, exitFile);
+        for (jobject local : { jobject(package), jobject(exitFile), jobject(arguments), jobject(environment) })
+            activity.env->DeleteLocalRef(local);
+        return started && !activity.env->ExceptionCheck();
+    }
+
     std::string NativeLibraryFolder()
     {
         const char* folder = std::getenv("ARKEYAN_ANDROID_LIBS");

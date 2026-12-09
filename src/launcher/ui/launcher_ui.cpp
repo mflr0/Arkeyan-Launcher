@@ -1351,6 +1351,8 @@ namespace launcher_ui
         UpdatePresence(now);
         if (!ended)
             return;
+        if (!ended->error.empty())
+            Toast(ended->error, ui::ToastKind::Error);
         if (m_shots.empty()) // before a crash's dialog offers them
         {
             WaitGameLogs();
