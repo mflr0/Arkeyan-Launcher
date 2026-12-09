@@ -645,6 +645,14 @@ namespace
         }
         seats = launcher_ui::ReadSeats(ssa, session);
         EXPECT(seats[0] == spyro && seats[2] == anvil);
+        // In the first three games a mini is a sidekick: the item seat takes it, never a player's.
+        for (const char* id : { "ssa", "giants", "swapforce" })
+        {
+            const std::vector<collection::Seat>& gameSeats = catalogue.FindGame(id)->seats;
+            collection::Toy mini;
+            mini.category = collection::Category::Mini;
+            EXPECT(!gameSeats[0].Takes(mini) && !gameSeats[1].Takes(mini) && gameSeats[2].Takes(mini));
+        }
         EXPECT(launcher_ui::ShortGameName("ssa") == "Spyro's Adventure");
         // Add a figure's versions say the game each came with (issue #196): Eruptor's Series 2 is Giants', its Volcanic
         // deco Swap Force's; Crystal Clear Wham-Shell, a same-tag edition, is Spyro's Adventure's.
