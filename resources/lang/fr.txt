@@ -5,9 +5,11 @@
 @name Français
 
 # Components (ui/components): the hold hint, numbers ("." is the decimal mark, "," the thousands separator), dates.
+Can't open this file from here. Choose it in your device's storage, not in Recent.	Impossible d'ouvrir ce fichier d'ici. Choisissez-le dans le stockage de l'appareil, pas dans Récents.
 Hold to confirm	Maintenez pour confirmer
 Latest: {}	Dernière : {}
 Locked	Verrouillé
+The game is built. Installing it on this device comes in a later version.	Le jeu est construit. Son installation sur cet appareil viendra dans une prochaine version.
 {} FPS	{} FPS
 {} of {} G	{} sur {} G
 {} of {} unlocked	{} sur {} débloqués

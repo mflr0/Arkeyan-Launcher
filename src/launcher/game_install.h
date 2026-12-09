@@ -211,6 +211,10 @@ private:
         const char* hdTextures, bool hdOnly, const std::filesystem::path& logFolder, bool olderBuild);
     void Read();
     void Join();
+    // Arkeyan-Builder's process: SDL's, or on Android (where SDL has none) the launcher's own (android_app.h).
+    bool WaitBuilder(bool block, int* exitCode);
+    void KillBuilder(bool force);
+    size_t ReadBuilder(char* buffer, size_t size, bool* ended); // what its output holds now; `ended`: closed
 
     std::mutex m_mutex;
     InstallProgress m_progress;
@@ -221,6 +225,7 @@ private:
     SDL_Process* m_process = nullptr;
     std::atomic<uint32_t> m_pid{ 0 };
     void* m_job = nullptr; // Windows job object holding Arkeyan-Builder and its compilers
+    int m_output = -1; // Android: Arkeyan-Builder's output, the read end of its pipe
     std::filesystem::path m_logFile;
     std::filesystem::path m_out, m_kitFolder; // the game folder being built and the kit building it
     std::filesystem::path m_logFolder; // the game's data folder: the install's logs and layout.txt

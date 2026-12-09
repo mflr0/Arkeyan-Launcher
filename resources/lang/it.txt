@@ -3,6 +3,8 @@
 @code it
 @name Italiano
 
+Can't open this file from here. Choose it in your device's storage, not in Recent.	Impossibile aprire questo file da qui. Sceglilo nella memoria del dispositivo, non in Recenti.
+The game is built. Installing it on this device comes in a later version.	Il gioco è stato creato. L'installazione su questo dispositivo arriverà in una versione successiva.
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nConsenti l'accesso in Impostazioni di Sistema > Privacy e sicurezza > File e cartelle.
 \n- {} (media ID {:08X}, version {})	\n- {} (ID supporto {:08X}, versione {})
  (replaces {})	 (sostituisce {})

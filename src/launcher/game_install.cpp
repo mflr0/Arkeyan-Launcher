@@ -1,4 +1,5 @@
 #include "launcher/game_install.h"
+#include "launcher/android_app.h"
 #include "launcher/env.h"
 #include "launcher/i18n.h"
 #include "launcher/updater.h"
@@ -14,6 +15,13 @@
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#elif defined(__ANDROID__)
+#include <cerrno>
+#include <csignal>
+#include <cstring>
+#include <sys/resource.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #endif
 
 namespace
@@ -88,6 +96,11 @@ namespace
         // its Repair puts it back (integrity.h); an install is blocked until then.
         if (builder.empty() && std::filesystem::is_regular_file(folder / filelist::ListName, error))
             builder = folder / BuilderNames[0];
+#if defined(__ANDROID__)
+        // The kit is data only: Arkeyan-Builder ships in the APK, where code may run (docs/android.md).
+        if (std::filesystem::is_regular_file(folder / "kit.txt", error))
+            builder = Path(androidapp::NativeLibraryFolder()) / "libarkeyan-builder.so";
+#endif
         if (builder.empty())
             return {};
         InstallKit kit{ folder, builder, {}, {} };
@@ -656,6 +669,11 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
     if (!hdOnly)
         arguments.insert(arguments.end(), { "--toolchain", toolchainText.c_str() });
 #endif
+#if defined(__ANDROID__)
+    const std::string apkKey = androidapp::ApkKeyFile();
+    if (!hdOnly)
+        arguments.insert(arguments.end(), { "--apk-key", apkKey.c_str() });
+#endif
     arguments.push_back(nullptr);
     // A builder of an older kit reads the SSA_ names, a newer one the SKY_ names. The games folder is passed as it is now;
     // for a game built before it, the HD step alone keeps the pack in the data folder, where that game reads it.
@@ -665,6 +683,16 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
     else if (const std::filesystem::path games = GamesFolder(); !games.empty())
         variables.emplace_back("ARKEYAN_GAMES_DIR", Utf8(games));
     SDL_Environment* environment = CreateGameEnvironment(variables);
+#if defined(__ANDROID__)
+    char** environmentText = environment != nullptr ? SDL_GetEnvironmentVariables(environment) : nullptr;
+    m_pid = androidapp::Spawn(arguments.data(), environmentText, &m_output);
+    const int spawnError = errno;
+    SDL_free(environmentText);
+    if (environment != nullptr)
+        SDL_DestroyEnvironment(environment);
+    if (m_pid == 0)
+        return fail(Tf("Couldn't start the game: {}", std::strerror(spawnError)));
+#else
     SDL_PropertiesID properties = SDL_CreateProperties();
     if (environment != nullptr)
         SDL_SetPointerProperty(properties, SDL_PROP_PROCESS_CREATE_ENVIRONMENT_POINTER, environment);
@@ -705,6 +733,7 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
     m_job = job;
 #endif
     m_pid = uint32_t(SDL_GetNumberProperty(SDL_GetProcessProperties(m_process), SDL_PROP_PROCESS_PID_NUMBER, 0));
+#endif
     m_running = true;
     m_thread = std::thread([this] { Read(); });
     return true;
@@ -712,22 +741,35 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
 
 void GameInstaller::Read()
 {
-    SDL_IOStream* output = static_cast<SDL_IOStream*>(
-        SDL_GetPointerProperty(SDL_GetProcessProperties(m_process), SDL_PROP_PROCESS_STDOUT_POINTER, nullptr));
     std::ofstream logFile(m_logFile, std::ios::app | std::ios::binary);
     std::string pending;
     char buffer[4096];
     uint64_t exitedAt = 0;
     int exitCode = 0;
     bool exited = false;
+#if defined(__ANDROID__)
+    // What a build costs on a handheld (the time, the biggest compiler, the memory left), for the log.
+    const uint64_t startedAt = SDL_GetTicks();
+    uint64_t lowestAvailableKb = androidapp::AvailableMemoryKb(), sampledAt = startedAt;
+    // @run-game: the game's APK is made, and Arkeyan-Builder waits for the launcher to install and run it (the movie
+    // pass). shortcut: the launcher cannot install it yet, so the build stops there; issue #482 does the install.
+    uint64_t builtAt = 0;
+#endif
     auto apply = [&](std::string_view line) {
         logFile << line << std::endl; // kept if the launcher dies
+#if defined(__ANDROID__)
+        if (builtAt == 0 && line.starts_with("@run-game"))
+        {
+            builtAt = SDL_GetTicks();
+            KillBuilder(false);
+        }
+#endif
         std::lock_guard lock(m_mutex);
         m_progress.Apply(line, SDL_GetTicks());
     };
     for (;;)
     {
-        if (!exited && SDL_WaitProcess(m_process, false, &exitCode))
+        if (!exited && WaitBuilder(false, &exitCode))
         {
             exited = true;
             exitedAt = SDL_GetTicks();
@@ -735,8 +777,17 @@ void GameInstaller::Read()
         if (exited && SDL_GetTicks() - exitedAt > 1000)
             break;
         if (m_cancelled && !exited && SDL_GetTicks() - m_cancelledAt > 3000)
-            SDL_KillProcess(m_process, true);
-        size_t read = output != nullptr ? SDL_ReadIO(output, buffer, sizeof(buffer)) : 0;
+            KillBuilder(true);
+#if defined(__ANDROID__)
+        if (SDL_GetTicks() - sampledAt >= 1000)
+        {
+            sampledAt = SDL_GetTicks();
+            if (const uint64_t available = androidapp::AvailableMemoryKb(); available != 0)
+                lowestAvailableKb = std::min(lowestAvailableKb, available);
+        }
+#endif
+        bool ended = false;
+        size_t read = ReadBuilder(buffer, sizeof(buffer), &ended);
         if (read > 0)
         {
             pending.append(buffer, read);
@@ -744,8 +795,7 @@ void GameInstaller::Read()
                 apply(std::string_view(pending).substr(0, end));
             continue;
         }
-        if (exited && (output == nullptr || SDL_GetIOStatus(output) == SDL_IO_STATUS_EOF ||
-                          SDL_GetIOStatus(output) == SDL_IO_STATUS_ERROR))
+        if (exited && ended)
             break;
         // The pipe is non-blocking. Once Arkeyan-Builder has exited, a process it left behind may still hold the pipe open.
         SDL_Delay(20);
@@ -753,7 +803,19 @@ void GameInstaller::Read()
     if (!pending.empty())
         apply(pending);
     if (!exited)
-        SDL_WaitProcess(m_process, true, &exitCode);
+        WaitBuilder(true, &exitCode);
+#if defined(__ANDROID__)
+    // ru_maxrss of the reaped children: the largest of Arkeyan-Builder and every compiler it waited for, in KB.
+    rusage usage{};
+    getrusage(RUSAGE_CHILDREN, &usage);
+    const std::string cost =
+        fmt::format("[android] build: {} s, largest process {} MB, lowest available memory {} MB of {} MB, {}",
+            ((builtAt != 0 ? builtAt : SDL_GetTicks()) - startedAt) / 1000, usage.ru_maxrss / 1024,
+            lowestAvailableKb / 1024, SDL_GetSystemRAM(),
+            builtAt != 0 ? std::string("game APK made") : fmt::format("exit code {}", exitCode));
+    apply(cost);
+    SDL_Log("%s", cost.c_str());
+#endif
     logFile.flush();
 
     bool succeeded;
@@ -784,13 +846,17 @@ void GameInstaller::Read()
                                  : std::string(Tr(m_hdOnly ? N_("The HD textures stopped before they were made.")
                                                            : N_("The installer stopped before the game was built.")));
     }
+#if defined(__ANDROID__)
+    if (builtAt != 0)
+        progress.error = Tr("The game is built. Installing it on this device comes in a later version.");
+#endif
     m_pid = 0;
     m_running = false;
 }
 
 void GameInstaller::Cancel()
 {
-    if (!m_running || m_process == nullptr)
+    if (!m_running || (m_process == nullptr && m_pid == 0))
         return;
     if (!m_cancelled)
         m_cancelledAt = SDL_GetTicks();
@@ -801,10 +867,49 @@ void GameInstaller::Cancel()
     else
         SDL_KillProcess(m_process, true);
 #else
-    SDL_KillProcess(
-        m_process, false); // SIGTERM lets Arkeyan-Builder stop its compilers; Read() forces it after a while
+    KillBuilder(false); // SIGTERM lets Arkeyan-Builder stop its compilers; Read() forces it after a while
 #endif
 }
+
+#if defined(__ANDROID__)
+bool GameInstaller::WaitBuilder(bool block, int* exitCode)
+{
+    int status = 0;
+    pid_t pid;
+    while ((pid = waitpid(pid_t(m_pid), &status, block ? 0 : WNOHANG)) < 0 && errno == EINTR)
+    {}
+    if (pid <= 0)
+        return pid < 0; // an error: nothing left to wait for
+    *exitCode = WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+    return true;
+}
+
+void GameInstaller::KillBuilder(bool force)
+{
+    kill(-pid_t(m_pid), force ? SIGKILL : SIGTERM); // its process group: the compilers too
+}
+
+size_t GameInstaller::ReadBuilder(char* buffer, size_t size, bool* ended)
+{
+    const ssize_t read = m_output < 0 ? 0 : ::read(m_output, buffer, size);
+    *ended = read == 0 || (read < 0 && errno != EAGAIN && errno != EINTR);
+    return read > 0 ? size_t(read) : 0;
+}
+#else
+bool GameInstaller::WaitBuilder(bool block, int* exitCode) { return SDL_WaitProcess(m_process, block, exitCode); }
+
+void GameInstaller::KillBuilder(bool force) { SDL_KillProcess(m_process, force); }
+
+size_t GameInstaller::ReadBuilder(char* buffer, size_t size, bool* ended)
+{
+    SDL_IOStream* output = static_cast<SDL_IOStream*>(
+        SDL_GetPointerProperty(SDL_GetProcessProperties(m_process), SDL_PROP_PROCESS_STDOUT_POINTER, nullptr));
+    const size_t read = output != nullptr ? SDL_ReadIO(output, buffer, size) : 0;
+    *ended = output == nullptr || SDL_GetIOStatus(output) == SDL_IO_STATUS_EOF ||
+             SDL_GetIOStatus(output) == SDL_IO_STATUS_ERROR;
+    return read;
+}
+#endif
 
 void GameInstaller::Join()
 {
@@ -815,6 +920,11 @@ void GameInstaller::Join()
         SDL_DestroyProcess(m_process);
         m_process = nullptr;
     }
+#if defined(__ANDROID__)
+    if (m_output >= 0)
+        close(m_output);
+    m_output = -1;
+#endif
 #if defined(_WIN32)
     if (m_job != nullptr)
         CloseHandle(static_cast<HANDLE>(m_job));

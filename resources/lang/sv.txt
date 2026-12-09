@@ -4,6 +4,8 @@
 @code sv
 @name Svenska
 
+Can't open this file from here. Choose it in your device's storage, not in Recent.	Filen kan inte öppnas härifrån. Välj den i enhetens lagring, inte under Senaste.
+The game is built. Installing it on this device comes in a later version.	Spelet är byggt. Installation på den här enheten kommer i en senare version.
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nTillåt åtkomst i Systeminställningar > Integritet och säkerhet > Filer och mappar.
 \n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, version {})
  (replaces {})	 (ersätter {})

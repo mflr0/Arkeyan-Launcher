@@ -3,6 +3,8 @@
 @code nl
 @name Nederlands
 
+Can't open this file from here. Choose it in your device's storage, not in Recent.	Dit bestand kan hier niet worden geopend. Kies het in de opslag van je apparaat, niet bij Recent.
+The game is built. Installing it on this device comes in a later version.	Het spel is gebouwd. Installeren op dit apparaat komt in een latere versie.
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nGeef toegang in Systeeminstellingen > Privacy en beveiliging > Bestanden en mappen.
 \n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, versie {})
  (replaces {})	 (vervangt {})

@@ -266,6 +266,7 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/report.cpp
     src/launcher/problem_report.cpp
     src/launcher/updater.cpp
+    src/launcher/android_app.cpp
     src/shared/toybox_link.cpp
     src/shared/toybox_socket.cpp
     src/launcher/toybox_link_client.cpp
@@ -299,7 +300,13 @@ set(LAUNCHER_FONTS
     ${CMAKE_SOURCE_DIR}/resources/fonts/OFL-Outfit.txt
     ${CMAKE_SOURCE_DIR}/resources/fonts/OFL-Bungee.txt)
 
-add_executable(ArkeyanLauncher WIN32 MACOSX_BUNDLE src/main.cpp)
+# Android: SDL's activity loads the launcher as libmain.so and calls its SDL_main (tools/android/build_apk.sh packs it).
+if(ANDROID)
+    add_library(ArkeyanLauncher SHARED src/main.cpp)
+    set_target_properties(ArkeyanLauncher PROPERTIES OUTPUT_NAME main)
+else()
+    add_executable(ArkeyanLauncher WIN32 MACOSX_BUNDLE src/main.cpp)
+endif()
 target_link_libraries(ArkeyanLauncher PRIVATE ArkeyanLauncherCore)
 # Windows: the manifest (per-monitor v2 DPI awareness), the icon and the version information, as resources.
 if(WIN32)

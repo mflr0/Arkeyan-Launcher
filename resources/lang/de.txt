@@ -1,6 +1,8 @@
 @code de
 @name Deutsch
 
+Can't open this file from here. Choose it in your device's storage, not in Recent.	Diese Datei lässt sich von hier nicht öffnen. Wähle sie im Speicher deines Geräts, nicht unter „Zuletzt“.
+The game is built. Installing it on this device comes in a later version.	Das Spiel ist gebaut. Die Installation auf diesem Gerät folgt in einer späteren Version.
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nErlaube den Zugriff unter Systemeinstellungen > Datenschutz & Sicherheit > Dateien und Ordner.
 \n- {} (media ID {:08X}, version {})	\n- {} (Media-ID {:08X}, Version {})
  (replaces {})	 (ersetzt {})

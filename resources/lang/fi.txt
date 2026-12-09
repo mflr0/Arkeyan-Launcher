@@ -4,6 +4,8 @@
 @code fi
 @name Suomi
 
+Can't open this file from here. Choose it in your device's storage, not in Recent.	Tiedostoa ei voi avata täältä. Valitse se laitteen tallennustilasta, ei Viimeisimmistä.
+The game is built. Installing it on this device comes in a later version.	Peli on koottu. Asennus tälle laitteelle tulee myöhemmässä versiossa.
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nSalli pääsy kohdassa Järjestelmäasetukset > Tietosuoja ja turvallisuus > Tiedostot ja kansiot.
 \n- {} (media ID {:08X}, version {})	\n- {} (media ID {:08X}, versio {})
  (replaces {})	 (korvaa: {})

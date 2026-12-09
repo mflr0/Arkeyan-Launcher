@@ -529,6 +529,8 @@ std::string KitPlatform()
     return "windows-x64";
 #elif defined(__APPLE__)
     return "macos-arm64";
+#elif defined(__ANDROID__)
+    return "android-arm64";
 #else
     return "linux-x64";
 #endif
