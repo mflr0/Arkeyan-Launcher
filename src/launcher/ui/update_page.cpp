@@ -572,7 +572,8 @@ namespace launcher_ui
             ui::TextStyle::Body, Tr("Native PC ports of Skylanders. No game code or art: it comes from your disc."));
 
         ui::SectionHeader(Tr("Credits"));
-        ui::Text(ui::TextStyle::Body, Tr("Designed by dorydev, made by mflr0, UI/UX by Gumelia."), ui::color::InkSoft);
+        ui::Text(ui::TextStyle::Body,
+            Tr("Designed by dorydev, made by mflr0 with help from Suolumi, UI/UX by Gumelia."), ui::color::InkSoft);
         ui::Text(ui::TextStyle::Body,
             Tr("Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed."),
             ui::color::InkSoft);
