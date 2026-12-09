@@ -2,6 +2,7 @@
 // launcher's widgets. The collection's pages are in collection_page.cpp; the class is declared in launcher_app.h.
 // Every choice is written to launcher.ini, which the game runtime reads (docs/settings.md lists the keys).
 #include "launcher/ui/launcher_ui.h"
+#include "launcher/android_app.h"
 #include "launcher/env.h"
 #include "launcher/game_names.h"
 #include "launcher/online/session_launch.h"
@@ -168,10 +169,15 @@ namespace launcher_ui
     std::string ChooseIsoDialog(
         SDL_Window* window, const GameInfo& game, const std::string& previous, const char* prompt = nullptr)
     {
+#if defined(__ANDROID__)
+        // Android's picker filters by MIME type, and has none for these images: every file is offered.
+        const SDL_DialogFileFilter filters[] = { { "", "*" } };
+#else
         const SDL_DialogFileFilter filters[] = {
             game.platform == GamePlatform::Wii ? SDL_DialogFileFilter{ Tr("Wii disc image (.rvz)"), "rvz" }
                                                : SDL_DialogFileFilter{ Tr("Xbox 360 disc image (.iso)"), "iso" }
         };
+#endif
         struct Result
         {
             std::atomic<bool> done{ false };
@@ -202,6 +208,20 @@ namespace launcher_ui
             SDL_PumpEvents();
             SDL_Delay(10);
         }
+#if defined(__ANDROID__)
+        // The picker answers with a document URI; Arkeyan-Builder needs the file's path.
+        if (!result.path.empty())
+        {
+            const std::string path = androidapp::PathFromDocumentUri(result.path);
+            if (path.empty())
+            {
+                SDL_Log("launcher: no path for the picked %s", result.path.c_str());
+                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, game.name,
+                    Tr("Can't open this file from here. Choose it in your device's storage, not in Recent."), window);
+            }
+            return path;
+        }
+#endif
         return result.path;
     }
 
@@ -905,6 +925,13 @@ namespace launcher_ui
         if (AnyVerifying() || AnyInstalling() || AnyHdTextures() || m_updates.Busy() || m_gamesMove.Running() ||
             ImGui::IsAnyItemActive() || ui::Ctx().animating)
             return 0;
+        // ImGui takes one move or button change of its input queue a frame (taps stay clicks): draw until it is empty.
+        if (!ImGui::GetCurrentContext()->InputEventsQueue.empty())
+            return 0;
+        // A pad button or stick held sends no more events: ImGui repeats its move (a list scrolling) only while frames come.
+        for (int key = ImGuiKey_GamepadStart; key <= ImGuiKey_GamepadRStickDown; key++)
+            if (ImGui::IsKeyDown(ImGuiKey(key)))
+                return 0;
         if (m_page == Page::Play && m_logoDropAt != 0 &&
             SDL_GetTicks() < m_logoDropAt + uint64_t(LogoDropMs) + 20) // the logo is falling
             return 0;
@@ -993,6 +1020,46 @@ namespace launcher_ui
             Toast(reset ? Tr("Zoom: automatic") : Tf("Zoom: {:g}%", m_uiScale * 100));
             return;
         }
+        // A finger dragged up or down on a touch screen scrolls the page under it, as on a phone. SDL turns a tap into a
+        // click; past a few points of drag, the press is let go away from the item (no click when the finger lifts) and
+        // the drag becomes wheel steps. Only direct touch screens: a Mac's trackpad sends finger events too.
+        if (event.type == SDL_EVENT_FINGER_DOWN &&
+            SDL_GetTouchDeviceType(event.tfinger.touchID) == SDL_TOUCH_DEVICE_DIRECT && m_touchFinger == 0)
+        {
+            m_touchFinger = event.tfinger.fingerID;
+            m_touchDrag = 0;
+            m_touchScrolling = false;
+        }
+        else if ((event.type == SDL_EVENT_FINGER_UP || event.type == SDL_EVENT_FINGER_CANCELED) &&
+                 event.tfinger.fingerID == m_touchFinger)
+            m_touchFinger = 0;
+        else if (event.type == SDL_EVENT_FINGER_MOTION && event.tfinger.fingerID == m_touchFinger && m_touchFinger != 0)
+        {
+            int w = 0, h = 0;
+            SDL_GetWindowSize(m_window, &w, &h);
+            ImGuiIO& io = ImGui::GetIO();
+            float dy = event.tfinger.dy * float(h) / m_uiScale;
+            if (!m_touchScrolling && std::abs(m_touchDrag += dy) > 2 * io.MouseDragThreshold)
+            {
+                m_touchScrolling = true;
+                dy = m_touchDrag;
+                io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+                io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
+                io.AddMousePosEvent(event.tfinger.x * float(w) / m_uiScale, event.tfinger.y * float(h) / m_uiScale);
+            }
+            if (m_touchScrolling)
+            {
+                // A wheel step scrolls 5 lines of the window's text (ImGui::UpdateMouseWheel): the page follows the finger.
+                const ImGuiWindow* under = ImGui::GetCurrentContext()->HoveredWindow;
+                io.AddMouseWheelEvent(
+                    0, dy / (5 * (under != nullptr ? under->FontRefSize : ImGui::GetStyle().FontSizeBase)));
+            }
+        }
+        else if (m_touchScrolling && event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.which == SDL_TOUCH_MOUSEID)
+            return; // let go already
+        else if (m_touchScrolling && m_touchFinger != 0 && event.type == SDL_EVENT_MOUSE_MOTION &&
+                 event.motion.which == SDL_TOUCH_MOUSEID)
+            return; // the page stays under where the drag began: ImGui sums the wheel steps of a frame only without moves
         // ImGui works in the launcher's points: the window's coordinates divided by the UI scale.
         SDL_Event scaled = event;
         if (event.type == SDL_EVENT_MOUSE_MOTION)

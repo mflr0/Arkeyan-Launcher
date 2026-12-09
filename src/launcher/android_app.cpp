@@ -1,0 +1,137 @@
+#include "launcher/android_app.h"
+#include <SDL3/SDL.h>
+#include <cctype>
+#include <cstdlib>
+#include <fstream>
+
+#if defined(__ANDROID__)
+#include <cerrno>
+#include <fcntl.h>
+#include <spawn.h>
+#include <sys/system_properties.h>
+#include <unistd.h>
+extern char** environ;
+#endif
+
+namespace androidapp
+{
+    namespace
+    {
+        std::string PercentDecoded(std::string_view text)
+        {
+            auto hex = [](char c) {
+                return std::isdigit(static_cast<unsigned char>(c)) ? c - '0' : (std::tolower(c) - 'a' + 10);
+            };
+            std::string out;
+            for (size_t i = 0; i < text.size(); ++i)
+                if (text[i] == '%' && i + 2 < text.size() && std::isxdigit(static_cast<unsigned char>(text[i + 1])) &&
+                    std::isxdigit(static_cast<unsigned char>(text[i + 2])))
+                {
+                    out += char(hex(text[i + 1]) * 16 + hex(text[i + 2]));
+                    i += 2;
+                }
+                else
+                    out += text[i];
+            return out;
+        }
+    }
+
+    std::string PathFromDocumentUri(std::string_view uri)
+    {
+        if (uri.starts_with("/"))
+            return std::string(uri);
+        if (uri.starts_with("file://"))
+            return PercentDecoded(uri.substr(7));
+        constexpr std::string_view storage = "content://com.android.externalstorage.documents/",
+                                   downloads = "content://com.android.providers.downloads.documents/";
+        const bool isStorage = uri.starts_with(storage);
+        if (!isStorage && !uri.starts_with(downloads))
+            return {};
+        // A tree's document URI (.../tree/<id>/document/<id>) names the file in its last part.
+        const size_t document = uri.rfind("/document/");
+        if (document == std::string_view::npos)
+            return {};
+        const std::string id = PercentDecoded(uri.substr(document + 10));
+        if (!isStorage) // a download: "raw:<path>" maps, a numeric or "msf:" id does not
+            return id.starts_with("raw:/") ? id.substr(4) : std::string();
+        // "<volume>:<path in it>": "primary" is the device's own storage, another volume (an SD card) is /storage/<volume>.
+        const size_t colon = id.find(':');
+        if (colon == std::string::npos || colon == 0 || id.find('/') < colon)
+            return {};
+        const std::string volume = id.substr(0, colon), inside = id.substr(colon + 1);
+        return (volume == "primary" ? std::string("/storage/emulated/0") : "/storage/" + volume) +
+               (inside.empty() ? "" : "/" + inside);
+    }
+
+#if defined(__ANDROID__)
+    std::string NativeLibraryFolder()
+    {
+        const char* folder = std::getenv("ARKEYAN_ANDROID_LIBS");
+        return folder != nullptr ? folder : "";
+    }
+
+    std::string ApkKeyFile()
+    {
+        const char* storage = SDL_GetAndroidInternalStoragePath();
+        return storage != nullptr ? std::string(storage) + "/keys/apk.key" : std::string();
+    }
+
+    uint64_t AvailableMemoryKb()
+    {
+        std::ifstream file("/proc/meminfo");
+        for (std::string line; std::getline(file, line);)
+            if (line.starts_with("MemAvailable:"))
+                return std::strtoull(line.c_str() + 13, nullptr, 10);
+        return 0;
+    }
+
+    uint32_t Spawn(const char* const* arguments, char* const* environment, int* output)
+    {
+        int pipes[2];
+        if (pipe2(pipes, O_CLOEXEC) != 0)
+            return 0;
+        posix_spawn_file_actions_t actions;
+        posix_spawnattr_t attributes;
+        posix_spawn_file_actions_init(&actions);
+        posix_spawnattr_init(&attributes);
+        posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0);
+        posix_spawn_file_actions_adddup2(&actions, pipes[1], STDOUT_FILENO);
+        posix_spawn_file_actions_adddup2(&actions, pipes[1], STDERR_FILENO);
+        // Its own group, so that a cancel reaches the compilers it starts (kill of -pid).
+        posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETPGROUP);
+        posix_spawnattr_setpgroup(&attributes, 0);
+        pid_t pid = 0;
+        const int result = posix_spawn(&pid, arguments[0], &actions, &attributes, const_cast<char* const*>(arguments),
+            environment != nullptr ? environment : environ);
+        posix_spawn_file_actions_destroy(&actions);
+        posix_spawnattr_destroy(&attributes);
+        close(pipes[1]);
+        if (result != 0)
+        {
+            close(pipes[0]);
+            errno = result;
+            return 0;
+        }
+        fcntl(pipes[0], F_SETFL, fcntl(pipes[0], F_GETFL) | O_NONBLOCK);
+        *output = pipes[0];
+        return uint32_t(pid);
+    }
+
+    void LogDevice()
+    {
+        auto property = [](const char* name) {
+            char value[PROP_VALUE_MAX] = {};
+            __system_property_get(name, value);
+            return std::string(value);
+        };
+        SDL_Log("[android] device: %s %s, Android %s (API %d)", property("ro.product.manufacturer").c_str(),
+            property("ro.product.model").c_str(), property("ro.build.version.release").c_str(),
+            SDL_GetAndroidSDKVersion());
+        std::string soc = property("ro.soc.manufacturer") + " " + property("ro.soc.model");
+        if (soc == " ")
+            soc = property("ro.board.platform");
+        SDL_Log("[android] SoC: %s, %d cores, %d MB memory, %llu MB available", soc.c_str(),
+            SDL_GetNumLogicalCPUCores(), SDL_GetSystemRAM(), (unsigned long long)(AvailableMemoryKb() / 1024));
+    }
+#endif
+}

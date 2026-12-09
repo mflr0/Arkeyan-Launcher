@@ -1094,6 +1094,9 @@ namespace launcher_ui
         std::vector<SDL_JoystickID> m_gamepads;
         std::vector<SDL_Gamepad*> m_openPads; // m_gamepads opened: their buttons and sticks drive the pages
         ui::StickDpad m_stickDpad;
+        SDL_FingerID m_touchFinger = 0; // the finger dragging on a touch screen (HandleEvent: it scrolls)
+        float m_touchDrag = 0; // how far it went up or down before it scrolled, in points
+        bool m_touchScrolling = false;
         SDL_GamepadType m_lastPadType = SDL_GAMEPAD_TYPE_UNKNOWN; // the last pad connected
         const GameKey* m_capturing = nullptr; // the key row waiting for a key press
         std::string m_captureGame; // whose: a game's own line, empty for the global layout ([input])

@@ -3,6 +3,8 @@
 @code es
 @name Español
 
+Can't open this file from here. Choose it in your device's storage, not in Recent.	No se puede abrir este archivo desde aquí. Elígelo en el almacenamiento del dispositivo, no en Recientes.
+The game is built. Installing it on this device comes in a later version.	El juego está compilado. La instalación en este dispositivo llegará en una versión posterior.
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nPermite el acceso en Ajustes del Sistema > Privacidad y seguridad > Archivos y carpetas.
 \n- {} (media ID {:08X}, version {})	\n- {} (ID de medio {:08X}, versión {})
  (replaces {})	 (sustituye a {})

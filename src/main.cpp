@@ -1,5 +1,6 @@
 // Arkeyan Launcher: shows the launcher; PLAY starts the game runtime from the window, which stays open (game_run.h, GameSession).
 #include "shared/collection/datadir.h"
+#include "launcher/android_app.h"
 #include "launcher/disc_check.h"
 #include "launcher/game_install.h"
 #include "launcher/game_run.h"
@@ -64,6 +65,7 @@ int main(int argc, char** argv)
     }
     // One launcher per data folder, decided before any window, update check or file write: a second start hands its
     // request (come to the front; a shortcut's game to play) to the one running and exits (single_instance.h).
+#if !defined(__ANDROID__) // Android runs one process per app, and its shared storage has no flock
     single_instance::Lock instance;
     if (!instance.Acquire(datadir::Root(), arguments.afterUpdate ? 10000 : 0))
     {
@@ -78,10 +80,14 @@ int main(int argc, char** argv)
             return 0;
         }
     }
+#endif
     fprintf(stderr, "launcher: Arkeyan Launcher %s\n", LauncherVersion().c_str()); // which build a report came from
     datadir::MigrateOnce(); // the older folders into <data root> (docs/install.md), before any path is used
     launcherlog::Start(GameLogFolder());
     SDL_Log("launcher: Arkeyan Launcher %s", LauncherVersion().c_str());
+#if defined(__ANDROID__)
+    androidapp::LogDevice();
+#endif
     std::string configPath = LauncherConfigPath();
     LauncherConfig config = LoadLauncherConfig(configPath);
     MigrateFrameRates(config);

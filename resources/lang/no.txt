@@ -4,6 +4,8 @@
 @code no
 @name Norsk
 
+Can't open this file from here. Choose it in your device's storage, not in Recent.	Filen kan ikke åpnes herfra. Velg den i enhetens lagring, ikke under Nylige.
+The game is built. Installing it on this device comes in a later version.	Spillet er bygget. Installering på denne enheten kommer i en senere versjon.
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nGi tilgang i Systeminnstillinger > Personvern og sikkerhet > Filer og mapper.
 \n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, versjon {})
  (replaces {})	 (erstatter {})

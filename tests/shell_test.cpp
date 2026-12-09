@@ -1,6 +1,7 @@
 // ArkeyanLauncherTest's checks for the launcher shell: the install checklist,
 // game runs and logs, the updater, settings. Called from launcher_test.cpp's
 // main; returns the number of failures.
+#include "launcher/android_app.h"
 #include "launcher/discord_presence.h"
 #include "launcher/env.h"
 #include "launcher/game_install.h"
@@ -1056,6 +1057,30 @@ namespace
         SHELL_EXPECT(LauncherAssetName() == "ArkeyanLauncher-x86_64.AppImage" &&
                      KitAssetName() == "skylanders-kit-linux-x64.zip");
 #endif
+
+        // Android's file picker answers with document URIs: those of the device's storage, an SD card and a download's
+        // "raw:" id name a path; Recent's media ids and other apps' do not.
+        {
+            using androidapp::PathFromDocumentUri;
+            SHELL_EXPECT(PathFromDocumentUri(
+                             "content://com.android.externalstorage.documents/document/"
+                             "primary%3ADownload%2FSpyro%20Disc.iso") == "/storage/emulated/0/Download/Spyro Disc.iso");
+            SHELL_EXPECT(PathFromDocumentUri(
+                             "content://com.android.externalstorage.documents/tree/1A2B-3C4D%3AGames/"
+                             "document/1A2B-3C4D%3AGames%2Fgiants.iso") == "/storage/1A2B-3C4D/Games/giants.iso");
+            SHELL_EXPECT(PathFromDocumentUri("content://com.android.providers.downloads.documents/document/"
+                                             "raw%3A%2Fstorage%2Femulated%2F0%2FDownload%2Fssa.iso") ==
+                         "/storage/emulated/0/Download/ssa.iso");
+            SHELL_EXPECT(
+                PathFromDocumentUri("content://com.android.providers.downloads.documents/document/msf%3A42").empty() &&
+                PathFromDocumentUri("content://com.android.providers.downloads.documents/document/1234").empty());
+            SHELL_EXPECT(
+                PathFromDocumentUri("content://com.android.providers.media.documents/document/document%3A99").empty());
+            SHELL_EXPECT(
+                PathFromDocumentUri("content://com.android.externalstorage.documents/document/no-colon").empty());
+            SHELL_EXPECT(PathFromDocumentUri("file:///sdcard/a%20b.iso") == "/sdcard/a b.iso" &&
+                         PathFromDocumentUri("/sdcard/x.iso") == "/sdcard/x.iso");
+        }
 
         // Downloads: good, damaged, and a release without SHA256SUMS. Local releases
         // (file://) are the tests' own: allowed as the update tests allow them,

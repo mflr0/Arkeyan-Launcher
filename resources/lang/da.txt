@@ -3,6 +3,8 @@
 @code da
 @name Dansk
 
+Can't open this file from here. Choose it in your device's storage, not in Recent.	Filen kan ikke åbnes herfra. Vælg den i enhedens lager, ikke under Seneste.
+The game is built. Installing it on this device comes in a later version.	Spillet er bygget. Installation på denne enhed kommer i en senere version.
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nGiv adgang i Systemindstillinger > Anonymitet og sikkerhed > Filer og mapper.
 \n- {} (media ID {:08X}, version {})	\n- {} (medie-id {:08X}, version {})
  (replaces {})	 (erstatter {})
