@@ -3415,6 +3415,8 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
         pictures.Init("racing");
         pictures.ExtractFromDisc(disc, {});
         EXPECT(LauncherAssets::Cached("racing", LauncherAssets::Role::Logo).valid);
+        // The figures' pictures too, at the same disc check: before the game is installed.
+        EXPECT(fs::exists(art::PortraitFolder("racing") / "ICON_Portrait_Whirlwind_S1_Large_DA.png"));
         EXPECT(art::ExtractScenes("racing", art::ReadFrom(disc)) > 0);
         EXPECT(!art::CachedScene("racing", "MENU_LoadingRace_BoneyPit_D").empty());
         const disccheck::Digest digest = disccheck::ComputeDigest(rvz);

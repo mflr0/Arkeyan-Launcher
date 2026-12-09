@@ -856,8 +856,26 @@ namespace art
             return complete ? CountPngs(folder) : AlchemyMaterials(m.hatMaterials, disc, folder);
         }
 
+        // [Wii] The pictures the catalogue's "portraits" names, textures of the manifest's package, named as on the disc
+        // ("ICON_Portrait_Zook_S1_Large_DA.png").
+        int WiiPortraits(const Manifest& m, const Disc& disc, const std::filesystem::path& folder)
+        {
+            const collection::Game* game = collection::Catalogue::Get().FindGame(m.game);
+            std::set<std::string, std::less<>> wanted;
+            for (const auto& [key, name] : game != nullptr ? game->portraits : std::map<uint32_t, std::string>{})
+                if (!Exists(folder / (name + ".png")))
+                    wanted.insert(name);
+            if (!wanted.empty())
+                PkzPictures(
+                    ReadAll(disc, m.portraits.pkz), [&](std::string_view name) { return wanted.contains(name); },
+                    [&](const std::string& name, const Image& image) { SavePng(image, folder / (name + ".png")); });
+            return CountPngs(folder);
+        }
+
         int ReadPortraits(const Manifest& m, const Disc& disc, const std::filesystem::path& folder)
         {
+            if (!m.portraits.pkz.empty())
+                return WiiPortraits(m, disc, folder);
             if (!m.portraits.stream.empty())
                 return LuxPortraits(m, disc, folder);
             if (!m.portraits.archive.empty() || !m.portraitMaterials.empty() || !m.portraitStreams.empty())
