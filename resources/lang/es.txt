@@ -1521,3 +1521,29 @@ Soul Gem	Gema del alma
 Shield	Escudo
 Weapon	Arma
 Remove the key	Quitar la tecla
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Cierra el juego primero
+Couldn't export the saves	No se pudieron exportar las partidas
+No saves to export yet	Aún no hay partidas que exportar
+Couldn't read the file	No se pudo leer el archivo
+This saves file is too big	Este archivo de partidas es demasiado grande
+This isn't a saves file	Esto no es un archivo de partidas
+This file comes from a newer launcher: update Arkeyan Launcher first	Este archivo viene de un launcher más reciente: actualiza Arkeyan Launcher primero
+Couldn't unpack the saves	No se pudieron descomprimir las partidas
+This file has no saves of {}	Este archivo no tiene partidas de {}
+Quit {} before importing saves	Cierra {} antes de importar partidas
+Couldn't import the saves of {}: {}	No se pudieron importar las partidas de {}: {}
+Hold to import; your current saves are kept first.	Mantén pulsado para importar; antes se guardan tus partidas actuales.
+Export...	Exportar...
+Import...	Importar...
+{} saves	Partidas de {}
+Saves file	Archivo de partidas
+Export the saves	Exportar las partidas
+Import saves	Importar partidas
+Saves exported	Partidas exportadas
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Partidas importadas de otro perfil: si un juego no las abre, restaura la última copia
+Saves imported	Partidas importadas
+Saves imported: {}	Partidas importadas: {}
+All saves	Todas las partidas
+Every game's saves of {}.	Las partidas de todos los juegos de {}.

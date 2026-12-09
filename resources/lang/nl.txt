@@ -1521,3 +1521,29 @@ Soul Gem	Zieljuweel
 Shield	Schild
 Weapon	Wapen
 Remove the key	Toets verwijderen
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Sluit eerst het spel af
+Couldn't export the saves	Savegames exporteren is mislukt
+No saves to export yet	Nog geen savegames om te exporteren
+Couldn't read the file	Bestand lezen is mislukt
+This saves file is too big	Dit savegamebestand is te groot
+This isn't a saves file	Dit is geen savegamebestand
+This file comes from a newer launcher: update Arkeyan Launcher first	Dit bestand komt van een nieuwere launcher: werk Arkeyan Launcher eerst bij
+Couldn't unpack the saves	Savegames uitpakken is mislukt
+This file has no saves of {}	Dit bestand bevat geen savegames van {}
+Quit {} before importing saves	Sluit {} af voordat je savegames importeert
+Couldn't import the saves of {}: {}	Savegames van {} importeren is mislukt: {}
+Hold to import; your current saves are kept first.	Houd ingedrukt om te importeren; je huidige savegames worden eerst bewaard.
+Export...	Exporteren...
+Import...	Importeren...
+{} saves	{} savegames
+Saves file	Savegamebestand
+Export the saves	Savegames exporteren
+Import saves	Savegames importeren
+Saves exported	Savegames geëxporteerd
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Savegames geïmporteerd uit een ander profiel: opent een spel ze niet, herstel dan de laatste back-up
+Saves imported	Savegames geïmporteerd
+Saves imported: {}	Savegames geïmporteerd: {}
+All saves	Alle savegames
+Every game's saves of {}.	De savegames van alle spellen van {}.

@@ -17,8 +17,8 @@ namespace progress
 {
     namespace
     {
-        constexpr const char* UnlocksFile = "achievements.txt";
-        constexpr const char* PlayTimeFile = "playtime.txt";
+        constexpr const char* UnlocksFile = savebackup::ProgressFiles[0]; // what an export of the saves carries
+        constexpr const char* PlayTimeFile = savebackup::ProgressFiles[1];
 
         std::string Read(const fs::path& file)
         {

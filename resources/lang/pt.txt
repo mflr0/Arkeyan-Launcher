@@ -1521,3 +1521,29 @@ Soul Gem	Joia da Alma
 Shield	Escudo
 Weapon	Arma
 Remove the key	Remover a tecla
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Sai primeiro do jogo
+Couldn't export the saves	Não foi possível exportar as gravações
+No saves to export yet	Ainda não há gravações para exportar
+Couldn't read the file	Não foi possível ler o ficheiro
+This saves file is too big	Este ficheiro de gravações é demasiado grande
+This isn't a saves file	Isto não é um ficheiro de gravações
+This file comes from a newer launcher: update Arkeyan Launcher first	Este ficheiro vem de um launcher mais recente: atualiza primeiro o Arkeyan Launcher
+Couldn't unpack the saves	Não foi possível descomprimir as gravações
+This file has no saves of {}	Este ficheiro não tem gravações de {}
+Quit {} before importing saves	Sai de {} antes de importar gravações
+Couldn't import the saves of {}: {}	Não foi possível importar as gravações de {}: {}
+Hold to import; your current saves are kept first.	Mantém premido para importar; as gravações atuais são guardadas antes.
+Export...	Exportar...
+Import...	Importar...
+{} saves	Gravações {}
+Saves file	Ficheiro de gravações
+Export the saves	Exportar as gravações
+Import saves	Importar gravações
+Saves exported	Gravações exportadas
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Gravações importadas de outro perfil: se um jogo não as abrir, restaura a cópia de segurança mais recente
+Saves imported	Gravações importadas
+Saves imported: {}	Gravações importadas: {}
+All saves	Todas as gravações
+Every game's saves of {}.	As gravações de todos os jogos de {}.

@@ -470,6 +470,26 @@ namespace launcher_ui
         ImGui::Dummy(ImVec2(0, ui::space::XS));
         if (ui::Button(Tr("Add a profile"), { .icon = ui::Icon::Plus }))
             OpenProfileEditor({});
+        // Every game's saves of the active profile in one file (a game's own are in its Saves section).
+        ImGui::Dummy(ImVec2(0, ui::space::S));
+        if (ui::BeginSettings("##profilesaves"))
+        {
+            const profiles::Profile& active = m_profiles.Active();
+            ui::SettingRow(Tr("All saves"), Tf("Every game's saves of {}.", ProfileName(active)).c_str());
+            const ui::ButtonOptions exportAll{ .disabled = running };
+            const ui::ButtonOptions importAll{ .kind = ui::ButtonKind::Danger,
+                .disabled = running,
+                .hold = true,
+                .tooltip = Tr("Hold to import; your current saves are kept first.") };
+            ui::AlignRight(ui::ButtonWidth(Tr("Export..."), exportAll) + ui::space::S +
+                           ui::ButtonWidth(Tr("Import..."), importAll));
+            if (ui::Button(Tr("Export..."), exportAll))
+                ExportSaves(savetransfer::All(), Tf("{} saves", ProfileName(active)));
+            ImGui::SameLine(0, ui::space::S);
+            if (ui::Button(Tr("Import..."), importAll))
+                ImportSaves(savetransfer::All());
+            ui::EndSettings();
+        }
         if (const profiles::Profile* gone = m_profiles.Find(m_profileToRemove))
         {
             bool open = true;

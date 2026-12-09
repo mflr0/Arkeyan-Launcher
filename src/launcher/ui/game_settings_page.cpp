@@ -30,6 +30,7 @@ namespace launcher_ui
             constexpr const char* GameLanguageHint = N_("Menus, subtitles, spoken lines and cutscenes.");
             constexpr const char* RestoreSaves = N_("Restore");
             constexpr const char* RestoreSavesHint = N_("Hold to restore; your current saves are kept first.");
+            constexpr const char* ImportSavesHint = N_("Hold to import; your current saves are kept first.");
             constexpr const char* Reinstall = N_("Reinstall");
             constexpr const char* ReinstallHint = N_("Hold to rebuild the game.");
             constexpr const char* ClearCachesHint = N_("Hold to clear the caches.");
@@ -621,7 +622,8 @@ namespace launcher_ui
 
     void App::RestoreSaveBackup(const std::string& stamp)
     {
-        const savebackup::Restore restore = savebackup::RestoreBackup(savebackup::Root(m_s->game.id), stamp);
+        const savebackup::Restore restore =
+            savebackup::RestoreBackup(savebackup::Root(m_s->game.id), stamp, savetransfer::Of(m_s->game.id).progress);
         m_s->saveBackupsLoaded = false; // the restore made a backup of its own
         if (restore.ok)
             Toast(Tf("Saves restored from {}", BackupWhen(stamp)), ui::ToastKind::Success);
@@ -650,6 +652,16 @@ namespace launcher_ui
             if (!OpenFolder(saves))
                 Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
         }
+        ImGui::SameLine(0, ui::space::S);
+        if (ui::Button(Tr("Export..."), { .disabled = running }))
+            ExportSaves(
+                { savetransfer::Of(m_s->game.id) }, Tf("{} saves", GameName(m_s->game.id, GameNameForm::Short)));
+        ImGui::SameLine(0, ui::space::S);
+        if (ui::Button(Tr("Import..."), { .kind = ui::ButtonKind::Danger,
+                                            .disabled = running,
+                                            .hold = true,
+                                            .tooltip = Tr(strings::ImportSavesHint) }))
+            ImportSaves({ savetransfer::Of(m_s->game.id) });
         ImGui::Dummy(ImVec2(0, ui::space::XS));
         if (m_s->saveBackups.empty())
         {
@@ -690,6 +702,62 @@ namespace launcher_ui
             ImGui::PopID();
         }
         ui::EndRoomyChild();
+    }
+
+    // A file a player keeps or takes to another computer: one game's saves, or every game's (the Profiles dialog).
+    void App::ExportSaves(const std::vector<savetransfer::GameSaves>& games, const std::string& name)
+    {
+        if (std::none_of(games.begin(), games.end(), savetransfer::HasSaves))
+            return Toast(Tr("No saves to export yet"));
+        const std::string stamp = savebackup::Now(); // YYYYMMDD-HHMMSS
+        std::string file =
+            name + " " + stamp.substr(0, 4) + "-" + stamp.substr(4, 2) + "-" + stamp.substr(6, 2) + ".zip";
+        std::replace_if( // what a file name cannot hold on Windows
+            file.begin(), file.end(),
+            [](char c) { return std::string_view("<>:\"/\\|?*").find(c) != std::string_view::npos; }, ' ');
+        const std::string start = datadir::Text(DesktopFolder() / datadir::FromText(file));
+        const SDL_DialogFileFilter filters[] = { { Tr("Saves file"), "zip" } };
+        const std::vector<std::string> chosen =
+            ChooseFiles(m_window, SDL_FILEDIALOG_SAVEFILE, Tr("Export the saves"), filters, false, start.c_str());
+        if (chosen.empty())
+            return;
+        std::filesystem::path zip = datadir::FromText(chosen.front());
+        if (zip.extension().empty())
+            zip += ".zip";
+        const std::string error = savetransfer::Export(games, zip, m_profiles.Active().xuid);
+        Toast(error.empty() ? std::string(Tr("Saves exported")) : error,
+            error.empty() ? ui::ToastKind::Success : ui::ToastKind::Error);
+    }
+
+    // The file's saves of `games` replace theirs; each game's own are kept first as a backup (savebackup::ImportSaves).
+    void App::ImportSaves(const std::vector<savetransfer::GameSaves>& games)
+    {
+        const SDL_DialogFileFilter filters[] = { { Tr("Saves file"), "zip" } };
+        const std::vector<std::string> chosen =
+            ChooseFiles(m_window, SDL_FILEDIALOG_OPENFILE, Tr("Import saves"), filters, false);
+        if (chosen.empty())
+            return;
+        const std::filesystem::path scratch = LauncherDataFolder() / "saves-import";
+        const savetransfer::Opened opened = savetransfer::Open(datadir::FromText(chosen.front()), scratch);
+        std::vector<std::string> done;
+        const std::string error = opened.error.empty() ? savetransfer::Import(opened, games, done) : opened.error;
+        std::error_code removed;
+        datadir::RemoveTree(scratch, removed);
+        for (const std::unique_ptr<GameSlot>& slot : m_slots)
+            slot->saveBackupsLoaded = slot->dataSizesLoaded = false;
+        if (m_s != nullptr)
+            RefreshProgress(true);
+        if (!error.empty())
+            return Toast(error, ui::ToastKind::Error);
+        std::string names;
+        for (const std::string& id : done)
+            names += (names.empty() ? "" : ", ") + std::string(GameName(id, GameNameForm::Short));
+        if (opened.xuid != m_profiles.Active().xuid)
+            Toast(Tr("Saves imported from another profile: if a game doesn't open them, restore the latest backup"),
+                ui::ToastKind::Warning);
+        else
+            Toast(games.size() == 1 ? std::string(Tr("Saves imported")) : Tf("Saves imported: {}", names),
+                ui::ToastKind::Success);
     }
 
     // ---- Game: shortcut, folders, reinstall, delete data, uninstall -----------------------------------------------------

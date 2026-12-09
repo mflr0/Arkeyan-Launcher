@@ -2197,6 +2197,7 @@ int OnlineChecks(const std::filesystem::path& scratch); // tests/online_test.cpp
 int CopyChecks(const std::filesystem::path& scratch, const std::string& ssaIso,
     const std::string& giantsIso); // tests/copy_test.cpp
 int PortableChecks(const std::filesystem::path& scratch); // tests/portable_test.cpp
+int SaveTransferChecks(const std::filesystem::path& scratch); // tests/save_transfer_test.cpp
 int VfsChecks(const std::filesystem::path& scratch); // tests/vfs_test.cpp
 int DiscCheckChecks(const std::filesystem::path& scratch); // tests/disc_check_test.cpp
 int LevelNameChecks(const std::filesystem::path& root);
@@ -3747,6 +3748,8 @@ static int RunChecks(int argc, char** argv)
     if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_PORTABLE_ONLY") !=
         nullptr) // only "Export a portable copy" (quick to rerun)
         return PortableChecks(scratch) == 0 ? 0 : 1;
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_SAVES_ONLY") != nullptr) // only the saves' export and import
+        return SaveTransferChecks(scratch) == 0 ? 0 : 1;
     if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_UNINSTALL_ONLY") !=
         nullptr) // only "Uninstall everything" (quick to rerun)
     {
@@ -3824,6 +3827,7 @@ static int RunChecks(int argc, char** argv)
     g_failures += SettingsChecks(scratch / "settings");
     g_failures += UninstallChecks(scratch);
     g_failures += PortableChecks(scratch);
+    g_failures += SaveTransferChecks(scratch);
     g_failures += VfsChecks(scratch);
     g_failures += DiscCheckChecks(scratch);
     LoopingDiscStartChecks(scratch);

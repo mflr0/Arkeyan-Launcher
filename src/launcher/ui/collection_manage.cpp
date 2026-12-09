@@ -54,7 +54,7 @@ namespace launcher_ui
     }
 
     std::vector<std::string> ChooseFiles(SDL_Window* window, SDL_FileDialogType type, const char* title,
-        std::span<const SDL_DialogFileFilter> filters, bool many)
+        std::span<const SDL_DialogFileFilter> filters, bool many, const char* location)
     {
         struct Result
         {
@@ -70,6 +70,8 @@ namespace launcher_ui
         }
         if (title != nullptr)
             SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, title);
+        if (location != nullptr)
+            SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_LOCATION_STRING, location);
         SDL_SetBooleanProperty(properties, SDL_PROP_FILE_DIALOG_MANY_BOOLEAN, many);
         SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
         SDL_ShowFileDialogWithProperties(

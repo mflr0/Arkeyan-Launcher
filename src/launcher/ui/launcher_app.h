@@ -9,6 +9,7 @@
 #include "launcher/game_copy.h"
 #include "launcher/edition_report.h"
 #include "launcher/portable_export.h"
+#include "launcher/save_transfer.h"
 #include "launcher/game_install.h"
 #include "launcher/games_folder.h"
 #include "launcher/install_checklist.h"
@@ -208,9 +209,10 @@ namespace launcher_ui
     bool OpenFolder(const std::filesystem::path& folder);
     // The system's file dialog for one picture (PNG, JPEG); empty when the player cancels.
     std::string ChoosePicture(SDL_Window* window);
-    // The system's file dialog, waited for: the files (or the folder) chosen, none when the player cancels.
+    // The system's file dialog, waited for: the files (or the folder) chosen, none when the player cancels. `location`: the
+    // folder it opens in, or the file a save dialog offers.
     std::vector<std::string> ChooseFiles(SDL_Window* window, SDL_FileDialogType type, const char* title,
-        std::span<const SDL_DialogFileFilter> filters, bool many);
+        std::span<const SDL_DialogFileFilter> filters, bool many, const char* location = nullptr);
     // A folder dialog left open beside the window: the answer arrives on a thread of its own (Chosen, `this` as its
     // userdata) and waits here for the window's next frame (Take: the folder, once).
     struct FolderAnswer
@@ -683,6 +685,9 @@ namespace launcher_ui
         void DrawSaveBackups();
         void RefreshSaveBackups();
         void RestoreSaveBackup(const std::string& stamp);
+        // Export and import of the saves (save_transfer.h): the file dialog, then a toast. `name`: the file offered, no date.
+        void ExportSaves(const std::vector<savetransfer::GameSaves>& games, const std::string& name);
+        void ImportSaves(const std::vector<savetransfer::GameSaves>& games);
         void ShowGameTab(GameTab tab, GameSection section = GameSection::None);
         void DrawGameControls();
         void DrawGameManage();

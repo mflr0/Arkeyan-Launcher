@@ -1519,3 +1519,29 @@ Soul Gem	Seelenstein
 Shield	Schild
 Weapon	Waffe
 Remove the key	Taste entfernen
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Beende zuerst das Spiel
+Couldn't export the saves	Spielstände konnten nicht exportiert werden
+No saves to export yet	Noch keine Spielstände zum Exportieren
+Couldn't read the file	Datei konnte nicht gelesen werden
+This saves file is too big	Diese Spielstand-Datei ist zu groß
+This isn't a saves file	Das ist keine Spielstand-Datei
+This file comes from a newer launcher: update Arkeyan Launcher first	Diese Datei stammt aus einem neueren Launcher: aktualisiere zuerst Arkeyan Launcher
+Couldn't unpack the saves	Spielstände konnten nicht entpackt werden
+This file has no saves of {}	Diese Datei enthält keine Spielstände von {}
+Quit {} before importing saves	Beende {}, bevor du Spielstände importierst
+Couldn't import the saves of {}: {}	Spielstände von {} konnten nicht importiert werden: {}
+Hold to import; your current saves are kept first.	Halte gedrückt, um zu importieren; deine aktuellen Spielstände werden vorher gesichert.
+Export...	Exportieren...
+Import...	Importieren...
+{} saves	{} Spielstände
+Saves file	Spielstand-Datei
+Export the saves	Spielstände exportieren
+Import saves	Spielstände importieren
+Saves exported	Spielstände exportiert
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Spielstände aus einem anderen Profil importiert: Öffnet ein Spiel sie nicht, stelle die letzte Sicherung wieder her
+Saves imported	Spielstände importiert
+Saves imported: {}	Spielstände importiert: {}
+All saves	Alle Spielstände
+Every game's saves of {}.	Die Spielstände aller Spiele von {}.
