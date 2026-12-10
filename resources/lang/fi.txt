@@ -8,6 +8,8 @@ Can't open this file from here. Choose it in your device's storage, not in Recen
 Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android pyytää asentamaan pelin: napauta Asenna. Peli avautuu hetkeksi ja sulkeutuu itsestään.
 Android asks you to install the finished game: tap Install.	Android pyytää asentamaan valmiin pelin: napauta Asenna.
 Android didn't install the game. Install it again and allow the install to play.	Android ei asentanut peliä. Asenna se uudelleen ja salli asennus pelataksesi.
+Android didn't install the update	Android ei asentanut päivitystä
+Android didn't install the update: {}	Android ei asentanut päivitystä: {}
 Android couldn't install the game: {}	Android ei voinut asentaa peliä: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nSalli pääsy kohdassa Järjestelmäasetukset > Tietosuoja ja turvallisuus > Tiedostot ja kansiot.
 \n- {} (media ID {:08X}, version {})	\n- {} (media ID {:08X}, versio {})

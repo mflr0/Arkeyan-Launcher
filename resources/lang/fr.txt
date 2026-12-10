@@ -12,6 +12,8 @@ Locked	Verrouillé
 Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android vous demande d'installer le jeu : touchez Installer. Il s'ouvre un instant et se ferme tout seul.
 Android asks you to install the finished game: tap Install.	Android vous demande d'installer le jeu terminé : touchez Installer.
 Android didn't install the game. Install it again and allow the install to play.	Android n'a pas installé le jeu. Installez-le de nouveau et autorisez l'installation pour jouer.
+Android didn't install the update	Android n'a pas installé la mise à jour
+Android didn't install the update: {}	Android n'a pas installé la mise à jour : {}
 Android couldn't install the game: {}	Android n'a pas pu installer le jeu : {}
 {} FPS	{} FPS
 {} of {} G	{} sur {} G

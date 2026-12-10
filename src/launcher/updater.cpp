@@ -1,4 +1,5 @@
 #include "launcher/updater.h"
+#include "launcher/android_app.h"
 #include "launcher/env.h"
 #include "launcher/i18n.h"
 #include "launcher/game_install.h"
@@ -63,6 +64,7 @@ namespace
         return ok;
     }
 
+#if !defined(__ANDROID__)
     std::string CurlProgram()
     {
 #if defined(_WIN32)
@@ -149,6 +151,7 @@ namespace
         SDL_DestroyProcess(process);
         return code == 0;
     }
+#endif
 
     std::string Trimmed(std::string text)
     {
@@ -518,6 +521,8 @@ std::string LauncherAssetName()
     return "ArkeyanLauncher.exe";
 #elif defined(__APPLE__)
     return "ArkeyanLauncher-macOS.zip";
+#elif defined(__ANDROID__)
+    return "ArkeyanLauncher-android-arm64.apk";
 #else
     return "ArkeyanLauncher-x86_64.AppImage";
 #endif
@@ -593,14 +598,9 @@ HttpResult HttpDownload(const std::string& url, const fs::path& file, const std:
     part += ".part";
     fs::remove(part, error);
     std::string agent = "ArkeyanLauncher/" + LauncherVersion();
-    std::vector<std::string> arguments{ CurlProgram(), "-fsSL", "--connect-timeout", "15", "--max-time", "1800",
-        "--retry", "2", "-A", agent, "-H", "Accept: application/vnd.github+json", "-o", ToUtf8(part), url };
-    if (url.starts_with("https://"))
-        arguments.insert(
-            arguments.begin() + 1, { "--proto", "=https", "--tlsv1.2" }); // https only, never a redirect to plain http
     std::string output;
     uint64_t lastReport = 0;
-    bool ok = RunCurl(arguments, output, [&] {
+    auto tick = [&] {
         if (cancel != nullptr && *cancel)
             return false;
         uint64_t now = SDL_GetTicks();
@@ -613,7 +613,17 @@ HttpResult HttpDownload(const std::string& url, const fs::path& file, const std:
                 progress(uint64_t(size));
         }
         return true;
-    });
+    };
+#if defined(__ANDROID__)
+    bool ok = androidapp::HttpGet(url, ToUtf8(part), agent, output, tick);
+#else
+    std::vector<std::string> arguments{ CurlProgram(), "-fsSL", "--connect-timeout", "15", "--max-time", "1800",
+        "--retry", "2", "-A", agent, "-H", "Accept: application/vnd.github+json", "-o", ToUtf8(part), url };
+    if (url.starts_with("https://"))
+        arguments.insert(
+            arguments.begin() + 1, { "--proto", "=https", "--tlsv1.2" }); // https only, never a redirect to plain http
+    bool ok = RunCurl(arguments, output, tick);
+#endif
     if (!ok || !fs::exists(part, error))
     {
         fs::remove(part, error);
@@ -1071,6 +1081,15 @@ bool OfferLauncherRelease(const ReleaseInfo& release, std::string_view current, 
     return order > 0 || (!betas && !running.pre.empty() && order != 0);
 }
 
+void OfferKitVersions(std::vector<GameUpdate>& games, const std::map<std::string, std::string>& kitVersions)
+{
+    for (GameUpdate& game : games)
+    {
+        auto found = kitVersions.find(game.id);
+        game.version = found != kitVersions.end() ? found->second : std::string();
+    }
+}
+
 bool GameNeedsRebuild(std::string_view offered, std::string_view installed)
 {
     return !offered.empty() && offered != installed;
@@ -1339,6 +1358,10 @@ void UpdateManager::Check(const Settings& settings)
             m_state.checked = launcherOk;
             m_state.checkError = launcherOk ? std::string() : error;
             m_state.launcherNewer = launcherOk && OfferLauncherRelease(launcher, LauncherVersion(), m_settings.betas);
+#if defined(__ANDROID__)
+            // A release without the APK (a desktop-only one) is not offered: Android has no release page to fall back to.
+            m_state.launcherNewer = m_state.launcherNewer && FindAsset(launcher, LauncherAssetName()) != nullptr;
+#endif
             m_state.downgrade = m_state.launcherNewer && IsNewer(LauncherVersion(), launcher.tag);
             if (launcherOk)
                 m_state.launcher = launcher;
@@ -1427,6 +1450,43 @@ void UpdateManager::UpdateLauncher()
                 std::lock_guard lock(m_mutex);
                 m_state.phase = Phase::Done;
                 m_state.note = Tr("Drag Arkeyan Launcher to Applications, replacing the old one.");
+            }
+            m_busy = false;
+            return;
+        }
+#elif defined(__ANDROID__)
+        // One APK: Android replaces the app after the player's tap, which ends this process.
+        {
+            std::string error;
+            fs::path apk =
+                DownloadVerified(release, assetName, LauncherDataFolder() / "update", progress, &m_cancel, error);
+            if (apk.empty())
+                Fail(error);
+            else if (copyData() && prepareKits())
+            {
+                SetPhase(Phase::Installing, "launcher");
+                const int session = androidapp::CreateInstallSession();
+                androidapp::Install status = androidapp::Install::Failed;
+                if (session >= 0 && androidapp::BeginInstall(session, ToUtf8(apk)))
+                    while ((status = androidapp::InstallStatus(session, error)) == androidapp::Install::Waiting)
+                        SDL_Delay(100);
+                else if (session >= 0)
+                    androidapp::InstallStatus(session, error); // why it didn't start
+                if (session >= 0)
+                {
+                    if (status == androidapp::Install::Interrupted)
+                        androidapp::AbandonInstall(session);
+                    androidapp::ForgetInstall(session);
+                }
+                if (status == androidapp::Install::Installed) // the install normally ends this process first
+                {
+                    std::lock_guard lock(m_mutex);
+                    m_state.phase = Phase::Done;
+                    m_state.launcherNewer = false;
+                }
+                else
+                    Fail(status == androidapp::Install::Failed ? Tf("Android didn't install the update: {}", error)
+                                                               : Tr("Android didn't install the update"));
             }
             m_busy = false;
             return;

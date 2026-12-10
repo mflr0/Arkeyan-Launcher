@@ -1,8 +1,8 @@
 # Android
 
 A first Android build for arm64 handhelds (Android 9, API 28, and later): the player installs the launcher's APK, picks
-their own disc image, the launcher builds the game on the device, installs it as an app of its own and starts it. Updates
-and release builds come later (issues #483, #484). Part of #302.
+their own disc image, the launcher builds the game on the device, installs it as an app of its own and starts it. Release
+builds come later (#484). Part of #302.
 
 ## Why it is built this way
 An app with a current `targetSdk` may neither run nor load a file of its own data folder (Android 10's behaviour
@@ -14,7 +14,7 @@ changes): code runs only from an installed APK's native library folder. So:
 - The kit is data only (headers, libraries, the bionic sysroot, the game configs). For now the APK carries it,
   `assets/kit.zip`, and `StartActivity` unpacks it into the app's own storage (`files/kit/skylanders-kit-android-arm64`)
   once per installed APK. The shared storage cannot hold it: its Linux headers have names that differ only in case.
-  Later it is downloaded like the desktop kits (#483), into the same folder.
+  It is never downloaded: the programs that use it come with the APK, so an update is one APK ("Updates" below).
 - SDL has no processes on Android: the launcher starts Arkeyan-Builder itself (`androidapp::Spawn`, `posix_spawn` in a
   process group of its own, so that Cancel stops its compilers too). Arkeyan-Builder finds the other programs beside
   itself; the launcher passes `--apk-key <app storage>/keys/apk.key`, the key that signs the game's APK, which
@@ -29,8 +29,7 @@ changes): code runs only from an installed APK's native library folder. So:
    - `ARKEYAN_DATA`: `/sdcard/Arkeyan` (the shared Arkeyan folder, as the games use), else the app's own storage;
    - `ARKEYAN_ANDROID_LIBS`: the native library folder, where `KitIn` finds `libarkeyan-builder.so` for a kit holding a
      `kit.txt`;
-   - `ARKEYAN_LAUNCHER_KIT`: the unpacked kit (a chosen kit: never replaced);
-   - `ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1`: no updates yet.
+   - `ARKEYAN_LAUNCHER_KIT`: the unpacked kit (a chosen kit: never replaced).
 
 ## The disc image
 There is no drag and drop: **Choose a disc** opens Android's file picker, with every file offered (it filters by MIME
@@ -85,6 +84,19 @@ the launcher's key. `LauncherActivity` installs and starts it; the C++ side call
   intent, which brings its task to the front. The game's output is not captured: its own `Arkeyan.log` is the log.
 - The game's own home-screen icon starts it without a disc: not supported yet.
 
+## Updates
+The check is the desktop's ([updates.md](updates.md)); downloads go through Android's HTTPS client
+(`LauncherActivity.httpGet`, called by `androidapp::HttpGet`; Android has no `curl`), which follows a redirect only within
+the same scheme.
+- **The launcher**: a release is offered only when it carries `ArkeyanLauncher-android-arm64.apk`. **Update now**
+  downloads it, checks it against `SHA256SUMS`, and installs it like a game (Android's prompt). The install ends the
+  launcher; the player opens it again, and `StartActivity` unpacks the new kit. Refused or failed, the banner says so and
+  offers to try again. Android takes the APK only when it is signed with the installed one's key (#484).
+- **The games**: the kit comes with the APK and is never replaced, so a game is offered a rebuild only for the version
+  that kit builds (`OfferKitVersions`, from its `kit.txt`): a release that bumps a game offers its rebuild once its APK is
+  installed, never before (a rebuild with the old kit would build the old version again). Saves are in the shared
+  Arkeyan folder and the game key in the app's storage, which an update keeps.
+
 ## Building
 `tools/android_apk.sh <forge checkout> [<kit .zip>]` builds `libmain.so` with the NDK and packs
 `dist/ArkeyanLauncher-android-arm64.apk`, in the forge's Android image (its `tools/android/Dockerfile`; amd64,
@@ -106,8 +118,7 @@ Install it with `adb install -r dist/ArkeyanLauncher-android-arm64.apk`, or copy
 asks to allow installs from that app).
 
 ## Not yet
-- Downloads (the kit, updates): the desktops use `curl`, which Android lacks; Android's own HTTPS client through JNI
-  will (#483). Whatever else the launcher starts as a process (the HD textures, the edition report,
+- Whatever else the launcher starts as a process (the HD textures, the edition report,
   the Toy Box window) does not start on Android yet.
 - Touch beyond taps (clicks) and a finger dragged up or down (it scrolls the page under it, `App::HandleEvent`): the
   launcher is driven with a controller or a mouse.

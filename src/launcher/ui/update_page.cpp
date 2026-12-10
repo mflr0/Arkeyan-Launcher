@@ -81,7 +81,11 @@ namespace launcher_ui
             {
                 Set("update", "last_check", std::to_string(Now()));
                 if (state.checked)
+                {
                     m_gameUpdates = state.games; // offline or failed: silent, the list stays as it was
+                    if (std::optional<InstallKit> kit = FindInstallKit(m_config); kit && kit->chosen)
+                        OfferKitVersions(m_gameUpdates, kit->gameVersions);
+                }
                 if (m_updateManual)
                     m_updateDoneNote = !state.checked ? Tf("Couldn't check: {}", state.checkError)
                                        : state.launcherNewer

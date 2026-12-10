@@ -26,6 +26,7 @@ No telemetry: the only request is `GET https://api.github.com/repos/<repo>/relea
 | Windows | `ArkeyanLauncher.exe` | the running exe is renamed to `<its name>.old`, the new one moved into place, the old one deleted at the next start |
 | macOS | `ArkeyanLauncher-macOS.zip` (the `.app`) | the `.app` is replaced if its folder is writable (`.old` kept until the next start); otherwise `ArkeyanLauncher-macOS.dmg` is downloaded, verified and opened |
 | Linux | `ArkeyanLauncher-x86_64.AppImage` | the AppImage (`$APPIMAGE`) is replaced the same way; not an AppImage: the release page is opened |
+| Android | `ArkeyanLauncher-android-arm64.apk` | downloaded into the data folder's `update/`, verified, then installed through Android's prompt (the player's tap), which ends the launcher; it is reopened by hand. A release without it is not offered. The games' updates offer only what the APK's kit builds ([android.md](android.md#updates)) |
 
 The program is replaced **where it is, under the name the player gave it**: an install called `Skylauncher.exe`,
 `Skylauncher.app` or `Skylauncher-x86_64.AppImage` (made by a launcher before 0.6.0) keeps that name after the update, and

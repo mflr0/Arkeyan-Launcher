@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -72,10 +73,14 @@ struct GameUpdate
 // Reads the first `<!-- games: id=X.Y.Z ... -->` comment of `notes` into `games` (cleared first). Ids are [a-z0-9]+, versions X.Y.Z;
 // other entries are skipped. No such line: `games` stays empty.
 void ParseGamesLine(const std::string& notes, const std::string& tag, std::vector<GameUpdate>& games);
+// A kit the launcher never replaces (the player's own, Android's in its APK) builds only its own versions: each offered
+// version becomes the one `kitVersions` gives (kit.txt's game_version.<id>), none when it has none.
+void OfferKitVersions(std::vector<GameUpdate>& games, const std::map<std::string, std::string>& kitVersions);
 // `text` without its HTML comments (the notes are shown to the player; the games line is not).
 std::string StripHtmlComments(std::string text);
 
-// The release asset for this OS: ArkeyanLauncher.exe, ArkeyanLauncher-macOS.zip, ArkeyanLauncher-x86_64.AppImage.
+// The release asset for this OS: ArkeyanLauncher.exe, ArkeyanLauncher-macOS.zip, ArkeyanLauncher-x86_64.AppImage,
+// ArkeyanLauncher-android-arm64.apk.
 std::string LauncherAssetName();
 // The kit's: skylanders-kit-windows-x64.zip, skylanders-kit-macos-arm64.zip, skylanders-kit-linux-x64.zip.
 std::string KitAssetName();
