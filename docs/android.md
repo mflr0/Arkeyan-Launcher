@@ -79,9 +79,13 @@ the launcher's key. `LauncherActivity` installs and starts it; the C++ side call
 - **PLAY**: the runtime is the built APK. When it is newer than the installed game (or the game is not installed),
   Android's prompt comes first, then the game starts: `StartActivity` with the disc as its `arguments` and the launcher's
   `ARKEYAN_`/`SDL_` variables as its `environment`. The game is over when it writes its exit file
-  (`logs/<id>.exited`). **Stop** writes `quit` to its press file (`logs/<id>.presses.txt`, `ARKEYAN_PRESS_FILE`); a game
-  that does not answer counts as ended after 5 s (close it from Android's recent apps). **Show the game** sends the same
+  (`logs/<id>.exited`). **Stop** writes `quit` to its press file (`logs/<id>.presses.txt`, `ARKEYAN_PRESS_FILE`) and
+  brings the game to the front, since SDL holds a game's loop while it is in the background; a game that does not
+  answer counts as ended after 5 s (close it from Android's recent apps). **Show the game** sends the same
   intent, which brings its task to the front. The game's output is not captured: its own `Arkeyan.log` is the log.
+- **Remove game** deletes the build and asks Android to remove the game's app too (Android's own prompt,
+  `REQUEST_DELETE_PACKAGES`). A game whose app was removed in Android's settings, its build kept, shows **INSTALL**
+  ("Ready to install"): the button plays as PLAY does, Android's install prompt first (the app is looked for every 2 s).
 - The game's own home-screen icon starts it without a disc: not supported yet.
 
 ## Updates

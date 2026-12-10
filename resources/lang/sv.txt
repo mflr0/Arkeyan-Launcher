@@ -5,7 +5,7 @@
 @name Svenska
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Filen kan inte öppnas härifrån. Välj den i enhetens lagring, inte under Senaste.
-Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android ber dig installera spelet: tryck på Installera. Det öppnas en stund och stängs av sig självt.
+Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android ber dig installera spelet: tryck på Installera. Låt det sedan vara öppet: det förbereder sina filmer i upp till 2 minuter och stängs av sig självt.
 Android asks you to install the finished game: tap Install.	Android ber dig installera det färdiga spelet: tryck på Installera.
 Android didn't install the game. Install it again and allow the install to play.	Android installerade inte spelet. Installera det igen och tillåt installationen för att spela.
 Android didn't install the update	Android installerade inte uppdateringen
@@ -1553,3 +1553,12 @@ Saves imported	Sparfiler importerade
 Saves imported: {}	Sparfiler importerade: {}
 All saves	Alla sparfiler
 Every game's saves of {}.	Alla spels sparfiler för {}.
+Touch buttons	Pekknappar
+To play without a controller. They hide when a controller is used.	För att spela utan handkontroll. De döljs när en handkontroll används.
+Show on screen	Visa på skärmen
+Size	Storlek
+Opacity	Opacitet
+Stick	Spak
+Floating: it appears where your thumb lands.	Flytande: visas där tummen nuddar skärmen.
+Floating	Flytande
+Fixed	Fast

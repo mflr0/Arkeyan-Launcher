@@ -5,7 +5,7 @@
 @name Suomi
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Tiedostoa ei voi avata täältä. Valitse se laitteen tallennustilasta, ei Viimeisimmistä.
-Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android pyytää asentamaan pelin: napauta Asenna. Peli avautuu hetkeksi ja sulkeutuu itsestään.
+Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android pyytää asentamaan pelin: napauta Asenna. Jätä peli sitten auki: se valmistelee videoitaan enintään 2 minuuttia ja sulkeutuu itsestään.
 Android asks you to install the finished game: tap Install.	Android pyytää asentamaan valmiin pelin: napauta Asenna.
 Android didn't install the game. Install it again and allow the install to play.	Android ei asentanut peliä. Asenna se uudelleen ja salli asennus pelataksesi.
 Android didn't install the update	Android ei asentanut päivitystä
@@ -1553,3 +1553,12 @@ Saves imported	Tallennukset tuotu
 Saves imported: {}	Tallennukset tuotu: {}
 All saves	Kaikki tallennukset
 Every game's saves of {}.	Kaikkien pelien tallennukset: {}.
+Touch buttons	Kosketuspainikkeet
+To play without a controller. They hide when a controller is used.	Pelaamiseen ilman ohjainta. Ne piiloutuvat, kun ohjainta käytetään.
+Show on screen	Näytä ruudulla
+Size	Koko
+Opacity	Peittävyys
+Stick	Sauva
+Floating: it appears where your thumb lands.	Kelluva: ilmestyy siihen, mihin peukalo osuu.
+Floating	Kelluva
+Fixed	Kiinteä

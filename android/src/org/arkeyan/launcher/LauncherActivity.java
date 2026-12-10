@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.system.ErrnoException;
@@ -168,6 +169,17 @@ public class LauncherActivity extends SDLActivity {
             .putExtra("exit_file", exitFile);
         try {
             startActivity(game);
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    // Android's own prompt to remove a game's app (the launcher's Remove game).
+    public boolean uninstallGame(String packageName) {
+        try {
+            startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + packageName))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return true;
         } catch (RuntimeException e) {
             return false;

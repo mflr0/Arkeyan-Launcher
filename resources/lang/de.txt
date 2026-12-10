@@ -2,7 +2,7 @@
 @name Deutsch
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Diese Datei lässt sich von hier nicht öffnen. Wähle sie im Speicher deines Geräts, nicht unter „Zuletzt“.
-Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android fragt, ob das Spiel installiert werden soll: Tippe auf Installieren. Es öffnet sich kurz und schließt sich von selbst.
+Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android fragt, ob das Spiel installiert werden soll: Tippe auf Installieren. Lass es dann offen: Es bereitet bis zu 2 Minuten seine Videos vor und schließt sich von selbst.
 Android asks you to install the finished game: tap Install.	Android fragt, ob das fertige Spiel installiert werden soll: Tippe auf Installieren.
 Android didn't install the game. Install it again and allow the install to play.	Android hat das Spiel nicht installiert. Installiere es noch einmal und erlaube die Installation, um zu spielen.
 Android didn't install the update	Android hat das Update nicht installiert
@@ -1550,3 +1550,12 @@ Saves imported	Spielstände importiert
 Saves imported: {}	Spielstände importiert: {}
 All saves	Alle Spielstände
 Every game's saves of {}.	Die Spielstände aller Spiele von {}.
+Touch buttons	Touch-Tasten
+To play without a controller. They hide when a controller is used.	Zum Spielen ohne Controller. Sie verschwinden, sobald ein Controller benutzt wird.
+Show on screen	Auf dem Bildschirm
+Size	Größe
+Opacity	Deckkraft
+Stick	Stick
+Floating: it appears where your thumb lands.	Schwebend: Er erscheint dort, wo der Daumen aufsetzt.
+Floating	Schwebend
+Fixed	Fest

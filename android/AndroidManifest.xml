@@ -12,6 +12,7 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <!-- The games the launcher builds: it installs their APKs and starts them (docs/android.md, "The game"). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <queries>
         <package android:name="org.arkeyan.game.ssa" />
         <package android:name="org.arkeyan.game.giants" />
