@@ -20,8 +20,8 @@
         <package android:name="org.arkeyan.game.superchargers" />
         <package android:name="org.arkeyan.game.imaginators" />
     </queries>
-    <application android:label="Arkeyan Launcher" android:extractNativeLibs="true" android:hardwareAccelerated="true"
-        android:requestLegacyExternalStorage="true" android:allowBackup="false"
+    <application android:label="Arkeyan Launcher" android:icon="@mipmap/ic_launcher" android:extractNativeLibs="true"
+        android:hardwareAccelerated="true" android:requestLegacyExternalStorage="true" android:allowBackup="false"
         android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
         <receiver android:name=".InstallResult" android:exported="false" />
         <activity android:name=".StartActivity" android:exported="true">
