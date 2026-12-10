@@ -16,9 +16,15 @@ import android.system.Os;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLConnection;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.libsdl.app.SDLActivity;
 
@@ -32,6 +38,7 @@ public class LauncherActivity extends SDLActivity {
     private static volatile int installStatus = INSTALL_DONE;
     private static volatile String installMessage = "";
     private BroadcastReceiver installReceiver;
+    private static final Set<String> cancelledDownloads = ConcurrentHashMap.newKeySet();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -44,7 +51,6 @@ public class LauncherActivity extends SDLActivity {
         File kit = StartActivity.kitFolder(this);
         if (kit.isDirectory())
             set("ARKEYAN_LAUNCHER_KIT", kit.getAbsolutePath());
-        set("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1"); // no updates on Android yet
         set("SDL_ORIENTATIONS", "LandscapeLeft LandscapeRight"); // SDL sets it, over the manifest's
         super.onCreate(state);
         installReceiver = new BroadcastReceiver() {
@@ -134,6 +140,43 @@ public class LauncherActivity extends SDLActivity {
 
     public String installMessage() {
         return installMessage;
+    }
+
+    // Downloads url into path (androidapp::HttpGet; Android has no curl): "" when done, else why not. Android's client
+    // follows a redirect only within the same scheme, so an https download never goes to plain http.
+    public String httpGet(String url, String path, String agent) {
+        cancelledDownloads.remove(path);
+        URLConnection connection = null;
+        try {
+            connection = new URL(url).openConnection();
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(60000);
+            connection.setRequestProperty("User-Agent", agent);
+            connection.setRequestProperty("Accept", "application/vnd.github+json");
+            if (connection instanceof HttpURLConnection) {
+                int code = ((HttpURLConnection) connection).getResponseCode();
+                if (code / 100 != 2)
+                    return "HTTP " + code;
+            }
+            try (InputStream in = connection.getInputStream(); OutputStream out = new FileOutputStream(path)) {
+                byte[] buffer = new byte[1 << 16];
+                for (int n; (n = in.read(buffer)) > 0;) {
+                    if (cancelledDownloads.remove(path))
+                        return "cancelled";
+                    out.write(buffer, 0, n);
+                }
+            }
+            return "";
+        } catch (IOException | RuntimeException e) {
+            return String.valueOf(e.getMessage());
+        } finally {
+            if (connection instanceof HttpURLConnection)
+                ((HttpURLConnection) connection).disconnect();
+        }
+    }
+
+    public void cancelHttpGet(String path) {
+        cancelledDownloads.add(path);
     }
 
     // The game's StartActivity in a task of its own: a game that runs there is brought to the front instead.

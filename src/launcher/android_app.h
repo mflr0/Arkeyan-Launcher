@@ -3,6 +3,7 @@
 // Android (docs/android.md): what the launcher needs from the system there. PathFromDocumentUri is built everywhere for its
 // test; the rest only on Android.
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -55,6 +56,10 @@ namespace androidapp
     };
     bool BeginInstall(const std::string& apk);
     Install InstallStatus(std::string& message);
+    // Downloads `url` into `file` with Android's HTTPS client (there is no curl), polling `tick` every 40 ms; false stops
+    // it ("cancelled"). Why it failed in `error`.
+    bool HttpGet(const std::string& url, const std::string& file, const std::string& agent, std::string& error,
+        const std::function<bool()>& tick);
     // Starts the installed game's StartActivity with the request's extras; a game that runs is brought back instead.
     bool StartGame(const GameStart& start);
 #endif

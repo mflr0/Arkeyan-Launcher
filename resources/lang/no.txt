@@ -8,6 +8,8 @@ Can't open this file from here. Choose it in your device's storage, not in Recen
 Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android ber deg installere spillet: trykk på Installer. Det åpnes et øyeblikk og lukkes av seg selv.
 Android asks you to install the finished game: tap Install.	Android ber deg installere det ferdige spillet: trykk på Installer.
 Android didn't install the game. Install it again and allow the install to play.	Android installerte ikke spillet. Installer det på nytt og tillat installasjonen for å spille.
+Android didn't install the update	Android installerte ikke oppdateringen
+Android didn't install the update: {}	Android installerte ikke oppdateringen: {}
 Android couldn't install the game: {}	Android kunne ikke installere spillet: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nGi tilgang i Systeminnstillinger > Personvern og sikkerhet > Filer og mapper.
 \n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, versjon {})

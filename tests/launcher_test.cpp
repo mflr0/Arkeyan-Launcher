@@ -2272,6 +2272,13 @@ static void ChannelSwitchChecks(const std::filesystem::path& scratch)
     EXPECT(GameNeedsRebuild("0.8.1", "0.8.0"));
     EXPECT(GameNeedsRebuild("0.8.0", ""));
     EXPECT(!GameNeedsRebuild("0.8.0", "0.8.0") && !GameNeedsRebuild("", "0.8.0"));
+    {
+        // A kit the launcher never replaces (Android's, in its APK) offers only what it builds: no rebuild loop.
+        std::vector<GameUpdate> offered{ { "giants", "0.8.1", "v1.0.0" }, { "ssa", "0.9.0", "v1.0.0" } };
+        OfferKitVersions(offered, { { "giants", "0.8.0" } });
+        EXPECT(offered[0].version == "0.8.0" && offered[1].version.empty());
+        EXPECT(!GameNeedsRebuild(offered[0].version, "0.8.0") && !GameNeedsRebuild(offered[1].version, "0.8.0"));
+    }
     printf("Channel choice: final, test build and rebuild cases checked\n");
 
     const fs::path kits = DownloadedKitsFolder();

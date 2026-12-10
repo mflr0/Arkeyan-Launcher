@@ -5,7 +5,9 @@
 #include <fstream>
 
 #if defined(__ANDROID__)
+#include <atomic>
 #include <cerrno>
+#include <thread>
 #include <jni.h>
 #include <fcntl.h>
 #include <spawn.h>
@@ -201,6 +203,53 @@ namespace androidapp
         for (jobject local : { jobject(package), jobject(exitFile), jobject(arguments), jobject(environment) })
             activity.env->DeleteLocalRef(local);
         return started && !activity.env->ExceptionCheck();
+    }
+
+    bool HttpGet(const std::string& url, const std::string& file, const std::string& agent, std::string& error,
+        const std::function<bool()>& tick)
+    {
+        std::atomic<bool> done = false;
+        std::string answer = "no answer";
+        // The call blocks: it runs on a thread of its own (SDL attaches it to Java) while this one polls `tick`.
+        std::thread worker([&] {
+            Activity activity;
+            jmethodID id = activity.Method(
+                "httpGet", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;");
+            if (id != nullptr)
+            {
+                jstring a = activity.String(url), b = activity.String(file), c = activity.String(agent);
+                if (auto text = static_cast<jstring>(activity.env->CallObjectMethod(activity.object, id, a, b, c));
+                    text != nullptr && !activity.env->ExceptionCheck())
+                {
+                    const char* chars = activity.env->GetStringUTFChars(text, nullptr);
+                    answer = chars != nullptr ? chars : "";
+                    activity.env->ReleaseStringUTFChars(text, chars);
+                    activity.env->DeleteLocalRef(text);
+                }
+                for (jobject local : { jobject(a), jobject(b), jobject(c) })
+                    activity.env->DeleteLocalRef(local);
+            }
+            done = true;
+        });
+        bool cancelled = false;
+        while (!done)
+        {
+            if (!cancelled && !tick())
+            {
+                cancelled = true;
+                Activity activity;
+                if (jmethodID id = activity.Method("cancelHttpGet", "(Ljava/lang/String;)V"); id != nullptr)
+                {
+                    jstring text = activity.String(file);
+                    activity.env->CallVoidMethod(activity.object, id, text);
+                    activity.env->DeleteLocalRef(text);
+                }
+            }
+            SDL_Delay(40);
+        }
+        worker.join();
+        error = cancelled ? "cancelled" : answer;
+        return !cancelled && answer.empty();
     }
 
     std::string NativeLibraryFolder()
