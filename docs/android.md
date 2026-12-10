@@ -38,6 +38,11 @@ type, and has none for disc images). It answers with a document URI; `androidapp
 the device's storage (`primary:`), an SD card (`<volume>:`) and a download's `raw:` id into a path. Other providers
 (Recent's media ids, cloud apps) have no path: the launcher says to choose the file in the device's storage.
 
+## Game settings and repair
+
+Android hides what only a computer has: Desktop shortcut and the portable export in Game settings > Manage, and the
+antivirus advice in the dialog of a missing or changed file (the file and its repair stay).
+
 ## The log
 The launcher log (`logs/launcher.log` in the Arkeyan folder) starts with the desktop's version line, then:
 ```
@@ -90,7 +95,7 @@ asks to allow installs from that app).
 
 ## Not yet
 - Downloads (the kit, updates): the desktops use `curl`, which Android lacks; Android's own HTTPS client through JNI
-  will (#483). Whatever else the launcher starts as a process (the HD textures, the edition report, the portable copy,
+  will (#483). Whatever else the launcher starts as a process (the HD textures, the edition report,
   the Toy Box window) does not start on Android yet.
 - Touch beyond taps (clicks) and a finger dragged up or down (it scrolls the page under it, `App::HandleEvent`): the
   launcher is driven with a controller or a mouse.
