@@ -4,7 +4,7 @@
 @name Português
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Não é possível abrir este ficheiro daqui. Escolhe-o no armazenamento do dispositivo, não em Recentes.
-Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	O Android pede para instalar o jogo: toque em Instalar. Ele abre por um momento e fecha sozinho.
+Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	O Android pede para instalar o jogo: toque em Instalar. Depois deixe-o aberto: prepara os vídeos durante até 2 minutos e fecha sozinho.
 Android asks you to install the finished game: tap Install.	O Android pede para instalar o jogo pronto: toque em Instalar.
 Android didn't install the game. Install it again and allow the install to play.	O Android não instalou o jogo. Instale-o de novo e permita a instalação para jogar.
 Android didn't install the update	O Android não instalou a atualização
@@ -1552,3 +1552,12 @@ Saves imported	Gravações importadas
 Saves imported: {}	Gravações importadas: {}
 All saves	Todas as gravações
 Every game's saves of {}.	As gravações de todos os jogos de {}.
+Touch buttons	Botões táteis
+To play without a controller. They hide when a controller is used.	Para jogar sem comando. Escondem-se quando se usa um comando.
+Show on screen	Mostrar no ecrã
+Size	Tamanho
+Opacity	Opacidade
+Stick	Manípulo
+Floating: it appears where your thumb lands.	Flutuante: aparece onde pousa o polegar.
+Floating	Flutuante
+Fixed	Fixo

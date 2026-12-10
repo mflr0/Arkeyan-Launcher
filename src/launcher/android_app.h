@@ -63,6 +63,8 @@ namespace androidapp
     // it ("cancelled"). Why it failed in `error`.
     bool HttpGet(const std::string& url, const std::string& file, const std::string& agent, std::string& error,
         const std::function<bool()>& tick);
+    // Android's prompt to remove the game's app; false when it couldn't be shown.
+    bool UninstallGame(const std::string& package);
     // Starts the installed game's StartActivity with the request's extras; a game that runs is brought back instead.
     bool StartGame(const GameStart& start);
 #endif

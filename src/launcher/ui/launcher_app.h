@@ -121,6 +121,7 @@ namespace launcher_ui
     inline constexpr bool GpuBackendShown = false;
 #endif
     // [<game>.audio] speakers: auto is 5.1 when the output device has six channels or more.
+    inline constexpr Choice TouchStickChoices[] = { { "floating", N_("Floating") }, { "fixed", N_("Fixed") } };
     inline constexpr Choice SpeakerChoices[] = { { "auto", N_("Auto") }, { "stereo", N_("Stereo") }, { "5.1", "5.1" } };
     inline constexpr Choice PortalChoices[] = { { "auto", N_("Automatic detection") },
         { "emulated", N_("Virtual (no portal needed)") },
@@ -427,6 +428,8 @@ namespace launcher_ui
         const GameInfo& game;
         bool started = false; // its remembered disc has been sent to the check
         bool discQueued = false; // it has a remembered disc, not checked yet (its line says so)
+        uint64_t appCheckedMs = 0; // Android: when its app was last looked for (AppMissing)
+        bool appMissing = false;
         std::string chosen;
         std::string chosenRuntime; // the game built for the chosen disc, if any
         DiscState disc = DiscState::None;

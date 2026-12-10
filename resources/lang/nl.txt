@@ -4,7 +4,7 @@
 @name Nederlands
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Dit bestand kan hier niet worden geopend. Kies het in de opslag van je apparaat, niet bij Recent.
-Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android vraagt je het spel te installeren: tik op Installeren. Het opent even en sluit vanzelf.
+Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android vraagt je het spel te installeren: tik op Installeren. Laat het daarna open: het bereidt tot 2 minuten zijn filmpjes voor en sluit vanzelf.
 Android asks you to install the finished game: tap Install.	Android vraagt je het voltooide spel te installeren: tik op Installeren.
 Android didn't install the game. Install it again and allow the install to play.	Android heeft het spel niet geïnstalleerd. Installeer het opnieuw en sta de installatie toe om te spelen.
 Android didn't install the update	Android heeft de update niet geïnstalleerd
@@ -1552,3 +1552,12 @@ Saves imported	Savegames geïmporteerd
 Saves imported: {}	Savegames geïmporteerd: {}
 All saves	Alle savegames
 Every game's saves of {}.	De savegames van alle spellen van {}.
+Touch buttons	Aanraakknoppen
+To play without a controller. They hide when a controller is used.	Om zonder controller te spelen. Ze verdwijnen zodra een controller wordt gebruikt.
+Show on screen	Op het scherm tonen
+Size	Grootte
+Opacity	Dekking
+Stick	Stick
+Floating: it appears where your thumb lands.	Zwevend: verschijnt waar je duim het scherm raakt.
+Floating	Zwevend
+Fixed	Vast

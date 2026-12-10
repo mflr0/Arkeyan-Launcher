@@ -5,7 +5,7 @@
 @name Norsk
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Filen kan ikke åpnes herfra. Velg den i enhetens lagring, ikke under Nylige.
-Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android ber deg installere spillet: trykk på Installer. Det åpnes et øyeblikk og lukkes av seg selv.
+Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android ber deg installere spillet: trykk på Installer. La det så stå åpent: det forbereder filmene sine i opptil 2 minutter og lukkes av seg selv.
 Android asks you to install the finished game: tap Install.	Android ber deg installere det ferdige spillet: trykk på Installer.
 Android didn't install the game. Install it again and allow the install to play.	Android installerte ikke spillet. Installer det på nytt og tillat installasjonen for å spille.
 Android didn't install the update	Android installerte ikke oppdateringen
@@ -1553,3 +1553,12 @@ Saves imported	Lagringer importert
 Saves imported: {}	Lagringer importert: {}
 All saves	Alle lagringer
 Every game's saves of {}.	Lagringene fra alle spill for {}.
+Touch buttons	Berøringsknapper
+To play without a controller. They hide when a controller is used.	For å spille uten håndkontroll. De skjules når en håndkontroll brukes.
+Show on screen	Vis på skjermen
+Size	Størrelse
+Opacity	Ugjennomsiktighet
+Stick	Spak
+Floating: it appears where your thumb lands.	Flytende: vises der tommelen treffer skjermen.
+Floating	Flytende
+Fixed	Fast

@@ -842,7 +842,8 @@ void GameInstaller::Read()
             std::ifstream file(Path(std::string(Trim(line.substr(10)))), std::ios::binary);
             const androidapp::GameStart start = androidapp::ParseGameStart(
                 std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>()));
-            note(Tr("Android asks you to install the game: tap Install. It opens for a moment and closes by itself."));
+            note(Tr("Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for "
+                    "up to 2 minutes and closes by itself."));
             std::string error =
                 start.package.empty() ? Tf("Couldn't start the game: {}", "run.txt") : install(start.apk, false);
             // Arkeyan-Builder waits 15 minutes for the game: past that, while the prompt was up, nobody would end it.

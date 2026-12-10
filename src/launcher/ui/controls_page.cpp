@@ -673,6 +673,32 @@ namespace launcher_ui
             }
             ui::EndSettings();
         }
+#if defined(__ANDROID__)
+        // [input] touch, touch_size, touch_opacity, touch_stick: the game draws the buttons (its host/touch.h).
+        ui::SectionHeader(
+            Tr("Touch buttons"), Tr("To play without a controller. They hide when a controller is used."));
+        if (ui::BeginSettings("##globaltouch"))
+        {
+            ui::SettingRow(Tr("Show on screen"), nullptr);
+            bool on = SettingInt(m_config, "input", "touch", 0) == 1;
+            if (ToggleControl("##touchon", &on, nullptr) == Hit::Pressed)
+                Set("input", "touch", on ? "1" : "0");
+            if (on)
+            {
+                ui::SettingRow(Tr("Size"), nullptr);
+                int size = std::clamp(SettingInt(m_config, "input", "touch_size", 100), 50, 150);
+                if (ui::Slider("##touchsize", &size, 50, 150, { .step = 10 }))
+                    Set("input", "touch_size", std::to_string(size));
+                ui::SettingRow(Tr("Opacity"), nullptr);
+                int opacity = std::clamp(SettingInt(m_config, "input", "touch_opacity", 50), 10, 100);
+                if (ui::Slider("##touchopacity", &opacity, 10, 100, { .step = 10 }))
+                    Set("input", "touch_opacity", std::to_string(opacity));
+                ui::SettingRow(Tr("Stick"), Tr("Floating: it appears where your thumb lands."));
+                SettingSelect("##touchstick", "input", "touch_stick", TouchStickChoices, 0);
+            }
+            ui::EndSettings();
+        }
+#endif
         ui::SectionHeader(Tr("Rumble"));
         if (ui::BeginSettings("##globalrumble"))
         {

@@ -540,11 +540,14 @@ bool GameSession::Stop(uint64_t nowMs)
 #if defined(__ANDROID__)
     if (m_app)
     {
-        // No signal reaches another app: the game reads "quit" from its press file. One that does not answer (gone
+        // No signal reaches another app: the game reads "quit" from its press file, and only in front (SDL holds its
+        // loop while the app is in the background), so it is brought there first. One that does not answer (gone
         // without its exit file) counts as ended after the timeout.
         if (!m_stopping)
         {
             std::ofstream(Path(m_pressFile), std::ios::binary | std::ios::app) << "quit\n";
+            if (!m_installing)
+                androidapp::StartGame(m_start); // the same intent only brings its task to the front
             m_stopping = true;
             m_forceAt = nowMs + StopTimeoutMs;
         }

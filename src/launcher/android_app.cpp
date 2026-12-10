@@ -224,6 +224,18 @@ namespace androidapp
             activity.env->CallVoidMethod(activity.object, id, session);
     }
 
+    bool UninstallGame(const std::string& package)
+    {
+        Activity activity;
+        jmethodID id = activity.Method("uninstallGame", "(Ljava/lang/String;)Z");
+        if (id == nullptr)
+            return false;
+        jstring text = activity.String(package);
+        const bool shown = activity.env->CallBooleanMethod(activity.object, id, text);
+        activity.env->DeleteLocalRef(text);
+        return shown && !activity.env->ExceptionCheck();
+    }
+
     bool StartGame(const GameStart& start)
     {
         Activity activity;

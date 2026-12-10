@@ -450,6 +450,9 @@ namespace launcher_ui
         SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN;
         if (ParseBool(SettingGet(m_config, "launcher", "fullscreen")))
             flags |= SDL_WINDOW_FULLSCREEN;
+#ifdef __ANDROID__ // always: a window there keeps the system bars over the launcher
+        flags |= SDL_WINDOW_FULLSCREEN;
+#endif
         SDL_PropertiesID properties = SDL_CreateProperties();
         SDL_SetStringProperty(properties, SDL_PROP_WINDOW_CREATE_TITLE_STRING, LauncherWindowTitle().c_str());
         SDL_SetNumberProperty(properties, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, int(WindowW));
@@ -2008,6 +2011,17 @@ namespace launcher_ui
                 Accent, button);
         if (UpdateAvailable(*slot))
             return line(S::UpdateAvailable, Tr("Update available"), Accent, button);
+#if defined(__ANDROID__)
+        // Its app removed in Android's settings, the build kept: PLAY installs it again (Android asks first). Looked for
+        // every 2 s, since the line is drawn each frame.
+        if (const uint64_t now = SDL_GetTicks(); slot->appCheckedMs == 0 || now - slot->appCheckedMs >= 2000)
+        {
+            slot->appCheckedMs = now;
+            slot->appMissing = androidapp::InstalledVersion(std::string("org.arkeyan.game.") + slot->game.id) < 0;
+        }
+        if (slot->appMissing)
+            return line(S::ReadyToInstall, Tr("Ready to install"), Accent, Tr("INSTALL"));
+#endif
         return line(S::Ready, Tr("Ready to play"), Ready, button);
     }
 

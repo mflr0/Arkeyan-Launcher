@@ -4,7 +4,7 @@
 @name Italiano
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Impossibile aprire questo file da qui. Sceglilo nella memoria del dispositivo, non in Recenti.
-Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android ti chiede di installare il gioco: tocca Installa. Si apre per un momento e si chiude da solo.
+Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android ti chiede di installare il gioco: tocca Installa. Poi lascialo aperto: prepara i filmati per un massimo di 2 minuti e si chiude da solo.
 Android asks you to install the finished game: tap Install.	Android ti chiede di installare il gioco completo: tocca Installa.
 Android didn't install the game. Install it again and allow the install to play.	Android non ha installato il gioco. Installalo di nuovo e consenti l'installazione per giocare.
 Android didn't install the update	Android non ha installato l'aggiornamento
@@ -1552,3 +1552,12 @@ Saves imported	Salvataggi importati
 Saves imported: {}	Salvataggi importati: {}
 All saves	Tutti i salvataggi
 Every game's saves of {}.	I salvataggi di tutti i giochi di {}.
+Touch buttons	Pulsanti touch
+To play without a controller. They hide when a controller is used.	Per giocare senza controller. Si nascondono quando si usa un controller.
+Show on screen	Mostra sullo schermo
+Size	Dimensione
+Opacity	Opacità
+Stick	Levetta
+Floating: it appears where your thumb lands.	Mobile: appare dove appoggi il pollice.
+Floating	Mobile
+Fixed	Fissa

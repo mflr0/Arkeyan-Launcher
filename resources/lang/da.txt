@@ -4,7 +4,7 @@
 @name Dansk
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Filen kan ikke åbnes herfra. Vælg den i enhedens lager, ikke under Seneste.
-Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android beder dig installere spillet: tryk på Installer. Det åbner et øjeblik og lukker af sig selv.
+Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android beder dig installere spillet: tryk på Installer. Lad det derefter være åbent: det forbereder sine film i op til 2 minutter og lukker af sig selv.
 Android asks you to install the finished game: tap Install.	Android beder dig installere det færdige spil: tryk på Installer.
 Android didn't install the game. Install it again and allow the install to play.	Android installerede ikke spillet. Installer det igen, og tillad installationen for at spille.
 Android didn't install the update	Android installerede ikke opdateringen
@@ -1552,3 +1552,12 @@ Saves imported	Gemte spil importeret
 Saves imported: {}	Gemte spil importeret: {}
 All saves	Alle gemte spil
 Every game's saves of {}.	Alle spils gemte spil for {}.
+Touch buttons	Touchknapper
+To play without a controller. They hide when a controller is used.	Til at spille uden controller. De skjules, når en controller bruges.
+Show on screen	Vis på skærmen
+Size	Størrelse
+Opacity	Uigennemsigtighed
+Stick	Stick
+Floating: it appears where your thumb lands.	Flydende: vises, hvor tommelfingeren rører skærmen.
+Floating	Flydende
+Fixed	Fast

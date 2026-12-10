@@ -5,6 +5,7 @@
 // keyboard and controller pages are in controls_page.cpp (game_keys.h).
 #include "launcher/ui/launcher_app.h"
 #include "launcher/ui/window_size.h"
+#include "launcher/android_app.h"
 #include "launcher/env.h"
 #include "launcher/shortcut.h"
 #include "shared/collection/datadir.h"
@@ -1190,7 +1191,15 @@ namespace launcher_ui
         ui::SettingRow(Tr("Uninstall"), gameHint.c_str());
         if (action(
                 Tr(strings::Uninstall), ui::ButtonKind::Danger, Tr(strings::UninstallHint), busy || running || !built))
+        {
             RunUninstall(UninstallGame(folders, m_config));
+#if defined(__ANDROID__)
+            // Its app too, or its icon stays: Android asks the player first.
+            if (const std::string app = std::string("org.arkeyan.game.") + m_s->game.id;
+                androidapp::InstalledVersion(app) >= 0)
+                androidapp::UninstallGame(app);
+#endif
+        }
         ui::EndSettings();
     }
 }
