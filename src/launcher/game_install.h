@@ -162,6 +162,8 @@ struct InstallProgress
         false; // the installer never started (the kit, the folder): `error` is in the launcher's language
     std::string runtime; // @done
     // "@warn movies-incomplete": built, but the movie pass ended short (some movies or a loading screen may be black)
+    int apkSession = -1; // Android's final install session, before the finished APK is confirmed
+    std::string pendingApk;
     bool moviesIncomplete = false;
     std::string action; // the current step's last @log line
     bool hdTextures = false; // the build was asked for the HD textures: their step is expected after the others
@@ -171,12 +173,14 @@ struct InstallProgress
     std::vector<std::string> log; // every line, @log text and anything else Arkeyan-Builder printed
     size_t logLines = 0; // lines in the full log (the copy may hold only the last ones)
 
+    bool WaitingForApk() const { return state == State::Running && apkSession >= 0; }
+
     // Applies one stdout line at time `now`.
     void Apply(std::string_view line, uint64_t now);
 };
 
-// An install read back from its install.log (the launcher was closed while it ran, or it failed): Interrupted, or
-// Failed when Arkeyan-Builder reported an error. Its steps have no times. Idle when there is no log.
+// Replays install.log without step times. Idle if missing, Done if the runtime is ready, Failed if an error was
+// recorded, and Interrupted otherwise. A pending Android session is kept for the caller to reconcile.
 InstallProgress ReadInstallLog(const std::filesystem::path& gameFolder);
 
 // Runs Arkeyan-Builder for one disc. Its stdout (and stderr) is read on a thread; the window polls Snapshot().

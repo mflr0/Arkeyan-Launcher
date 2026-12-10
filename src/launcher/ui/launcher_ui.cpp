@@ -654,7 +654,8 @@ namespace launcher_ui
     bool App::AnyInstalling() const
     {
         for (const auto& slot : m_slots)
-            if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck || slot->kitWaiting)
+            if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck ||
+                slot->kitWaiting || slot->installPast.WaitingForApk())
                 return true;
         return false;
     }

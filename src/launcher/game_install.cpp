@@ -8,6 +8,7 @@
 #include "shared/collection/file_list.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
+#include <charconv>
 #include <cstdlib>
 #include <fmt/format.h>
 #include <fstream>
@@ -493,9 +494,27 @@ void InstallProgress::Apply(std::string_view line, uint64_t now)
             moviesIncomplete = true;
         log.emplace_back(line);
     }
-    else if (event("@done", rest))
+    else if (event("@apk-install", rest))
+    {
+        const size_t space = rest.find(' ');
+        int session;
+        if (space != std::string_view::npos)
+        {
+            const auto [end, error] = std::from_chars(rest.data(), rest.data() + space, session);
+            if (error == std::errc{} && end == rest.data() + space && session >= 0)
+            {
+                apkSession = session;
+                pendingApk = Trim(rest.substr(space + 1));
+            }
+        }
+        log.emplace_back(line);
+    }
+    else if ((event("@apk-installed", rest) && apkSession >= 0 && rest == pendingApk) ||
+             (event("@done", rest) && !rest.ends_with(".apk")))
     {
         runtime = rest;
+        pendingApk.clear();
+        apkSession = -1;
         if (!steps.empty() && steps.back().endedAt == 0)
             steps.back().endedAt = now;
     }
@@ -762,7 +781,7 @@ void GameInstaller::Read()
     };
     auto fail = [&](const std::string& error) {
         androidError = error;
-        logFile << "error: " << error << std::endl;
+        logFile << "@error " << error << std::endl;
         {
             std::lock_guard lock(m_mutex);
             m_progress.error = error;
@@ -770,18 +789,44 @@ void GameInstaller::Read()
         KillBuilder(false);
     };
     // Waits for the player's answer to Android's prompt; the error to show, empty when installed or cancelled.
-    auto install = [&](const std::string& apk) {
+    auto install = [&](const std::string& apk, bool finished) {
+        const int session = androidapp::CreateInstallSession();
         std::string message;
-        androidapp::Install state =
-            androidapp::BeginInstall(apk) ? androidapp::Install::Waiting : androidapp::Install::Failed;
+        if (finished && session >= 0)
+        {
+            const std::string requested = fmt::format("@apk-install {} {}", session, apk);
+            logFile << requested << std::endl;
+            if (!logFile)
+            {
+                androidapp::AbandonInstall(session);
+                return Tf("Android couldn't install the game: {}", Utf8(m_logFile));
+            }
+            std::lock_guard lock(m_mutex);
+            m_progress.Apply(requested, SDL_GetTicks());
+        }
+        const bool started = session >= 0 && androidapp::BeginInstall(session, apk);
+        auto state = started ? androidapp::Install::Waiting : androidapp::InstallStatus(session, message);
+        if (!started)
+            state = androidapp::Install::Failed;
         while (state == androidapp::Install::Waiting && !m_cancelled)
         {
             SDL_Delay(200);
-            state = androidapp::InstallStatus(message);
+            state = androidapp::InstallStatus(session, message);
         }
-        if (state == androidapp::Install::Failed)
-            androidapp::InstallStatus(message);
-        return state == androidapp::Install::Refused
+        if (!m_cancelled && finished && state == androidapp::Install::Installed)
+        {
+            const std::string confirmed = "@apk-installed " + apk;
+            logFile << confirmed << std::endl;
+            std::lock_guard lock(m_mutex);
+            m_progress.Apply(confirmed, SDL_GetTicks());
+        }
+        if (session >= 0 && !m_cancelled && state != androidapp::Install::Waiting && logFile)
+        {
+            if (state == androidapp::Install::Interrupted)
+                androidapp::AbandonInstall(session);
+            androidapp::ForgetInstall(session);
+        }
+        return state == androidapp::Install::Refused || state == androidapp::Install::Interrupted
                    ? std::string(Tr("Android didn't install the game. Install it again and allow the install to play."))
                : state == androidapp::Install::Failed ? Tf("Android couldn't install the game: {}", message)
                                                       : std::string();
@@ -790,6 +835,7 @@ void GameInstaller::Read()
     auto apply = [&](std::string_view line) {
         logFile << line << std::endl; // kept if the launcher dies
 #if defined(__ANDROID__)
+        line = Trim(line);
         if (androidError.empty() && builtAt == 0 && line.starts_with("@run-game "))
         {
             builtAt = SDL_GetTicks();
@@ -798,7 +844,7 @@ void GameInstaller::Read()
                 std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>()));
             note(Tr("Android asks you to install the game: tap Install. It opens for a moment and closes by itself."));
             std::string error =
-                start.package.empty() ? Tf("Couldn't start the game: {}", "run.txt") : install(start.apk);
+                start.package.empty() ? Tf("Couldn't start the game: {}", "run.txt") : install(start.apk, false);
             // Arkeyan-Builder waits 15 minutes for the game: past that, while the prompt was up, nobody would end it.
             if (!exited && WaitBuilder(false, &exitCode))
             {
@@ -812,12 +858,13 @@ void GameInstaller::Read()
         }
         else if (androidError.empty() && !m_hdOnly && line.starts_with("@done ") && line.ends_with(".apk"))
         {
-            note(Tr("Android asks you to install the finished game: tap Install."));
-            if (std::string error = install(std::string(Trim(line.substr(6)))); !error.empty())
+            if (!m_cancelled)
             {
-                fail(error);
-                return; // no runtime: the build failed
+                note(Tr("Android asks you to install the finished game: tap Install."));
+                if (std::string error = install(std::string(Trim(line.substr(6))), true); !error.empty())
+                    fail(error);
             }
+            return;
         }
 #endif
         std::lock_guard lock(m_mutex);
