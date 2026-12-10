@@ -61,14 +61,17 @@ Each game is an app of its own, `org.arkeyan.game.<id>` (the forge's `tools/arke
 the launcher's key. `LauncherActivity` installs and starts it; the C++ side calls it through JNI (`androidapp::BeginInstall`,
 `InstallStatus`, `StartGame`, `InstalledVersion`, `ApkVersion`, from any thread). The manifest asks for
 `REQUEST_INSTALL_PACKAGES` and lists the six packages under `<queries>` (package visibility, Android 11 and later).
-- **Installing**: a `PackageInstaller` session; its result comes back to a receiver, which first starts Android's prompt
-  (the player's tap; the first time Android also asks to allow installs from the launcher). Refused, the build fails:
-  "Android didn't install the game. Install it again and allow the install to play."
+- **Installing**: a `PackageInstaller` session; the launcher opens Android's prompt when it is in the foreground
+  (the first time Android also asks to allow installs from the launcher). An app-level receiver saves the result by
+  session ID, including when the launcher activity has been closed. A refusal stops the install and offers Retry.
 - **The build** (the forge's `docs/release/launcher/android.md`, "The shaders"): after the first link Arkeyan-Builder emits
   `@run-game <movies/run.txt>` and waits. The launcher reads the request (`androidapp::ParseGameStart`), says on the
   install card that Android asks for a tap and that the game opens and closes by itself, installs the APK and starts the
   game with the request's extras. The game ends itself; Arkeyan-Builder links again and emits `@done <apk>`, which the
   launcher installs too (a second tap) before the build counts as done.
+- **Restarting during the last install**: the launcher logs the final APK's install session before handing it to Android.
+  On reopening, an active session keeps waiting for Android. A confirmed install makes PLAY available. If Android
+  dropped the session or the earlier launcher recorded only the builder's completion, the install card offers Retry.
 - **PLAY**: the runtime is the built APK. When it is newer than the installed game (or the game is not installed),
   Android's prompt comes first, then the game starts: `StartActivity` with the disc as its `arguments` and the launcher's
   `ARKEYAN_`/`SDL_` variables as its `environment`. The game is over when it writes its exit file

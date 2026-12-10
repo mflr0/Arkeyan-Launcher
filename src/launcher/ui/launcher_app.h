@@ -853,7 +853,8 @@ namespace launcher_ui
         bool GameInstalled(std::string_view id) const; // built, or the player's own runtime; never makes a slot
         bool Installing() const
         {
-            return m_s->installer.Running() || m_s->kitDownload.Running() || m_s->installAfterCheck || m_s->kitWaiting;
+            return m_s->installer.Running() || m_s->kitDownload.Running() || m_s->installAfterCheck ||
+                   m_s->kitWaiting || m_s->installPast.WaitingForApk();
         }
         void StartInstaller();
         void StartKitDownload();

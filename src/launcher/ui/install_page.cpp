@@ -1,5 +1,6 @@
 // Installing the game: the INSTALL flow's state (StartInstall, PollInstall, what a launcher restart finds) and the
 // progress card that replaces the logo on Play (docs/install.md).
+#include "launcher/android_app.h"
 #include "launcher/install_checklist.h"
 #include "launcher/env.h"
 #include "launcher/ui/launcher_app.h"
@@ -11,6 +12,7 @@
 #include <cmath>
 #include <ctime>
 #include <fstream>
+#include <utility>
 #include <fmt/format.h>
 
 namespace launcher_ui
@@ -76,10 +78,23 @@ namespace launcher_ui
         std::string state = SettingGet(m_config, section, "state");
         if (state != "running" && state != "failed")
             return;
-        m_s->installPast = ReadInstallLog(GameDataFolder(m_s->game.id));
-        if (m_s->installPast.state == InstallProgress::State::Idle ||
-            m_s->installPast.state == InstallProgress::State::Done)
+        InstallProgress previous = ReadInstallLog(GameDataFolder(m_s->game.id));
+#if defined(__ANDROID__)
+        if (previous.state == InstallProgress::State::Interrupted && previous.apkSession >= 0 &&
+            !previous.pendingApk.empty())
+            previous.state = InstallProgress::State::Running;
+        std::error_code error;
+        const bool finishedApk = previous.runtime.ends_with(".apk");
+        if (finishedApk && !std::filesystem::is_regular_file(datadir::FromText(previous.runtime), error))
+            previous.state = InstallProgress::State::Interrupted;
+#else
+        constexpr bool finishedApk = false;
+#endif
+        if (previous.state == InstallProgress::State::Idle ||
+            (previous.state == InstallProgress::State::Done && !finishedApk))
             return;
+        m_s->installPast = std::move(previous);
+        m_s->installKitVersion = m_s->kit ? m_s->kit->version : std::string();
         if (state == "running")
         {
             uint32_t pid = uint32_t(SettingInt(m_config, section, "pid", 0));
@@ -194,7 +209,7 @@ namespace launcher_ui
 
     void App::StartInstall()
     {
-        if (m_s->installer.Running()) // the card shows it; a second start would only fight it
+        if (m_s->installer.Running() || m_s->installPast.WaitingForApk())
             return;
         if (m_s->hdJob.Running()) // it works on the build's folder
         {
@@ -273,6 +288,18 @@ namespace launcher_ui
 
     void App::CancelInstall()
     {
+#if defined(__ANDROID__)
+        if (m_s->installPast.WaitingForApk())
+        {
+            androidapp::AbandonInstall(m_s->installPast.apkSession);
+            androidapp::ForgetInstall(m_s->installPast.apkSession);
+            m_s->installPast = {};
+            m_s->installView = false;
+            SetInstallState(m_s->installSha, nullptr);
+            Toast(Tr("Installation canceled"), ui::ToastKind::Info);
+            return;
+        }
+#endif
         m_s->installer.Cancel();
         m_s->kitDownload.Cancel();
         if (m_s->installAfterCheck || m_s->kitWaiting) // the check goes on for the Disc tab; the install stops here
@@ -520,6 +547,54 @@ namespace launcher_ui
 
     void App::PollInstall()
     {
+#if defined(__ANDROID__)
+        InstallProgress& previous = m_s->installPast;
+        if (previous.WaitingForApk() && SDL_GetTicks() >= m_s->installPastCheck)
+        {
+            m_s->installPastCheck = SDL_GetTicks() + 200;
+            std::string message;
+            const auto result = androidapp::InstallStatus(previous.apkSession, message);
+            if (result != androidapp::Install::Waiting)
+            {
+                const int session = previous.apkSession;
+                const auto folder = GameDataFolder(m_s->game.id);
+                std::error_code error;
+                if (result == androidapp::Install::Installed &&
+                    std::filesystem::is_regular_file(datadir::FromText(previous.pendingApk), error))
+                {
+                    const std::string confirmed = "@apk-installed " + previous.pendingApk;
+                    std::ofstream log(folder / "install.log", std::ios::app | std::ios::binary);
+                    log << confirmed << std::endl;
+                    previous.Apply(confirmed, 0);
+                    previous.state = InstallProgress::State::Done;
+                    if (log)
+                        androidapp::ForgetInstall(session);
+                }
+                else
+                {
+                    previous.state = InstallProgress::State::Interrupted;
+                    if (result == androidapp::Install::Refused || result == androidapp::Install::Failed)
+                    {
+                        previous.state = InstallProgress::State::Failed;
+                        previous.error =
+                            result == androidapp::Install::Refused
+                                ? Tr("Android didn't install the game. Install it again and allow the install to play.")
+                                : Tf("Android couldn't install the game: {}", message);
+                        std::ofstream log(folder / "install.log", std::ios::app | std::ios::binary);
+                        log << "@error " << previous.error << std::endl;
+                        if (log)
+                            androidapp::ForgetInstall(session);
+                        SetInstallState(m_s->installSha, "failed");
+                    }
+                    else
+                    {
+                        androidapp::AbandonInstall(session);
+                        androidapp::ForgetInstall(session);
+                    }
+                }
+            }
+        }
+#endif
         // A builder left running by an earlier launcher: wait for it to stop before offering to resume.
         if (m_s->installPastPid != 0 && SDL_GetTicks() >= m_s->installPastCheck)
         {
@@ -563,11 +638,19 @@ namespace launcher_ui
             }
             return;
         }
-        if (!m_s->installView || m_s->installer.Running() || m_s->installPast.state != InstallProgress::State::Idle)
+        const bool recovered = m_s->installPast.state == InstallProgress::State::Done;
+        if (!m_s->installView || m_s->installer.Running() ||
+            (!recovered && m_s->installPast.state != InstallProgress::State::Idle))
             return;
-        InstallProgress progress = m_s->installer.Snapshot();
+        InstallProgress progress = recovered ? std::exchange(m_s->installPast, {}) : m_s->installer.Snapshot();
         if (progress.state == InstallProgress::State::Done)
         {
+            if (recovered)
+            {
+                const auto folder = GameDataFolder(m_s->game.id);
+                CleanAfterInstall(GameInstallFolder(m_s->installSha), folder);
+                MarkGameLayout(folder);
+            }
             // The version built: what the kit says, else (a kit that does not) what the release published for the game.
             std::string version = m_s->kit ? m_s->kit->GameVersion(m_s->game.id) : std::string();
             if (const GameUpdate* pending = PendingUpdate(*m_s); version.empty() && pending != nullptr)

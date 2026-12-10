@@ -442,11 +442,18 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
     m_start.environment.push_back("ARKEYAN_PRESS_FILE=" + m_pressFile);
     const int64_t installed = androidapp::InstalledVersion(m_start.package);
     m_installing = installed < 0 || androidapp::ApkVersion(m_start.apk) > installed;
-    if (m_installing ? !androidapp::BeginInstall(m_start.apk) : !androidapp::StartGame(m_start))
+    if (m_installing)
+        m_installSession = androidapp::CreateInstallSession();
+    if (m_installing ? m_installSession < 0 || !androidapp::BeginInstall(m_installSession, m_start.apk)
+                     : !androidapp::StartGame(m_start))
     {
         std::string message;
         if (m_installing)
-            androidapp::InstallStatus(message);
+        {
+            androidapp::InstallStatus(m_installSession, message);
+            if (m_installSession >= 0)
+                androidapp::ForgetInstall(m_installSession);
+        }
         error = m_installing ? Tf("Android couldn't install the game: {}", message)
                              : Tf("Couldn't start the game: {}", m_start.package);
         m_installing = false;
@@ -584,7 +591,10 @@ std::optional<GameSession::Ended> GameSession::Poll(uint64_t nowMs)
         if (m_installing)
         {
             std::string message;
-            switch (androidapp::InstallStatus(message))
+            const auto result = androidapp::InstallStatus(m_installSession, message);
+            if (result != androidapp::Install::Waiting)
+                androidapp::ForgetInstall(m_installSession);
+            switch (result)
             {
             case androidapp::Install::Waiting: return std::nullopt;
             case androidapp::Install::Installed:
@@ -592,6 +602,7 @@ std::optional<GameSession::Ended> GameSession::Poll(uint64_t nowMs)
                 if (!androidapp::StartGame(m_start))
                     error = Tf("Couldn't start the game: {}", m_start.package);
                 break;
+            case androidapp::Install::Interrupted:
             case androidapp::Install::Refused:
                 error = Tr("Android didn't install the game. Install it again and allow the install to play.");
                 break;
