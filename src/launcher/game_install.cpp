@@ -799,7 +799,13 @@ void GameInstaller::Read()
             note(Tr("Android asks you to install the game: tap Install. It opens for a moment and closes by itself."));
             std::string error =
                 start.package.empty() ? Tf("Couldn't start the game: {}", "run.txt") : install(start.apk);
-            if (error.empty() && !m_cancelled && !androidapp::StartGame(start))
+            // Arkeyan-Builder waits 15 minutes for the game: past that, while the prompt was up, nobody would end it.
+            if (!exited && WaitBuilder(false, &exitCode))
+            {
+                exited = true;
+                exitedAt = SDL_GetTicks();
+            }
+            if (error.empty() && !m_cancelled && !exited && !androidapp::StartGame(start))
                 error = Tf("Couldn't start the game: {}", start.package);
             if (!error.empty())
                 fail(error);
