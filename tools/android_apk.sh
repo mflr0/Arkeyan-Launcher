@@ -9,7 +9,7 @@
 # shader compiler) and the kit (default dist/skylanders-kit-android-arm64.zip), packed as assets/kit.zip. Output:
 # dist/ArkeyanLauncher-android-arm64.apk. Signed with ARKEYAN_ANDROID_KEYSTORE (password ARKEYAN_ANDROID_KEY_PASS, key
 # alias "launcher"); when unset, a test key made once in private/android-test.jks, which never enters git: an APK
-# signed with another key cannot update an installed one.
+# signed with another key cannot update an installed one. Prints the signing certificate's SHA-256 last.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -21,6 +21,9 @@ if [ ! -f /.dockerenv ] && [ -z "${ARKEYAN_IN_ANDROID_IMAGE:-}" ]; then
     kit=$(cd "$(dirname "$kit")" && pwd)/$(basename "$kit")
     toolchain=$forge/dist/arkeyan-android-toolchain-arm64/lib/arm64-v8a
     [ -f "$toolchain/libarkeyan-builder.so" ] || { echo "error: no $toolchain (the forge's tools/android/build.sh)" >&2; exit 1; }
+    # A missing release key is an error, never a new key: the APK could not update the installed ones.
+    [ -z "${ARKEYAN_ANDROID_KEYSTORE:-}" ] || [ -f "$ARKEYAN_ANDROID_KEYSTORE" ] ||
+        { echo "error: no keystore at $ARKEYAN_ANDROID_KEYSTORE" >&2; exit 1; }
     keystore=${ARKEYAN_ANDROID_KEYSTORE:-$root/private/android-test.jks}
     mkdir -p "$(dirname "$keystore")"
     keystore=$(cd "$(dirname "$keystore")" && pwd)/$(basename "$keystore")
@@ -29,9 +32,12 @@ if [ ! -f /.dockerenv ] && [ -z "${ARKEYAN_IN_ANDROID_IMAGE:-}" ]; then
     set -- -v "$root:$root" -v "$toolchain:/toolchain:ro" -v "$(dirname "$kit"):/kit:ro" -v "$(dirname "$keystore"):/key"
     case $common in "$root"/*) ;; *) set -- "$@" -v "$common:$common" ;; esac
     docker build -q -t arkeyan-android -f "$forge/tools/android/Dockerfile" "$forge/tools/android" > /dev/null
+    # The password through the environment, not on a command line other processes can read.
+    KEY_PASS=${ARKEYAN_ANDROID_KEY_PASS:-testtest}
+    export KEY_PASS
     exec docker run --rm --init -u "$(id -u):$(id -g)" -e JOBS="${JOBS:-4}" -e ARKEYAN_IN_ANDROID_IMAGE=1 \
         -e KIT_NAME="$(basename "$kit")" -e KEY_NAME="$(basename "$keystore")" \
-        -e KEY_PASS="${ARKEYAN_ANDROID_KEY_PASS:-testtest}" -w "$root" "$@" arkeyan-android sh "$root/tools/android_apk.sh"
+        -e KEY_PASS -w "$root" "$@" arkeyan-android sh "$root/tools/android_apk.sh"
 fi
 
 api=28
@@ -65,6 +71,8 @@ cp "/kit/$KIT_NAME" "$w/pack/assets/kit.zip"
 "$ANDROID_BUILD_TOOLS/zipalign" -f -P 16 4 "$w/base.apk" "$w/aligned.apk"
 [ -f "/key/$KEY_NAME" ] || keytool -genkeypair -keystore "/key/$KEY_NAME" -storepass "$KEY_PASS" -keypass "$KEY_PASS" \
     -alias launcher -keyalg EC -groupname secp256r1 -validity 10000 -dname CN=test > /dev/null 2>&1
-"$ANDROID_BUILD_TOOLS/apksigner" sign --ks "/key/$KEY_NAME" --ks-pass "pass:$KEY_PASS" --ks-key-alias launcher \
-    --out "$root/dist/ArkeyanLauncher-android-arm64.apk" "$w/aligned.apk"
-echo "apk: $root/dist/ArkeyanLauncher-android-arm64.apk ($(du -h "$root/dist/ArkeyanLauncher-android-arm64.apk" | cut -f1), version $version, code $code)"
+apk=$root/dist/ArkeyanLauncher-android-arm64.apk
+"$ANDROID_BUILD_TOOLS/apksigner" sign --ks "/key/$KEY_NAME" --ks-pass env:KEY_PASS --ks-key-alias launcher \
+    --out "$apk" "$w/aligned.apk"
+echo "apk: $apk ($(du -h "$apk" | cut -f1), version $version, code $code)"
+"$ANDROID_BUILD_TOOLS/apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: /certificate SHA-256: /p'

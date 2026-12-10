@@ -7,12 +7,17 @@
 # failure stops before GitHub is touched. Then SHA256SUMS (which the launcher's updater checks), a check that no file
 # holds this Mac's home folder, and the draft: a pre-release when the tag is not vX.Y.Z, the notes from
 # docs/releases/<tag>.md. --kits then builds the game kits in that checkout and adds them to the draft
-# (tools/ci/kits_local.sh there). Publishing the draft stays a separate, manual step.
+# (tools/ci/kits_local.sh there), then the Android APK with that checkout's Android kit, signed with the release key
+# (ARKEYAN_ANDROID_KEYSTORE, ARKEYAN_ANDROID_KEY_PASS; docs/android.md). Publishing the draft stays a separate, manual step.
 set -euo pipefail
 
 tag=${1:?usage: tools/release_local.sh vX.Y.Z [--kits <checkout>]}
 kits=""
 if [ $# -ge 3 ] && [ "$2" = --kits ]; then kits=$(cd "$3" && pwd); fi
+if [ -n "$kits" ] && { [ ! -f "${ARKEYAN_ANDROID_KEYSTORE:-}" ] || [ -z "${ARKEYAN_ANDROID_KEY_PASS:-}" ]; }; then
+    echo "error: --kits builds the APK: set ARKEYAN_ANDROID_KEYSTORE and ARKEYAN_ANDROID_KEY_PASS (the release key)" >&2
+    exit 1
+fi
 [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+([a-z0-9.-]+)?$ ]] || { echo "error: the tag must be vX.Y.Z or vX.Y.ZbN" >&2; exit 2; }
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
@@ -52,5 +57,21 @@ gh release create "$tag" "${assets[@]}" SHA256SUMS "${kind[@]}" --repo "$repo" -
 
 if [ -n "$kits" ]; then
     KITS_LAUNCHER_REPO=$repo "$kits/tools/ci/kits_local.sh" --attach "$tag"
+    apk=ArkeyanLauncher-android-arm64.apk
+    "$root/tools/android_apk.sh" "$kits" | tee android_apk.log
+    cp "$root/dist/$apk" .
+    if LC_ALL=C grep -aqF "$HOME" "$apk"; then echo "error: $apk holds the home folder's path" >&2; exit 1; fi
+    # Players check the APK against the fingerprint the README gives: a release signed with another key stops here.
+    fingerprint=$(sed -n 's/^certificate SHA-256: //p' android_apk.log | tr a-f A-F | sed 's/../&:/g; s/:$//')
+    [ -n "$fingerprint" ] && grep -qF "$fingerprint" "$root/README.md" ||
+        { echo "error: $apk is signed with a key README.md does not give ($fingerprint)" >&2; exit 1; }
+    # The kits rewrote SHA256SUMS on the draft: the APK's line goes into that one.
+    gh release download "$tag" --repo "$repo" --pattern SHA256SUMS --clobber
+    { grep -v "  $apk\$" SHA256SUMS || true; shasum -a 256 "$apk"; } > SHA256SUMS.new
+    mv SHA256SUMS.new SHA256SUMS
+    gh release view "$tag" --repo "$repo" --json body --jq .body > notes.md
+    printf '\nAndroid APK signing certificate SHA-256: `%s`\n' "$fingerprint" >> notes.md
+    gh release upload "$tag" "$apk" SHA256SUMS --repo "$repo" --clobber
+    gh release edit "$tag" --repo "$repo" --notes-file notes.md
 fi
 echo "draft $tag ready: gh release view $tag --repo $repo --web"

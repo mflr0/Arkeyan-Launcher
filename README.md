@@ -271,6 +271,18 @@ What you can check, and do:
   `%APPDATA%\Skylanders\kit`. Reporting it to Microsoft as a false positive
   ([file submission](https://www.microsoft.com/wdsi/filesubmission)) helps every other player too.
 
+## Checking the Android APK
+
+Each release's `ArkeyanLauncher-android-arm64.apk` is signed with our key. Its certificate's SHA-256 fingerprint is:
+
+```
+69:81:3C:D8:A5:D4:12:B3:42:97:4F:90:11:2F:26:B8:AF:6C:66:E9:E5:18:82:C6:5F:AC:39:7E:20:C8:B7:A0
+```
+
+Check it with `apksigner verify --print-certs ArkeyanLauncher-android-arm64.apk` (from the Android SDK's build tools; it
+prints the same digest without the colons) or an app such as AppVerifier. Any other fingerprint means the APK is not
+ours: do not install it.
+
 ## Build from source
 
 Every system needs CMake 3.20 or later, Ninja, git and a C++20 Clang. The other libraries (SDL, Dear ImGui, fmt...) are

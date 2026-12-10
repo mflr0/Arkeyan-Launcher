@@ -37,7 +37,8 @@ isn't installed (a build folder) opens the release page instead.
 ### Names (0.6.1 and later)
 
 A release carries `ArkeyanLauncher.exe`, `ArkeyanLauncher-macOS.zip`, `ArkeyanLauncher-macOS.dmg`,
-`ArkeyanLauncher-x86_64.AppImage`, `skylanders-kit-<platform>.zip` and `SHA256SUMS`, and nothing else. The names of Skylauncher
+`ArkeyanLauncher-x86_64.AppImage`, `ArkeyanLauncher-android-arm64.apk` (with `--kits`), `skylanders-kit-<platform>.zip` and
+`SHA256SUMS`, and nothing else. The names of Skylauncher
 (`Skylauncher*`, `ssa-kit-<platform>.zip`, a `Skylauncher.app` bundle) were published next to them in 0.6.0 and are gone. A
 Skylauncher 0.4.x or 0.5.x asks for those names, so it finds no update: its player downloads Arkeyan Launcher 0.6.1 by hand (the
 release notes say so).
@@ -99,8 +100,9 @@ kits, so it installs and builds games like a final release.
 
 ## The game kit
 
-The kit is an asset of the launcher's own release: `skylanders-kit-windows-x64.zip`, `skylanders-kit-macos-arm64.zip` and
-`skylanders-kit-linux-x64.zip`, listed in the release's `SHA256SUMS`. `[update] kit_repo=owner/name` says where (default `mflr0/Arkeyan-Launcher`).
+The kit is an asset of the launcher's own release: `skylanders-kit-windows-x64.zip`, `skylanders-kit-macos-arm64.zip`,
+`skylanders-kit-linux-x64.zip` and `skylanders-kit-android-arm64.zip` (also inside the APK), listed in the release's
+`SHA256SUMS`. `[update] kit_repo=owner/name` says where (default `mflr0/Arkeyan-Launcher`).
 
 - **First install**: with no kit, INSTALL starts with "Downloading the game tools" (docs/install.md): the release tagged
   `v<launcher version>`, else the latest one; the zip is checked against that release's `SHA256SUMS` (a mismatch or a missing line
@@ -177,12 +179,15 @@ The kit follows the selected channel, and the launcher never starts Arkeyan-Buil
 3. `tools/release_local.sh vX.Y.Z --kits <forge checkout>` (a Mac with Docker, `gh`): runs every check of
    `tools/ci/run.sh` with that version, builds the launcher assets, writes `SHA256SUMS` and makes a **draft** release; a
    tag other than `vX.Y.Z` (`v0.9.8b1`) is also marked as a **pre-release**. With `--kits`, the forge's
-   `tools/ci/kits_local.sh` then builds the three kits and adds them, as step 4 does.
+   `tools/ci/kits_local.sh` then builds the four kits (Windows, macOS, Linux, Android) and adds them, as step 4 does,
+   then the Android APK with the release key (docs/android.md, "Building"): `--kits` needs `ARKEYAN_ANDROID_KEYSTORE`
+   and `ARKEYAN_ANDROID_KEY_PASS`.
 4. Kits built elsewhere: `tools/release_kit.sh vX.Y.Z skylanders-kit-windows-x64.zip skylanders-kit-macos-arm64.zip` (needs `gh`): uploads the kit zips,
    downloads the release's `SHA256SUMS`, replaces or appends the kit lines and uploads it again with `--clobber`, then puts the
    games line (from the kits' `kit.txt`) at the end of the release's notes. `DRY_RUN=1` prints the new notes and the upload list and
    changes nothing.
-5. Check the draft (the launcher files, the kits, `SHA256SUMS` listing them all, the games line), then publish it:
+5. Check the draft (the launcher files, the APK, the kits, `SHA256SUMS` listing them all, the games line, the APK's
+   certificate line in the notes), then publish it:
    `gh release edit <tag> --draft=false` (a test build stays a pre-release). Players see nothing before this step.
 
 A test build is released the same way from the next version's release branch, tagged `v<X.Y.Z>b<N>`; no code change is
@@ -195,7 +200,8 @@ A kit-only update is a new release the same way (a new tag, the launcher unchang
 `tools/release_local.sh` attaches `ArkeyanLauncher.exe`, `ArkeyanLauncher-x86_64.AppImage`,
 `ArkeyanLauncher-macOS.dmg`, `ArkeyanLauncher-macOS.zip` and **`SHA256SUMS`**
 (`sha256sum` format, one line per asset, written by the script; the kits are added by the forge's `tools/ci/kits_local.sh`
-or `tools/release_kit.sh`). Only a pushed tag `v<version>` makes a release, always a **draft**, and a **pre-release** when
+or `tools/release_kit.sh`). With `--kits` it also attaches `ArkeyanLauncher-android-arm64.apk`, which holds the Android
+kit too, and `skylanders-kit-android-arm64.zip` comes with the other kits. Only a pushed tag `v<version>` makes a release, always a **draft**, and a **pre-release** when
 the tag is not `vX.Y.Z`; the script builds that version (`-DLAUNCHER_VERSION` from the tag) and stops before GitHub when
 a check fails or a file holds the home folder's path. `tools/ci/run.sh` alone publishes nothing.
 

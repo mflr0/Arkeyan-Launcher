@@ -89,9 +89,16 @@ the launcher's key. `LauncherActivity` installs and starts it; the C++ side call
 `tools/android_apk.sh <forge checkout> [<kit .zip>]` builds `libmain.so` with the NDK and packs
 `dist/ArkeyanLauncher-android-arm64.apk`, in the forge's Android image (its `tools/android/Dockerfile`; amd64,
 emulated on Apple Silicon). The forge checkout must hold `tools/android/build.sh tools shaders kit`'s output in `dist/`.
-The APK is signed with `ARKEYAN_ANDROID_KEYSTORE` (alias `launcher`, password `ARKEYAN_ANDROID_KEY_PASS`), else with a
-test key made once in `private/android-test.jks`. Android updates an installed app only with an APK signed by the same
-key: a tester keeps the test key's builds until the release key exists (#484), then reinstalls.
+The APK is signed with `ARKEYAN_ANDROID_KEYSTORE` (alias `launcher`, password `ARKEYAN_ANDROID_KEY_PASS`; a path that
+does not exist is an error), else with a test key made once in `private/android-test.jks`. The script prints the
+signing certificate's SHA-256 last. Android updates an installed app only with an APK signed by the same key: an APK
+signed with the test key must be uninstalled once before a release installs.
+
+Releases: `tools/release_local.sh vX.Y.Z --kits <forge checkout>` (docs/updates.md, "Releasing") builds the APK with
+that checkout's Android kit, signs it with the release key (EC P-256, kept by the maintainers outside every
+repository, with a backup) and refuses to start without it. It stops if the certificate is not the one `README.md`
+gives, then adds `ArkeyanLauncher-android-arm64.apk` and its `SHA256SUMS` line to the draft and the fingerprint to the
+release's notes.
 
 Install it with `adb install -r dist/ArkeyanLauncher-android-arm64.apk`, or copy it to the device and open it (Android
 asks to allow installs from that app).
