@@ -4,7 +4,10 @@
 @name Español
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	No se puede abrir este archivo desde aquí. Elígelo en el almacenamiento del dispositivo, no en Recientes.
-The game is built. Installing it on this device comes in a later version.	El juego está compilado. La instalación en este dispositivo llegará en una versión posterior.
+Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android te pide instalar el juego: toca Instalar. Se abre un momento y se cierra solo.
+Android asks you to install the finished game: tap Install.	Android te pide instalar el juego terminado: toca Instalar.
+Android didn't install the game. Install it again and allow the install to play.	Android no instaló el juego. Vuelve a instalarlo y permite la instalación para jugar.
+Android couldn't install the game: {}	Android no pudo instalar el juego: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nPermite el acceso en Ajustes del Sistema > Privacidad y seguridad > Archivos y carpetas.
 \n- {} (media ID {:08X}, version {})	\n- {} (ID de medio {:08X}, versión {})
  (replaces {})	 (sustituye a {})

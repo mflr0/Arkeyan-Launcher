@@ -4,7 +4,10 @@
 @name Nederlands
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Dit bestand kan hier niet worden geopend. Kies het in de opslag van je apparaat, niet bij Recent.
-The game is built. Installing it on this device comes in a later version.	Het spel is gebouwd. Installeren op dit apparaat komt in een latere versie.
+Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android vraagt je het spel te installeren: tik op Installeren. Het opent even en sluit vanzelf.
+Android asks you to install the finished game: tap Install.	Android vraagt je het voltooide spel te installeren: tik op Installeren.
+Android didn't install the game. Install it again and allow the install to play.	Android heeft het spel niet geïnstalleerd. Installeer het opnieuw en sta de installatie toe om te spelen.
+Android couldn't install the game: {}	Android kon het spel niet installeren: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nGeef toegang in Systeeminstellingen > Privacy en beveiliging > Bestanden en mappen.
 \n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, versie {})
  (replaces {})	 (vervangt {})

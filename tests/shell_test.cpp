@@ -1082,6 +1082,20 @@ namespace
                          PathFromDocumentUri("/sdcard/x.iso") == "/sdcard/x.iso");
         }
 
+        // Android: Arkeyan-Builder's @run-game request (movies/run.txt), the game the launcher installs and starts.
+        {
+            const androidapp::GameStart start = androidapp::ParseGameStart(
+                "apk /w/out/a b.apk\npackage org.arkeyan.game.ssa\nargument /sdcard/Arkeyan/disc.iso\r\n"
+                "environment ARKEYAN_HEADLESS=1\nenvironment ARKEYAN_PRESS=\nunknown x\nexit_file "
+                "/w/movies/exited.txt\n");
+            SHELL_EXPECT(start.apk == "/w/out/a b.apk" && start.package == "org.arkeyan.game.ssa" &&
+                         (start.arguments == std::vector<std::string>{ "/sdcard/Arkeyan/disc.iso" }) &&
+                         (start.environment == std::vector<std::string>{ "ARKEYAN_HEADLESS=1", "ARKEYAN_PRESS=" }) &&
+                         start.exitFile == "/w/movies/exited.txt");
+            SHELL_EXPECT(androidapp::ParseGameStart("apk x.apk\nexit_file e\n").package.empty());
+            SHELL_EXPECT(androidapp::ParseGameStart("package p\nexit_file e\n").package.empty());
+        }
+
         // Downloads: good, damaged, and a release without SHA256SUMS. Local releases
         // (file://) are the tests' own: allowed as the update tests allow them,
         // through ARKEYAN_LAUNCHER_UPDATE_URL.

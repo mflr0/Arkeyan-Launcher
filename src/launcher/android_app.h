@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace androidapp
 {
@@ -12,6 +13,17 @@ namespace androidapp
     // all files access (the device's storage, an SD card, a download's "raw:" id), or a file:// URI or a path. Empty for any
     // other provider (Recent's media ids, cloud apps): the builder needs a path.
     std::string PathFromDocumentUri(std::string_view uri);
+
+    // A game the launcher installs and starts: Arkeyan-Builder's @run-game request (its movies/run.txt: "apk",
+    // "package", "argument", "environment NAME=value" and "exit_file" lines), or PLAY's.
+    struct GameStart
+    {
+        std::string apk, package;
+        std::vector<std::string> arguments, environment;
+        std::string exitFile; // the game creates it when it ends
+    };
+    // Empty package when the text lacks the APK, the package or the exit file.
+    GameStart ParseGameStart(std::string_view text);
 
 #if defined(__ANDROID__)
     // The folder the APK's lib*.so files were extracted to, the only place code may run from: ARKEYAN_ANDROID_LIBS, which
@@ -28,5 +40,22 @@ namespace androidapp
     // a process group of its own, its output and errors into a pipe whose non-blocking read end goes to *output. Its pid;
     // 0 on failure, errno saying why. SDL has no processes on Android.
     uint32_t Spawn(const char* const* arguments, char* const* environment, int* output);
+
+    // The versionCode of the installed package, or of an APK file; -1 when not installed or unreadable.
+    int64_t InstalledVersion(const std::string& package);
+    int64_t ApkVersion(const std::string& apk);
+    // Installs an APK through Android's prompt (the player's tap; the first time, Android asks to allow installs from
+    // the launcher). BeginInstall starts it; InstallStatus tells the answer, with the system's message on a failure.
+    enum class Install
+    {
+        Waiting,
+        Installed,
+        Refused,
+        Failed
+    };
+    bool BeginInstall(const std::string& apk);
+    Install InstallStatus(std::string& message);
+    // Starts the installed game's StartActivity with the request's extras; a game that runs is brought back instead.
+    bool StartGame(const GameStart& start);
 #endif
 }

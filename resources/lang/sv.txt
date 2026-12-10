@@ -5,7 +5,10 @@
 @name Svenska
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Filen kan inte öppnas härifrån. Välj den i enhetens lagring, inte under Senaste.
-The game is built. Installing it on this device comes in a later version.	Spelet är byggt. Installation på den här enheten kommer i en senare version.
+Android asks you to install the game: tap Install. It opens for a moment and closes by itself.	Android ber dig installera spelet: tryck på Installera. Det öppnas en stund och stängs av sig självt.
+Android asks you to install the finished game: tap Install.	Android ber dig installera det färdiga spelet: tryck på Installera.
+Android didn't install the game. Install it again and allow the install to play.	Android installerade inte spelet. Installera det igen och tillåt installationen för att spela.
+Android couldn't install the game: {}	Android kunde inte installera spelet: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nTillåt åtkomst i Systeminställningar > Integritet och säkerhet > Filer och mappar.
 \n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, version {})
  (replaces {})	 (ersätter {})
