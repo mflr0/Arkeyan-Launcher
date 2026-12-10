@@ -55,8 +55,9 @@ javac -nowarn --release 11 -encoding utf-8 -classpath "$ANDROID_JAR" -d "$w/clas
 "$ANDROID_BUILD_TOOLS/d8" --release --min-api $api --lib "$ANDROID_JAR" --output "$w/pack" $(find "$w/classes" -name '*.class')
 # The version code: minutes since 2025, so that each build installs over the one before.
 code=$(( ($(date +%s) - 1735689600) / 60 ))
+"$ANDROID_BUILD_TOOLS/aapt2" compile --dir "$root/android/res" -o "$w/res.zip"
 "$ANDROID_BUILD_TOOLS/aapt2" link -o "$w/base.apk" -I "$ANDROID_JAR" --manifest "$root/android/AndroidManifest.xml" \
-    --version-code "$code" --version-name "$version"
+    -R "$w/res.zip" --version-code "$code" --version-name "$version"
 "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" -o "$w/pack/lib/arm64-v8a/libmain.so" "$b/libmain.so"
 cp /toolchain/*.so "$w/pack/lib/arm64-v8a/"
 cp "/kit/$KIT_NAME" "$w/pack/assets/kit.zip"
@@ -67,4 +68,6 @@ cp "/kit/$KIT_NAME" "$w/pack/assets/kit.zip"
     -alias launcher -keyalg EC -groupname secp256r1 -validity 10000 -dname CN=test > /dev/null 2>&1
 "$ANDROID_BUILD_TOOLS/apksigner" sign --ks "/key/$KEY_NAME" --ks-pass "pass:$KEY_PASS" --ks-key-alias launcher \
     --out "$root/dist/ArkeyanLauncher-android-arm64.apk" "$w/aligned.apk"
+"$ANDROID_BUILD_TOOLS/aapt2" dump badging "$root/dist/ArkeyanLauncher-android-arm64.apk" |
+    grep -q "^application-icon-640:'res/mipmap-xxxhdpi-v4/ic_launcher.png'" || { echo "error: the APK has no icon" >&2; exit 1; }
 echo "apk: $root/dist/ArkeyanLauncher-android-arm64.apk ($(du -h "$root/dist/ArkeyanLauncher-android-arm64.apk" | cut -f1), version $version, code $code)"

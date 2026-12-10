@@ -89,6 +89,8 @@ the launcher's key. `LauncherActivity` installs and starts it; the C++ side call
 `tools/android_apk.sh <forge checkout> [<kit .zip>]` builds `libmain.so` with the NDK and packs
 `dist/ArkeyanLauncher-android-arm64.apk`, in the forge's Android image (its `tools/android/Dockerfile`; amd64,
 emulated on Apple Silicon). The forge checkout must hold `tools/android/build.sh tools shaders kit`'s output in `dist/`.
+Its home-screen icon is `android/res/mipmap-xxxhdpi/ic_launcher.png`, rendered once from
+`resources/icons/arkeyan-launcher.svg` (`rsvg-convert -w 192 -h 192`; render it again when the SVG changes).
 The APK is signed with `ARKEYAN_ANDROID_KEYSTORE` (alias `launcher`, password `ARKEYAN_ANDROID_KEY_PASS`), else with a
 test key made once in `private/android-test.jks`. Android updates an installed app only with an APK signed by the same
 key: a tester keeps the test key's builds until the release key exists (#484), then reinstalls.
