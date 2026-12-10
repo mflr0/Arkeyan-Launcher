@@ -45,17 +45,20 @@ namespace androidapp
     // The versionCode of the installed package, or of an APK file; -1 when not installed or unreadable.
     int64_t InstalledVersion(const std::string& package);
     int64_t ApkVersion(const std::string& apk);
-    // Installs an APK through Android's prompt (the player's tap; the first time, Android asks to allow installs from
-    // the launcher). BeginInstall starts it; InstallStatus tells the answer, with the system's message on a failure.
+    // Creates the session separately so a finished build can record its ID before committing the APK.
     enum class Install
     {
         Waiting,
         Installed,
         Refused,
-        Failed
+        Failed,
+        Interrupted
     };
-    bool BeginInstall(const std::string& apk);
-    Install InstallStatus(std::string& message);
+    int CreateInstallSession();
+    bool BeginInstall(int session, const std::string& apk);
+    Install InstallStatus(int session, std::string& message);
+    void ForgetInstall(int session);
+    void AbandonInstall(int session);
     // Downloads `url` into `file` with Android's HTTPS client (there is no curl), polling `tick` every 40 ms; false stops
     // it ("cancelled"). Why it failed in `error`.
     bool HttpGet(const std::string& url, const std::string& file, const std::string& agent, std::string& error,

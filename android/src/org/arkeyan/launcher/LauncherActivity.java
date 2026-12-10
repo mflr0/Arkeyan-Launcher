@@ -1,14 +1,9 @@
 package org.arkeyan.launcher;
 
-import android.app.PendingIntent;
-import android.content.BroadcastReceiver;
-import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.system.ErrnoException;
@@ -32,12 +27,6 @@ import org.libsdl.app.SDLActivity;
 // the kit. The places the launcher needs reach it as environment variables, set before libmain.so starts. The built
 // games are installed and started from here (androidapp::BeginInstall, StartGame), called from the launcher's threads.
 public class LauncherActivity extends SDLActivity {
-    private static final String INSTALLED = "org.arkeyan.launcher.INSTALLED";
-    // installStatus(): the values androidapp::InstallStatus reads.
-    private static final int INSTALL_WAITING = 0, INSTALL_DONE = 1, INSTALL_REFUSED = 2, INSTALL_FAILED = 3;
-    private static volatile int installStatus = INSTALL_DONE;
-    private static volatile String installMessage = "";
-    private BroadcastReceiver installReceiver;
     private static final Set<String> cancelledDownloads = ConcurrentHashMap.newKeySet();
 
     @Override
@@ -53,36 +42,18 @@ public class LauncherActivity extends SDLActivity {
             set("ARKEYAN_LAUNCHER_KIT", kit.getAbsolutePath());
         set("SDL_ORIENTATIONS", "LandscapeLeft LandscapeRight"); // SDL sets it, over the manifest's
         super.onCreate(state);
-        installReceiver = new BroadcastReceiver() {
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
-                if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-                    Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
-                    if (confirm != null) {
-                        confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        startActivity(confirm);
-                        return;
-                    }
-                }
-                String message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
-                installMessage = message != null ? message : "status " + status;
-                installStatus = status == PackageInstaller.STATUS_SUCCESS ? INSTALL_DONE
-                    : status == PackageInstaller.STATUS_FAILURE_ABORTED ? INSTALL_REFUSED : INSTALL_FAILED;
-            }
-        };
-        IntentFilter filter = new IntentFilter(INSTALLED);
-        if (Build.VERSION.SDK_INT >= 33)
-            registerReceiver(installReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        else
-            registerReceiver(installReceiver, filter);
     }
 
     @Override
-    protected void onDestroy() {
-        if (installReceiver != null)
-            unregisterReceiver(installReceiver);
-        super.onDestroy();
+    protected void onResume() {
+        super.onResume();
+        InstallResult.resume(this);
+    }
+
+    @Override
+    protected void onPause() {
+        InstallResult.pause(this);
+        super.onPause();
     }
 
     public long installedVersion(String packageName) {
@@ -98,16 +69,21 @@ public class LauncherActivity extends SDLActivity {
         return info != null ? info.getLongVersionCode() : -1;
     }
 
-    // A PackageInstaller session; its result comes to installReceiver, which first starts Android's prompt.
-    public boolean installApk(String path) {
-        installStatus = INSTALL_WAITING;
-        installMessage = "";
-        PackageInstaller installer = getPackageManager().getPackageInstaller();
-        PackageInstaller.Session session = null;
+    public int createInstallSession() {
         try {
-            int id = installer.createSession(
+            int id = getPackageManager().getPackageInstaller().createSession(
                 new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL));
-            session = installer.openSession(id);
+            InstallResult.forget(this, id);
+            return id;
+        } catch (IOException | RuntimeException e) {
+            android.util.Log.w("ArkeyanInstaller", "Couldn't create an install session", e);
+            return -1;
+        }
+    }
+
+    public boolean installApk(int id, String path) {
+        PackageInstaller installer = getPackageManager().getPackageInstaller();
+        try (PackageInstaller.Session session = installer.openSession(id)) {
             File apk = new File(path);
             try (InputStream in = new FileInputStream(apk);
                  OutputStream out = session.openWrite("game.apk", 0, apk.length())) {
@@ -116,30 +92,34 @@ public class LauncherActivity extends SDLActivity {
                     out.write(buffer, 0, n);
                 session.fsync(out);
             }
-            Intent result = new Intent(INSTALLED).setPackage(getPackageName());
-            // Mutable: the installer adds the status to it.
-            PendingIntent pending = PendingIntent.getBroadcast(this, id, result,
-                PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
-            session.commit(pending.getIntentSender());
+            session.commit(InstallResult.callback(this, id, true).getIntentSender());
             return true;
         } catch (IOException | RuntimeException e) {
-            if (session != null)
-                session.abandon();
-            installMessage = String.valueOf(e.getMessage());
-            installStatus = INSTALL_FAILED;
+            abandonInstall(id);
+            InstallResult.record(this, id, InstallResult.FAILED, String.valueOf(e.getMessage()));
             return false;
-        } finally {
-            if (session != null)
-                session.close();
         }
     }
 
-    public int installStatus() {
-        return installStatus;
+    public int installStatus(int id) {
+        return InstallResult.status(this, id);
     }
 
-    public String installMessage() {
-        return installMessage;
+    public String installMessage(int id) {
+        return InstallResult.message(this, id);
+    }
+
+    public void forgetInstall(int id) {
+        InstallResult.forget(this, id);
+        runOnUiThread(() -> InstallResult.discardConfirmation(id));
+    }
+
+    public void abandonInstall(int id) {
+        try {
+            getPackageManager().getPackageInstaller().abandonSession(id);
+        } catch (RuntimeException e) {
+            android.util.Log.d("ArkeyanInstaller", "Install session already closed: " + id);
+        }
     }
 
     // Downloads url into path (androidapp::HttpGet; Android has no curl): "" when done, else why not. Android's client

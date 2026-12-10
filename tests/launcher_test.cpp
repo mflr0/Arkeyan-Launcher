@@ -206,6 +206,29 @@ namespace
         toasts.Push("installed", ui::ToastKind::Success);
         EXPECT(toasts.Items().size() == 2 && toasts.Items()[0].until == 0 && toasts.Items()[1].until != 0);
 
+        const auto replay = scratch / "android-install-replay";
+        std::filesystem::create_directories(replay);
+        auto replayInstall = [&](std::string_view events) {
+            std::ofstream(replay / "install.log") << events;
+            return ReadInstallLog(replay);
+        };
+        EXPECT(replayInstall("@done /games/x/finished game.apk\n").state == InstallProgress::State::Interrupted);
+        const auto pending = replayInstall("@run-game /games/x/movies/run.txt\n"
+                                           "@done /games/x/finished game.apk\n"
+                                           "@apk-install 42 /games/x/finished game.apk\n");
+        EXPECT(pending.state == InstallProgress::State::Interrupted && pending.runtime.empty() &&
+               pending.apkSession == 42 && pending.pendingApk == "/games/x/finished game.apk");
+        EXPECT(replayInstall("@apk-install 42 /games/x/finished game.apk\n"
+                             "@apk-installed /games/x/movie pass.apk\n")
+                .runtime.empty());
+        EXPECT(replayInstall("@apk-install 42 /games/x/finished game.apk\n"
+                             "@error Android refused the APK\n")
+                   .state == InstallProgress::State::Failed);
+        const auto installed = replayInstall("@apk-install 42 /games/x/finished game.apk\n"
+                                             "@apk-installed /games/x/finished game.apk\n");
+        EXPECT(installed.state == InstallProgress::State::Done && installed.runtime == "/games/x/finished game.apk" &&
+               installed.apkSession < 0 && installed.pendingApk.empty());
+
         LauncherConfig config;
         RecordInstalledGame(config, "abc", (scratch / "missing").string(), "1");
         EXPECT(FindInstalledGame(config, "abc").runtime.empty()); // the built game is gone

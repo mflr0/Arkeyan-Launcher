@@ -177,11 +177,13 @@ namespace launcher_ui
         {
             ui::Text(ui::TextStyle::Body, what.c_str(), ui::color::Ink, 0, true);
             ui::Text(ui::TextStyle::Body, how.c_str(), ui::color::InkSoft);
+#if !defined(__ANDROID__)
             ImGui::Dummy(ImVec2(0, ui::space::XS));
             ui::Text(ui::TextStyle::Body,
                 Tr("An antivirus often does this: it may have put the file in quarantine. Restore it from the "
                    "antivirus's quarantine, or add an exclusion for this folder:"),
                 ui::color::InkSoft);
+#endif
             if (ui::BeginSettings("##integrityrows"))
             {
                 ui::SettingRow(Tr("Folder"), datadir::Text(finding.folder.lexically_normal()).c_str());

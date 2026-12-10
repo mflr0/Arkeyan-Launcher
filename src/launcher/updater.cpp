@@ -1465,12 +1465,19 @@ void UpdateManager::UpdateLauncher()
             else if (copyData() && prepareKits())
             {
                 SetPhase(Phase::Installing, "launcher");
+                const int session = androidapp::CreateInstallSession();
                 androidapp::Install status = androidapp::Install::Failed;
-                if (androidapp::BeginInstall(ToUtf8(apk)))
-                    while ((status = androidapp::InstallStatus(error)) == androidapp::Install::Waiting)
+                if (session >= 0 && androidapp::BeginInstall(session, ToUtf8(apk)))
+                    while ((status = androidapp::InstallStatus(session, error)) == androidapp::Install::Waiting)
                         SDL_Delay(100);
-                else
-                    androidapp::InstallStatus(error); // why it didn't start
+                else if (session >= 0)
+                    androidapp::InstallStatus(session, error); // why it didn't start
+                if (session >= 0)
+                {
+                    if (status == androidapp::Install::Interrupted)
+                        androidapp::AbandonInstall(session);
+                    androidapp::ForgetInstall(session);
+                }
                 if (status == androidapp::Install::Installed) // the install normally ends this process first
                 {
                     std::lock_guard lock(m_mutex);
@@ -1478,8 +1485,8 @@ void UpdateManager::UpdateLauncher()
                     m_state.launcherNewer = false;
                 }
                 else
-                    Fail(status == androidapp::Install::Refused ? Tr("Android didn't install the update")
-                                                                : Tf("Android didn't install the update: {}", error));
+                    Fail(status == androidapp::Install::Failed ? Tf("Android didn't install the update: {}", error)
+                                                               : Tr("Android didn't install the update"));
             }
             m_busy = false;
             return;

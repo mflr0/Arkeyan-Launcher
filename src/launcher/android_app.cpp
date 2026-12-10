@@ -154,39 +154,74 @@ namespace androidapp
 
     int64_t ApkVersion(const std::string& apk) { return Version("apkVersion", apk); }
 
-    bool BeginInstall(const std::string& apk)
+    int CreateInstallSession()
     {
         Activity activity;
-        jmethodID id = activity.Method("installApk", "(Ljava/lang/String;)Z");
+        jmethodID id = activity.Method("createInstallSession", "()I");
+        return id != nullptr ? activity.env->CallIntMethod(activity.object, id) : -1;
+    }
+
+    bool BeginInstall(int session, const std::string& apk)
+    {
+        Activity activity;
+        jmethodID id = activity.Method("installApk", "(ILjava/lang/String;)Z");
         if (id == nullptr)
             return false;
         jstring text = activity.String(apk);
-        const bool started = activity.env->CallBooleanMethod(activity.object, id, text);
+        const bool started = activity.env->CallBooleanMethod(activity.object, id, session, text);
         activity.env->DeleteLocalRef(text);
         return started && !activity.env->ExceptionCheck();
     }
 
-    Install InstallStatus(std::string& message)
+    Install InstallStatus(int session, std::string& message)
     {
         Activity activity;
-        jmethodID status = activity.Method("installStatus", "()I"),
-                  text = activity.Method("installMessage", "()Ljava/lang/String;");
-        if (status == nullptr || text == nullptr)
-            return Install::Failed;
-        const int value = activity.env->CallIntMethod(activity.object, status);
-        if (auto string = static_cast<jstring>(activity.env->CallObjectMethod(activity.object, text));
-            string != nullptr)
+        if (activity.object == nullptr)
+            return Install::Waiting;
+        jmethodID status = activity.Method("installStatus", "(I)I");
+        if (status == nullptr)
+            return Install::Interrupted;
+        const int value = activity.env->CallIntMethod(activity.object, status, session);
+        if (activity.env->ExceptionCheck())
+            return Install::Interrupted;
+        if (value == 3)
         {
-            const char* chars = activity.env->GetStringUTFChars(string, nullptr);
-            message = chars != nullptr ? chars : "";
-            activity.env->ReleaseStringUTFChars(string, chars);
-            activity.env->DeleteLocalRef(string);
+            jmethodID text = activity.Method("installMessage", "(I)Ljava/lang/String;");
+            if (text != nullptr)
+                if (auto string = static_cast<jstring>(activity.env->CallObjectMethod(activity.object, text, session));
+                    string != nullptr)
+                {
+                    if (const char* chars = activity.env->GetStringUTFChars(string, nullptr); chars != nullptr)
+                    {
+                        message = chars;
+                        activity.env->ReleaseStringUTFChars(string, chars);
+                    }
+                    activity.env->DeleteLocalRef(string);
+                }
         }
-        // LauncherActivity's INSTALL_ values.
-        return value == 0   ? Install::Waiting
-               : value == 1 ? Install::Installed
-               : value == 2 ? Install::Refused
-                            : Install::Failed;
+        // InstallResult's values.
+        switch (value)
+        {
+        case 0: return Install::Waiting;
+        case 1: return Install::Installed;
+        case 2: return Install::Refused;
+        case 3: return Install::Failed;
+        default: return Install::Interrupted;
+        }
+    }
+
+    void ForgetInstall(int session)
+    {
+        Activity activity;
+        if (jmethodID id = activity.Method("forgetInstall", "(I)V"); id != nullptr)
+            activity.env->CallVoidMethod(activity.object, id, session);
+    }
+
+    void AbandonInstall(int session)
+    {
+        Activity activity;
+        if (jmethodID id = activity.Method("abandonInstall", "(I)V"); id != nullptr)
+            activity.env->CallVoidMethod(activity.object, id, session);
     }
 
     bool StartGame(const GameStart& start)

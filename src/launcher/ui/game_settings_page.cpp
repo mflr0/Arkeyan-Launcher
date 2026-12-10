@@ -1102,6 +1102,7 @@ namespace launcher_ui
         }
 
         settings("##manageactions", [&] {
+#if !defined(__ANDROID__)
             const bool disc = m_s->disc == DiscState::Ready;
             ui::SettingRow(Tr("Desktop shortcut"), disc ? nullptr : Tr("Choose the disc image first."));
             ui::ButtonOptions shortcut;
@@ -1110,6 +1111,7 @@ namespace launcher_ui
                 CreateShortcut();
 
             DrawPortableExport();
+#endif
 
             ui::SettingRow(Tr("Folders"));
             ui::AlignRight(foldersWidth);
@@ -1128,7 +1130,9 @@ namespace launcher_ui
             }
         });
         disclosure("##repair", Tr("Repair or uninstall"), GameSection::Repair, {}, [&] { DrawGameRepair(); });
+#if !defined(__ANDROID__)
         DrawPortableDialog();
+#endif
     }
 
     void App::DrawGameRepair()

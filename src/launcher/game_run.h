@@ -143,6 +143,7 @@ private:
     // The game is an app of its own (docs/android.md, "The game"): installed first when its APK is newer, ended by a
     // "quit" line in its press file, and over when it writes its exit file.
     bool m_app = false, m_installing = false;
+    int m_installSession = -1;
     androidapp::GameStart m_start;
     std::string m_pressFile;
 #endif

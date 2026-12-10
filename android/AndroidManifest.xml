@@ -23,6 +23,7 @@
     <application android:label="Arkeyan Launcher" android:extractNativeLibs="true" android:hardwareAccelerated="true"
         android:requestLegacyExternalStorage="true" android:allowBackup="false"
         android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
+        <receiver android:name=".InstallResult" android:exported="false" />
         <activity android:name=".StartActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
