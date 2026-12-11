@@ -174,3 +174,5 @@ void ResetToyboxPad(LauncherConfig& config, const ToyboxPad& binding);
 // Empty when not bound.
 std::string ToyboxPadName(const LauncherConfig& config, const ToyboxPad& binding, PadFamily family);
 bool ToyboxPadConflict(const LauncherConfig& config, const ToyboxPad& binding);
+// What opens the game's menu, as the player names it: F3, else with a controller its pad_menu buttons.
+std::string GameMenuShortcut(const LauncherConfig& config, bool controller, PadFamily family);

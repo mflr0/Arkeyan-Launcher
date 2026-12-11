@@ -1065,7 +1065,7 @@ namespace launcher_ui
         if (OnlineSessionRunning() && (collection::IsDumpName(datadir::Text(datadir::FromText(path).filename())) ||
                                           fs::is_directory(datadir::FromText(path), error)))
         {
-            Toast(Tr("During the session, change figures in the game (F3 > Toy Box)."));
+            Toast(Tf("During the session, change figures in the game ({} > Toy Box).", ui::Ctx().gameMenu));
             return true;
         }
         if (fs::is_directory(datadir::FromText(path), error))
@@ -1220,7 +1220,8 @@ namespace launcher_ui
         m_app.BeginPageColumn("##collectioncolumn", width);
         const bool session = OnlineSessionRunning() || m_app.m_online.launched;
         if (session)
-            ui::Text(ui::TextStyle::Body, Tr("During the session, change figures in the game (F3 > Toy Box)."),
+            ui::Text(ui::TextStyle::Body,
+                Tf("During the session, change figures in the game ({} > Toy Box).", ui::Ctx().gameMenu).c_str(),
                 ui::color::InkSoft, -1);
         ImGui::BeginDisabled(session);
         DrawHeader(width);
@@ -2280,10 +2281,14 @@ namespace launcher_ui
             else if (busy)
                 tip += "\n" + Tf("On the portal in {}: read-only", LiveGame(figure));
             if (m_selecting)
-                tip += std::string("\n") + Tr("Click: tick · Shift-click: tick a range");
+#if defined(__ANDROID__)
+                tip += std::string("\n") + Tr("Select: tick");
+#else
+                tip += std::string("\n") + Tr("Select: tick · Shift-click: tick a range");
+#endif
             else if (!dim && !busy)
-                tip += "\n" + (m_choosing >= 0 ? Tf("Click: put it on {}", SeatName(size_t(m_choosing)))
-                                               : std::string(Tr("Click: sheet · drag to a seat")));
+                tip += "\n" + (m_choosing >= 0 ? Tf("Select: put it on {}", SeatName(size_t(m_choosing)))
+                                               : std::string(Tr("Select: sheet · drag to a seat")));
             ui::Bubble(tip.c_str(), ImGui::GetItemRectMin(), ImGui::GetItemRectMax());
         }
         if (hovered && m_app.m_testPadWalk)
@@ -2443,8 +2448,12 @@ namespace launcher_ui
             const bool none = int(m_model.figures.size()) == m_hiddenStarters;
             if (none)
             {
-                if (ui::EmptyState(ui::Icon::Plus,
-                        Tr("No figures yet. Add one, or drop your figure files on the window."), Tr("Add a figure")))
+#if defined(__ANDROID__)
+                const char* empty = Tr("No figures yet. Add one to start.");
+#else
+                const char* empty = Tr("No figures yet. Add one, or drop your figure files on the window.");
+#endif
+                if (ui::EmptyState(ui::Icon::Plus, empty, Tr("Add a figure")))
                     OpenAdd();
                 ui::ButtonOptions starters;
                 const std::string label =

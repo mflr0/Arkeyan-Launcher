@@ -58,7 +58,7 @@ Not an Xbox 360 disc image, or the file is incomplete.	Ce n'est pas une image di
 60 (experimental)	60 (expérimental)
 Looks for updates at each start.	Cherche les mises à jour à chaque démarrage.
 Couldn't write to the game folder.	Impossible d'écrire dans le dossier du jeu.
-Native PC ports of Skylanders. No game code or art: it comes from your disc.	Les portages PC natifs de Skylanders. Aucun code ni image du jeu : tout vient de votre disque.
+Native ports of Skylanders. No game code or art: it comes from your disc.	Les portages natifs de Skylanders. Aucun code ni image du jeu : tout vient de votre disque.
 About	À propos
 Adding the movie shaders	Ajout des shaders des vidéos
 Anisotropic 16x	Anisotrope 16x
@@ -217,7 +217,7 @@ The test failed	Le test a échoué
 UPDATING THE GAME	MISE À JOUR DU JEU
 INSTALLING...	INSTALLATION...
 The install stops and can resume later.	L'installation s'arrête ; vous pourrez la reprendre.
-Builds the game on your PC: about {} min, {} GB, internet needed once.	Construit le jeu sur votre PC : environ {} min, {} Go, internet requis une fois.
+Builds the game on your device: about {} min, {} GB, internet needed once.	Construit le jeu sur votre appareil : environ {} min, {} Go, internet requis une fois.
 Install failed	Échec de l'installation
 Installation canceled	Installation annulée
 Installing	Installation
@@ -302,19 +302,18 @@ Logs and settings, without your names, for a GitHub issue.	Journaux et réglages
 Report copied	Rapport copié
 Report saved	Rapport enregistré
 Report saved: {}	Rapport enregistré : {}
-Save to Desktop	Enregistrer sur le Bureau
 FPS counter	Compteur d'images
-The frame rate in a corner of the game (F3 in game).	Les images par seconde dans un coin du jeu (F3 en jeu).
+The frame rate in a corner of the game ({} in game).	Les images par seconde dans un coin du jeu ({} en jeu).
 Volume	Volume
-The game's volume (F3 in game).	Le volume du jeu (F3 en jeu).
+The game's volume ({} in game).	Le volume du jeu ({} en jeu).
 Portal sound	Son du portail
-The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	Les voix des pièges : un portail Traptanium les joue, sinon l'ordinateur (F3 en jeu).
+The traps' voices: a Traptanium portal plays them, else the device ({} in game).	Les voix des pièges : un portail Traptanium les joue, sinon l'appareil ({} en jeu).
 Portal sound output	Sortie du son du portail
-Where the computer plays the traps' voices, such as a controller's speaker.	Où l'ordinateur joue les voix des pièges, par exemple le haut-parleur d'une manette.
+Where the device plays the traps' voices, such as a controller's speaker.	Où l'appareil joue les voix des pièges, par exemple le haut-parleur d'une manette.
 Game sound	Son du jeu
 {} (not connected)	{} (non connecté)
 FSR 3	FSR 3
-AMD upscaling: faster, nearly as sharp (F3 in game).	Mise à l'échelle AMD : plus rapide, presque aussi net (F3 en jeu).
+AMD upscaling: faster, nearly as sharp ({} in game).	Mise à l'échelle AMD : plus rapide, presque aussi net ({} en jeu).
 FSR 3 quality	Qualité FSR 3
 Native AA is the sharpest, Ultra Performance the fastest.	AA natif est le plus net, Ultra Performance le plus rapide.
 Quality	Qualité
@@ -323,7 +322,7 @@ Balanced	Équilibré
 Performance	Performance
 Ultra Performance	Ultra Performance
 Frame generation	Génération d'images
-Doubles the frames shown; a little more input delay (F3 in game).	Double les images affichées ; un peu plus de latence (F3 en jeu).
+Doubles the frames shown; a little more input delay ({} in game).	Double les images affichées ; un peu plus de latence ({} en jeu).
 Speakers	Haut-parleurs
 Auto: 5.1 when the device has six channels.	Auto : 5.1 quand l'appareil a six canaux.
 Stereo	Stéréo
@@ -495,7 +494,7 @@ nothing yet	0 octet
 {} can't be used: {}	{} inutilisables : {}
 {} elapsed	Temps écoulé : {}
 {} gamepads connected.	{} manettes connectées.
-{} has no {} for this computer	{} n'a pas de {} pour cet ordinateur
+{} has no {} for this device	{} n'a pas de {} pour cet appareil
 {} is busy: try again when it is done	{} est occupé : réessayez quand il aura terminé
 {} of {}	{} sur {}
 {} settings	Réglages de {}
@@ -570,8 +569,8 @@ plays as {0} in {1}	joue comme {0} dans {1}
 Choose another	En choisir une autre
 Chrome	Chrome
 Clear search and filters	Effacer recherche et filtres
-Click: sheet · drag to a seat	Clic : fiche · glisser vers une place
-Click: put it on {}	Clic : la mettre sur {}
+Select: sheet · drag to a seat	Choisir : fiche · glisser vers une place
+Select: put it on {}	Choisir : la mettre sur {}
 Couldn't back it up	Sauvegarde impossible
 Couldn't create the figure	Création de la figurine impossible
 Couldn't delete it: 	Suppression impossible : 
@@ -968,7 +967,7 @@ Show the game	Afficher le jeu
 Stopping...	Arrêt en cours...
 Couldn't show the game window.	Impossible d’afficher la fenêtre du jeu.
 Virtual portal	Portail virtuel
-Or drop your .iso on this window. It stays on this computer.	Ou déposez votre .iso sur cette fenêtre. Il reste sur cet ordinateur.
+Or drop your .iso on this window. It stays on this device.	Ou déposez votre .iso sur cette fenêtre. Il reste sur cet appareil.
 You can set up your portal while you wait.	Vous pouvez préparer votre portail en attendant.
 Three steps	Trois étapes
 Choose your disc	Choisissez votre disque
@@ -1246,9 +1245,9 @@ Stats / Info	Stats / Infos
 Swap wheel	Roue de changement
 Game menu	Menu du jeu
 Hold to open the swap wheel.	Maintenez pour ouvrir la roue de changement.
-Press a button (Escape cancels).	Appuyez sur un bouton (Échap annule).
-Press two buttons in order (Escape cancels).	Appuyez sur deux boutons dans l’ordre (Échap annule).
-Press the second button (Escape cancels).	Appuyez sur le second bouton (Échap annule).
+Press a button, or wait to cancel.	Appuyez sur un bouton, ou attendez pour annuler.
+Press two buttons in order, or wait to cancel.	Appuyez sur deux boutons dans l’ordre, ou attendez pour annuler.
+Press the second button, or wait to cancel.	Appuyez sur le second bouton, ou attendez pour annuler.
 This button is used by another action	Ce bouton est utilisé par une autre action
 Hold to reset the controller buttons for all games.	Maintenez pour réinitialiser les boutons de tous les jeux.
 Toy Box in the game: {}, or {} on a controller.	Toy Box en jeu : {}, ou {} sur la manette.
@@ -1342,14 +1341,14 @@ Not ready	Pas prêt
 On the game's page, in place of PLAY.	Sur la page du jeu, à la place de JOUER.
 On your portal	Sur votre portail
 On their portal	Sur son portail
-Online play needs the same edition of the disc on both computers, for example both USA.	Pour jouer en ligne, les deux ordinateurs doivent utiliser la même édition du disque, par exemple USA pour les deux.
+Online play needs the same edition of the disc on both devices, for example both USA.	Pour jouer en ligne, les deux appareils doivent utiliser la même édition du disque, par exemple USA pour les deux.
 Open my router automatically	Ouvrir ma box automatiquement
 Open my router automatically asks your router with UPnP or NAT-PMP.	« Ouvrir ma box automatiquement » envoie une demande à votre box avec UPnP ou NAT-PMP.
 Open or join a room again to play.	Ouvrez ou rejoignez à nouveau un salon pour jouer.
 Open the Online tab	Ouvrir l'onglet En ligne
 Paste it below	Collez-le ci-dessous
 Play with a friend on another system. Not tested yet: both must turn it on.	Jouez avec un ami sur un autre système. Pas encore testé : vous devez tous les deux activer cette option.
-Play with a friend over the internet, each on your own computer.	Jouez avec un ami sur Internet, chacun sur son ordinateur.
+Play with a friend over the internet, each on your own device.	Jouez avec un ami sur Internet, chacun sur son appareil.
 Playing between systems isn't tested yet. To try it, both turn on Cross-platform sessions in the game's Online tab.	Le jeu entre systèmes n'est pas encore testé. Pour l'essayer, activez tous les deux « Parties entre systèmes » dans l'onglet En ligne du jeu.
 Press HOST A ROOM	Appuyez sur HÉBERGER UN SALON
 Press I'm ready when your figures are set.	Appuyez sur « Je suis prêt » quand vos figurines sont en place.
@@ -1376,7 +1375,7 @@ You both choose your figures and press I'm ready. Then you press Start.	Choisiss
 You both need this game with the same disc edition, and the same launcher version.	Vous devez tous les deux avoir ce jeu avec la même édition du disque et la même version du launcher.
 You chose different games	Vous avez choisi des jeux différents
 You play on different systems	Vous jouez sur des systèmes différents
-You play on this computer. To play with a friend over the internet, choose Host to open a room for them, or Join to enter theirs.	Vous jouez sur cet ordinateur. Pour jouer avec un ami sur Internet, choisissez Héberger pour lui ouvrir un salon, ou Rejoindre pour entrer dans le sien.
+You play on this device. To play with a friend over the internet, choose Host to open a room for them, or Join to enter theirs.	Vous jouez sur cet appareil. Pour jouer avec un ami sur Internet, choisissez Héberger pour lui ouvrir un salon, ou Rejoindre pour entrer dans le sien.
 You: {}	Vous : {}
 Your discs aren't the same edition	Vos disques ne sont pas de la même édition
 Your friend joins	Votre ami rejoint le salon
@@ -1444,17 +1443,17 @@ This room code is wrong or old: ask your friend to copy it again.	Ce code de sal
 Wrong room code	Code de salon incorrect
 Your friend opens a room and sends you its code.	Votre ami ouvre un salon et vous envoie son code.
 Your game stopped during the session. Play together again from where you saved.	Votre jeu s'est arrêté pendant la session. Rejouez ensemble depuis votre dernière sauvegarde.
-{}'s PC played this game at about {} FPS: the session will go at that pace.	Le PC de {} a joué à ce jeu à environ {} FPS : la session ira à ce rythme.
+{}'s device played this game at about {} FPS: the session will go at that pace.	L'appareil de {} a joué à ce jeu à environ {} FPS : la session ira à ce rythme.
 This connection is very slow: the game will be slow to answer your buttons.	Cette connexion est très lente : le jeu répondra lentement à vos boutons.
-Your PC played this game at about {} FPS: the session will go at that pace.	Votre PC a joué à ce jeu à environ {} FPS : la session ira à ce rythme.
+Your device played this game at about {} FPS: the session will go at that pace.	Votre appareil a joué à ce jeu à environ {} FPS : la session ira à ce rythme.
 Perfect	Parfaite
 Playable	Jouable
 Very slow	Très lente
 Testing the connection with your friend...	Test de la connexion avec votre ami...
 The round trip varies by {} ms: the input delay grows to absorb it.	Le temps d'aller-retour varie de {} ms : le retard des commandes augmente pour l'absorber.
 
-If your router refuses, open (forward) port {} for UDP to this computer in your router's settings.	Si votre box refuse, ouvrez (redirigez) le port {} pour UDP vers cet ordinateur dans les réglages de votre box.
-Open port {} (UDP) to this computer in your router's settings: search the web for your router's name and "port forwarding".	Ouvrez le port {} (UDP) vers cet ordinateur dans les réglages de votre box : cherchez sur le web le nom de votre box et « redirection de port ».
+If your router refuses, open (forward) port {} for UDP to this device in your router's settings.	Si votre box refuse, ouvrez (redirigez) le port {} pour UDP vers cet appareil dans les réglages de votre box.
+Open port {} (UDP) to this device in your router's settings: search the web for your router's name and "port forwarding".	Ouvrez le port {} (UDP) vers cet appareil dans les réglages de votre box : cherchez sur le web le nom de votre box et « redirection de port ».
 The room uses port {}, for UDP.	Le salon utilise le port {}, pour UDP.
 Trying to reach your friend's room...	Connexion au salon de votre ami...
 
@@ -1476,7 +1475,7 @@ The room code changed: copy it again.	Le code du salon a changé : copiez-le à
 No open port? Both of you can join one virtual network (Radmin VPN, ZeroTier or Tailscale): this code then holds it by itself.	Pas de port ouvert ? Rejoignez tous deux le même réseau virtuel (Radmin VPN, ZeroTier ou Tailscale) : ce code l'inclut alors automatiquement.
 Tunnel address	Adresse du tunnel
 A tunnel such as playit.gg gives an address and a port: enter them here and the room code holds them too.	Un tunnel comme playit.gg fournit une adresse et un port : saisissez-les ici pour les ajouter au code du salon.
-During the session, change figures in the game (F3 > Toy Box).	Pendant la session, changez les figurines dans le jeu (F3 > Toy Box).
+During the session, change figures in the game ({} > Toy Box).	Pendant la session, changez les figurines dans le jeu ({} > Toy Box).
 The room closed: choose your disc image again	Le salon est fermé : choisissez à nouveau votre image disque
 Your friend left the room.	Votre ami a quitté le salon.
 
@@ -1506,7 +1505,7 @@ This disc edition isn't supported yet. Choose another edition.	Cette édition n'
 Your own copy, as an .rvz	Votre exemplaire au format .rvz
 Wii disc image (.rvz)	Image de disque Wii (.rvz)
 Xbox 360 disc image (.iso)	Image de disque Xbox 360 (.iso)
-Or drop your .rvz on this window. It stays on this computer.	Ou déposez votre .rvz sur cette fenêtre. Il reste sur cet ordinateur.
+Or drop your .rvz on this window. It stays on this device.	Ou déposez votre .rvz sur cette fenêtre. Il reste sur cet appareil.
 Search {} figure	Rechercher parmi {} figurine
 Search {} figures	Rechercher parmi {} figurines
 Back to the common setting	Reprendre le réglage commun
@@ -1537,7 +1536,7 @@ That file is not a disc the launcher can use	Ce fichier n'est pas un disque que 
 
 # Collection: select mode (several figures reset or deleted at once)
 Pick several figures to reset or delete them	Choisir plusieurs figurines à remettre à neuf ou à supprimer
-Click: tick · Shift-click: tick a range	Clic : cocher · Maj-clic : cocher une plage
+Select: tick · Shift-click: tick a range	Choisir : cocher · Maj-clic : cocher une plage
 Done	Terminé
 Tick	Cocher
 Picked: {} ({} hidden)	Choisies : {} ({} masquées)
@@ -1591,3 +1590,9 @@ Stick	Stick
 Floating: it appears where your thumb lands.	Flottant : il apparaît là où vous posez le pouce.
 Floating	Flottant
 Fixed	Fixe
+Choose your .iso.	Choisissez votre .iso.
+Choose your .iso. It stays on this device.	Choisissez votre .iso. Il reste sur cet appareil.
+Choose your .rvz. It stays on this device.	Choisissez votre .rvz. Il reste sur cet appareil.
+No figures yet. Add one to start.	Aucune figurine. Ajoutez-en une pour commencer.
+Select: tick	Choisir : cocher
+game menu	menu du jeu

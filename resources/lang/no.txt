@@ -62,7 +62,7 @@ All games are updated	Alle spill er oppdatert
 All types	Alle typer
 Also delete my saves and my figures	Slett også lagringene og figurene mine
 Alternate deco	Alternativ dekor
-AMD upscaling: faster, nearly as sharp (F3 in game).	AMD-oppskalering: raskere, nesten like skarp (F3 i spillet).
+AMD upscaling: faster, nearly as sharp ({} in game).	AMD-oppskalering: raskere, nesten like skarp ({} i spillet).
 An antivirus often does this: it may have put the file in quarantine. Restore it from the antivirus's quarantine, or add an exclusion for this folder:	Et antivirusprogram gjør ofte dette: det kan ha lagt filen i karantene. Gjenopprett den fra antivirusprogrammets karantene, eller legg til et unntak for denne mappen:
 And 1 other file.	og 1 annen fil.
 And {} other files.	og {} andre filer.
@@ -115,7 +115,7 @@ Before you beat the game. Your save is untouched.	Før du fullførte spillet. La
 Blank figures from old versions. Tidy trashes them.	Tomme figurer fra gamle versjoner. Rydd flytter dem til papirkurven.
 Bottom file	Fil for underdel
 Brake / Reverse (vehicle)	Brems / Rygg (kjøretøy)
-Builds the game on your PC: about {} min, {} GB, internet needed once.	Bygger spillet på PC-en din: ca. {} min, {} GB, trenger internett én gang.
+Builds the game on your device: about {} min, {} GB, internet needed once.	Bygger spillet på enheten din: ca. {} min, {} GB, trenger internett én gang.
 Built for this disc.	Bygget for denne platen.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Laget med SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit og Bungee. MIT-lisensiert.
 Button glyphs	Knappesymboler
@@ -181,8 +181,8 @@ Clear search and filters	Fjern søk og filtre
 Clear the figures	Fjern figurene
 Click or turn the wheel	Klikk eller drei hjulet
 Click, then press a mouse button or turn the wheel (Escape cancels).	Klikk, og trykk deretter en museknapp eller drei hjulet (Escape avbryter).
-Click: put it on {}	Klikk: sett den på {}
-Click: sheet · drag to a seat	Klikk: ark · dra til en plass
+Select: put it on {}	Velg: sett den på {}
+Select: sheet · drag to a seat	Velg: ark · dra til en plass
 Close	Lukk
 Code	Kode
 Collection	Samling
@@ -539,7 +539,7 @@ Name	Navn
 Name (optional)	Navn (valgfritt)
 Name this toy	Gi denne figuren et navn
 Named: shown at the next start	Navngitt: vises ved neste start
-Native PC ports of Skylanders. No game code or art: it comes from your disc.	Native PC-porter av Skylanders. Ingen spillkode eller grafikk: alt kommer fra platen din.
+Native ports of Skylanders. No game code or art: it comes from your disc.	Native porter av Skylanders. Ingen spillkode eller grafikk: alt kommer fra platen din.
 Needs newer game tools: reinstall the game to get them.	Krever nyere spillverktøy: installer spillet på nytt for å få dem.
 Needs your disc	Krever platen din
 Never	Aldri
@@ -614,7 +614,7 @@ Opens the Toy Box when the game asks for a figure.	Åpner Toy Box når spillet b
 Keep a copy of real toys	Behold en kopi av ekte figurer
 Play each toy you put on the portal later, without it.	Spill senere med hver figur du setter på portalen, uten den.
 A copy of your real toy. Changes here go to the toy the next time it is placed.	En kopi av den ekte figuren din. Endringer her går til figuren neste gang den settes på.
-Or drop your .iso on this window. It stays on this computer.	Eller slipp .iso-filen din på dette vinduet. Den blir på denne datamaskinen.
+Or drop your .iso on this window. It stays on this device.	Eller slipp .iso-filen din på dette vinduet. Den blir på denne enheten.
 Original resolution	Opprinnelig oppløsning
 Other	Annet
 Other files in the figures folder stay.	Andre filer i figurmappen blir liggende.
@@ -727,7 +727,6 @@ Same	Samme
 Same as text	Samme som tekst
 Save	Lagre
 Save as...	Lagre som...
-Save to Desktop	Lagre på skrivebordet
 Saved	Lagret
 Saved gamepad (not connected)	Lagret håndkontroll (ikke tilkoblet)
 Saves	Lagringer
@@ -818,7 +817,7 @@ The figure can't be read. Reopen it before saving.	Figuren kan ikke leses. Åpne
 The figure was kept, but its seat couldn't be restored.	Figuren ble beholdt, men plassen kunne ikke gjenopprettes.
 The figures on the portal when the game starts	Figurene på portalen når spillet starter
 The file stays where it is.	Filen blir liggende der den er.
-The frame rate in a corner of the game (F3 in game).	Bildefrekvensen i et hjørne av spillet (F3 i spillet).
+The frame rate in a corner of the game ({} in game).	Bildefrekvensen i et hjørne av spillet ({} i spillet).
 The game ({}) wasn't found next to Arkeyan Launcher.\n\nPut it in the same folder.	Fant ikke spillet ({}) ved siden av Arkeyan Launcher.\n\nLegg det i samme mappe.
 The game didn't finish the portal test.	Spillet fullførte ikke portaltesten.
 The game in one file: it plays without the launcher or the disc image.	Spillet i én fil: det kan spilles uten launcheren eller diskbildet.
@@ -833,7 +832,7 @@ The game tools are incomplete.	Spillverktøyene er ufullstendige.
 The game tools are missing a file: {}	Spillverktøyene mangler en fil: {}
 The game tools are repaired	Spillverktøyene er reparert
 The game uses the disc image instead.	Spillet bruker diskbildet i stedet.
-The game's volume (F3 in game).	Spillets volum (F3 i spillet).
+The game's volume ({} in game).	Spillets volum ({} i spillet).
 The install stops and can resume later.	Installasjonen stopper og kan fortsette senere.
 The installer couldn't start.	Installasjonsprogrammet kunne ikke starte.
 The installer stopped before the game was built.	Installasjonsprogrammet stoppet før spillet var bygget.
@@ -845,9 +844,9 @@ The portal can't be opened: using the virtual portal.	Portalen kan ikke åpnes: 
 The portal test took too long and was stopped.	Portaltesten tok for lang tid og ble stoppet.
 The release {} has no {}	Utgivelsen {} har ingen {}
 The test failed	Testen mislyktes
-The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	Fellenes stemmer: en Traptanium-portal spiller dem av, ellers datamaskinen (F3 i spillet).
+The traps' voices: a Traptanium portal plays them, else the device ({} in game).	Fellenes stemmer: en Traptanium-portal spiller dem av, ellers enheten ({} i spillet).
 Portal sound output	Utgang for portallyd
-Where the computer plays the traps' voices, such as a controller's speaker.	Hvor datamaskinen spiller av fellenes stemmer, for eksempel en kontrollers høyttaler.
+Where the device plays the traps' voices, such as a controller's speaker.	Hvor enheten spiller av fellenes stemmer, for eksempel en kontrollers høyttaler.
 Game sound	Spillets lyd
 {} (not connected)	{} (ikke tilkoblet)
 The trash is empty.	Papirkurven er tom.
@@ -894,7 +893,7 @@ Each game's menu theme, on its page.	Hvert spills menytema, på siden til spille
 Type	Type
 Ultra Performance	Ultraytelse
 Frame generation	Bildegenerering
-Doubles the frames shown; a little more input delay (F3 in game).	Dobler bildene som vises; litt mer forsinkelse (F3 i spillet).
+Doubles the frames shown; a little more input delay ({} in game).	Dobler bildene som vises; litt mer forsinkelse ({} i spillet).
 UPDATE	OPPDATER
 UPDATING THE GAME	OPPDATERER SPILLET
 UPDATING...	OPPDATERER...
@@ -1043,7 +1042,7 @@ yesterday	i går
 {} gamepads connected.	{} håndkontroller tilkoblet.
 {} gold	{} gull
 {} h {:02} min	{} t {:02} min
-{} has no {} for this computer	{} har ingen {} for denne datamaskinen
+{} has no {} for this device	{} har ingen {} for denne enheten
 {} is a disc image: it stays.	{} er et diskbilde: det blir liggende.
 {} is a link: it stays.	{} er en lenke: den blir liggende.
 {} is busy: try again when it is done	{} er opptatt: prøv igjen når den er ferdig
@@ -1217,9 +1216,9 @@ Stats / Info	Statistikk / Info
 Swap wheel	Byttehjul
 Game menu	Spillmeny
 Hold to open the swap wheel.	Hold inne for å åpne byttehjulet.
-Press a button (Escape cancels).	Trykk på en knapp (Escape avbryter).
-Press two buttons in order (Escape cancels).	Trykk på to knapper i rekkefølge (Escape avbryter).
-Press the second button (Escape cancels).	Trykk på den andre knappen (Escape avbryter).
+Press a button, or wait to cancel.	Trykk på en knapp, eller vent for å avbryte.
+Press two buttons in order, or wait to cancel.	Trykk på to knapper i rekkefølge, eller vent for å avbryte.
+Press the second button, or wait to cancel.	Trykk på den andre knappen, eller vent for å avbryte.
 This button is used by another action	En annen handling bruker denne knappen
 Hold to reset the controller buttons for all games.	Hold inne for å tilbakestille kontrollerknappene for alle spill.
 Toy Box in the game: {}, or {} on a controller.	Toy Box i spillet: {} eller {} på en håndkontroll.
@@ -1313,14 +1312,14 @@ Not ready	Ikke klar
 On the game's page, in place of PLAY.	På spillets side, i stedet for SPILL.
 On your portal	På portalen din
 On their portal	På portalen deres
-Online play needs the same edition of the disc on both computers, for example both USA.	Nettspill krever samme plateutgave på begge datamaskinene, for eksempel USA på begge.
+Online play needs the same edition of the disc on both devices, for example both USA.	Nettspill krever samme plateutgave på begge enhetene, for eksempel USA på begge.
 Open my router automatically	Åpne ruteren min automatisk
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Åpne ruteren min automatisk" sender en forespørsel til ruteren med UPnP eller NAT-PMP.
 Open or join a room again to play.	Åpne eller bli med i et rom igjen for å spille.
 Open the Online tab	Åpne fanen På nett
 Paste it below	Lim den inn nedenfor
 Play with a friend on another system. Not tested yet: both must turn it on.	Spill med en venn på et annet system. Ikke testet ennå: begge må slå det på.
-Play with a friend over the internet, each on your own computer.	Spill med en venn over internett, på hver deres datamaskin.
+Play with a friend over the internet, each on your own device.	Spill med en venn over internett, på hver deres enhet.
 Playing between systems isn't tested yet. To try it, both turn on Cross-platform sessions in the game's Online tab.	Spill mellom systemer er ikke testet ennå. For å prøve må begge slå på "Spill mellom systemer" i spillets På nett-fane.
 Press HOST A ROOM	Trykk på VÆR VERT FOR ET ROM
 Press I'm ready when your figures are set.	Trykk på "Jeg er klar" når figurene dine er på plass.
@@ -1347,7 +1346,7 @@ You both choose your figures and press I'm ready. Then you press Start.	Dere vel
 You both need this game with the same disc edition, and the same launcher version.	Dere trenger begge dette spillet med samme plateutgave og samme versjon av startprogrammet.
 You chose different games	Dere valgte ulike spill
 You play on different systems	Dere spiller på ulike systemer
-You play on this computer. To play with a friend over the internet, choose Host to open a room for them, or Join to enter theirs.	Du spiller på denne datamaskinen. For å spille med en venn over internett velger du Vær vert for å åpne et rom for vennen din, eller Bli med for å gå inn i vennens rom.
+You play on this device. To play with a friend over the internet, choose Host to open a room for them, or Join to enter theirs.	Du spiller på denne enheten. For å spille med en venn over internett velger du Vær vert for å åpne et rom for vennen din, eller Bli med for å gå inn i vennens rom.
 You: {}	Du: {}
 Your discs aren't the same edition	Platene deres er ulike utgaver
 Your friend joins	Vennen din blir med
@@ -1415,17 +1414,17 @@ This room code is wrong or old: ask your friend to copy it again.	Denne romkoden
 Wrong room code	Feil romkode
 Your friend opens a room and sends you its code.	Vennen din åpner et rom og sender deg koden.
 Your game stopped during the session. Play together again from where you saved.	Spillet ditt stoppet under økten. Spill sammen igjen fra der dere lagret.
-{}'s PC played this game at about {} FPS: the session will go at that pace.	PC-en til {} kjørte spillet i omtrent {} FPS: økten går i det tempoet.
+{}'s device played this game at about {} FPS: the session will go at that pace.	Enheten til {} kjørte spillet i omtrent {} FPS: økten går i det tempoet.
 This connection is very slow: the game will be slow to answer your buttons.	Denne tilkoblingen er svært treg: spillet svarer tregt på knappene dine.
-Your PC played this game at about {} FPS: the session will go at that pace.	PC-en din kjørte spillet i omtrent {} FPS: økten går i det tempoet.
+Your device played this game at about {} FPS: the session will go at that pace.	Enheten din kjørte spillet i omtrent {} FPS: økten går i det tempoet.
 Perfect	Perfekt
 Playable	Spillbar
 Very slow	Svært treg
 Testing the connection with your friend...	Tester tilkoblingen til vennen din...
 The round trip varies by {} ms: the input delay grows to absorb it.	Svartiden varierer med {} ms: kontrollforsinkelsen øker for å jevne det ut.
 
-If your router refuses, open (forward) port {} for UDP to this computer in your router's settings.	Hvis ruteren nekter, åpne (videresend) port {} for UDP til denne datamaskinen i ruterens innstillinger.
-Open port {} (UDP) to this computer in your router's settings: search the web for your router's name and "port forwarding".	Åpne port {} (UDP) til denne datamaskinen i ruterens innstillinger: søk på nettet etter ruterens navn og "port forwarding".
+If your router refuses, open (forward) port {} for UDP to this device in your router's settings.	Hvis ruteren nekter, åpne (videresend) port {} for UDP til denne enheten i ruterens innstillinger.
+Open port {} (UDP) to this device in your router's settings: search the web for your router's name and "port forwarding".	Åpne port {} (UDP) til denne enheten i ruterens innstillinger: søk på nettet etter ruterens navn og "port forwarding".
 The room uses port {}, for UDP.	Rommet bruker port {} for UDP.
 Trying to reach your friend's room...	Prøver å nå rommet til vennen din...
 
@@ -1447,7 +1446,7 @@ The room code changed: copy it again.	Romkoden er endret: kopier den på nytt.
 No open port? Both of you can join one virtual network (Radmin VPN, ZeroTier or Tailscale): this code then holds it by itself.	Ingen åpen port? Dere kan begge koble dere til ett virtuelt nettverk (Radmin VPN, ZeroTier eller Tailscale): koden tar det da med automatisk.
 Tunnel address	Tunneladresse
 A tunnel such as playit.gg gives an address and a port: enter them here and the room code holds them too.	En tunnel som playit.gg gir en adresse og en port: skriv dem inn her, så tar romkoden dem med også.
-During the session, change figures in the game (F3 > Toy Box).	Bytt figurer i spillet under økten (F3 > Toy Box).
+During the session, change figures in the game ({} > Toy Box).	Bytt figurer i spillet under økten ({} > Toy Box).
 The room closed: choose your disc image again	Rommet ble lukket: velg diskavbildningen din på nytt
 Your friend left the room.	Vennen din forlot rommet.
 
@@ -1477,7 +1476,7 @@ This disc edition isn't supported yet. Choose another edition.	Denne utgaven st�
 Your own copy, as an .rvz	Din egen kopi som .rvz
 Wii disc image (.rvz)	Wii-platebilde (.rvz)
 Xbox 360 disc image (.iso)	Xbox 360-platebilde (.iso)
-Or drop your .rvz on this window. It stays on this computer.	Eller dra .rvz-filen til dette vinduet. Den blir på denne datamaskinen.
+Or drop your .rvz on this window. It stays on this device.	Eller dra .rvz-filen til dette vinduet. Den blir på denne enheten.
 Search {} figure	Søk i {} figur
 Search {} figures	Søk i {} figurer
 Back to the common setting	Tilbake til den felles innstillingen
@@ -1508,7 +1507,7 @@ That file is not a disc the launcher can use	Den filen er ikke en plate launcher
 
 # Collection: select mode (several figures reset or deleted at once)
 Pick several figures to reset or delete them	Velg flere figurer som skal tilbakestilles eller slettes
-Click: tick · Shift-click: tick a range	Klikk: huk av · Skift-klikk: huk av et område
+Select: tick · Shift-click: tick a range	Velg: huk av · Skift-klikk: huk av et område
 Done	Ferdig
 Tick	Huk av
 Picked: {} ({} hidden)	Valgt: {} ({} skjult)
@@ -1562,3 +1561,9 @@ Stick	Spak
 Floating: it appears where your thumb lands.	Flytende: vises der tommelen treffer skjermen.
 Floating	Flytende
 Fixed	Fast
+Choose your .iso.	Velg .iso-filen din.
+Choose your .iso. It stays on this device.	Velg .iso-filen din. Den blir på denne enheten.
+Choose your .rvz. It stays on this device.	Velg .rvz-filen din. Den blir på denne enheten.
+No figures yet. Add one to start.	Ingen figurer ennå. Legg til en for å starte.
+Select: tick	Velg: huk av
+game menu	spillmeny

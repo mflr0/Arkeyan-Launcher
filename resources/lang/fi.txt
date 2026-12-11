@@ -62,7 +62,7 @@ All games are updated	Kaikki pelit on päivitetty
 All types	Kaikki tyypit
 Also delete my saves and my figures	Poista myös tallennukseni ja hahmoni
 Alternate deco	Toinen väritys
-AMD upscaling: faster, nearly as sharp (F3 in game).	AMD-skaalaus: nopeampi, lähes yhtä terävä (F3 pelissä).
+AMD upscaling: faster, nearly as sharp ({} in game).	AMD-skaalaus: nopeampi, lähes yhtä terävä ({} pelissä).
 An antivirus often does this: it may have put the file in quarantine. Restore it from the antivirus's quarantine, or add an exclusion for this folder:	Virustorjunta tekee tämän usein: se on voinut siirtää tiedoston karanteeniin. Palauta tiedosto virustorjunnan karanteenista tai lisää tämä kansio poissulkemisiin:
 And 1 other file.	Lisäksi 1 muu tiedosto.
 And {} other files.	Lisäksi {} muuta tiedostoa.
@@ -115,7 +115,7 @@ Before you beat the game. Your save is untouched.	Ennen pelin läpäisyä. Talle
 Blank figures from old versions. Tidy trashes them.	Vanhojen versioiden tyhjiä hahmoja. Siivous siirtää ne roskakoriin.
 Bottom file	Alaosan tiedosto
 Brake / Reverse (vehicle)	Jarruta / Peruuta (ajoneuvo)
-Builds the game on your PC: about {} min, {} GB, internet needed once.	Rakentaa pelin koneellesi: noin {} min, {} Gt, verkkoyhteys tarvitaan kerran.
+Builds the game on your device: about {} min, {} GB, internet needed once.	Rakentaa pelin laitteellesi: noin {} min, {} Gt, verkkoyhteys tarvitaan kerran.
 Built for this disc.	Tehty tälle levylle.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Tehty näillä: SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit ja Bungee. MIT-lisenssi.
 Button glyphs	Painikekuvakkeet
@@ -181,8 +181,8 @@ Clear search and filters	Tyhjennä haku ja suodattimet
 Clear the figures	Poista hahmot
 Click or turn the wheel	Klikkaa tai pyöritä rullaa
 Click, then press a mouse button or turn the wheel (Escape cancels).	Klikkaa ja paina hiiren painiketta tai pyöritä rullaa (Escape peruu).
-Click: put it on {}	Klikkaa: aseta paikalle {}
-Click: sheet · drag to a seat	Klikkaa: kortti · vedä paikkaan
+Select: put it on {}	Valitse: aseta paikalle {}
+Select: sheet · drag to a seat	Valitse: kortti · vedä paikkaan
 Close	Sulje
 Code	Koodi
 Collection	Kokoelma
@@ -539,7 +539,7 @@ Name	Nimi
 Name (optional)	Nimi (valinnainen)
 Name this toy	Nimeä tämä lelu
 Named: shown at the next start	Nimetty: näkyy seuraavassa käynnistyksessä
-Native PC ports of Skylanders. No game code or art: it comes from your disc.	Skylandersin natiivit PC-portit. Ei pelikoodia eikä grafiikkaa: ne tulevat levyltäsi.
+Native ports of Skylanders. No game code or art: it comes from your disc.	Skylandersin natiivit portit. Ei pelikoodia eikä grafiikkaa: ne tulevat levyltäsi.
 Needs newer game tools: reinstall the game to get them.	Tarvitsee uudemmat pelityökalut: asenna peli uudelleen, niin saat ne.
 Needs your disc	Tarvitsee levysi
 Never	Ei koskaan
@@ -614,7 +614,7 @@ Opens the Toy Box when the game asks for a figure.	Avaa Toy Boxin, kun peli pyyt
 Keep a copy of real toys	Säilytä kopio oikeista hahmoista
 Play each toy you put on the portal later, without it.	Pelaa myöhemmin jokaisella portaalille asettamallasi hahmolla ilman sitä.
 A copy of your real toy. Changes here go to the toy the next time it is placed.	Kopio oikeasta hahmostasi. Täällä tehdyt muutokset siirtyvät hahmoon, kun asetat sen seuraavan kerran.
-Or drop your .iso on this window. It stays on this computer.	Tai pudota .iso-tiedostosi tähän ikkunaan. Se pysyy tällä tietokoneella.
+Or drop your .iso on this window. It stays on this device.	Tai pudota .iso-tiedostosi tähän ikkunaan. Se pysyy tällä laitteella.
 Original resolution	Alkuperäinen resoluutio
 Other	Muu
 Other files in the figures folder stay.	Hahmokansion muut tiedostot säilyvät.
@@ -727,7 +727,6 @@ Same	Sama
 Same as text	Sama kuin teksti
 Save	Tallenna
 Save as...	Tallenna nimellä...
-Save to Desktop	Tallenna työpöydälle
 Saved	Tallennettu
 Saved gamepad (not connected)	Tallennettu peliohjain (ei kytketty)
 Saves	Tallennukset
@@ -818,7 +817,7 @@ The figure can't be read. Reopen it before saving.	Hahmoa ei voi lukea. Avaa se 
 The figure was kept, but its seat couldn't be restored.	Hahmo säilytettiin, mutta sen paikkaa ei voitu palauttaa.
 The figures on the portal when the game starts	Portaalissa pelin alkaessa olevat hahmot
 The file stays where it is.	Tiedosto pysyy paikallaan.
-The frame rate in a corner of the game (F3 in game).	Kuvataajuus pelin nurkassa (F3 pelissä).
+The frame rate in a corner of the game ({} in game).	Kuvataajuus pelin nurkassa ({} pelissä).
 The game ({}) wasn't found next to Arkeyan Launcher.\n\nPut it in the same folder.	Peliä ({}) ei löytynyt samasta kansiosta kuin Arkeyan Launcher.\n\nLaita se samaan kansioon.
 The game didn't finish the portal test.	Peli ei suorittanut portaalitestiä loppuun.
 The game in one file: it plays without the launcher or the disc image.	Peli yhdessä tiedostossa: se toimii ilman käynnistintä tai levykuvaa.
@@ -833,7 +832,7 @@ The game tools are incomplete.	Pelityökalut ovat vajaat.
 The game tools are missing a file: {}	Pelityökaluista puuttuu tiedosto: {}
 The game tools are repaired	Pelityökalut korjattu
 The game uses the disc image instead.	Peli käyttää sen sijaan levykuvaa.
-The game's volume (F3 in game).	Pelin äänenvoimakkuus (F3 pelissä).
+The game's volume ({} in game).	Pelin äänenvoimakkuus ({} pelissä).
 The install stops and can resume later.	Asennus pysähtyy, ja sitä voi jatkaa myöhemmin.
 The installer couldn't start.	Asennusohjelma ei käynnistynyt.
 The installer stopped before the game was built.	Asennusohjelma pysähtyi ennen kuin peli oli rakennettu.
@@ -845,9 +844,9 @@ The portal can't be opened: using the virtual portal.	Portaalia ei voi avata: k�
 The portal test took too long and was stopped.	Portaalitesti kesti liian kauan ja se pysäytettiin.
 The release {} has no {}	Julkaisussa {} ei ole kohdetta {}
 The test failed	Testi epäonnistui
-The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	Ansojen äänet: Traptanium-portaali toistaa ne, muuten tietokone (F3 pelissä).
+The traps' voices: a Traptanium portal plays them, else the device ({} in game).	Ansojen äänet: Traptanium-portaali toistaa ne, muuten laite ({} pelissä).
 Portal sound output	Portaalin äänen ulostulo
-Where the computer plays the traps' voices, such as a controller's speaker.	Missä tietokone toistaa ansojen äänet, esimerkiksi ohjaimen kaiuttimessa.
+Where the device plays the traps' voices, such as a controller's speaker.	Missä laite toistaa ansojen äänet, esimerkiksi ohjaimen kaiuttimessa.
 Game sound	Pelin ääni
 {} (not connected)	{} (ei kytketty)
 The trash is empty.	Roskakori on tyhjä.
@@ -894,7 +893,7 @@ Each game's menu theme, on its page.	Kunkin pelin valikkoteema sen sivulla.
 Type	Tyyppi
 Ultra Performance	Ultrasuorituskyky
 Frame generation	Kehysten luonti
-Doubles the frames shown; a little more input delay (F3 in game).	Kaksinkertaistaa näytetyt kuvat; hieman enemmän viivettä (F3 pelissä).
+Doubles the frames shown; a little more input delay ({} in game).	Kaksinkertaistaa näytetyt kuvat; hieman enemmän viivettä ({} pelissä).
 UPDATE	PÄIVITÄ
 UPDATING THE GAME	PÄIVITETÄÄN PELIÄ
 UPDATING...	PÄIVITETÄÄN...
@@ -1043,7 +1042,7 @@ yesterday	eilen
 {} gamepads connected.	{} peliohjainta kytkettynä.
 {} gold	{} kultaa
 {} h {:02} min	{} h {:02} min
-{} has no {} for this computer	{}: ei ole {} tälle tietokoneelle
+{} has no {} for this device	{}: ei ole {} tälle laitteelle
 {} is a disc image: it stays.	{} on levykuva: se pysyy.
 {} is a link: it stays.	{} on linkki: se pysyy.
 {} is busy: try again when it is done	{} on varattu: yritä uudelleen, kun se on valmis
@@ -1217,9 +1216,9 @@ Stats / Info	Tilastot / Tiedot
 Swap wheel	Vaihtopyörä
 Game menu	Pelivalikko
 Hold to open the swap wheel.	Avaa vaihtopyörä pitämällä painettuna.
-Press a button (Escape cancels).	Paina painiketta (Escape peruu).
-Press two buttons in order (Escape cancels).	Paina kahta painiketta järjestyksessä (Escape peruu).
-Press the second button (Escape cancels).	Paina toista painiketta (Escape peruu).
+Press a button, or wait to cancel.	Paina painiketta tai peru odottamalla.
+Press two buttons in order, or wait to cancel.	Paina kahta painiketta järjestyksessä tai peru odottamalla.
+Press the second button, or wait to cancel.	Paina toista painiketta tai peru odottamalla.
 This button is used by another action	Toinen toiminto käyttää tätä painiketta
 Hold to reset the controller buttons for all games.	Palauta kaikkien pelien ohjainpainikkeet pitämällä painettuna.
 Toy Box in the game: {}, or {} on a controller.	Toy Box pelissä: {} tai {} ohjaimella.
@@ -1313,14 +1312,14 @@ Not ready	Ei valmis
 On the game's page, in place of PLAY.	Pelin sivulla PELAA-painikkeen tilalla.
 On your portal	Portaalissasi
 On their portal	Toisen portaalissa
-Online play needs the same edition of the disc on both computers, for example both USA.	Verkkopeli vaatii saman levyversion molemmilla tietokoneilla, esimerkiksi molemmilla USA.
+Online play needs the same edition of the disc on both devices, for example both USA.	Verkkopeli vaatii saman levyversion molemmilla laitteilla, esimerkiksi molemmilla USA.
 Open my router automatically	Avaa reitittimeni automaattisesti
 Open my router automatically asks your router with UPnP or NAT-PMP.	"Avaa reitittimeni automaattisesti" lähettää reitittimellesi pyynnön UPnP- tai NAT-PMP-protokollalla.
 Open or join a room again to play.	Avaa huone tai liity huoneeseen uudelleen pelataksesi.
 Open the Online tab	Avaa Verkossa-välilehti
 Paste it below	Liitä se alle
 Play with a friend on another system. Not tested yet: both must turn it on.	Pelaa ystävän kanssa eri järjestelmällä. Ei vielä testattu: molempien on otettava tämä käyttöön.
-Play with a friend over the internet, each on your own computer.	Pelaa ystävän kanssa internetin kautta, kumpikin omalla tietokoneellaan.
+Play with a friend over the internet, each on your own device.	Pelaa ystävän kanssa internetin kautta, kumpikin omalla laitteellaan.
 Playing between systems isn't tested yet. To try it, both turn on Cross-platform sessions in the game's Online tab.	Pelejä eri järjestelmien välillä ei ole vielä testattu. Kokeillaksenne ottakaa molemmat "Pelit eri järjestelmien välillä" käyttöön pelin Verkossa-välilehdellä.
 Press HOST A ROOM	Paina ISÄNNÖI HUONETTA
 Press I'm ready when your figures are set.	Paina "Olen valmis", kun hahmosi ovat paikoillaan.
@@ -1347,7 +1346,7 @@ You both choose your figures and press I'm ready. Then you press Start.	Valitset
 You both need this game with the same disc edition, and the same launcher version.	Molemmilla on oltava tämä peli samalla levyversiolla ja sama käynnistysohjelman versio.
 You chose different games	Valitsitte eri pelit
 You play on different systems	Pelaatte eri järjestelmillä
-You play on this computer. To play with a friend over the internet, choose Host to open a room for them, or Join to enter theirs.	Pelaat tällä tietokoneella. Jos haluat pelata ystäväsi kanssa internetin kautta, valitse Isännöi avataksesi hänelle huoneen tai Liity mennäksesi hänen huoneeseensa.
+You play on this device. To play with a friend over the internet, choose Host to open a room for them, or Join to enter theirs.	Pelaat tällä laitteella. Jos haluat pelata ystäväsi kanssa internetin kautta, valitse Isännöi avataksesi hänelle huoneen tai Liity mennäksesi hänen huoneeseensa.
 You: {}	Sinä: {}
 Your discs aren't the same edition	Levynne eivät ole samaa versiota
 Your friend joins	Ystäväsi liittyy
@@ -1415,17 +1414,17 @@ This room code is wrong or old: ask your friend to copy it again.	Tämä huoneko
 Wrong room code	Väärä huonekoodi
 Your friend opens a room and sends you its code.	Ystäväsi avaa huoneen ja lähettää sinulle sen koodin.
 Your game stopped during the session. Play together again from where you saved.	Pelisi pysähtyi istunnon aikana. Pelatkaa taas yhdessä viimeisimmästä tallennuksesta.
-{}'s PC played this game at about {} FPS: the session will go at that pace.	Pelaajan {} PC pyöritti peliä noin {} FPS:n nopeudella: istunto etenee sillä tahdilla.
+{}'s device played this game at about {} FPS: the session will go at that pace.	Pelaajan {} laite pyöritti peliä noin {} FPS:n nopeudella: istunto etenee sillä tahdilla.
 This connection is very slow: the game will be slow to answer your buttons.	Tämä yhteys on hyvin hidas: peli vastaa painikkeisiisi hitaasti.
-Your PC played this game at about {} FPS: the session will go at that pace.	PC:si pyöritti peliä noin {} FPS:n nopeudella: istunto etenee sillä tahdilla.
+Your device played this game at about {} FPS: the session will go at that pace.	Laitteesi pyöritti peliä noin {} FPS:n nopeudella: istunto etenee sillä tahdilla.
 Perfect	Täydellinen
 Playable	Pelattava
 Very slow	Hyvin hidas
 Testing the connection with your friend...	Testataan yhteyttä ystävääsi...
 The round trip varies by {} ms: the input delay grows to absorb it.	Vasteaika vaihtelee {} ms: ohjausviive kasvaa tasoittaakseen sen.
 
-If your router refuses, open (forward) port {} for UDP to this computer in your router's settings.	Jos reititin kieltäytyy, avaa (ohjaa) portti {} UDP-liikenteelle tähän tietokoneeseen reitittimen asetuksissa.
-Open port {} (UDP) to this computer in your router's settings: search the web for your router's name and "port forwarding".	Avaa portti {} (UDP) tähän tietokoneeseen reitittimen asetuksista: hae verkosta reitittimesi nimeä ja "port forwarding".
+If your router refuses, open (forward) port {} for UDP to this device in your router's settings.	Jos reititin kieltäytyy, avaa (ohjaa) portti {} UDP-liikenteelle tähän laitteeseen reitittimen asetuksissa.
+Open port {} (UDP) to this device in your router's settings: search the web for your router's name and "port forwarding".	Avaa portti {} (UDP) tähän laitteeseen reitittimen asetuksista: hae verkosta reitittimesi nimeä ja "port forwarding".
 The room uses port {}, for UDP.	Huone käyttää porttia {} UDP-liikenteelle.
 Trying to reach your friend's room...	Yritetään yhdistää ystäväsi huoneeseen...
 
@@ -1447,7 +1446,7 @@ The room code changed: copy it again.	Huonekoodi muuttui: kopioi se uudelleen.
 No open port? Both of you can join one virtual network (Radmin VPN, ZeroTier or Tailscale): this code then holds it by itself.	Ei avointa porttia? Voitte molemmat liittyä samaan virtuaaliverkkoon (Radmin VPN, ZeroTier tai Tailscale): koodi sisältää sen sitten automaattisesti.
 Tunnel address	Tunnelin osoite
 A tunnel such as playit.gg gives an address and a port: enter them here and the room code holds them too.	Tunneli, kuten playit.gg, antaa osoitteen ja portin: syötä ne tähän, niin huonekoodi sisältää nekin.
-During the session, change figures in the game (F3 > Toy Box).	Vaihda hahmoja istunnon aikana pelissä (F3 > Toy Box).
+During the session, change figures in the game ({} > Toy Box).	Vaihda hahmoja istunnon aikana pelissä ({} > Toy Box).
 The room closed: choose your disc image again	Huone suljettiin: valitse levykuvasi uudelleen
 Your friend left the room.	Ystäväsi poistui huoneesta.
 
@@ -1477,7 +1476,7 @@ This disc edition isn't supported yet. Choose another edition.	Tätä versiota e
 Your own copy, as an .rvz	Oma kopiosi .rvz-muodossa
 Wii disc image (.rvz)	Wii-levykuva (.rvz)
 Xbox 360 disc image (.iso)	Xbox 360 -levykuva (.iso)
-Or drop your .rvz on this window. It stays on this computer.	Tai pudota .rvz tähän ikkunaan. Se pysyy tällä tietokoneella.
+Or drop your .rvz on this window. It stays on this device.	Tai pudota .rvz tähän ikkunaan. Se pysyy tällä laitteella.
 Search {} figure	Hae {} hahmosta
 Search {} figures	Hae {} hahmosta
 Back to the common setting	Palaa yhteiseen asetukseen
@@ -1508,7 +1507,7 @@ That file is not a disc the launcher can use	Tiedosto ei ole levy, jota launcher
 
 # Collection: select mode (several figures reset or deleted at once)
 Pick several figures to reset or delete them	Valitse useita hahmoja nollattavaksi tai poistettavaksi
-Click: tick · Shift-click: tick a range	Klikkaa: merkitse · Vaihto-klikkaa: merkitse väli
+Select: tick · Shift-click: tick a range	Valitse: merkitse · Vaihto-klikkaa: merkitse väli
 Done	Valmis
 Tick	Merkitse
 Picked: {} ({} hidden)	Valittu: {} ({} piilossa)
@@ -1562,3 +1561,9 @@ Stick	Sauva
 Floating: it appears where your thumb lands.	Kelluva: ilmestyy siihen, mihin peukalo osuu.
 Floating	Kelluva
 Fixed	Kiinteä
+Choose your .iso.	Valitse .iso-tiedostosi.
+Choose your .iso. It stays on this device.	Valitse .iso-tiedostosi. Se pysyy tällä laitteella.
+Choose your .rvz. It stays on this device.	Valitse .rvz-tiedostosi. Se pysyy tällä laitteella.
+No figures yet. Add one to start.	Ei vielä hahmoja. Lisää yksi aloittaaksesi.
+Select: tick	Valitse: merkitse
+game menu	pelivalikko

@@ -682,7 +682,7 @@ fs::path DownloadVerified(const ReleaseInfo& release, std::string_view assetName
     }
     if (asset == nullptr)
     {
-        error = Tf("{} has no {} for this computer", release.tag, assetName);
+        error = Tf("{} has no {} for this device", release.tag, assetName);
         return {};
     }
     if (sums == nullptr)

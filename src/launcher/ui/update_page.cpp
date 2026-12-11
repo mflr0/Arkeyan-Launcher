@@ -572,8 +572,7 @@ namespace launcher_ui
             ImGui::SameLine(0, ui::space::XS);
             ui::Badge(Tr("Beta"), ui::color::Warning);
         }
-        ui::Text(
-            ui::TextStyle::Body, Tr("Native PC ports of Skylanders. No game code or art: it comes from your disc."));
+        ui::Text(ui::TextStyle::Body, Tr("Native ports of Skylanders. No game code or art: it comes from your disc."));
 
         ui::SectionHeader(Tr("Credits"));
         ui::Text(ui::TextStyle::Body,
@@ -706,7 +705,7 @@ namespace launcher_ui
             m_testAt = now + 400;
             // A failure longer than the line is read to its end on two lines, never cut with "...".
             auto perChar = [](const std::string& line) { return 8.0f * float(line.size()); };
-            const std::string longText = "The update failed: v9.9.9 has no ArkeyanLauncher-macOS.zip for this computer";
+            const std::string longText = "The update failed: v9.9.9 has no ArkeyanLauncher-macOS.zip for this device";
             const auto [first, second] = SplitBannerText(longText, 400, perChar);
             if (second.empty() || first + " " + second != longText || perChar(first) > 400 || perChar(second) > 400)
             {

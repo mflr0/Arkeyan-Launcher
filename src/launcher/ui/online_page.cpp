@@ -360,7 +360,7 @@ namespace launcher_ui
             case Mismatch::Disc:
                 help.title = Tr("Your discs aren't the same edition");
                 help.lines.push_back(
-                    Tr("Online play needs the same edition of the disc on both computers, for example both USA."));
+                    Tr("Online play needs the same edition of the disc on both devices, for example both USA."));
                 break;
             case Mismatch::GameVersion:
                 help.title = Tr("Your game versions differ");
@@ -818,7 +818,7 @@ namespace launcher_ui
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ui::space::S, ui::space::S));
         ImGui::Indent(ui::space::XS);
         const float width = ImGui::GetContentRegionAvail().x - ui::space::XS;
-        ui::Text(ui::TextStyle::Caption, Tr("Play with a friend over the internet, each on your own computer."),
+        ui::Text(ui::TextStyle::Caption, Tr("Play with a friend over the internet, each on your own device."),
             ui::color::InkSoft, width);
         ui::Text(ui::TextStyle::Body, Tr("How PLAY starts the game"), ui::color::Ink, width);
         DrawOnlineMode("##onlinemenumodes", width);
@@ -888,7 +888,7 @@ namespace launcher_ui
         using online::Mode;
         auto& room = m_online;
         LoadOnlineFields();
-        ui::SectionHeader(Tr("Online"), Tr("Play with a friend over the internet, each on your own computer."), false);
+        ui::SectionHeader(Tr("Online"), Tr("Play with a friend over the internet, each on your own device."), false);
         if (ui::BeginSettings("##onlinemode"))
         {
             ui::SettingRow(Tr("How PLAY starts the game"));
@@ -901,7 +901,7 @@ namespace launcher_ui
         if (settings.mode == Mode::Solo)
         {
             ui::Text(ui::TextStyle::Body,
-                Tr("You play on this computer. To play with a friend over the internet, choose Host to open a room "
+                Tr("You play on this device. To play with a friend over the internet, choose Host to open a room "
                    "for them, or Join to enter theirs."),
                 ui::color::InkSoft, width);
         }
@@ -974,7 +974,7 @@ namespace launcher_ui
                     settings.mode == Mode::Host
                         ? std::vector<std::string>{ Tf("The room uses port {}, for UDP.", port),
                               Tr("Open my router automatically asks your router with UPnP or NAT-PMP."),
-                              Tf("If your router refuses, open (forward) port {} for UDP to this computer in "
+                              Tf("If your router refuses, open (forward) port {} for UDP to this device in "
                                  "your router's settings.",
                                   port),
                               Tr("A shared virtual network is added to your room code automatically."),
@@ -1480,7 +1480,7 @@ namespace launcher_ui
                 if (invite.reach == Reach::Refused || invite.reach == Reach::Manual)
                 {
                     const std::string forward =
-                        Tf("Open port {} (UDP) to this computer in your router's settings: search the web for "
+                        Tf("Open port {} (UDP) to this device in your router's settings: search the web for "
                            "your router's name and \"port forwarding\".",
                             port);
                     ui::Text(ui::TextStyle::Body, forward.c_str(), ui::color::InkSoft, width);
@@ -1788,9 +1788,9 @@ namespace launcher_ui
                 {
                     const std::string pace =
                         mine.fps <= theirs.fps
-                            ? Tf("Your PC played this game at about {} FPS: the session will go at that pace.",
+                            ? Tf("Your device played this game at about {} FPS: the session will go at that pace.",
                                   unsigned(mine.fps))
-                            : Tf("{}'s PC played this game at about {} FPS: the session will go at that pace.",
+                            : Tf("{}'s device played this game at about {} FPS: the session will go at that pace.",
                                   theirs.pseudo, unsigned(theirs.fps));
                     ui::Text(ui::TextStyle::Body, pace.c_str(), ui::color::Warning, width);
                 }

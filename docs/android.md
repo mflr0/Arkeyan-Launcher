@@ -40,7 +40,10 @@ the device's storage (`primary:`), an SD card (`<volume>:`) and a download's `ra
 ## Game settings and repair
 
 Android hides what only a computer has: Desktop shortcut and the portable export in Game settings > Manage, and the
-antivirus advice in the dialog of a missing or changed file (the file and its repair stay).
+antivirus advice in the dialog of a missing or changed file (the file and its repair stay). Its text says "device",
+names the controller's Game menu buttons where a desktop says F3, and has no "drop it on the window" line: the install
+card says "Choose your .iso. It stays on this device.", an empty Collection "No figures yet. Add one to start." A
+controller shortcut being set cancels after 5 s without a press (there is no Escape key).
 
 ## The log
 The launcher log (`logs/launcher.log` in the Arkeyan folder) starts with the desktop's version line, then:

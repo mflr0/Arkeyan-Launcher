@@ -38,6 +38,7 @@ namespace ui
         unsigned accent =
             color::Focus;  // the focus ring: the shown game's accent on its pages, the launcher's blue elsewhere
         Glyphs glyphs = Glyphs::Keyboard;
+        std::string gameMenu = "F3"; // what opens the game's menu, as the hints name it (GameMenuShortcut)
         bool reduceMotion = false;
         uint64_t now = 0;                // this frame's time, ms
         launcher_ui::HoldConfirm hold;   // the hold-to-confirm buttons' state (one is held at a time)

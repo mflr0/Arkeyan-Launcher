@@ -66,6 +66,20 @@ inline void ConfigPersistenceChecks(const std::filesystem::path& scratch)
             const std::string portable = PortableKeys(pad, "ssa");
             EXPECT(portable.find("pad_toybox_add=") == std::string::npos);
         }
+        // The game menu as the hints name it: F3 without a controller, else its shortcut, else the words.
+        {
+            const PadFamily family = PadFamily::XboxOne;
+            EXPECT(GameMenuShortcut(pad, false, family) == "F3");
+            EXPECT(
+                GameMenuShortcut(pad, true, family) == PadButtonLabel(9, family) + " + " + PadButtonLabel(8, family));
+            pad["input"]["pad_menu"] = "lb+rb";
+            EXPECT(
+                GameMenuShortcut(pad, true, family) == PadButtonLabel(4, family) + " + " + PadButtonLabel(5, family));
+            pad["input"]["pad_menu"] = "none";
+            EXPECT(GameMenuShortcut(pad, true, family) == i18n::Tr("game menu"));
+            EXPECT(GameMenuShortcut(pad, false, family) == "F3");
+            pad["input"].erase("pad_menu");
+        }
         pad["ssa.input"]["pad_wheel"] = "a"; // a game cannot override these physical buttons
         EXPECT(ToyboxPadValue(pad, bindings[0]) == wheel);
         SetToyboxPad(pad, bindings[0], { 0, -1 });

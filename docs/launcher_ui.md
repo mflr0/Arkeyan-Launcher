@@ -560,7 +560,8 @@ headed Keyboard and Controller (`ui::BeginSettings` with a second width), a row 
 list; a dash where a side has none), never dimmed. The Toy Box keys are key caps in settings rows, two columns at the
 row's right: the keyboard's and physical controller pickers named for the pad in use or chosen, else Xbox's. The rows: the
 Toy Box's three actions with a key (Open the Toy Box, Add a figure, Clear the figures), then Swap wheel and Game menu. Swap wheel
-captures one held button; Open the Toy Box and Game menu capture two different buttons in order (Escape cancels).
+captures one held button; Open the Toy Box and Game menu capture two different buttons in order. Escape cancels, and
+so does 5 s without a press (restarted by the first of two buttons): with no keyboard, every button is the binding.
 Add and clear figures keep a controller dash; Game menu shows its fixed F3 key. A controller shortcut used by a game's
 action is marked red, except the default Back/View, Back/View + Y and Back/View + Start buttons. The section ends with a
 hold Reset to defaults for the global controller buttons, rumble and shortcuts. The Controller page shows an unchanged button by its own name ("A").
@@ -1335,6 +1336,10 @@ The launcher's texts are short. A player reads them to decide or to know what to
 6. **Labels are two or three words**, and a title and its button do not repeat words ("Desktop shortcut" and **Create**,
    not "Create a desktop shortcut").
 7. **Each part of a line starts with a capital**: "Top: Doom Stone · Bottom: Doom Stone" (French: "Haut : Doom Stone · Bas : Doom Stone").
+8. **Any device**: "device", never "PC" or "computer" (Windows-only text aside; `i18n_test.cpp` checks it). A hint names
+   the game menu's shortcut as the player has it, `ui::Ctx().gameMenu` (`GameMenuShortcut`): F3, else with a
+   controller connected its Game menu buttons ("Back + Start"), on Android always the controller's. A tip says
+   "Select", not "Click"; a "drop it on the window" line is left out on Android, which has no drag and drop.
 
 Developer details (the runtime's name, an option's file, the SHA-256 a check uses) belong in these docs, not in the window.
 

@@ -541,6 +541,7 @@ namespace launcher_ui
         bool LoadFonts();
         void HandleEvent(const SDL_Event& event);
         bool CaptureToyboxPad(const SDL_Event& event);
+        void ExpireToyboxPadCapture(uint64_t now); // a controller capture ends after a few seconds without a press
         static int VisibilityWait(int requested, SDL_WindowFlags flags);
         int ContentWait();
         int IdleWait(); // how long the loop may sleep before the next frame, in ms (0: draw now)
@@ -1123,6 +1124,7 @@ namespace launcher_ui
         const ToyboxPad* m_toyboxPadCapturing = nullptr;
         int m_toyboxPadFirst = -1;
         std::array<bool, 2> m_toyboxPadTriggers = {};
+        uint64_t m_toyboxPadUntil = 0; // SDL_GetTicks() when the controller capture gives up
         bool m_toyboxPadBlockInput = false; // captured buttons stay out of navigation until released
 
         // The games opened this session (one slot each), and the one shown. Every slot's jobs are polled; the shown
