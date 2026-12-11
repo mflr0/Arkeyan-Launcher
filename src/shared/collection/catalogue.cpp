@@ -1,10 +1,12 @@
 #include "catalogue.h"
 #include "collection.h"
+#include "datadir.h"
 #include "json.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 
 // resources/collection/catalogue.json, built in by cmake/embed_file.cmake.
 extern const unsigned char g_embeddedCatalogue[];
@@ -115,6 +117,11 @@ namespace collection
                     std::string(reinterpret_cast<const char*>(g_embeddedCatalogue), g_embeddedCatalogueSize), error))
                 fprintf(stderr, "[collection] built-in catalogue: %s\n", error.c_str());
             std::string path = Folder() + "/catalogue.json";
+            // Only an existing file goes to SDL: on Android, SDL reads a missing one from the app's assets through Java,
+            // which crashes a process without Java (Arkeyan-Builder, reading the hats' icons).
+            std::error_code missing;
+            if (!std::filesystem::is_regular_file(datadir::FromText(path), missing))
+                return loaded;
             size_t size = 0;
             if (char* text = static_cast<char*>(SDL_LoadFile(path.c_str(), &size)))
             {

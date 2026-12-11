@@ -276,6 +276,18 @@ namespace collection
     // other half. The old half becomes a card of its own; if `replacement` was part of another swapper, that one gets the old
     // half instead, so no card disappears. Same refusals as Pair.
     bool ChangeHalf(const std::string& keep, const std::string& replacement, std::string* error = nullptr);
+    // A half Swap halves picked: one of the player's dumps (`path`), else a new one of toy `type` in `variant` (0: the
+    // standard one).
+    struct SwapHalf
+    {
+        std::string path;
+        uint16_t type = 0, variant = 0;
+    };
+    // Swap halves' Confirm, on the pair it opened on (`top`, `bottom`; empty: none). One half changed: the card keeps the
+    // other and takes it (ChangeHalf). Both changed: a new swapper, the old one stays whole. A new half is made first, and
+    // goes to the trash if the link is refused. Returns the swapper's top; empty, with `error`, on failure.
+    std::string ApplySwap(const std::string& top, const std::string& bottom, const SwapHalf& newTop,
+        const SwapHalf& newBottom, std::string* error = nullptr);
 
     // What a shelf shows for one figure or one swapper: `first` is the figure itself, or a swapper's top (it stands for
     // the card: its name, label, favourite, last use and picture, "Level N"); `second` is the swapper's bottom, null for
