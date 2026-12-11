@@ -219,11 +219,11 @@ At the first visit to the page (`CollectionPage::Open`):
   The untouched starters the game made on its own
   are left out (Manage > Tidy). A card: the picture, the name (the label, else the toy's name with the game's nickname:
   "Gill Grunt (Splash)"; the version is in it), the level line for the portal's game with the type's title first
-  ("Giant · Level 15", `collection::LevelText`; each piece translated), the element icon top left (a disc in the element's
-  colour until a disc gives the icons, `collection::ElementIconPath`; a swapper whose halves differ splits it from top
-  right to bottom left, the top's element above, the bottom's below) with the type icon under it when there is one (a
-  swapper's bottom movement, a Giant, a Trap Master, a Sensei's or a made crystal's class: `TypeIconPath`,
-  `ClassIconPath`), and top right P1/P2/"On" for the seats, then the star, with a "Toy" badge left of it on a real toy's
+  ("Giant · Level 15", `collection::LevelText`; each piece translated), the element icon left of the name (a disc in the
+  element's colour until a disc gives the icons, `collection::ElementIconPath`; a swapper whose halves differ splits it
+  from top right to bottom left, the top's element above, the bottom's below) and the type icon right of it when there
+  is one (a swapper's bottom movement, a Giant, a Trap Master, a Sensei's or a made crystal's class: `TypeIconPath`,
+  `ClassIconPath`), the group centred and the name cut with "..." to the room the icons leave (`name_row.h`), and top right P1/P2/"On" for the seats, then the star, with a "Toy" badge left of it on a real toy's
   copy (`Figure::realCopy`, Settings > Controls > Portal of Power > Keep a copy of real toys); its sheet says that changes
   made here go to the toy the next time it is placed. The Toy Box draws the same card.
 - **The sheet** (a click on a card when no seat is being chosen, right click, X, F2): the picture with its badges
