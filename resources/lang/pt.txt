@@ -483,6 +483,8 @@ Item or adventure	Item
 Its evolved look	O seu aspeto evoluído
 Captured	Capturados
 Captured: it races in Racing	Capturado: corre no modo Corrida
+Gearbits	Gearbits
+Drive it once in the game to edit its gearbits and upgrades.	Conduza-o uma vez no jogo para editar os seus gearbits e melhorias.
 Its name	O seu nome
 Jan	jan
 Japanese	Japonês

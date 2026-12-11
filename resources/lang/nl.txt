@@ -483,6 +483,8 @@ Item or adventure	Item
 Its evolved look	Zijn evolved uiterlijk
 Captured	Gevangen
 Captured: it races in Racing	Gevangen: hij racet in de racemodus
+Gearbits	Gearbits
+Drive it once in the game to edit its gearbits and upgrades.	Rijd er één keer mee in het spel om de gearbits en upgrades te wijzigen.
 Its name	Zijn naam
 Jan	jan.
 Japanese	Japans

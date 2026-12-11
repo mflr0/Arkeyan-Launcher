@@ -484,6 +484,8 @@ Item or adventure	Föremål
 Its evolved look	Dess utvecklade utseende
 Captured	Fångade
 Captured: it races in Racing	Fångad: den tävlar i racingläget
+Gearbits	Gearbits
+Drive it once in the game to edit its gearbits and upgrades.	Kör den en gång i spelet för att ändra dess gearbits och uppgraderingar.
 Its name	Dess namn
 Jan	jan.
 Japanese	Japanska

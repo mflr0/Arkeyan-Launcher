@@ -97,6 +97,9 @@ namespace collection
 
     // Whether a toy keeps a level and gold (characters, minis and sidekicks), unlike items, adventure packs and traps.
     bool HasProgress(const Figure& figure);
+    // Whether Edit offers a SuperChargers vehicle's gearbits and garage upgrades: once the game used it, since its first
+    // use writes the fields beside them (SetGearbits).
+    bool EditsVehicle(const Figure& figure);
     // The level a card shows for `game`, the same in the Toy Box and Arkeyan Launcher: "Level 6"; "Level 10 (15)" when the
     // figure's own level is above the game's cap (a figure Giants took to 15, shown in Spyro's Adventure); "New" for a
     // character never played; "Unreadable" for a damaged one; empty for toys without progress. French with `french`.

@@ -483,6 +483,8 @@ Item or adventure	Genstand
 Its evolved look	Dens udviklede udseende
 Captured	Fanget
 Captured: it races in Racing	Fanget: den kører i racertilstand
+Gearbits	Gearbits
+Drive it once in the game to edit its gearbits and upgrades.	Kør den én gang i spillet for at ændre dens gearbits og opgraderinger.
 Its name	Dens navn
 Jan	jan.
 Japanese	Japansk

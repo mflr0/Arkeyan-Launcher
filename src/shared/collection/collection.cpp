@@ -433,6 +433,11 @@ namespace collection
 
     bool HasProgress(const Figure& figure) { return figure.toy != nullptr && figure.toy->category <= Category::Mini; }
 
+    bool EditsVehicle(const Figure& figure)
+    {
+        return figures::IsVehicleType(figure.type) && figure.state == figures::AreaState::Valid;
+    }
+
     const char* VirtualToyText(const std::string& language)
     {
         if (language == "fr")

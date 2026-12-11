@@ -484,6 +484,8 @@ Item or adventure	Esine
 Its evolved look	Sen kehittynyt ulkoasu
 Captured	Vangitut
 Captured: it races in Racing	Vangittu: se kilpailee kilpa-ajotilassa
+Gearbits	Gearbits
+Drive it once in the game to edit its gearbits and upgrades.	Aja sillä kerran pelissä, niin voit muokata sen gearbitsejä ja päivityksiä.
 Its name	Sen nimi
 Jan	tammi
 Japanese	japani

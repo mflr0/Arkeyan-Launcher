@@ -277,6 +277,12 @@ At the first visit to the page (`CollectionPage::Open`):
   switch. The racing villains and their vehicles are no toys: Add a figure never offers them and the shelf never shows a
   dump of one (`Toy::FromTrophy`, the library's `List`). Check: `ArkeyanLauncherTest`'s `trophy` review, the screenshots
   `73-trophy-sheet` and `74-trophy-edit`.
+- **A vehicle's gearbits and garage upgrades** (#669, SuperChargers): once the game used the vehicle
+  (`collection::EditsVehicle`), the sheet has a "Gearbits" row and its upgrades (the shield's and the weapon's five
+  levels), and its Edit a Gearbits field (0 to 65,535) and the two gauges, ticking a level ticks the ones below; Save
+  writes them as a character's stats, the vehicle's own bytes kept. A vehicle never driven has only its name in Edit,
+  with "Drive it once in the game to edit its gearbits and upgrades." (the game writes the fields beside the gearbits
+  on its first use). Its mods are not mapped. Check: `ArkeyanLauncherTest`'s `vehicle` review.
 - **Add a figure** (a Modal, Large): a game Select (the six games, by name), a SearchField ("Search toys"), a **Type** Select (as the bar's, led by
   "Fits <seat>" when opened from a seat's `+`). The search is the shelf's smart search (`collection::SearchMatches`,
   `AddSearchHit`) on each toy as a new figure, a swapper with its bottom, then on each of its versions: a name, an

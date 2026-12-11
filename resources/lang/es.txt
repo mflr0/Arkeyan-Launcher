@@ -483,6 +483,8 @@ Item or adventure	Objeto
 Its evolved look	Su aspecto evolucionado
 Captured	Capturados
 Captured: it races in Racing	Capturado: corre en el modo Carreras
+Gearbits	Gearbits
+Drive it once in the game to edit its gearbits and upgrades.	Condúcelo una vez en el juego para editar sus gearbits y mejoras.
 Its name	Su nombre
 Jan	ene.
 Japanese	Japonés

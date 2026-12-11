@@ -483,6 +483,8 @@ Item or adventure	Oggetto
 Its evolved look	Il suo aspetto evoluto
 Captured	Catturati
 Captured: it races in Racing	Catturato: corre in modalità Corsa
+Gearbits	Gearbits
+Drive it once in the game to edit its gearbits and upgrades.	Guidalo una volta nel gioco per modificarne i gearbit e i potenziamenti.
 Its name	Il suo nome
 Jan	gen
 Japanese	Giapponese
