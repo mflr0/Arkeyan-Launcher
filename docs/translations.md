@@ -91,8 +91,8 @@ things are particular to them:
 - **Data stays as it is**: the catalogue's toy and version names, and a figure's own label. Hat names are the one
   exception: the catalogue carries them in the languages the games' discs give (`hat_names`; Giants' in all eleven, Trap Team's
   later hats in French and Dutch), and `HatText` shows the launcher's language, English when the discs give none. A swapper's name
-  ("Doom Stone", "Magna Jet") is data too; the words around it ("Swapper", "Top: ... · Bottom: ...", "Change the
-  bottom", "Change the top") are translated, with the Toy Box's French ("Changer le bas", "Changer le haut").
+  ("Doom Stone", "Magna Jet") is data too; the words around it ("Swapper", "Top: ... · Bottom: ...", "Swap
+  halves") are translated.
 - **A count with a plural** is two strings (`{} figure`, `{} figures`), as everywhere.
 - **The library's own texts** (a figure's level line "Level 10 (15)", "Shield 2 · Weapon 3", "New", "Unreadable", an Imaginators crystal's
   battle class, a seat's tag, the sort names, the figures' count) are English in the shared library, with a French variant the

@@ -136,8 +136,24 @@ Caps Lock	Caps Lock
 Carry on copying	Doorgaan met kopiëren
 Change disc...	Schijf wijzigen...
 Change profile	Profiel wijzigen
-Change the bottom	Onderste deel wijzigen
-Change the top	Bovenste deel wijzigen
+Bounce	Stuiteren
+Climb	Klimmen
+Dig	Graven
+Rocket	Raket
+Sneak	Sluipen
+Speed	Snelheid
+Spin	Draaien
+Teleport	Teleporteren
+Swap halves	Helften wisselen
+Take it off the seat first	Haal hem eerst van het portaal
+In use by {}	In gebruik door {}
+Untouched starter	Onaangeroerde startfiguur
+{} keeps its other half on its own.	{} houdt alleen zijn andere helft.
+Create swapper	Swapper maken
+Confirm	Bevestigen
+Previous	Vorige
+Next	Volgende
+New: {}	Nieuw: {}
 Change...	Wijzigen...
 Changed	Gewijzigd
 Check at startup	Controleren bij opstarten
@@ -556,8 +572,6 @@ No game this launcher knows	Geen spel dat deze launcher kent
 No gamepad connected.	Geen gamepad aangesloten.
 No hat	Geen hoed
 No notes were published with this version.	Bij deze versie zijn geen notities gepubliceerd.
-No other bottom to take.	Geen ander onderstuk beschikbaar.
-No other top to take.	Geen ander bovenstuk beschikbaar.
 No portal found: the game will wait for one.	Geen portal gevonden: het spel wacht tot je er een aansluit.
 No portal found: using the virtual portal.	Geen portal gevonden: de virtuele portal wordt gebruikt.
 No saves or figures yet.	Nog geen savegames of figuren.
@@ -979,7 +993,6 @@ about {0} h {1:02} min left	nog ongeveer {0} u {1:02} min
 about {} min left	nog ongeveer {} min
 and {} more	en nog {}
 another game (title ID {:08X})	een ander spel (titel-ID {:08X})
-bottom	onderste deel
 choose a folder outside the installed game	kies een map buiten het geïnstalleerde spel
 couldn't copy the game: {}	kon het spel niet kopiëren: {}
 couldn't open the disc image	kon het schijfimage niet openen
@@ -1012,7 +1025,6 @@ the copy can't be read back: {}	de kopie kan niet worden teruggelezen: {}
 the installed game is missing: install it again	het geïnstalleerde spel ontbreekt: installeer het opnieuw
 tidied	opgeruimd
 today	vandaag
-top	bovenste deel
 yesterday	gisteren
 {0} is missing a file: {1}	{0} mist een bestand: {1}
 {0} {1} {2}	{0} {1} {2}
@@ -1074,7 +1086,6 @@ never played in a game	nog in geen spel gespeeld
 {}%	{}%
 {}'s Toy Box, saves and keys go to the profiles' trash.	De Toy Box, savegames en toetsen van {} gaan naar de prullenbak van de profielen.
 {}: game data copied	{}: spelgegevens gekopieerd
-{}: pick the new {}	{}: kies de nieuwe {}
 {}: {} ({} of {})	{}: {} ({} van {})
 {}: {} freed	{}: {} vrijgemaakt
 {}: {} taken off	{}: {} eraf gehaald

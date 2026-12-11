@@ -407,7 +407,7 @@ namespace launcher_ui
             "29-add-later-game", "30-manage-trash", "31-manage-backups", "32-live-portal", "33-after-delete",
             "34-giants-portal", "35-giants-figure", "36-giants-edit", "37-add-lightcore", "38-no-match",
             "39-choose-empty", "40-add-search-version", "41-giants-variant-sheet", "42-swapforce-portal",
-            "43-swapper-sheet", "44-change-the-bottom", "45-swapforce-choose-player-1", "46-add-versions",
+            "43-swapper-sheet", "44-swap-halves", "45-swapforce-choose-player-1", "46-add-versions",
             "47-search-element", "48-search-level", "49-search-typo", "50-filters-panel", "51-filters-tags",
             "52-sort-name", "53-all-swappers", "54-mixed-swapper-sheet", "55-add-swapper-versions", "56-add-no-match",
             "57-manage-menu", "58-figure-menu", "59-put-on-menu", "60-focus-card", "61-focus-seat", "62-trap-sheet",
@@ -550,6 +550,7 @@ namespace launcher_ui
     {
         m_overlay = Overlay::None;
         m_editing = false;
+        m_swap.open = false;
         m_details = false;
         m_confirm.clear();
         m_choosing = -1;
@@ -741,7 +742,7 @@ namespace launcher_ui
         }
         case 22: // Swap Force: a swapper on player 1 (its two halves, one seat) and the shelf's swapper cards
         case 23: // its sheet
-        case 24: // "Change the bottom"
+        case 24: // Swap halves: its bottom spun to Blast Zone's
         case 25: // choosing for player 1: the swapper cards among the figures
         {
             SelectPortalGame("swapforce");
@@ -755,10 +756,16 @@ namespace launcher_ui
                 Choose(0);
             else
             {
-                OpenFigure(doom);
                 if (step == 24)
-                    if (const Figure* top = m_model.Find(doom))
-                        m_changeKeep = top->path;
+                    TestSetSeats({ "", "", "", "" }); // a swapper on a seat can't be swapped
+                OpenFigure(doom);
+                if (const Figure* top = m_model.Find(doom); step == 24 && top != nullptr)
+                {
+                    const collection::Card card = CardOf(*top);
+                    OpenSwap(doom, card.Swapper() ? card.second->path : std::string(), { doom },
+                        { card.Swapper() ? card.second->path : std::string() }, false);
+                    m_swap.pick[1] = SwapDefault(1, 1004);
+                }
             }
             break;
         }

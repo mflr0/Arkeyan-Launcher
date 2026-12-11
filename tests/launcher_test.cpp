@@ -1338,6 +1338,53 @@ namespace
                 EXPECT(collection::Delete(nitro.top) && collection::Delete(nitro.bottom));
             }
 
+            // The swap carousel's Confirm (issue #572): the pair it opened on, then the two halves picked.
+            {
+                using launcher_ui::ApplySwap;
+                const auto partnerOf = [](const std::string& path) {
+                    collection::Figure figure;
+                    return collection::Read(path, figure) ? figure.partner : std::string("?");
+                };
+                const auto file = [](const std::string& path) { return fs::path(path).filename().string(); };
+                collection::SwapperPaths a = collection::CreateSwapper(2005, 1005),
+                                         b = collection::CreateSwapper(2006, 1006);
+                std::string error;
+                // Nothing changed: nothing written.
+                EXPECT(ApplySwap(a.top, a.bottom, { a.top }, { a.bottom }, &error) == a.top &&
+                       partnerOf(a.top) == file(a.bottom));
+                // One half new: the card keeps its top and takes a new bottom (the standard one); the old bottom is
+                // left on its own.
+                EXPECT(ApplySwap(a.top, a.bottom, { a.top }, { "", 1007, 0 }, &error) == a.top &&
+                       partnerOf(a.bottom).empty());
+                const std::string made = collection::PathOf(partnerOf(a.top));
+                collection::Figure madeBottom;
+                EXPECT(collection::Read(made, madeBottom) && madeBottom.type == 1007 &&
+                       madeBottom.variant == collection::StandardVariant(*catalogue.Find(1007)));
+                // One half taken from another swapper: that one gets the old half.
+                EXPECT(ApplySwap(a.top, made, { a.top }, { b.bottom }, &error) == a.top &&
+                       partnerOf(a.top) == file(b.bottom) && partnerOf(b.top) == file(made));
+                // Both changed: a new swapper; the old one stays whole, the donor keeps its other half on its own.
+                EXPECT(ApplySwap(a.top, b.bottom, { b.top }, { a.bottom }, &error) == b.top &&
+                       partnerOf(b.top) == file(a.bottom) && partnerOf(a.top) == file(b.bottom) &&
+                       partnerOf(made).empty());
+                // Both new: a new swapper in the versions picked.
+                const std::string fresh =
+                    ApplySwap(a.top, b.bottom, { "", 2010, 0x2402 }, { "", 1014, 0x2402 }, &error);
+                collection::Figure freshTop, freshBottom;
+                EXPECT(!fresh.empty() && collection::Read(fresh, freshTop) && freshTop.type == 2010 &&
+                       freshTop.variant == 0x2402 &&
+                       collection::Read(collection::PathOf(freshTop.partner), freshBottom) &&
+                       freshBottom.type == 1014 && freshBottom.variant == 0x2402 && partnerOf(a.top) == file(b.bottom));
+                // Refused (two bottoms): the half made for it goes to the trash, nothing stray is left.
+                const size_t trashed = collection::Trash().size(), listed = collection::List().size();
+                error.clear();
+                EXPECT(ApplySwap("", "", { made }, { "", 1003, 0 }, &error).empty() && !error.empty() &&
+                       collection::Trash().size() == trashed + 1 && collection::List().size() == listed);
+                for (const std::string& path :
+                    { a.top, a.bottom, b.top, b.bottom, made, fresh, collection::PathOf(freshTop.partner) })
+                    EXPECT(collection::Delete(path));
+            }
+
             // Change the bottom: the card keeps the top and takes the other swapper's bottom; that one gets the old half back.
             std::string error2;
             EXPECT(collection::ChangeHalf(doom.top, blast.bottom, &error2) && collection::Read(doom.top, top) &&
@@ -1445,7 +1492,7 @@ static void StarterPackChecks()
     EXPECT(launcher_ui::CardElementName({ &swapper, &washBottom }) == "Water");
     EXPECT(launcher_ui::CardElementName({ &giant, nullptr }) == launcher_ui::ElementName(giant.toy->element));
     // The sheet's badges, each with its mark and colour: one element badge cut in two for a swapper of two elements, the
-    // bottom's movement before "Swapper", Kaos' own mark and name, an item family's mark in its colour, a version's mark.
+    // bottom's movement by its Swap Zone name ("Speed"), Kaos' own mark and name, an item family's mark in its colour, a version's mark.
     {
         using Mark = launcher_ui::SheetBadge::Mark;
         const auto mixedBadges = launcher_ui::SheetBadges({ &mixedTop, &mixedBottom });
@@ -1456,7 +1503,7 @@ static void StarterPackChecks()
                    mixedBadges[0].toy == mixedTop.toy && mixedBadges[0].lower == mixedBottom.toy &&
                    mixedBadges[0].color == collection::ElementRgb(collection::Element::Fire) &&
                    mixedBadges[0].lowerColor == collection::ElementRgb(collection::Element::Water));
-            EXPECT(mixedBadges[1].text == "Swapper" && mixedBadges[1].mark == Mark::Type &&
+            EXPECT(mixedBadges[1].text == "Speed" && mixedBadges[1].mark == Mark::Type &&
                    mixedBadges[1].toy == mixedBottom.toy && !mixedBadges[1].color);
         }
         const auto washBadges = launcher_ui::SheetBadges({ &swapper, &washBottom });

@@ -136,8 +136,24 @@ Caps Lock	Caps Lock
 Carry on copying	Continuar a copiar
 Change disc...	Mudar de disco...
 Change profile	Mudar de perfil
-Change the bottom	Mudar a parte inferior
-Change the top	Mudar a parte superior
+Bounce	Salto
+Climb	Escalada
+Dig	Escavação
+Rocket	Foguete
+Sneak	Furtividade
+Speed	Velocidade
+Spin	Rodopio
+Teleport	Teletransporte
+Swap halves	Trocar metades
+Take it off the seat first	Tire-a primeiro do portal
+In use by {}	Em uso por {}
+Untouched starter	Figura inicial intacta
+{} keeps its other half on its own.	{} fica sozinha com a outra metade.
+Create swapper	Criar swapper
+Confirm	Confirmar
+Previous	Anterior
+Next	Seguinte
+New: {}	Novo: {}
 Change...	Alterar...
 Changed	Alterado
 Check at startup	Verificar ao iniciar
@@ -556,8 +572,6 @@ No game this launcher knows	Nenhum jogo que este launcher conheça
 No gamepad connected.	Nenhum comando ligado.
 No hat	Sem chapéu
 No notes were published with this version.	Não foram publicadas notas com esta versão.
-No other bottom to take.	Não há outra parte inferior para escolher.
-No other top to take.	Não há outra parte superior para escolher.
 No portal found: the game will wait for one.	Nenhum portal encontrado: o jogo vai esperar por um.
 No portal found: using the virtual portal.	Nenhum portal encontrado: a usar o portal virtual.
 No saves or figures yet.	Ainda sem gravações nem figuras.
@@ -979,7 +993,6 @@ about {0} h {1:02} min left	faltam cerca de {0} h {1:02} min
 about {} min left	faltam cerca de {} min
 and {} more	e mais {}
 another game (title ID {:08X})	outro jogo (ID do título {:08X})
-bottom	parte inferior
 choose a folder outside the installed game	escolhe uma pasta fora do jogo instalado
 couldn't copy the game: {}	não foi possível copiar o jogo: {}
 couldn't open the disc image	não foi possível abrir a imagem do disco
@@ -1012,7 +1025,6 @@ the copy can't be read back: {}	não é possível voltar a ler a cópia: {}
 the installed game is missing: install it again	o jogo instalado está em falta: instala-o outra vez
 tidied	arrumado
 today	hoje
-top	parte superior
 yesterday	ontem
 {0} is missing a file: {1}	A {0} falta um ficheiro: {1}
 {0} {1} {2}	{0} {1} {2}
@@ -1074,7 +1086,6 @@ never played in a game	nunca jogado num jogo
 {}%	{}%
 {}'s Toy Box, saves and keys go to the profiles' trash.	A Toy Box, as gravações e as teclas de {} vão para o lixo dos perfis.
 {}: game data copied	{}: dados do jogo copiados
-{}: pick the new {}	{}: escolhe a nova {}
 {}: {} ({} of {})	{}: {} ({} de {})
 {}: {} freed	{}: {} libertados
 {}: {} taken off	{}: {} saiu do portal

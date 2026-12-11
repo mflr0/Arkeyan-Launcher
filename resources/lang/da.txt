@@ -136,8 +136,24 @@ Caps Lock	Caps Lock
 Carry on copying	Fortsæt kopieringen
 Change disc...	Skift disk...
 Change profile	Skift profil
-Change the bottom	Skift bunden
-Change the top	Skift toppen
+Bounce	Hop
+Climb	Klatring
+Dig	Gravning
+Rocket	Raket
+Sneak	Snig
+Speed	Fart
+Spin	Spin
+Teleport	Teleport
+Swap halves	Byt halvdele
+Take it off the seat first	Tag den af portalen først
+In use by {}	Bruges af {}
+Untouched starter	Urørt startfigur
+{} keeps its other half on its own.	{} beholder sin anden halvdel alene.
+Create swapper	Opret swapper
+Confirm	Bekræft
+Previous	Forrige
+Next	Næste
+New: {}	Ny: {}
 Change...	Skift...
 Changed	Ændret
 Check at startup	Kontrollér ved start
@@ -556,8 +572,6 @@ No game this launcher knows	Intet spil, som denne launcher kender
 No gamepad connected.	Ingen gamepad tilsluttet.
 No hat	Ingen hat
 No notes were published with this version.	Der blev ikke udgivet noter med denne version.
-No other bottom to take.	Ingen anden bund at tage.
-No other top to take.	Ingen anden top at tage.
 No portal found: the game will wait for one.	Ingen portal fundet: Spillet venter på en.
 No portal found: using the virtual portal.	Ingen portal fundet: Bruger den virtuelle portal.
 No saves or figures yet.	Ingen gemte spil eller figurer endnu.
@@ -979,7 +993,6 @@ about {0} h {1:02} min left	ca. {0} t {1:02} min. tilbage
 about {} min left	ca. {} min. tilbage
 and {} more	og {} mere
 another game (title ID {:08X})	et andet spil (titel-id {:08X})
-bottom	bund
 choose a folder outside the installed game	vælg en mappe uden for det installerede spil
 couldn't copy the game: {}	kunne ikke kopiere spillet: {}
 couldn't open the disc image	kunne ikke åbne diskaftrykket
@@ -1012,7 +1025,6 @@ the copy can't be read back: {}	kopien kan ikke læses tilbage: {}
 the installed game is missing: install it again	det installerede spil mangler: Installér det igen
 tidied	ryddet op
 today	i dag
-top	top
 yesterday	i går
 {0} is missing a file: {1}	{0} mangler en fil: {1}
 {0} {1} {2}	{0} {1} {2}
@@ -1074,7 +1086,6 @@ never played in a game	aldrig spillet i et spil
 {}%	{}%
 {}'s Toy Box, saves and keys go to the profiles' trash.	{}s Toy Box, gemte spil og taster lægges i profilernes papirkurv.
 {}: game data copied	{}: spildata kopieret
-{}: pick the new {}	{}: vælg den nye {}
 {}: {} ({} of {})	{}: {} ({} af {})
 {}: {} freed	{}: {} frigjort
 {}: {} taken off	{}: {} fjernet

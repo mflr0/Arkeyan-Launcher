@@ -480,26 +480,31 @@ namespace launcher_ui
                 variant != nullptr ? (variant->sameTag ? collection::StandardVariant(*chosen) : variant->id)
                                    : collection::StandardVariant(*chosen));
         if (path.empty())
-            Toast(Tr("Couldn't create the figure"), ui::ToastKind::Error);
-        else
         {
-            if (variant != nullptr && variant->sameTag)
-                collection::SetEdition(path, variant->name, variant->kind);
-            if (!collection::CleanLabel(m_addLabel).empty())
-                collection::SetLabel(path, m_addLabel);
-            m_created = path;
-            m_addLabel[0] = 0;
-            Reload();
-            Toast(Tf("Created {}", versionName), ui::ToastKind::Success);
-            // Opened from an empty seat's +: straight onto that seat when it takes the figure, and Add a figure closes.
-            const collection::Figure* made = m_model.Find(path);
-            if (m_addSeat >= 0 && made != nullptr && m_model.seats.size() > size_t(m_addSeat) &&
-                m_model.seats[size_t(m_addSeat)].empty() && Refusal(size_t(m_addSeat), *made).empty())
-            {
-                PutOn(size_t(m_addSeat), path);
-                m_created.clear();
-                CloseOverlay();
-            }
+            Toast(Tr("Couldn't create the figure"), ui::ToastKind::Error);
+            return;
+        }
+        if (variant != nullptr && variant->sameTag)
+            collection::SetEdition(path, variant->name, variant->kind);
+        AddCreated(path, versionName);
+    }
+
+    void CollectionPage::AddCreated(const std::string& path, const std::string& name)
+    {
+        if (!collection::CleanLabel(m_addLabel).empty())
+            collection::SetLabel(path, m_addLabel);
+        m_created = path;
+        m_addLabel[0] = 0;
+        Reload();
+        Toast(Tf("Created {}", name), ui::ToastKind::Success);
+        // Opened from an empty seat's +: straight onto that seat when it takes the figure, and Add a figure closes.
+        const collection::Figure* made = m_model.Find(path);
+        if (m_addSeat >= 0 && made != nullptr && m_model.seats.size() > size_t(m_addSeat) &&
+            m_model.seats[size_t(m_addSeat)].empty() && Refusal(size_t(m_addSeat), *made).empty())
+        {
+            PutOn(size_t(m_addSeat), path);
+            m_created.clear();
+            CloseOverlay();
         }
     }
 
@@ -541,6 +546,22 @@ namespace launcher_ui
             }
         }
         ImGui::SameLine(0, ui::space::S);
+        // A swapper can be mixed before it is made: the carousel opens on the chosen top, each side a new half.
+        if (IsSwapper(*chosen))
+        {
+            ui::ButtonOptions swap;
+            swap.kind = ui::ButtonKind::Secondary;
+            swap.disabled = !CanCreateFor(m_addGame, chosen->type);
+            if (ui::Button(Tr("Swap halves"), swap))
+            {
+                const uint16_t variant = m_addVersion > 0 ? chosen->variants[size_t(m_addVersion - 1)].id : 0;
+                uint16_t bottomVariant = 0;
+                const Toy* bottom = BottomOf(*chosen, variant, bottomVariant);
+                OpenSwap({}, {}, { {}, chosen->type, variant },
+                    { {}, bottom != nullptr ? bottom->type : uint16_t(0), bottomVariant }, true);
+            }
+            ImGui::SameLine(0, ui::space::S);
+        }
         const std::string create = Tf("Create {}", ui::Ellipsize(versionName.c_str(), ui::height::SettingControl / 2));
         const ui::ModalResult result =
             OverlayActions(Tr("Close"), create.c_str(), !CanCreateFor(m_addGame, chosen->type), ui::Icon::Plus);

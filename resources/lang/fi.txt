@@ -137,8 +137,24 @@ Caps Lock	Caps Lock
 Carry on copying	Jatka kopiointia
 Change disc...	Vaihda levy...
 Change profile	Vaihda profiilia
-Change the bottom	Vaihda alaosa
-Change the top	Vaihda yläosa
+Bounce	Pomppu
+Climb	Kiipeily
+Dig	Kaivuu
+Rocket	Raketti
+Sneak	Hiipiminen
+Speed	Vauhti
+Spin	Pyörre
+Teleport	Teleportti
+Swap halves	Vaihda puoliskot
+Take it off the seat first	Ota se ensin pois portaalilta
+In use by {}	Käytössä: {}
+Untouched starter	Koskematon aloitushahmo
+{} keeps its other half on its own.	{}: toinen puolisko jää yksin.
+Create swapper	Luo swapper
+Confirm	Vahvista
+Previous	Edellinen
+Next	Seuraava
+New: {}	Uusi: {}
 Change...	Vaihda...
 Changed	Muutettu
 Check at startup	Tarkista käynnistyksessä
@@ -557,8 +573,6 @@ No game this launcher knows	Ei peliä, jonka tämä käynnistin tuntee
 No gamepad connected.	Ei peliohjainta kytkettynä.
 No hat	Ei hattua
 No notes were published with this version.	Tälle versiolle ei julkaistu muistiinpanoja.
-No other bottom to take.	Ei muuta alaosaa valittavissa.
-No other top to take.	Ei muuta yläosaa valittavissa.
 No portal found: the game will wait for one.	Portaalia ei löytynyt: peli odottaa sellaista.
 No portal found: using the virtual portal.	Portaalia ei löytynyt: käytetään virtuaaliportaalia.
 No saves or figures yet.	Ei vielä tallennuksia tai hahmoja.
@@ -980,7 +994,6 @@ about {0} h {1:02} min left	noin {0} h {1:02} min jäljellä
 about {} min left	noin {} min jäljellä
 and {} more	ja {} muuta
 another game (title ID {:08X})	toinen peli (title ID {:08X})
-bottom	alaosa
 choose a folder outside the installed game	valitse kansio asennetun pelin ulkopuolelta
 couldn't copy the game: {}	pelin kopiointi ei onnistunut: {}
 couldn't open the disc image	levykuvaa ei voitu avata
@@ -1013,7 +1026,6 @@ the copy can't be read back: {}	kopiota ei voi lukea takaisin: {}
 the installed game is missing: install it again	asennettu peli puuttuu: asenna se uudelleen
 tidied	siivottu
 today	tänään
-top	yläosa
 yesterday	eilen
 {0} is missing a file: {1}	Pelistä {0} puuttuu tiedosto: {1}
 {0} {1} {2}	{0} {1} {2}
@@ -1075,7 +1087,6 @@ never played in a game	ei vielä pelattu missään pelissä
 {}%	{} %
 {}'s Toy Box, saves and keys go to the profiles' trash.	Profiilin {} Toy Box, tallennukset ja näppäimet siirtyvät profiilien roskakoriin.
 {}: game data copied	{}: pelitiedot kopioitu
-{}: pick the new {}	{}: valitse uusi {}
 {}: {} ({} of {})	{}: {} ({} / {})
 {}: {} freed	{}: {} vapautui
 {}: {} taken off	{}: {} otettu pois
