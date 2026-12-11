@@ -46,6 +46,7 @@ namespace datadir
                 return fs::path(entry->pw_dir) / "Library" / "Application Support";
             return {};
 #else
+            // Linux; and Android, where main.cpp sets XDG_DATA_HOME to the app's storage.
             if (Set("XDG_DATA_HOME"))
                 return fs::path(arkeyanenv::Get("XDG_DATA_HOME"));
             if (Set("HOME"))
