@@ -15,6 +15,28 @@ inline void ConfigPersistenceChecks(const std::filesystem::path& scratch)
     };
     const fs::path ini = root / "launcher.ini";
     {
+        EXPECT(IsPadRemapLine("pad_right_paddle1"));
+        EXPECT(IsPadRemapLine("pad_left_paddle1"));
+        EXPECT(IsPadRemapLine("pad_right_paddle2"));
+        EXPECT(IsPadRemapLine("pad_left_paddle2"));
+        constexpr int paddle = PadButtonTotal;
+        EXPECT(std::string_view(PadSources()[paddle]) == "right_paddle1");
+        EXPECT(PadButtonLabel(paddle, PadFamily::Xbox360) == "Upper right paddle");
+        LauncherConfig pad;
+        EXPECT(SharedPadButton(paddle) && GlobalPadTarget(pad, paddle) == -1 && PadTarget(pad, "ssa", paddle) == -1);
+        SetGlobalPadTarget(pad, paddle, 0);
+        EXPECT(pad["input"]["pad_right_paddle1"] == "a" && PadTarget(pad, "ssa", paddle) == 0);
+        SetPadTarget(pad, "ssa", paddle, -1);
+        EXPECT(pad["ssa.input"]["pad_right_paddle1"] == "none" && PadTarget(pad, "ssa", paddle) == -1);
+        EXPECT(PortableKeys(pad, "ssa").find("pad_right_paddle1=none") != std::string::npos);
+        EXPECT(SaveLauncherConfig(ini.string(), pad));
+        EXPECT(LoadLauncherConfig(ini.string()) == pad);
+        ResetPadMap(pad, "ssa");
+        EXPECT(!PadOwn(pad, "ssa", paddle) && PadTarget(pad, "ssa", paddle) == 0);
+        SetGlobalPadTarget(pad, paddle, -1);
+        EXPECT(!pad["input"].contains("pad_right_paddle1") && PadTarget(pad, "ssa", paddle) == -1);
+    }
+    {
         LauncherConfig pad;
         pad["input"] = { { "pad_wheel", "a" }, { "pad_toybox", "lb+rb" }, { "pad_menu", "lt+rt" }, { "pad_a", "b" },
             { "rumble_p1", "off" }, { "key_toybox", "F9" } };

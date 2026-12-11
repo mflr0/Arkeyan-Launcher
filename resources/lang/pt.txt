@@ -280,6 +280,10 @@ Crystal Clear	Cristalino
 D-pad down	Direcional para baixo
 D-pad left	Direcional para a esquerda
 D-pad right	Direcional para a direita
+Upper right paddle	Patilha traseira superior direita
+Upper left paddle	Patilha traseira superior esquerda
+Lower right paddle	Patilha traseira inferior direita
+Lower left paddle	Patilha traseira inferior esquerda
 D-pad up	Direcional para cima
 Dark	Escuro
 Data folder	Pasta de dados

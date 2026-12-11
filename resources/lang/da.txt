@@ -280,6 +280,10 @@ Crystal Clear	Crystal Clear
 D-pad down	D-pad ned
 D-pad left	D-pad venstre
 D-pad right	D-pad højre
+Upper right paddle	Øverste højre bagknap
+Upper left paddle	Øverste venstre bagknap
+Lower right paddle	Nederste højre bagknap
+Lower left paddle	Nederste venstre bagknap
 D-pad up	D-pad op
 Dark	Mørke
 Data folder	Datamappe

@@ -281,6 +281,10 @@ Crystal Clear	Kristallklar
 D-pad down	Styrkors ned
 D-pad left	Styrkors vänster
 D-pad right	Styrkors höger
+Upper right paddle	Övre högra bakknappen
+Upper left paddle	Övre vänstra bakknappen
+Lower right paddle	Nedre högra bakknappen
+Lower left paddle	Nedre vänstra bakknappen
 D-pad up	Styrkors upp
 Dark	Mörker
 Data folder	Datamapp

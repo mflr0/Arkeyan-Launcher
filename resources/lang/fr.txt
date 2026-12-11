@@ -933,6 +933,10 @@ D-pad up	Croix haut
 D-pad down	Croix bas
 D-pad left	Croix gauche
 D-pad right	Croix droite
+Upper right paddle	Palette arrière supérieure droite
+Upper left paddle	Palette arrière supérieure gauche
+Lower right paddle	Palette arrière inférieure droite
+Lower left paddle	Palette arrière inférieure gauche
 
 # Update all (Home)
 Update all	Tout mettre à jour
