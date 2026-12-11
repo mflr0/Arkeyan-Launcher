@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
+import android.provider.DocumentsContract;
 import android.system.ErrnoException;
 import android.system.Os;
 
@@ -180,6 +181,19 @@ public class LauncherActivity extends SDLActivity {
         try {
             startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + packageName))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    // The Files app on a folder of the shared storage (a file:// URI is refused since Android 7), from its document ID.
+    public boolean openFolder(String documentId) {
+        Uri folder = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", documentId);
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(folder, DocumentsContract.Document.MIME_TYPE_DIR)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION));
             return true;
         } catch (RuntimeException e) {
             return false;
