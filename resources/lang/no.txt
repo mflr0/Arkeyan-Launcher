@@ -265,6 +265,10 @@ Crystal Clear	Crystal Clear
 D-pad down	D-pad ned
 D-pad left	D-pad venstre
 D-pad right	D-pad høyre
+Upper right paddle	Øvre høyre bakknapp
+Upper left paddle	Øvre venstre bakknapp
+Lower right paddle	Nedre høyre bakknapp
+Lower left paddle	Nedre venstre bakknapp
 D-pad up	D-pad opp
 Dark	Mørk
 Data folder	Datamappe

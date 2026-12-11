@@ -467,7 +467,7 @@ namespace launcher_ui
         {
             int chosen = -2;
             const std::string ownName = global ? std::string(Tr("Default")) : describe(button);
-            if (ui::SelectOption((ownName + "##own").c_str(), target == button))
+            if (button < PadButtonTotal && ui::SelectOption((ownName + "##own").c_str(), target == button))
                 chosen = button;
             for (int other = 0; other < PadButtonTotal; other++)
                 if (other != button &&
@@ -499,7 +499,7 @@ namespace launcher_ui
     void App::DrawPadRows(const std::string& game)
     {
         const PadFamily family = PadFamilyNow();
-        for (int button = 0; button < PadButtonTotal; button++)
+        for (int button = 0; button < PadSourceTotal; button++)
         {
             const std::string word = PadActionName(game, button);
             const std::string note = word.empty() ? std::string() : "(" + word + ")";
@@ -770,10 +770,10 @@ namespace launcher_ui
                     NoControl(false); // the stick moves; only its click is a button
                 ImGui::PopID();
             }
-            for (int button = 0; button < PadButtonTotal; button++)
+            for (int button = 0; button < PadSourceTotal; button++)
             {
-                if (!SharedPadButton(button) || std::string_view(PadButtons()[size_t(button)]) == "back" ||
-                    std::string_view(PadButtons()[size_t(button)]) == "start")
+                const std::string_view source = PadSources()[size_t(button)];
+                if (!SharedPadButton(button) || source == "back" || source == "start")
                     continue;
                 const std::string name = PadButtonLabel(button, family);
                 ui::SettingRow(name.c_str(), nullptr);

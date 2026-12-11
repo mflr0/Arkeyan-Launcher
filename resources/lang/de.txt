@@ -262,6 +262,10 @@ Crystal Clear	Kristallklar
 D-pad down	Steuerkreuz runter
 D-pad left	Steuerkreuz links
 D-pad right	Steuerkreuz rechts
+Upper right paddle	Rechte obere Rücktaste
+Upper left paddle	Linke obere Rücktaste
+Lower right paddle	Rechte untere Rücktaste
+Lower left paddle	Linke untere Rücktaste
 D-pad up	Steuerkreuz hoch
 Dark	Dunkel
 Data folder	Datenordner

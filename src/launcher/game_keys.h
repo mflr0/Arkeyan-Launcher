@@ -91,27 +91,29 @@ void ResetGameKeys(LauncherConfig& config, std::string_view gameId);
 bool MigrateInput(LauncherConfig& config);
 
 // ---- The Controller tab: what each pad button does, and the rumble (docs/settings.md, "Per-game controller") -----------------
-// pad_<button>=<button>|none (absent: the button's own job) and rumble_p1 / rumble_p2=off|low|normal|strong (absent:
+// pad_<button>=<button>|none (absent: the button's own job, or no job for paddles) and rumble_p1 / rumble_p2=off|low|normal|strong (absent:
 // normal), in [input] for every game and in [<game>.input] for one. The runtime reads both; nothing is copied at PLAY.
 constexpr int PadButtonTotal = 16;
+constexpr int PadSourceTotal = PadButtonTotal + 4;
 // The runtime's names of the pad's buttons, in display order: a b x y lb rb lt rt start back ls rs dpad_up .. dpad_right.
 std::span<const char* const> PadButtons();
-// Only the sixteen remap lines, excluding the global physical shortcuts below.
+std::span<const char* const> PadSources();
+// Remap lines for buttons and paddles, excluding the global physical shortcuts below.
 bool IsPadRemapLine(std::string_view line);
 // The button as the pad in use prints it ("RB", "R1", "R", "D-pad up"), words in the player's language.
 std::string PadButtonLabel(int button, PadFamily family);
 // What the game calls the button's job ("Attack 2"), empty when the game gives it none (the sticks' clicks, the D-pad).
 std::string PadActionName(std::string_view gameId, int button);
-// The buttons whose job every game has, or none names (Start, Back, the sticks' clicks, the D-pad): Settings > Controls'
+// The buttons whose job every game has, or none names (Start, Back, the sticks' clicks, the D-pad, rear paddles): Settings > Controls'
 // "All games" rows, in [input]; the others are set on each game's Controller tab, in [<game>.input].
 bool SharedPadButton(int button);
-// The button whose job `button` does now: the game's line, else [input]'s, else its own; -1 for "none" (turned off).
+// The button whose job `button` does now: the game's line, else [input]'s, else its default; -1 for no action.
 int PadTarget(const LauncherConfig& config, std::string_view gameId, int button);
-int GlobalPadTarget(const LauncherConfig& config, int button); // [input]'s, else its own
+int GlobalPadTarget(const LauncherConfig& config, int button); // [input]'s, else the default
 bool PadOwn(const LauncherConfig& config, std::string_view gameId, int button); // the game has its own line
 // Stores the game's line (the global layout's job removes it).
 void SetPadTarget(LauncherConfig& config, std::string_view gameId, int button, int target);
-void SetGlobalPadTarget(LauncherConfig& config, int button, int target); // [input] (the button's own job: no line)
+void SetGlobalPadTarget(LauncherConfig& config, int button, int target); // [input] (a default target removes the line)
 // A game's remaps and rumble go; an empty game resets [input], including the physical shortcuts.
 void ResetPadMap(LauncherConfig& config, std::string_view gameId);
 // The rumble choices, in order, and the player's now (player 0 or 1): the game's, else [input]'s, else normal.
@@ -147,8 +149,8 @@ std::string CapturedWheelName(float y);
 // ---- The Toy Box keys: [input] key_toybox, key_toybox_add, key_toybox_clear, shared by the games ----------------------------
 struct ToyboxKey
 {
-    const char* line;     // "key_toybox"
-    const char* label;    // English (translated where it is shown)
+    const char* line; // "key_toybox"
+    const char* label; // English (translated where it is shown)
     const char* fallback; // SDL's key name: F6, F7, F8 (Tab also opens the Toy Box while key_toybox is not set)
 };
 std::span<const ToyboxKey> ToyboxKeys();

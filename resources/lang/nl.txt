@@ -264,6 +264,10 @@ Crystal Clear	Kristalhelder
 D-pad down	D-pad omlaag
 D-pad left	D-pad links
 D-pad right	D-pad rechts
+Upper right paddle	Rechter bovenste achterknop
+Upper left paddle	Linker bovenste achterknop
+Lower right paddle	Rechter onderste achterknop
+Lower left paddle	Linker onderste achterknop
 D-pad up	D-pad omhoog
 Dark	Donker
 Data folder	Gegevensmap

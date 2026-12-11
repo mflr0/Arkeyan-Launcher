@@ -265,6 +265,10 @@ Crystal Clear	Crystal Clear
 D-pad down	D-pad alas
 D-pad left	D-pad vasemmalle
 D-pad right	D-pad oikealle
+Upper right paddle	Ylempi oikea takapainike
+Upper left paddle	Ylempi vasen takapainike
+Lower right paddle	Alempi oikea takapainike
+Lower left paddle	Alempi vasen takapainike
 D-pad up	D-pad ylös
 Dark	Pimeys
 Data folder	Tietokansio

@@ -264,6 +264,10 @@ Crystal Clear	Cristallino
 D-pad down	D-pad giù
 D-pad left	D-pad sinistra
 D-pad right	D-pad destra
+Upper right paddle	Levetta posteriore superiore destra
+Upper left paddle	Levetta posteriore superiore sinistra
+Lower right paddle	Levetta posteriore inferiore destra
+Lower left paddle	Levetta posteriore inferiore sinistra
 D-pad up	D-pad su
 Dark	Oscurità
 Data folder	Cartella dati

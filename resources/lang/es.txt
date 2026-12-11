@@ -264,6 +264,10 @@ Crystal Clear	Cristal transparente
 D-pad down	Cruceta abajo
 D-pad left	Cruceta izquierda
 D-pad right	Cruceta derecha
+Upper right paddle	Palanca trasera superior derecha
+Upper left paddle	Palanca trasera superior izquierda
+Lower right paddle	Palanca trasera inferior derecha
+Lower left paddle	Palanca trasera inferior izquierda
 D-pad up	Cruceta arriba
 Dark	Oscuridad
 Data folder	Carpeta de datos

@@ -232,6 +232,11 @@ use prints it (the same family as the Keyboard tab's brackets: Cross on a PS5, B
 **whose job it does**: its own (shown by its name: "A"), another button's (shown with the game's word for that job: "B (Attack 3 / Back)"),
 or Nothing. Above, the **Rumble** of Player 1 and Player 2: Off, Low, Normal, Strong.
 
+Rear paddles start unassigned. Set them in **Settings > Controls > All games**, or override the assignment on a
+game's **Controller** tab. The four settings are `pad_right_paddle1`, `pad_left_paddle1`, `pad_right_paddle2` and
+`pad_left_paddle2` (upper pair, then lower pair). For example, `pad_left_paddle1=a` makes the upper left paddle send
+A. Use a controller layout that exposes the paddles as separate controller buttons.
+
 - Stored as the keys are: `pad_<button>=<button>|none` and `rumble_p1` / `rumble_p2` in `[input]` for every game (Settings >
   Controls), in `[<game>.input]` for one. The button names are the runtime's: `a b x y lb rb lt rt start back ls rs dpad_up
   dpad_down dpad_left dpad_right`. A button given back the global layout's job loses the game's line.
