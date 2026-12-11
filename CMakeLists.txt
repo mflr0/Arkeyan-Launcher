@@ -16,13 +16,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(NOT MSVC)
     add_compile_definitions(_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST _GLIBCXX_ASSERTIONS)
 endif()
-# AddressSanitizer and UndefinedBehaviorSanitizer for the tests (the sanitizers job of tools/ci/run.sh): out-of-bounds
-# reads, use after free, overflows. Never for a release build.
-option(ARKEYAN_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+# Sanitizers for the tests, never for a release build: address (ON too) adds UndefinedBehaviorSanitizer, for
+# out-of-bounds reads, use after free, overflows (the sanitizers job of tools/ci/run.sh); thread finds data races
+# between the install, update and download threads (the tsan job).
+set(ARKEYAN_SANITIZE OFF CACHE STRING "Sanitizer for the tests: address, thread or OFF")
 if(SKY_SANITIZE) # the name before 0.10.0: still accepted
-    set(ARKEYAN_SANITIZE ON)
+    set(ARKEYAN_SANITIZE address)
 endif()
-if(ARKEYAN_SANITIZE AND NOT MSVC)
+if(ARKEYAN_SANITIZE STREQUAL "thread" AND NOT MSVC)
+    add_compile_options(-fsanitize=thread -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=thread)
+elseif(ARKEYAN_SANITIZE AND NOT MSVC)
     add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined)
     add_link_options(-fsanitize=address,undefined)
     # miniz (lib/, not ours) relies on behaviour UBSan reports by design (unaligned loads for speed, zero-byte copies

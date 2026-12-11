@@ -1,11 +1,11 @@
 #!/bin/sh
-# One job inside a container of tools/ci/run.sh: linux and sanitizers (build and checks, native architecture), appimage
+# One job inside a container of tools/ci/run.sh: linux, sanitizers and tsan (build and checks, native architecture), appimage
 # (the x86_64 AppImage, amd64), windows (the exe and its checks under Wine, amd64). The checkout is mounted read only at /repo; sources and the build live in the job's volume
 # (/work), so rebuilds are incremental. Results go to /out. VERSION (vX.Y.Z) sets the version of a release build;
 # CMAKE_BUILD_PARALLEL_LEVEL (set by run.sh) the compiles of the build.
 set -eu
 
-job=${1:?usage: job.sh linux|sanitizers|appimage|windows}
+job=${1:?usage: job.sh linux|sanitizers|tsan|appimage|windows}
 mkdir -p /work/src /out
 rsync -a --delete --exclude .git --exclude '/build*' --exclude /dist --exclude /.scratch --exclude /AppDir /repo/ /work/src/
 cd /work/src
@@ -43,6 +43,20 @@ case "$job" in
         # randomness (vm.mmap_rnd_bits), where a mapping can land on its shadow memory.
         ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 \
             ARKEYAN_LAUNCHER_TEST_PADWALK_MINUTES=45 SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy \
+            setarch "$(uname -m)" -R /work/build/ArkeyanLauncherTest --no-disc "$scratch"
+        ;;
+    tsan)
+        # ThreadSanitizer, in its own volume (it cannot share a build with AddressSanitizer): the install, update and
+        # download threads. A race fails the run; the known ones are in tools/ci/tsan.supp, each with its reason. ASLR
+        # off, as for the sanitizers job: clang-15's ThreadSanitizer needs its fixed memory layout. The image has no
+        # llvm-symbolizer: addr2line names the reports' lines, from DWARF 4 (its version reads no DWARF 5).
+        cmake -S . -B /work/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DARKEYAN_SANITIZE=thread \
+            -DCMAKE_C_COMPILER=clang-15 -DCMAKE_CXX_COMPILER=clang++-15 \
+            -DCMAKE_C_FLAGS=-gdwarf-4 -DCMAKE_CXX_FLAGS=-gdwarf-4
+        cmake --build /work/build --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder
+        export TSAN_OPTIONS="suppressions=/work/src/tools/ci/tsan.supp halt_on_error=1"
+        TSAN_OPTIONS="$TSAN_OPTIONS external_symbolizer_path=$(command -v addr2line)"
+        ARKEYAN_LAUNCHER_TEST_PADWALK_MINUTES=45 SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy \
             setarch "$(uname -m)" -R /work/build/ArkeyanLauncherTest --no-disc "$scratch"
         ;;
     windows)

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # The project's checks, run on a Mac (CONTRIBUTING.md, "Checks"): the format, a pull request's title, the
-# macOS build and tests (native), and in Docker containers the Linux build and the sanitizer build (native
+# macOS build and tests (native), and in Docker containers the Linux build and the sanitizer builds (native
 # architecture), the AppImage (amd64, with --dist) and the Windows build (clang-cl, amd64) with its tests under Wine.
 #
 #   tools/ci/run.sh [--quick] [--only job,job] [--root DIR] [--dist DIR] [--serial] [--force]
 #
 # Jobs: names (no former name outside tools/ci/naming_allow.txt), shared (src/shared/ as the forge's copy, when a forge
-# checkout is beside this one: tools/sync_collection.sh --check), format, pr (when TITLE, BASE and HEAD are set: tools/check_pull_request.sh), macos, linux, sanitizers, windows,
+# checkout is beside this one: tools/sync_collection.sh --check), format, pr (when TITLE, BASE and HEAD are set: tools/check_pull_request.sh), macos, linux, sanitizers, tsan, windows,
 # appimage (added to linux by --dist), run at the same time (--serial: one after the other); macos runs by default on a
 # Mac only (--only macos runs it anywhere). A job that passed on the same tree (commits, uncommitted and untracked files
 # but the docs, submodule commits, VERSION) is skipped, except names, shared and pr, and with --dist; --force runs it
@@ -36,7 +36,7 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
-[ -n "$jobs" ] || jobs=names,shared,format,pr,${mac:+macos,}linux,sanitizers,windows
+[ -n "$jobs" ] || jobs=names,shared,format,pr,${mac:+macos,}linux,sanitizers,tsan,windows
 # The AppImage is a release file: built with --dist.
 case ",$jobs," in *,linux,*) [ -z "$dist" ] || jobs+=,appimage ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
@@ -88,8 +88,8 @@ image() {
 container() { # job image platform
     # Under the checkout, which reaches the container as /repo does (a Windows /tmp does not).
     local out seccomp=""; out=$(mktemp -d "$root/.scratch/out.XXXXXX")
-    # The sanitizers job turns ASLR off (job.sh), which Docker's default seccomp profile refuses.
-    [ "$1" != sanitizers ] || seccomp="--security-opt seccomp=unconfined"
+    # The sanitizers and tsan jobs turn ASLR off (job.sh), which Docker's default seccomp profile refuses.
+    [ "$1" != sanitizers ] && [ "$1" != tsan ] || seccomp="--security-opt seccomp=unconfined"
     docker run --rm --init $seccomp --platform "$3" -e VERSION -e ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK \
         -e CMAKE_BUILD_PARALLEL_LEVEL -v "$root:/repo:ro" \
         -v "arkeyan-launcher-$key-$1:/work" -v "arkeyan-launcher-$2-${3#linux/}-ccache:/ccache" -v "$out:/out" \
@@ -158,7 +158,7 @@ pr() {
 images=""
 for job in ${jobs//,/ }; do
     case $job in
-        format | linux | sanitizers) images+=" linux:$native" ;;
+        format | linux | sanitizers | tsan) images+=" linux:$native" ;;
         appimage) images+=" linux:linux/amd64" ;;
         windows) images+=" windows:linux/amd64" ;;
     esac
@@ -184,7 +184,7 @@ names=(); runs=(); pids=()
 for job in ${jobs//,/ }; do
     case $job in
         names | shared | format | pr | macos) run=$job ;;
-        linux | sanitizers) run="container $job linux $native" ;;
+        linux | sanitizers | tsan) run="container $job linux $native" ;;
         appimage) run="container appimage linux linux/amd64" ;;
         windows) run="container windows windows linux/amd64" ;;
         *) echo "error: unknown job $job" >&2; exit 2 ;;
