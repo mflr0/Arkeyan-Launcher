@@ -379,6 +379,9 @@ Designed by [dorydev](https://github.com/dorydev), made by [mflr0](https://githu
 Thank you to everyone who contributes to this project, and to the testers on the
 [Discord](https://discord.gg/UMQY4SAS3F): every report, log and test on real hardware makes it better.
 
+Thank you to [pitredaniel9-create](https://github.com/pitredaniel9-create) for his huge contribution to the
+Android port.
+
 Thank you to [333sensation](https://github.com/333sensation) and
 [hotstreak-hub](https://github.com/333sensation/hotstreak-hub) for their help with the research on Skylanders
 SuperChargers Racing.
