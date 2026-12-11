@@ -435,6 +435,7 @@ Hat	Hattu
 Hats	Hatut
 {}: {}	{}: {}
 Hero points	Sankaripisteet
+Heroic challenges	Sankarihaasteet
 Hidden achievement	Piilotettu saavutus
 Hide details	Piilota tiedot
 Higher scales need a dedicated graphics card.	Suuremmat skaalat vaativat erillisen näytönohjaimen.
@@ -503,6 +504,7 @@ Last played	Viimeksi pelattu
 Last played: {}	Viimeksi pelattu: {}
 Later	Myöhemmin
 Later games	Myöhemmät pelit
+Show all figures	Näytä kaikki hahmot
 Left	Vasen
 Left Alt	Vasen Alt
 Left Ctrl	Vasen Ctrl

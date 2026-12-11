@@ -434,6 +434,7 @@ Hat	Chapéu
 Hats	Chapéus
 {}: {}	{}: {}
 Hero points	Pontos de herói
+Heroic challenges	Desafios heroicos
 Hidden achievement	Conquista oculta
 Hide details	Ocultar detalhes
 Higher scales need a dedicated graphics card.	Escalas mais altas requerem uma placa gráfica dedicada.
@@ -502,6 +503,7 @@ Last played	Última sessão
 Last played: {}	Última sessão: {}
 Later	Mais tarde
 Later games	Jogos futuros
+Show all figures	Mostrar todas as figuras
 Left	Esquerda
 Left Alt	Alt esquerdo
 Left Ctrl	Ctrl esquerdo

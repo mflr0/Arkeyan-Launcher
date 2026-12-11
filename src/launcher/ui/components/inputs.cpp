@@ -271,8 +271,11 @@ namespace ui
             ImGuiCol_PopupBg, LauncherTheme::Rgb(elevation::Raised.fill, elevation::Raised.fillAlpha));
         const ImVec2 min = ImGui::GetCursorScreenPos(), max(min.x + width, min.y + height::Normal);
         const float mid = std::round((min.y + max.y) / 2);
+        const bool pictured = options.picture.GetTexID() != ImTextureID_Invalid;
+        const float side = std::round(height::Small - 2 * space::XS);
         // The value cut with "..." before the chevron, never under it.
-        const std::string shown = Ellipsize(preview, width - space::M - space::XS - icon::Small - space::S);
+        const std::string shown = Ellipsize(
+            preview, width - space::M - space::XS - icon::Small - space::S - (pictured ? side + space::XS : 0));
         ImGui::SetNextItemWidth(width);
         ImGui::SetNextWindowSizeConstraints(ImVec2(width, 0), ImVec2(width, SelectHeight(min, max)));
         if (options.disabled) // not BeginDisabled(false): an open list is a window begun inside it
@@ -284,8 +287,14 @@ namespace ui
         if (!open)
             NavItem(); // open, its list is the stops (ImGui's own moves)
         ImGui::BeginDisabled(options.disabled);
-        DrawText(draw, ImVec2(min.x + space::M, std::round(mid - CapMiddle(TextStyle::Body))), Col(color::Ink),
-            shown.c_str());
+        float textX = min.x + space::M;
+        if (pictured)
+        {
+            draw->AddImage(options.picture, ImVec2(textX, std::round(mid - side / 2)),
+                ImVec2(textX + side, std::round(mid + side / 2)));
+            textX += side + space::XS;
+        }
+        DrawText(draw, ImVec2(textX, std::round(mid - CapMiddle(TextStyle::Body))), Col(color::Ink), shown.c_str());
         DrawIcon(draw, open ? Icon::ChevronUp : Icon::ChevronDown,
             ImVec2(std::round(max.x - space::S - icon::Small / 2), mid), icon::Small, Col(color::InkSoft));
         ImGui::EndDisabled();

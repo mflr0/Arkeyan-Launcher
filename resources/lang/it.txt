@@ -434,6 +434,7 @@ Hat	Cappello
 Hats	Cappelli
 {}: {}	{}: {}
 Hero points	Punti eroe
+Heroic challenges	Sfide eroiche
 Hidden achievement	Obiettivo nascosto
 Hide details	Nascondi dettagli
 Higher scales need a dedicated graphics card.	Le scale più alte richiedono una scheda grafica dedicata.
@@ -502,6 +503,7 @@ Last played	Ultima partita
 Last played: {}	Ultima partita: {}
 Later	Più tardi
 Later games	Giochi futuri
+Show all figures	Mostra tutte le figure
 Left	Sinistra
 Left Alt	Alt sinistro
 Left Ctrl	Ctrl sinistro

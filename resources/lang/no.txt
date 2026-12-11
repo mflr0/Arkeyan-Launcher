@@ -435,6 +435,7 @@ Hat	Hatt
 Hats	Hatter
 {}: {}	{}: {}
 Hero points	Heltepoeng
+Heroic challenges	Heroiske utfordringer
 Hidden achievement	Skjult prestasjon
 Hide details	Skjul detaljer
 Higher scales need a dedicated graphics card.	Høyere skalaer krever et dedikert skjermkort.
@@ -503,6 +504,7 @@ Last played	Sist spilt
 Last played: {}	Sist spilt: {}
 Later	Senere
 Later games	Senere spill
+Show all figures	Vis alle figurer
 Left	Venstre
 Left Alt	Venstre Alt
 Left Ctrl	Venstre Ctrl

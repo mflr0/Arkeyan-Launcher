@@ -561,6 +561,18 @@ namespace launcher_ui
         return found->second.texture != nullptr ? Ref(found->second.texture) : ImTextureRef();
     }
 
+    ImTextureRef CollectionPage::VillainPicture(const collection::Villain& villain)
+    {
+        std::string key = fmt::format("{}villain {}", FigurePictureKey, villain.id);
+        auto [found, added] = m_icons->textures.try_emplace(key);
+        if (added)
+            m_app.m_pictures.Request(key, [villain] {
+                std::string path = collection::VillainPicturePath("trapteam", villain);
+                return path.empty() ? DecodedPicture{} : FromImage(collection::LoadPng(path));
+            });
+        return found->second.texture != nullptr ? Ref(found->second.texture) : ImTextureRef();
+    }
+
     void CollectionPage::DrawFitted(ImDrawList* draw, const FigureIconTexture& picture, ImVec2 at, float box)
     {
         float scale = std::min(box / picture.width, box / picture.height), w = picture.width * scale,
@@ -1140,6 +1152,7 @@ namespace launcher_ui
         m_addSeat = seat;
         m_addCategory = -1;
         m_addFits = seat >= 0;
+        m_addShowAll = false;
     }
 
     // Empties a seat: the figure leaves the portal of the next start (and stays in the collection).

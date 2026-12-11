@@ -2243,6 +2243,56 @@ void EditChecks()
     using launcher_ui::Trimmed;
     EXPECT(Trimmed("   ").empty() && Trimmed("").empty() && Trimmed("\t Splash's  ") == "Splash's" &&
            Trimmed("A b") == "A b");
+
+    // Heroic Challenges (#576): a count, the first that many done, as the Toy Box sets them; Save keeps them.
+    EXPECT(launcher_ui::HeroicChallengeBits(0) == 0 && launcher_ui::HeroicChallengeBits(3) == 0x7 &&
+           launcher_ui::HeroicChallengeBits(32) == 0xFFFFFFFFu && launcher_ui::HeroicChallengeBits(40) == 0xFFFFFFFFu);
+    edited = base;
+    edited.heroicChallenges = launcher_ui::HeroicChallengeBits(5);
+    now.heroicChallenges = 0x1;
+    EXPECT(MergeEditedStats(now, base, edited, "Splash", "Splash").heroicChallenges == 0x1F);
+    edited = base;
+    edited.gold = 9;
+    EXPECT(MergeEditedStats(now, base, edited, "Splash", "Splash").heroicChallenges == 0x1); // the game's stay
+
+    // Heroic challenges only for a toy Spyro's Adventure or Giants reads: Gill Grunt yes, a Trap Master no.
+    {
+        EXPECT(launcher_ui::HasHeroicChallenges(14));
+        const collection::Toy* trapMaster = nullptr;
+        for (const collection::Toy& toy : collection::Catalogue::Get().Toys())
+            if (toy.category == collection::Category::TrapMaster && trapMaster == nullptr)
+                trapMaster = &toy;
+        EXPECT(trapMaster != nullptr && !launcher_ui::HasHeroicChallenges(trapMaster->type));
+    }
+
+    // Add a figure's search (#576): the shelf's smart search on the catalogue's toys and their versions.
+    {
+        const collection::Catalogue& catalogue = collection::Catalogue::Get();
+        auto found = [&](const std::string& query, auto check) {
+            int hits = 0;
+            bool all = true;
+            for (const collection::Toy& toy : catalogue.Toys())
+                if (launcher_ui::AddSearchHit(toy, query, "giants") >= 0)
+                {
+                    hits++;
+                    all = all && check(toy);
+                }
+            return hits > 0 && all;
+        };
+        const auto any = [](const collection::Toy&) { return true; };
+        EXPECT(found("feu", [](const collection::Toy& toy) { return toy.element == collection::Element::Fire; }));
+        EXPECT(found("giant", any) && found("geant", any) && found("giatns", any)); // the type, the game, a typo
+        EXPECT(!found("level 10", any) && !found("niveau 10", any)); // a toy to make has no level yet
+        const collection::Toy* gill = catalogue.Find(14);
+        EXPECT(gill != nullptr && launcher_ui::AddSearchHit(*gill, "gill", "ssa") == 0 &&
+               launcher_ui::AddSearchHit(*gill, "fire", "ssa") < 0);
+        // A word only a version has picks that version.
+        bool version = false;
+        for (const collection::Toy& toy : catalogue.Toys())
+            if (const int hit = launcher_ui::AddSearchHit(toy, "legendary", "ssa"); hit > 0)
+                version = version || toy.variants[size_t(hit - 1)].kind == collection::VariantKind::Legendary;
+        EXPECT(version);
+    }
     printf("Edit stats and names: merge and trim checked\n");
 }
 

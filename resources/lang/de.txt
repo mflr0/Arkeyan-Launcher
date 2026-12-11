@@ -432,6 +432,7 @@ Hat	Hut
 Hats	Hüte
 {}: {}	{}: {}
 Hero points	Heldenpunkte
+Heroic challenges	Heroische Herausforderungen
 Hidden achievement	Verborgener Erfolg
 Hide details	Details ausblenden
 Higher scales need a dedicated graphics card.	Höhere Faktoren brauchen eine dedizierte Grafikkarte.
@@ -500,6 +501,7 @@ Last played	Zuletzt gespielt
 Last played: {}	Zuletzt gespielt: {}
 Later	Später
 Later games	Spätere Spiele
+Show all figures	Alle Figuren zeigen
 Left	Links
 Left Alt	Alt links
 Left Ctrl	Strg links

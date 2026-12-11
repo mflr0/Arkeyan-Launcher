@@ -435,6 +435,7 @@ Hat	Hatt
 Hats	Hattar
 {}: {}	{}: {}
 Hero points	Hjältepoäng
+Heroic challenges	Heroiska utmaningar
 Hidden achievement	Dold prestation
 Hide details	Dölj detaljer
 Higher scales need a dedicated graphics card.	Högre skalor kräver ett dedikerat grafikkort.
@@ -503,6 +504,7 @@ Last played	Senast spelad
 Last played: {}	Senast spelad: {}
 Later	Senare
 Later games	Kommande spel
+Show all figures	Visa alla figurer
 Left	Vänster
 Left Alt	Vänster Alt
 Left Ctrl	Vänster Ctrl

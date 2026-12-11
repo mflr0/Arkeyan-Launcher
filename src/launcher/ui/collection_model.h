@@ -102,6 +102,15 @@ namespace launcher_ui
     // Edit stats' gold from what was typed: the digits at the start (none: 0), never above figures::MaxGold.
     uint16_t GoldFromText(std::string_view text);
 
+    // Edit's Heroic Challenges: `count` done (0 to 32), the first ones, as the Toy Box sets them.
+    uint32_t HeroicChallengeBits(int count);
+    // Whether a game with Heroic Challenges (Spyro's Adventure, Giants) reads this toy: Edit shows the row only then.
+    bool HasHeroicChallenges(uint16_t type);
+
+    // Add a figure's search: the shelf's smart search on `toy` as a new figure (a swapper with its bottom), then on each
+    // of its versions. -1: no match; 0: the toy; 1 + i: its version i, the first that matches.
+    int AddSearchHit(const collection::Toy& toy, const std::string& search, const std::string& game);
+
     // The bar's filters on the shelf (docs/collection_ui.md); -1 or empty: all.
     struct ShelfFilter
     {

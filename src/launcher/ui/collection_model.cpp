@@ -987,6 +987,8 @@ namespace launcher_ui
             stats.gold = edited.gold;
         if (edited.heroPoints != base.heroPoints)
             stats.heroPoints = edited.heroPoints;
+        if (edited.heroicChallenges != base.heroicChallenges)
+            stats.heroicChallenges = edited.heroicChallenges;
         if (edited.upgrades != base.upgrades)
             stats.upgrades = edited.upgrades;
         if (edited.wowPow != base.wowPow)
@@ -996,5 +998,45 @@ namespace launcher_ui
         if (nickname != baseNickname)
             figures::SetNicknameUtf8(stats, nickname);
         return stats;
+    }
+
+    uint32_t HeroicChallengeBits(int count) { return count >= 32 ? 0xFFFFFFFFu : count <= 0 ? 0u : (1u << count) - 1; }
+
+    bool HasHeroicChallenges(uint16_t type)
+    {
+        const collection::Catalogue& catalogue = collection::Catalogue::Get();
+        for (const collection::Game& game : catalogue.Games())
+            if (figures::HasHeroicChallenges(game.id) && catalogue.Accepts(game.id, type))
+                return true;
+        return false;
+    }
+
+    int AddSearchHit(const collection::Toy& toy, const std::string& search, const std::string& game)
+    {
+        // Blank figures: a toy to make has no level, so a level word finds none.
+        collection::Figure top, bottom;
+        top.toy = &toy;
+        top.type = toy.type;
+        if (toy.category == collection::Category::SwapTop)
+            if ((bottom.toy = collection::Catalogue::Get().Find(collection::MatchingHalf(toy.type))) != nullptr)
+            {
+                bottom.type = bottom.toy->type;
+                bottom.variantInfo = { bottom.toy->name, bottom.toy->edition };
+            }
+        const collection::Card card{ &top, bottom.toy != nullptr ? &bottom : nullptr };
+        top.variantInfo = { toy.name, toy.edition };
+        if (collection::SearchMatches(search, card, game))
+            return 0;
+        for (size_t i = 0; i < toy.variants.size(); i++)
+        {
+            const collection::Variant& variant = toy.variants[i];
+            if (variant.kind == collection::VariantKind::Base)
+                continue; // the plain toy again
+            top.variant = variant.id;
+            top.variantInfo = { variant.name, variant.kind };
+            if (collection::SearchMatches(search, card, game))
+                return int(i) + 1;
+        }
+        return -1;
     }
 }
