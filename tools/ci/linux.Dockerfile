@@ -1,7 +1,7 @@
 # Builds and tests the Linux launcher, the sanitizer build and the format check (tools/ci/run.sh), natively on the host's
 # architecture, and the x86_64 AppImage in an amd64 container. 22.04: the AppImage needs the glibc it was built against
 # (2.35), and the game kit's baseline is 2.34.
-FROM ubuntu:22.04
+FROM ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
 
 ENV DEBIAN_FRONTEND=noninteractive
 # linuxdeploy's tagged release, not its continuous build: that one is replaced in place, and its hash then stops here.

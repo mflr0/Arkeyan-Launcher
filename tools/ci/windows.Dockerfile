@@ -1,7 +1,7 @@
 # Cross-builds the Windows launcher with clang-cl and lld-link (the MSVC ABI, as a Windows build with clang-cl) and runs
 # its no-disc checks under Wine. xwin downloads Microsoft's CRT and SDK at build time: build this image locally, never
 # push it (the Microsoft licence covers using them to build, not redistributing them). amd64 only (Wine runs the exe).
-FROM ubuntu:24.04
+FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
 
 ENV DEBIAN_FRONTEND=noninteractive
 ARG LLVM=19
