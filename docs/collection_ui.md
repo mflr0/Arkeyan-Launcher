@@ -72,11 +72,22 @@ A Swap Force swapper is two toys, a top and a bottom, each its own dump. The lib
   Every game whose seats take swappers (all of them today) gives each player seat two slots, as the game's Toy Box and an
   online session do: **Player 1: 0 and 1, Player 2: 2 and 3**, then one per other seat in order (Swap Force: Magic item
   4, Adventure 5); a figure that is not a swapper takes the first slot of its seat. Reading the file back, a bottom whose top is on the portal too is not a seat.
-- **The sheet** (the top's page) shows both halves ("Top: Doom Stone · Bottom: Doom Stone"), the top's level, **Change the
-  bottom** and **Change the top**: a list of the other halves (one row each, those on a seat or in use left out), each by
-  its own name ("Jet") with the swapper it is part of now under it ("Now with Blast Jet", or "On its own"); the card
-  keeps one half and takes the one chosen, and a swapper that lost it is given the old one, so no card disappears. A card
-  on a seat stays there, written again for the new half. A half on its own offers the change that finds it a partner.
+- **The sheet** (the top's page) shows both halves ("Top: Doom Stone · Bottom: Doom Stone"), the top's level and **Swap halves**
+  (#572, `collection_swap.cpp`): a carousel, the joined picture over a row for the top and a row for the bottom, each with
+  an arrow either side; up and down pick the row, left and right spin it through the 16 halves in the catalogue's order
+  (the row's keys are its own while it has the focus). The next two halves either way sit small and dim beside the row,
+  so the player sees which way to spin; a click goes straight to one. Beside the joined picture, what Confirm gives: the
+  swapper's name and its sheet's badges (the elements, the bottom's movement by its Swap Zone name: Bounce, Climb, Dig,
+  Rocket, Sneak, Speed, Spin, Teleport). Each row says how many of that half the player owns. A spin picks
+  the half the carousel opened on, else a copy of the player's on its own and free, else a new one. The panel on the right
+  lists both sides' exact choices: the player's copies by their own name ("Jet") with the swapper each is part of now (a
+  top's level before it; a bottom has none) ("Now with Blast Jet", "On its own"), greyed with the reason when it can't be taken (in use by a game, on
+  the portal, an untouched starter), then "New: <version>" for each version. Nothing is written before Confirm
+  (`ApplySwap`): one half changed, the card keeps the other and takes it, and a swapper that lost it gets the old one;
+  both changed, the button reads **Create swapper** and makes a new swapper, the old one whole; a swapper a half is taken
+  from without getting one back keeps its other half on its own, said in a warning over the buttons. A half that has to be
+  made is made then, and goes to the trash if the link is refused. A card on a seat can't be swapped ("Take it off the
+  seat first"). A half on its own opens with its matching half picked.
   Reset, Back up and the favorite act on the top. Edit has a **Top / Bottom** choice (#338): Top edits the name, level,
   gold, hat, hero points, nickname and the top's upgrades; Bottom only the bottom's upgrades (the top carries the rest; a
   half on its own that is a bottom shows only its upgrades too). Each half keeps its changes while switching, and Save
@@ -86,7 +97,9 @@ A Swap Force swapper is two toys, a top and a bottom, each its own dump. The lib
   Export and the other Manage actions work on dumps, so they carry both halves.
 - **A figure that was never played** says "New: never played" and shows no "Last played" row.
 - **Add a figure** lists a swapper once, by its top ("Doom Stone", 16 of them), and **Create** makes both halves, linked;
-  its versions are those of the top, the bottom of the same version when it has one.
+  its versions are those of the top, the bottom of the same version when it has one. **Swap halves**, beside Create,
+  opens the carousel on the chosen top and version, each side a new half by default; Confirm creates what is picked
+  as Create would (the name typed, the seat of the +).
 - **Add a figure** keeps a toy the chosen game refuses outright (its `rejects` in the catalogue: the Nintendo figures in
   the Xbox 360 SuperChargers and Imaginators) under "Later games", with **Create** greyed out (`CanCreateFor`): such a
   figure would never show in that game's collection.
@@ -230,8 +243,8 @@ At the first visit to the page (`CollectionPage::Open`):
   (`SheetBadges`, `ui::MarkBadge`), each an icon then its word on a tint of its colour: the version (its drawn mark,
   `collection::VariantKindMark`), the element ("Fire / Water" for a swapper whose halves differ, `CardElementName`: one
   badge cut diagonally as the card's corner; Kaos: his own icon and name) with the disc's icon (a dot in its colour
-  without one), and the type (the disc's type icon when it has one, on grey; a swapper: the bottom's movement and
-  "Swapper"; magic items, adventure packs and trophies: their family's mark in its colour), in a Modal (Large, titled with the figure's name, the cross at the top right; B and Escape close it); the toy's
+  without one), and the type (the disc's type icon when it has one, on grey; a swapper: the bottom's movement, its icon and
+  its Swap Zone name ("Speed"); magic items, adventure packs and trophies: their family's mark in its colour), in a Modal (Large, titled with the figure's name, the cross at the top right; B and Escape close it); the toy's
   name when the title is a label, then its version and the game it came with ("Series · Giants", when the catalogue knows
   them), where it sits (a status pill "On Player 1 at the next start of Spyro's Adventure", "Not on the portal") or which
   game holds it (a warning pill); **three actions** in a row: **Put on the portal** (Secondary with a chevron; a menu of the seats: "(replaces
@@ -248,7 +261,7 @@ At the first visit to the page (`CollectionPage::Open`):
   09:12"); then **Upgrades** (`DrawUpgradeList`, `SheetUpgrades`): one list per group under its title (the game's word
   when the disc has one), each upgrade's name after a read-only box, checked when it is bought, and its description
   under it, only the chosen path's once a path is chosen, no prices.
-  A swapper adds "Change the bottom" / "Change the top"; a figure held by a game, the Danger hold button "Mark as not in use".
+  A swapper or a half on its own adds "Swap halves"; a figure held by a game, the Danger hold button "Mark as not in use".
 - **Edit** (a view of the same Modal, titled "Edit", Cancel and Save bottom right; B goes back to the sheet): one column of
   settings rows (`ui::BeginSettings`: label and hint left, the control right), the name in the lists ("Name in the lists"; empty: the toy's name) and, for a figure that keeps them, the level in
   the portal's game (Spyro's Adventure 1-10 on its own part of the experience, so a figure Giants took to 15 keeps those
@@ -369,7 +382,8 @@ At the first visit to the page (`CollectionPage::Open`):
   values, changing games, and refusing an incompatible seat without changing `portal.txt`), the card's level ("Level 10"), and
   that Giants and Swap Force can be prepared but not the games without a runtime, **the swapper cards** (a swapper once on the
   shelf whichever half a search or a filter matches, one seat and two lines of `portal.txt` for it, a bottom first in the
-  file still one seat, Change the bottom, Delete and Undelete of both halves, a lone half deleted alone), **select
+  file still one seat, Change the bottom, the carousel's Confirm (`ApplySwap`: one half new, one taken from another
+  swapper, both changed, both new, a refused link leaving nothing behind), Delete and Undelete of both halves, a lone half deleted alone), **select
   mode's batches** (a swapper by either half and its seat emptied, a figure in use and an item with nothing to reset
   skipped and counted). Seat X: 12 of 12. Everything runs in a scratch
   folder (`ARKEYAN_COLLECTION`, `ARKEYAN_SAVE_DIR`, `ARKEYAN_MIGRATE_FROM` set by the test).
@@ -378,7 +392,7 @@ At the first visit to the page (`CollectionPage::Open`):
   item, the Water filter, the sheet, its Details, the delete dialog, Edit, Add a figure (a later game), Manage (trash,
   backups), the live portal (`ARKEYAN_LAUNCHER_TEST_FAKE_LOCKS=1`), after a delete, Giants' portal, a level-15 Eruptor with its
   Details (the Hats row) and its Edit with the hat picker, Add a LightCore, a search with no match, a seat nothing goes on, Swap Force's portal with a
-  swapper on Player 1, the swapper's sheet, Change the bottom, choosing for Player 1, and a Giants toy's versions (the plain toy, then the versions Giants tells apart, no
+  swapper on Player 1, the swapper's sheet, Swap halves (its bottom spun to Blast Zone's), choosing for Player 1, and a Giants toy's versions (the plain toy, then the versions Giants tells apart, no
   second row with the toy's own name), then the smart search (an element, a level, a typo: `47-` to `49-`), the Filters panel
   (`50-`), the tags with a count (`51-`) and a sort (`52-`), the menus open (`57-` Manage's, `58-` the sheet's, `59-` Put on the portal) and the
   focus ring on a card and on a seat (`60-`, `61-`), a Trap Team trap's sheet and its Edit (`62-`, `63-`: the villain list and the Evolved switch), then `collection-bottom` with the shelf scrolled to its end and the space under its last row visible. `ARKEYAN_LAUNCHER_TEST_COLLECTION=pad` shows the page as a pad player sees it (the legend). With `ARKEYAN_LAUNCHER_TEST_SWAPPERS=1` the collection also holds all

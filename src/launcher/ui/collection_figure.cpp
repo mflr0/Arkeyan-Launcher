@@ -82,17 +82,16 @@ namespace launcher_ui
             m_sheetShown.clear();
             return;
         }
-        // B / Escape go back one step: out of Edit or "Change the bottom", then out of the dialog (which closes itself). A menu
-        // or a question open (a deeper popup), or a field being typed in, answers it first.
+        // B / Escape go back one step: out of Edit or Swap halves, then out of the dialog (which closes itself). A menu or a
+        // question open (a deeper popup), or a field being typed in, answers it first.
         const bool deeper = ImGui::GetCurrentContext()->OpenPopupStack.Size > 1;
-        if (m_overlay == Overlay::Figure && (m_editing || !m_changeKeep.empty()) && !deeper &&
-            !ImGui::IsAnyItemActive() &&
+        if (((m_overlay == Overlay::Figure && m_editing) || m_swap.open) && !deeper && !ImGui::IsAnyItemActive() &&
             (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)))
         {
-            if (m_editing)
-                m_editing = false;
+            if (m_swap.open)
+                m_swap.open = false;
             else
-                m_changeKeep.clear();
+                m_editing = false;
             ImGui::SetKeyOwner(ImGuiKey_Escape, ImGuiKeyOwner_NoOwner, ImGuiInputFlags_LockThisFrame);
             ImGui::SetKeyOwner(ImGuiKey_GamepadFaceRight, ImGuiKeyOwner_NoOwner, ImGuiInputFlags_LockThisFrame);
         }
@@ -102,23 +101,21 @@ namespace launcher_ui
         case Overlay::Figure:
             if (m_editing)
                 title = Tr("Edit");
-            else if (!m_changeKeep.empty())
-            {
-                const Figure* keep = m_model.Find(m_changeKeep);
-                title = keep != nullptr && keep->IsSwapTop() ? Tr("Change the bottom") : Tr("Change the top");
-            }
+            else if (m_swap.open)
+                title = Tr("Swap halves");
             else if (const Figure* figure = m_model.Find(m_figure))
                 title = Name(*figure);
             break;
-        case Overlay::Add: title = Tr("Add a figure"); break;
+        case Overlay::Add: title = m_swap.open ? Tr("Swap halves") : Tr("Add a figure"); break;
         default: title = Tr("Manage"); break;
         }
-        // Each figure, and each of its views (the sheet, Edit, Change the bottom), opens at the top: the dialog and its scrolling
+        // Each figure, and each of its views (the sheet, Edit, Swap halves), opens at the top: the dialog and its scrolling
         // body are the same windows for all of them and would keep the last one's place.
         const std::string sheet =
-            m_overlay == Overlay::Figure
-                ? m_figure + (m_editing ? (m_editBottom ? "|editbottom|" : "|edit|") : "|sheet|") + m_changeKeep
-                : std::string();
+            (m_overlay == Overlay::Figure
+                    ? m_figure + (m_editing ? (m_editBottom ? "|editbottom|" : "|edit|") : "|sheet|")
+                    : std::string()) +
+            (m_swap.open ? "|swap" : "");
         if (sheet != m_sheetShown)
         {
             m_sheetShown = sheet;
@@ -131,17 +128,21 @@ namespace launcher_ui
             m_overlay = Overlay::None;
             m_addSeat = -1;
             m_editing = false;
+            m_swap.open = false;
             m_confirm.clear();
             m_manageFresh = true;
             return;
         }
-        switch (m_overlay)
-        {
-        case Overlay::Figure: DrawFigurePage(); break;
-        case Overlay::Add: DrawAdd(); break;
-        case Overlay::Manage: DrawManage(); break;
-        case Overlay::None: break;
-        }
+        if (m_swap.open)
+            DrawSwap();
+        else
+            switch (m_overlay)
+            {
+            case Overlay::Figure: DrawFigurePage(); break;
+            case Overlay::Add: DrawAdd(); break;
+            case Overlay::Manage: DrawManage(); break;
+            case Overlay::None: break;
+            }
         if (!m_confirm.empty())
         {
             // The question asked over the sheet dims everything under it: the sheet, which the question's own dim leaves out of
@@ -152,12 +153,13 @@ namespace launcher_ui
                 ui::Col(ui::color::Scrim, float(ui::elevation::ScrimAlpha) / 255.0f));
             draw->PopClipRect();
         }
-        ui::EndModal(m_editing || !m_changeKeep.empty() ? Tr("Back") : Tr("Close"));
+        ui::EndModal(m_editing || m_swap.open ? Tr("Back") : Tr("Close"));
         if (!open && m_overlay != Overlay::None) // the cross, B or Escape
         {
             m_overlay = Overlay::None;
             m_addSeat = -1;
             m_editing = false;
+            m_swap.open = false;
             m_confirm.clear();
         }
     }
@@ -551,11 +553,6 @@ namespace launcher_ui
             DrawEditStats(copy, bottom ? &*bottom : nullptr);
             return;
         }
-        if (!m_changeKeep.empty())
-        {
-            DrawChangeHalf();
-            return;
-        }
         Figure f = *found; // actions below reload the collection
         const std::string path = f.path;
         collection::Card card = CardOf(f); // actions can reload the model: both displayed halves must outlive them
@@ -692,26 +689,22 @@ namespace launcher_ui
                 m_model.RunningGame().empty() ? Tr("Not available for this game yet")
                                               : Tr("The game is running: use its Toy Box"),
                 ui::color::Dim);
-        // A swapper changes one half at a time ("Change the bottom": mixing stays possible); a half on its own looks for its partner.
+        // A swapper, or a half on its own (opened with its matching half picked), mixes its halves in the carousel.
         if (f.IsSwapTop() || f.IsSwapBottom())
         {
-            ui::ButtonOptions change;
-            change.size = ui::Size::Small;
-            change.disabled = !writable;
-            bool any = false;
-            auto half = [&](const char* label, const std::string& keep) {
-                if (any)
-                    ImGui::SameLine(0, ui::space::XS);
-                any = true;
-                if (ui::Button(label, change))
-                    m_changeKeep = keep;
-            };
-            if (f.IsSwapTop())
-                half(Tr("Change the bottom"), f.path);
-            if (card.Swapper())
-                half(Tr("Change the top"), card.second->path);
-            else if (f.IsSwapBottom())
-                half(Tr("Change the top"), f.path);
+            ui::ButtonOptions swap;
+            swap.size = ui::Size::Small;
+            swap.disabled = !writable || seated >= 0;
+            if (seated >= 0)
+                swap.tooltip = Tr("Take it off the seat first");
+            if (ui::Button(Tr("Swap halves"), swap))
+            {
+                const std::string top = f.IsSwapTop() ? f.path : card.Swapper() ? card.first->path : std::string();
+                const std::string bottom = f.IsSwapBottom() ? f.path
+                                           : card.Swapper() ? card.second->path
+                                                            : std::string();
+                OpenSwap(top, bottom, { top }, { bottom }, false);
+            }
         }
         // A figure held by a game: the lock can be broken when the game is really gone (a crash on another machine...).
         if (card.Busy())
@@ -911,101 +904,6 @@ namespace launcher_ui
         Toast(Tr("Moved to the trash"), ui::ToastKind::Success);
         m_generation++;
         CloseOverlay();
-    }
-
-    // "Change the bottom" / "Change the top": the card keeps `keep` and takes `replacement` as its other half. A card on a seat
-    // stays there: the seat is written again, so the next start puts the new half on the portal.
-    void CollectionPage::ChangeHalf(const Figure& keep, const Figure& replacement)
-    {
-        const Figure* oldTop = keep.IsSwapTop() ? &keep : CardOf(keep).first;
-        const int seat = m_model.SeatOf(oldTop->path);
-        const std::string seated = oldTop->path, newTop = keep.IsSwapTop() ? keep.path : replacement.path;
-        // Off the seat while the halves change: the portal file must not keep the old bottom, which would read as a seat of its own.
-        if (seat >= 0)
-            m_model.SetSeat(size_t(seat), "");
-        std::string error;
-        if (!collection::ChangeHalf(keep.path, replacement.path, &error))
-        {
-            if (seat >= 0)
-                m_model.SetSeat(size_t(seat), seated);
-            Toast(Tr("Couldn't change it: ") + error, ui::ToastKind::Error);
-            return;
-        }
-        Reload();
-        if (seat >= 0)
-            m_model.SetSeat(size_t(seat), newTop);
-        if (const Figure* now = m_model.Find(keep.path))
-            m_figure = CardOf(*now).first->path;
-        m_changeKeep.clear();
-        Reload();
-        Toast(Tr("Changed"), ui::ToastKind::Success);
-    }
-
-    // The list of the other halves to take: one row each, the ones in use or on a seat left out; a half that belongs to another
-    // swapper says so (that swapper takes the old half in exchange).
-    void CollectionPage::DrawChangeHalf()
-    {
-        const Figure* keep = m_model.Find(m_changeKeep);
-        if (keep == nullptr || !(keep->IsSwapTop() || keep->IsSwapBottom()))
-        {
-            m_changeKeep.clear();
-            return;
-        }
-        const bool wantBottom = keep->IsSwapTop();
-        collection::Card keepCard = CardOf(*keep);
-        const Figure* current = keepCard.Swapper() ? (wantBottom ? keepCard.second : keepCard.first) : nullptr;
-        ui::Text(ui::TextStyle::Body,
-            Tf("{}: pick the new {}", Name(*keep), wantBottom ? Tr("bottom") : Tr("top")).c_str(), ui::color::InkSoft);
-
-        // The candidates: lone halves first.
-        std::vector<const Figure*> rows;
-        for (const Figure& half : m_model.figures)
-        {
-            if (!(wantBottom ? half.IsSwapBottom() : half.IsSwapTop()) ||
-                (current != nullptr && half.path == current->path))
-                continue;
-            collection::Card card = CardOf(half);
-            if (card.Busy() || m_model.SeatOf(card.first->path) >= 0 || collection::UntouchedStarter(half))
-                continue;
-            rows.push_back(&half);
-        }
-        std::stable_partition(rows.begin(), rows.end(), [&](const Figure* half) { return half->partner.empty(); });
-
-        if (std::exchange(m_sheetTop, false))
-            ImGui::SetNextWindowScroll(ImVec2(0.0f, 0.0f));
-        ui::BeginRoomyChild("##changehalf",
-            ImVec2(0, OverlayBody(3 * ui::height::Main, 2 * ui::height::Main, 6 * ui::height::Main)),
-            ImGuiChildFlags_NavFlattened, ImGuiWindowFlags_NoBackground);
-        ImGui::SetScrollX(0.0f);
-        constexpr float Art = ui::height::Large - 2 * ui::space::XXS;
-        const Figure* chosen = nullptr;
-        for (const Figure* half : rows)
-        {
-            collection::Card card = CardOf(*half);
-            const std::string title = half->label.empty() ? HalfName(*half) : half->label;
-            const std::string note = ChangeHalfNote(card);
-            ui::ListRowOptions options;
-            options.subtitle = note.c_str();
-            options.imageWidth = Art;
-            options.image = [&](ImDrawList* draw, ImVec2 at, ImVec2) {
-                DrawIcon(draw, half->toy, half->Kind(), at, Art, false, half->variant);
-            };
-            ImGui::PushID(half->path.c_str());
-            if (ui::ListRow(title.c_str(), options))
-                chosen = half;
-            ImGui::PopID();
-        }
-        if (rows.empty())
-            ui::EmptyState(ui::Icon::Info, wantBottom ? Tr("No other bottom to take.") : Tr("No other top to take."));
-        ui::EndRoomyChild();
-        if (chosen != nullptr)
-        {
-            Figure keepNow = *keep, replacement = *chosen; // the call reloads the collection
-            ChangeHalf(keepNow, replacement);
-            return;
-        }
-        if (OverlayActions(Tr("Cancel")) == ui::ModalResult::Cancel)
-            m_changeKeep.clear();
     }
 
     // The toy's upgrades by name (collection::Upgrades), one list per group under its title, each a box with its price

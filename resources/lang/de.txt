@@ -134,8 +134,24 @@ Caps Lock	Feststelltaste
 Carry on copying	Kopieren fortsetzen
 Change disc...	Disc wechseln...
 Change profile	Profil wechseln
-Change the bottom	Unterteil ändern
-Change the top	Oberteil ändern
+Bounce	Springen
+Climb	Klettern
+Dig	Graben
+Rocket	Rakete
+Sneak	Schleichen
+Speed	Tempo
+Spin	Wirbeln
+Teleport	Teleport
+Swap halves	Hälften tauschen
+Take it off the seat first	Erst vom Portal nehmen
+In use by {}	Verwendet von {}
+Untouched starter	Unberührte Startfigur
+{} keeps its other half on its own.	{} behält seine andere Hälfte allein.
+Create swapper	Swapper erstellen
+Confirm	Bestätigen
+Previous	Vorherige
+Next	Nächste
+New: {}	Neu: {}
 Change...	Ändern...
 Changed	Geändert
 Check at startup	Beim Start prüfen
@@ -554,8 +570,6 @@ No game this launcher knows	Kein Spiel, das dieser Launcher kennt
 No gamepad connected.	Kein Gamepad verbunden.
 No hat	Kein Hut
 No notes were published with this version.	Zu dieser Version wurden keine Hinweise veröffentlicht.
-No other bottom to take.	Kein anderes Unterteil verfügbar.
-No other top to take.	Kein anderes Oberteil verfügbar.
 No portal found: the game will wait for one.	Kein Portal gefunden: Das Spiel wartet auf eines.
 No portal found: using the virtual portal.	Kein Portal gefunden: Das virtuelle Portal wird genutzt.
 No saves or figures yet.	Noch keine Spielstände oder Figuren.
@@ -977,7 +991,6 @@ about {0} h {1:02} min left	noch etwa {0} Std. {1:02} Min.
 about {} min left	noch etwa {} Min.
 and {} more	und {} weitere
 another game (title ID {:08X})	ein anderes Spiel (Titel-ID {:08X})
-bottom	Unterteil
 choose a folder outside the installed game	Wähle einen Ordner außerhalb des installierten Spiels
 couldn't copy the game: {}	Spiel konnte nicht kopiert werden: {}
 couldn't open the disc image	Disc-Abbild konnte nicht geöffnet werden
@@ -1010,7 +1023,6 @@ the copy can't be read back: {}	Die Kopie lässt sich nicht zurücklesen: {}
 the installed game is missing: install it again	Das installierte Spiel fehlt: Installiere es erneut
 tidied	aufgeräumt
 today	heute
-top	Oberteil
 yesterday	gestern
 {0} is missing a file: {1}	Bei {0} fehlt eine Datei: {1}
 {0} {1} {2}	{0}. {1} {2}
@@ -1072,7 +1084,6 @@ never played in a game	noch in keinem Spiel gespielt
 {}%	{} %
 {}'s Toy Box, saves and keys go to the profiles' trash.	Toy Box, Spielstände und Tasten von {} kommen in den Papierkorb der Profile.
 {}: game data copied	{}: Spieldaten kopiert
-{}: pick the new {}	{}: Wähle das neue {}
 {}: {} ({} of {})	{}: {} ({} von {})
 {}: {} freed	{}: {} frei
 {}: {} taken off	{}: {} abgenommen

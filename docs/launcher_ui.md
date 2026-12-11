@@ -289,7 +289,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 ### Roomy child (a scrolling area)
 | | |
 |---|---|
-| When | Every scrolling area that is not a card: the page columns, the shelf, Add a figure's grid, the dialogs' scrolling bodies (Edit, Change the bottom, Manage), the save backups. A plain child window clips at its content's edge and cuts the focus rings, hover boxes and borders there. |
+| When | Every scrolling area that is not a card: the page columns, the shelf, Add a figure's grid, the dialogs' scrolling bodies (Edit, Manage), the save backups. A plain child window clips at its content's edge and cuts the focus rings, hover boxes and borders there. |
 | API | `ui::BeginRoomyChild(id, size, flags, windowFlags, bleed = focus::Reach)` ... `ui::EndRoomyChild()`: the clip rect reaches `bleed` past the content on every side, the padding puts the content back where the cursor was; `size` is the content's (BeginChild's rule); what follows is laid out as after a plain child of that size. The page column (`App::BeginPageColumn`) uses `space::M` (a title's button raised onto its capitals). Its scrollbar runs the room's height: a panel beside it (Add a figure's versions) is as tall. |
 | States | None. |
 
@@ -577,7 +577,7 @@ through `ui::Text`; the portal test's verdicts name the game with `GameName`. Th
 for" (tooltip says what it is) over the seats, the count under the title (review, 2026-10-29); Sort and the filters share one
 Button, "Sort: Game", opening a Menu with the sort's Select over the three filters' (since 2026-11-22; the sort is not a
 filter: no chip, Clear all keeps it); the figure sheet, Add a figure and Manage are one `ui::Modal`
-(Large) whose title is the view's, Edit and "Change the bottom" being views of the sheet (B steps back); Reset and Delete ask
+(Large) whose title is the view's, Edit and Swap halves being views of the sheet (Swap halves of Add a figure too) (B steps back); Reset and Delete ask
 in a danger `ConfirmDialog` (the hold is for the buttons in a list: Delete for good, Restore, Tidy, Mark as not in use); the
 sheet's "Restore a backup..." opens Manage > Backups on that figure (the Menu has no submenu); Edit is a settings list; the
 pad legend closes the page while a pad is in use. The list that follows is what was asked.
@@ -1163,7 +1163,7 @@ its existing layout and shortcuts; pad-only legends and extra banner height are 
 | Game settings: Picture, Controls, Sound and language, Manage, Online | LB RB Pages, LT RT Tabs, A Select, B Back to the game page. |
 | Achievements | LB RB Pages, A Select, B Back to the game page. |
 | Collection | LB RB Pages, the available X action, Y Search, LT RT Other seat when seats exist, A Select, B Back; in select mode A Tick, X Done, B Leave. |
-| Figure sheet, Add a figure | A Select, B Close; Edit and Change the top/bottom use B Back for their inner step. |
+| Figure sheet, Add a figure | A Select, B Close; Edit and Swap halves use B Back for their inner step; in Swap halves left and right spin the row in focus. |
 | Manage | LT RT Tabs, A Select, B Close. |
 | Confirmations, profile editor and portable export question | A Select, B Cancel (or the question's actual cancellation label). Destructive confirmations keep the safe default focus. |
 | Crash/problem report, release notes and file-integrity dialog | A Select, B Close. Game choice, save, GitHub, fold, copy, release-page and repair actions are reachable controls selected with A. |

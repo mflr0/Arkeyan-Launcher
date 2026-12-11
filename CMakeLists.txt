@@ -178,6 +178,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/launcher/ui/chests_page.cpp
     src/launcher/ui/collection_figure.cpp
     src/launcher/ui/collection_add.cpp
+    src/launcher/ui/collection_swap.cpp
     src/launcher/ui/collection_manage.cpp
     src/launcher/ui/collection_model.cpp
     src/launcher/ui/picture_loader.cpp

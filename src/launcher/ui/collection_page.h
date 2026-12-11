@@ -75,9 +75,21 @@ namespace launcher_ui
     // A swapper half's own name, as the game splits it: "Blast" for Blast Zone's top, "Zone" for its bottom, "Nitro Magna"
     // for Nitro Magna Charge's top. The player's label is not used.
     std::string HalfName(const collection::Figure& half);
-    // The line under a half offered in Change top/bottom: the swapper it is part of now, named as its card is ("Now with
+    // The line under a half offered in Swap halves: the swapper it is part of now, named as its card is ("Now with
     // Blast Jet", the top's label if it has one), or "On its own".
     std::string ChangeHalfNote(const collection::Card& card);
+    // A half the swap carousel picked: one of the player's dumps (`path`), else a new one of toy `type` in `variant`
+    // (0: the standard one).
+    struct SwapHalf
+    {
+        std::string path;
+        uint16_t type = 0, variant = 0;
+    };
+    // The swap carousel's Confirm, on the pair it opened on (`top`, `bottom`; empty: none). One half changed: the card keeps
+    // the other and takes it (collection::ChangeHalf). Both changed: a new swapper, the old one stays whole. A new half is
+    // made first, and goes to the trash if the link is refused. Returns the swapper's top; empty, with `error`, on failure.
+    std::string ApplySwap(const std::string& top, const std::string& bottom, const SwapHalf& newTop,
+        const SwapHalf& newBottom, std::string* error);
     // Add a figure keeps the full requirement on every card, including the longest translated game name.
     std::string AddToyRequirement(const collection::Toy& toy);
     float AddToyMinCell();
@@ -227,8 +239,16 @@ namespace launcher_ui
         void DrawDetails(const collection::Figure& figure);
         // `bottom`: a paired swapper's bottom, `figure` its top.
         void DrawEditStats(const collection::Figure& figure, const collection::Figure* bottom);
-        void DrawChangeHalf();
-        void ChangeHalf(const collection::Figure& keep, const collection::Figure& replacement);
+        // The swap carousel (collection_swap.cpp), over the sheet or Add a figure: on the pair `top` and `bottom` (empty:
+        // none), with these halves picked.
+        void OpenSwap(
+            const std::string& top, const std::string& bottom, SwapHalf topPick, SwapHalf bottomPick, bool fromAdd);
+        void DrawSwap();
+        void DrawSwapRow(int side, float width);
+        void DrawSwapChoices(int side);
+        SwapHalf SwapDefault(int side, uint16_t type) const; // what a spin to `type` picks
+        std::string SwapRefusal(const collection::Figure& half) const; // why the carousel can't take it; empty: it can
+        void ConfirmSwap();
         void DrawUpgradeEditor(const collection::Figure& figure);
         void DrawUpgradeList(const collection::Figure& figure);
         std::string UpgradeGame(const collection::Figure& figure) const; // UpgradeTextGame for this figure
@@ -250,6 +270,7 @@ namespace launcher_ui
         void DrawAddVersions(const collection::Toy* chosen, float listH);
         void DrawAddFooter(const collection::Toy* chosen);
         void CreateAddFigure(const collection::Toy* chosen, const std::string& versionName);
+        void AddCreated(const std::string& path, const std::string& name); // its name, the toast, the seat of the +
         void DrawManage();
         void DrawTrash();
         void DrawBackups();
@@ -282,6 +303,9 @@ namespace launcher_ui
         bool DrawSwapper(ImDrawList* draw, const collection::Toy* top, uint16_t topVariant,
             const collection::Toy* bottom, uint16_t bottomVariant, ImVec2 at, float box);
         bool DrawSwapper(ImDrawList* draw, const collection::Card& card, ImVec2 at, float box);
+        // DrawSwapper's texture, asked for on the first call.
+        const FigureIconTexture& SwapperTexture(
+            const collection::Toy& top, uint16_t topVariant, const collection::Toy& bottom, uint16_t bottomVariant);
         // The picture's texture once the loader read it (pending and empty until then), asked for on the first call.
         const FigureIconTexture& Icon(const collection::Toy* toy, collection::VariantKind kind, bool large,
             uint16_t variant, uint16_t villain = 0);
@@ -397,7 +421,15 @@ namespace launcher_ui
         Overlay m_overlay = Overlay::None;
         std::string m_figure; // the figure sheet's dump
         bool m_details = false; // the sheet's Details are open
-        std::string m_changeKeep; // "Change the bottom/top": the half the card keeps while the other is chosen
+        struct SwapView
+        {
+            bool open = false;
+            bool fromAdd = false;
+            std::string top, bottom; // the pair it opened on
+            SwapHalf pick[2]; // the top, the bottom
+            SwapHalf shown[2]; // the pair drawn: the last one whose joined picture was ready
+        };
+        SwapView m_swap;
         bool m_editing = false;
         std::string
             m_sheetShown; // the figure and the view (sheet, Edit, Change...) drawn last: another one opens at the top

@@ -359,6 +359,17 @@ namespace launcher_ui
                 return 0xA8406F;
             return collection::ElementRgb(toy.element);
         }
+
+        // A swapper's movement, from its bottom's catalogue "swap_type", as the game's Swap Zones name it.
+        std::string SwapTypeLabel(const std::string& type)
+        {
+            static const std::map<std::string, const char*> Names{ { "bouncer", N_("Bounce") },
+                { "climber", N_("Climb") }, { "digger", N_("Dig") }, { "flyer", N_("Rocket") },
+                { "sneaker", N_("Sneak") }, { "speeder", N_("Speed") }, { "twister", N_("Spin") },
+                { "teleporter", N_("Teleport") } };
+            const auto found = Names.find(type);
+            return found != Names.end() ? Tr(found->second) : Tr("Swapper");
+        }
     }
 
     std::vector<SheetBadge> SheetBadges(const collection::Card& card)
@@ -393,7 +404,7 @@ namespace launcher_ui
         else if (!family && !toy->elementIcon.empty()) // Kaos: his own mark and his name, as on his card
             badges.push_back({ toy->name, SheetBadge::Mark::Element, toy, nullptr, 0, CornerRgb(*toy), {} });
         if (card.Swapper()) // the bottom's movement
-            badges.push_back({ Tr("Swapper"), SheetBadge::Mark::Type, bottom, nullptr, 0, {}, {} });
+            badges.push_back({ SwapTypeLabel(bottom->swapType), SheetBadge::Mark::Type, bottom, nullptr, 0, {}, {} });
         else if (family) // the family's own mark, in its colour
             badges.push_back(
                 { CategoryLabel(toy->category), SheetBadge::Mark::Element, toy, nullptr, 0, CornerRgb(*toy), {} });
@@ -588,20 +599,26 @@ namespace launcher_ui
     {
         if (top == nullptr || bottom == nullptr)
             return false;
-        std::string key =
-            fmt::format("{}swapper {} {} {} {}", FigurePictureKey, top->type, topVariant, bottom->type, bottomVariant);
-        auto [found, added] = m_icons->textures.try_emplace(key);
-        if (added)
-            m_app.m_pictures.Request(key, [top, topVariant, bottom, bottomVariant] {
-                return FromImage(collection::SwapperPicture(*top, topVariant, *bottom, bottomVariant));
-            }); // no picture is remembered too
-        const FigureIconTexture& picture = found->second;
+        const FigureIconTexture& picture = SwapperTexture(*top, topVariant, *bottom, bottomVariant);
         if (picture.pending)
             return true; // nothing yet, and not the fallback either: it would show before the joined halves
         if (picture.texture == nullptr)
             return false;
         DrawFitted(draw, picture, at, box);
         return true;
+    }
+
+    const FigureIconTexture& CollectionPage::SwapperTexture(
+        const collection::Toy& top, uint16_t topVariant, const collection::Toy& bottom, uint16_t bottomVariant)
+    {
+        std::string key =
+            fmt::format("{}swapper {} {} {} {}", FigurePictureKey, top.type, topVariant, bottom.type, bottomVariant);
+        auto [found, added] = m_icons->textures.try_emplace(key);
+        if (added)
+            m_app.m_pictures.Request(key, [top = &top, topVariant, bottom = &bottom, bottomVariant] {
+                return FromImage(collection::SwapperPicture(*top, topVariant, *bottom, bottomVariant));
+            }); // no picture is remembered too
+        return found->second;
     }
 
     bool CollectionPage::DrawSwapper(ImDrawList* draw, const collection::Card& card, ImVec2 at, float box)
@@ -909,7 +926,7 @@ namespace launcher_ui
     void CollectionPage::OpenFigure(const std::string& path)
     {
         m_figure = path;
-        m_changeKeep.clear();
+        m_swap.open = false;
         // A swapper's sheet is its top's.
         if (const Figure* figure = m_model.Find(path); figure != nullptr && figure->IsSwapBottom())
             if (collection::Card card = CardOf(*figure); card.Swapper())
@@ -1105,6 +1122,7 @@ namespace launcher_ui
     {
         m_overlay = Overlay::None;
         m_editing = false;
+        m_swap.open = false;
         m_confirm.clear();
         m_addSeat = -1;
         ImGui::CloseCurrentPopup();

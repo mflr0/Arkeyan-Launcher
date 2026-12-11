@@ -787,15 +787,26 @@ Bottom file	Fichier du bas
 Top: {} · Bottom: {}	Haut : {} · Bas : {}
 Top	Haut
 Bottom	Bas
-Change the bottom	Changer le bas
-Change the top	Changer le haut
-{}: pick the new {}	{} : choisis le nouveau {}
-bottom	bas
-top	haut
+Bounce	Rebond
+Climb	Escalade
+Dig	Creusage
+Rocket	Fusée
+Sneak	Furtivité
+Speed	Vitesse
+Spin	Tourbillon
+Teleport	Téléportation
+Swap halves	Changer les moitiés
+Take it off the seat first	Retirez-la d'abord du portail
+In use by {}	Utilisée par {}
+Untouched starter	Figurine de départ intacte
+{} keeps its other half on its own.	{} garde son autre moitié, seule.
+Create swapper	Créer le swapper
+Confirm	Confirmer
+Previous	Précédent
+Next	Suivant
+New: {}	Nouveau : {}
 Now with {}	Actuellement avec {}
 On its own	Seul
-No other bottom to take.	Pas d'autre bas à prendre.
-No other top to take.	Pas d'autre haut à prendre.
 Couldn't change it: 	Impossible de le changer : 
 Changed	Modifié
 UPDATE	MISE À JOUR

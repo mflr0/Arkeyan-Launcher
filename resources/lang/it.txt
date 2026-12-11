@@ -136,8 +136,24 @@ Caps Lock	Bloc Maiusc
 Carry on copying	Continua la copia
 Change disc...	Cambia disco...
 Change profile	Cambia profilo
-Change the bottom	Cambia sotto
-Change the top	Cambia sopra
+Bounce	Rimbalzo
+Climb	Scalata
+Dig	Scavo
+Rocket	Razzo
+Sneak	Furtività
+Speed	Velocità
+Spin	Vortice
+Teleport	Teletrasporto
+Swap halves	Scambia metà
+Take it off the seat first	Toglila prima dal portale
+In use by {}	In uso da {}
+Untouched starter	Figura iniziale intatta
+{} keeps its other half on its own.	{} resta da sola con l'altra metà.
+Create swapper	Crea swapper
+Confirm	Conferma
+Previous	Precedente
+Next	Successivo
+New: {}	Nuovo: {}
 Change...	Cambia...
 Changed	Modificato
 Check at startup	Controlla all'avvio
@@ -556,8 +572,6 @@ No game this launcher knows	Nessun gioco noto a questo launcher
 No gamepad connected.	Nessun gamepad collegato.
 No hat	Nessun cappello
 No notes were published with this version.	Nessuna nota pubblicata con questa versione.
-No other bottom to take.	Nessun'altra parte inferiore da prendere.
-No other top to take.	Nessun'altra parte superiore da prendere.
 No portal found: the game will wait for one.	Nessun portale trovato: il gioco ne aspetterà uno.
 No portal found: using the virtual portal.	Nessun portale trovato: uso il portale virtuale.
 No saves or figures yet.	Ancora nessun salvataggio né figura.
@@ -979,7 +993,6 @@ about {0} h {1:02} min left	mancano circa {0} h {1:02} min
 about {} min left	mancano circa {} min
 and {} more	e altri {}
 another game (title ID {:08X})	un altro gioco (ID titolo {:08X})
-bottom	inferiore
 choose a folder outside the installed game	scegli una cartella fuori dal gioco installato
 couldn't copy the game: {}	impossibile copiare il gioco: {}
 couldn't open the disc image	impossibile aprire l'immagine disco
@@ -1012,7 +1025,6 @@ the copy can't be read back: {}	impossibile rileggere la copia: {}
 the installed game is missing: install it again	il gioco installato manca: installalo di nuovo
 tidied	riordinato
 today	oggi
-top	superiore
 yesterday	ieri
 {0} is missing a file: {1}	A {0} manca un file: {1}
 {0} {1} {2}	{0} {1} {2}
@@ -1074,7 +1086,6 @@ never played in a game	mai giocato in un gioco
 {}%	{}%
 {}'s Toy Box, saves and keys go to the profiles' trash.	La Toy Box, i salvataggi e i tasti di {} vanno nel cestino dei profili.
 {}: game data copied	{}: dati di gioco copiati
-{}: pick the new {}	{}: scegli la nuova parte ({})
 {}: {} ({} of {})	{}: {} ({} di {})
 {}: {} freed	{}: {} liberati
 {}: {} taken off	{}: tolto {}
