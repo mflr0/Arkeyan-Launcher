@@ -434,6 +434,7 @@ Hat	Hoed
 Hats	Hoeden
 {}: {}	{}: {}
 Hero points	Heldenpunten
+Heroic challenges	Heldhaftige uitdagingen
 Hidden achievement	Verborgen prestatie
 Hide details	Details verbergen
 Higher scales need a dedicated graphics card.	Hogere schalen vragen om een aparte videokaart.
@@ -502,6 +503,7 @@ Last played	Laatst gespeeld
 Last played: {}	Laatst gespeeld: {}
 Later	Later
 Later games	Latere spellen
+Show all figures	Alle figuren tonen
 Left	Links
 Left Alt	Linker Alt
 Left Ctrl	Linker Ctrl

@@ -434,6 +434,7 @@ Hat	Sombrero
 Hats	Sombreros
 {}: {}	{}: {}
 Hero points	Puntos de héroe
+Heroic challenges	Desafíos heroicos
 Hidden achievement	Logro oculto
 Hide details	Ocultar detalles
 Higher scales need a dedicated graphics card.	Las escalas altas necesitan una tarjeta gráfica dedicada.
@@ -502,6 +503,7 @@ Last played	Última partida
 Last played: {}	Última partida: {}
 Later	Más tarde
 Later games	Juegos futuros
+Show all figures	Mostrar todas las figuras
 Left	Izquierda
 Left Alt	Alt izquierda
 Left Ctrl	Ctrl izquierda

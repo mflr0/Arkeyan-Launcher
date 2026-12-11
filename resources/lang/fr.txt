@@ -527,6 +527,7 @@ Figure sheet	Fiche
 Hold to move them to the trash.	Maintenez pour les mettre à la corbeille.
 Hold to put this copy back.	Maintenez pour remettre cette copie.
 Later games	Jeux suivants
+Show all figures	Voir toutes les figurines
 Move to the trash	Mettre à la corbeille
 Move {} to the trash? It stays there for 30 days.	Mettre {} à la corbeille ? Elle y reste 30 jours.
 Name	Nom
@@ -623,6 +624,7 @@ Hat	Chapeau
 Hats	Chapeaux
 {}: {}	{} : {}
 Hero points	Points de héros
+Heroic challenges	Défis héroïques
 Villain	Méchant
 The one this trap holds	Celui que ce piège contient
 Evolved	Évolué

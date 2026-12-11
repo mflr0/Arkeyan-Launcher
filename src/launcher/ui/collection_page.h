@@ -257,10 +257,12 @@ namespace launcher_ui
         void DeleteFigure(const std::string& path);
         void DrawAdd();
         void DrawAddFilters();
-        int FirstAddMatchingVersion(const collection::Toy& toy, const std::string& search) const;
+        int FirstAddMatchingVersion(const collection::Toy& toy, const std::string& search) const; // AddSearchHit
         bool MatchesAddToy(const collection::Toy& toy, const std::string& search) const;
         const collection::Seat* AddSeat() const; // the seat of the + Add a figure opened from, else null
         int CountAddOwned(uint16_t type, int variant, const std::string& edition) const;
+        // The matching toys the chosen game reads (`later` false), or the later games' (true), in catalogue order.
+        std::vector<const collection::Toy*> AddToys(bool later, const std::string& search) const;
         const collection::Toy* DrawAddGrid(ImVec2 size, const std::string& search);
         bool DrawAddToy(const collection::Toy& toy, int pass, float cell, const std::string& search);
         // A card's caption: what a later game's toy needs (pass 1) until that game is installed, else the category and
@@ -330,6 +332,7 @@ namespace launcher_ui
         void DrawFitted(ImDrawList* draw, const FigureIconTexture& picture, ImVec2 at, float box); // centred in `box`
         // A hat's icon from an installed game's disc (collection::HatIconPath): null until read, and when no disc has it.
         ImTextureRef HatPicture(uint16_t hat);
+        ImTextureRef VillainPicture(const collection::Villain& villain); // Trap Team's picture of it
         // A swapper (Swap Force) is one card: the top stands for it, the bottom is drawn small at its corner.
         collection::Card CardOf(const collection::Figure& figure) const;
         bool Busy(const collection::Figure& figure) const { return CardOf(figure).Busy(); }
@@ -449,6 +452,10 @@ namespace launcher_ui
         int m_addCategory = -1;
         bool m_addFits = false; // the list holds only what m_addSeat takes ("Fits <seat>")
         char m_addSearch[64] = {};
+        bool m_addShowAll = false; // the later games' toys too, after Show all figures
+        std::string m_addJump; // the section a chip asked to scroll to
+        mutable std::string m_addHitsFor; // AddSearchHit's results for this search and game, by toy type
+        mutable std::map<uint16_t, int> m_addHits;
         char m_addLabel[64] = {};
         std::string m_created; // the figure Add a figure just made
         int m_addSeat = -1; // Add a figure opened from this seat's +, -1: from elsewhere

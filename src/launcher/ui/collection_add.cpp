@@ -52,6 +52,7 @@ namespace launcher_ui
         {
             std::string title;
             std::vector<const Toy*> toys;
+            bool element = false; // an element's characters (the Type menu already picks the other kinds)
         };
 
         // The Toy Box's Add sections: the characters by element (Kaos, who has none, last), then the Minis, Traps,
@@ -65,8 +66,8 @@ namespace launcher_ui
             };
             std::vector<AddGroup> groups;
             std::vector<bool> placed(toys.size());
-            auto take = [&](std::string title, auto belongs) {
-                AddGroup group{ std::move(title), {} };
+            auto take = [&](std::string title, auto belongs, bool element = false) {
+                AddGroup group{ std::move(title), {}, element };
                 for (size_t i = 0; i < toys.size(); i++)
                     if (!placed[i] && belongs(*toys[i]))
                     {
@@ -78,7 +79,9 @@ namespace launcher_ui
             };
             for (Element element : { Element::Magic, Element::Earth, Element::Water, Element::Air, Element::Fire,
                      Element::Life, Element::Undead, Element::Tech, Element::Light, Element::Dark })
-                take(ElementName(element), [&](const Toy& toy) { return character(toy) && toy.element == element; });
+                take(
+                    ElementName(element), [&](const Toy& toy) { return character(toy) && toy.element == element; },
+                    true);
             take("Kaos", character);
             for (Category category : { Category::Mini, Category::Trap, Category::Vehicle, Category::CreationCrystal,
                      Category::MagicItem, Category::Adventure, Category::Trophy })
@@ -131,12 +134,32 @@ namespace launcher_ui
     {
         DrawAddFilters();
 
-        std::string search = Lower(m_addSearch);
+        const std::string search = m_addSearch;
+        // A chip per element of the game's characters (the Type menu already picks the other kinds), wrapped onto as many
+        // rows as it needs; a chip scrolls the grid to its section.
+        const float chipsY = ImGui::GetCursorPosY();
+        const float right = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
+        bool first = true;
+        for (const AddGroup& group : AddGroups(AddToys(false, search)))
+        {
+            if (!group.element)
+                continue;
+            ui::PushText(ui::TextStyle::Body);
+            const float width = ImGui::CalcTextSize(group.title.c_str()).x + 2 * ui::space::S;
+            ui::PopText();
+            if (!first)
+                ImGui::SameLine(0, ui::space::XS);
+            if (!first && ImGui::GetCursorScreenPos().x + width > right)
+                ImGui::NewLine();
+            first = false;
+            if (ui::Chip(group.title.c_str()))
+                m_addJump = group.title;
+        }
         constexpr float PanelW = ui::height::SettingControl - ui::space::XL;
         // The grid ends above the footer; its scrollbar (always there, so nothing shifts) sits against the last column, and the
         // cards share the width left, so the grid fills its column.
-        const float listH =
-            OverlayBody(4 * ui::height::Main + ui::height::Normal, 4 * ui::height::Main, 8 * ui::height::Main);
+        const float listH = OverlayBody(4 * ui::height::Main + ui::height::Normal + ImGui::GetCursorPosY() - chipsY,
+            4 * ui::height::Main, 8 * ui::height::Main);
         const float gridW = ImGui::GetContentRegionAvail().x - PanelW - ui::space::S;
         const Toy* chosen = DrawAddGrid(ImVec2(gridW, listH), search);
 
@@ -210,14 +233,15 @@ namespace launcher_ui
 
     int CollectionPage::FirstAddMatchingVersion(const Toy& toy, const std::string& search) const
     {
-        // The first matching version is 1-based; 0 selects the toy itself.
-        if (search.empty())
-            return 0;
-        for (size_t i = 0; i < toy.variants.size(); i++)
-            if (!PlainDuplicate(ViewGame(m_addGame, toy), toy, toy.variants[i]) &&
-                Lower(toy.variants[i].name).find(search) != std::string::npos)
-                return int(i) + 1;
-        return 0;
+        if (const std::string key = search + '\n' + m_addGame; key != m_addHitsFor)
+        {
+            m_addHitsFor = key;
+            m_addHits.clear();
+        }
+        const auto [at, fresh] = m_addHits.try_emplace(toy.type, 0);
+        if (fresh)
+            at->second = AddSearchHit(toy, search, m_addGame);
+        return at->second;
     }
 
     bool CollectionPage::MatchesAddToy(const Toy& toy, const std::string& search) const
@@ -230,8 +254,7 @@ namespace launcher_ui
             return false;
         if (const collection::Seat* seat = m_addFits ? AddSeat() : nullptr; seat != nullptr && !SeatTakes(*seat, toy))
             return false;
-        return search.empty() || Lower(toy.name).find(search) != std::string::npos ||
-               FirstAddMatchingVersion(toy, search) > 0;
+        return FirstAddMatchingVersion(toy, search) >= 0;
     }
 
     int CollectionPage::CountAddOwned(uint16_t type, int variant, const std::string& edition) const
@@ -252,7 +275,7 @@ namespace launcher_ui
         if (ui::Hit("##toy", ImVec2(cell, AddCardH)))
         {
             m_addToy = toy.type;
-            m_addVersion = FirstAddMatchingVersion(toy, search);
+            m_addVersion = std::max(0, FirstAddMatchingVersion(toy, search));
             m_created.clear();
             m_addLabel[0] = 0;
         }
@@ -319,6 +342,16 @@ namespace launcher_ui
         return line;
     }
 
+    std::vector<const Toy*> CollectionPage::AddToys(bool later, const std::string& search) const
+    {
+        const collection::Catalogue& catalogue = collection::Catalogue::Get();
+        std::vector<const Toy*> toys;
+        for (const Toy& toy : catalogue.Toys())
+            if (catalogue.Accepts(m_addGame, toy.type) != later && MatchesAddToy(toy, search))
+                toys.push_back(&toy);
+        return toys;
+    }
+
     const Toy* CollectionPage::DrawAddGrid(ImVec2 size, const std::string& search)
     {
         const collection::Catalogue& catalogue = collection::Catalogue::Get();
@@ -345,15 +378,18 @@ namespace launcher_ui
             }
             ImGui::Dummy(ImVec2(0, ui::space::XS));
         };
-        // The game's own toys in the Toy Box's sections, then the later games' in one.
+        // The game's own toys in the Toy Box's sections, then, after Show all figures, the later games' in one.
         for (int pass = 0; pass < 2; pass++)
         {
-            std::vector<const Toy*> toys;
-            for (const Toy& toy : catalogue.Toys())
-                if (matches(toy) && catalogue.Accepts(m_addGame, toy.type) == (pass == 0))
-                    toys.push_back(&toy);
+            const std::vector<const Toy*> toys = AddToys(pass == 1, search);
             if (toys.empty())
                 continue;
+            if (pass == 1 && !m_addShowAll)
+            {
+                if (ui::Button(Tr("Show all figures")))
+                    m_addShowAll = true;
+                continue;
+            }
             const std::string count = FigureCountText(int(toys.size()));
             ui::SectionHeader(pass == 0 ? Tf("Works in {}", ShortGameName(m_addGame)).c_str() : Tr("Later games"),
                 count.c_str(), pass > 0);
@@ -365,11 +401,14 @@ namespace launcher_ui
             }
             for (const AddGroup& group : AddGroups(toys))
             {
+                if (group.title == m_addJump)
+                    ImGui::SetScrollHereY(0.0f);
                 ui::Text(ui::TextStyle::Caption, fmt::format("{} \xC2\xB7 {}", group.title, group.toys.size()).c_str(),
                     ui::color::InkSoft, 0, true);
                 cards(group.toys, pass);
             }
         }
+        m_addJump.clear();
         ui::EndRoomyChild();
 
         return chosen;

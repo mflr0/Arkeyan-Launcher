@@ -266,7 +266,8 @@ At the first visit to the page (`CollectionPage::Open`):
   settings rows (`ui::BeginSettings`: label and hint left, the control right), the name in the lists ("Name in the lists"; empty: the toy's name) and, for a figure that keeps them, the level in
   the portal's game (Spyro's Adventure 1-10 on its own part of the experience, so a figure Giants took to 15 keeps those
   levels; Giants 1-15 on the first two parts of the experience; Swap Force 1-20, the game's own table), experience, the **hat picker** of the portal's game (Giants and later: that game's
-  hats by name, each with its icon as on the sheet, a Select; the hat is given as that game gives one, `figures::SetHatFor`: its hint "As Giants gives one"), gold, hero points (text fields that take digits), the nickname the game shows (16 characters at most).
+  hats by name, each with its icon as on the sheet, a Select; the hat is given as that game gives one, `figures::SetHatFor`: its hint "As Giants gives one"), gold, hero points (text fields that take digits), Heroic challenges (a Slider, 0 to 32: that many done, the first ones,
+  as the Toy Box sets them; only for a toy Spyro's Adventure or Giants reads, the games that have them), the nickname the game shows (16 characters at most).
   Save re-reads the figure and writes only the fields changed (a game may have played it meanwhile); a name alone
   writes no stats (and makes no backup).
 - **A racing trophy's villains** (#256, SuperChargers' Sky, Land and Sea Trophies): the sheet's "Captured" row names the
@@ -277,11 +278,16 @@ At the first visit to the page (`CollectionPage::Open`):
   dump of one (`Toy::FromTrophy`, the library's `List`). Check: `ArkeyanLauncherTest`'s `trophy` review, the screenshots
   `73-trophy-sheet` and `74-trophy-edit`.
 - **Add a figure** (a Modal, Large): a game Select (the six games, by name), a SearchField ("Search toys"), a **Type** Select (as the bar's, led by
-  "Fits <seat>" when opened from a seat's `+`), one wide
+  "Fits <seat>" when opened from a seat's `+`). The search is the shelf's smart search (`collection::SearchMatches`,
+  `AddSearchHit`) on each toy as a new figure, a swapper with its bottom, then on each of its versions: a name, an
+  element, a game, a type or a version, in English or French, one typo; a level word finds nothing (a toy to make has no
+  level), and a word only a version has picks that version. Under the bar, a Chip per element of the game's
+  characters (the Type menu already picks the other kinds), wrapped onto as many rows as it needs; a chip scrolls the grid
+  to its element's section. One wide
   card per character, as the Toy Box's: the element and type icons in a column, the picture, the name with the versions'
   "+3" badge, then "Trap Master · owned x2" ("not owned", "owned"). The toys the game reads first, under "Works in <game>",
   in the Toy Box's sections (each element, Kaos, then Minis, Traps, Vehicles, Creation Crystals, Magic Items, Adventure
-  Packs, Trophies), then "Later games" in one section, each card labelled "needs Giants" in place of the owned line until that
+  Packs, Trophies), then a last "Show all figures" button that adds "Later games" in one section (until the dialog closes), each card labelled "needs Giants" in place of the owned line until that
   game is installed, then with the owned line as above (a SectionHeader each, with its count). Every category keeps the full "needs <game>" label; the grid's minimum card width
   fits the longest requirement in the current language. The side Card starts with the toy's picture, its name and
   "Fire · Giant". A side Card lists the versions as ListRows (the picture in `image`, "owned x2" as `trailing`)

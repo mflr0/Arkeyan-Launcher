@@ -35,6 +35,7 @@ namespace ui
     {
         float width = -1; // < 0: the available width
         bool disabled = false;
+        ImTextureRef picture; // the chosen value's small picture before it, as its SelectOption's
     };
     bool BeginSelect(const char* id, const char* preview, const SelectOptions& options = {});
     float SelectWidth(const char* longest); // a select as narrow as can show `longest` uncut

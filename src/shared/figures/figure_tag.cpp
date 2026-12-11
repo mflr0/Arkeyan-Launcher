@@ -275,6 +275,8 @@ namespace figures
         return game == "ssa" ? MaxLevel : game == "giants" ? MaxLevelGiants : MaxLevelSwapForce;
     }
 
+    bool HasHeroicChallenges(const std::string& game) { return game == "ssa" || game == "giants"; }
+
     uint32_t TotalExperience(const FigureStats& stats)
     {
         return stats.experience + stats.giantsExperience + stats.swapForceExperience;

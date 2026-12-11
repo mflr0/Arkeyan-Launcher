@@ -488,6 +488,23 @@ namespace launcher_ui
                 const std::string line = page.AddToyLine(*giantsToy, 1);
                 expect(line != needs && line.ends_with("not owned"), "installed: the card shows what is owned");
                 expect(page.AddToyLine(*giantsToy, 0).ends_with("not owned"), "a game's own figure is unchanged");
+                // The game's own toys first; the later games' behind a last Show all figures row (#576).
+                app.Frame();
+                items.clear();
+                app.Frame();
+                const uint32_t showAll = item("Show all figures");
+                expect(showAll != 0 && !page.m_addShowAll, "the later games' toys wait behind Show all figures");
+                expect(item("Fire") != 0, "a chip per element, Fire among them");
+                expect(item("Traps") == 0 && item("Minis and sidekicks") == 0,
+                    "no chip for a kind: the Type menu picks it");
+                if (showAll != 0)
+                {
+                    ImGui::ActivateItemByID(showAll);
+                    app.Frame();
+                    items.clear();
+                    app.Frame();
+                    expect(page.m_addShowAll && item("Show all figures") == 0, "Show all figures shows them");
+                }
             }
             else if (mode == "sort")
             {

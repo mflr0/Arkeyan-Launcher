@@ -981,8 +981,8 @@ namespace launcher_ui
         }
     }
 
-    // Edit: the name the lists show, and for a figure that keeps them, its level, experience, gold, hero points, hat and
-    // the nickname the game shows.
+    // Edit: the name the lists show, and for a figure that keeps them, its level, experience, gold, hero points, Heroic
+    // Challenges, hat and the nickname the game shows.
     void CollectionPage::DrawEditStats(const Figure& figure, const Figure* bottom)
     {
         if (bottom == nullptr)
@@ -1030,12 +1030,16 @@ namespace launcher_ui
                     return v->id == m_edit.villain + figures::VillainResourceBase;
                 });
                 ui::SettingRow(Tr("Villain"), Tr("The one this trap holds"));
-                if (ui::BeginSelect("##villain", chosen != villains.end() ? (*chosen)->name.c_str() : Tr("None")))
+                ui::SelectOptions villainSelect;
+                if (chosen != villains.end())
+                    villainSelect.picture = VillainPicture(**chosen);
+                if (ui::BeginSelect(
+                        "##villain", chosen != villains.end() ? (*chosen)->name.c_str() : Tr("None"), villainSelect))
                 {
                     for (const collection::Villain* villain : villains)
                         if (const uint16_t stored = uint16_t(villain->id - figures::VillainResourceBase);
                             ui::SelectOption(fmt::format("{}##villain{}", villain->name, villain->id).c_str(),
-                                m_edit.villain == stored) &&
+                                m_edit.villain == stored, false, VillainPicture(*villain)) &&
                             m_edit.villain != stored)
                         {
                             m_edit.villain = stored;
@@ -1114,6 +1118,13 @@ namespace launcher_ui
                 snprintf(hero, sizeof hero, "%d", int(m_edit.heroPoints));
                 if (ui::TextField("##hero", hero, sizeof hero, digits))
                     m_edit.heroPoints = uint16_t(NumberFromText(hero, MaxHeroPoints));
+                if (HasHeroicChallenges(f.type))
+                {
+                    ui::SettingRow(Tr("Heroic challenges"), Tf("0 to {}", 32).c_str());
+                    int heroic = std::popcount(m_edit.heroicChallenges);
+                    if (ui::Slider("##heroic", &heroic, 0, 32))
+                        m_edit.heroicChallenges = HeroicChallengeBits(heroic);
+                }
                 ui::SettingRow(Tr("Nickname"), Tr("The name the game shows, up to 16 characters"));
                 ui::TextField("##nick", m_nickname, sizeof(m_nickname));
             }
@@ -1140,13 +1151,13 @@ namespace launcher_ui
                                  const std::string& nickname) {
                 if (!collection::HasProgress(half) || half.state == figures::AreaState::Damaged)
                     return true;
-                const bool changed = edit.experience != base.experience ||
-                                     edit.giantsExperience != base.giantsExperience ||
-                                     edit.swapForceExperience != base.swapForceExperience || edit.gold != base.gold ||
-                                     edit.heroPoints != base.heroPoints || !figures::SameHats(edit, base) ||
-                                     edit.upgrades != base.upgrades || edit.wowPow != base.wowPow ||
-                                     edit.otherPathUpgrades != base.otherPathUpgrades ||
-                                     figures::NicknameUtf8(base) != Trimmed(nickname);
+                const bool changed =
+                    edit.experience != base.experience || edit.giantsExperience != base.giantsExperience ||
+                    edit.swapForceExperience != base.swapForceExperience || edit.gold != base.gold ||
+                    edit.heroPoints != base.heroPoints || edit.heroicChallenges != base.heroicChallenges ||
+                    !figures::SameHats(edit, base) || edit.upgrades != base.upgrades || edit.wowPow != base.wowPow ||
+                    edit.otherPathUpgrades != base.otherPathUpgrades ||
+                    figures::NicknameUtf8(base) != Trimmed(nickname);
                 return !changed || SaveEditedStats(half.path, base, edit, nickname, &error);
             };
             const figures::FigureStats& topEdit = m_editBottom ? m_editOther : m_edit;

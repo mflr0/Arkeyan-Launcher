@@ -107,6 +107,8 @@ namespace figures
     // 20-level table is Swap Force's own [V]. An unknown id gets 20 too (the top of the table, never Giants' 15, which
     // would hide the levels of a newer game).
     int LevelCap(const std::string& game);
+    // Whether a game has Heroic Challenges (Spyro's Adventure, Giants): the later games never read 0x56.
+    bool HasHeroicChallenges(const std::string& game);
 
     // Trap Team's packed progress layout [V: local static research; docs/runtime/host/figures.md].
     struct TrapVillain
