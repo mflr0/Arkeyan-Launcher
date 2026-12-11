@@ -2254,6 +2254,7 @@ int I18nChecks(); // tests/i18n_test.cpp
 int UninstallChecks(const std::filesystem::path& scratch); // tests/uninstall_test.cpp
 int TextFitChecks(); // tests/text_fit_test.cpp
 int SeatRowsChecks(); // tests/seat_rows_test.cpp
+int NameRowChecks(); // tests/name_row_test.cpp
 int PadKeyChecks(); // tests/pad_key_test.cpp
 int UiRenderChecks(const std::filesystem::path& scratch); // tests/ui_render_test.cpp
 int NavigationChecks(); // tests/navigation_test.cpp
@@ -3918,6 +3919,7 @@ static int RunChecks(int argc, char** argv)
     g_failures += I18nChecks();
     g_failures += TextFitChecks();
     g_failures += SeatRowsChecks();
+    g_failures += NameRowChecks();
     g_failures += PadKeyChecks();
     g_failures += UiRenderChecks(scratch / "ui-render");
     g_failures += NavigationChecks();

@@ -7,6 +7,7 @@
 #include "shared/collection/datadir.h"
 #include "launcher/ui/components/figure_card.h"
 #include "launcher/ui/launcher_ui.h"
+#include "launcher/ui/name_row.h"
 #include "launcher/ui/seat_rows.h"
 #include "shared/collection/icons.h"
 #include <algorithm>
@@ -2363,12 +2364,28 @@ namespace launcher_ui
             ui::DrawText(draw, ImVec2(at.x + (width - w) / 2, y), ui::Col(color), cut.c_str());
             ui::PopText();
         };
-        // Marks, as on the Toy Box's cards: the element and type icons top left; the seat, then the favorite star, top
-        // right. The version is in the name.
+        // Marks, as on the Toy Box's cards: the name between the element and type icons; the seat, then the favorite
+        // star, top right. The version is in the name.
         const collection::Card card = CardOf(figure);
-        DrawCornerIcons(draw, figure.toy, card.Swapper() ? card.second->toy : figure.toy,
-            card.Swapper() ? card.second->toy : nullptr, figure.battleClass,
-            ImVec2(at.x + ui::space::XS, at.y + ui::space::XS), ui::icon::Normal);
+        std::string name = Name(figure);
+        float nameX = 0;
+        if (figure.toy != nullptr)
+        {
+            const float icon = ui::icon::Small, gap = ui::space::XXS, iconY = textY + (ui::type::Caption - icon) / 2;
+            const FigureIconTexture* type =
+                TypeIcon(card.Swapper() ? card.second->toy : figure.toy, figure.battleClass);
+            const bool typed = type != nullptr && type->texture != nullptr;
+            ui::PushText(ui::TextStyle::Caption, true);
+            name = ui::Ellipsize(name.c_str(), launcher_ui::NameRoom(room, icon, gap, typed));
+            const float nameWidth = ImGui::CalcTextSize(name.c_str()).x;
+            ui::PopText();
+            const launcher_ui::NameRow row = launcher_ui::PlaceNameRow(at.x + width / 2, nameWidth, icon, gap, typed);
+            DrawElementIcon(
+                draw, *figure.toy, card.Swapper() ? card.second->toy : nullptr, ImVec2(row.element, iconY), icon);
+            if (typed)
+                DrawFitted(draw, *type, ImVec2(row.type, iconY), icon);
+            nameX = row.name;
+        }
         // The favorite star, in the top right corner: empty, filled once the figure is a favorite; a click toggles it (the pad
         // has it on the figure's sheet).
         const ImVec2 starAt(end.x - ui::space::M, at.y + ui::space::M);
@@ -2441,7 +2458,14 @@ namespace launcher_ui
         if (dim)
             draw->AddRectFilled(
                 at, end, ui::Col(ui::color::Scrim, float(ui::elevation::ScrimAlpha) / 255.0f), ui::radius::Card);
-        centred(ui::TextStyle::Caption, true, dim ? ui::color::Dim : ui::color::Ink, Name(figure), textY);
+        if (figure.toy != nullptr)
+        {
+            ui::PushText(ui::TextStyle::Caption, true);
+            ui::DrawText(draw, ImVec2(nameX, textY), ui::Col(dim ? ui::color::Dim : ui::color::Ink), name.c_str());
+            ui::PopText();
+        }
+        else
+            centred(ui::TextStyle::Caption, true, dim ? ui::color::Dim : ui::color::Ink, name, textY);
         std::string detail = Detail(figure);
         if (dim) // the game by name where the card is wide enough
         {
