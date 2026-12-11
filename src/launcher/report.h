@@ -41,8 +41,9 @@ namespace launcher_report
         std::string launcher;
         std::string kit; // the kit that built the game, else the one that would
         std::string gameBuild; // the [version] line of the last game log, without its tag
-        std::string os;
+        std::string os; // the game log's first [system] line (version, machine), else the platform
         std::string gpu; // the [gpu] adapter line of the last game log
+        std::string graphics; // the [gpu] "<backend> on <device>, <output> output" line: the backend the game used
         std::string cpu; // the [system] CPU line of the last game log
     };
 

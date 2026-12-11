@@ -47,7 +47,9 @@ written, and the folder opens in the file manager), **Save as...** (the extensio
 `ArkeyanLauncher-report-<yyyymmdd-hhmmss>.txt`) and **Copy**; nothing is uploaded.
 
 The file is the one the game writes from its own F3 menu (Report a problem), with the same sections: the header has the launcher,
-kit and game build versions, the OS, the CPU and the GPU line from the last game log (plus the disc image path); then
+kit and game build versions, then from the last game log the OS (its first `[system]` line: version and machine; the
+platform alone without a log), the CPU, the GPU adapter and **Graphics**, the backend the game used (`[gpu] <backend> on
+<device>, <output> output`), plus the disc image path; then
 **last crash** (the last `Fault (` block of `Arkeyan.log`, else of `Arkeyan.prev.log`: the guest thread, the guest `lr` and
 `ctr`, the guest function `sub_XXXXXXXX` and the host stack; "none in the logs" when there is none); then the files, each under
 a `===== name =====` heading:

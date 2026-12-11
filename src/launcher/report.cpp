@@ -471,6 +471,17 @@ launcher_report::Versions launcher_report::ReadVersions(
     versions.gameBuild = FindLogLine(log, "[version] ");
     if (versions.gameBuild.empty())
         versions.gameBuild = "(no game log yet)";
+    if (std::string os = FindLogLine(log, "[system] "); !os.empty() && !os.starts_with("CPU "))
+        versions.os = os;
+    for (size_t at = log.find("\n[gpu] "); at != std::string::npos && versions.graphics.empty();
+        at = log.find("\n[gpu] ", at + 1))
+    {
+        std::string line = log.substr(at + 7, log.find('\n', at + 1) - at - 7);
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
+        if (line.find(" on ") != std::string::npos && line.ends_with(" output"))
+            versions.graphics = line;
+    }
     versions.cpu = FindLogLine(log, "[system] CPU ");
     versions.gpu = FindLogLine(log, "[gpu] adapter ");
     if (versions.gpu.empty())
@@ -605,6 +616,8 @@ std::string launcher_report::BuildReport(const Sources& sources)
     report += "OS: " + (sources.versions.os.empty() ? "(unknown)" : sources.versions.os) + "\n";
     report += "CPU: " + (sources.versions.cpu.empty() ? "(unknown)" : sources.versions.cpu) + "\n";
     report += "GPU: " + (sources.versions.gpu.empty() ? "(unknown)" : sources.versions.gpu) + "\n";
+    if (!sources.versions.graphics.empty())
+        report += "Graphics: " + sources.versions.graphics + "\n";
     if (!sources.iso.empty())
         report += "Disc image: " + sources.iso + "\n";
 
