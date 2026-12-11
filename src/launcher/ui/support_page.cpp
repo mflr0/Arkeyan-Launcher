@@ -120,7 +120,7 @@ namespace launcher_ui
             ui::ButtonOptions save;
             save.kind = saved ? ui::ButtonKind::Secondary : ui::ButtonKind::Primary;
             // The same file as the game's F3 menu writes: on the Desktop, else in the logs folder.
-            if (ui::Button(Tr("Save to Desktop"), save))
+            if (ui::Button(Tr("Save the report"), save))
             {
                 const SavedReport written = SaveProblemReportText(m_reportText);
                 m_reportFile = written.file.empty() ? std::string() : datadir::Text(written.file.filename());

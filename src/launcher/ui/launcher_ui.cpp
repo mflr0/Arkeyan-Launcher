@@ -2457,7 +2457,11 @@ namespace launcher_ui
         std::string label;
         if (next == nullptr)
         {
+#if defined(__ANDROID__)
+            hero.sentence = Tr("Choose your .iso.");
+#else
             hero.sentence = Tr("Drop an .iso here, or choose it.");
+#endif
             detail = Tr("1. Choose a disc   2. Install   3. Play");
             label = Tr("Choose a disc");
             action.icon = ui::Icon::Disc;
@@ -3012,9 +3016,14 @@ namespace launcher_ui
             left, play.running ? std::round(pillY + (PickerH - ui::type::Body) / 2) : pillY + PickerH + ui::space::M));
         if (play.noDisc)
             ui::Text(ui::TextStyle::Body,
+#if defined(__ANDROID__)
+                m_s->game.platform == GamePlatform::Wii ? Tr("Choose your .rvz. It stays on this device.")
+                                                        : Tr("Choose your .iso. It stays on this device."),
+#else
                 m_s->game.platform == GamePlatform::Wii
-                    ? Tr("Or drop your .rvz on this window. It stays on this computer.")
-                    : Tr("Or drop your .iso on this window. It stays on this computer."),
+                    ? Tr("Or drop your .rvz on this window. It stays on this device.")
+                    : Tr("Or drop your .iso on this window. It stays on this device."),
+#endif
                 ui::color::InkSoft, leftW);
         else if (play.installing)
             ui::Text(ui::TextStyle::Body, Tr("You can set up your portal while you wait."), ui::color::InkSoft, leftW);
@@ -3092,7 +3101,7 @@ namespace launcher_ui
                     ui::color::Danger, leftW);
             else
                 ui::Text(ui::TextStyle::Caption,
-                    Tf("Builds the game on your PC: about {} min, {} GB, internet needed once.",
+                    Tf("Builds the game on your device: about {} min, {} GB, internet needed once.",
                         InstallMinutesFor(m_s->game.id), InstallGigabytes)
                         .c_str(),
                     ui::color::InkSoft, leftW);
@@ -3669,6 +3678,7 @@ namespace launcher_ui
         UpdateLanguage();
         ImGui_ImplSDLRenderer3_NewFrame();
         ImGui_ImplSDL3_NewFrame();
+        ExpireToyboxPadCapture(SDL_GetTicks());
         // A captured B or bumper must not navigate away.
         const bool capturingPad = m_toyboxPadCapturing != nullptr || m_toyboxPadBlockInput;
         ImGuiIO& frameIo = ImGui::GetIO();
@@ -3730,6 +3740,12 @@ namespace launcher_ui
             ui::Ctx().glyphs = ui::Glyphs::Keyboard;
         else
             ui::Ctx().glyphs = PadGlyphs();
+#if defined(__ANDROID__)
+        const bool menuOnPad = true; // no keyboard there: always the controller's buttons
+#else
+        const bool menuOnPad = ui::Ctx().glyphs != ui::Glyphs::Keyboard;
+#endif
+        ui::Ctx().gameMenu = GameMenuShortcut(m_config, menuOnPad, PadFamilyNow());
         if (m_testGallery)
         {
             DrawGallery();

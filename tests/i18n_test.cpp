@@ -11,6 +11,7 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <regex>
 #include <set>
 #include <string>
 #include <vector>
@@ -303,6 +304,13 @@ int I18nChecks()
     const std::set<std::string> keys = TranslatedKeys(sources);
     I18N_EXPECT(keys.size() > 300);
     CheckNoRawText(sources);
+    // The text fits any device: "PC" and "computer" only in Windows-only text and the Desktop shortcut's errors.
+    const std::set<std::string> pcAllowed = { "Vulkan, since Direct3D 12 showed nothing on this PC.",
+        "This computer has no Desktop folder." };
+    const std::regex pcWord(R"(\b(PC|computers?)\b)");
+    for (const std::string& key : keys)
+        if (std::regex_search(key, pcWord) && !pcAllowed.count(key) && key.find("Windows") == std::string::npos)
+            Fail("a string names the PC (say \"device\"): " + key.substr(0, 80));
     if (const char* dump = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_I18N_DUMP"))
     {
         std::ofstream out(dump, std::ios::binary | std::ios::trunc);

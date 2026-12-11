@@ -242,6 +242,26 @@ namespace launcher_ui
                 StartVerify(m_testDrop);
             if (m_s->disc == DiscState::Verifying)
                 return;
+            // A controller capture gives up after 5 s without a press; the first of two buttons restarts the wait.
+            const uint64_t start = SDL_GetTicks();
+            m_toyboxPadCapturing = &ToyboxPads()[1];
+            m_toyboxPadFirst = -1;
+            m_toyboxPadUntil = start + 100;
+            SDL_Event press = {};
+            press.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
+            press.gbutton.button = SDL_GAMEPAD_BUTTON_LEFT_SHOULDER;
+            CaptureToyboxPad(press);
+            ExpireToyboxPadCapture(start + 4000);
+            const bool restarted = m_toyboxPadCapturing != nullptr && m_toyboxPadFirst == 4;
+            ExpireToyboxPadCapture(SDL_GetTicks() + 5000);
+            if (!restarted || m_toyboxPadCapturing != nullptr || ToyboxPadOwn(m_config, ToyboxPads()[1]))
+            {
+                fprintf(stderr, "FAIL padwalk: the controller capture's 5 s wait (restarted %d)\n", int(restarted));
+                m_testFailures++;
+            }
+            m_toyboxPadCapturing = nullptr;
+            m_toyboxPadFirst = -1;
+            m_toyboxPadBlockInput = false;
             w.view = 0;
             w.phase = 0;
         }

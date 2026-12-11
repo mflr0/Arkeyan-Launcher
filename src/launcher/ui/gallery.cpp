@@ -671,7 +671,7 @@ namespace launcher_ui
                 if (ui::BeginModal("##gallerymodal", Tr("Report a bug"), &modal, ui::ModalSize::Medium))
                 {
                     ui::Text(ui::TextStyle::Body,
-                        Tr("Native PC ports of Skylanders. No game code or art: it comes from your disc."),
+                        Tr("Native ports of Skylanders. No game code or art: it comes from your disc."),
                         ui::color::InkSoft);
                     static bool tick = true;
                     ui::Checkbox(Tr("Fullscreen"), &tick);

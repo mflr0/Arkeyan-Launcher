@@ -7,6 +7,7 @@
 #include "launcher/game_settings.h"
 #include "launcher/game_install.h"
 #include "launcher/i18n.h"
+#include "launcher/ui/components/core.h"
 #include "shared/dir_list.h"
 #include "shared/collection/datadir.h"
 #include "shared/collection/json.h"
@@ -716,7 +717,7 @@ namespace launcher_ui
         if (OnlineSessionRunning())
         {
             if (error)
-                *error = Tr("During the session, change figures in the game (F3 > Toy Box).");
+                *error = Tf("During the session, change figures in the game ({} > Toy Box).", ui::Ctx().gameMenu);
             return false;
         }
         const auto before = seats;
@@ -920,7 +921,7 @@ namespace launcher_ui
         if (OnlineSessionRunning())
         {
             if (error)
-                *error = Tr("During the session, change figures in the game (F3 > Toy Box).");
+                *error = Tf("During the session, change figures in the game ({} > Toy Box).", ui::Ctx().gameMenu);
             return false;
         }
         collection::Figure now;

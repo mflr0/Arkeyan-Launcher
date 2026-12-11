@@ -263,8 +263,10 @@ namespace launcher_ui
 
     void CollectionPage::DrawImportExport()
     {
+#if !defined(__ANDROID__)
         ui::Text(ui::TextStyle::Body, Tr("Drop figure files or a folder on the window."), ui::color::InkSoft);
         ImGui::Dummy(ImVec2(0, ui::space::XS));
+#endif
         ui::ButtonOptions primary;
         primary.kind = ui::ButtonKind::Primary;
         primary.icon = ui::Icon::Download;

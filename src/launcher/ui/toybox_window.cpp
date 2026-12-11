@@ -138,7 +138,7 @@ namespace launcher_ui
     {
         if (m_online.launched || OnlineSessionRunning())
         {
-            Toast(Tr("During the session, change figures in the game (F3 > Toy Box)."));
+            Toast(Tf("During the session, change figures in the game ({} > Toy Box).", ui::Ctx().gameMenu));
             return;
         }
         const std::string game = m_session.Running();

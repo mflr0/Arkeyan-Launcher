@@ -286,9 +286,9 @@ will be slow to answer; the start stays the players' choice. During play the gam
 trip (the forge's netplay page, "Step 6").
 
 While a session runs, the launcher's Toy Box window stays closed and Collection is read-only, including figure
-imports, edits and deletion. It says: "During the session, change figures in the game (F3 > Toy Box)." This also
-applies after a launcher restart while the session's game is still running; the session's portal and figures belong
-to the game until write-back completes.
+imports, edits and deletion. It says: "During the session, change figures in the game (F3 > Toy Box).", with the
+controller's Game menu buttons in place of F3 when one is connected. This also applies after a launcher restart while
+the session's game is still running; the session's portal and figures belong to the game until write-back completes.
 
 A room ending while Collection or another page is shown reports its reason once in a toast. Dropping another disc
 image or losing the room's disc image or game data copy closes the room and shows a toast. Leaving also cancels any

@@ -785,6 +785,15 @@ namespace launcher_ui
         }
     }
 
+    // With no keyboard, waiting is the only way out of a controller capture: every button is taken as the binding.
+    constexpr uint64_t PadCaptureMs = 5000;
+
+    void App::ExpireToyboxPadCapture(uint64_t now)
+    {
+        if (m_toyboxPadCapturing != nullptr && now >= m_toyboxPadUntil)
+            m_toyboxPadCapturing = nullptr;
+    }
+
     bool App::CaptureToyboxPad(const SDL_Event& event)
     {
         if (m_toyboxPadCapturing == nullptr)
@@ -830,7 +839,10 @@ namespace launcher_ui
         if (button >= 0)
         {
             if (m_toyboxPadCapturing->buttons == 2 && m_toyboxPadFirst < 0)
+            {
                 m_toyboxPadFirst = button;
+                m_toyboxPadUntil = SDL_GetTicks() + PadCaptureMs;
+            }
             else if (button != m_toyboxPadFirst)
             {
                 SetToyboxPad(m_config, *m_toyboxPadCapturing,
@@ -898,8 +910,8 @@ namespace launcher_ui
                 options.capturing = m_toyboxPadCapturing == pad;
                 options.conflict = ToyboxPadConflict(m_config, *pad);
                 options.tooltip = options.conflict    ? Tr("This button is used by another action")
-                                  : pad->buttons == 1 ? Tr("Press a button (Escape cancels).")
-                                                      : Tr("Press two buttons in order (Escape cancels).");
+                                  : pad->buttons == 1 ? Tr("Press a button, or wait to cancel.")
+                                                      : Tr("Press two buttons in order, or wait to cancel.");
                 std::string name = ToyboxPadName(m_config, *pad, PadFamilyNow());
                 if (name.empty())
                     name = Dash;
@@ -923,6 +935,7 @@ namespace launcher_ui
                     m_toyboxPadBlockInput = true;
                     m_toyboxPadFirst = -1;
                     m_toyboxPadTriggers = {};
+                    m_toyboxPadUntil = SDL_GetTicks() + PadCaptureMs;
                 }
             }
             ui::EndSettings();
@@ -932,9 +945,9 @@ namespace launcher_ui
                 Tf("Press a key for \"{}\" (Escape cancels)", Tr(m_toyboxCapturing->label)).c_str(), ui::color::Ink);
         if (m_toyboxPadCapturing != nullptr)
             ui::Text(ui::TextStyle::Caption,
-                Tr(m_toyboxPadFirst >= 0                 ? N_("Press the second button (Escape cancels).")
-                    : m_toyboxPadCapturing->buttons == 1 ? N_("Press a button (Escape cancels).")
-                                                         : N_("Press two buttons in order (Escape cancels).")),
+                Tr(m_toyboxPadFirst >= 0                 ? N_("Press the second button, or wait to cancel.")
+                    : m_toyboxPadCapturing->buttons == 1 ? N_("Press a button, or wait to cancel.")
+                                                         : N_("Press two buttons in order, or wait to cancel.")),
                 ui::color::Ink);
     }
 }

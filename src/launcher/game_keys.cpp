@@ -789,6 +789,17 @@ std::string ToyboxPadName(const LauncherConfig& config, const ToyboxPad& binding
     return name;
 }
 
+std::string GameMenuShortcut(const LauncherConfig& config, bool controller, PadFamily family)
+{
+    if (!controller)
+        return "F3";
+    for (const ToyboxPad& pad : ToyboxPads())
+        if (std::string_view(pad.line) == "pad_menu")
+            if (std::string name = ToyboxPadName(config, pad, family); !name.empty())
+                return name;
+    return i18n::Tr("game menu");
+}
+
 bool ToyboxPadConflict(const LauncherConfig& config, const ToyboxPad& binding)
 {
     const auto buttons = ToyboxPadValue(config, binding);

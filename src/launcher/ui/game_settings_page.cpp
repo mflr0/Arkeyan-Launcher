@@ -330,7 +330,8 @@ namespace launcher_ui
             ui::SettingRow(Tr("VSync"), Tr("No tearing, a little more latency."));
             toggle("##vsync", "vsync", "1");
 
-            ui::SettingRow(Tr("FPS counter"), Tr("The frame rate in a corner of the game (F3 in game)."));
+            ui::SettingRow(Tr("FPS counter"),
+                Tf("The frame rate in a corner of the game ({} in game).", ui::Ctx().gameMenu).c_str());
             toggle("##showfps", "show_fps", "0");
 
             ui::SettingRow(Tr("Skip intro movies"), nullptr);
@@ -384,7 +385,8 @@ namespace launcher_ui
             SettingSelect("##scale", video, "resolution_scale", ScaleChoices, 0);
 
             // FSR 3 (upscaler=fsr3, else off) and its preset, shown while it is on; the game's F3 menu changes both too.
-            ui::SettingRow(Tr("FSR 3"), Tr("AMD upscaling: faster, nearly as sharp (F3 in game)."));
+            ui::SettingRow(
+                Tr("FSR 3"), Tf("AMD upscaling: faster, nearly as sharp ({} in game).", ui::Ctx().gameMenu).c_str());
             bool fsr = SettingGet(m_config, video, "upscaler", "off") == "fsr3";
             if (ui::Toggle("##upscaler", &fsr))
                 Set(video, "upscaler", fsr ? "fsr3" : "off");
@@ -397,8 +399,8 @@ namespace launcher_ui
                 if (FrameGenerationOffered(m_s->game.id))
                 {
                     const std::string hint =
-                        std::string(Tr("Doubles the frames shown; a little more input delay (F3 in game).")) + "\n" +
-                        Tr("Coming later");
+                        Tf("Doubles the frames shown; a little more input delay ({} in game).", ui::Ctx().gameMenu) +
+                        "\n" + Tr("Coming later");
                     ui::SettingRow(Tr("Frame generation"), hint.c_str());
                     bool frameGeneration = false;
                     ui::Toggle("##framegen", &frameGeneration, true);
@@ -446,7 +448,8 @@ namespace launcher_ui
         const std::string audioSection = std::string(m_s->game.id) + ".audio";
         const bool wii = m_s->game.platform == GamePlatform::Wii;
         // The Wii host has no F3 menu.
-        ui::SettingRow(Tr("Volume"), wii ? nullptr : Tr("The game's volume (F3 in game)."));
+        const std::string volumeHint = Tf("The game's volume ({} in game).", ui::Ctx().gameMenu);
+        ui::SettingRow(Tr("Volume"), wii ? nullptr : volumeHint.c_str());
         int volume = std::clamp(int(SettingInt(m_config, audioSection.c_str(), "volume", 100)), 0, 100);
         if (ui::Slider("##volume", &volume, 0, 100, { .step = 10 }))
             Set(audioSection.c_str(), "volume", std::to_string(volume));
@@ -463,16 +466,18 @@ namespace launcher_ui
         if (m_s->game.id == std::string_view("trapteam"))
         {
             ui::SettingRow(Tr("Portal sound"),
-                Tr("The traps' voices: a Traptanium portal plays them, else the computer (F3 in game)."));
+                Tf("The traps' voices: a Traptanium portal plays them, else the device ({} in game).",
+                    ui::Ctx().gameMenu)
+                    .c_str());
             bool portalSound = ParseBool(SettingGet(m_config, audioSection.c_str(), "portal_sound", "1"));
             if (ui::Toggle("##portalsound", &portalSound))
                 Set(audioSection.c_str(), "portal_sound", portalSound ? "1" : "0");
-            // Where the computer plays them ([trapteam.audio] portal_sound_device): the game's sound, or an output by its
+            // Where the device plays them ([trapteam.audio] portal_sound_device): the game's sound, or an output by its
             // name, such as a controller's speaker. The outputs are listed only while the list is open.
             if (portalSound)
             {
                 ui::SettingRow(Tr("Portal sound output"),
-                    Tr("Where the computer plays the traps' voices, such as a controller's speaker."));
+                    Tr("Where the device plays the traps' voices, such as a controller's speaker."));
                 const std::string saved = SettingGet(m_config, audioSection.c_str(), "portal_sound_device");
                 if (ui::BeginSelect("##portalsounddevice", saved.empty() ? Tr("Game sound") : saved.c_str()))
                 {
