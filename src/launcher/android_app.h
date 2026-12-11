@@ -14,6 +14,9 @@ namespace androidapp
     // all files access (the device's storage, an SD card, a download's "raw:" id), or a file:// URI or a path. Empty for any
     // other provider (Recent's media ids, cloud apps): the builder needs a path.
     std::string PathFromDocumentUri(std::string_view uri);
+    // The other way: the external storage provider's document ID of a path ("primary:Arkeyan/logs", "<volume>:<path>"
+    // on an SD card); empty outside the shared storage (the app's own storage), which no other app may open.
+    std::string DocumentIdFromPath(std::string_view path);
 
     // A game the launcher installs and starts: Arkeyan-Builder's @run-game request (its movies/run.txt: "apk",
     // "package", "argument", "environment NAME=value" and "exit_file" lines), or PLAY's.
@@ -65,6 +68,8 @@ namespace androidapp
         const std::function<bool()>& tick);
     // Android's prompt to remove the game's app; false when it couldn't be shown.
     bool UninstallGame(const std::string& package);
+    // The system Files app on a folder of the shared storage; false for the app's own storage or when nothing opened.
+    bool OpenFolder(const std::string& path);
     // Starts the installed game's StartActivity with the request's extras; a game that runs is brought back instead.
     bool StartGame(const GameStart& start);
 #endif

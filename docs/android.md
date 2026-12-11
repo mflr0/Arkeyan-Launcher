@@ -42,6 +42,10 @@ the device's storage (`primary:`), an SD card (`<volume>:`) and a download's `ra
 Android hides what only a computer has: Desktop shortcut and the portable export in Game settings > Manage, and the
 antivirus advice in the dialog of a missing or changed file (the file and its repair stay).
 
+Every **Open … folder** button opens the system Files app on that folder (`androidapp::OpenFolder`: a document URI
+from `DocumentIdFromPath`, since Android refuses a `file://` one). A folder in the app's own storage (no all files
+access) has none: the launcher says it couldn't open the folder.
+
 ## The log
 The launcher log (`logs/launcher.log` in the Arkeyan folder) starts with the desktop's version line, then:
 ```

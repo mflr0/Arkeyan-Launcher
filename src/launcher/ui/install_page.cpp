@@ -49,6 +49,8 @@ namespace launcher_ui
         std::string path = Utf8(folder);
 #if defined(_WIN32)
         return SDL_OpenURL(path.c_str()); // ShellExecute opens a folder from its path
+#elif defined(__ANDROID__)
+        return androidapp::OpenFolder(path);
 #else
         // A file URL: everything but unreserved characters and '/' percent-encoded ("Application Support").
         std::string url = "file://";

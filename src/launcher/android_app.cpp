@@ -1,5 +1,6 @@
 #include "launcher/android_app.h"
 #include <SDL3/SDL.h>
+#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
@@ -64,6 +65,24 @@ namespace androidapp
         const std::string volume = id.substr(0, colon), inside = id.substr(colon + 1);
         return (volume == "primary" ? std::string("/storage/emulated/0") : "/storage/" + volume) +
                (inside.empty() ? "" : "/" + inside);
+    }
+
+    std::string DocumentIdFromPath(std::string_view path)
+    {
+        while (path.size() > 1 && path.ends_with('/'))
+            path.remove_suffix(1);
+        for (std::string_view root : { "/storage/emulated/0", "/sdcard" })
+            if (path.starts_with(root) && (path.size() == root.size() || path[root.size()] == '/'))
+                return "primary:" + std::string(path.substr(std::min(path.size(), root.size() + 1)));
+        constexpr std::string_view storage = "/storage/";
+        if (!path.starts_with(storage))
+            return {};
+        path.remove_prefix(storage.size());
+        const size_t slash = path.find('/');
+        const std::string_view volume = path.substr(0, slash);
+        if (volume.empty() || volume == "emulated" || volume == "self")
+            return {};
+        return std::string(volume) + ":" + std::string(slash == std::string_view::npos ? "" : path.substr(slash + 1));
     }
 
     GameStart ParseGameStart(std::string_view text)
@@ -231,6 +250,21 @@ namespace androidapp
         if (id == nullptr)
             return false;
         jstring text = activity.String(package);
+        const bool shown = activity.env->CallBooleanMethod(activity.object, id, text);
+        activity.env->DeleteLocalRef(text);
+        return shown && !activity.env->ExceptionCheck();
+    }
+
+    bool OpenFolder(const std::string& path)
+    {
+        const std::string document = DocumentIdFromPath(path);
+        if (document.empty())
+            return false;
+        Activity activity;
+        jmethodID id = activity.Method("openFolder", "(Ljava/lang/String;)Z");
+        if (id == nullptr)
+            return false;
+        jstring text = activity.String(document);
         const bool shown = activity.env->CallBooleanMethod(activity.object, id, text);
         activity.env->DeleteLocalRef(text);
         return shown && !activity.env->ExceptionCheck();

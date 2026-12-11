@@ -1080,6 +1080,17 @@ namespace
                 PathFromDocumentUri("content://com.android.externalstorage.documents/document/no-colon").empty());
             SHELL_EXPECT(PathFromDocumentUri("file:///sdcard/a%20b.iso") == "/sdcard/a b.iso" &&
                          PathFromDocumentUri("/sdcard/x.iso") == "/sdcard/x.iso");
+
+            // The other way, for the Files app's folder view: only the shared storage has a document ID.
+            using androidapp::DocumentIdFromPath;
+            SHELL_EXPECT(DocumentIdFromPath("/storage/emulated/0/Arkeyan/logs") == "primary:Arkeyan/logs" &&
+                         DocumentIdFromPath("/sdcard/Arkeyan/logs/") == "primary:Arkeyan/logs" &&
+                         DocumentIdFromPath("/sdcard") == "primary:" &&
+                         DocumentIdFromPath("/storage/1A2B-3C4D/Games") == "1A2B-3C4D:Games");
+            SHELL_EXPECT(DocumentIdFromPath("/data/user/0/org.arkeyan.launcher/files/Arkeyan").empty() &&
+                         DocumentIdFromPath("/sdcardx/a").empty() &&
+                         DocumentIdFromPath("/storage/emulated/10/a").empty() &&
+                         DocumentIdFromPath("/storage/self/primary/a").empty());
         }
 
         // Android: Arkeyan-Builder's @run-game request (movies/run.txt), the game the launcher installs and starts.
