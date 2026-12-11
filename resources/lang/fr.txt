@@ -631,6 +631,8 @@ Evolved	Évolué
 Its evolved look	Son apparence évoluée
 Captured	Capturés
 Captured: it races in Racing	Capturé : il court en mode Course
+Gearbits	Gearbits
+Drive it once in the game to edit its gearbits and upgrades.	Conduisez-le une fois dans le jeu pour modifier ses gearbits et ses améliorations.
 {} · Evolved	{} · Évolué
 Hold if its game has quit.	Maintenez si son jeu est fermé.
 Hold to delete it for good.	Maintenez pour la supprimer pour de bon.

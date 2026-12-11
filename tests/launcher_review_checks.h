@@ -593,6 +593,53 @@ namespace launcher_ui
                            page.MatchesAddToy(*catalogue.Find(3500), ""),
                     "Add a figure: the trophies, never their villains");
             }
+            else if (mode == "vehicle")
+            {
+                // A SuperChargers vehicle's Edit (#669): never driven, nothing but its name; once the game used it, its
+                // gearbits and the garage's two gauges, which Save writes beside the bytes the game keeps there.
+                const std::string car = collection::Create(3227);
+                expect(!car.empty(), "synthetic vehicle created");
+                auto edit = [&]() -> bool {
+                    page.Reload();
+                    page.OpenFigure(car);
+                    const collection::Figure* figure = page.m_model.Find(car);
+                    if (figure == nullptr)
+                        return false;
+                    page.OpenEdit(*figure);
+                    app.Frame();
+                    items.clear();
+                    app.Frame();
+                    return true;
+                };
+                expect(edit(), "the vehicle is on the shelf");
+                expect(item("Level 1##upgrade0") == 0, "never driven: no gauges");
+                page.m_editing = false;
+                figures::FigureStats used;
+                used.platforms = 2;
+                used.giantsExperience = 9;
+                expect(collection::WriteStats(car, used), "the game's first use");
+                expect(edit(), "the vehicle is on the shelf");
+                const uint32_t shield = item("Level 3##upgrade2"), weapon = item("Level 2##upgrade6");
+                expect(shield != 0 && weapon != 0, "driven: both gauges");
+                ImGui::ActivateItemByID(shield);
+                app.Frame();
+                ImGui::ActivateItemByID(weapon);
+                app.Frame();
+                figures::SetGearbits(page.m_edit, 500);
+                items.clear();
+                app.Frame();
+                const uint32_t save = item("Save");
+                expect(save != 0, "Save submitted");
+                ImGui::ActivateItemByID(save);
+                app.Frame();
+                app.Frame();
+                collection::Figure read;
+                expect(collection::Read(car, read) && figures::Gearbits(read.stats) == 500 &&
+                           figures::VehicleShieldLevel(read.stats) == 3 &&
+                           figures::VehicleWeaponLevel(read.stats) == 2 && read.stats.giantsExperience == 9,
+                    "Save writes the gearbits and the levels below the ones ticked, the rest kept");
+                expect(!page.m_editing, "and closes the Edit");
+            }
             else if (mode == "swapper-edit")
             {
                 // A swapper's Edit (#338): Top and Bottom, each half's changes kept while switching, Save writes both.

@@ -4156,9 +4156,9 @@ static int RunChecks(int argc, char** argv)
         g_failures += LevelNameDiscChecks();
     if (noDisc)
     {
-        for (const char* mode :
-            { "backups", "sheet", "drag", "trophy", "swapper-edit", "seat-add", "add-later", "sort", "pictures",
-                "notes", "migration", "catalogue", "data", "uninstall", "paths", "select", "shelf-refresh" })
+        for (const char* mode : { "backups", "sheet", "drag", "trophy", "vehicle", "swapper-edit", "seat-add",
+                 "add-later", "sort", "pictures", "notes", "migration", "catalogue", "data", "uninstall", "paths",
+                 "select", "shelf-refresh" })
         {
             const std::string root = (scratch / "review-ui" / mode).string();
             const char* arguments[] = { argv[0], "--review-ui", root.c_str(), mode, nullptr };

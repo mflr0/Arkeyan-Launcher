@@ -481,6 +481,8 @@ Item or adventure	Item
 Its evolved look	Sein entwickeltes Aussehen
 Captured	Gefangen
 Captured: it races in Racing	Gefangen: er fährt im Rennmodus
+Gearbits	Gearbits
+Drive it once in the game to edit its gearbits and upgrades.	Fahre es einmal im Spiel, um seine Gearbits und Upgrades zu ändern.
 Its name	Sein Name
 Jan	Jan.
 Japanese	Japanisch

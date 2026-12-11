@@ -362,6 +362,8 @@ namespace launcher_ui
             lastShown = true;
         }
         std::vector<std::pair<std::string, std::string>> rows;
+        if (collection::EditsVehicle(f))
+            rows.push_back({ Tr("Gearbits"), ui::FormatNumber(figures::Gearbits(f.stats)) });
         if (IsTrap(f) && f.stats.villain != 0)
             for (const collection::Villain* villain : VillainsOf(f))
                 if (villain->id == f.stats.villain + figures::VillainResourceBase)
@@ -463,7 +465,8 @@ namespace launcher_ui
     // and its description under it; once a path is chosen, only that path's. No prices: those are Edit's.
     void CollectionPage::DrawUpgradeList(const Figure& f)
     {
-        if (f.toy == nullptr || !collection::HasProgress(f) || f.state != figures::AreaState::Valid)
+        if (f.toy == nullptr || !(collection::HasProgress(f) || collection::EditsVehicle(f)) ||
+            f.state != figures::AreaState::Valid)
             return;
         const std::string language = i18n::Current();
         const collection::UpgradeTable table = collection::Upgrades(*f.toy, UpgradeGame(f), language, f.variant);
@@ -1005,6 +1008,8 @@ namespace launcher_ui
         const bool stats = progress && !f.IsSwapBottom();
         const bool trap = IsTrap(f) && f.state != figures::AreaState::Damaged && !VillainsOf(f).empty();
         const std::vector<const collection::Toy*> trophyVillains = TrophyVillainsOf(f);
+        // A vehicle: its gearbits and the garage's upgrades, once the game used it (its first use writes beside them).
+        const bool vehicle = collection::EditsVehicle(f);
         // The fields scroll above the Save row (the upgrades list makes the sheet taller than a small window).
         if (std::exchange(m_sheetTop, false))
             ImGui::SetNextWindowScroll(ImVec2(0.0f, 0.0f));
@@ -1049,6 +1054,17 @@ namespace launcher_ui
                 }
                 ui::SettingRow(Tr("Evolved"), Tr("Its evolved look"));
                 ui::Toggle("##evolved", &m_edit.villainEvolved, m_edit.villain == 0);
+            }
+            if (vehicle)
+            {
+                ui::SettingRow(Tr("Gearbits"), Tf("0 to {}", ui::FormatNumber(figures::MaxGearbits)).c_str());
+                ui::TextFieldOptions digits;
+                digits.flags = ImGuiInputTextFlags_CallbackCharFilter;
+                digits.callback = DigitsOnly;
+                char gearbits[8];
+                snprintf(gearbits, sizeof gearbits, "%u", unsigned(figures::Gearbits(m_edit)));
+                if (ui::TextField("##gearbits", gearbits, sizeof gearbits, digits))
+                    figures::SetGearbits(m_edit, uint32_t(NumberFromText(gearbits, figures::MaxGearbits)));
             }
             // A racing trophy: one switch per villain it can capture. A captured one races in Racing, with its vehicle.
             for (size_t i = 0; i < trophyVillains.size(); i++)
@@ -1130,7 +1146,10 @@ namespace launcher_ui
             }
             ui::EndSettings();
         }
-        if (progress)
+        if (figures::IsVehicleType(f.type) && f.state == figures::AreaState::Blank)
+            ui::Text(ui::TextStyle::Caption, Tr("Drive it once in the game to edit its gearbits and upgrades."),
+                ui::color::Dim);
+        if (progress || vehicle)
             DrawUpgradeEditor(f);
         if (m_testScrollSheet)
             ImGui::SetScrollY(ImGui::GetScrollMaxY()); // the screenshot test: the upgrades at the end
@@ -1149,7 +1168,8 @@ namespace launcher_ui
             // changed here. Only the name changed: no write to the figure (and no backup of it).
             auto saveStats = [&](const Figure& half, const figures::FigureStats& base, const figures::FigureStats& edit,
                                  const std::string& nickname) {
-                if (!collection::HasProgress(half) || half.state == figures::AreaState::Damaged)
+                if (!(collection::HasProgress(half) || collection::EditsVehicle(half)) ||
+                    half.state == figures::AreaState::Damaged)
                     return true;
                 const bool changed =
                     edit.experience != base.experience || edit.giantsExperience != base.giantsExperience ||
