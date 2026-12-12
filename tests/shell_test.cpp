@@ -1666,7 +1666,8 @@ namespace
                                            "[version] SSARecomp 1.0.0, build abc123\n[system] macOS "
                                            "15\n[system] CPU Test CPU 3000\n"
                                            "[gpu] adapter Apple M2: vendor 106B, integrated, unified memory, "
-                                           "8192 MB of video memory, driver n/a\n");
+                                           "8192 MB of video memory, driver n/a\n"
+                                           "[gpu] Metal on Apple M2, swapchain output\n");
         WriteBytes(game / "SSARecomp.prev.log", "previous run\n\nFault (signal 11 segv) at host address 0x0\n"
                                                 "[crash] where: guest thread 7, lr 0x8262D6D4, ctr 0x82850DA8, r1 "
                                                 "0x700B7D30, r3 0x40070600, r31 0x82BB0000\n"
@@ -1691,6 +1692,8 @@ namespace
             report.find("Launcher: 0.4.0\n") != std::string::npos && report.find("Kit: 1.2.3\n") != std::string::npos);
         SHELL_EXPECT(report.find("Game build: SSARecomp 1.0.0, build abc123\n") != std::string::npos);
         SHELL_EXPECT(report.find("GPU: Apple M2") != std::string::npos);
+        SHELL_EXPECT(report.find("OS: macOS 15\n") != std::string::npos);
+        SHELL_EXPECT(report.find("Graphics: Metal on Apple M2, swapchain output\n") != std::string::npos);
         SHELL_EXPECT(report.find("===== launcher.ini =====") != std::string::npos);
         SHELL_EXPECT(report.find("===== migration.log =====") != std::string::npos);
         // One copy of the last run: the capture, written with the game's log (the
