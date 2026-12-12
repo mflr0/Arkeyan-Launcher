@@ -60,6 +60,15 @@ case "$job" in
             ARKEYAN_LAUNCHER_DESKTOP="$win\\desktop" ARKEYAN_LOG="$win\\game.log"  \
             xvfb-run -a wine /work/build/ArkeyanLauncherTest.exe --no-disc "$(printf 'Z:%s' "$scratch" | tr / '\\')"
         cp /work/build/ArkeyanLauncher.exe /out/ArkeyanLauncher.exe
+        # The same checks for a real Windows PC (never published): the test reads the paths it was built with
+        # (/work/build, /work/src), so they keep their place under work/ (docs/updates.md, "Releasing").
+        pc=/work/windows-test
+        rm -rf "$pc" /out/ArkeyanLauncherTest-windows.zip
+        mkdir -p "$pc/work/build" "$pc/work/src"
+        cp -R /work/build/ArkeyanLauncherTest.exe /work/build/ArkeyanLauncher.exe /work/build/fonts \
+            /work/build/fake-kit "$pc/work/build/"
+        cp -R src resources "$pc/work/src/"
+        (cd "$pc" && python3 -m zipfile -c /out/ArkeyanLauncherTest-windows.zip work)
         ;;
     *) echo "error: unknown job $job" >&2; exit 2 ;;
 esac

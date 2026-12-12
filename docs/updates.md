@@ -183,6 +183,11 @@ The kit follows the selected channel, and the launcher never starts Arkeyan-Buil
    `tools/ci/kits_local.sh` then builds the four kits (Windows, macOS, Linux, Android) and adds them, as step 4 does,
    then the Android APK with the release key (docs/android.md, "Building"): `--kits` needs `ARKEYAN_ANDROID_KEYSTORE`
    and `ARKEYAN_ANDROID_KEY_PASS`.
+   The Windows job also leaves `ArkeyanLauncherTest-windows.zip` in `.scratch/release/vX.Y.Z/` (never attached): the
+   same checks for a real Windows PC, which Wine does not replace (file locks, Defender). The test reads the paths it
+   was built with (`/work/build`, `/work/src`), so run it from a drive whose root holds the zip's `work/`: unzip it into
+   a folder, `subst W: <folder>`, then from `W:\` run `work\build\ArkeyanLauncherTest.exe --no-disc <empty scratch
+   folder>` with the scratch settings of `tools/ci/job.sh`'s Windows job, and `subst W: /d` after.
 4. Kits built elsewhere: `tools/release_kit.sh vX.Y.Z skylanders-kit-windows-x64.zip skylanders-kit-macos-arm64.zip` (needs `gh`): uploads the kit zips,
    downloads the release's `SHA256SUMS`, replaces or appends the kit lines and uploads it again with `--clobber`, then puts the
    games line (from the kits' `kit.txt`) at the end of the release's notes. `DRY_RUN=1` prints the new notes and the upload list and
