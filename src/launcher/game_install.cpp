@@ -971,7 +971,7 @@ void GameInstaller::Cancel()
     if (m_job != nullptr)
         TerminateJobObject(static_cast<HANDLE>(m_job), 1);
     else
-        SDL_KillProcess(m_process, true);
+        KillBuilder(true);
 #else
     KillBuilder(false); // SIGTERM lets Arkeyan-Builder stop its compilers; Read() forces it after a while
 #endif
@@ -1002,9 +1002,19 @@ size_t GameInstaller::ReadBuilder(char* buffer, size_t size, bool* ended)
     return read > 0 ? size_t(read) : 0;
 }
 #else
-bool GameInstaller::WaitBuilder(bool block, int* exitCode) { return SDL_WaitProcess(m_process, block, exitCode); }
+// Read() waits on the process while Cancel() kills it from the UI thread: SDL's process is not safe to use from both at
+// once (a kill after the wait reaped the process could reach another one given its PID).
+bool GameInstaller::WaitBuilder(bool block, int* exitCode)
+{
+    std::lock_guard lock(m_processMutex);
+    return SDL_WaitProcess(m_process, block, exitCode);
+}
 
-void GameInstaller::KillBuilder(bool force) { SDL_KillProcess(m_process, force); }
+void GameInstaller::KillBuilder(bool force)
+{
+    std::lock_guard lock(m_processMutex);
+    SDL_KillProcess(m_process, force);
+}
 
 size_t GameInstaller::ReadBuilder(char* buffer, size_t size, bool* ended)
 {

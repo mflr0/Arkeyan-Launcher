@@ -13,10 +13,15 @@ namespace launcherlog
         SDL_LogOutputFunction g_previous = nullptr;
         void* g_previousData = nullptr;
 
+        // SDL calls it holding its log lock, and it takes g_mutex: so SDL's log calls are never made holding g_mutex.
         void Output(void*, int category, SDL_LogPriority priority, const char* message)
         {
+            SDL_LogOutputFunction previous = nullptr;
+            void* previousData = nullptr;
             {
                 std::lock_guard lock(g_mutex);
+                previous = g_previous;
+                previousData = g_previousData;
                 if (g_file != nullptr)
                 {
                     const std::time_t now = std::time(nullptr);
@@ -32,14 +37,14 @@ namespace launcherlog
                     std::fflush(g_file); // a crash or a killed launcher keeps every line before it
                 }
             }
-            if (g_previous != nullptr)
-                g_previous(g_previousData, category, priority, message);
+            if (previous != nullptr)
+                previous(previousData, category, priority, message);
         }
     }
 
     void Start(const std::filesystem::path& folder)
     {
-        std::lock_guard lock(g_mutex);
+        std::unique_lock lock(g_mutex);
         // Closed before the rename: Windows does not rename a file that is open.
         if (g_file != nullptr)
             std::fclose(g_file);
@@ -52,16 +57,29 @@ namespace launcherlog
 #else
         g_file = std::fopen((folder / "launcher.log").c_str(), "w");
 #endif
-        if (g_previous == nullptr)
-            SDL_GetLogOutputFunction(&g_previous, &g_previousData);
+        lock.unlock();
+        SDL_LogOutputFunction current = nullptr;
+        void* currentData = nullptr;
+        SDL_GetLogOutputFunction(&current, &currentData);
+        if (current != Output)
+        {
+            lock.lock();
+            g_previous = current;
+            g_previousData = currentData;
+            lock.unlock();
+        }
         SDL_SetLogOutputFunction(Output, nullptr);
     }
 
     void Stop()
     {
-        std::lock_guard lock(g_mutex);
-        if (g_previous != nullptr)
-            SDL_SetLogOutputFunction(g_previous, g_previousData);
+        std::unique_lock lock(g_mutex);
+        const SDL_LogOutputFunction previous = g_previous;
+        void* const previousData = g_previousData;
+        lock.unlock();
+        if (previous != nullptr)
+            SDL_SetLogOutputFunction(previous, previousData);
+        lock.lock();
         g_previous = nullptr;
         g_previousData = nullptr;
         if (g_file != nullptr)

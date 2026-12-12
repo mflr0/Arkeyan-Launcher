@@ -227,6 +227,7 @@ private:
     bool m_hdOnly = false; // the HD texture step alone: none of an install's housekeeping applies
     std::atomic<uint64_t> m_cancelledAt{ 0 };
     SDL_Process* m_process = nullptr;
+    std::mutex m_processMutex; // WaitBuilder() and KillBuilder()
     std::atomic<uint32_t> m_pid{ 0 };
     void* m_job = nullptr; // Windows job object holding Arkeyan-Builder and its compilers
     int m_output = -1; // Android: Arkeyan-Builder's output, the read end of its pipe
