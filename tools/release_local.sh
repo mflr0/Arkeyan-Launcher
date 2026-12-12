@@ -38,6 +38,9 @@ VERSION=$tag tools/ci/run.sh --only format,macos,linux,sanitizers,windows --dist
 cd "$dist"
 assets=(ArkeyanLauncher.exe ArkeyanLauncher-x86_64.AppImage ArkeyanLauncher-macOS.dmg ArkeyanLauncher-macOS.zip)
 for asset in "${assets[@]}"; do [ -f "$asset" ] || { echo "error: $asset was not built" >&2; exit 1; }; done
+# The components the release is built from (the forge's docs/release/README.md, "Components"); listed in SHA256SUMS.
+python3 -I "${kits:-$(cd "$root/../forge" && pwd)}/tools/sbom.py" --launcher "$root" -o sbom.spdx.json
+assets+=(sbom.spdx.json)
 for asset in "${assets[@]}"; do
     if LC_ALL=C grep -aqF "$HOME" "$asset"; then echo "error: $asset holds the home folder's path" >&2; exit 1; fi
 done
