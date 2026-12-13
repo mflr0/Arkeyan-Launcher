@@ -136,8 +136,8 @@ namespace launcher_ui
                 LauncherConfig config;
                 config["ssa.online"]["mode"] = hosting ? "host" : "join";
                 config["ssa.online"]["port"] = "47741";
-                config["ssa.online"]["address"] =
-                    online::EncodeRoomCode(std::array{ online::net::Endpoint{ "192.0.2.10", 47741 } }, 0x1234567890);
+                config["ssa.online"]["address"] = online::EncodeRoomCode(
+                    std::array{ online::net::Endpoint{ "192.0.2.10", 47741 } }, { 0x12, 0x34, 0x56, 0x78, 0x90 });
                 const auto session = data / "online" / "session";
                 auto prepare = [&](bool replay) {
                     online::SessionPlan plan;
@@ -851,11 +851,16 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
                    back.address == set.address && back.crossPlatform &&
                    online::ReadGameOnline(fresh, "ssa").mode == online::Mode::Solo,
             "online settings are kept per game");
-        Expect(back.secret == 0 && !fresh["giants.online"].contains("secret"), "no room code secret before hosting");
-        set.secret = 0xA1B2C3D4E5;
+        Expect(back.secret == online::RoomSecret{} && !fresh["giants.online"].contains("secret"),
+            "no room code secret before hosting");
+        set.secret = { 0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF };
         online::WriteGameOnline(fresh, "giants", set);
-        Expect(online::ReadGameOnline(fresh, "giants").secret == set.secret,
+        Expect(fresh["giants.online"]["secret"] == "a1b2c3d4e5" + std::string(20, '0') + "ff" &&
+                   online::ReadGameOnline(fresh, "giants").secret == set.secret,
             "the host's room code secret is kept, so reopening the room gives the same code");
+        fresh["giants.online"]["secret"] = "694531210469"; // a 40-bit secret of a launcher before protocol 4
+        Expect(online::ReadGameOnline(fresh, "giants").secret == online::RoomSecret{},
+            "an old short secret is dropped, so hosting draws a long one");
         Expect(online::VersionLabel("0.10.0", true) == "0.10.0-o" &&
                    online::VersionLabel("0.10.0", false) == "0.10.0" && online::VersionLabel("", true).empty(),
             "a game set to play online shows -o after its version");
@@ -1109,8 +1114,8 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
         std::vector<online::net::Endpoint> endpoints;
         const std::vector<online::LocalAddress> locals{ { "en0", "", "192.168.1.20" },
             { "vpn", "Radmin VPN", "26.1.2.3" } };
-        constexpr uint64_t secret = 0x9876543210;
-        uint64_t decoded = 0;
+        constexpr online::RoomSecret secret{ 0x98, 0x76, 0x54, 0x32, 0x10 };
+        online::RoomSecret decoded{};
         auto holds = [&](const launcher_ui::Invite& invite, const char* ip, uint16_t to) {
             return online::DecodeRoomCode(invite.code, endpoints, decoded) &&
                    endpoints.front() == online::net::Endpoint{ ip, to } && decoded == secret;

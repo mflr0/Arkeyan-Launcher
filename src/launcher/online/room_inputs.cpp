@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <fstream>
 #include <cctype>
+#include <charconv>
 #include <cstdlib>
 
 namespace online
@@ -110,7 +111,19 @@ namespace online
         online.automatic = Bool(Get(config, section, "open_port", "1"));
         online.address = Get(config, section, "address");
         online.crossPlatform = Bool(Get(config, section, "cross_platform", "0"));
-        online.secret = std::strtoull(Get(config, section, "secret").c_str(), nullptr, 10);
+        // 32 hex digits; anything else (the 40-bit decimal secret of launchers before protocol 4) draws a new one.
+        const std::string secret = Get(config, section, "secret");
+        if (secret.size() == 2 * online.secret.size())
+            for (size_t i = 0; i < online.secret.size(); ++i)
+            {
+                const auto [ptr, error] =
+                    std::from_chars(secret.data() + 2 * i, secret.data() + 2 * i + 2, online.secret[i], 16);
+                if (error != std::errc() || ptr != secret.data() + 2 * i + 2)
+                {
+                    online.secret = {};
+                    break;
+                }
+            }
         return online;
     }
 
@@ -123,8 +136,17 @@ namespace online
         section["address"] = online.address;
         section.erase("password");
         section["cross_platform"] = online.crossPlatform ? "1" : "0";
-        if (online.secret)
-            section["secret"] = std::to_string(online.secret);
+        if (online.secret != RoomSecret{})
+        {
+            std::string hex;
+            for (const uint8_t byte : online.secret)
+            {
+                constexpr std::string_view digits = "0123456789abcdef";
+                hex += digits[byte >> 4];
+                hex += digits[byte & 15];
+            }
+            section["secret"] = hex;
+        }
         else
             section.erase("secret");
     }

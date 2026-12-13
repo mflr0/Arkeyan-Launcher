@@ -255,7 +255,7 @@ namespace online::net
             text.remove_suffix(1);
         if (text.empty())
             return false;
-        uint64_t secret = 0;
+        RoomSecret secret{};
         std::vector<Endpoint> endpoints;
         if (DecodeRoomCode(text, endpoints, secret))
         {

@@ -14,7 +14,7 @@ namespace online
     namespace
     {
         constexpr std::string_view Letters = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-        constexpr size_t CheckBits = 20, MaxLetters = 188;
+        constexpr size_t CheckBits = 20, MaxLetters = 208; // six IPv6 endpoints with their ports
 
         void Put(std::vector<bool>& bits, uint64_t value, size_t count)
         {
@@ -48,14 +48,15 @@ namespace online
         }
     }
 
-    std::string EncodeRoomCode(std::span<const net::Endpoint> endpoints, uint64_t secret)
+    std::string EncodeRoomCode(std::span<const net::Endpoint> endpoints, const RoomSecret& secret)
     {
         if (endpoints.empty() || endpoints.size() > 6)
             return "";
         net::Startup();
         std::vector<bool> bits;
         Put(bits, endpoints.size() - 1, 3);
-        Put(bits, secret, 40);
+        for (const uint8_t byte : secret)
+            Put(bits, byte, 8);
         for (const auto& endpoint : endpoints)
         {
             std::array<uint8_t, 16> address{};
@@ -103,7 +104,7 @@ namespace online
         return id;
     }
 
-    bool DecodeRoomCode(std::string_view text, std::vector<net::Endpoint>& endpoints, uint64_t& secret)
+    bool DecodeRoomCode(std::string_view text, std::vector<net::Endpoint>& endpoints, RoomSecret& secret)
     {
         std::vector<bool> bits;
         for (const char c : text)
@@ -133,7 +134,9 @@ namespace online
         const size_t count = size_t(take(3)) + 1;
         if (count > 6)
             return false;
-        const uint64_t decodedSecret = take(40);
+        RoomSecret decodedSecret{};
+        for (uint8_t& byte : decodedSecret)
+            byte = uint8_t(take(8));
         std::vector<net::Endpoint> decoded;
         net::Startup();
         for (size_t i = 0; i < count; ++i)

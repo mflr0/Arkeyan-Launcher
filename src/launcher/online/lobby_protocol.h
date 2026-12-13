@@ -16,7 +16,7 @@
 
 namespace online
 {
-    inline constexpr uint16_t LobbyProtocolVersion = 3;
+    inline constexpr uint16_t LobbyProtocolVersion = 4;
     inline constexpr uint16_t DefaultPort = 47640;
     inline constexpr size_t MaxFrameBytes = 4 * 1024 * 1024; // a whole frame: the biggest is a save chunk
     inline constexpr size_t SaveChunkBytes = 64 * 1024;
@@ -27,6 +27,7 @@ namespace online
     inline constexpr size_t TagBytes = 16;
     inline constexpr size_t NonceBytes = 32;
     inline constexpr size_t SessionKeyBytes = 16;
+    inline constexpr size_t RoomSecretBytes = 16;
 
     enum class MessageType : uint8_t
     {
@@ -44,6 +45,7 @@ namespace online
 
     using Nonce = std::array<uint8_t, NonceBytes>;
     using Tag = std::array<uint8_t, TagBytes>;
+    using RoomSecret = std::array<uint8_t, RoomSecretBytes>; // all zeros: none
 
     struct Hello
     {
@@ -182,12 +184,9 @@ namespace online
 
     // HMAC-SHA256, and the keys of one direction of a session: from the room key and both nonces.
     std::array<uint8_t, 32> HmacSha256(std::span<const uint8_t> key, std::span<const uint8_t> message);
-    // PBKDF2-HMAC-SHA256, its first 32 bytes.
-    CipherKey Pbkdf2Sha256(std::span<const uint8_t> password, std::span<const uint8_t> salt, uint32_t rounds);
-    // The room key every other key comes from: the code's five secret bytes stretched, computed once per room, so that
-    // each offline guess from a captured packet costs RoomKeyRounds rounds, not one.
-    inline constexpr uint32_t RoomKeyRounds = 1u << 18;
-    CipherKey RoomKey(uint64_t secret);
+    // The room key every other key comes from. The code's 128-bit secret is too long to guess, so it needs no
+    // stretching; DeriveKeys salts each session with both nonces.
+    CipherKey RoomKey(const RoomSecret& secret);
     struct Keys
     {
         std::array<uint8_t, 32> hostToGuest{}, guestToHost{};

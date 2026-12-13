@@ -63,8 +63,8 @@ namespace launcher_ui
         std::vector<online::net::Endpoint> endpoints;
     };
     Invite InviteFor(const netplay::portmap::Mapping& mapping, const online::stun::Result& seen, bool pending,
-        bool automatic, std::span<const online::LocalAddress> localAddresses, uint16_t port, uint64_t secret,
-        const online::net::Endpoint& tunnel = {});
+        bool automatic, std::span<const online::LocalAddress> localAddresses, uint16_t port,
+        const online::RoomSecret& secret, const online::net::Endpoint& tunnel = {});
 
     // What went wrong, said for someone who knows nothing of networks: a title, the facts (each side's version), what to
     // do, and the button that does it.
@@ -93,7 +93,7 @@ namespace launcher_ui
         online::RoomInputs inputs;
         online::Mode mode = online::Mode::Host; // of the room open now
         std::string fieldsFor; // the game whose Online tab settings fill the fields below
-        char port[6] = "47640", address[256] = {}, otherAddress[256] = {};
+        char port[6] = "47640", address[320] = {}, otherAddress[256] = {}; // address: a code is at most 259
         bool automatic = true, crossPlatform = false;
         bool activeAutomatic = true;
         bool showAddress = false, showDetails = false, showFix = false;
