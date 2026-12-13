@@ -24,31 +24,34 @@ namespace ui
         Paint PaintFor(ButtonKind kind, const State& state, bool overArt, bool selected = false)
         {
             Paint paint;
-            const bool down = state.pressed, over = state.hovered;
+            // Hover and press fade in and out (State::hover, State::press); pressed wins over hovered.
+            auto ease = [&](unsigned rest, unsigned over, unsigned down) {
+                return Mix(Mix(rest, over, state.hover), down, state.press);
+            };
             if (selected || kind == ButtonKind::Primary)
             {
-                paint.fill = down ? color::AccentFillPressed : over ? color::AccentFillHover : color::AccentFill;
+                paint.fill = ease(color::AccentFill, color::AccentFillHover, color::AccentFillPressed);
                 paint.ink = color::OnAccent;
                 return paint;
             }
             switch (kind)
             {
             case ButtonKind::Danger:
-                paint.fill = down ? color::DangerFillPressed : over ? color::DangerFillHover : color::DangerFill;
+                paint.fill = ease(color::DangerFill, color::DangerFillHover, color::DangerFillPressed);
                 paint.edge = color::Danger;
                 paint.edgeWidth = 1.5f;
                 break;
             case ButtonKind::Ghost:
-                paint.fill = overArt ? (down ? color::OverArtPressed : color::OverArtHover)
-                                     : (down ? color::RaisedPressed : color::RaisedHover);
-                paint.fillAlpha = down || over ? 1.0f : 0.0f;
-                paint.ink = down || over ? color::Ink : color::InkSoft;
+                paint.fill = overArt ? Mix(color::OverArtHover, color::OverArtPressed, state.press)
+                                     : Mix(color::RaisedHover, color::RaisedPressed, state.press);
+                paint.fillAlpha = std::max(state.hover, state.press);
+                paint.ink = Mix(color::InkSoft, color::Ink, paint.fillAlpha);
                 break;
             default:
                 if (overArt)
-                    paint.fill = down ? color::OverArtPressed : over ? color::OverArtHover : color::OverArt;
+                    paint.fill = ease(color::OverArt, color::OverArtHover, color::OverArtPressed);
                 else
-                    paint.fill = down ? color::RaisedPressed : over ? color::RaisedHover : color::Raised;
+                    paint.fill = ease(color::Raised, color::RaisedHover, color::RaisedPressed);
                 paint.edge = overArt ? color::OverArtEdge : color::Hairline;
                 paint.edgeWidth = 1;
                 break;
@@ -168,7 +171,10 @@ namespace ui
             bool inputDown = mouse || ImGui::IsKeyDown(ImGuiKey_Space) || ImGui::IsKeyDown(ImGuiKey_Enter) ||
                              ImGui::IsKeyDown(ImGuiKey_KeypadEnter) || ImGui::IsKeyDown(ImGuiKey_GamepadFaceDown);
             if (context.testHeld != 0 && id == context.testHeld)
+            {
                 held = inputDown = true;
+                state.press = 1;
+            }
             fill = context.hold.Update(id, held, inputDown, context.now, done);
             ImGuiStorage* storage = ImGui::GetStateStorage();
             const ImGuiID firedKey = id ^ 0x484F4C44; // "HOLD"
@@ -445,8 +451,7 @@ namespace ui
         // The shown game's colour (its logo's, StyleOf), flat, on the ink line: each game's page has its own action.
         // Under the pointer it changes colour well (8 % read as a frozen page), a hand over it; pressed, it sinks into its
         // offset.
-        const bool held = options.enabled && state.pressed;
-        const float sink = held ? ink::Offset - ink::SmallOffset : 0;
+        const float sink = options.enabled ? state.press * (ink::Offset - ink::SmallOffset) : 0;
         if (options.enabled && !busy && state.hovered)
             ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
         const ImVec2 face(at.x, at.y + sink), end(slotEnd.x, slotEnd.y + sink);
@@ -459,10 +464,10 @@ namespace ui
                              : options.style != nullptr ? options.style->ink
                                                         : color::OnAccent;
         const float hover = Luminance(ink) > Luminance(base) ? -0.18f : 0.18f;
-        const unsigned fill = busy                                                  ? color::OverArt
-                              : off                                                 ? color::Raised
-                              : options.enabled && (state.hovered || state.focused) ? Lift(base, hover)
-                                                                                    : base;
+        const unsigned fill = busy              ? color::OverArt
+                              : off             ? color::Raised
+                              : options.enabled ? Lift(base, hover * std::max(state.hover, float(state.focused)))
+                                                : base;
         InkUnder(draw, face, end, radius::Card, ink::Offset - sink); // its foot stays put
         draw->AddRectFilled(face, end, Col(fill), radius::Card);
         std::string label = options.label;

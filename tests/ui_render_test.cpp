@@ -69,6 +69,17 @@ int UiRenderChecks(const std::filesystem::path& scratch)
         ImGui::SetNextWindowPos(ImVec2(0, 0));
         ImGui::SetNextWindowSize(io.DisplaySize);
         ImGui::Begin("UI rendering", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings);
+        if (frame == 0) // hover and press ease towards their target; at once with reduced motion
+        {
+            const bool saved = ui::Ctx().reduceMotion;
+            ui::Ctx().reduceMotion = false;
+            const float first = ui::Ease(42, 0.0f), a = ui::Ease(42, 1.0f), b = ui::Ease(42, 1.0f);
+            expect(first == 0 && a > 0 && a < b && b < 1, "a hover eases in over several frames");
+            expect(ui::Ctx().animating, "an easing value asks for the next frame");
+            ui::Ctx().reduceMotion = true;
+            expect(ui::Ease(42, 0.0f) == 0 && ui::Ease(42, 1.0f) == 1, "reduced motion: no easing");
+            ui::Ctx().reduceMotion = saved;
+        }
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const ImFont* current = ImGui::GetFont();
         const float currentSize = ImGui::GetFontSize();
@@ -392,7 +403,7 @@ int UiRenderChecks(const std::filesystem::path& scratch)
             ui::DrawGameCard(ImVec2(8, 8), ImVec2(200, 100), {}, card);
             expect(!coloured(draw, from), "a game's card at rest keeps its ink edge alone");
             from = draw->VtxBuffer.Size;
-            ui::DrawGameCard(ImVec2(8, 8), ImVec2(200, 100), { .hovered = true }, card);
+            ui::DrawGameCard(ImVec2(8, 8), ImVec2(200, 100), { .hovered = true, .rise = 1 }, card);
             expect(coloured(draw, from), "a game's card under the pointer wears its colour inside its ink");
             from = draw->VtxBuffer.Size;
             ui::DrawIcon(draw, ui::Icon::Globe, ImVec2(300, 40), ui::icon::Normal, ui::Col(GameColour));

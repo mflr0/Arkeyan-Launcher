@@ -3792,8 +3792,16 @@ namespace launcher_ui
             m_bannerTakesBack = false;
             if (m_bannerH > 0)
                 DrawUpdateBanner(m_bannerH);
-            ImGui::SetNextWindowPos(ImVec2(SidebarW, m_bannerH));
+            // A new page's content fades in and rises into place; the sidebar and the backdrop stay still.
+            if (m_page != m_lastPage)
+                m_pageShownAt = ui::Ctx().reduceMotion ? 0 : SDL_GetTicks();
+            const float shown =
+                m_pageShownAt == 0 ? 1 : std::min(1.0f, float(SDL_GetTicks() - m_pageShownAt) / ui::motion::Normal);
+            if (shown < 1)
+                ui::Ctx().animating = true;
+            ImGui::SetNextWindowPos(ImVec2(SidebarW, m_bannerH + std::round((1 - shown) * PageRise)));
             ImGui::SetNextWindowSize(ImVec2(size.x - SidebarW, size.y - m_bannerH));
+            ImGui::PushStyleVar(ImGuiStyleVar_Alpha, std::max(shown, 0.01f)); // at 0 ImGui skips the window's items
             // Play fills the page to its edges; Settings sits inside the usual margins.
             ImGui::PushStyleVar(
                 ImGuiStyleVar_WindowPadding, m_page == Page::Play ? ImVec2(0, 0) : ImVec2(Pad + 8, Pad + 4));
@@ -3812,7 +3820,7 @@ namespace launcher_ui
             case Page::Online: DrawOnline(); break;
             }
             ImGui::End();
-            ImGui::PopStyleVar();
+            ImGui::PopStyleVar(2);
             m_lastPage = m_page; // LogoDrop: a new arrival on the game page starts the logo's fall
             DrawWhatsNew();
             DrawDowngrade();

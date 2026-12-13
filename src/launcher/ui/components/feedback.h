@@ -97,6 +97,7 @@ namespace ui
             ToastKind kind = ToastKind::Info;
             uint64_t until = 0; // when it goes; 0: when it is closed
             uint32_t serial = 0; // tells two messages apart (the one that took the focus)
+            uint64_t since = 0; // when it arrived (it slides and fades in)
         };
         static constexpr size_t Max = 4;
         void Push(std::string text, ToastKind kind);

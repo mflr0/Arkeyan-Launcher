@@ -369,17 +369,19 @@ namespace ui
                 item.until = Stays(item.kind) ? 0 : until;
                 return;
             }
-        m_items.push_back({ std::move(text), kind, until, ++m_serial });
+        m_items.push_back({ std::move(text), kind, until, ++m_serial, now });
         if (m_items.size() > Max)
             m_items.erase(m_items.begin());
     }
 
     int Toasts::NextWakeMs(uint64_t now) const
     {
+        // Wake as its fade out begins; the fade itself keeps frames coming (Context::animating).
         int wait = -1;
         for (const Item& item : m_items)
-            if (item.until > now)
-                wait = wait < 0 ? int(item.until - now) + 1 : std::min(wait, int(item.until - now) + 1);
+            if (const uint64_t at = Ctx().reduceMotion ? item.until : item.until - motion::Normal;
+                item.until != 0 && at > now)
+                wait = wait < 0 ? int(at - now) + 1 : std::min(wait, int(at - now) + 1);
         return wait;
     }
 
@@ -412,12 +414,23 @@ namespace ui
                                   : item.kind == ToastKind::Warning ? color::Warning
                                   : item.kind == ToastKind::Success ? color::Success
                                                                     : color::Info;
+            // It slides up and fades in as it arrives, fades out before it goes.
+            float shown = 1;
+            if (!Ctx().reduceMotion)
+            {
+                shown = std::min(1.0f, float(now - item.since) / motion::Normal);
+                if (item.until != 0)
+                    shown = std::min(shown, float(item.until - now) / motion::Normal);
+                if (shown < 1)
+                    Ctx().animating = true;
+            }
+            const float slide = std::round((1 - shown) * space::S);
             const ImVec2 text = ImGui::CalcTextSize(item.text.c_str(), nullptr, false, maxTextWidth);
             const float width = padX + icon + space::S + text.x + padX + (error ? cross : 0.0f);
             const float heightNeeded = std::max(text.y, error ? cross : 0.0f) + 2 * padY;
             // Whole points, so the ring covers whole pixels at 1x and 2x.
-            const ImVec2 min(std::round(display.x - space::L - width), std::round(bottom - heightNeeded)),
-                max(std::round(display.x - space::L), std::round(bottom));
+            const ImVec2 min(std::round(display.x - space::L - width), std::round(bottom - heightNeeded) + slide),
+                max(std::round(display.x - space::L), std::round(bottom) + slide);
             // A window of its own, so a click closes the message and does not reach what is under it.
             ImGui::SetNextWindowPos(min);
             ImGui::SetNextWindowSize(ImVec2(max.x - min.x, max.y - min.y));
@@ -455,6 +468,7 @@ namespace ui
             ImGui::PopStyleColor();
             ImGui::PopStyleVar(2);
 
+            const int firstVertex = draw->VtxBuffer.Size;
             draw->AddRectFilled(
                 min, max, LauncherTheme::Rgb(elevation::Raised.fill, elevation::Raised.fillAlpha), radius::Card);
             // AddRect puts the line's centre half a point in: a 2-point ring then runs between whole points only from 1 point in.
@@ -486,7 +500,14 @@ namespace ui
                 draw->AddRect(ImVec2(min.x - out, min.y - out), ImVec2(max.x + out, max.y + out),
                     LauncherTheme::Rgb(Ctx().accent), radius::Card + out, 0, focus::Width);
             }
-            bottom = min.y - space::XS;
+            if (shown < 1) // every part of it at `shown` of its alpha
+                for (int v = firstVertex; v < draw->VtxBuffer.Size; v++)
+                {
+                    ImU32& c = draw->VtxBuffer[v].col;
+                    c = (c & ~IM_COL32_A_MASK) |
+                        (ImU32(float((c & IM_COL32_A_MASK) >> IM_COL32_A_SHIFT) * shown) << IM_COL32_A_SHIFT);
+                }
+            bottom = min.y - slide - space::XS;
         }
         PopText();
         if (closed >= 0)

@@ -143,10 +143,13 @@ shown last; the game page, the main action; a settings page, its selected tab.
 **Elevation** (`ui::elevation`): `Flat` (on the page), `Card` (Surface at 235 alpha, a 1.5-point hairline), `Raised`
 (Raised at 245, a hairline: menus, tooltips, toasts), `Overlay` (Surface at 250, over the scrim: dialogs).
 
-**Motion** (`ui::motion`, ms): `Fast` 120 (hover, press, a toggle's knob), `Normal` 200, `Slow` 300 (the logo's drop), `Spin`
-900 (a spinner's turn, an indeterminate bar's sweep), `HoldHint` 2500 (how long "Hold to confirm" stays after a short tap).
-Every animation stops with reduced motion (`Context::reduceMotion`, "The logo's arrival"): spinners stand still, the
-indeterminate bar becomes still dashes.
+**Motion** (`ui::motion`, ms): `Fast` 120 (hover, press, a toggle's knob), `Normal` 200 (a toast arriving or going, a
+page's content arriving), `Slow` 300 (the logo's drop), `Spin` 900 (a spinner's turn, an indeterminate bar's sweep),
+`HoldHint` 2500 (how long "Hold to confirm" stays after a short tap). Hover and press ease (`State::hover`, `State::press`,
+`ui::Ease`): a button's fill, the main action's sink, a game card's rise. A toast slides up `S` and fades in, and fades
+out before it goes; a new page's content fades in and rises 6 points (`App::PageRise`); the sidebar and the backdrop stay
+still. Nothing loops. Every animation stops with reduced motion (`Context::reduceMotion`, "The logo's arrival"): spinners
+stand still, the indeterminate bar becomes still dashes, the rest is at once.
 
 **Disabled**: one look, everything at `DisabledAlpha` 0.45 (`ImGuiStyle::DisabledAlpha` too).
 

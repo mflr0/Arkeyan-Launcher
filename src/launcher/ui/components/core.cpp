@@ -58,7 +58,22 @@ namespace ui
             state.preview = true;
             g_previewOn = false;
         }
+        const ImGuiID id = ImGui::GetItemID();
+        state.hover = state.preview ? float(state.hovered) : Ease(ImHashStr("hover", 0, id), float(state.hovered));
+        state.press = state.preview ? float(state.pressed) : Ease(ImHashStr("press", 0, id), float(state.pressed));
         return state;
+    }
+
+    float Ease(ImGuiID id, float target)
+    {
+        float* value = ImGui::GetStateStorage()->GetFloatRef(id, target);
+        if (g_context.reduceMotion)
+            return *value = target;
+        const float step = ImGui::GetIO().DeltaTime * 1000.0f / motion::Fast;
+        *value = *value < target ? std::min(target, *value + step) : std::max(target, *value - step);
+        if (*value != target)
+            g_context.animating = true;
+        return *value;
     }
 
     // ---- Text ------------------------------------------------------------------------------------------------------
