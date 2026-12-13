@@ -64,6 +64,18 @@ namespace
         SHELL_EXPECT(empty.rows.size() == 8 && empty.current == 0 && empty.overall == 0 && empty.etaMs > 0);
         SHELL_EXPECT(empty.rows.front().title == "Preparing the compiler" && empty.rows.back().id == "finish");
         SHELL_EXPECT(empty.action == "Starting the installer");
+        // Builds at once: two, a third waits (its own row), unless the player allows every one; a shared build gets
+        // half the compilers.
+        SHELL_EXPECT(BuildMayStart(0, false) && BuildMayStart(1, false) && !BuildMayStart(2, false));
+        SHELL_EXPECT(BuildMayStart(2, true) && BuildMayStart(5, true));
+        SHELL_EXPECT(SharedBuildJobs(14) == 7 && SharedBuildJobs(1) == 1 && SharedBuildJobs(0) == 1);
+        InstallProgress waiting;
+        waiting.steps.push_back({ "wait", "Waiting for another game to finish", 1000, 0 });
+        waiting.state = InstallProgress::State::Running;
+        InstallChecklist queued = MakeInstallChecklist(waiting, 2000);
+        SHELL_EXPECT(queued.rows.front().id == "wait" && queued.current == 0 &&
+                     queued.rows.front().title == "Waiting for another game to finish");
+        SHELL_EXPECT(std::none_of(empty.rows.begin(), empty.rows.end(), [](const auto& r) { return r.id == "wait"; }));
         {
             // A time left from the start, from each game's usual step times: SuperChargers with 7 compilers
             // (a 16 GB PC with 12 threads) takes about 4 min, with 15 compilers about 2.

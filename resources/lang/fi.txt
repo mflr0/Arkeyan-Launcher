@@ -939,7 +939,11 @@ Update available: {}	Päivitys saatavilla: {}
 Update failed	Päivitys epäonnistui
 Update now	Päivitä nyt
 Updates	Päivitykset
-Updates {} games, one after the other	Päivittää {} peliä peräkkäin
+Updates {} games at once	Päivittää {} peliä kerralla
+Updates {} games, two at a time	Päivittää {} peliä, kaksi kerrallaan
+Waiting for another game to finish	Odottaa, että toinen peli valmistuu
+Update every game at once	Päivitä kaikki pelit kerralla
+Else two at a time. More at once can slow the device down.	Muuten kaksi kerrallaan. Useampi kerralla voi hidastaa laitetta.
 Updating	Päivitetään
 Upgrades	Päivitykset
 Use / Talk	Käytä / Puhu

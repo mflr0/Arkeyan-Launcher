@@ -939,7 +939,11 @@ Update available: {}	Uppdatering finns: {}
 Update failed	Uppdateringen misslyckades
 Update now	Uppdatera nu
 Updates	Uppdateringar
-Updates {} games, one after the other	Uppdaterar {} spel, ett i taget
+Updates {} games at once	Uppdaterar {} spel samtidigt
+Updates {} games, two at a time	Uppdaterar {} spel, två i taget
+Waiting for another game to finish	Väntar på att ett annat spel blir klart
+Update every game at once	Uppdatera alla spel samtidigt
+Else two at a time. More at once can slow the device down.	Annars två i taget. Fler samtidigt kan göra enheten långsam.
 Updating	Uppdaterar
 Upgrades	Uppgraderingar
 Use / Talk	Använd / Prata

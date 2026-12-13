@@ -604,22 +604,22 @@ GameInstaller::~GameInstaller()
 }
 
 bool GameInstaller::Start(const std::optional<InstallKit>& kit, const std::string& iso,
-    const std::filesystem::path& out, bool hdTextures, const std::filesystem::path& logFolder)
+    const std::filesystem::path& out, bool hdTextures, const std::filesystem::path& logFolder, bool shared)
 {
-    return Launch(kit, iso, out, hdTextures ? "auto" : nullptr, false, logFolder, false);
+    return Launch(kit, iso, out, hdTextures ? "auto" : nullptr, false, logFolder, false, shared);
 }
 
 bool GameInstaller::StartHdTextures(const std::optional<InstallKit>& kit, const std::string& iso,
     const std::filesystem::path& logFolder, bool on, bool olderBuild)
 {
-    return Launch(kit, iso, logFolder, on ? "auto" : "off", true, logFolder, olderBuild);
+    return Launch(kit, iso, logFolder, on ? "auto" : "off", true, logFolder, olderBuild, false);
 }
 
 // `hdTextures`: the --hd-textures mode to pass, else none. `hdOnly`: that step alone, `out` being the game's data folder.
 // `olderBuild`: the step alone for a game built before the games folder, whose pack stays in the data folder.
 bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::string& iso,
     const std::filesystem::path& out, const char* hdTextures, bool hdOnly, const std::filesystem::path& logFolder,
-    bool olderBuild)
+    bool olderBuild, bool shared)
 {
     if (m_running)
         return false;
@@ -680,6 +680,14 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
     if (hdTextures != nullptr)
         arguments.insert(arguments.end(), { "--hd-textures", hdTextures });
     const char* jobs = LauncherEnv("ARKEYAN_LAUNCHER_BUILD_JOBS"); // else Arkeyan-Builder picks
+    std::string sharedJobs;
+    if ((jobs == nullptr || *jobs == 0) && shared)
+    {
+        std::lock_guard lock(m_mutex);
+        m_progress.jobs = SharedBuildJobs(m_progress.jobs);
+        sharedJobs = std::to_string(m_progress.jobs);
+        jobs = sharedJobs.c_str();
+    }
     if (jobs != nullptr && *jobs != 0)
         arguments.insert(arguments.end(), { "--jobs", jobs });
 #if defined(_WIN32)

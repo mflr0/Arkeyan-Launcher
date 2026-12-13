@@ -35,6 +35,8 @@ namespace
             { 5, 5, 5, 5, 5, 5, 5 } }, // only when the install waited for the image check
         { "kit", N_("Downloading the game tools"), Scale::None,
             { 20, 20, 20, 20, 20, 20, 20 } }, // only when the launcher fetched the kit itself
+        { "wait", N_("Waiting for another game to finish"), Scale::None,
+            { 0, 0, 0, 0, 0, 0, 0 } }, // only while other builds hold every place (BuildMayStart): no usual time
         { "toolchain", N_("Preparing the compiler"), Scale::None,
             { CompilerSeconds, CompilerSeconds, CompilerSeconds, CompilerSeconds, CompilerSeconds, CompilerSeconds,
                 CompilerSeconds } },
@@ -54,7 +56,7 @@ namespace
     // The steps whose time tells this machine's speed; the others wait on the network or the disc.
     bool MeasuresMachine(std::string_view id)
     {
-        return id != "check" && id != "kit" && id != "toolchain" && id != "disc";
+        return id != "check" && id != "kit" && id != "wait" && id != "toolchain" && id != "disc";
     }
 }
 
@@ -75,11 +77,11 @@ InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t 
         return std::any_of(progress.steps.begin(), progress.steps.end(),
             [&](const InstallProgress::Step& step) { return step.id == id; });
     };
-    const bool downloadedKit = has("kit"), checkedDisc = has("check");
+    const bool downloadedKit = has("kit"), checkedDisc = has("check"), waited = has("wait");
     for (const KnownStep& step : KnownSteps)
     {
         if ((!downloadedKit && std::string_view(step.id) == "kit") ||
-            (!checkedDisc && std::string_view(step.id) == "check"))
+            (!checkedDisc && std::string_view(step.id) == "check") || (!waited && std::string_view(step.id) == "wait"))
             continue;
         if (!progress.hdTextures && std::string_view(step.id) == "hdtextures" &&
             std::none_of(progress.steps.begin(), progress.steps.end(),

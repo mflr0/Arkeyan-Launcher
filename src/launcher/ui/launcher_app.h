@@ -483,6 +483,9 @@ namespace launcher_ui
         std::string kitError; // why the downloaded kit can't be used
         bool kitUsed = false; // this install started with that download
         bool kitWaiting = false; // past its disc check while another tools download runs: PollInstall goes on after it
+        bool buildWaiting =
+            false; // ready to build while other builds hold every place (BuildMayStart): PollInstall starts it
+        InstallProgress::Step waitStep;
         std::string kitTag; // the release whose kit that download fetches
         bool skipUpdate = false; // "Play without updating", until the launcher is closed
         InstallProgress::Step kitStep;
@@ -858,7 +861,7 @@ namespace launcher_ui
         bool Installing() const
         {
             return m_s->installer.Running() || m_s->kitDownload.Running() || m_s->installAfterCheck ||
-                   m_s->kitWaiting || m_s->installPast.WaitingForApk();
+                   m_s->kitWaiting || m_s->buildWaiting || m_s->installPast.WaitingForApk();
         }
         void StartInstaller();
         void StartKitDownload();
@@ -885,6 +888,8 @@ namespace launcher_ui
         void CancelUpdateAll();
         void PollUpdateAll();
         bool UpdatingAll() const { return !m_updateAll.queue.empty() || !m_updateAll.current.empty(); }
+        int BuildsRunning() const; // Arkeyan-Builder runs of every game (not the HD textures alone)
+        bool BuildsAllAtOnce() const; // Settings > General: no limit on builds at once
         struct InstallAction
         {
             const char* label;
@@ -1075,7 +1080,7 @@ namespace launcher_ui
         struct UpdateAllRun
         {
             std::vector<std::string> queue; // games still to start
-            std::string current; // the game being updated
+            std::vector<std::string> current; // the games being updated (MaxBuildsAtOnce, or all)
             int total = 0, started = 0, failed = 0;
         } m_updateAll;
         bool m_whatsNewOpen = false;

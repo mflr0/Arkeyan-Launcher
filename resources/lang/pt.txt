@@ -938,7 +938,11 @@ Update available: {}	Atualização disponível: {}
 Update failed	Falha na atualização
 Update now	Atualizar agora
 Updates	Atualizações
-Updates {} games, one after the other	Atualiza {} jogos, um a seguir ao outro
+Updates {} games at once	Atualiza {} jogos ao mesmo tempo
+Updates {} games, two at a time	Atualiza {} jogos, dois de cada vez
+Waiting for another game to finish	À espera que outro jogo termine
+Update every game at once	Atualizar todos os jogos ao mesmo tempo
+Else two at a time. More at once can slow the device down.	Caso contrário, dois de cada vez. Mais ao mesmo tempo pode tornar o dispositivo lento.
 Updating	A atualizar
 Upgrades	Melhorias
 Use / Talk	Usar / Falar

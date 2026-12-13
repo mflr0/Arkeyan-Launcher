@@ -938,7 +938,11 @@ Update available: {}	Update beschikbaar: {}
 Update failed	Bijwerken mislukt
 Update now	Nu bijwerken
 Updates	Updates
-Updates {} games, one after the other	Werkt {} spellen bij, een voor een
+Updates {} games at once	Werkt {} spellen tegelijk bij
+Updates {} games, two at a time	Werkt {} spellen bij, twee tegelijk
+Waiting for another game to finish	Wacht tot een ander spel klaar is
+Update every game at once	Alle spellen tegelijk bijwerken
+Else two at a time. More at once can slow the device down.	Anders twee tegelijk. Meer tegelijk kan het apparaat vertragen.
 Updating	Bijwerken
 Upgrades	Upgrades
 Use / Talk	Gebruiken / Praten

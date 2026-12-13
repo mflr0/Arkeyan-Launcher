@@ -658,7 +658,7 @@ namespace launcher_ui
     {
         for (const auto& slot : m_slots)
             if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck ||
-                slot->kitWaiting || slot->installPast.WaitingForApk())
+                slot->kitWaiting || slot->buildWaiting || slot->installPast.WaitingForApk())
                 return true;
         return false;
     }
@@ -1951,7 +1951,8 @@ namespace launcher_ui
         auto line = [](S state, const char* text, unsigned dot, const char* button, bool enabled = true,
                         float progress = -1) { return SlotLine{ text, dot, progress, state, button, enabled }; };
         const bool built = !slot->installed.runtime.empty();
-        if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck || slot->kitWaiting)
+        if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck || slot->kitWaiting ||
+            slot->buildWaiting)
         {
             InstallProgress snapshot = InstallSnapshot(*slot);
             InstallChecklist list = MakeInstallChecklist(snapshot, SDL_GetTicks(), slot->game.id);
@@ -2296,7 +2297,7 @@ namespace launcher_ui
             std::string text;
             float progress = -1;
             for (const auto& slot : m_slots)
-                if (std::string_view(slot->game.id) == m_updateAll.current)
+                if (text.empty() && !m_updateAll.current.empty() && slot->game.id == m_updateAll.current.front())
                 {
                     SlotLine line = SlotStatus(slot.get());
                     text = Tf("{}: {} ({} of {})", GameName(slot->game.id, GameNameForm::Short), line.text,
@@ -2326,7 +2327,8 @@ namespace launcher_ui
             ui::ButtonOptions options;
             options.kind = ui::ButtonKind::Primary;
             options.icon = ui::Icon::Update; // as the main action of a game with an update
-            const std::string tooltip = Tf("Updates {} games, one after the other", GamesToUpdate());
+            const std::string tooltip = BuildsAllAtOnce() ? Tf("Updates {} games at once", GamesToUpdate())
+                                                          : Tf("Updates {} games, two at a time", GamesToUpdate());
             options.tooltip = tooltip.c_str();
             options.disabled = !m_session.Running().empty(); // a game is running: its build can't be replaced
             ImGui::SetCursorScreenPos(ImVec2(right.x - ui::ButtonWidth(Tr("Update all"), options), y));
@@ -3396,6 +3398,15 @@ namespace launcher_ui
         DrawLauncherLanguage();
         ui::SectionHeader(Tr("Updates"));
         DrawUpdates();
+        if (ui::BeginSettings("##buildsatonce"))
+        {
+            ui::SettingRow(
+                Tr("Update every game at once"), Tr("Else two at a time. More at once can slow the device down."));
+            bool all = BuildsAllAtOnce();
+            if (ui::Toggle("##buildsallatonce", &all))
+                Set("update", "all_at_once", all ? "1" : "0");
+            ui::EndSettings();
+        }
         ui::SectionHeader(Tr("Game music"));
         if (ui::BeginSettings("##gamemusicsettings"))
         {
