@@ -14,6 +14,8 @@ namespace online
         // The guest's head start for direct paths over an IPv6 tunnel that answers first.
         static constexpr uint64_t EveryMs = 100, TimeoutMs = 10000, TunnelGraceMs = 2000;
         Punch(const CipherKey& roomKey, bool host, uint64_t now, Send send, Tunnel tunnel = {});
+        // False when the system gave no random bytes for its nonce: it must not be used.
+        bool Ready() const { return m_ready; }
         void Add(const std::vector<net::Endpoint>& candidates, uint64_t now);
         void Poll(uint64_t now);
         bool Receive(
@@ -37,6 +39,7 @@ namespace online
         // Kept separate from the lobby nonces so reconnects cannot accept an earlier stream.
         CipherKey m_key;
         SessionKey m_nonce{}, m_remote{};
+        bool m_ready = false;
         bool m_host;
         uint64_t m_started, m_next, m_confirmUntil = 0;
         Send m_send;

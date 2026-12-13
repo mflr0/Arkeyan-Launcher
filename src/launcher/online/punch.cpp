@@ -24,7 +24,7 @@ namespace online
     {
         constexpr std::string_view label = "arkeyan punch key";
         m_key = HmacSha256(roomKey, { reinterpret_cast<const uint8_t*>(label.data()), label.size() });
-        RandomBytes(m_nonce);
+        m_ready = RandomBytes(m_nonce);
     }
 
     void Punch::Add(const std::vector<net::Endpoint>& candidates, uint64_t now)

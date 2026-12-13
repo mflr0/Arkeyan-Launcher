@@ -3,15 +3,18 @@
 #include <limits>
 #include <SDL3/SDL.h>
 #include <algorithm>
-#include <random>
+#include "shared/secure_random.h"
 
 namespace online
 {
-    void RandomBytes(std::span<uint8_t> out)
+    bool (*g_randomSource)(std::span<uint8_t> out) = securerandom::Fill;
+
+    bool RandomBytes(std::span<uint8_t> out)
     {
-        std::random_device device;
-        for (auto& byte : out)
-            byte = uint8_t(device());
+        if (g_randomSource(out))
+            return true;
+        SDL_Log("[online] the system gave no secure random bytes");
+        return false;
     }
 
     bool Status::CanStart() const { return host && state == State::InRoom && localReady && remoteReady && haveRemote; }
@@ -31,11 +34,16 @@ namespace online
         m_status.host = true;
         m_rooms.clear();
         m_secret = options.secret;
-        while (m_secret == RoomSecret{})
-            RandomBytes(m_secret);
+        bool random = true;
+        while (random && m_secret == RoomSecret{})
+            random = RandomBytes(m_secret);
+        if (!random || !RandomBytes(options.hello.nonce))
+        {
+            End(Error::Broken);
+            return false;
+        }
         m_roomKey = RoomKey(m_secret);
         options.hello.host = true;
-        RandomBytes(options.hello.nonce);
         options.settings.saveFiles = uint16_t(options.save.size());
         options.settings.saveBytes = 0;
         for (const SaveFile& file : options.save)
@@ -54,10 +62,9 @@ namespace online
         m_hostOptions = std::move(options);
         m_status.state = State::Waiting;
         m_status.localPort = m_io->Port(m_socket);
+        if (!NewPunch(true))
+            return false;
         m_discovery.Start(m_hostOptions.discover);
-        m_punch = std::make_unique<Punch>(
-            m_roomKey, true, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
-            [this](const auto& to) { return m_io->Tunnel(to); });
         SDL_Log("[online] room open on port %u", m_hostOptions.port);
         return true;
     }
@@ -67,7 +74,11 @@ namespace online
         Leave();
         m_status = {};
         options.hello.host = false;
-        RandomBytes(options.hello.nonce);
+        if (!RandomBytes(options.hello.nonce))
+        {
+            End(Error::Broken);
+            return false;
+        }
         std::string host, error;
         uint16_t port = 0;
         std::vector<net::Endpoint> endpoints;
@@ -89,10 +100,9 @@ namespace online
         m_joinOptions = std::move(options);
         m_status.peer = endpoints.front().ip;
         m_status.localPort = m_io->Port(m_socket);
+        if (!NewPunch(false))
+            return false;
         m_discovery.Start(m_joinOptions.discover);
-        m_punch = std::make_unique<Punch>(
-            m_roomKey, false, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
-            [this](const auto& to) { return m_io->Tunnel(to); });
         m_rooms = { RoomId(endpoints) };
         m_punch->Rooms(m_rooms);
         m_punch->Add(endpoints, Now());
@@ -240,11 +250,21 @@ namespace online
         m_status.mapped = mapped;
         m_status.state = State::Waiting;
         m_status.lastRefusal = refusal;
-        m_punch = std::make_unique<Punch>(
-            m_roomKey, true, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
-            [this](const auto& to) { return m_io->Tunnel(to); });
+        if (!NewPunch(true))
+            return;
         m_punch->Rooms(m_rooms);
         m_discovery.Start(m_hostOptions.discover);
+    }
+
+    bool Lobby::NewPunch(bool host)
+    {
+        m_punch = std::make_unique<Punch>(
+            m_roomKey, host, Now(), [this](const auto& to, auto bytes) { m_io->Send(m_socket, bytes, to); },
+            [this](const auto& to) { return m_io->Tunnel(to); });
+        if (m_punch->Ready())
+            return true;
+        End(Error::Broken);
+        return false;
     }
 
     void Lobby::Published(std::string_view code)
@@ -330,7 +350,11 @@ namespace online
         if (!m_status.CanStart() || m_startQueued)
             return false;
         Start start;
-        RandomBytes(start.sessionKey);
+        if (!RandomBytes(start.sessionKey))
+        {
+            Fail(Error::Broken);
+            return false;
+        }
         const double frameMs = 1000.0 / m_hostOptions.settings.fpsLimit;
         // The connection test's median: a few late answers lift the running average (rttMs) for seconds, not it.
         const double rttMs = m_status.testRttMs >= 0 ? m_status.testRttMs : m_status.rttMs;
@@ -614,16 +638,13 @@ namespace online
             {
                 Probe probe{};
                 probe.server = server;
-                RandomBytes(probe.id);
-                m_probes.push_back(probe);
+                if (RandomBytes(probe.id)) // a probe without an id is left out: the room works without it
+                    m_probes.push_back(probe);
             }
         for (auto& probe : m_probes)
         {
-            if (probe.attempts >= 3 && now >= probe.next + 20000)
-            {
+            if (probe.attempts >= 3 && now >= probe.next + 20000 && RandomBytes(probe.id))
                 probe.attempts = 0;
-                RandomBytes(probe.id);
-            }
             if (probe.attempts < 3 && now >= probe.next)
             {
                 m_io->Send(m_socket, stun::BindingRequest(probe.id), probe.server);
@@ -645,7 +666,10 @@ namespace online
         m_stream = std::make_unique<UdpStream>(now, m_punch->StreamKey(m_status.host),
             m_punch->StreamKey(!m_status.host), [this](auto bytes) { m_io->Send(m_socket, bytes, m_status.endpoint); });
         if (m_status.host)
-            RandomBytes(m_mine.nonce);
+        {
+            if (!RandomBytes(m_mine.nonce))
+                Fail(Error::Broken);
+        }
         else
             Send(MessageType::Hello, Encode(m_mine));
     }

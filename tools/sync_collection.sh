@@ -27,7 +27,7 @@ pairs+=("runtime/host/pad_key.h:src/shared/pad_key.h")
 for f in disc/rvz disc/sha1 disc/wii_disc wii/gx_texture; do
     pairs+=("runtime/$f.h:src/shared/$f.h" "runtime/$f.cpp:src/shared/$f.cpp")
 done
-for f in toybox_link toybox_socket; do
+for f in toybox_link toybox_socket secure_random; do
     pairs+=("runtime/host/$f.h:src/shared/$f.h" "runtime/host/$f.cpp:src/shared/$f.cpp")
 done
 pairs+=("runtime/host/runtime_names.h:src/shared/runtime_names.h")

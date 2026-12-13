@@ -15,6 +15,7 @@
 #include "launcher/ui/collection_model.h"
 #include "shared/collection/datadir.h"
 #include "shared/collection/save_backup.h"
+#include "shared/secure_random.h"
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -539,7 +540,8 @@ namespace
             if (!room->Until([&] { return bool(stream); }))
                 return false;
             Hello hello = SampleHello();
-            RandomBytes(hello.nonce);
+            if (!RandomBytes(hello.nonce))
+                return false;
             if (!Send(Frame(MessageType::Hello, 0, Encode(hello), nullptr)))
                 return false;
             std::optional<Received> reply;
@@ -881,6 +883,20 @@ namespace
                     Variable(launch, "ARKEYAN_NETPLAY_LOCAL_PORT") == std::to_string(room.guest.Get().localPort));
             }
         }
+    }
+
+    // A system that gives no secure random bytes: no room opens and none is joined (the room's error, not a crash).
+    void NoRandomChecks()
+    {
+        Room room;
+        ONLINE_EXPECT(room.Open());
+        g_randomSource = [](std::span<uint8_t>) { return false; };
+        Room other;
+        ONLINE_EXPECT(!other.Open());
+        ONLINE_EXPECT(other.host.Get().state == State::Ended && other.host.Get().error == Error::Broken);
+        room.Join(room.guest);
+        ONLINE_EXPECT(room.guest.Get().state == State::Ended && room.guest.Get().error == Error::Broken);
+        g_randomSource = securerandom::Fill;
     }
 
     void RoomChecks()
@@ -1300,6 +1316,7 @@ int OnlineChecks(const std::filesystem::path& scratch)
     g_failures += PortMapChecks();
     LocalAddressChecks();
     ThirdEndpointChecks(scratch);
+    NoRandomChecks();
     RoomChecks();
     SecurityChecks();
     LossyRoomChecks();
