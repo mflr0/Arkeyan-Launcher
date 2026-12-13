@@ -87,8 +87,8 @@ namespace ui
     void PreviewState(const State& state);
     // The last item's state, with what PreviewState forces (and then forgets).
     State ItemState(bool disabled = false, bool loading = false);
-    // A value easing towards `target` (0 or 1) over motion::Fast, kept per `id` in the window; at once with reduced motion.
-    float Ease(ImGuiID id, float target);
+    // A value easing towards `target` (0 or 1) over `ms`, kept per `id` in the window; at once with reduced motion.
+    float Ease(ImGuiID id, float target, int ms = motion::Fast);
 
     // ---- Text styles (tokens.h, "Type"). ----
     ImFont* FontOf(TextStyle style, bool bold = false);

@@ -64,12 +64,12 @@ namespace ui
         return state;
     }
 
-    float Ease(ImGuiID id, float target)
+    float Ease(ImGuiID id, float target, int ms)
     {
         float* value = ImGui::GetStateStorage()->GetFloatRef(id, target);
         if (g_context.reduceMotion)
             return *value = target;
-        const float step = ImGui::GetIO().DeltaTime * 1000.0f / motion::Fast;
+        const float step = ImGui::GetIO().DeltaTime * 1000.0f / float(ms);
         *value = *value < target ? std::min(target, *value + step) : std::max(target, *value - step);
         if (*value != target)
             g_context.animating = true;

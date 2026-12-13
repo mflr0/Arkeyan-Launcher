@@ -185,30 +185,54 @@ namespace ui
         draw->AddRect(ImVec2(min.x + 0.5f, min.y + 0.5f), ImVec2(max.x - 0.5f, max.y - 0.5f), Col(color::Hairline),
             radius::Control);
         bool changed = false;
-        PushText(TextStyle::Body, true);
+        std::vector<State> states(size_t(count), State{});
         for (int i = 0; i < count; i++)
         {
-            ImVec2 a(min.x + inset + segment * float(i), min.y + inset), b(a.x + segment, max.y - inset);
-            ImGui::SetCursorScreenPos(a);
-            if (Hit(labels[i], ImVec2(segment, b.y - a.y)) && *current != i)
+            ImGui::SetCursorScreenPos(ImVec2(min.x + inset + segment * float(i), min.y + inset));
+            if (Hit(labels[i], ImVec2(segment, h - 2 * inset)) && *current != i)
             {
                 *current = i;
                 changed = true;
             }
-            State state = ItemState(disabled);
-            const bool on = *current == i;
-            // The chosen segment in the shown game's colour (Context::accent), as a toggle's groove and the tabs' line.
-            const unsigned fill = Lift(Ctx().accent, state.pressed ? -0.15f : state.hovered ? 0.12f : 0);
-            if (on)
-                draw->AddRectFilled(a, b, Col(fill), radius::Control - inset);
-            else if (state.hovered || state.pressed)
-                draw->AddRectFilled(
-                    a, b, Col(state.pressed ? color::InsetActive : color::InsetHover), radius::Control - inset);
+            states[size_t(i)] = ItemState(disabled);
+            if (*current != i && (states[size_t(i)].hover > 0 || states[size_t(i)].pressed))
+                draw->AddRectFilled(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(),
+                    Col(states[size_t(i)].pressed ? color::InsetActive : color::InsetHover,
+                        std::max(states[size_t(i)].hover, float(states[size_t(i)].pressed))),
+                    radius::Control - inset);
+        }
+        // The chosen segment, in the shown game's colour (Context::accent) as a toggle's groove and the tabs' line, slides
+        // from where it was to the new choice.
+        ImGuiStorage* storage = ImGui::GetStateStorage();
+        const ImGuiID toKey = ImGui::GetID("##to"), fromKey = ImGui::GetID("##from"),
+                      slideKey = ImGui::GetID("##slide");
+        float* to = storage->GetFloatRef(toKey, float(*current));
+        float* from = storage->GetFloatRef(fromKey, float(*current));
+        if (*to != float(*current))
+        {
+            *from += (*to - *from) * storage->GetFloat(slideKey, 1);
+            *to = float(*current);
+            storage->SetFloat(slideKey, 0);
+        }
+        const float at = *from + (*to - *from) * Ease(slideKey, 1, motion::Normal);
+        const State& chosen = states[size_t(std::clamp(*current, 0, count - 1))];
+        const unsigned fill = Lift(Ctx().accent, chosen.pressed ? -0.15f : 0.12f * chosen.hover);
+        const ImVec2 slideMin(min.x + inset + segment * at, min.y + inset);
+        if (*current >= 0 && *current < count)
+            draw->AddRectFilled(
+                slideMin, ImVec2(slideMin.x + segment, max.y - inset), Col(fill), radius::Control - inset);
+        PushText(TextStyle::Body, true);
+        for (int i = 0; i < count; i++)
+        {
+            ImVec2 a(min.x + inset + segment * float(i), min.y + inset), b(a.x + segment, max.y - inset);
             const std::string shown = Ellipsize(labels[i], segment - 2 * space::XS);
             ImVec2 text = ImGui::CalcTextSize(shown.c_str());
+            // Its label turns to the fill's ink as the highlight covers it.
+            const float covered = std::clamp(1 - std::abs(at - float(i)), 0.0f, 1.0f);
             DrawText(draw, ImVec2(std::round((a.x + b.x - text.x) / 2), std::round((a.y + b.y - text.y) / 2)),
-                Col(on ? BestInk(fill) : color::InkSoft), shown.c_str());
-            FocusRingIf(state, radius::Control - inset);
+                Col(Mix(color::InkSoft, BestInk(fill), covered)), shown.c_str());
+            if (states[size_t(i)].focused)
+                FocusRing(a, b, radius::Control - inset);
         }
         PopText();
         ImGui::EndDisabled();
@@ -396,7 +420,7 @@ namespace ui
         const float t = Ease(ImGui::GetItemID(), *value ? 1.0f : 0.0f);
         const bool on = *value, lit = state.hovered || state.pressed;
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        draw->AddRectFilled(min, max, Col(Groove(on, lit)), h / 2);
+        draw->AddRectFilled(min, max, Col(Mix(Groove(false, lit), Groove(true, lit), t)), h / 2); // as the knob slides
         const float left = min.x + h / 2, right = max.x - h / 2;
         Knob(draw, ImVec2(left + (right - left) * t, min.y + h / 2), h - 2 * space::XXS, state.pressed);
         if (end != label)
@@ -422,16 +446,19 @@ namespace ui
         const float r = radius::Control * 0.6f;
         const bool lit = item.state.hovered || item.state.pressed;
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        if (*value)
-        {
-            draw->AddRectFilled(a, b, Col(lit ? color::AccentFillHover : color::AccentFill), r);
-            DrawIcon(draw, Icon::Check, ImVec2((a.x + b.x) / 2, (a.y + b.y) / 2), icon::Small, Col(color::OnAccent));
-        }
-        else
+        // Ticked or not, it fades from one to the other.
+        const float on = Ease(ImHashStr("on", 0, ImGui::GetItemID()), *value ? 1.0f : 0.0f);
+        if (on < 1)
         {
             draw->AddRectFilled(a, b, Col(lit ? color::InsetHover : color::Inset), r);
             draw->AddRect(ImVec2(a.x + 0.5f, a.y + 0.5f), ImVec2(b.x - 0.5f, b.y - 0.5f),
                 Col(lit ? color::Ink : color::Edge), r, 0, stroke::Edge);
+        }
+        if (on > 0)
+        {
+            draw->AddRectFilled(a, b, Col(lit ? color::AccentFillHover : color::AccentFill, on), r);
+            DrawIcon(
+                draw, Icon::Check, ImVec2((a.x + b.x) / 2, (a.y + b.y) / 2), icon::Small, Col(color::OnAccent, on));
         }
         ImGui::EndDisabled();
         if (item.state.focused)
@@ -446,6 +473,7 @@ namespace ui
         const float r = height::Mark / 2;
         const ImVec2 centre(item.mark.x + r, item.mark.y + r);
         const bool lit = item.state.hovered || item.state.pressed;
+        const float on = Ease(ImHashStr("on", 0, ImGui::GetItemID()), selected ? 1.0f : 0.0f); // its dot grows in
         ImDrawList* draw = ImGui::GetWindowDrawList();
         draw->AddCircleFilled(centre, r, Col(lit ? color::InsetHover : color::Inset), 24);
         draw->AddCircle(centre, r - 0.75f,
@@ -453,8 +481,8 @@ namespace ui
                 : lit    ? color::Ink
                          : color::Edge),
             24, selected ? 2 * stroke::Edge : stroke::Edge);
-        if (selected)
-            draw->AddCircleFilled(centre, r * 0.45f, Col(lit ? color::AccentFillHover : color::AccentFill), 20);
+        if (on > 0)
+            draw->AddCircleFilled(centre, r * 0.45f * on, Col(lit ? color::AccentFillHover : color::AccentFill), 20);
         ImGui::EndDisabled();
         if (item.state.focused)
             FocusRing(item.mark, ImVec2(item.mark.x + height::Mark, item.mark.y + height::Mark), r);

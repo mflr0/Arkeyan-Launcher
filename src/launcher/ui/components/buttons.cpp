@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fmt/format.h>
+#include <imgui_internal.h> // ImHashStr: a pill's own key for its choice's fade
 #include <string>
 
 namespace ui
@@ -245,7 +246,19 @@ namespace ui
         ImGui::BeginDisabled(options.disabled);
         bool clicked = Hit(label, ImVec2(w, h));
         State state = ItemState(options.disabled);
-        Paint paint = PaintFor(ButtonKind::Secondary, state, options.overArt, options.selected);
+        // One of a group chosen (a version, a swapper's half): the choice fades over to it.
+        const float chosen =
+            Ease(ImHashStr("chosen", 0, ImGui::GetItemID()), options.selected ? 1.0f : 0.0f, motion::Normal);
+        Paint paint = PaintFor(ButtonKind::Secondary, state, options.overArt, chosen >= 0.5f);
+        if (chosen > 0 && chosen < 1)
+        {
+            const Paint off = PaintFor(ButtonKind::Secondary, state, options.overArt),
+                        on = PaintFor(ButtonKind::Secondary, state, options.overArt, true);
+            paint.fill = Mix(off.fill, on.fill, chosen);
+            paint.ink = Mix(off.ink, on.ink, chosen);
+            paint.edge = off.edge;
+            paint.edgeWidth = off.edgeWidth * (1 - chosen);
+        }
         ImDrawList* draw = ImGui::GetWindowDrawList();
         DrawFace(draw, min, max, h / 2, paint);
         DrawContent(draw, min, max, label, TextStyle::Body, options.icon, false, options.trailing, paint.ink,

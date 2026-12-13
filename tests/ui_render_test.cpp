@@ -61,6 +61,7 @@ int UiRenderChecks(const std::filesystem::path& scratch)
     const auto& catalogue = collection::Catalogue::Get();
     // Reuse the font across density changes, including a return from 2x to 1x.
     int frame = 0;
+    float segmentLeft[2] = {}; // the chosen segment's left edge, before and just after a new choice
     for (float density : { 1.0f, 1.5f, 2.0f, 1.0f })
     {
         io.DisplayFramebufferScale = ImVec2(density, density);
@@ -78,9 +79,30 @@ int UiRenderChecks(const std::filesystem::path& scratch)
             expect(ui::Ctx().animating, "an easing value asks for the next frame");
             ui::Ctx().reduceMotion = true;
             expect(ui::Ease(42, 0.0f) == 0 && ui::Ease(42, 1.0f) == 1, "reduced motion: no easing");
+            ui::Ctx().reduceMotion = false;
+            ui::Ease(43, 0.0f);
+            expect(ui::Ease(43, 1.0f, ui::motion::Normal) < a, "a longer motion eases more slowly");
             ui::Ctx().reduceMotion = saved;
         }
         ImDrawList* draw = ImGui::GetWindowDrawList();
+        if (frame <= 1) // 30 then 60: the chosen segment's highlight slides over, it does not jump
+        {
+            static const char* const Fps[] = { "30", "60" };
+            int chosen = frame;
+            const bool saved = ui::Ctx().reduceMotion;
+            ui::Ctx().reduceMotion = false;
+            const int first = draw->VtxBuffer.Size;
+            ImGui::SetCursorScreenPos(ImVec2(8, 90));
+            ui::Segmented("##fps", Fps, &chosen, 120);
+            ui::Ctx().reduceMotion = saved;
+            segmentLeft[frame] = 1e9f;
+            for (int v = first; v < draw->VtxBuffer.Size; v++)
+                if (draw->VtxBuffer[v].col == ui::Col(ui::Ctx().accent))
+                    segmentLeft[frame] = std::min(segmentLeft[frame], draw->VtxBuffer[v].pos.x);
+            if (frame == 1)
+                expect(segmentLeft[1] > segmentLeft[0] + 1 && segmentLeft[1] < segmentLeft[0] + 30,
+                    "a segmented choice's highlight slides to the new choice");
+        }
         const ImFont* current = ImGui::GetFont();
         const float currentSize = ImGui::GetFontSize();
         int row = 0;
