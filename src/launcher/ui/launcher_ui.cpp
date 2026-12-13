@@ -3796,7 +3796,9 @@ namespace launcher_ui
             if (m_page != m_lastPage)
                 m_pageShownAt = ui::Ctx().reduceMotion ? 0 : SDL_GetTicks();
             const float shown =
-                m_pageShownAt == 0 ? 1 : std::min(1.0f, float(SDL_GetTicks() - m_pageShownAt) / ui::motion::Normal);
+                m_pageShownAt == 0
+                    ? 1
+                    : ui::Smooth(std::min(1.0f, float(SDL_GetTicks() - m_pageShownAt) / ui::motion::Normal));
             if (shown < 1)
                 ui::Ctx().animating = true;
             ImGui::SetNextWindowPos(ImVec2(SidebarW, m_bannerH + std::round((1 - shown) * PageRise)));

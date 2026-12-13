@@ -73,7 +73,7 @@ namespace ui
         *value = *value < target ? std::min(target, *value + step) : std::max(target, *value - step);
         if (*value != target)
             g_context.animating = true;
-        return *value;
+        return Smooth(*value); // stored straight, shown on the curve
     }
 
     // ---- Text ------------------------------------------------------------------------------------------------------

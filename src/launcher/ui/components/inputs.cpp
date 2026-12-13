@@ -210,7 +210,7 @@ namespace ui
         float* from = storage->GetFloatRef(fromKey, float(*current));
         if (*to != float(*current))
         {
-            *from += (*to - *from) * storage->GetFloat(slideKey, 1);
+            *from += (*to - *from) * Smooth(storage->GetFloat(slideKey, 1)); // from where it is drawn
             *to = float(*current);
             storage->SetFloat(slideKey, 0);
         }

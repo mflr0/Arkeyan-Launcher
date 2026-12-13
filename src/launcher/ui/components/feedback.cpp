@@ -423,6 +423,7 @@ namespace ui
                     shown = std::min(shown, float(item.until - now) / motion::Normal);
                 if (shown < 1)
                     Ctx().animating = true;
+                shown = Smooth(shown);
             }
             const float slide = std::round((1 - shown) * space::S);
             const ImVec2 text = ImGui::CalcTextSize(item.text.c_str(), nullptr, false, maxTextWidth);

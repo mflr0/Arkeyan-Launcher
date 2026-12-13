@@ -82,6 +82,16 @@ int UiRenderChecks(const std::filesystem::path& scratch)
             ui::Ctx().reduceMotion = false;
             ui::Ease(43, 0.0f);
             expect(ui::Ease(43, 1.0f, ui::motion::Normal) < a, "a longer motion eases more slowly");
+            // A curve, not a line: slow out of the start, half way at half the time.
+            const float delta = io.DeltaTime;
+            ui::Ease(44, 0.0f);
+            io.DeltaTime = ui::motion::Normal / 4000.0f;
+            const float quarter = ui::Ease(44, 1.0f, ui::motion::Normal);
+            io.DeltaTime = ui::motion::Normal / 4000.0f;
+            const float half = ui::Ease(44, 1.0f, ui::motion::Normal);
+            io.DeltaTime = delta;
+            expect(quarter > 0 && quarter < 0.25f, "an eased value starts slowly");
+            expect(std::abs(half - 0.5f) < 0.001f, "an eased value is half way at half its time");
             ui::Ctx().reduceMotion = saved;
         }
         ImDrawList* draw = ImGui::GetWindowDrawList();
@@ -100,7 +110,7 @@ int UiRenderChecks(const std::filesystem::path& scratch)
                 if (draw->VtxBuffer[v].col == ui::Col(ui::Ctx().accent))
                     segmentLeft[frame] = std::min(segmentLeft[frame], draw->VtxBuffer[v].pos.x);
             if (frame == 1)
-                expect(segmentLeft[1] > segmentLeft[0] + 1 && segmentLeft[1] < segmentLeft[0] + 30,
+                expect(segmentLeft[1] > segmentLeft[0] && segmentLeft[1] < segmentLeft[0] + 30,
                     "a segmented choice's highlight slides to the new choice");
         }
         const ImFont* current = ImGui::GetFont();

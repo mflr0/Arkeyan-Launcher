@@ -87,8 +87,10 @@ namespace ui
     void PreviewState(const State& state);
     // The last item's state, with what PreviewState forces (and then forgets).
     State ItemState(bool disabled = false, bool loading = false);
-    // A value easing towards `target` (0 or 1) over `ms`, kept per `id` in the window; at once with reduced motion.
+    // A value easing towards `target` (0 or 1) over `ms`, kept per `id` in the window; at once with reduced motion. It moves
+    // on a curve (Smooth): slow out of the start, slow into the end.
     float Ease(ImGuiID id, float target, int ms = motion::Fast);
+    inline float Smooth(float t) { return t * t * (3 - 2 * t); } // smoothstep: 0..1 to 0..1, flat at both ends
 
     // ---- Text styles (tokens.h, "Type"). ----
     ImFont* FontOf(TextStyle style, bool bold = false);
