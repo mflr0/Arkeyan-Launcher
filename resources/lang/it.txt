@@ -243,6 +243,7 @@ Couldn't open the folder	Impossibile aprire la cartella
 Couldn't put it back	Impossibile rimetterlo a posto
 Couldn't put the kit in place: {}	Impossibile mettere a posto il kit: {}
 Couldn't put the new {} in place: {}	Impossibile mettere a posto il nuovo {}: {}
+Couldn't put the new {} in place, and the old one is left as {}: {}	Impossibile mettere a posto il nuovo {}, e il vecchio è rimasto come {}: {}
 Couldn't read the disc image. Check that it's complete.	Impossibile leggere l'immagine disco. Controlla che sia completa.
 Couldn't read this image	Impossibile leggere questa immagine
 Couldn't remove the copy: {}	Impossibile rimuovere la copia: {}

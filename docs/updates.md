@@ -23,7 +23,7 @@ No telemetry: the only request is `GET https://api.github.com/repos/<repo>/relea
 
 | OS | Asset | Swap |
 | --- | --- | --- |
-| Windows | `ArkeyanLauncher.exe` | the running exe is renamed to `<its name>.old`, the new one moved into place, the old one deleted at the next start |
+| Windows | `ArkeyanLauncher.exe` | the running exe gets a second link, `<its name>.old`, then the new one replaces its name in one step; the `.old` is deleted at the next start |
 | macOS | `ArkeyanLauncher-macOS.zip` (the `.app`) | the `.app` is replaced if its folder is writable (`.old` kept until the next start); otherwise `ArkeyanLauncher-macOS.dmg` is downloaded, verified and opened |
 | Linux | `ArkeyanLauncher-x86_64.AppImage` | the AppImage (`$APPIMAGE`) is replaced the same way; not an AppImage: the release page is opened |
 | Android | `ArkeyanLauncher-android-arm64.apk` | downloaded into the data folder's `update/`, verified, then installed through Android's prompt (the player's tap), which ends the launcher; it is reopened by hand. A release without it is not offered. The games' updates offer only what the APK's kit builds ([android.md](android.md#updates)) |
@@ -32,8 +32,12 @@ The program is replaced **where it is, under the name the player gave it**: an i
 `Skylauncher.app` or `Skylauncher-x86_64.AppImage` (made by a launcher before 0.6.0) keeps that name after the update, and
 shows "Arkeyan Launcher" everywhere it draws its name. On macOS the new bundle is found in the zip whatever its name.
 
-If the second move fails the first is undone (`ReplaceInPlace`), so a failed update leaves the program as it was. A copy that
-isn't installed (a build folder) opens the release page instead.
+The swap has no moment without the program (`ReplaceInPlace`): Windows replaces the exe's name in one step (Windows 10
+1809 and later), macOS and Linux exchange the two names in one step. Where that is refused (an older Windows, a volume
+without it, a kit folder on Windows) it falls back to two moves: if the second fails the first is undone, and if the
+launcher stops between them, the next start or update puts the `.old` back instead of deleting it (a launcher left
+without its program that way is started again by renaming its `.old` back). A copy that isn't installed (a build
+folder) opens the release page instead.
 
 ### Names (0.6.1 and later)
 

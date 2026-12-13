@@ -131,6 +131,7 @@ Couldn't move {} aside: {}	Impossible de mettre {} de côté : {}
 Couldn't open the folder	Impossible d'ouvrir le dossier
 Couldn't put the kit in place: {}	Impossible de mettre le kit en place : {}
 Couldn't put the new {} in place: {}	Impossible de mettre en place le nouveau {} : {}
+Couldn't put the new {} in place, and the old one is left as {}: {}	Impossible de mettre en place le nouveau {}, et l'ancien est resté sous le nom {} : {}
 Couldn't remove the copy: {}	Impossible de supprimer la copie : {}
 Couldn't restart: start Arkeyan Launcher again	Redémarrage impossible : relancez Arkeyan Launcher
 Couldn't restore the backup: {}	Impossible de restaurer la sauvegarde : {}

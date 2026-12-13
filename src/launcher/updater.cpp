@@ -30,6 +30,12 @@
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#elif defined(__APPLE__)
+#include <stdio.h> // renamex_np
+#elif defined(__linux__)
+#include <fcntl.h>
+#include <sys/syscall.h>
+#include <unistd.h>
 #endif
 
 #ifndef LAUNCHER_VERSION_STRING
@@ -729,13 +735,83 @@ fs::path DownloadVerified(const ReleaseInfo& release, std::string_view assetName
 
 // ---- Replacing what runs ------------------------------------------------------------------------------------------
 
+namespace
+{
+    fs::path BackupOf(const fs::path& target)
+    {
+        fs::path backup = target;
+        backup += ".old";
+        return backup;
+    }
+
+    // An update stopped between ReplaceInPlace's two moves leaves only the .old: it goes back in place.
+    void RestoreInterrupted(const fs::path& target, const fs::path& backup)
+    {
+        std::error_code error;
+        if (!fs::exists(target, error) && fs::exists(backup, error))
+            fs::rename(backup, target, error);
+    }
+
+#if defined(_WIN32)
+    // A running exe can be linked and renamed, not overwritten: the backup is a second link to it, then one rename with
+    // POSIX semantics (Windows 10 1809 and later) replaces the name. Folders have no such step.
+    bool SwapAtomically(const fs::path& target, const fs::path& fresh, const fs::path& backup)
+    {
+        std::error_code error;
+        if (!fs::is_regular_file(target, error) || !CreateHardLinkW(backup.c_str(), target.c_str(), nullptr))
+            return false;
+        bool replaced = false;
+        HANDLE file = CreateFileW(fresh.c_str(), DELETE | SYNCHRONIZE,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+        if (file != INVALID_HANDLE_VALUE)
+        {
+            const std::wstring name = target.wstring();
+            std::vector<char> buffer(sizeof(FILE_RENAME_INFO) + name.size() * sizeof(wchar_t));
+            auto* info = reinterpret_cast<FILE_RENAME_INFO*>(buffer.data());
+            info->Flags = FILE_RENAME_FLAG_REPLACE_IF_EXISTS | FILE_RENAME_FLAG_POSIX_SEMANTICS;
+            info->FileNameLength = DWORD(name.size() * sizeof(wchar_t));
+            std::copy(name.begin(), name.end(), info->FileName);
+            replaced = SetFileInformationByHandle(file, FileRenameInfoEx, info, DWORD(buffer.size())) != 0;
+            CloseHandle(file);
+        }
+        if (!replaced)
+            fs::remove(backup, error);
+        return replaced;
+    }
+#else
+    // Swaps the two names in one step (APFS and HFS+, Linux 3.15 and later), then the old one, now at `fresh`, becomes
+    // the backup; a leftover there goes with the update's work folder.
+    bool SwapAtomically(const fs::path& target, const fs::path& fresh, const fs::path& backup)
+    {
+#if defined(__APPLE__)
+        bool swapped = renamex_np(fresh.c_str(), target.c_str(), RENAME_SWAP) == 0;
+#elif defined(__linux__) && defined(SYS_renameat2)
+        constexpr unsigned kRenameExchange = 2; // RENAME_EXCHANGE, absent from older C libraries
+        bool swapped = syscall(SYS_renameat2, AT_FDCWD, fresh.c_str(), AT_FDCWD, target.c_str(), kRenameExchange) == 0;
+#else
+        bool swapped = false;
+#endif
+        if (swapped)
+        {
+            std::error_code error;
+            fs::rename(fresh, backup, error);
+        }
+        return swapped;
+    }
+#endif
+}
+
 bool ReplaceInPlace(const fs::path& target, const fs::path& fresh, std::string& error)
 {
     std::error_code fsError;
-    fs::path backup = target;
-    backup += ".old";
+    const fs::path backup = BackupOf(target);
+    RestoreInterrupted(target, backup);
     fs::remove_all(backup, fsError);
     bool hadTarget = fs::exists(target, fsError);
+    if (hadTarget && fs::exists(fresh, fsError) && SwapAtomically(target, fresh, backup))
+        return true;
+    // No one-step swap here (a Windows folder, a volume without it): two moves, the .old put back if a stop falls
+    // between them (RestoreInterrupted).
     if (hadTarget)
     {
         fs::rename(target, backup, fsError);
@@ -749,9 +825,14 @@ bool ReplaceInPlace(const fs::path& target, const fs::path& fresh, std::string& 
     if (fsError)
     {
         std::string reason = fsError.message();
-        if (hadTarget)
-            fs::rename(backup, target, fsError); // roll back
         error = Tf("Couldn't put the new {} in place: {}", ToUtf8(target.filename()), reason);
+        if (hadTarget)
+        {
+            fs::rename(backup, target, fsError); // roll back
+            if (fsError)
+                error = Tf("Couldn't put the new {} in place, and the old one is left as {}: {}",
+                    ToUtf8(target.filename()), ToUtf8(backup.filename()), reason);
+        }
         return false;
     }
     return true;
@@ -761,8 +842,8 @@ void CleanupOldUpdate(const fs::path& target)
 {
     if (target.empty())
         return;
-    fs::path backup = target;
-    backup += ".old";
+    const fs::path backup = BackupOf(target);
+    RestoreInterrupted(target, backup); // never delete the only copy
     std::error_code error;
     fs::remove_all(backup, error);
     fs::remove_all(target.parent_path() / ".skylauncher-update", error);
