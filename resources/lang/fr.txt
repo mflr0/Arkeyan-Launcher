@@ -1008,7 +1008,7 @@ Off: your rate stays, even if the picture stutters.	Désactivé : votre fréque
 
 Opens the Toy Box when the game asks for a figure.	Ouvre la Toy Box quand le jeu demande une figurine.
 Keep a copy of real toys	Garder une copie des vrais jouets
-Play each toy you put on the portal later, without it.	Jouez plus tard avec chaque jouet posé sur le portail, même sans lui.
+Play each toy later without it, and change its stats in the Toy Box.	Jouez plus tard avec chaque jouet sans lui, et modifiez ses stats dans la Toy Box.
 A copy of your real toy. Changes here go to the toy the next time it is placed.	Une copie de votre vrai jouet. Les changements faits ici vont sur le jouet la prochaine fois qu'il est posé.
 Choose a type	Choisir un type
 The figure can't be read. Reopen it before saving.	La figurine est illisible. Rouvrez-la avant d’enregistrer.
