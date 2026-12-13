@@ -139,6 +139,16 @@ namespace savebackup
             stamp.begin() + std::ptrdiff_t(StampLength + 2), stamp.end(), [](char c) { return c >= '0' && c <= '9'; });
     }
 
+    bool NewerStamp(std::string_view a, std::string_view b)
+    {
+        if (const int time = a.substr(0, StampLength).compare(b.substr(0, StampLength)); time != 0)
+            return time > 0;
+        // No suffix is the first; IsStamp allows no leading zero, so a longer suffix is the larger number.
+        const std::string_view sa = a.substr(std::min(a.size(), StampLength)),
+                               sb = b.substr(std::min(b.size(), StampLength));
+        return sa.size() != sb.size() ? sa.size() > sb.size() : sa > sb;
+    }
+
     // --- Atomic files ------------------------------------------------------------------------------------------------
 
     fs::path TempPath(const fs::path& target)
@@ -308,8 +318,9 @@ namespace savebackup
         if (folders.empty())
             return 0;
 
-        // Newest first; the fixed-width stamp makes the names sort by time, the "-<n>" suffix last.
-        std::sort(folders.begin(), folders.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+        // Newest first.
+        std::sort(
+            folders.begin(), folders.end(), [](const auto& a, const auto& b) { return NewerStamp(a.first, b.first); });
 
         std::set<std::string> keep;
         for (std::size_t i = 0; i < folders.size() && i < KeepCount; i++)
@@ -501,7 +512,8 @@ namespace savebackup
             }
             entries.push_back(std::move(entry));
         }
-        std::sort(entries.begin(), entries.end(), [](const Entry& a, const Entry& b) { return a.stamp > b.stamp; });
+        std::sort(entries.begin(), entries.end(),
+            [](const Entry& a, const Entry& b) { return NewerStamp(a.stamp, b.stamp); });
         return entries;
     }
 

@@ -38,6 +38,8 @@ namespace savebackup
     std::string Now();
     // True for the folder names Rotate and Restore accept: "YYYYMMDD-HHMMSS" and an optional "-<n>".
     bool IsStamp(std::string_view stamp);
+    // True when backup `a` is newer than `b` (both IsStamp): the time, then the "-<n>" suffix as a number.
+    bool NewerStamp(std::string_view a, std::string_view b);
 
     // --- Atomic files ------------------------------------------------------------------------------------------------
     //
