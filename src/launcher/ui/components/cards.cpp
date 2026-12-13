@@ -155,7 +155,9 @@ namespace ui
         GameCardState state;
         state.pressed = Hit(id, size);
         state.hovered = ImGui::IsItemHovered();
-        state.focused = ItemState().focused;
+        const State item = ItemState();
+        state.focused = item.focused;
+        state.rise = item.hover;
         if (state.hovered)
             ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
         return state;
@@ -165,7 +167,7 @@ namespace ui
     {
         ImDrawList* draw = ImGui::GetWindowDrawList();
         // Under the pointer it rises from its ink.
-        const float lift = state.hovered ? ink::Offset - ink::SmallOffset : 0;
+        const float lift = state.rise * (ink::Offset - ink::SmallOffset);
         const ImVec2 min(at.x, at.y - lift), max(at.x + size.x, at.y + size.y - lift);
         InkUnder(draw, min, max, radius::Card, ink::Offset + lift);
         draw->AddRectFilled(min, max, Col(color::Surface), radius::Card);
@@ -205,10 +207,10 @@ namespace ui
             Col(color::InkSoft), Ellipsize(options.state, textW - icon::Small - space::XS).c_str());
         PopText();
         InkEdge(draw, min, max, radius::Card);
-        if (state.hovered) // risen, the game's colour inside its ink line
+        if (state.rise > 0) // risen, the game's colour inside its ink line
         {
             const float in = stroke::Ink + stroke::Selection / 2;
-            draw->AddRect(ImVec2(min.x + in, min.y + in), ImVec2(max.x - in, max.y - in), Col(options.fill),
+            draw->AddRect(ImVec2(min.x + in, min.y + in), ImVec2(max.x - in, max.y - in), Col(options.fill, state.rise),
                 radius::Card - in, 0, stroke::Selection);
         }
         if (state.focused)

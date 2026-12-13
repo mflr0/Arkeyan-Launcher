@@ -52,6 +52,7 @@ namespace ui
         bool pressed = false;
         bool hovered = false;
         bool focused = false;
+        float rise = 0; // under the pointer: eased 0 to 1
     };
     struct GameCardOptions
     {

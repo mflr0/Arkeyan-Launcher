@@ -1235,6 +1235,8 @@ namespace launcher_ui
         const GameSlot* m_logoDropSlot = nullptr;
         bool m_logoDropHad = false; // the logo was there (it may arrive after the page, once the disc is read)
         Page m_lastPage = Page::Home;
+        uint64_t m_pageShownAt = 0; // when the shown page arrived (its content fades in); 0: at rest
+        static constexpr float PageRise = 6; // how far below its place a new page's content starts
         GameProgress m_progress; // the shown game's achievements and play time (RefreshProgress)
         const GameSlot* m_progressSlot = nullptr;
         std::string m_progressLanguage;

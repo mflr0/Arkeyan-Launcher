@@ -61,6 +61,7 @@ int UiRenderChecks(const std::filesystem::path& scratch)
     const auto& catalogue = collection::Catalogue::Get();
     // Reuse the font across density changes, including a return from 2x to 1x.
     int frame = 0;
+    float segmentLeft[2] = {}; // the chosen segment's left edge, before and just after a new choice
     for (float density : { 1.0f, 1.5f, 2.0f, 1.0f })
     {
         io.DisplayFramebufferScale = ImVec2(density, density);
@@ -69,7 +70,49 @@ int UiRenderChecks(const std::filesystem::path& scratch)
         ImGui::SetNextWindowPos(ImVec2(0, 0));
         ImGui::SetNextWindowSize(io.DisplaySize);
         ImGui::Begin("UI rendering", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings);
+        if (frame == 0) // hover and press ease towards their target; at once with reduced motion
+        {
+            const bool saved = ui::Ctx().reduceMotion;
+            ui::Ctx().reduceMotion = false;
+            const float first = ui::Ease(42, 0.0f), a = ui::Ease(42, 1.0f), b = ui::Ease(42, 1.0f);
+            expect(first == 0 && a > 0 && a < b && b < 1, "a hover eases in over several frames");
+            expect(ui::Ctx().animating, "an easing value asks for the next frame");
+            ui::Ctx().reduceMotion = true;
+            expect(ui::Ease(42, 0.0f) == 0 && ui::Ease(42, 1.0f) == 1, "reduced motion: no easing");
+            ui::Ctx().reduceMotion = false;
+            ui::Ease(43, 0.0f);
+            expect(ui::Ease(43, 1.0f, ui::motion::Normal) < a, "a longer motion eases more slowly");
+            // A curve, not a line: slow out of the start, half way at half the time.
+            const float delta = io.DeltaTime;
+            ui::Ease(44, 0.0f);
+            io.DeltaTime = ui::motion::Normal / 4000.0f;
+            const float quarter = ui::Ease(44, 1.0f, ui::motion::Normal);
+            io.DeltaTime = ui::motion::Normal / 4000.0f;
+            const float half = ui::Ease(44, 1.0f, ui::motion::Normal);
+            io.DeltaTime = delta;
+            expect(quarter > 0 && quarter < 0.25f, "an eased value starts slowly");
+            expect(std::abs(half - 0.5f) < 0.001f, "an eased value is half way at half its time");
+            ui::Ctx().reduceMotion = saved;
+        }
         ImDrawList* draw = ImGui::GetWindowDrawList();
+        if (frame <= 1) // 30 then 60: the chosen segment's highlight slides over, it does not jump
+        {
+            static const char* const Fps[] = { "30", "60" };
+            int chosen = frame;
+            const bool saved = ui::Ctx().reduceMotion;
+            ui::Ctx().reduceMotion = false;
+            const int first = draw->VtxBuffer.Size;
+            ImGui::SetCursorScreenPos(ImVec2(8, 90));
+            ui::Segmented("##fps", Fps, &chosen, 120);
+            ui::Ctx().reduceMotion = saved;
+            segmentLeft[frame] = 1e9f;
+            for (int v = first; v < draw->VtxBuffer.Size; v++)
+                if (draw->VtxBuffer[v].col == ui::Col(ui::Ctx().accent))
+                    segmentLeft[frame] = std::min(segmentLeft[frame], draw->VtxBuffer[v].pos.x);
+            if (frame == 1)
+                expect(segmentLeft[1] > segmentLeft[0] && segmentLeft[1] < segmentLeft[0] + 30,
+                    "a segmented choice's highlight slides to the new choice");
+        }
         const ImFont* current = ImGui::GetFont();
         const float currentSize = ImGui::GetFontSize();
         int row = 0;
@@ -392,7 +435,7 @@ int UiRenderChecks(const std::filesystem::path& scratch)
             ui::DrawGameCard(ImVec2(8, 8), ImVec2(200, 100), {}, card);
             expect(!coloured(draw, from), "a game's card at rest keeps its ink edge alone");
             from = draw->VtxBuffer.Size;
-            ui::DrawGameCard(ImVec2(8, 8), ImVec2(200, 100), { .hovered = true }, card);
+            ui::DrawGameCard(ImVec2(8, 8), ImVec2(200, 100), { .hovered = true, .rise = 1 }, card);
             expect(coloured(draw, from), "a game's card under the pointer wears its colour inside its ink");
             from = draw->VtxBuffer.Size;
             ui::DrawIcon(draw, ui::Icon::Globe, ImVec2(300, 40), ui::icon::Normal, ui::Col(GameColour));

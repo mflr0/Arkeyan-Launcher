@@ -80,12 +80,17 @@ namespace ui
         bool loading = false;
         float holdFill = -1; // the gallery: a hold button this far into its hold
         bool preview = false; // forced by PreviewState (a tooltip then shows at once)
+        float hover = 0, press = 0; // `hovered` and `pressed` eased over motion::Fast, 0 to 1
     };
     // The gallery: the next item a component reads its state from (its first part: the main half of the main action, the
     // first tab) looks as if in `state`, whatever the input does.
     void PreviewState(const State& state);
     // The last item's state, with what PreviewState forces (and then forgets).
     State ItemState(bool disabled = false, bool loading = false);
+    // A value easing towards `target` (0 or 1) over `ms`, kept per `id` in the window; at once with reduced motion. It moves
+    // on a curve (Smooth): slow out of the start, slow into the end.
+    float Ease(ImGuiID id, float target, int ms = motion::Fast);
+    inline float Smooth(float t) { return t * t * (3 - 2 * t); } // smoothstep: 0..1 to 0..1, flat at both ends
 
     // ---- Text styles (tokens.h, "Type"). ----
     ImFont* FontOf(TextStyle style, bool bold = false);
