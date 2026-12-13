@@ -75,7 +75,7 @@ leaves `open-online.txt`, its id, in its saves; the launcher reads and removes i
 
 ## Room protocol
 
-`src/launcher/online/lobby_protocol.h` defines protocol version 3. One reliable UDP stream carries the existing little-endian frames:
+`src/launcher/online/lobby_protocol.h` defines protocol version 4. One reliable UDP stream carries the existing little-endian frames:
 `u32 length`, `u8 type`, `u32 sequence`, payload, a 16-byte authentication tag. Frames are at most 4 MB. Text is prefixed
 by a 16-bit byte count, blobs by a 32-bit count. Hellos carry random 32-byte nonces, fresh for each connection. The room key (below) and both nonces derive separate HMAC-SHA256 tag keys and ChaCha20 encryption keys
 for each direction. Every payload after the hellos, including proofs, saves and Start, is encrypted before its tag
@@ -84,11 +84,11 @@ is 12 bytes: a little-endian direction word (1 host, 2 guest), the little-endian
 the ChaCha20 block counter starts at 1. A sequence must be exactly the next one; a connection closes before the
 32-bit sequence can wrap. Headers and hellos are visible; room contents are private.
 
-Every key of a room comes from its room key, `RoomKey` in `lobby_protocol.h`: the code's 40-bit secret, as five bytes in
-most-significant-byte order, stretched by PBKDF2-HMAC-SHA256 (salt `arkeyan room key`, 2^18 rounds), once when the room
-opens and once when the guest enters the code. Probes and frames carry tags anyone on the path can capture, and the
-secret is short, so each offline guess must cost the whole stretch rather than one HMAC. Launchers from before the room
-key cannot meet one with it: each side's tags fail, and the guest ends with WrongCode.
+Every key of a room comes from its room key, `RoomKey` in `lobby_protocol.h`: HMAC-SHA256 keyed by the code's 128-bit
+secret over `arkeyan room key v4`. Probes and frames carry tags anyone on the path can capture; with 128 random bits no
+offline search of the secret is practical, so the key is not stretched, and `DeriveKeys` salts each session with both
+nonces. Protocol 3 launchers used a 40-bit secret stretched by PBKDF2: their codes do not decode here (a wrong code),
+and ours do not decode there.
 
 A guest whose proof fails is turned away with WrongCode; there is no pause after several, since only a peer that already
 has the secret gets past the punch to send a proof. Existing size, player, seat and save checks still apply. A rejected
@@ -173,21 +173,22 @@ the room.
 
 ## Room codes
 
-A room code holds one to six endpoints and a random 40-bit secret chosen with `RandomBytes` the first time a game's
-room opens and kept in its `[<game>.online] secret`, so reopening the room gives the friend the same code while the
+A room code holds one to six endpoints and a random 128-bit secret chosen with `RandomBytes` the first time a game's
+room opens and kept in its `[<game>.online] secret` (32 hex digits; an older 40-bit decimal value is dropped and a new
+secret drawn), so reopening the room gives the friend the same code while the
 addresses stay the same. **New code**, beside **Copy** until a friend joins, draws another secret and reopens the room;
 a friend with the old code then gets the help card of a room that didn't answer, which says the code may have changed. The secret is
 required to enter, even when the address and port are known. `src/launcher/online/room_code.h` writes Crockford base 32
 (`0-9` and `A-Z` without `I L O U`), in groups of four. Reading ignores case, dashes and whitespace, and reads `O`, `I`,
 `L` as `0`, `1`, `1`. The previous single-address format is not supported.
 
-The bits are, most significant first: endpoint count minus one (3 bits), secret (40 bits), then each endpoint's family
+The bits are, most significant first: endpoint count minus one (3 bits), secret (128 bits), then each endpoint's family
 and explicit-port flags (one bit each), address (32 or 128 bits), and port (16 bits) only when it differs from the
 first endpoint's port (47640 for the first endpoint). Zero padding completes a four-letter group. The final group is
 a 20-bit typo check, the high bits of 64-bit FNV-1a over the padded payload packed into bytes, with zero low bits in
 the last byte. The decoder checks the count, ports, canonical padding, total length and typo check before returning
-any endpoints. One default-port IPv4 takes five groups; public and home IPv4 together take seven; one IPv4 with an
-explicit port takes six; one IPv6 with an explicit port takes eleven.
+any endpoints. One default-port IPv4 takes ten groups; public and home IPv4 together take eleven; one IPv4 with an
+explicit port takes eleven; one IPv6 with an explicit port takes fifteen; six IPv6 with their ports, the most, take 52.
 
 `InviteFor` gathers these endpoints in order, without duplicates:
 

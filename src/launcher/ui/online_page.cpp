@@ -218,8 +218,8 @@ namespace launcher_ui
     }
 
     Invite InviteFor(const netplay::portmap::Mapping& mapping, const online::stun::Result& seen, bool pending,
-        bool automatic, std::span<const online::LocalAddress> localAddresses, uint16_t port, uint64_t secret,
-        const online::net::Endpoint& tunnel)
+        bool automatic, std::span<const online::LocalAddress> localAddresses, uint16_t port,
+        const online::RoomSecret& secret, const online::net::Endpoint& tunnel)
     {
         using Reach = Invite::Reach;
         using Network = online::LocalNetwork;
@@ -846,7 +846,7 @@ namespace launcher_ui
         const float buttons = ui::ButtonWidth(Tr("Paste"), options) + ui::space::S + ui::ButtonWidth(show, options);
         const bool beside = width - buttons - ui::space::S >= 200; // else the buttons go under the field, at the right
         bool changed = ui::TextField("##onlineaddress", room.address, sizeof room.address,
-            { .hint = "XXXX-XXXX-XXXX-XXXX-XXXX",
+            { .hint = "XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX",
                 .width = beside ? width - buttons - ui::space::S : width,
                 .flags = room.showAddress ? 0 : ImGuiInputTextFlags_Password });
         if (beside)
@@ -1236,7 +1236,7 @@ namespace launcher_ui
             room.error = Tr("This port isn't valid; choose a number from 1 to 65535.");
             return false;
         }
-        uint64_t secret = 0;
+        RoomSecret secret{};
         std::vector<net::Endpoint> endpoints;
         if (!hosting && !DecodeRoomCode(room.address, endpoints, secret))
         {
@@ -1420,7 +1420,7 @@ namespace launcher_ui
                 if (ui::Button(Tr("New code"), { .size = ui::Size::Small }) && !room.preview)
                 {
                     auto saved = online::ReadGameOnline(m_config, room.game);
-                    saved.secret = 0;
+                    saved.secret = {};
                     online::WriteGameOnline(m_config, room.game, saved);
                     room.lobby.Leave();
                     room.router.Close();
@@ -1904,7 +1904,7 @@ namespace launcher_ui
         auto setMode = [&](const char* mode) {
             m_config[std::string(m_s->game.id) + ".online"]["mode"] = mode;
             m_config[std::string(m_s->game.id) + ".online"]["address"] =
-                online::EncodeRoomCode(std::array{ online::net::Endpoint{ "203.0.113.4", online::DefaultPort } }, 0);
+                online::EncodeRoomCode(std::array{ online::net::Endpoint{ "203.0.113.4", online::DefaultPort } }, {});
             room.fieldsFor.clear();
         };
         int step = m_testStep;

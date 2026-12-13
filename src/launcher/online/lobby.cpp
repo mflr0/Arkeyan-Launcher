@@ -30,14 +30,9 @@ namespace online
         m_status = {};
         m_status.host = true;
         m_rooms.clear();
-        m_secret = options.secret & 0xFFFFFFFFFFull;
-        while (m_secret == 0)
-        {
-            std::array<uint8_t, 5> secret{};
-            RandomBytes(secret);
-            for (const uint8_t byte : secret)
-                m_secret = (m_secret << 8) | byte;
-        }
+        m_secret = options.secret;
+        while (m_secret == RoomSecret{})
+            RandomBytes(m_secret);
         m_roomKey = RoomKey(m_secret);
         options.hello.host = true;
         RandomBytes(options.hello.nonce);
@@ -255,7 +250,7 @@ namespace online
     void Lobby::Published(std::string_view code)
     {
         std::vector<net::Endpoint> endpoints;
-        uint64_t secret = 0;
+        RoomSecret secret{};
         if (!m_status.host || !DecodeRoomCode(code, endpoints, secret) || secret != m_secret)
             return;
         const uint64_t id = RoomId(endpoints);

@@ -30,6 +30,13 @@ namespace
 {
     int g_failures = 0;
 
+    // Another secret, one bit apart, when `flip`.
+    RoomSecret Flipped(RoomSecret secret, bool flip = true)
+    {
+        secret.back() ^= uint8_t(flip);
+        return secret;
+    }
+
 #define ONLINE_EXPECT(condition)                                                                                       \
     do                                                                                                                 \
     {                                                                                                                  \
@@ -188,25 +195,16 @@ namespace
         Nonce n1{}, n2{};
         n1[0] = 1;
         n2[0] = 2;
-        // The room key: PBKDF2-HMAC-SHA256 (its published vectors), and the stretched code secret pinned, since both
-        // players must derive the same one.
+        // The room key pinned, since both players must derive the same one.
         const auto hex = [](const CipherKey& key) {
             std::string out;
             for (const uint8_t byte : key)
                 out += { "0123456789abcdef"[byte >> 4], "0123456789abcdef"[byte & 15] };
             return out;
         };
-        const auto text = [](std::string_view s) {
-            return std::span(reinterpret_cast<const uint8_t*>(s.data()), s.size());
-        };
-        ONLINE_EXPECT(hex(Pbkdf2Sha256(text("passwd"), text("salt"), 1)) ==
-                      "55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc");
-        ONLINE_EXPECT(hex(Pbkdf2Sha256(text("password"), text("salt"), 2)) ==
-                      "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43");
-        ONLINE_EXPECT(hex(Pbkdf2Sha256(text("password"), text("salt"), 4096)) ==
-                      "c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a");
-        ONLINE_EXPECT(hex(RoomKey(0x123456789a)) == "5bc2a94b92926ab55c4f20a088a07c31bead8c73017ac45f7e1ccc2db0e4b5d7");
-        ONLINE_EXPECT(RoomKey(0x123456789a) != RoomKey(0x123456789b));
+        const RoomSecret counting{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
+        ONLINE_EXPECT(hex(RoomKey(counting)) == "df287501c498e03fabffb405d601721930da3eb37b26580f5f9c00f0ead18588");
+        ONLINE_EXPECT(RoomKey(counting) != RoomKey(Flipped(counting)));
 
         const CipherKey r1{ 1 }, r2{ 2 };
         const Keys k1 = DeriveKeys(r1, n1, n2), k2 = DeriveKeys(r1, n1, n2), k3 = DeriveKeys(r2, n1, n2),
@@ -286,11 +284,11 @@ namespace
                       !net::ParseAddress("a:70000", 1, host, port) && !net::ParseAddress("a:", 1, host, port) &&
                       !net::ParseAddress("[::1", 1, host, port) && !net::ParseAddress("a b:1", 1, host, port));
 
-        constexpr uint64_t secret = 0x9876543210;
-        uint64_t decoded = 0;
+        constexpr RoomSecret secret{ 0x98, 0x76, 0x54, 0x32, 0x10, 0xfe, 0xdc, 0xba, 1, 2, 3, 4, 5, 6, 7, 8 };
+        RoomSecret decoded{};
         const std::vector<net::Endpoint> one{ { "203.0.113.4", DefaultPort } };
         const std::string shortCode = EncodeRoomCode(one, secret);
-        ONLINE_EXPECT(shortCode.size() == 24 && shortCode[4] == '-');
+        ONLINE_EXPECT(shortCode.size() == 49 && shortCode[4] == '-');
         std::vector<net::Endpoint> endpoints;
         ONLINE_EXPECT(DecodeRoomCode(shortCode, endpoints, decoded) && endpoints == one && decoded == secret);
         const std::vector<net::Endpoint> six{ { "203.0.113.4", 5000 }, { "192.168.1.20", 5000 },
@@ -314,14 +312,14 @@ namespace
         for (uint16_t i = 0; i < 6; ++i)
             allV6.push_back({ "2001:db8::" + std::to_string(i + 1), uint16_t(5000 + i) });
         const auto longest = EncodeRoomCode(allV6, secret);
-        ONLINE_EXPECT(longest.size() == 234 && DecodeRoomCode(longest, endpoints, decoded) && endpoints == allV6);
+        ONLINE_EXPECT(longest.size() == 259 && DecodeRoomCode(longest, endpoints, decoded) && endpoints == allV6);
         const auto home =
             EncodeRoomCode(std::array{ one.front(), net::Endpoint{ "192.168.1.20", DefaultPort } }, secret);
-        ONLINE_EXPECT(home.size() == 34);
+        ONLINE_EXPECT(home.size() == 54);
         const std::string withPort = EncodeRoomCode(std::array{ net::Endpoint{ "203.0.113.4", 5000 } }, secret);
-        ONLINE_EXPECT(withPort.size() == 29);
+        ONLINE_EXPECT(withPort.size() == 54);
         const std::string v6 = EncodeRoomCode(std::array{ net::Endpoint{ "2001:db8::7", 47641 } }, secret);
-        ONLINE_EXPECT(v6.size() == 54);
+        ONLINE_EXPECT(v6.size() == 74);
         ONLINE_EXPECT(EncodeRoomCode({}, secret).empty());
         auto tooMany = six;
         tooMany.push_back(one.front());
@@ -335,10 +333,10 @@ namespace
                 loose += char(c == '0' ? 'o' : c == '1' ? 'l' : (c >= 'A' && c <= 'Z') ? c - 'A' + 'a' : c);
         ONLINE_EXPECT(DecodeRoomCode(" " + loose.substr(0, 4) + " " + loose.substr(4) + "\n", endpoints, decoded) &&
                       endpoints == one);
-        ONLINE_EXPECT(EncodeRoomCode(one, secret + 1) != shortCode);
-        ONLINE_EXPECT(EncodeRoomCode(one, secret | (0xffull << 40)) == shortCode);
+        ONLINE_EXPECT(EncodeRoomCode(one, Flipped(secret)) != shortCode);
+        // "2C7C-N1J2-0SC0-7210-6VQT": the same address with a 40-bit secret, a code of launchers before protocol 4.
         for (const auto invalid : { std::string{}, std::string("K7QD-M2XU"), shortCode.substr(1), shortCode + "0000",
-                 std::string(189, '0'), std::string(20, 'Z') })
+                 std::string(209, '0'), std::string(20, 'Z'), std::string("2C7C-N1J2-0SC0-7210-6VQT") })
             ONLINE_EXPECT(!DecodeRoomCode(invalid, endpoints, decoded));
         ONLINE_EXPECT(net::ParseAddress(withPort, DefaultPort, host, port) && host == "203.0.113.4" && port == 5000);
         ONLINE_EXPECT(net::ParseAddress(v6, DefaultPort, host, port) && host == "2001:db8::7" && port == 47641);
@@ -445,7 +443,7 @@ namespace
             JoinOptions options;
             options.discover = false;
             options.address =
-                EncodeRoomCode(std::array{ net::Endpoint{ "127.0.0.1", port } }, host.Secret() ^ uint64_t(wrong));
+                EncodeRoomCode(std::array{ net::Endpoint{ "127.0.0.1", port } }, Flipped(host.Secret(), wrong));
             options.hello = hello;
             options.player = SamplePlayer("Guest", 2);
             options.player.xuid = "E0000000000000CD";
@@ -553,7 +551,7 @@ namespace
             Hello hostHello;
             if (reply->type != MessageType::Hello || !Decode(reply->payload, hostHello))
                 return false;
-            keys = DeriveKeys(RoomKey(room->host.Secret() ^ uint64_t(wrongProof)), hostHello.nonce, hello.nonce);
+            keys = DeriveKeys(RoomKey(Flipped(room->host.Secret(), wrongProof)), hostHello.nonce, hello.nonce);
             const auto proof = ProofOf(keys, false);
             if (!Send(Frame(MessageType::Proof, 1, proof, &keys, false)))
                 return false;
@@ -569,7 +567,7 @@ namespace
             Room room;
             ONLINE_EXPECT(room.Open());
             const auto secret = room.host.Secret();
-            ONLINE_EXPECT((secret >> 40) == 0);
+            ONLINE_EXPECT(std::any_of(secret.begin() + 5, secret.end(), [](uint8_t byte) { return byte != 0; }));
             ONLINE_EXPECT(room.Open() && room.host.Secret() != secret);
             JoinOptions plain;
             plain.address = "127.0.0.1:" + std::to_string(room.port);

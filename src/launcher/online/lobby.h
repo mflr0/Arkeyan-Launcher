@@ -31,7 +31,8 @@ namespace online
         Player player;
         Settings settings; // saveBytes and saveFiles are filled in from `save`
         std::vector<SaveFile> save;
-        uint64_t secret = 0; // the room code's secret; 0 draws a fresh one ("Play together again" keeps the last)
+        RoomSecret
+            secret{}; // the room code's secret; all zeros draws a fresh one ("Play together again" keeps the last)
         bool discover = true;
     };
 
@@ -139,7 +140,7 @@ namespace online
         void Leave();
         void Poll();
         const Status& Get() const { return m_status; }
-        uint64_t Secret() const { return m_secret; }
+        const RoomSecret& Secret() const { return m_secret; }
         // The host: a room code shown for this room, so a guest with its addresses and another secret is told at once.
         void Published(std::string_view code);
         void ResolveTunnel(const std::string& address, uint16_t port) { m_discovery.ResolveTunnel(address, port); }
@@ -169,8 +170,8 @@ namespace online
         uint64_t Now() const;
         std::string MismatchDetail(Mismatch mismatch) const; // both sides' values, for the log
 
-        uint64_t m_secret = 0;
-        CipherKey m_roomKey{}; // RoomKey(m_secret), stretched once per room
+        RoomSecret m_secret{};
+        CipherKey m_roomKey{}; // RoomKey(m_secret)
         Clock m_clock;
         std::shared_ptr<net::DatagramIo> m_io;
         Status m_status;
