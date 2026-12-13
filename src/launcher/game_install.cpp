@@ -12,6 +12,8 @@
 #include <cstdlib>
 #include <fmt/format.h>
 #include <fstream>
+#include <map>
+#include <mutex>
 
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -76,6 +78,81 @@ namespace
         return false;
     }
 
+    struct BuilderFeatures
+    {
+        bool hdTextures = false, editionReport = false, gamesFolder = false;
+    };
+
+    // `Arkeyan-Builder --capabilities --json` (0.10.0 on): one line, {"protocol":1,"builder":"...","capabilities":[...]}.
+    // Anything else (an older builder's usage and exit 2, no process at all) is no answer.
+    std::optional<BuilderFeatures> AskBuilder(const std::filesystem::path& builder)
+    {
+#if defined(__ANDROID__)
+        // shortcut: the APK's builder is not started for this; it ships with this launcher, so the search below is right.
+        (void)builder;
+        return {};
+#else
+        const std::string program = Utf8(builder);
+        const char* arguments[] = { program.c_str(), "--capabilities", "--json", nullptr };
+        SDL_PropertiesID properties = SDL_CreateProperties();
+        SDL_SetPointerProperty(properties, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, arguments);
+        SDL_SetNumberProperty(properties, SDL_PROP_PROCESS_CREATE_STDIN_NUMBER, SDL_PROCESS_STDIO_NULL);
+        SDL_SetNumberProperty(properties, SDL_PROP_PROCESS_CREATE_STDOUT_NUMBER, SDL_PROCESS_STDIO_APP);
+        SDL_SetNumberProperty(properties, SDL_PROP_PROCESS_CREATE_STDERR_NUMBER, SDL_PROCESS_STDIO_NULL);
+#if defined(_WIN32)
+        SDL_SetBooleanProperty(properties, SDL_PROP_PROCESS_CREATE_BACKGROUND_BOOLEAN, true);
+#endif
+        SDL_Process* process = SDL_CreateProcessWithProperties(properties);
+        SDL_DestroyProperties(properties);
+        if (process == nullptr)
+            return {};
+        size_t size = 0;
+        int code = -1;
+        char* data = static_cast<char*>(SDL_ReadProcess(process, &size, &code));
+        const std::string output = data != nullptr ? std::string(data, size) : std::string();
+        SDL_free(data);
+        SDL_DestroyProcess(process);
+        // The builder writes this fixed shape itself (its capabilities.h): no JSON parser needed.
+        const size_t list = output.find("\"capabilities\":[");
+        if (code != 0 || !output.starts_with("{\"protocol\":1,") || list == std::string::npos)
+            return {};
+        const std::string_view names = std::string_view(output).substr(list, output.find(']', list) - list);
+        auto has = [&](std::string_view name) {
+            return names.find(fmt::format("\"{}\"", name)) != std::string_view::npos;
+        };
+        return BuilderFeatures{ has("hd_textures"), has("edition_report"), has("games_directory") };
+#endif
+    }
+
+    // What the builder can do, asked once per builder file: kit scans run on the UI thread, often.
+    BuilderFeatures FeaturesOf(const std::filesystem::path& builder)
+    {
+        static std::mutex mutex;
+        static std::map<std::string, BuilderFeatures> known;
+        std::error_code error;
+        const std::string key =
+            fmt::format("{}|{}|{}", Utf8(builder), uint64_t(std::filesystem::file_size(builder, error)),
+                int64_t(std::filesystem::last_write_time(builder, error).time_since_epoch().count()));
+        {
+            std::lock_guard lock(mutex);
+            if (auto found = known.find(key); found != known.end())
+                return found->second;
+        }
+        BuilderFeatures features;
+        if (std::optional<BuilderFeatures> answer = AskBuilder(builder))
+            features = *answer;
+        else // a builder before 0.10.0: its usage line names every option it takes
+        {
+            features.hdTextures = BuilderKnows(builder, "--hd-textures");
+            features.editionReport = BuilderKnows(builder, "--edition-report");
+            // A builder since 0.10.0 names only ARKEYAN_GAMES_DIR, an older one SKY_GAMES_DIR.
+            features.gamesFolder = BuilderKnows(builder, "ARKEYAN_GAMES_DIR") || BuilderKnows(builder, "SKY_GAMES_DIR");
+        }
+        std::lock_guard lock(mutex);
+        known[key] = features;
+        return features;
+    }
+
     // The kit's builder: Arkeyan-Builder, SkyBuild in a kit up to 0.7.2, or SSABuild in a kit made for 0.4.x launchers.
 #if defined(_WIN32)
     constexpr const char* BuilderNames[] = { "Arkeyan-Builder.exe", "SkyBuild.exe", "SSABuild.exe" };
@@ -134,10 +211,10 @@ namespace
                 }
             }
         }
-        kit.hdTextures = BuilderKnows(builder, "--hd-textures");
-        kit.editionReport = BuilderKnows(builder, "--edition-report");
-        // A builder since 0.10.0 names only ARKEYAN_GAMES_DIR, an older one SKY_GAMES_DIR.
-        kit.gamesFolder = BuilderKnows(builder, "ARKEYAN_GAMES_DIR") || BuilderKnows(builder, "SKY_GAMES_DIR");
+        const BuilderFeatures features = FeaturesOf(builder);
+        kit.hdTextures = features.hdTextures;
+        kit.editionReport = features.editionReport;
+        kit.gamesFolder = features.gamesFolder;
         if (kit.games.empty())
             kit.games.push_back("ssa"); // before 0.5.0 a kit builds Spyro's Adventure only and says nothing
         kit.release = version;

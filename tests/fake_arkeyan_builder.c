@@ -10,6 +10,8 @@
  * --hd-textures off|auto: as the real one, a last step "hdtextures" after the build, or alone (no --out) as the only step;
  *   FAKE_ARKEYAN_BUILDER_FAIL=hdtextures fails half way through it, and FAKE_ARKEYAN_BUILDER_HD_MARKER=<file> gets the mode it was asked for.
  * --edition-report <iso>: a fixed report (edition_report).
+ * --capabilities --json: the real one's line; FAKE_ARKEYAN_BUILDER_CAPABILITIES=<line> prints that instead, "old" answers
+ *   as a builder before 0.10.0 (usage, exit 2).
  * FAKE_ARKEYAN_BUILDER_ENV_MARKER=<file> gets the ARKEYAN_GAMES_DIR it was started with (an empty line when unset). */
 #include <stdio.h>
 #include <stdlib.h>
@@ -136,6 +138,19 @@ static void games_folder(void)
 
 int main(int argc, char** argv)
 {
+    if (argc > 1 && strcmp(argv[1], "--capabilities") == 0)
+    {
+        const char* line = getenv("FAKE_ARKEYAN_BUILDER_CAPABILITIES");
+        if (line != NULL && strcmp(line, "old") == 0)
+        {
+            fprintf(stderr, "usage: Arkeyan-Builder --iso <disc image> --out <game dir>\n");
+            return 2;
+        }
+        printf("%s\n", line != NULL ? line
+                                    : "{\"protocol\":1,\"builder\":\"0.0.0\",\"capabilities\":[\"hd_textures\","
+                                      "\"edition_report\",\"games_directory\"]}");
+        return 0;
+    }
     games_folder();
     if (getenv("FAKE_ARKEYAN_BUILDER_CLOSE_OUTPUT") != NULL)
     {
