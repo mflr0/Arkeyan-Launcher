@@ -243,6 +243,7 @@ Couldn't open the folder	Kunne ikke åbne mappen
 Couldn't put it back	Kunne ikke lægge den tilbage
 Couldn't put the kit in place: {}	Kunne ikke lægge kittet på plads: {}
 Couldn't put the new {} in place: {}	Kunne ikke lægge den nye {} på plads: {}
+Couldn't put the new {} in place, and the old one is left as {}: {}	Kunne ikke lægge den nye {} på plads, og den gamle ligger nu som {}: {}
 Couldn't read the disc image. Check that it's complete.	Kunne ikke læse diskaftrykket. Tjek, at det er komplet.
 Couldn't read this image	Kunne ikke læse dette aftryk
 Couldn't remove the copy: {}	Kunne ikke fjerne kopien: {}

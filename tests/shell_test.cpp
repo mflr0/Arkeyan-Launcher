@@ -1171,6 +1171,16 @@ namespace
         CleanupOldUpdate(app);
         SHELL_EXPECT(!std::filesystem::exists(app.string() + ".old") && ReadBytes(app) == "new");
 
+        // An update stopped between the two moves leaves only the .old: the next start puts it
+        // back instead of deleting it, and the next update keeps it as its backup.
+        std::filesystem::rename(app, app.string() + ".old");
+        CleanupOldUpdate(app);
+        SHELL_EXPECT(ReadBytes(app) == "new" && !std::filesystem::exists(app.string() + ".old"));
+        std::filesystem::rename(app, app.string() + ".old");
+        WriteBytes(updates / "swap" / "newer", "newer");
+        SHELL_EXPECT(ReplaceInPlace(app, updates / "swap" / "newer", error) && ReadBytes(app) == "newer" &&
+                     ReadBytes(app.string() + ".old") == "new");
+
         // Bundles and kits are directory trees: rollback preserves nested contents,
         // then permits a retry.
         const auto bundle = updates / "bundle-swap" / "Launcher.app";

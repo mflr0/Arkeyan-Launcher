@@ -244,6 +244,7 @@ Couldn't open the folder	Kunne ikke åpne mappen
 Couldn't put it back	Kunne ikke legge den tilbake
 Couldn't put the kit in place: {}	Kunne ikke legge pakken på plass: {}
 Couldn't put the new {} in place: {}	Kunne ikke legge den nye {} på plass: {}
+Couldn't put the new {} in place, and the old one is left as {}: {}	Kunne ikke legge den nye {} på plass, og den gamle ligger nå som {}: {}
 Couldn't read the disc image. Check that it's complete.	Kunne ikke lese diskbildet. Sjekk at det er komplett.
 Couldn't read this image	Kunne ikke lese dette bildet
 Couldn't remove the copy: {}	Kunne ikke fjerne kopien: {}

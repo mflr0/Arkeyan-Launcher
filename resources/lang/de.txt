@@ -241,6 +241,7 @@ Couldn't open the folder	Ordner konnte nicht geöffnet werden
 Couldn't put it back	Zurücklegen fehlgeschlagen
 Couldn't put the kit in place: {}	Kit konnte nicht abgelegt werden: {}
 Couldn't put the new {} in place: {}	Neues {} konnte nicht abgelegt werden: {}
+Couldn't put the new {} in place, and the old one is left as {}: {}	Neues {} konnte nicht abgelegt werden, das alte liegt jetzt als {}: {}
 Couldn't read the disc image. Check that it's complete.	Disc-Abbild nicht lesbar. Prüfe, ob es vollständig ist.
 Couldn't read this image	Dieses Abbild ist nicht lesbar
 Couldn't remove the copy: {}	Kopie konnte nicht entfernt werden: {}

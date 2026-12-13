@@ -243,6 +243,7 @@ Couldn't open the folder	No se pudo abrir la carpeta
 Couldn't put it back	No se pudo devolver
 Couldn't put the kit in place: {}	No se pudo colocar el kit: {}
 Couldn't put the new {} in place: {}	No se pudo colocar el nuevo {}: {}
+Couldn't put the new {} in place, and the old one is left as {}: {}	No se pudo colocar el nuevo {} y el anterior quedó como {}: {}
 Couldn't read the disc image. Check that it's complete.	No se pudo leer la imagen de disco. Comprueba que esté completa.
 Couldn't read this image	No se pudo leer esta imagen
 Couldn't remove the copy: {}	No se pudo eliminar la copia: {}

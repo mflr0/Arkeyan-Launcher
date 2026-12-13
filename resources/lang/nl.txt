@@ -243,6 +243,7 @@ Couldn't open the folder	Map openen is mislukt
 Couldn't put it back	Terugzetten is mislukt
 Couldn't put the kit in place: {}	Kit op zijn plek zetten is mislukt: {}
 Couldn't put the new {} in place: {}	Nieuwe {} op zijn plek zetten is mislukt: {}
+Couldn't put the new {} in place, and the old one is left as {}: {}	Nieuwe {} op zijn plek zetten is mislukt, en de oude staat nu als {}: {}
 Couldn't read the disc image. Check that it's complete.	Kan het schijfimage niet lezen. Controleer of het compleet is.
 Couldn't read this image	Kan dit image niet lezen
 Couldn't remove the copy: {}	Kopie verwijderen is mislukt: {}

@@ -244,6 +244,7 @@ Couldn't open the folder	Kansiota ei voitu avata
 Couldn't put it back	Palautus ei onnistunut
 Couldn't put the kit in place: {}	Kitin asettaminen paikalleen ei onnistunut: {}
 Couldn't put the new {} in place: {}	Uuden kohteen ({}) asettaminen paikalleen ei onnistunut: {}
+Couldn't put the new {} in place, and the old one is left as {}: {}	Uuden kohteen ({}) asettaminen paikalleen ei onnistunut, ja vanha on nyt nimellä {}: {}
 Couldn't read the disc image. Check that it's complete.	Levykuvaa ei voitu lukea. Tarkista, että se on kokonainen.
 Couldn't read this image	Tätä kuvaa ei voitu lukea
 Couldn't remove the copy: {}	Kopion poisto ei onnistunut: {}
