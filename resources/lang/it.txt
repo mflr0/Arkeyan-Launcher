@@ -1590,3 +1590,10 @@ Choose your .rvz. It stays on this device.	Scegli il tuo .rvz. Resta su questo d
 No figures yet. Add one to start.	Ancora nessuna figura. Aggiungine una per iniziare.
 Select: tick	Seleziona: spunta
 game menu	menu di gioco
+# Cheats (the Game tab)
+Cheats	Trucchi
+Infinite gold	Oro infinito
+Invincible	Invincibile
+Every level open	Tutti i livelli aperti
+Every gate open	Tutti i cancelli aperti
+Only while it is on. Your save is untouched.	Solo finché è attivo. Il salvataggio non viene modificato.

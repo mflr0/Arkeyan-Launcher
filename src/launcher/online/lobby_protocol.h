@@ -16,7 +16,7 @@
 
 namespace online
 {
-    inline constexpr uint16_t LobbyProtocolVersion = 4;
+    inline constexpr uint16_t LobbyProtocolVersion = 5;
     inline constexpr uint16_t DefaultPort = 47640;
     inline constexpr size_t MaxFrameBytes = 4 * 1024 * 1024; // a whole frame: the biggest is a save chunk
     inline constexpr size_t SaveChunkBytes = 64 * 1024;
@@ -89,6 +89,7 @@ namespace online
         std::string language;  // the game's text language code, "" for the game's default
         std::string voices;    // the voice language code, "" for the game's default
         bool nightmareFromStart = false;
+        uint8_t cheats = 0;     // [<game>] cheats as cheats::Cheat bits (shared/cheats.h)
         uint32_t saveBytes = 0; // the whole save that follows in chunks
         uint16_t saveFiles = 0;
     };

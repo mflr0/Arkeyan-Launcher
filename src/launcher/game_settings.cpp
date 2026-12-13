@@ -1,6 +1,7 @@
 #include "launcher/game_settings.h"
 #include "launcher/i18n.h"
 #include "launcher/game_install.h"
+#include "shared/cheats.h"
 #include "shared/dir_list.h"
 #include "shared/collection/datadir.h"
 #include "shared/collection/progress.h"
@@ -244,6 +245,17 @@ const char* DefaultFrameRate(std::string_view gameId)
 bool NightmareFromStartOffered(std::string_view gameId)
 {
     return gameId == "swapforce" || gameId == "trapteam" || gameId == "imaginators";
+}
+
+uint32_t CheatsOffered(std::string_view gameId)
+{
+    if (gameId == "ssa")
+        return cheats::All;
+    if (gameId == "swapforce")
+        return cheats::Gold | cheats::Invincible;
+    if (gameId == "superchargers" || gameId == "imaginators")
+        return cheats::Gold | cheats::Invincible | cheats::Gates;
+    return 0; // Giants, Trap Team: their gold, health and gates live in the disc's scripts, not hooked yet
 }
 
 bool FrameGenerationOffered(std::string_view gameId)

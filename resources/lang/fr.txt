@@ -1620,3 +1620,10 @@ Choose your .rvz. It stays on this device.	Choisissez votre .rvz. Il reste sur c
 No figures yet. Add one to start.	Aucune figurine. Ajoutez-en une pour commencer.
 Select: tick	Choisir : cocher
 game menu	menu du jeu
+# Cheats (the Game tab)
+Cheats	Triches
+Infinite gold	Or infini
+Invincible	Invincible
+Every level open	Tous les niveaux ouverts
+Every gate open	Toutes les portes ouvertes
+Only while it is on. Your save is untouched.	Seulement quand c'est activé. Votre sauvegarde n'est pas modifiée.

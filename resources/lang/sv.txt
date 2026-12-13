@@ -1591,3 +1591,10 @@ Choose your .rvz. It stays on this device.	Välj din .rvz. Den stannar på den h
 No figures yet. Add one to start.	Inga figurer ännu. Lägg till en för att börja.
 Select: tick	Välj: bocka för
 game menu	spelmeny
+# Cheats (the Game tab)
+Cheats	Fusk
+Infinite gold	Oändligt guld
+Invincible	Odödlig
+Every level open	Alla banor öppna
+Every gate open	Alla portar öppna
+Only while it is on. Your save is untouched.	Bara medan det är på. Ditt sparade spel ändras inte.

@@ -1588,3 +1588,10 @@ Choose your .rvz. It stays on this device.	Wähle deine .rvz. Sie bleibt auf die
 No figures yet. Add one to start.	Noch keine Figuren. Füge eine hinzu, um zu beginnen.
 Select: tick	Auswählen: abhaken
 game menu	Spielmenü
+# Cheats (the Game tab)
+Cheats	Cheats
+Infinite gold	Unendlich Gold
+Invincible	Unbesiegbar
+Every level open	Alle Level offen
+Every gate open	Alle Tore offen
+Only while it is on. Your save is untouched.	Nur solange es an ist. Dein Spielstand bleibt unverändert.

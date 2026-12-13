@@ -8,6 +8,7 @@
 #include "launcher/android_app.h"
 #include "launcher/env.h"
 #include "launcher/shortcut.h"
+#include "shared/cheats.h"
 #include "shared/collection/datadir.h"
 #include <ctime>
 #include <fmt/format.h>
@@ -1062,6 +1063,25 @@ namespace launcher_ui
                 bool value = ParseBool(SettingGet(m_config, m_s->game.id, "nightmare_from_start", "0"));
                 if (ui::Toggle("##nightmarefromstart", &value))
                     Set(m_s->game.id, "nightmare_from_start", value ? "1" : "0");
+            });
+
+        // The cheats the game's hooks know ([<game>] cheats): they change what the game reads while on, never the save.
+        if (const uint32_t offered = CheatsOffered(m_s->game.id); offered != 0)
+            settings("##cheats", [&] {
+                const uint32_t on = cheats::Parse(SettingGet(m_config, m_s->game.id, "cheats", "none"));
+                for (const cheats::Name& cheat : cheats::Names)
+                {
+                    if ((offered & cheat.cheat) == 0)
+                        continue;
+                    const char* label = cheat.cheat == cheats::Gold         ? Tr("Infinite gold")
+                                        : cheat.cheat == cheats::Invincible ? Tr("Invincible")
+                                        : cheat.cheat == cheats::Levels     ? Tr("Every level open")
+                                                                            : Tr("Every gate open");
+                    ui::SettingRow(label, Tr("Only while it is on. Your save is untouched."), Tr("Cheats"));
+                    bool value = (on & cheat.cheat) != 0;
+                    if (ui::Toggle(("##cheat" + std::string(cheat.key)).c_str(), &value))
+                        Set(m_s->game.id, "cheats", cheats::Format(value ? on | cheat.cheat : on & ~cheat.cheat));
+                }
             });
 
         {

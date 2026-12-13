@@ -1591,3 +1591,10 @@ Choose your .rvz. It stays on this device.	Valitse .rvz-tiedostosi. Se pysyy tä
 No figures yet. Add one to start.	Ei vielä hahmoja. Lisää yksi aloittaaksesi.
 Select: tick	Valitse: merkitse
 game menu	pelivalikko
+# Cheats (the Game tab)
+Cheats	Huijaukset
+Infinite gold	Loputon kulta
+Invincible	Haavoittumaton
+Every level open	Kaikki tasot auki
+Every gate open	Kaikki portit auki
+Only while it is on. Your save is untouched.	Vain kun se on päällä. Tallennuksesi ei muutu.

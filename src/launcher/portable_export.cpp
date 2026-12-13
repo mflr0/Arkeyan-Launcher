@@ -94,6 +94,8 @@ std::string PortableSettings(const LauncherConfig& config, std::string_view game
     game["hd_textures"] = hdTextures ? "1" : "0";
     if (std::string nightmare = get("nightmare_from_start"); !nightmare.empty())
         game["nightmare_from_start"] = nightmare;
+    if (std::string cheats = get("cheats"); !cheats.empty())
+        game["cheats"] = cheats;
     if (!resolved["input"].empty())
         out["input"] = resolved["input"];
     std::string text;

@@ -75,7 +75,7 @@ leaves `open-online.txt`, its id, in its saves; the launcher reads and removes i
 
 ## Room protocol
 
-`src/launcher/online/lobby_protocol.h` defines protocol version 4. One reliable UDP stream carries the existing little-endian frames:
+`src/launcher/online/lobby_protocol.h` defines protocol version 5. One reliable UDP stream carries the existing little-endian frames:
 `u32 length`, `u8 type`, `u32 sequence`, payload, a 16-byte authentication tag. Frames are at most 4 MB. Text is prefixed
 by a 16-bit byte count, blobs by a 32-bit count. Hellos carry random 32-byte nonces, fresh for each connection. The room key (below) and both nonces derive separate HMAC-SHA256 tag keys and ChaCha20 encryption keys
 for each direction. Every payload after the hellos, including proofs, saves and Start, is encrypted before its tag
@@ -106,7 +106,7 @@ silent; an older host drops the ask and answers the probe. After three refusals 
 | Hello | 1 | Protocol, host flag, launcher version, game id, executable SHA-256, game version, platform, cross-platform flag, nonce; compare compatibility |
 | Proof | 2 | 16-byte proof of the secret-derived directional key |
 | Player | 3 | Pseudo, Xbox id, colour, PNG picture (at most 512 KB), up to 16 figures with type, variant, seat, name and dump bytes |
-| Settings | 4 | Frame rate, text and voice languages, Nightmare option, total save bytes and file count |
+| Settings | 4 | Frame rate, text and voice languages, Nightmare option, cheats, total save bytes and file count |
 | SaveChunk | 5 | Relative file path, whole file length, offset, bytes; chunks at most 64 KB |
 | Ping | 6 | Timestamp for a round-trip measurement |
 | Pong | 7 | The received timestamp echoed back |
@@ -145,6 +145,7 @@ launch may replace a session pending recovery. A game's session save marker is c
 | `ARKEYAN_NETPLAY_FPS` | Host's frame rate |
 | `ARKEYAN_LANGUAGE`, `ARKEYAN_VOICE_LANGUAGE` | Host's languages, absent when using the game defaults |
 | `ARKEYAN_NIGHTMARE_FROM_START` | Host's choice, `1` or `0` |
+| `ARKEYAN_CHEATS` | Host's cheats the game offers (`gold,invincible,levels,gates`), or `none` |
 | `ARKEYAN_NETPLAY_DETERMINISTIC` | `1` |
 | `ARKEYAN_NETPLAY_DELIVERY` | `frame` |
 | `ARKEYAN_NETPLAY_SCHEDULE` | `cooperative` |
