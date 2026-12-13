@@ -4,6 +4,7 @@
 // machine (docs/install.md). The launcher finds the kit, starts Arkeyan-Builder, follows its "@" events on stdout and remembers
 // the built game per disc, by the SHA-256 of its default.xex.
 #include "launcher/launcher.h"
+#include <algorithm>
 #include <atomic>
 #include <cstdint>
 #include <filesystem>
@@ -183,6 +184,13 @@ struct InstallProgress
 // recorded, and Interrupted otherwise. A pending Android session is kept for the caller to reconcile.
 InstallProgress ReadInstallLog(const std::filesystem::path& gameFolder);
 
+// Game builds running together: each takes most of the machine, so at most MaxBuildsAtOnce run unless the player allows
+// every one ("[update] all_at_once", Settings > General); the others wait their turn (docs/install.md, "Builds at once").
+constexpr int MaxBuildsAtOnce = 2;
+inline bool BuildMayStart(int running, bool allAtOnce) { return allAtOnce || running < MaxBuildsAtOnce; }
+// The compilers of a build started beside another: its share of Arkeyan-Builder's default.
+inline unsigned SharedBuildJobs(unsigned jobs) { return std::max(1u, jobs / MaxBuildsAtOnce); }
+
 // Runs Arkeyan-Builder for one disc. Its stdout (and stderr) is read on a thread; the window polls Snapshot().
 class GameInstaller
 {
@@ -193,8 +201,9 @@ public:
     // `hdTextures`: also make the game's HD texture pack at the end (--hd-textures auto, docs/tools/hd_textures.md).
     // `logFolder`: where install.log, install-logs/ and layout.txt go (the game's data folder); empty: `out`.
     // Refused, with nothing created, while the games folder is missing (GamesFolderMissing).
+    // `shared`: another build runs, this one gets SharedBuildJobs (unless ARKEYAN_LAUNCHER_BUILD_JOBS says).
     bool Start(const std::optional<InstallKit>& kit, const std::string& iso, const std::filesystem::path& out,
-        bool hdTextures = false, const std::filesystem::path& logFolder = {});
+        bool hdTextures = false, const std::filesystem::path& logFolder = {}, bool shared = false);
     // The HD texture step alone, for a game already built (no --out): `on` makes the pack, else removes it. Its log is
     // logFolder/hd-textures.log (the game's data folder), never the install's. Fails to start with a reason when the kit is
     // too old for it. `olderBuild`: a game built before the games folder, whose pack stays in the data folder.
@@ -212,7 +221,7 @@ public:
 
 private:
     bool Launch(const std::optional<InstallKit>& kit, const std::string& iso, const std::filesystem::path& out,
-        const char* hdTextures, bool hdOnly, const std::filesystem::path& logFolder, bool olderBuild);
+        const char* hdTextures, bool hdOnly, const std::filesystem::path& logFolder, bool olderBuild, bool shared);
     void Read();
     void Join();
     // Arkeyan-Builder's process: SDL's, or on Android (where SDL has none) the launcher's own (android_app.h).

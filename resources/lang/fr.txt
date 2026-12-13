@@ -945,7 +945,11 @@ Lower left paddle	Palette arrière inférieure gauche
 
 # Update all (Home)
 Update all	Tout mettre à jour
-Updates {} games, one after the other	Met à jour {} jeux, l'un après l'autre
+Updates {} games at once	Met à jour {} jeux en même temps
+Updates {} games, two at a time	Met à jour {} jeux, deux à la fois
+Waiting for another game to finish	En attente de la fin d'un autre jeu
+Update every game at once	Mettre à jour tous les jeux en même temps
+Else two at a time. More at once can slow the device down.	Sinon deux à la fois. Plus à la fois peut ralentir l'appareil.
 {}: {} ({} of {})	{} : {} ({} sur {})
 All games are updated	Tous les jeux sont à jour
 Games updated: {} of {}	Jeux mis à jour : {} sur {}

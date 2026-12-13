@@ -351,23 +351,27 @@ namespace launcher_ui
             shoot("home-update-all");
             break;
         }
-        case 12: // one click: Spyro's Adventure first, then Giants; Home stays shown
+        case 12: // one click: both games at once (MaxBuildsAtOnce), the second with half the compilers; Home stays shown
             StartUpdateAll();
-            expect(UpdatingAll() && m_updateAll.total == 2 && m_updateAll.current == ssa.id && a.installer.Running(),
-                "Spyro's Adventure starts first");
-            expect(!g.installer.Running() && m_page == Page::Home, "the second waits, the page stays");
+            expect(UpdatingAll() && m_updateAll.total == 2 && m_updateAll.current.size() == 2 &&
+                       a.installer.Running() && g.installer.Running(),
+                "both games start together");
+            expect(!a.buildWaiting && !g.buildWaiting && m_page == Page::Home, "neither waits, the page stays");
+            expect(g.installer.Snapshot().jobs == SharedBuildJobs(a.installer.Snapshot().jobs) ||
+                       LauncherEnv("ARKEYAN_LAUNCHER_BUILD_JOBS") != nullptr,
+                "the second build gets half the compilers");
             shoot("home-updating-all", 700);
             break;
         case 13:
             if (UpdatingAll() || busy(a) || busy(g))
                 return;
             expect(a.installed.gameVersion == "0.9.0" && g.installed.gameVersion == "0.8.1" && GamesToUpdate() == 0,
-                "both games are updated, one after the other");
+                "both games are updated");
             expect(m_updateAll.started == 2 && m_updateAll.failed == 0 && m_page == Page::Home,
                 "none failed, still on Home");
             shoot("home-updated-all");
             break;
-        case 14: // Cancel stops the running one and the one waiting
+        case 14: // Cancel stops both running builds
             for (GameSlot* slot : { &a, &g })
             {
                 SelectGame(slot->game);
@@ -377,7 +381,7 @@ namespace launcher_ui
             }
             SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_DELAY", "0.5", true);
             StartUpdateAll();
-            expect(UpdatingAll() && a.installer.Running(), "a second run starts");
+            expect(UpdatingAll() && a.installer.Running() && g.installer.Running(), "a second run starts");
             shoot("home-updating-again",
                 1500); // the shot is taken once the first build has run a moment; the step moves on after it
             break;

@@ -66,6 +66,15 @@ Cancel stops only the process the launcher started: SIGTERM then SIGKILL after 3
 Arkeyan-Builder runs in a job object, so the compilers it started stop with it (also when the launcher is closed).
 Arkeyan-Builder's output is also written to `install.log` in the game folder. `ARKEYAN_LAUNCHER_BUILD_JOBS=N` passes `--jobs N`.
 
+### Builds at once
+Each Arkeyan-Builder run takes most of the machine, so at most **two** run together (`MaxBuildsAtOnce`, `game_install.h`):
+a first install, an update or a reinstall started while two build waits on its page ("Waiting for another game to
+finish", the checklist's `wait` row) and starts by itself when one ends (`App::StartInstaller`, `PollInstall`); Cancel
+takes it off. A build started beside another gets half the compilers (`SharedBuildJobs`, passed as `--jobs`, unless
+`ARKEYAN_LAUNCHER_BUILD_JOBS` says). The HD textures alone and the tools downloads (one at a time already) do not count.
+Settings > General > **Update every game at once** (`[update] all_at_once=1`, off by default) lifts the limit: every
+build starts at once with all its compilers. "Update all" follows the same limit (docs/updates.md).
+
 ## Games
 
 The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers Racing and Imaginators,

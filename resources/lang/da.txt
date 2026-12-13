@@ -938,7 +938,11 @@ Update available: {}	Opdatering tilgængelig: {}
 Update failed	Opdateringen mislykkedes
 Update now	Opdatér nu
 Updates	Opdateringer
-Updates {} games, one after the other	Opdaterer {} spil, ét ad gangen
+Updates {} games at once	Opdaterer {} spil ad gangen
+Updates {} games, two at a time	Opdaterer {} spil, to ad gangen
+Waiting for another game to finish	Venter på, at et andet spil bliver færdigt
+Update every game at once	Opdater alle spil på én gang
+Else two at a time. More at once can slow the device down.	Ellers to ad gangen. Flere på én gang kan gøre enheden langsom.
 Updating	Opdaterer
 Upgrades	Opgraderinger
 Use / Talk	Brug / Tal
