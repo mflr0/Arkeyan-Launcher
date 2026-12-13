@@ -51,9 +51,13 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
 
 **HD textures (0.9.2; every Xbox 360 game since 0.9.4).** With `[<game>] hd_textures=1` (Game settings > Video > Textures > Use HD textures, off by default), an install or an update adds `--hd-textures auto` to the build, and the checklist ends with a
 ninth row, **Making the HD textures** (`hdtextures`, weighted like a fifth of an install), expected from the start
-(`InstallProgress::hdTextures`). The kit must know the option: `InstallKit::hdTextures` is true when its builder's file holds the text
-`--hd-textures` (its usage line), so the kit 0.9.1 and later; with an older kit the install does not ask for it and the row is
-disabled. On a game already built the switch runs the step alone (`GameInstaller::StartHdTextures`, no `--out`; log
+(`InstallProgress::hdTextures`). The kit must know the option. `KitIn` asks the builder with `Arkeyan-Builder
+--capabilities --json` (kit 0.10.0 and later): `hd_textures`, `edition_report` and `games_directory` in its list set
+`InstallKit::hdTextures`, `editionReport` and `gamesFolder`. The answer is kept for each builder file (path, size, date),
+so a kit scan starts it once. An older builder answers with its usage and exit code 2, and the launcher then searches its
+file for `--hd-textures` (its usage line, kit 0.9.1 and later), `--edition-report` and `ARKEYAN_GAMES_DIR` or
+`SKY_GAMES_DIR`. On Android the builder ships with the launcher and only the search is used. With an older kit the
+install does not ask for the HD textures and the row is disabled. On a game already built the switch runs the step alone (`GameInstaller::StartHdTextures`, no `--out`; log
 `<game folder>/hd-textures.log`, never `install.log`; none of an install's housekeeping). If that step fails, the build is reported as failed (Retry redoes only what is left); turning the switch off in the game's settings lets the next try finish
 without it. Remove game deletes `textures-hd/` with the build (it is not among the folders kept, `game_settings.cpp`), the switch keeps its value, and
 the next install makes the pack again. [V] by `HdTexturesChecks` (`tests/hd_textures_checks.h`, the fake builder) and `ARKEYAN_LAUNCHER_TEST_HDTEX` (`docs/launcher_ui.md`).

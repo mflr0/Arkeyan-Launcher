@@ -53,6 +53,22 @@ inline void HdTexturesChecks(const std::filesystem::path& scratch)
 #endif
     const std::optional<InstallKit> tooOld = oldKit ? oldKit : InstallKitIn(oldKitFolder);
 
+    // The builder's own answer (--capabilities --json) wins over the names its file holds; a builder that does not know
+    // the question (exit 2) is searched as before. The fake's file names every option.
+    for (const char* answer : { "{\"protocol\":1,\"builder\":\"t\",\"capabilities\":[\"hd_textures\"]}", "old" })
+    {
+        const fs::path asked = root / (std::string_view(answer) == "old" ? "asked-old" : "asked");
+        fs::create_directories(asked);
+        fs::copy_file(kit->builder, asked / kit->builder.filename(), fs::copy_options::overwrite_existing);
+        TestSetEnv("FAKE_ARKEYAN_BUILDER_CAPABILITIES", answer);
+        const auto told = InstallKitIn(asked);
+        if (std::string_view(answer) == "old")
+            EXPECT(told && told->hdTextures && told->editionReport && told->gamesFolder);
+        else
+            EXPECT(told && told->hdTextures && !told->editionReport && !told->gamesFolder);
+    }
+    TestUnsetEnv("FAKE_ARKEYAN_BUILDER_CAPABILITIES");
+
     // On, alone: one step, the mode "auto", its own log, and none of an install's housekeeping.
     GameInstaller installer;
     const fs::path game = root / "game";
