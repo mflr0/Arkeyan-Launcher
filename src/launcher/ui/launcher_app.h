@@ -46,6 +46,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <span>
 #include <string>
 #include <thread>
@@ -293,6 +294,39 @@ namespace launcher_ui
                 result = RunPortalProbe(runtime);
                 done = true;
             });
+        }
+    };
+
+    // Home's "Choose your discs": FindDiscs on a worker thread.
+    struct DiscScanJob
+    {
+        std::thread thread;
+        std::atomic<bool> done{ false };
+        std::vector<FoundDisc> found;
+        bool running = false; // started and not yet taken
+        ~DiscScanJob() { Join(); }
+        void Join()
+        {
+            if (thread.joinable())
+                thread.join();
+        }
+        void Start(const std::string& folder)
+        {
+            Join();
+            done = false;
+            running = true;
+            thread = std::thread([this, folder] {
+                found = FindDiscs(folder);
+                done = true;
+            });
+        }
+        std::optional<std::vector<FoundDisc>> Take()
+        {
+            if (!running || !done)
+                return std::nullopt;
+            Join();
+            running = false;
+            return std::move(found);
         }
     };
 
@@ -886,6 +920,8 @@ namespace launcher_ui
         void StartUpdateAll();
         void CancelUpdateAll();
         void PollUpdateAll();
+        // The same queue installs the games whose disc was given during the first launch (docs/install.md).
+        void QueueInstall(const std::string& id);
         bool UpdatingAll() const { return !m_updateAll.queue.empty() || !m_updateAll.current.empty(); }
         int BuildsRunning() const; // Arkeyan-Builder runs of every game (not the HD textures alone)
         bool BuildsAllAtOnce() const; // Settings > General: no limit on builds at once
@@ -935,6 +971,12 @@ namespace launcher_ui
         UseDiscForOtherGame(); // the disc check found the other supported game's disc: switch to it and set the disc
         void Browse();
         std::string m_homeDisc; // a disc given on Home, until its check says whose it is
+        // "Choose your discs" (Home, before any game is installed): the folder's images, read on a worker, each given to
+        // its game. During the first launch (no game ever installed) a disc given then installs without INSTALL.
+        DiscScanJob m_discScan;
+        void ApplyDiscScan(const std::vector<FoundDisc>& found);
+        bool m_firstSetup = false;
+        std::set<std::string> m_autoInstall; // the images given during the first launch, until their check passes
         const GameInfo* m_homeLast = nullptr; // Home's cache: the game played last, and its play time
         progress::PlayTime m_homePlay;
         std::string m_homeRunning, m_homeProfile;
@@ -1081,6 +1123,8 @@ namespace launcher_ui
             std::vector<std::string> queue; // games still to start
             std::vector<std::string> current; // the games being updated (MaxBuildsAtOnce, or all)
             int total = 0, started = 0, failed = 0;
+            bool install = false; // first installs (QueueInstall), not updates
+            bool held = false; // the Windows Defender notice is open for them
         } m_updateAll;
         bool m_whatsNewOpen = false;
         bool m_downgradeOpen = false;

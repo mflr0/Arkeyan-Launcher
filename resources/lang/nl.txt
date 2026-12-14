@@ -418,6 +418,12 @@ Game voices	Spelstemmen
 Gamepad	Gamepad
 Games	Spellen
 Games updated: {} of {}	Spellen bijgewerkt: {} van {}
+Drop an .iso here, or choose the folder with your discs.	Sleep een .iso hierheen of kies de map met je schijven.
+Choose your discs	Je schijven kiezen
+No game disc in that folder	Geen spelschijf in die map
+Discs found: {}	Schijven gevonden: {}
+All games are installed	Alle spellen zijn geïnstalleerd
+Games installed: {} of {}	Spellen geïnstalleerd: {} van {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Spellen: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, delen van Xenia. Figuurformaat geleerd van Dolphin en RPCS3.
 Gentle	Zacht
 Giants	Giants
@@ -1508,7 +1514,6 @@ Sound and language	Geluid en taal
 Repair or uninstall	Repareren of verwijderen
 Get started	Aan de slag
 Choose a disc	Schijf kiezen
-Drop an .iso here, or choose it.	Sleep een .iso hierheen of kies er een.
 1. Choose a disc   2. Install   3. Play	1. Schijf kiezen   2. Installeren   3. Spelen
 Save the report	Rapport opslaan
 Open GitHub	GitHub openen

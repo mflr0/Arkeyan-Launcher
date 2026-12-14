@@ -12,6 +12,7 @@
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -407,6 +408,41 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
                          : sizeError ? std::string("Disc image: size not known\n")
                                      : fmt::format("Disc image: {} bytes\n", discSize);
     return check;
+}
+
+std::vector<FoundDisc> FindDiscs(const std::string& folder)
+{
+    std::vector<std::filesystem::path> images;
+    std::error_code error;
+    for (const auto& entry : std::filesystem::directory_iterator(datadir::FromText(folder), error))
+    {
+        std::string extension = datadir::Text(entry.path().extension());
+        std::transform(extension.begin(), extension.end(), extension.begin(),
+            [](unsigned char c) { return char(std::tolower(c)); });
+        if ((extension == ".iso" || extension == ".rvz") && !entry.is_symlink(error) && entry.is_regular_file(error))
+            images.push_back(entry.path());
+    }
+    std::sort(images.begin(), images.end());
+    std::vector<FoundDisc> found;
+    // Checked as the Wii game: an Xbox 360 disc then always names its game (WrongGame), whatever its edition or state.
+    const auto wii = std::find_if(
+        g_games.begin(), g_games.end(), [](const GameInfo& game) { return game.platform == GamePlatform::Wii; });
+    if (wii == g_games.end())
+        return found;
+    for (const auto& image : images)
+    {
+        const std::string path = datadir::Text(image);
+        const GameSourceCheck check = CheckGameSource(path, *wii);
+        const std::string game =
+            check.status == GameSourceStatus::WrongGame ? check.otherGame
+            : check.status == GameSourceStatus::Ok || check.status == GameSourceStatus::WrongVersion
+                ? std::string(wii->id)
+                : std::string();
+        if (!game.empty() &&
+            std::none_of(found.begin(), found.end(), [&](const FoundDisc& disc) { return disc.game == game; }))
+            found.push_back({ game, path });
+    }
+    return found;
 }
 
 TitleMetadata ReadTitleMetadata(const std::vector<uint8_t>& xex)
