@@ -58,8 +58,8 @@ bool OfferLauncherRelease(const ReleaseInfo& release, std::string_view current, 
 bool GameNeedsRebuild(std::string_view offered, std::string_view installed);
 const ReleaseAsset* FindAsset(const ReleaseInfo& release, std::string_view name);
 // An asset address the launcher downloads: https://github.com/<the repo's owner>/<name>/releases/download/... (the
-// owner's, so a renamed repository still matches). Any address when ARKEYAN_LAUNCHER_UPDATE_URL is set (the tests' local
-// releases).
+// owner's, so a renamed repository still matches). With ARKEYAN_LAUNCHER_UPDATE_URL naming a local fake release (file://,
+// the tests'), only file:// addresses.
 bool TrustedAssetUrl(const std::string& url, const std::string& repo);
 // The expected hash of `name` in a SHA256SUMS file ("<64 hex>  <name>" or "<hex> *<name>" lines); empty when absent.
 std::string FindChecksum(const std::string& sums, std::string_view name);
@@ -87,7 +87,7 @@ std::string KitAssetName();
 
 // ---- Pieces (synchronous, tested on their own) ------------------------------------------------------------------------
 
-// Where the latest release of "owner/name" is told; ARKEYAN_LAUNCHER_UPDATE_URL replaces it (tests, mirrors).
+// Where the latest release of "owner/name" is told; ARKEYAN_LAUNCHER_UPDATE_URL replaces it (file:// only, tests).
 std::string LatestReleaseUrl(const std::string& repo);
 // Where its recent releases, test builds included, are listed; with ARKEYAN_LAUNCHER_UPDATE_URL set, "releases.json" next to
 // that file.

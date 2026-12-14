@@ -220,7 +220,9 @@ a check fails or a file holds the home folder's path. `tools/ci/run.sh` alone pu
 ## Testing
 
 `ArkeyanLauncherTest` builds fake releases in a scratch folder (`latest.json`, assets, `SHA256SUMS`, served as `file://` through
-`ARKEYAN_LAUNCHER_UPDATE_URL`): version compare, the JSON, a good download, a damaged one, no `SHA256SUMS`, the swap and its
+`ARKEYAN_LAUNCHER_UPDATE_URL`; the launcher honours it only as a local `file://` release whose assets are `file://` too, logs
+`[update] test releases from <url>`, and ignores any other value, empty included, with `[update] ignored update URL override
+(only file:// is allowed)`: the GitHub addresses and checks then stay, and plain `http://` is never downloaded): version compare, the JSON, a good download, a damaged one, no `SHA256SUMS`, the swap and its
 rollback, zip path escapes, the kit install (`Arkeyan-Builder` or `SSABuild`), the kit download (a fake release with a kit zip: good, bad hash, missing line, fallback to the latest), the games line (read, skipped entries, absent, comments stripped), the manager, and the test builds (their order, the list of releases with "Receive betas" on and off, drafts left out). "The kit follows the launcher" has its own checks (`ArkeyanLauncherTest`; `ARKEYAN_LAUNCHER_TEST_KIT_ONLY=1` runs only them; `ARKEYAN_LAUNCHER_TEST_LANGUAGE=fr` takes the screenshots in French, the text checks then fail):
 `kit.txt` `games=`, the release a kit comes from, a kit next to the launcher against a downloaded one
 (`ARKEYAN_LAUNCHER_BASE_PATH` stands in for the folder the launcher is in), then the window against a fake release (a kit next to the
