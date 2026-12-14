@@ -1202,6 +1202,13 @@ namespace
             << std::string(FigureDumpBytes, char(5));
         std::ofstream(root / "figures" / "p2-0.sky", std::ios::binary | std::ios::trunc)
             << std::string(FigureDumpBytes, char(6));
+        // The same game running on the real saves (its saves' lock): nothing written back, the session kept for later.
+        {
+            savebackup::SavesLock held;
+            ONLINE_EXPECT(held.Acquire(realSaves));
+            ONLINE_EXPECT(!FinishSession(root, realSaves, error));
+            ONLINE_EXPECT(ReadText(realSaves / "slot0" / "save.bin") == "old save" && fs::exists(root / "session.txt"));
+        }
         ONLINE_EXPECT(FinishSession(root, realSaves, error));
         ONLINE_EXPECT(ReadText(realSaves / "slot0" / "save.bin") == "played");
         ONLINE_EXPECT(ReadText(realSaves / "slot1" / "save.bin") == "first save");

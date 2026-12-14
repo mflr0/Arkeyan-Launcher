@@ -506,7 +506,10 @@ namespace launcher_ui
         std::getline(recovery, peer);
         recovery.close();
         m_online.realSaves = datadir::FromText(path);
-        if (savebackup::GameRunning(online_page::Root() / "session" / "saves"))
+        // The session's game, or the same game on the real saves (a copy started outside the launcher): its saves come
+        // back once it has quit.
+        if (savebackup::GameRunning(online_page::Root() / "session" / "saves") ||
+            savebackup::GameRunning(m_online.realSaves))
         {
             m_online.recovering = true;
             m_online.game = game;

@@ -255,7 +255,9 @@ instead of the system's, so no video driver started (issue #22). `GameLibraryPat
 ArkeyanRuntime's `docs/settings.md`): date, time and size, newest first. **Restore** (held a second) first keeps the saves the player has now
 as a backup of its own, then copies the chosen one back byte for byte; when that first copy fails (a full disk, an unreadable save), it stops and overwrites nothing. It is refused while the game runs: the game holds
 `SSA/saves-backup/game.lock` with its process id while it plays, and a marker a crash left behind is dropped once that
-process is gone. The code is the shared library's `save_backup.{h,cpp}` (`src/shared/collection/`, synced from
+process is gone. The game also holds a lock of the system on `SSA/saves-backup/saves.lock` (`savebackup::SavesLock`) from
+its start to its end, and a restore, an import or an export holds it for the whole operation: a game started meanwhile
+stops at once ("... is already running"), and a restore, import or export started while it is held is refused. The code is the shared library's `save_backup.{h,cpp}` (`src/shared/collection/`, synced from
 ArkeyanRecomp by `tools/sync_collection.sh`), so the game and the launcher agree on the folder, the names and the rotation
 (the last 10, plus one per day for 7 days). Restoring a backup an import made also puts back the achievements and play time it holds.
 

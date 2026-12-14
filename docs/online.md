@@ -163,8 +163,9 @@ After `GameSession::Poll` reports the game's end (excluding a graphics-backend r
 the session's `saves/` back to the host's real saves (new ones too; not the session's `portal.txt`, `online-ended.txt`
 or `open-online.txt`), backing up overwritten versions in one dated `<saves>-backup/<time>/` folder (listed by Restore), and writes the local player's
 figures back to their collection files. The manifest is removed after success, so recovery can be called again. Startup
-also runs recovery, deferring it while the session's game marker is live. Errors leave the session available for another
-recovery attempt.
+also runs recovery, deferring it while the session's game marker is live, or a game runs on the real saves (a copy
+started outside the launcher). The host's write-back holds the real saves' lock (`savebackup::SavesLock`) and is refused,
+changing nothing, while a game holds it. Errors leave the session available for another recovery attempt.
 
 Recovery also reads `saves/online-ended.txt` (`reason=<code>`). A missing reason or `quit` is silent; `timeout`, `desync`,
 `transport`, `protocol`, `game`, `image`, `runtime`, `platform`, `fps`, `seats`, `password` and `invalid` show one translated

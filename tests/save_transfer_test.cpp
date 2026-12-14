@@ -86,6 +86,13 @@ int SaveTransferChecks(const fs::path& scratch)
     savebackup::SetGameRunning(true, giants.saves);
     EXPECT(savetransfer::Export({ ssa, giants }, zip, "E000000000000001") == "Quit the game first");
     savebackup::SetGameRunning(false, giants.saves);
+    // And while another holds the saves' lock (a game before its marker, a restore): no file, the lock let go after.
+    {
+        savebackup::SavesLock held;
+        EXPECT(held.Acquire(giants.saves));
+        EXPECT(savetransfer::Export({ ssa, giants }, zip, "E000000000000001") == "Quit the game first");
+    }
+    EXPECT(!fs::exists(zip));
 
     EXPECT(savetransfer::HasSaves(ssa) && savetransfer::HasSaves(giants));
     EXPECT(savetransfer::Export({ ssa, giants, trapteam }, zip, "E000000000000001").empty());

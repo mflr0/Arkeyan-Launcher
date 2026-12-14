@@ -120,8 +120,11 @@ namespace savetransfer
 
     std::string Export(const std::vector<GameSaves>& games, const fs::path& zip, const std::string& xuid)
     {
-        for (const GameSaves& game : games)
-            if (!game.saves.empty() && savebackup::GameRunning(game.saves))
+        // Held until the file is written: no game starts and changes the saves while they are read.
+        std::vector<savebackup::SavesLock> locks(games.size());
+        for (std::size_t i = 0; i < games.size(); i++)
+            if (!games[i].saves.empty() &&
+                (!locks[i].Acquire(games[i].saves) || savebackup::GameRunning(games[i].saves)))
                 return Tr("Quit the game first");
 
         mz_zip_archive archive{};

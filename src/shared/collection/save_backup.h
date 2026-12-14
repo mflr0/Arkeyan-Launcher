@@ -9,6 +9,7 @@
 //   <saves>/<type>/<name>/GLOBAL.DAT   the game's saves, as the title writes them
 //   <saves>-backup/<time>/GLOBAL.DAT   the previous version of every file the game overwrote, same relative paths
 //   <saves>-backup/game.lock           the running game's process id (restoring is refused while it runs)
+//   <saves>-backup/saves.lock          locked by the game, a restore or an import while it runs (SavesLock)
 //   <saves>-backup/unsaved/<time>/...  a new version whose commit failed, never rotated (CommitFile)
 //
 // <time> is "YYYYMMDD-HHMMSS" in local time, with "-2", "-3"... when the same file changes twice in one second.
@@ -145,4 +146,23 @@ namespace savebackup
     // Removes the marker if process `pid` wrote it: the launcher, once the game it started has ended (a crash leaves the
     // marker, and Windows reuses process ids).
     void ClearGameRunning(long pid, const std::filesystem::path& saveDir = {});
+
+    // An exclusive lock of the system on <saves>-backup/saves.lock, a file never renamed: the system releases it when
+    // the process ends, even in a crash. The game holds it for its whole life; RestoreBackup and ImportSaves (and the
+    // launcher's export and online write-back) for the whole operation. Not inherited by a process started meanwhile.
+    class SavesLock
+    {
+    public:
+        SavesLock() = default;
+        SavesLock(const SavesLock&) = delete;
+        SavesLock& operator=(const SavesLock&) = delete;
+        ~SavesLock() { Release(); }
+        // Takes it at once or not at all. False only when another holder has it (another handle of this process
+        // too); true without holding it when there is no saves folder or the file cannot be opened.
+        bool Acquire(const std::filesystem::path& saveDir = {});
+        void Release();
+
+    private:
+        std::intptr_t m_handle = -1; // a HANDLE on Windows, a file descriptor elsewhere
+    };
 }
