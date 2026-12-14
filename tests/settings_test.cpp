@@ -1481,10 +1481,14 @@ namespace
         art::DiscLanguages europe{ { "es", "it" }, { "es", "it" } };
         StoreDiscLanguages(config, "swapforce", europe);
         SETTINGS_EXPECT(config["swapforce"]["disc_text_languages"] == "es,it");
-        // Nothing chosen: the launcher's language when the disc holds it, else the game's own default.
+        // Nothing chosen: the launcher's language (text) or the text's (voices) when the disc holds it, else the game's default.
         const std::vector<std::string> enFr = { "en", "fr" }, frNl = { "fr", "nl" };
         SETTINGS_EXPECT(
             GameLanguageToPass("", enFr, true, "fr") == "fr" && GameLanguageToPass("", enFr, false, "fr") == "fr");
+        // Giants with French text and an English launcher: "Same as text" gives French voices, not the launcher's English.
+        SETTINGS_EXPECT(GameLanguageToPass("", enFr, false, GameLanguageToPass("fr", enFr, true, "en")) == "fr");
+        SETTINGS_EXPECT(GameLanguageToPass("en", enFr, false, "fr") == "en" &&
+                        GameLanguageToPass("", { "en" }, false, "fr").empty());
         SETTINGS_EXPECT(
             GameLanguageToPass("", { "en" }, true, "fr").empty() && GameLanguageToPass("", {}, true, "fr").empty());
         SETTINGS_EXPECT(
@@ -1508,9 +1512,9 @@ namespace
         // Spyro's Adventure with voices on the disc but one text language less: each list on its own.
         StoreDiscLanguages(config, "ssa", { { "en", "fr", "de" }, { "en", "es" } });
         SETTINGS_EXPECT(values(GameLanguageChoices(config, "ssa", false)) == V({ "en", "fr", "de" }));
-        SETTINGS_EXPECT(values(GameLanguageChoices(config, "ssa", true)) == V({ "en", "es" }));
+        SETTINGS_EXPECT(values(GameLanguageChoices(config, "ssa", true)) == V({ "", "en", "es" }));
 
-        // Giants keeps "Same as text" whatever the disc says.
+        // Every game with its own voice choice offers "Same as text" first, whatever the disc says.
         StoreDiscLanguages(config, "giants", { { "en", "fr" }, { "en", "fr" } });
         SETTINGS_EXPECT(values(GameLanguageChoices(config, "giants", true)) == V({ "", "en", "fr" }));
 
@@ -1536,7 +1540,7 @@ namespace
         // in English and in French; a code nobody knows is ignored (and a list of such codes alone is as if nothing were stored).
         StoreDiscLanguages(config, "swapforce", { { "ru", "pl", "ja", "xx", "en" }, { "en", "ru" } });
         SETTINGS_EXPECT(values(GameLanguageChoices(config, "swapforce", false)) == V({ "en", "pl", "ru", "ja" }));
-        SETTINGS_EXPECT(values(GameLanguageChoices(config, "swapforce", true)) == V({ "en", "ru" }));
+        SETTINGS_EXPECT(values(GameLanguageChoices(config, "swapforce", true)) == V({ "", "en", "ru" }));
         for (const char* code : { "es-419", "pt", "pl", "ru", "cs", "hu", "tr", "el", "ja", "ko", "zh", "sv" })
         {
             const Choice* named = nullptr;
@@ -1567,7 +1571,7 @@ namespace
         SETTINGS_EXPECT(GameLanguageChoices(old, "ssa", false).size() == 10 &&
                         GameLanguageChoices(old, "giants", false).size() == 12);
         SETTINGS_EXPECT(GameLanguageChoices(old, "giants", true).size() == 13);
-        SETTINGS_EXPECT(values(GameLanguageChoices(old, "swapforce", true)) == V({ "en", "fr" }));
+        SETTINGS_EXPECT(values(GameLanguageChoices(old, "swapforce", true)) == V({ "", "en", "fr" }));
         SETTINGS_EXPECT(values(GameLanguageChoices(old, "trapteam", false)) == V({ "en" }));
         // Forgetting the disc clears them.
         StoreDiscLanguages(config, "swapforce", {});

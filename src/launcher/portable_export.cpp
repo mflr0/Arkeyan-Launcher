@@ -86,10 +86,10 @@ std::string PortableSettings(const LauncherConfig& config, std::string_view game
     };
     const art::DiscLanguages onDisc = StoredDiscLanguages(config, gameId);
     std::map<std::string, std::string>& game = out[id];
-    if (std::string text = GameLanguageToPass(get("language"), onDisc.text, true, i18n::Current()); !text.empty())
-        game["language"] = text;
-    if (std::string voice = GameLanguageToPass(get("voice_language"), onDisc.voice, false, i18n::Current());
-        !voice.empty())
+    const std::string language = GameLanguageToPass(get("language"), onDisc.text, true, i18n::Current());
+    if (!language.empty())
+        game["language"] = language;
+    if (std::string voice = GameLanguageToPass(get("voice_language"), onDisc.voice, false, language); !voice.empty())
         game["voice_language"] = voice;
     game["hd_textures"] = hdTextures ? "1" : "0";
     if (std::string nightmare = get("nightmare_from_start"); !nightmare.empty())

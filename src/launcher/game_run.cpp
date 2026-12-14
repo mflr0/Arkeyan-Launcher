@@ -270,10 +270,10 @@ GameRunResult RunGame(
 }
 
 std::string GameLanguageToPass(
-    std::string saved, const std::vector<std::string>& held, bool firstHeld, std::string_view launcherLanguage)
+    std::string saved, const std::vector<std::string>& held, bool firstHeld, std::string_view unsaved)
 {
-    if (saved.empty() && std::find(held.begin(), held.end(), launcherLanguage) != held.end())
-        saved = std::string(launcherLanguage);
+    if (saved.empty() && std::find(held.begin(), held.end(), unsaved) != held.end())
+        saved = std::string(unsaved);
     if (saved.empty() || held.empty() || std::find(held.begin(), held.end(), saved) != held.end())
         return saved;
     return firstHeld ? held.front() : std::string();
@@ -326,16 +326,15 @@ GameLaunch PrepareGameLaunch(
         pass("ARKEYAN_PORTAL_PLACE", "portal", "place");
     // A language the disc does not hold is not passed as is: the text takes the disc's first language and the voices
     // follow the text, which is what the Language tab shows then. Nothing known about the disc: passed as saved.
-    // Nothing chosen: the launcher's own language when the disc holds it (the Language tab shows that too), else the game's.
+    // Nothing chosen: the launcher's own language when the disc holds it (the Language tab shows that too), else the game's;
+    // for the voices ("Same as text"), the text's.
     const art::DiscLanguages onDisc = StoredDiscLanguages(config, game.id);
-    auto passLanguage = [&](const char* variable, const char* key, const std::vector<std::string>& held,
-                            bool firstHeld) {
-        if (std::string value = GameLanguageToPass(setting(game.id, key), held, firstHeld, i18n::Current());
-            !value.empty())
-            launch.variables.emplace_back(variable, value);
-    };
-    passLanguage("ARKEYAN_LANGUAGE", "language", onDisc.text, true);
-    passLanguage("ARKEYAN_VOICE_LANGUAGE", "voice_language", onDisc.voice, false);
+    const std::string text = GameLanguageToPass(setting(game.id, "language"), onDisc.text, true, i18n::Current());
+    const std::string voice = GameLanguageToPass(setting(game.id, "voice_language"), onDisc.voice, false, text);
+    if (!text.empty())
+        launch.variables.emplace_back("ARKEYAN_LANGUAGE", text);
+    if (!voice.empty())
+        launch.variables.emplace_back("ARKEYAN_VOICE_LANGUAGE", voice);
     // A game built before the one data folder would look for its saves and settings in the older folders, which the
     // migration emptied: point it at the new ones until "Update the game" rebuilds it (docs/install.md, "Older builds").
     // The games folder: the game reads its textures-hd and gamedata there (datadir::GameFiles); a game built before it
