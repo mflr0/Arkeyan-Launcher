@@ -22,6 +22,7 @@
 #else
 #include <fcntl.h>
 #include <signal.h>
+#include <sys/file.h>
 #include <unistd.h>
 #endif
 
@@ -650,6 +651,53 @@ namespace savebackup
             fs::remove(lock, error);
     }
 
+    bool SavesLock::Acquire(const fs::path& saveDir)
+    {
+        Release();
+        const fs::path root = BackupRoot(saveDir);
+        if (root.empty())
+            return true;
+        std::error_code error;
+        fs::create_directories(root, error);
+        const fs::path file = root / "saves.lock";
+#if defined(_WIN32)
+        HANDLE handle = CreateFileW(file.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+            nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (handle == INVALID_HANDLE_VALUE)
+            return true;
+        OVERLAPPED at{};
+        if (!LockFileEx(handle, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &at))
+        {
+            CloseHandle(handle);
+            return false;
+        }
+        m_handle = reinterpret_cast<std::intptr_t>(handle);
+#else
+        const int fd = ::open(file.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0644);
+        if (fd < 0)
+            return true;
+        if (flock(fd, LOCK_EX | LOCK_NB) != 0)
+        {
+            ::close(fd);
+            return false;
+        }
+        m_handle = fd;
+#endif
+        return true;
+    }
+
+    void SavesLock::Release()
+    {
+        if (m_handle == -1)
+            return;
+#if defined(_WIN32)
+        CloseHandle(reinterpret_cast<HANDLE>(m_handle));
+#else
+        ::close(int(m_handle));
+#endif
+        m_handle = -1;
+    }
+
     // --- Restore and import ------------------------------------------------------------------------------------------
 
     namespace
@@ -731,7 +779,8 @@ namespace savebackup
             restore.error = "there is no backup " + stamp;
             return restore;
         }
-        if (GameRunning(saves))
+        SavesLock lock; // held to the end: the game cannot start meanwhile
+        if (!lock.Acquire(saves) || GameRunning(saves))
         {
             restore.error = "the game is running";
             return restore;
@@ -807,7 +856,8 @@ namespace savebackup
             import.error = "nothing to import";
             return import;
         }
-        if (GameRunning(saves))
+        SavesLock lock; // held to the end: the game cannot start meanwhile
+        if (!lock.Acquire(saves) || GameRunning(saves))
         {
             import.error = "the game is running";
             return import;

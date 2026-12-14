@@ -41,7 +41,8 @@ namespace online
 
     // After the game exits: the host's save files back into `realSaves` (each replaced file first copied to
     // `realSaves`-backup), the local player's figures back to their collection files. Nothing when `root` holds no
-    // finished session. Safe to call again (a launcher closed during the game finishes it at its next start).
+    // finished session. Safe to call again (a launcher closed during the game finishes it at its next start). The host
+    // refuses, changing nothing, while a game runs on `realSaves` (its saves' lock, savebackup::SavesLock).
     bool FinishSession(const std::filesystem::path& root, const std::filesystem::path& realSaves, std::string& error);
 
     // The game's "Play online" (its F3 menu) quits and leaves open-online.txt, the game's id, in its saves `saves`: the

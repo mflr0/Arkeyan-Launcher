@@ -253,6 +253,12 @@ namespace online
             }
         }
         manifest.close();
+        savebackup::SavesLock lock; // held while the real saves change: the game cannot start meanwhile
+        if (host && (!lock.Acquire(realSaves) || savebackup::GameRunning(realSaves)))
+        {
+            error = "the game is running on the saves";
+            return false;
+        }
         if (host)
         {
             const std::string stamp = savebackup::Now(); // one Restore entry for the whole session
