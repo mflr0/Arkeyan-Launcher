@@ -1,8 +1,7 @@
 # Android
 
-A first Android build for arm64 handhelds (Android 9, API 28, and later): the player installs the launcher's APK, picks
-their own disc image, the launcher builds the game on the device, installs it as an app of its own and starts it. Release
-builds come later (#484). Part of #302.
+The Android build for arm64 handhelds (Android 9, API 28, and later): the player installs the launcher's APK, picks
+their own disc image, the launcher builds the game on the device, installs it as an app of its own and starts it. Part of #302.
 
 ## Why it is built this way
 An app with a current `targetSdk` may neither run nor load a file of its own data folder (Android 10's behaviour

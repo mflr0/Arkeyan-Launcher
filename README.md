@@ -5,14 +5,14 @@
 <a href="https://github.com/mflr0/Arkeyan-Launcher/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/mflr0/Arkeyan-Launcher/total"></a>
 <a href="https://github.com/mflr0/Arkeyan-Launcher/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/mflr0/Arkeyan-Launcher"></a>
 <a href="https://github.com/mflr0/Arkeyan-Launcher/milestone/6"><img alt="Next version" src="https://img.shields.io/github/milestones/progress-percent/mflr0/Arkeyan-Launcher/6?label=0.9.9"></a>
-<img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-blue">
+<img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-blue">
 <a href="https://discord.gg/UMQY4SAS3F"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white"></a>
 <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/mflr0/Arkeyan-Launcher"></a>
 </p>
 
-# Arkeyan Launcher: native Skylanders on PC, macOS and Linux
+# Arkeyan Launcher: native Skylanders on PC, macOS, Linux and Android
 
-**Play Skylanders natively on Windows PC, macOS, Linux and the Steam Deck.** Arkeyan Launcher turns your own Xbox 360
+**Play Skylanders natively on Windows PC, macOS, Linux, the Steam Deck and Android handhelds (arm64).** Arkeyan Launcher turns your own Xbox 360
 disc of *Spyro's Adventure*, *Giants*, *Swap Force*, *Trap Team*, *SuperChargers* or *Imaginators* into a real PC game, by
 static recompilation: no emulator, sharper than the console at up to 60 FPS, your figures on a virtual portal (or your
 real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii game *SuperChargers Racing* uses an RVZ disc image. Drop your disc image on
@@ -54,21 +54,21 @@ Coming later: online co-op, frame generation, custom texture packs, Cloud Patrol
 
 ## The games
 
-| Game | Mac | Windows | Linux | Played so far |
-|---|---|---|---|---|
-| Spyro's Adventure | ✅ | ✅ | ✅ | 27 story levels and the Ruins played with a hero; bosses and Heroic Challenges not all confirmed |
-| Giants | ✅ | ✅ | ✅ | Chapter 1, and 78 of its 91 levels in an automatic tour; a real portal on Linux |
-| Swap Force | ✅ | ✅ | ✅ | The tutorial, the first area of the story and the two-player arenas; 158 of 195 zones in an automatic tour |
-| Trap Team | ✅ | ✅ | ⚠️ not tested yet | The tutorial, the first chapters and the Academy, a villain captured and kept in its trap; 53 of 56 levels in an automatic tour |
-| SuperChargers | ✅ | ✅ | ✅ (Steam Deck) | The opening and the Academy, a vehicle on the portal |
-| SuperChargers Racing (Wii) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming: the game is not finished yet |
-| Imaginators | ✅ | ✅ | ⚠️ not tested yet | The opening and the hub |
+| Game | Mac | Windows | Linux | Android | Played so far |
+|---|---|---|---|---|---|
+| Spyro's Adventure | ✅ | ✅ | ✅ | ✅ (up to Dark Water Cove) | 27 story levels and the Ruins played with a hero; bosses and Heroic Challenges not all confirmed |
+| Giants | ✅ | ✅ | ✅ | ✅ (first level) | Chapter 1, and 78 of its 91 levels in an automatic tour; a real portal on Linux |
+| Swap Force | ✅ | ✅ | ✅ | ✅ (first level) | The tutorial, the first area of the story and the two-player arenas; 158 of 195 zones in an automatic tour |
+| Trap Team | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The tutorial, the first chapters and the Academy, a villain captured and kept in its trap; 53 of 56 levels in an automatic tour |
+| SuperChargers | ✅ | ✅ | ✅ (Steam Deck) | ⚠️ not tested yet | The opening and the Academy, a vehicle on the portal |
+| SuperChargers Racing (Wii) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming: the game is not finished yet |
+| Imaginators | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The opening and the hub |
 
 ✅ means played on a real computer of that kind, by the author or by players; each one has its evidence (an issue or a
 tester's log) on the game's status page in the [forge](https://github.com/arkeyan-forge/forge). The Steam Deck works in
 Game Mode and in Desktop Mode.
 
-Finished a game, or played one on Windows or Linux? Please say so in an
+Finished a game, or played one on Windows, Linux or Android? Please say so in an
 [issue](https://github.com/mflr0/Arkeyan-Launcher/issues): it is how this table gets filled.
 
 **Testers wanted**, above all on Linux, on the Steam Deck, with Xbox portals, and with Imaginators on Windows. Join the
@@ -102,7 +102,7 @@ its gameplay and real-disc installation still need testing:
 ## What you need
 
 - Your own copy of *Skylanders: Spyro's Adventure*, *Skylanders: Giants*, *Skylanders: Swap Force*, *Skylanders: Trap Team*, *Skylanders: SuperChargers* or *Skylanders: Imaginators* for Xbox 360, as a disc image (`.iso`), or *Skylanders SuperChargers Racing* for Wii (`.rvz`, Europe).
-- Windows 10 or 11 (64-bit), a Mac with Apple Silicon, or a Linux PC (below).
+- Windows 10 or 11 (64-bit), a Mac with Apple Silicon, a Linux PC or an Android device (below).
 - Apple Silicon Mac required (M1 or later).
 - An internet connection the first time: INSTALL downloads the game tools (about 30 to 40 MB) and the compiler.
 - **Linux:** an x86_64 PC with a Vulkan driver (Mesa or NVIDIA), about 6 GB free, and a distribution from 2022 or later
@@ -116,6 +116,8 @@ its gameplay and real-disc installation still need testing:
   ```
 
   Then unplug the portal and plug it in again.
+- **Android:** an arm64 device with Android 9 or later and free space for the games. The launcher asks for all files
+  access at its first start, so it can read your disc images anywhere on the device.
 
 ## Supported discs
 
@@ -141,7 +143,9 @@ Another edition whose game code is the same as a supported one (only the disc's 
      reports a trojan such as `Bearfoos`, read [Windows Defender alerts](#windows-defender-alerts).
    - **Mac:** `ArkeyanLauncher-macOS.dmg`. The app is not notarized: the first time, macOS blocks it; go to System Settings > Privacy & Security and choose Open Anyway (macOS 14 and earlier: right-click the app and choose Open).
    - **Linux:** `ArkeyanLauncher-x86_64.AppImage`, after `chmod +x`.
-2. Select the game, then drop your `.iso` (`.rvz` for Racing) on the window, or click the button to choose it. The disc is checked.
+   - **Android:** `ArkeyanLauncher-android-arm64.apk`. Allow installs from unknown sources when Android asks, then
+     grant all files access at the first start. To check the download, see [Checking the Android APK](#checking-the-android-apk).
+2. Select the game, then drop your `.iso` (`.rvz` for Racing) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
 3. Click **INSTALL**. The game is built from your disc, once: a few minutes (2 to 4 on an Apple Silicon Mac, more on a
    slower computer).
 4. Click **PLAY**.
