@@ -664,15 +664,14 @@ bool TrustedAssetUrl(const std::string& url, const std::string& repo)
             c = char(std::tolower(static_cast<unsigned char>(c)));
         return text;
     };
-    const std::string prefix = "https://github.com/" + lower(repo.substr(0, slash)) + "/";
+    // Only the configured repository itself. GitHub redirects the old name's API to the new
+    // name, whose asset URLs carry the new one.
+    std::string expected = lower(repo);
+    if (expected == "mflr0/skylauncher")
+        expected = "mflr0/arkeyan-launcher";
     const std::string address = lower(url);
-    if (!address.starts_with(prefix))
-        return false;
-    // <name>/releases/download/<tag>/<file>: one path segment for the repository's name, no "..".
-    const std::string rest = address.substr(prefix.size());
-    const size_t name = rest.find('/');
-    return name != std::string::npos && name > 0 && rest.compare(name, 19, "/releases/download/") == 0 &&
-           rest.find("..") == std::string::npos;
+    return address.starts_with("https://github.com/" + expected + "/releases/download/") &&
+           address.find("..") == std::string::npos;
 }
 
 fs::path DownloadVerified(const ReleaseInfo& release, std::string_view assetName, const fs::path& folder,

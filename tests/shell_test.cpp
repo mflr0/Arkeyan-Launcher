@@ -1019,8 +1019,8 @@ namespace
         ReleaseInfo release;
         SHELL_EXPECT(
             !ParseRelease("<html>rate limited</html>", release, &error) && error.find("JSON") != std::string::npos);
-        // Assets only from the repository owner's GitHub release downloads (a renamed
-        // repository still matches).
+        // Assets only from the configured repository's GitHub release downloads (its old
+        // name still matches the new one).
         if (LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL") == nullptr)
         {
             SHELL_EXPECT(TrustedAssetUrl("https://github.com/mflr0/Arkeyan-Launcher/"
@@ -1028,6 +1028,15 @@ namespace
                 "mflr0/Arkeyan-Launcher"));
             SHELL_EXPECT(TrustedAssetUrl("https://github.com/mflr0/Arkeyan-Launcher/"
                                          "releases/download/v0.8.0/a.zip",
+                "mflr0/Skylauncher"));
+            SHELL_EXPECT(!TrustedAssetUrl("https://github.com/mflr0/Other-Project/"
+                                          "releases/download/v1/a.zip",
+                "mflr0/Arkeyan-Launcher"));
+            SHELL_EXPECT(!TrustedAssetUrl("https://github.com/mflr0/Arkeyan-Launcher-fork/"
+                                          "releases/download/v1/a.zip",
+                "mflr0/Arkeyan-Launcher"));
+            SHELL_EXPECT(!TrustedAssetUrl("https://github.com/mflr0/Other-Project/"
+                                          "releases/download/v1/a.zip",
                 "mflr0/Skylauncher"));
             SHELL_EXPECT(!TrustedAssetUrl("https://github.com/someone/Arkeyan-Launcher/"
                                           "releases/download/v0.8.0/a.zip",
