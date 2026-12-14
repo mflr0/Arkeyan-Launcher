@@ -313,24 +313,28 @@ namespace launcher_ui
         return figure.toy != nullptr && figure.toy->category == collection::Category::Trap ? figure.stats.villain : 0;
     }
 
-    const FigureIconTexture& CollectionPage::Icon(
-        const collection::Toy* toy, collection::VariantKind kind, bool large, uint16_t variant, uint16_t villain)
+    const FigureIconTexture& CollectionPage::Icon(const collection::Toy* toy, collection::VariantKind kind, bool large,
+        uint16_t variant, uint16_t villain, const std::string& picture)
     {
         if (toy != nullptr && variant == 0)
             variant = collection::VariantFor(*toy, kind);
-        std::string key = fmt::format("{}icon {} {} {} {} {}", FigurePictureKey, toy != nullptr ? toy->type : 0xFFFF,
-            variant, int(kind), int(large), villain);
+        std::string key = fmt::format("{}icon {} {} {} {} {} {}", FigurePictureKey, toy != nullptr ? toy->type : 0xFFFF,
+            variant, int(kind), int(large), villain, picture);
         auto [found, added] = m_icons->textures.try_emplace(key);
         if (added)
-            m_app.m_pictures.Request(
-                key, [toy, kind, large, variant, villain] { return IconPicture(toy, kind, large, variant, villain); });
+            m_app.m_pictures.Request(key, [toy, kind, large, variant, villain, picture] {
+                if (DecodedPicture made = picture.empty() ? DecodedPicture{} : FromImage(collection::LoadPng(picture));
+                    !made.Empty())
+                    return made;
+                return IconPicture(toy, kind, large, variant, villain);
+            });
         return found->second;
     }
 
     void CollectionPage::DrawIcon(ImDrawList* draw, const collection::Toy* toy, collection::VariantKind kind, ImVec2 at,
-        float size, bool large, uint16_t variant, uint16_t villain)
+        float size, bool large, uint16_t variant, uint16_t villain, const std::string& picture)
     {
-        const FigureIconTexture& icon = Icon(toy, kind, large, variant, villain);
+        const FigureIconTexture& icon = Icon(toy, kind, large, variant, villain, picture);
         if (icon.texture == nullptr) // not read yet: the card's own fill
             return;
         const float alpha = FadeIn(icon.readyAt);
@@ -583,8 +587,13 @@ namespace launcher_ui
     }
 
     void CollectionPage::DrawPicture(ImDrawList* draw, const collection::Toy* toy, collection::VariantKind kind,
-        uint16_t variant, ImVec2 at, float box, uint16_t villain)
+        uint16_t variant, ImVec2 at, float box, uint16_t villain, const std::string& made)
     {
+        if (!made.empty())
+        {
+            DrawIcon(draw, toy, kind, at, box, true, variant, villain, made);
+            return;
+        }
         if (toy == nullptr)
         {
             DrawIcon(draw, toy, kind, at, box, true, variant);
@@ -841,6 +850,8 @@ namespace launcher_ui
             return figure.label;
         if (figure.toy == nullptr)
             return Tf("Unknown toy {}", figure.type);
+        if (std::string made = collection::CreationName(figure); !made.empty())
+            return made;
         std::string name = figure.DisplayName(), nickname = figures::NicknameUtf8(figure.stats);
         if (!nickname.empty() && Lower(nickname) != Lower(name))
             name += " (" + nickname + ")";
@@ -1688,7 +1699,7 @@ namespace launcher_ui
         const ImVec2 inner(at.x + inset, at.y + inset);
         if (!DrawSwapper(draw, card, inner, side - 2 * inset)) // the shelf card's portrait
             DrawIcon(draw, figure->toy, figure->Kind(), inner, side - 2 * inset, false, figure->variant,
-                HeldVillain(*figure));
+                HeldVillain(*figure), collection::CreationPicturePath(*figure));
         ui::InkEdge(draw, at, end, side / 2);
     }
 
@@ -1788,7 +1799,8 @@ namespace launcher_ui
     {
         if (collection::Card card = CardOf(figure); !DrawSwapper(draw, card, at, size))
         {
-            DrawIcon(draw, figure.toy, figure.Kind(), at, size, false, figure.variant, HeldVillain(figure));
+            DrawIcon(draw, figure.toy, figure.Kind(), at, size, false, figure.variant, HeldVillain(figure),
+                collection::CreationPicturePath(figure));
             if (card.Swapper())
                 DrawBottom(draw, *card.second, ImVec2(at.x + size * 0.58f, at.y + size * 0.58f), size * 0.42f);
         }
@@ -2357,7 +2369,8 @@ namespace launcher_ui
                 .thick = seat >= 0 || selected || picked });
         if (const collection::Card card = CardOf(figure); !DrawSwapper(draw, card, picture, art))
         {
-            DrawIcon(draw, figure.toy, figure.Kind(), picture, art, false, figure.variant, HeldVillain(figure));
+            DrawIcon(draw, figure.toy, figure.Kind(), picture, art, false, figure.variant, HeldVillain(figure),
+                collection::CreationPicturePath(figure));
             { // the busts end flat: fade their foot into the card
                 const ImVec2 top(picture.x, picture.y + art - ui::space::L), foot(picture.x + art, picture.y + art + 1);
                 const ImU32 clear = ui::Col(hovered ? ui::color::Raised : ui::color::Surface, 0),

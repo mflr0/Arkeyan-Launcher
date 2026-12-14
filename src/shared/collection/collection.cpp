@@ -427,6 +427,15 @@ namespace collection
         return reading.seen != nullptr ? reading.seen->name : figure.toy->name;
     }
 
+    std::string CreationName(const Figure& figure)
+    {
+        if (figure.toy == nullptr || figure.toy->category != Category::CreationCrystal || !figure.label.empty() ||
+            figure.state != figures::AreaState::Valid)
+            return {};
+        std::string nickname = figures::NicknameUtf8(figure.stats);
+        return nickname.empty() ? std::string() : nickname + " (" + figure.DisplayName() + ")";
+    }
+
     bool Figure::IsSwapTop() const { return toy != nullptr && toy->category == Category::SwapTop; }
 
     bool Figure::IsSwapBottom() const { return toy != nullptr && toy->category == Category::SwapBottom; }
@@ -711,6 +720,9 @@ namespace collection
         Figure figure;
         figure.type = figures::ToyType(tag);
         figure.variant = figures::Variant(tag);
+        char serial[9];
+        snprintf(serial, sizeof(serial), "%02x%02x%02x%02x", tag[0], tag[1], tag[2], tag[3]);
+        figure.serial = serial;
         figure.toy = catalogue.Find(figure.type);
         figure.variantInfo = catalogue.Describe(figure.toy, figure.variant);
         figure.state = figures::ReadStats(tag, figure.stats);
@@ -1646,7 +1658,10 @@ namespace collection
     std::string CardName(const Card& card)
     {
         if (card.second == nullptr || !card.first->label.empty())
-            return card.first->DisplayName();
+        {
+            std::string creation = CreationName(*card.first);
+            return creation.empty() ? card.first->DisplayName() : creation;
+        }
         auto plain = [](std::string name) {
             for (const char* suffix : { " (top)", " (bottom)" })
             {
@@ -2474,6 +2489,8 @@ namespace collection
         // Variants and other editions of a character sort together: "Legendary Spyro" next to "Spyro".
         std::string CharacterKey(const Figure& figure)
         {
+            if (std::string creation = CreationName(figure); !creation.empty())
+                return Lower(creation); // each creation its own character, not every crystal of its shape
             std::string name = figure.toy != nullptr ? figure.toy->name : figure.file;
             for (const char* prefix : { "Legendary ", "Dark " })
             {
