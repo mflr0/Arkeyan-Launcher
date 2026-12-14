@@ -114,8 +114,10 @@ std::filesystem::path DownloadVerified(const ReleaseInfo& release, std::string_v
 bool ReplaceInPlace(const std::filesystem::path& target, const std::filesystem::path& fresh, std::string& error);
 void CleanupOldUpdate(const std::filesystem::path& target);
 
-// Unzips into `folder` (made if needed), refusing names that leave it. Unix file modes are kept.
-bool ExtractZip(const std::filesystem::path& zip, const std::filesystem::path& folder, std::string& error);
+// Unzips into `folder` (made if needed), refusing names that leave it, a zip past its size budget, and one that does not
+// fit in the free space (`freeBytes`; < 0: ask the file system, tests set it). Unix file modes are kept.
+bool ExtractZip(
+    const std::filesystem::path& zip, const std::filesystem::path& folder, std::string& error, int64_t freeBytes = -1);
 
 // What runs now and can be replaced: the exe (Windows), the .app (macOS, when its folder is writable), the AppImage
 // (Linux, $APPIMAGE). Empty when none applies (a build run from a build folder): updates then open the release page.

@@ -9,6 +9,7 @@
 #include "shared/collection/progress.h"
 #include "shared/collection/save_backup.h"
 #include "launcher/profiles.h"
+#include "launcher/ui/launcher_ui.h"
 #include "shared/dir_list.h"
 #include "shared/collection/file_list.h"
 #include "shared/collection/json.h"
@@ -187,6 +188,12 @@ namespace
         }
         return true;
     }
+
+    // What one zip may unpack, far above every kit (at most ~5000 entries, 300 MB): a zip deflates up to ~1000:1, so an
+    // unchecked one could fill the disk. miniz stops an entry that inflates past the size it declares.
+    constexpr mz_uint MaxZipEntries = 20000;
+    constexpr uint64_t MaxZipEntryBytes = 1ull << 30;
+    constexpr uint64_t MaxZipBytes = 4ull << 30;
 
     bool ZipLink(const fs::path& path)
     {
@@ -882,7 +889,7 @@ namespace
     }
 }
 
-bool ExtractZip(const fs::path& zip, const fs::path& folder, std::string& error)
+bool ExtractZip(const fs::path& zip, const fs::path& folder, std::string& error, int64_t freeBytes)
 {
     std::ifstream zipFile(zip, std::ios::binary | std::ios::ate);
     mz_zip_archive archive{};
@@ -893,7 +900,46 @@ bool ExtractZip(const fs::path& zip, const fs::path& folder, std::string& error)
         error = Tr("The download isn't a zip file");
         return false;
     }
+    // The whole budget first, before anything is written: entry count, sizes, and names that would land on one file on a
+    // disk that ignores case (shortcut: ASCII case only, kit names are ASCII).
+    uint64_t total = 0;
+    std::set<std::string> folded;
+    bool fits = mz_zip_reader_get_num_files(&archive) <= MaxZipEntries;
+    for (mz_uint i = 0; fits && i < mz_zip_reader_get_num_files(&archive); i++)
+    {
+        mz_zip_archive_file_stat stat;
+        fits = mz_zip_reader_file_stat(&archive, i, &stat) && stat.m_uncomp_size <= MaxZipEntryBytes;
+        if (!fits)
+            break;
+        total += stat.m_uncomp_size;
+        std::string name = stat.m_filename;
+        std::replace(name.begin(), name.end(), '\\', '/');
+        while (!name.empty() && name.back() == '/')
+            name.pop_back();
+        std::transform(name.begin(), name.end(), name.begin(),
+            [](unsigned char c) { return char(c >= 'A' && c <= 'Z' ? c + 32 : c); });
+        fits = total <= MaxZipBytes && folded.insert(name).second;
+    }
+    if (!fits)
+    {
+        mz_zip_reader_end(&archive);
+        error = Tr("The zip file is damaged");
+        return false;
+    }
     std::error_code fsError;
+    fs::path existing = folder;
+    while (!fs::exists(existing, fsError) && existing.has_relative_path())
+        existing = existing.parent_path();
+    const int64_t room = freeBytes >= 0 ? freeBytes : int64_t(fs::space(existing, fsError).available);
+    constexpr uint64_t Reserve = 64ull << 20; // kept free besides the files
+    if (!fsError && uint64_t(room) < total + (freeBytes >= 0 ? 0 : Reserve))
+    {
+        mz_zip_reader_end(&archive);
+        error =
+            Tf("Not enough space: {} needed, {} free.", LauncherFormatSize(total), LauncherFormatSize(uint64_t(room)));
+        return false;
+    }
+    fsError.clear();
     fs::create_directories(folder, fsError);
     bool ok = !fsError && !ZipLink(folder);
     if (!ok)

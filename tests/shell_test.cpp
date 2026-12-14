@@ -1251,6 +1251,40 @@ namespace
         WriteBytes(updates / "outside" / "keep.txt", "original");
         SHELL_EXPECT(!ExtractZip(zip, updates / "linked-unzip", error));
         SHELL_EXPECT(ReadBytes(updates / "outside" / "keep.txt") == "original");
+        // A zip past its budget (entries, one size, the sum, names one file apart by case) or the free space is
+        // refused before anything is written. The sizes are declared only: miniz stores a 1-byte stand-in.
+        const auto budgetZip = [&](const std::vector<std::pair<std::string, uint64_t>>& entries) {
+            mz_zip_archive archive{};
+            void* data = nullptr;
+            size_t size = 0;
+            mz_zip_writer_init_heap(&archive, 0, 0);
+            for (const auto& [name, bytes] : entries)
+                mz_zip_writer_add_mem_ex(&archive, name.c_str(), bytes ? "x" : nullptr, bytes ? 1 : 0, nullptr, 0,
+                    bytes ? MZ_ZIP_FLAG_COMPRESSED_DATA : 0, bytes, 0);
+            mz_zip_writer_finalize_heap_archive(&archive, &data, &size);
+            WriteBytes(zip, std::string(static_cast<const char*>(data), size));
+            mz_zip_writer_end(&archive);
+        };
+        std::vector<std::pair<std::string, uint64_t>> many;
+        for (int i = 0; i <= 20000; i++)
+            many.push_back({ "e" + std::to_string(i), 0 });
+        budgetZip(many);
+        SHELL_EXPECT(!ExtractZip(zip, updates / "budget", error) && error.find("damaged") != std::string::npos &&
+                     !std::filesystem::exists(updates / "budget"));
+        budgetZip({ { "big", (1ull << 30) + 1 } });
+        SHELL_EXPECT(!ExtractZip(zip, updates / "budget", error) && !std::filesystem::exists(updates / "budget"));
+        budgetZip({ { "a", 1ull << 30 }, { "b", 1ull << 30 }, { "c", 1ull << 30 }, { "d", 1ull << 30 }, { "e", 1 } });
+        SHELL_EXPECT(!ExtractZip(zip, updates / "budget", error) && !std::filesystem::exists(updates / "budget"));
+        MakeZip(zip, { { "Kit/A.txt", "first" }, { "Kit/a.txt", "second" } });
+        SHELL_EXPECT(!ExtractZip(zip, updates / "budget", error) && error.find("damaged") != std::string::npos &&
+                     !std::filesystem::exists(updates / "budget"));
+        MakeZip(zip, { { "Kit/", "" }, { "kit/", "" } });
+        SHELL_EXPECT(!ExtractZip(zip, updates / "budget", error) && !std::filesystem::exists(updates / "budget"));
+        MakeZip(zip, { { "Kit/a.txt", "abc" } });
+        SHELL_EXPECT(!ExtractZip(zip, updates / "budget", error, 2) && error.find("space") != std::string::npos &&
+                     !std::filesystem::exists(updates / "budget"));
+        SHELL_EXPECT(
+            ExtractZip(zip, updates / "budget", error, 3) && ReadBytes(updates / "budget" / "Kit" / "a.txt") == "abc");
         MakeZip(zip, { { "SSABuild", "first install" }, { "SSABuild.exe", "first install" } });
         SHELL_EXPECT(InstallKitZip(zip, updates / "fresh" / "ssa-kit", error) &&
                      ReadBytes(updates / "fresh" / "ssa-kit" / "SSABuild") == "first install");
