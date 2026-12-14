@@ -168,6 +168,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/launcher/online/discovery.cpp
     src/launcher/online/stun.cpp
     src/shared/portmap.cpp
+    src/shared/secure_random.cpp
     src/launcher/i18n.cpp
     src/launcher/game_install.cpp
     src/launcher/integrity.cpp
@@ -294,6 +295,7 @@ endif()
 if(WIN32)
     target_link_libraries(ArkeyanLauncherCore PUBLIC ole32 uuid) # the desktop shortcut (IShellLink)
     target_link_libraries(ArkeyanLauncherCore PUBLIC ws2_32) # the Toy Box window's link to the game (src/shared/toybox_socket.cpp)
+    target_link_libraries(ArkeyanLauncherCore PUBLIC bcrypt) # the online secrets (src/shared/secure_random.cpp)
     target_link_libraries(ArkeyanLauncherCore PUBLIC iphlpapi) # the router's address for the room (src/shared/portmap.cpp)
     target_link_libraries(ArkeyanLauncherCore PUBLIC cfgmgr32) # the USB device list for the portal chip (src/launcher/portal_status.cpp)
 endif()

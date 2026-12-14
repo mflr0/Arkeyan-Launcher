@@ -163,6 +163,8 @@ namespace online
         void HandleRoom(const Received& frame);
         void SendRoomOpening();
         void DropGuest(Error error, Mismatch mismatch = Mismatch::None);
+        // A new hole punch; false (the room ended) when it got no random nonce.
+        bool NewPunch(bool host);
         void End(Error error, Mismatch mismatch = Mismatch::None);
         // The host turns the guest away and keeps its room open; the guest ends.
         void Fail(Error error, Mismatch mismatch = Mismatch::None);
@@ -218,6 +220,9 @@ namespace online
     // What went wrong, in words, for the log.
     const char* ErrorName(Error error);
 
-    // A fresh random nonce or session key.
-    void RandomBytes(std::span<uint8_t> out);
+    // A fresh random secret, nonce or session key from the system's generator; false when it gives none (the room
+    // then does not open).
+    [[nodiscard]] bool RandomBytes(std::span<uint8_t> out);
+    // The source RandomBytes reads (shared/secure_random.h); tests swap it for one that fails.
+    extern bool (*g_randomSource)(std::span<uint8_t> out);
 }

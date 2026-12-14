@@ -77,7 +77,9 @@ leaves `open-online.txt`, its id, in its saves; the launcher reads and removes i
 
 `src/launcher/online/lobby_protocol.h` defines protocol version 5. One reliable UDP stream carries the existing little-endian frames:
 `u32 length`, `u8 type`, `u32 sequence`, payload, a 16-byte authentication tag. Frames are at most 4 MB. Text is prefixed
-by a 16-bit byte count, blobs by a 32-bit count. Hellos carry random 32-byte nonces, fresh for each connection. The room key (below) and both nonces derive separate HMAC-SHA256 tag keys and ChaCha20 encryption keys
+by a 16-bit byte count, blobs by a 32-bit count. Hellos carry random 32-byte nonces, fresh for each connection. Every secret, nonce and session key comes from
+`RandomBytes`, which reads the system's cryptographic generator (`src/shared/secure_random.h`); when the system gives
+none, the room does not open (or ends) with the connection-failed error. The room key (below) and both nonces derive separate HMAC-SHA256 tag keys and ChaCha20 encryption keys
 for each direction. Every payload after the hellos, including proofs, saves and Start, is encrypted before its tag
 is computed. The tag covers the type, sequence and ciphertext and is checked before decryption. The frame nonce
 is 12 bytes: a little-endian direction word (1 host, 2 guest), the little-endian sequence, then four zero bytes;
