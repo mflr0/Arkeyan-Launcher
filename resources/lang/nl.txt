@@ -1590,3 +1590,10 @@ Choose your .rvz. It stays on this device.	Kies je .rvz. Het blijft op dit appar
 No figures yet. Add one to start.	Nog geen figuren. Voeg er een toe om te beginnen.
 Select: tick	Selecteren: aanvinken
 game menu	spelmenu
+# Cheats (the Game tab)
+Cheats	Cheats
+Infinite gold	Oneindig goud
+Invincible	Onkwetsbaar
+Every level open	Alle levels open
+Every gate open	Alle poorten open
+Only while it is on. Your save is untouched.	Alleen zolang het aan staat. Je opgeslagen spel blijft ongewijzigd.

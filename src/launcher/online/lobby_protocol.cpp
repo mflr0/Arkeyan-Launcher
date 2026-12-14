@@ -1,5 +1,6 @@
 #include "launcher/online/lobby_protocol.h"
 #include "launcher/sha256.h"
+#include "shared/cheats.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -204,6 +205,7 @@ namespace online
         w.Text(settings.language);
         w.Text(settings.voices);
         w.U8(settings.nightmareFromStart ? 1 : 0);
+        w.U8(settings.cheats);
         w.U32(settings.saveBytes);
         w.U16(settings.saveFiles);
         return std::move(w.Bytes());
@@ -217,10 +219,12 @@ namespace online
         settings.voices = r.Text(16);
         const uint8_t nightmare = r.U8();
         settings.nightmareFromStart = nightmare == 1;
+        settings.cheats = r.U8();
         settings.saveBytes = r.U32();
         settings.saveFiles = r.U16();
         return r.AtEnd() && (settings.fpsLimit == 30 || settings.fpsLimit == 60) && nightmare <= 1 &&
-               settings.saveBytes <= 64u * 1024 * 1024 && settings.saveFiles <= MaxSaveFiles;
+               (settings.cheats & ~cheats::All) == 0 && settings.saveBytes <= 64u * 1024 * 1024 &&
+               settings.saveFiles <= MaxSaveFiles;
     }
 
     bool SafeSavePath(std::string_view path)

@@ -1,0 +1,79 @@
+#pragma once
+
+// [<game>] cheats (docs/runtime/host/cheats.md): what the player turned on, read by the games' hooks while they run. A
+// hook changes what the game reads, never what it saves: turning a cheat off gives the real state back. Header only, so
+// the engines' hooks and the tests read the same set without another source file.
+#include <atomic>
+#include <cstdint>
+#include <string>
+#include <string_view>
+
+namespace cheats
+{
+    enum Cheat : uint32_t
+    {
+        Gold = 1, // gold never goes down
+        Invincible = 2, // the players' health never goes down
+        Levels = 4, // every level of the map open
+        Gates = 8, // every gate open, whatever the figure
+    };
+    inline constexpr uint32_t All = Gold | Invincible | Levels | Gates;
+
+    struct Name
+    {
+        Cheat cheat;
+        std::string_view key; // [<game>] cheats, ARKEYAN_CHEATS, --cheats
+        const char* english;
+        const char* french;
+    };
+    inline constexpr Name Names[] = {
+        { Gold, "gold", "Infinite gold", "Or infini" },
+        { Invincible, "invincible", "Invincible", "Invincible" },
+        { Levels, "levels", "Every level open", "Tous les niveaux ouverts" },
+        { Gates, "gates", "Every gate open", "Toutes les portes ouvertes" },
+    };
+
+    // "gold,invincible" (spaces allowed; "0", "none" and "" are none). An unknown name is skipped and added to `unknown`.
+    inline uint32_t Parse(std::string_view list, std::string* unknown = nullptr)
+    {
+        uint32_t mask = 0;
+        while (!list.empty())
+        {
+            const size_t comma = list.find(',');
+            std::string_view word = list.substr(0, comma);
+            list = comma == std::string_view::npos ? std::string_view{} : list.substr(comma + 1);
+            while (!word.empty() && word.front() == ' ')
+                word.remove_prefix(1);
+            while (!word.empty() && word.back() == ' ')
+                word.remove_suffix(1);
+            if (word.empty() || word == "0" || word == "none")
+                continue;
+            bool known = false;
+            for (const Name& name : Names)
+                if (name.key == word)
+                {
+                    mask |= name.cheat;
+                    known = true;
+                }
+            if (!known && unknown != nullptr)
+                *unknown += (unknown->empty() ? "" : ",") + std::string(word);
+        }
+        return mask;
+    }
+
+    // The launcher.ini spelling: names in Names' order, "none" for none.
+    inline std::string Format(uint32_t mask)
+    {
+        std::string text;
+        for (const Name& name : Names)
+            if ((mask & name.cheat) != 0)
+                text += (text.empty() ? "" : ",") + std::string(name.key);
+        return text.empty() ? "none" : text;
+    }
+
+    // The cheats in force; set at start (host/game_options.cpp) and by the F3 menu (host/gamemenu.cpp).
+    inline std::atomic<uint32_t> g_active{ 0 };
+    inline void Set(uint32_t mask) { g_active.store(mask, std::memory_order_relaxed); }
+    inline uint32_t Active() { return g_active.load(std::memory_order_relaxed); }
+    inline bool On(Cheat cheat) { return (Active() & cheat) != 0; }
+}

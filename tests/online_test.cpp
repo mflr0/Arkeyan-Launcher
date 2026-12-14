@@ -3,6 +3,7 @@
 // start; a wrong room code, another disc, a full room, a guest that leaves, a silent one. Returns the number of failures.
 #include "launcher/launcher_log.h"
 #include "launcher/online/lobby.h"
+#include "shared/cheats.h"
 #include "test_env.h"
 #include "datagram_fake.h"
 #include <algorithm>
@@ -153,9 +154,13 @@ namespace
         player.figures.assign(MaxFigures + 1, player.figures[0]);
         ONLINE_EXPECT(!Decode(Encode(player), playerBack));
 
-        Settings settings{ 60, "fr", "en", true, 1234, 2 }, settingsBack;
+        Settings settings{ 60, "fr", "en", true, uint8_t(cheats::Gold | cheats::Gates), 1234, 2 }, settingsBack;
         ONLINE_EXPECT(Decode(Encode(settings), settingsBack) && settingsBack.fpsLimit == 60 &&
-                      settingsBack.language == "fr" && settingsBack.nightmareFromStart && settingsBack.saveFiles == 2);
+                      settingsBack.language == "fr" && settingsBack.nightmareFromStart && settingsBack.saveFiles == 2 &&
+                      settingsBack.cheats == (cheats::Gold | cheats::Gates));
+        settings.cheats = 0x10; // a cheat this launcher does not know
+        ONLINE_EXPECT(!Decode(Encode(settings), settingsBack));
+        settings.cheats = 0;
         settings.fpsLimit = 45;
         ONLINE_EXPECT(!Decode(Encode(settings), settingsBack));
 

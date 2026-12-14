@@ -1,6 +1,7 @@
 #include "launcher/online/session_launch.h"
 #include "launcher/atomic_file.h"
 #include "launcher/ui/collection_model.h"
+#include "shared/cheats.h"
 #include "shared/collection/collection.h"
 #include "shared/collection/datadir.h"
 #include "shared/collection/save_backup.h"
@@ -200,6 +201,7 @@ namespace online
         else
             std::erase_if(launch.variables, [](const auto& entry) { return entry.first == "ARKEYAN_VOICE_LANGUAGE"; });
         Set(launch, "ARKEYAN_NIGHTMARE_FROM_START", plan.settings.nightmareFromStart ? "1" : "0");
+        Set(launch, "ARKEYAN_CHEATS", cheats::Format(plan.settings.cheats));
         Set(launch, "ARKEYAN_NETPLAY_DETERMINISTIC", "1");
         Set(launch, "ARKEYAN_NETPLAY_DELIVERY", "frame");
         Set(launch, "ARKEYAN_NETPLAY_SCHEDULE", "cooperative");

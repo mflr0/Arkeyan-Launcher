@@ -7,6 +7,7 @@
 #include "launcher/game_settings.h"
 #include "launcher/i18n.h"
 #include "launcher/ui/collection_model.h"
+#include "shared/cheats.h"
 #include "shared/collection/datadir.h"
 #include <algorithm>
 #include <fstream>
@@ -93,6 +94,7 @@ namespace online
             GameLanguageToPass(Get(config, game, "voice_language"), languages.voice, false, i18n::Current());
         const std::string nightmare = Get(config, game, "nightmare_from_start", "0");
         settings.nightmareFromStart = room_inputs::Bool(nightmare);
+        settings.cheats = uint8_t(cheats::Parse(Get(config, game, "cheats", "none")) & CheatsOffered(game));
         return settings;
     }
 

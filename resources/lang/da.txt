@@ -1590,3 +1590,10 @@ Choose your .rvz. It stays on this device.	Vælg din .rvz. Den bliver på denne 
 No figures yet. Add one to start.	Ingen figurer endnu. Tilføj en for at starte.
 Select: tick	Vælg: sæt flueben
 game menu	spilmenu
+# Cheats (the Game tab)
+Cheats	Snyd
+Infinite gold	Uendeligt guld
+Invincible	Usårlig
+Every level open	Alle baner åbne
+Every gate open	Alle porte åbne
+Only while it is on. Your save is untouched.	Kun mens det er slået til. Dit gemte spil ændres ikke.

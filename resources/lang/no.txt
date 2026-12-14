@@ -1591,3 +1591,10 @@ Choose your .rvz. It stays on this device.	Velg .rvz-filen din. Den blir på den
 No figures yet. Add one to start.	Ingen figurer ennå. Legg til en for å starte.
 Select: tick	Velg: huk av
 game menu	spillmeny
+# Cheats (the Game tab)
+Cheats	Juks
+Infinite gold	Uendelig gull
+Invincible	Usårbar
+Every level open	Alle brett åpne
+Every gate open	Alle porter åpne
+Only while it is on. Your save is untouched.	Bare mens det er på. Det lagrede spillet endres ikke.

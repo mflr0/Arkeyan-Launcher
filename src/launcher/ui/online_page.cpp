@@ -1698,6 +1698,8 @@ namespace launcher_ui
                           language(settings.voices));
             if (settings.nightmareFromStart)
                 line += std::string(" · ") + Tr("Nightmare from the start");
+            if (settings.cheats != 0)
+                line += std::string(" · ") + Tr("Cheats");
             ui::Text(ui::TextStyle::Caption, line.c_str(), ui::color::InkSoft);
         }
         BeginCard("##online", ImVec2(0, 0), ImGuiChildFlags_AutoResizeY);

@@ -1,4 +1,5 @@
 #include "launcher/online/room_inputs.h"
+#include "shared/cheats.h"
 #include "launcher/online/room_code.h"
 #include "launcher/ui/online_page.h"
 #include "launcher/ui/launcher_app.h"
@@ -803,6 +804,7 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
     config["ssa"]["language"] = "fr";
     config["ssa"]["voice_language"] = "en";
     config["ssa"]["nightmare_from_start"] = "1";
+    config["ssa"]["cheats"] = "gold,levels";
     profiles::Profile profile;
     profile.id = "first";
     profile.name = "Spyro";
@@ -817,7 +819,7 @@ int OnlineUiChecks(const std::filesystem::path& scratch)
     Expect(host.player.pseudo == "Spyro" && host.player.xuid == profile.xuid && host.player.color == 4,
         "active profile identity");
     Expect(host.settings.fpsLimit == 60 && host.settings.language == "fr" && host.settings.voices == "en" &&
-               host.settings.nightmareFromStart,
+               host.settings.nightmareFromStart && host.settings.cheats == (cheats::Gold | cheats::Levels),
         "host launch settings");
     Expect(host.save.size() == 2 && host.settings.saveBytes == 10 && host.settings.saveFiles == 2 &&
                host.save[1].path == "slot/GLOBAL.DAT" && host.save[1].bytes[4] == 0,

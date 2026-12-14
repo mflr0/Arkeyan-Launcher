@@ -513,18 +513,20 @@ namespace launcher_ui
         case 1: // the stops of the window the focus is in, from the frame just drawn
         {
             // The pointer rests on a figure's card, then the pad moves the focus: the card's tip ("Click: sheet...") stays hidden.
-            if (name.starts_with("25-") && w.hover < 3)
+            if (name.starts_with("25-") && (w.hover < 3 || w.hover == 4))
             {
-                if (w.hover == 0)
+                if (w.hover == 0 || w.hover == 4)
                 {
                     const auto card = std::find_if(w.frameStops.begin(), w.frameStops.end(), [&](const Stop& s) {
                         return s.shown && s.root == RootOf(g.NavWindow) && s.max.x - s.min.x > 90 &&
                                s.max.y - s.min.y > 110 && s.min.x > 300;
                     });
+                    // Two steps, as a real pointer: ImGui lets the mouse hover again only once it has moved between two
+                    // known positions, and the pointer may start with none.
                     if (card != w.frameStops.end())
-                        io.AddMousePosEvent(MidX(*card), MidY(*card));
-                    w.hover = card != w.frameStops.end() ? 1 : 3;
-                    w.wait = 3;
+                        io.AddMousePosEvent(MidX(*card) - (w.hover == 0 ? 8 : 0), MidY(*card));
+                    w.hover = card == w.frameStops.end() ? 3 : w.hover == 0 ? 4 : 1;
+                    w.wait = w.hover == 4 ? 1 : 3;
                 }
                 else if (w.hover == 1)
                 {
