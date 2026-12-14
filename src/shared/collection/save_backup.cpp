@@ -1,6 +1,7 @@
 #include "save_backup.h"
 #include "datadir.h"
 #include <algorithm>
+#include <atomic>
 #include <cerrno>
 #include <chrono>
 #include <cstdio>
@@ -18,7 +19,10 @@
 #endif
 #include <fcntl.h>
 #include <io.h>
+#include <process.h>
+#include <sys/stat.h>
 #include <windows.h>
+#undef ReplaceFile // windows.h would rename savebackup::ReplaceFile: callers without it could not link
 #else
 #include <fcntl.h>
 #include <signal.h>
@@ -152,11 +156,30 @@ namespace savebackup
 
     // --- Atomic files ------------------------------------------------------------------------------------------------
 
-    fs::path TempPath(const fs::path& target)
+    fs::path CreateTemp(const fs::path& target)
     {
-        fs::path name = target.filename();
-        name += ".savetmp";
-        return target.parent_path() / name;
+        // Each writer its own name: two writes of one file at once never delete or fill each other's temporary.
+        static std::atomic<unsigned> serial{ 0 };
+        for (int attempt = 0; attempt < 100; attempt++)
+        {
+            fs::path name = target.filename();
+#if defined(_WIN32)
+            name += "." + std::to_string(_getpid()) + "." + std::to_string(serial++) + ".savetmp";
+            const fs::path temp = target.parent_path() / name;
+            const int fd = _wopen(temp.c_str(), _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY, _S_IREAD | _S_IWRITE);
+            if (fd >= 0 && _close(fd) == 0)
+                return temp;
+#else
+            name += "." + std::to_string(getpid()) + "." + std::to_string(serial++) + ".savetmp";
+            const fs::path temp = target.parent_path() / name;
+            const int fd = ::open(temp.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0666);
+            if (fd >= 0 && ::close(fd) == 0)
+                return temp;
+#endif
+            if (fd >= 0 || errno != EEXIST)
+                return {};
+        }
+        return {};
     }
 
 #if !defined(_WIN32)
@@ -213,8 +236,10 @@ namespace savebackup
 #endif
     }
 
-    bool ReplaceFile(const fs::path& temp, const fs::path& target)
+    bool ReplaceFile(const fs::path& temp, const fs::path& target, bool* synced)
     {
+        if (synced)
+            *synced = true;
 #if defined(_WIN32)
         // An antivirus or a backup tool can hold the old file open without delete sharing for a moment: wait for it.
         for (int attempt = 0;; attempt++)
@@ -235,7 +260,11 @@ namespace savebackup
 #else
         if (::rename(temp.c_str(), target.c_str()) != 0)
             return false;
-        return SyncFolder(target.parent_path());
+        // The new bytes are in place whatever the folder sync says: only their survival of a power cut is in doubt.
+        const bool folderSynced = SyncFolder(target.parent_path());
+        if (synced)
+            *synced = folderSynced;
+        return true;
 #endif
     }
 
@@ -243,12 +272,16 @@ namespace savebackup
     {
         std::error_code error;
         fs::create_directories(target.parent_path(), error);
-        fs::path temp = TempPath(target);
-        fs::remove(temp, error); // a link left in its place: the write below must not follow it
+        const fs::path temp = CreateTemp(target);
+        if (temp.empty())
+            return false;
         {
             std::ofstream out(temp, std::ios::binary | std::ios::trunc);
             if (!out)
+            {
+                fs::remove(temp, error);
                 return false;
+            }
             out.write(static_cast<const char*>(data), std::streamsize(size));
             out.close();
             if (out.fail())
@@ -285,10 +318,9 @@ namespace savebackup
     bool CopyFileAtomic(const fs::path& from, const fs::path& to)
     {
         std::error_code error;
-        fs::path temp = TempPath(to);
         fs::create_directories(to.parent_path(), error);
-        fs::remove(temp, error); // as in WriteFileAtomic
-        if (!WriteStream(from, temp))
+        const fs::path temp = CreateTemp(to);
+        if (temp.empty() || !WriteStream(from, temp))
         {
             fs::remove(temp, error);
             return false;
@@ -528,7 +560,7 @@ namespace savebackup
             return commit;
         }
         const fs::path saves = Resolve(saveDir);
-        // The new version is never deleted: kept where neither the next write (TempPath) nor Rotate removes it.
+        // The new version is never deleted: kept where neither the next start (SetGameRunning) nor Rotate removes it.
         auto keep = [&](const std::string& why) {
             fs::path relative;
             if (!saves.empty() && RelativeUnder(target, saves, relative))
@@ -549,7 +581,7 @@ namespace savebackup
                     break;
                 }
             }
-            commit.error = why + "; the new version is left in " + temp.string() + " until the next save";
+            commit.error = why + "; the new version is left in " + temp.string() + " until the game starts again";
             return commit;
         };
         if (!SyncFile(temp))
@@ -576,9 +608,12 @@ namespace savebackup
             }
         }
 
-        if (!ReplaceFile(temp, target))
+        bool synced = true;
+        if (!ReplaceFile(temp, target, &synced))
             return keep("could not replace " + target.string());
         commit.ok = true;
+        if (!synced)
+            commit.error = "saved, but its folder could not be synced: a power cut now may still lose it";
         return commit;
     }
 
@@ -631,6 +666,8 @@ namespace savebackup
 
     void SetGameRunning(bool running, const fs::path& saveDir)
     {
+        if (running)
+            RecoverRestore(saveDir); // before the game reads a save
         const fs::path lock = LockFile(saveDir);
         if (lock.empty())
             return;
@@ -648,6 +685,17 @@ namespace savebackup
             return ClearGameRunning(std::strtol(text, nullptr, 10), saveDir);
         fs::create_directories(lock.parent_path(), error);
         WriteFileAtomic(lock, text, std::strlen(text));
+        // Each temporary has a name of its own, so no later write replaces one a crash left; one written in the last
+        // minute may be another program's write in flight.
+        const auto old = fs::file_time_type::clock::now() - std::chrono::minutes(1);
+        for (fs::recursive_directory_iterator it(Resolve(saveDir), error), end; !error && it != end;
+            it.increment(error))
+        {
+            std::error_code fileError;
+            if (it->path().extension() == ".savetmp" && it->is_regular_file(fileError) &&
+                it->last_write_time(fileError) < old && !fileError)
+                fs::remove(it->path(), fileError);
+        }
     }
 
     void ClearGameRunning(long pid, const fs::path& saveDir)
@@ -775,6 +823,145 @@ namespace savebackup
                         return {};
             return safety;
         }
+
+        // A restore or an import is all or nothing. Every new file is written beside its target first; then
+        // <saves>-backup/restore.journal names the safety copy and every target, and only then are the targets replaced
+        // or removed. A failure, or a crash that left the journal, puts every target back from the safety copy.
+        constexpr const char* Journal = "restore.journal";
+
+        struct Change
+        {
+            fs::path from; // empty: `target` is removed
+            fs::path target;
+        };
+
+        fs::path Staged(const fs::path& target)
+        {
+            fs::path name = target.filename();
+            name += ".restore.savetmp"; // a .savetmp is never read as a save
+            return target.parent_path() / name;
+        }
+
+        // Removes `file`, then the folders under `saves` it leaves empty.
+        void RemoveFile(const fs::path& file, const fs::path& saves)
+        {
+            std::error_code error;
+            fs::remove(file, error);
+            fs::path relative;
+            for (fs::path folder = file.parent_path(); RelativeUnder(folder, saves, relative) && relative != "." &&
+                                                       !datadir::IsLink(folder) && fs::remove(folder, error);
+                folder = folder.parent_path())
+            {}
+        }
+
+        // Puts each target of `journal` back as the safety copy holds it, and removes the ones that did not exist. True
+        // when every one is back; doing it twice does no harm.
+        bool RollBack(const fs::path& saves, const std::string& journal)
+        {
+            const std::size_t end = journal.find('\n');
+            const std::string safety = journal.substr(0, end);
+            if (end == std::string::npos || !IsStamp(safety))
+                return true; // nothing was changed under it
+            const fs::path kept = BackupRoot(saves) / safety;
+            bool ok = true;
+            for (std::size_t at = end + 1; at < journal.size();)
+            {
+                std::size_t next = journal.find('\n', at);
+                if (next == std::string::npos)
+                    next = journal.size();
+                const char kind = journal[at];
+                const fs::path target = datadir::FromText(std::string_view(journal).substr(at + 1, next - at - 1));
+                at = next + 1;
+                std::error_code error;
+                fs::remove(Staged(target), error);
+                if (kind == '+')
+                {
+                    if (!fs::is_directory(fs::symlink_status(target, error)))
+                        RemoveFile(target, saves); // with the folders staging made for it
+                    continue;
+                }
+                fs::path relative;
+                const fs::path from = RelativeUnder(target, saves, relative)
+                                          ? kept / relative
+                                          : kept / ProgressBackup / target.filename();
+                if (PlainFile(from) && !SameContent(from, target) && !CopyFileAtomic(from, target))
+                    ok = false;
+            }
+            return ok;
+        }
+
+        // Applies every change or none. "" when done, else why it failed.
+        std::string ApplyAll(const fs::path& saves, const std::string& safety, const std::vector<Change>& changes)
+        {
+            // One change per target, the last: the progress files can be saves too (ARKEYAN_SAVE_DIR).
+            std::vector<Change> unique;
+            for (auto it = changes.rbegin(); it != changes.rend(); ++it)
+                if (std::none_of(unique.begin(), unique.end(), [&](const Change& c) { return c.target == it->target; }))
+                    unique.push_back(*it);
+            std::sort(
+                unique.begin(), unique.end(), [](const Change& a, const Change& b) { return a.target < b.target; });
+
+            std::error_code error;
+            std::string journal = safety + "\n";
+            for (const Change& change : unique)
+                journal += (fs::exists(fs::symlink_status(change.target, error)) ? "=" : "+") +
+                           datadir::Text(fs::absolute(change.target, error)) + "\n";
+
+            for (const Change& change : unique)
+            {
+                if (change.from.empty())
+                    continue;
+                const fs::path staged = Staged(change.target);
+                fs::create_directories(change.target.parent_path(), error);
+                fs::remove(staged, error); // a link left in its place: the copy must not follow it
+                if (!WriteStream(change.from, staged) || !SyncFile(staged))
+                {
+                    RollBack(saves, journal);
+                    return "could not copy " + change.from.filename().string();
+                }
+            }
+            const fs::path journalFile = BackupRoot(saves) / Journal;
+            if (!WriteFileAtomic(journalFile, journal.data(), journal.size()))
+            {
+                RollBack(saves, journal);
+                return "could not write " + journalFile.string();
+            }
+
+            for (const Change& change : unique)
+            {
+                bool done = true;
+                if (change.from.empty())
+                {
+                    RemoveFile(change.target, saves);
+                    done = !fs::exists(fs::symlink_status(change.target, error));
+                }
+                else
+                    done = ReplaceFile(Staged(change.target), change.target);
+                if (!done)
+                {
+                    const std::string why = "could not replace " + change.target.filename().string();
+                    if (!RollBack(saves, journal))
+                        return why + "; putting the saves back failed, it is tried again at the next start";
+                    fs::remove(journalFile, error);
+                    return why + "; the saves were put back";
+                }
+            }
+            fs::remove(journalFile, error);
+            SyncFolder(journalFile.parent_path());
+            return {};
+        }
+    }
+
+    bool RecoverRestore(const fs::path& saveDir)
+    {
+        const fs::path saves = Resolve(saveDir);
+        std::error_code error;
+        if (saves.empty() || !fs::exists(BackupRoot(saves) / Journal, error))
+            return !error;
+        if (!RollBack(saves, ReadFile(BackupRoot(saves) / Journal)))
+            return false;
+        fs::remove(BackupRoot(saves) / Journal, error);
+        return !error;
     }
 
     Restore RestoreBackup(const fs::path& saveDir, const std::string& stamp, const fs::path& progressFolder)
@@ -797,6 +984,11 @@ namespace savebackup
             restore.error = "the game is running";
             return restore;
         }
+        if (!RecoverRestore(saves))
+        {
+            restore.error = "could not put back the saves of an interrupted restore";
+            return restore;
+        }
 
         const fs::path root = BackupRoot(saves);
         const fs::path source = root / stamp;
@@ -816,36 +1008,32 @@ namespace savebackup
             return restore;
         }
 
-        for (fs::recursive_directory_iterator it(source, error), end; !error && it != end; it.increment(error))
-        {
-            std::error_code statusError;
-            if (!it->is_regular_file(statusError))
-                continue;
-            fs::path relative;
-            if (!RelativeUnder(it->path(), source, relative))
-                continue;
-            // The progress files go back to their own folder, and nowhere when none is given.
-            fs::path target = saves / relative;
-            if (*relative.begin() == ProgressBackup)
-            {
-                if (progressFolder.empty())
-                    continue;
-                target = progressFolder / relative.lexically_relative(ProgressBackup);
-            }
-            if (!CopyFileAtomic(it->path(), target))
-            {
-                restore.error = "could not copy " + relative.string();
-                Rotate(root);
-                return restore;
-            }
-            restore.files++;
-        }
-        if (error)
+        // A save the backup does not hold stays: most backups hold only the files that changed.
+        std::vector<Change> changes;
+        if (!ForEachFile(source, [&](const fs::path& file, const fs::path& relative) {
+                // The progress files go back to their own folder, and nowhere when none is given.
+                fs::path target = saves / relative;
+                if (*relative.begin() == ProgressBackup)
+                {
+                    if (progressFolder.empty())
+                        return true;
+                    target = progressFolder / relative.lexically_relative(ProgressBackup);
+                }
+                changes.push_back({ file, target });
+                return true;
+            }))
         {
             restore.error = "could not read the backup";
             Rotate(root);
             return restore;
         }
+        restore.error = ApplyAll(saves, restore.safetyStamp, changes);
+        if (!restore.error.empty())
+        {
+            Rotate(root);
+            return restore;
+        }
+        restore.files = int(changes.size());
 
         // Rotation only now: it may drop the folder that was just restored from.
         Rotate(root);
@@ -874,6 +1062,11 @@ namespace savebackup
             import.error = "the game is running";
             return import;
         }
+        if (!RecoverRestore(saves))
+        {
+            import.error = "could not put back the saves of an interrupted restore";
+            return import;
+        }
 
         const fs::path root = BackupRoot(saves);
         import.safetyStamp = KeepCurrent(saves, progressFolder, {});
@@ -885,51 +1078,34 @@ namespace savebackup
         if (import.safetyStamp.empty())
             return fail("could not keep the current saves first");
 
-        // Every save of the source first, then the ones it does not hold go: a failure leaves more, never less.
+        // Every save of the source, the ones it does not hold removed, then the progress files.
         const fs::path from = source / "saves";
-        std::string failed;
+        std::vector<Change> changes;
         if (!ForEachFile(from, [&](const fs::path& file, const fs::path& relative) {
-                if (!CopyFileAtomic(file, saves / relative))
-                    failed = "could not copy " + relative.string();
+                changes.push_back({ file, saves / relative });
                 import.files++;
-                return failed.empty();
+                return true;
             }))
-            return fail(failed.empty() ? "could not read the saves to import" : failed);
-
-        std::vector<fs::path> extras;
+            return fail("could not read the saves to import");
         if (!ForEachFile(saves, [&](const fs::path& file, const fs::path& relative) {
                 if (!PlainFile(from / relative)) // asked of the file system: Windows and macOS ignore case
-                    extras.push_back(file);
+                    changes.push_back({ {}, file });
                 return true;
             }))
             return fail("could not read the saves");
-        for (const fs::path& file : extras)
-        {
-            if (!fs::remove(file, error) && error)
-                return fail("could not remove " + file.filename().string());
-            // Its folders go with it once empty, unless the source has them too.
-            for (fs::path folder = file.parent_path(); folder != saves; folder = folder.parent_path())
-            {
-                fs::path relative;
-                std::error_code folderError;
-                if (!RelativeUnder(folder, saves, relative) || relative == "." ||
-                    fs::is_directory(from / relative, folderError) || !fs::remove(folder, folderError))
-                    break;
-            }
-        }
-
         if (!progressFolder.empty())
             for (const char* name : ProgressFiles)
             {
                 if (PlainFile(source / name))
                 {
-                    if (!CopyFileAtomic(source / name, progressFolder / name))
-                        return fail(std::string("could not copy ") + name);
+                    changes.push_back({ source / name, progressFolder / name });
                     import.files++;
                 }
-                else if (!fs::remove(progressFolder / name, error) && error)
-                    return fail(std::string("could not remove ") + name);
+                else if (fs::exists(fs::symlink_status(progressFolder / name, error)))
+                    changes.push_back({ {}, progressFolder / name });
             }
+        if (const std::string why = ApplyAll(saves, import.safetyStamp, changes); !why.empty())
+            return fail(why);
 
         Rotate(root);
         import.ok = true;
