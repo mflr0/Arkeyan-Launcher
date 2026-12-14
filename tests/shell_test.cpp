@@ -1119,6 +1119,51 @@ namespace
             SHELL_EXPECT(androidapp::ParseGameStart("package p\nexit_file e\n").package.empty());
         }
 
+        // ARKEYAN_LAUNCHER_UPDATE_URL is only ever a local fake release (file://): a remote or empty one is ignored with a
+        // log line, and the GitHub addresses and checks stay. Plain http is never downloaded.
+        {
+            std::string logged;
+            SDL_LogOutputFunction previousLog = nullptr;
+            void* previousLogData = nullptr;
+            SDL_GetLogOutputFunction(&previousLog, &previousLogData);
+            SDL_SetLogOutputFunction(
+                [](void* data, int, SDL_LogPriority, const char* message) {
+                    *static_cast<std::string*>(data) += std::string(message) + "\n";
+                },
+                &logged);
+            const std::string repo = "mflr0/Arkeyan-Launcher";
+            const std::string githubAsset = "https://github.com/" + repo + "/releases/download/v1/a.zip";
+            const std::string localRelease = FileUrl(updates / "r1" / "latest.json");
+            ReleaseInfo local;
+            SHELL_EXPECT(ParseRelease(ReadBytes(updates / "r1" / "latest.json"), local));
+            for (const char* ignored : { "https://example.test/latest.json", "http://example.test/latest.json", "" })
+            {
+                TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", ignored);
+                std::string why;
+                SHELL_EXPECT(LatestReleaseUrl(repo) == "https://api.github.com/repos/" + repo + "/releases/latest" &&
+                             TrustedAssetUrl(githubAsset, repo) &&
+                             !TrustedAssetUrl(FileUrl(updates / "r1" / "ArkeyanLauncher.exe"), repo));
+                SHELL_EXPECT(
+                    DownloadVerified(local, "ArkeyanLauncher.exe", updates / "ignored", {}, nullptr, why).empty() &&
+                    why.find("outside") != std::string::npos);
+                SHELL_EXPECT(!HttpDownload("http://example.test/x", updates / "ignored" / "x").ok &&
+                             !HttpDownload(localRelease, updates / "ignored" / "y").ok &&
+                             !std::filesystem::exists(updates / "ignored" / "y"));
+            }
+            SHELL_EXPECT(
+                logged.find("[update] ignored update URL override (only file:// is allowed)") != std::string::npos);
+            TestUnsetEnv("ARKEYAN_LAUNCHER_UPDATE_URL");
+            SHELL_EXPECT(!HttpDownload("http://example.test/x", updates / "ignored" / "x").ok);
+            // Honoured: the local release's own files only, never a remote asset it names.
+            TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", localRelease.c_str());
+            SHELL_EXPECT(LatestReleaseUrl(repo) == localRelease && !TrustedAssetUrl(githubAsset, repo) &&
+                         TrustedAssetUrl(FileUrl(updates / "r1" / "ArkeyanLauncher.exe"), repo) &&
+                         !HttpDownload("http://example.test/x", updates / "ignored" / "x").ok);
+            SHELL_EXPECT(logged.find("[update] test releases from " + localRelease) != std::string::npos);
+            SDL_SetLogOutputFunction(previousLog, previousLogData);
+            TestUnsetEnv("ARKEYAN_LAUNCHER_UPDATE_URL");
+        }
+
         // Downloads: good, damaged, and a release without SHA256SUMS. Local releases
         // (file://) are the tests' own: allowed as the update tests allow them,
         // through ARKEYAN_LAUNCHER_UPDATE_URL.
@@ -1147,8 +1192,8 @@ namespace
                      !std::filesystem::exists(updates / "got-line" / "ArkeyanLauncher.exe"));
         HttpResult missing = HttpDownload(FileUrl(updates / "nowhere.bin"), updates / "got4" / "x");
         SHELL_EXPECT(!missing.ok && !missing.error.empty() && !std::filesystem::exists(updates / "got4" / "x.part"));
-        SHELL_EXPECT(!HttpDownload("http://example.test/x", updates / "got4" / "y").ok); // never plain http
-        // A transfer cut after its first bytes fails as a download, not as a damaged file once the checksum runs.
+        // A transfer cut after its first bytes fails as a download, not as a damaged file once the checksum runs (https:
+        // plain http is refused before any connection).
         toyboxsocket::Startup();
         int port = 0;
         toyboxsocket::Handle listener = toyboxsocket::Listen(port);
@@ -1162,7 +1207,7 @@ namespace
             toyboxsocket::Close(client);
         });
         HttpResult cut =
-            HttpDownload("http://127.0.0.1:" + std::to_string(port) + "/cut.bin", updates / "got4" / "cut");
+            HttpDownload("https://127.0.0.1:" + std::to_string(port) + "/cut.bin", updates / "got4" / "cut");
         server.join();
         toyboxsocket::Close(listener);
         SHELL_EXPECT(listener != toyboxsocket::Invalid && !cut.ok && cut.error.find("failed") != std::string::npos &&

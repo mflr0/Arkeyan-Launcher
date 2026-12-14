@@ -187,7 +187,10 @@ namespace
             ACCENT_EXPECT(fs::last_write_time(folder / "out" / "kit" / "kit.txt", error) ==
                           fs::last_write_time(folder / "again" / "kit" / "kit.txt", error));
             // curl writes where it is told (-o), in that folder: from a plain address, a local file.
+            // Local files are read only for a local fake release (the update tests' override).
+            TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", TestFileUrl(plain).c_str());
             HttpResult got = HttpDownload(TestFileUrl(plain), folder / "downloaded.zip");
+            TestUnsetEnv("ARKEYAN_LAUNCHER_UPDATE_URL");
             // Under Wine, curl.exe gets the accented -o path in the wrong code page (TestUnderWine).
             ACCENT_EXPECT(TestUnderWine() || (got.ok && Slurp(folder / "downloaded.zip") == Slurp(plain)));
             if (!got.ok)

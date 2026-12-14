@@ -21,6 +21,7 @@
 #include <fstream>
 #include <initializer_list>
 #include <miniz.h>
+#include <optional>
 #if defined(_WIN32)
 #include <sys/utime.h>
 #else
@@ -549,16 +550,37 @@ std::string KitPlatform()
 
 std::string KitAssetName() { return "skylanders-kit-" + KitPlatform() + ".zip"; }
 
+// ARKEYAN_LAUNCHER_UPDATE_URL: a local fake release (file://) for the tests, never a remote server. Anything else, empty
+// included, is ignored, and the real GitHub addresses and checks stay. Each new value is logged once.
+static std::string UpdateOverride()
+{
+    const char* value = LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL");
+    const std::string url = value != nullptr ? value : "";
+    const bool honoured = url.starts_with("file://");
+    static std::mutex mutex;
+    static std::optional<std::string> logged;
+    std::lock_guard lock(mutex);
+    if (value != nullptr && logged != url)
+    {
+        logged = url;
+        if (honoured)
+            SDL_Log("[update] test releases from %s", url.c_str());
+        else
+            SDL_Log("[update] ignored update URL override (only file:// is allowed)");
+    }
+    return honoured ? url : std::string();
+}
+
 std::string LatestReleaseUrl(const std::string& repo)
 {
-    if (const char* url = LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL"); url != nullptr && *url != 0)
+    if (const std::string url = UpdateOverride(); !url.empty())
         return url;
     return "https://api.github.com/repos/" + repo + "/releases/latest";
 }
 
 std::string ReleaseListUrl(const std::string& repo)
 {
-    if (const char* url = LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL"); url != nullptr && *url != 0)
+    if (const std::string url = UpdateOverride(); !url.empty())
     {
         std::string base = url;
         return base.substr(0, base.find_last_of('/') + 1) + "releases.json";
@@ -578,7 +600,7 @@ fs::path KitFolderFor(const fs::path& kitRoot, const std::string& tag)
 
 std::string TaggedReleaseUrl(const std::string& repo, const std::string& tag)
 {
-    if (const char* url = LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL"); url != nullptr && *url != 0)
+    if (const std::string url = UpdateOverride(); !url.empty())
     {
         std::string base = url;
         return base.substr(0, base.find_last_of('/') + 1) + tag + ".json";
@@ -592,8 +614,7 @@ HttpResult HttpDownload(const std::string& url, const fs::path& file, const std:
     const std::atomic<bool>* cancel)
 {
     HttpResult result;
-    if (url.empty() || !(url.starts_with("https://") || url.starts_with("file://") ||
-                           LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL") != nullptr))
+    if (url.empty() || !(url.starts_with("https://") || (url.starts_with("file://") && !UpdateOverride().empty())))
     {
         result.error = Tr("The address isn't a secure one (https)");
         return result;
@@ -654,8 +675,8 @@ HttpResult HttpDownload(const std::string& url, const fs::path& file, const std:
 
 bool TrustedAssetUrl(const std::string& url, const std::string& repo)
 {
-    if (LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL") != nullptr)
-        return true;
+    if (!UpdateOverride().empty())
+        return url.starts_with("file://"); // a local fake release's own files only
     const size_t slash = repo.find('/');
     if (slash == std::string::npos || slash == 0)
         return false;
