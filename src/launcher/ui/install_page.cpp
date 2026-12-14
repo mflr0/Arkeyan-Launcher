@@ -337,6 +337,19 @@ namespace launcher_ui
         PollUpdateAll();
     }
 
+    void App::QueueInstall(const std::string& id)
+    {
+        if (!UpdatingAll())
+            m_updateAll = { .install = true };
+        if (!m_updateAll.install || // an Update all runs: this one stays on INSTALL
+            std::find(m_updateAll.queue.begin(), m_updateAll.queue.end(), id) != m_updateAll.queue.end() ||
+            std::find(m_updateAll.current.begin(), m_updateAll.current.end(), id) != m_updateAll.current.end())
+            return;
+        m_updateAll.queue.push_back(id);
+        m_updateAll.total++;
+        PollUpdateAll();
+    }
+
     void App::CancelUpdateAll()
     {
         m_updateAll.queue.clear();
@@ -366,18 +379,42 @@ namespace launcher_ui
     {
         if (!UpdatingAll())
             return;
+        // What the run does to a game: install it, or update it.
+        auto wanted = [this](const GameSlot& slot) {
+            return m_updateAll.install ? NeedsInstall(slot) : UpdateAvailable(slot);
+        };
+        // Started and not ended: a first install may wait for its image check, or for the tools another one downloads.
+        auto busy = [](const GameSlot& slot) {
+            return slot.installer.Running() || slot.kitDownload.Running() || slot.buildWaiting ||
+                   slot.installAfterCheck || slot.kitWaiting;
+        };
+        if (m_updateAll.held)
+        {
+            if (!m_defenderNoticeOpen) // "Not now": nothing is installed
+            {
+                m_updateAll.queue.clear();
+                m_updateAll.held = false;
+            }
+            return;
+        }
+        if (m_updateAll.install && !m_updateAll.queue.empty() &&
+            DefenderNoticeFirst([this] { m_updateAll.held = false; }))
+        {
+            m_updateAll.held = true;
+            return;
+        }
         for (auto it = m_updateAll.current.begin(); it != m_updateAll.current.end();)
         {
             GameSlot* slot = nullptr;
             for (const auto& opened : m_slots)
                 if (opened->game.id == *it)
                     slot = opened.get();
-            if (slot != nullptr && (slot->installer.Running() || slot->kitDownload.Running() || slot->buildWaiting))
+            if (slot != nullptr && busy(*slot))
             {
                 ++it;
                 continue;
             }
-            if (slot != nullptr && (UpdateAvailable(*slot) || !slot->kitError.empty()))
+            if (slot != nullptr && (wanted(*slot) || !slot->kitError.empty()))
                 m_updateAll.failed++; // stopped before it was built (failed or cancelled)
             it = m_updateAll.current.erase(it);
         }
@@ -394,15 +431,14 @@ namespace launcher_ui
             for (const auto& opened : m_slots)
                 if (std::string_view(opened->game.id) == id)
                     slot = opened.get();
-            if (slot == nullptr || !UpdateAvailable(*slot) ||
-                m_session.Running() == id) // a running game keeps its build
+            if (slot == nullptr || !wanted(*slot) || m_session.Running() == id) // a running game keeps its build
                 continue;
             GameSlot* shown = m_s;
             const Page page = m_page;
             m_s = slot;
             SetActiveGame(id);
             StartInstall();
-            const bool started = m_s->installer.Running() || m_s->kitDownload.Running() || m_s->buildWaiting;
+            const bool started = busy(*m_s);
             m_s = shown;
             SetActiveGame(m_s->game.id);
             m_page = page;
@@ -416,7 +452,12 @@ namespace launcher_ui
         }
         if (!m_updateAll.current.empty())
             return;
-        if (m_updateAll.total > 1)
+        if (m_updateAll.total > 1 && m_updateAll.install)
+            Toast(m_updateAll.failed == 0
+                      ? Tr("All games are installed")
+                      : Tf("Games installed: {} of {}", m_updateAll.total - m_updateAll.failed, m_updateAll.total),
+                m_updateAll.failed != 0 ? ui::ToastKind::Error : ui::ToastKind::Success);
+        else if (m_updateAll.total > 1)
             Toast(m_updateAll.failed == 0
                       ? Tr("All games are updated")
                       : Tf("Games updated: {} of {}", m_updateAll.total - m_updateAll.failed, m_updateAll.total),

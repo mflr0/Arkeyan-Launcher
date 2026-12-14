@@ -85,6 +85,15 @@ std::string ReadRvzDiscId(std::span<const uint8_t> header);
 using GameSourceProgress = std::function<void(float, std::string_view)>;
 GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, const GameSourceProgress& progress = {});
 
+// The disc images (.iso, .rvz) directly in `folder` (not in its subfolders, no links), each with the game it holds: the
+// first by name for each game. Files that hold no known game are left out. Reads each image's default.xex: a worker's job.
+struct FoundDisc
+{
+    std::string game; // GameInfo::id
+    std::string path;
+};
+std::vector<FoundDisc> FindDiscs(const std::string& folder);
+
 // Name and icon from the XDBF resource of a verified default.xex. Game content: keep it in memory only.
 struct TitleMetadata
 {

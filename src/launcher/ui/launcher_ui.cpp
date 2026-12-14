@@ -48,6 +48,8 @@ namespace launcher_ui
 
     namespace
     {
+        FolderAnswer g_discsFolder; // Home's "Choose your discs"
+
         // The game page's controller picker: its caption, then the select.
         constexpr float PickerH = ui::type::Caption + ui::space::XS + ui::height::Normal;
         // The game page's main action, beside its gear, in a column `leftW` wide; the picker under it is as wide.
@@ -851,6 +853,10 @@ namespace launcher_ui
         }
         if (m_shots.empty())
         {
+            // The first launch: no game was ever installed, or set up by hand.
+            m_firstSetup = SettingGet(m_config, "launcher", "runtime").empty() &&
+                           std::none_of(m_config.begin(), m_config.end(),
+                               [](const auto& section) { return section.first.starts_with("install."); });
             m_s->started = true;
             StartGameDisc();
             for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
@@ -879,6 +885,10 @@ namespace launcher_ui
             PollOnline();
             PollToyboxWindow();
             CheckQueuedDiscs();
+            if (const std::string folder = g_discsFolder.Take(); !folder.empty())
+                m_discScan.Start(folder);
+            if (std::optional<std::vector<FoundDisc>> found = m_discScan.Take())
+                ApplyDiscScan(*found);
             PollUpdateAll();
             PollUpdates();
             PollIntegrity();
@@ -1103,6 +1113,8 @@ namespace launcher_ui
             else if (event.drop.data != nullptr)
             {
                 m_homeDisc = m_page == Page::Home ? event.drop.data : "";
+                if (m_firstSetup)
+                    m_autoInstall.insert(event.drop.data);
                 CloseOnlineForDisc();
                 CancelCaptures();
                 m_page = Page::Play;
@@ -1240,6 +1252,39 @@ namespace launcher_ui
         m_s->disc = DiscState::Ready;
         WantDiscCheck();
         RefreshInstall();
+        if (m_autoInstall.erase(m_s->discPath) != 0 && NeedsInstall(*m_s))
+            QueueInstall(m_s->game.id);
+    }
+
+    // Each game found gets its image as a remembered disc, checked one after the other (CheckQueuedDiscs). A game that
+    // already has a disc or a build keeps it.
+    void App::ApplyDiscScan(const std::vector<FoundDisc>& found)
+    {
+        int given = 0;
+        for (const FoundDisc& disc : found)
+        {
+            const GameInfo* game = FindEnabledGame(disc.game, m_config);
+            if (game == nullptr)
+                continue;
+            GameSlot& slot = SlotFor(*game);
+            if ((slot.disc != DiscState::None && slot.disc != DiscState::Failed) || !slot.installed.runtime.empty() ||
+                slot.installer.Running() || slot.kitDownload.Running() || slot.copyJob.Running())
+                continue;
+            m_config[game->id]["iso"] = disc.path;
+            if (m_firstSetup)
+                m_autoInstall.insert(disc.path);
+            slot.started = false;
+            slot.discQueued = true;
+            if (std::find(m_discQueue.begin(), m_discQueue.end(), disc.game) == m_discQueue.end())
+                m_discQueue.push_back(disc.game);
+            given++;
+        }
+        if (given != 0 && !SaveConfig())
+            Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+        if (found.empty())
+            Toast(Tr("No game disc in that folder"), ui::ToastKind::Error);
+        else if (given != 0)
+            Toast(Tf("Discs found: {}", given), ui::ToastKind::Success);
     }
 
     // PLAY and INSTALL check the image first: it may have been moved, or its drive unplugged, since it was verified.
@@ -1673,7 +1718,11 @@ namespace launcher_ui
         std::string path = ChooseIsoDialog(
             m_window, m_s->game, m_s->discPath.empty() ? SettingGet(m_config, m_s->game.id, "iso") : m_s->discPath);
         if (!path.empty())
+        {
+            if (m_firstSetup)
+                m_autoInstall.insert(path);
             StartVerify(path);
+        }
     }
 
     // `why` (at start, a pad added or removed) logs one line per pad: a report then says which pads the launcher saw.
@@ -2462,10 +2511,14 @@ namespace launcher_ui
 #if defined(__ANDROID__)
             hero.sentence = Tr("Choose your .iso.");
 #else
-            hero.sentence = Tr("Drop an .iso here, or choose it.");
+            hero.sentence = Tr("Drop an .iso here, or choose the folder with your discs.");
 #endif
             detail = Tr("1. Choose a disc   2. Install   3. Play");
+#if defined(__ANDROID__)
             label = Tr("Choose a disc");
+#else
+            label = Tr("Choose your discs");
+#endif
             action.icon = ui::Icon::Disc;
         }
         else
@@ -2528,13 +2581,20 @@ namespace launcher_ui
                 Toast(Tr("Wait for the installation to finish"));
                 return;
             }
+#if defined(__ANDROID__)
             const std::string path = ChooseIsoDialog(m_window, m_s->game, "", Tr("Choose a disc"));
             if (!path.empty())
             {
                 m_homeDisc = path;
+                if (m_firstSetup)
+                    m_autoInstall.insert(path);
                 GoTo(Page::Play);
                 StartVerify(path);
             }
+#else
+            if (!m_discScan.running)
+                SDL_ShowOpenFolderDialog(FolderAnswer::Chosen, &g_discsFolder, m_window, nullptr, false);
+#endif
             return;
         }
         if (act)

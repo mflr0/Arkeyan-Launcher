@@ -419,6 +419,12 @@ Game voices	Pelin äänet
 Gamepad	Peliohjain
 Games	Pelit
 Games updated: {} of {}	Pelejä päivitetty: {} / {}
+Drop an .iso here, or choose the folder with your discs.	Pudota .iso tähän tai valitse levyjesi kansio.
+Choose your discs	Valitse levysi
+No game disc in that folder	Kansiossa ei ole pelilevyä
+Discs found: {}	Levyjä löytyi: {}
+All games are installed	Kaikki pelit on asennettu
+Games installed: {} of {}	Pelejä asennettu: {} / {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Pelit: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, osia Xenia-projektista. Hahmomuoto opittu Dolphin- ja RPCS3-projekteista.
 Gentle	Lempeä
 Giants	Giants
@@ -1509,7 +1515,6 @@ Sound and language	Ääni ja kieli
 Repair or uninstall	Korjaa tai poista asennus
 Get started	Aloita
 Choose a disc	Valitse levy
-Drop an .iso here, or choose it.	Pudota .iso tähän tai valitse se.
 1. Choose a disc   2. Install   3. Play	1. Valitse levy   2. Asenna   3. Pelaa
 Save the report	Tallenna raportti
 Open GitHub	Avaa GitHub

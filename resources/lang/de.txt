@@ -416,6 +416,12 @@ Game voices	Spielstimmen
 Gamepad	Gamepad
 Games	Spiele
 Games updated: {} of {}	Spiele aktualisiert: {} von {}
+Drop an .iso here, or choose the folder with your discs.	Ziehe eine .iso hierher oder wähle den Ordner mit deinen Discs.
+Choose your discs	Deine Discs wählen
+No game disc in that folder	Keine Spiel-Disc in diesem Ordner
+Discs found: {}	Discs gefunden: {}
+All games are installed	Alle Spiele sind installiert
+Games installed: {} of {}	Spiele installiert: {} von {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Spiele: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, Teile von Xenia. Das Figurenformat stammt aus Dolphin und RPCS3.
 Gentle	Sanft
 Giants	Giants
@@ -1506,7 +1512,6 @@ Sound and language	Ton und Sprache
 Repair or uninstall	Reparieren oder deinstallieren
 Get started	Erste Schritte
 Choose a disc	Disc wählen
-Drop an .iso here, or choose it.	Ziehe eine .iso hierher oder wähle sie aus.
 1. Choose a disc   2. Install   3. Play	1. Disc wählen   2. Installieren   3. Spielen
 Save the report	Bericht speichern
 Open GitHub	GitHub öffnen

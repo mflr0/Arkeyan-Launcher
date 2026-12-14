@@ -419,6 +419,12 @@ Game voices	Spillstemmer
 Gamepad	Håndkontroll
 Games	Spill
 Games updated: {} of {}	Spill oppdatert: {} av {}
+Drop an .iso here, or choose the folder with your discs.	Slipp en .iso her, eller velg mappen med platene dine.
+Choose your discs	Velg platene dine
+No game disc in that folder	Ingen spillplate i den mappen
+Discs found: {}	Plater funnet: {}
+All games are installed	Alle spill er installert
+Games installed: {} of {}	Spill installert: {} av {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Spill: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, deler av Xenia. Figurformatet er lært fra Dolphin og RPCS3.
 Gentle	Mild
 Giants	Giants
@@ -1509,7 +1515,6 @@ Sound and language	Lyd og språk
 Repair or uninstall	Reparer eller avinstaller
 Get started	Kom i gang
 Choose a disc	Velg en plate
-Drop an .iso here, or choose it.	Slipp en .iso her, eller velg den.
 1. Choose a disc   2. Install   3. Play	1. Velg en plate   2. Installer   3. Spill
 Save the report	Lagre rapporten
 Open GitHub	Åpne GitHub

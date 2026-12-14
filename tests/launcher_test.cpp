@@ -3435,6 +3435,20 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
     const auto xbox = CheckGameSource((root / "xbox.iso").string(), *game);
     EXPECT(xbox.status == WrongGame && xbox.otherGame == "ssa");
 
+    // A folder of discs (Home's "Choose your discs"): one image per game, the first by name; nothing else.
+    const fs::path discs = root / "discs";
+    fs::create_directories(discs / "inner");
+    WriteFile(discs / "b racing.rvz", header);
+    WriteFile(discs / "c racing.rvz", header);
+    WriteDiscImage(discs / "spyro.ISO", "default.xex", FakeXex(0x415608AB, 0x53CE7B97, 2));
+    WriteFile(discs / "a notes.iso", std::vector<uint8_t>(4096));
+    WriteFile(discs / "readme.txt", header);
+    WriteFile(discs / "inner" / "a racing.rvz", header);
+    const std::vector<FoundDisc> found = FindDiscs(discs.string());
+    EXPECT(found.size() == 2 && found[0].game == "racing" && fs::path(found[0].path).filename() == "b racing.rvz" &&
+           found[1].game == "ssa" && fs::path(found[1].path).filename() == "spyro.ISO");
+    EXPECT(FindDiscs((root / "absent").string()).empty());
+
     // The RVZ path goes through the same builder, progress, installed-path and recovery contracts.
     const auto originalKit = InstallKitIn(LAUNCHER_FAKE_KIT);
     EXPECT(originalKit.has_value());
