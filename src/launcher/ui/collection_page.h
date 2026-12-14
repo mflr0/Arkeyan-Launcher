@@ -292,13 +292,14 @@ namespace launcher_ui
         void DrawSelectBar();
         void DrawBatchConfirm();
         void RunBatch(bool reset);
-        // `villain`: the one a trap holds (HeldVillain), drawn small over the trap's picture (collection::TrapPicture).
+        // `villain`: the one a trap holds (HeldVillain), drawn small over the trap's picture (collection::TrapPicture);
+        // `picture`: a made creation's own (collection::CreationPicturePath), drawn instead of the toy's.
         void DrawIcon(ImDrawList* draw, const collection::Toy* toy, collection::VariantKind kind, ImVec2 at, float size,
-            bool large, uint16_t variant = 0, uint16_t villain = 0);
+            bool large, uint16_t variant = 0, uint16_t villain = 0, const std::string& picture = {});
         // The best picture of a toy (its variant's artwork when the game has one, else a portrait), fitted into the square
         // `box` at `at` and centred; the drawn icon when there is none.
         void DrawPicture(ImDrawList* draw, const collection::Toy* toy, collection::VariantKind kind, uint16_t variant,
-            ImVec2 at, float box, uint16_t villain = 0);
+            ImVec2 at, float box, uint16_t villain = 0, const std::string& made = {});
         // A swapper's picture, its two halves joined as the game's swap screen shows them (shared/collection/icons.h,
         // SwapperPicture), fitted into the square `box` at `at` and centred. False when a half has no such picture from
         // a disc: the caller draws the top's picture with the bottom small in a corner (DrawBottom).
@@ -310,7 +311,7 @@ namespace launcher_ui
             const collection::Toy& top, uint16_t topVariant, const collection::Toy& bottom, uint16_t bottomVariant);
         // The picture's texture once the loader read it (pending and empty until then), asked for on the first call.
         const FigureIconTexture& Icon(const collection::Toy* toy, collection::VariantKind kind, bool large,
-            uint16_t variant, uint16_t villain = 0);
+            uint16_t variant, uint16_t villain = 0, const std::string& picture = {});
         // A card's top left corner, as the Toy Box's: `toy`'s element icon at `at` (a disc in its colour until a disc
         // with icons is read), split with `lower`'s element (a swapper's bottom) when that differs; below it the type
         // icon of `typed` (a swapper's bottom: its movement), or the class of a made creation crystal (`battleClass`),

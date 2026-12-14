@@ -144,5 +144,12 @@ namespace collection
 
     Image LoadPng(const std::string& path);
     bool SavePng(const Image& image, const std::string& path);
+
+    struct Figure;
+    // A made creation crystal's own picture, the game's HUD portrait of it, kept in the collection by the tag's serial
+    // (creations/<serial>-<time>.png): "" for any other figure, or before the game made one.
+    std::string CreationPicturePath(const Figure& figure);
+    // Saves it under a new name and removes the previous one, so a picture cached by its path shows a remade creation.
+    bool SaveCreationPicture(const Figure& figure, const Image& image);
     Image Resize(const Image& image, int width, int height);
 }

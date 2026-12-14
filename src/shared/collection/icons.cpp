@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <mutex>
@@ -1220,6 +1221,36 @@ namespace collection
         if (saved)
             ForgetPictureFolders(); // the next lookup finds it
         return saved;
+    }
+
+    std::string CreationPicturePath(const Figure& figure)
+    {
+        if (figure.toy == nullptr || figure.toy->category != Category::CreationCrystal || figure.serial.empty())
+            return {};
+        const std::string folder = Folder() + "/creations/", prefix = figure.serial + "-";
+        std::lock_guard<std::mutex> lock(g_pictureFoldersLock);
+        const PictureFolder& listing = CachedPictureFolder(folder);
+        auto found = listing.files.lower_bound(prefix);
+        return found != listing.files.end() && found->first.rfind(prefix, 0) == 0 ? folder + found->second
+                                                                                  : std::string();
+    }
+
+    bool SaveCreationPicture(const Figure& figure, const Image& image)
+    {
+        if (figure.toy == nullptr || figure.toy->category != Category::CreationCrystal || figure.serial.empty())
+            return false;
+        const std::string before = CreationPicturePath(figure), folder = Folder() + "/creations";
+        std::error_code error;
+        std::filesystem::create_directories(folder, error);
+        SDL_Time now = 0;
+        SDL_GetCurrentTime(&now);
+        const std::string path = folder + "/" + figure.serial + "-" + std::to_string(now) + ".png";
+        if (!SavePng(image, path))
+            return false;
+        if (!before.empty() && before != path)
+            std::filesystem::remove(before, error);
+        ForgetPictureFolders();
+        return true;
     }
 
     Image Resize(const Image& image, int width, int height)

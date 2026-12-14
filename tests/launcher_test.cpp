@@ -584,6 +584,18 @@ namespace
         EXPECT(collection::WriteStats(gill, figure.stats, &error));
         EXPECT(collection::Read(gill, figure) && figure.state == figures::AreaState::Valid && figure.level == 3 &&
                figure.stats.gold == 1234 && figures::NicknameUtf8(figure.stats) == "Splash");
+        {
+            // A made creation crystal reads, and sorts, by its creation's name first.
+            std::string made = collection::Create(682, 0x5202);
+            figures::CrystalStats creation;
+            creation.name = "ZAPPER";
+            creation.battleClass = 7;
+            collection::Figure crystal;
+            EXPECT(collection::WriteCrystal(made, creation) && collection::Read(made, crystal) &&
+                   collection::CardName({ &crystal, nullptr }) == "ZAPPER (Air Angel Crystal)" &&
+                   collection::Delete(made) && collection::Trash().size() == 1 &&
+                   collection::DeleteForGood(collection::Trash().front().id));
+        }
         EXPECT(!collection::Backups(gill).empty());
         std::string backup = collection::Backup(gill);
         EXPECT(!backup.empty() && collection::Backups(gill).size() >= 2);

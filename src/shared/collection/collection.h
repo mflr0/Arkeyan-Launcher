@@ -52,6 +52,7 @@ namespace collection
     {
         std::string path, file;
         uint16_t type = 0, variant = 0;
+        std::string serial; // the tag's (block 0, 8 lower-case hex digits)
         const Toy* toy = nullptr; // null: a toy the catalogue does not know
         VariantInfo variantInfo; // name and kind from the variant id (the toy's own edition for variant 0)
         // collection.json
@@ -94,6 +95,9 @@ namespace collection
     // variant it matches (a later repose as Series 2 in Giants). The player's own label and same-tag edition always stand.
     VariantKind KindIn(const Figure& figure, const std::string& game);
     std::string NameIn(const Figure& figure, const std::string& game);
+    // A made creation crystal: its creation's name first, then the crystal's ("Zapper (Air Angel Crystal)"); "" for
+    // any other figure, a blank crystal or one the player labelled.
+    std::string CreationName(const Figure& figure);
 
     // Whether a toy keeps a level and gold (characters, minis and sidekicks), unlike items, adventure packs and traps.
     bool HasProgress(const Figure& figure);
@@ -313,7 +317,7 @@ namespace collection
     std::string SwapperName(const std::string& top, const std::string& bottom);
     // The card's name: the top's label if the player gave one; else the swapper's name when both halves are the same
     // swapper ("Wash Buckler"); else the mixed swapper's name as the game gives it, SwapperName ("Nitro Magna Jet");
-    // the figure's DisplayName for a single figure.
+    // the CreationName or else the DisplayName for a single figure.
     std::string CardName(const Card& card);
     // LevelText of the card's first figure (a swapper's top carries the level), `game` as for LevelText.
     std::string CardLevelText(const Card& card, const std::string& game, bool french = false);
