@@ -407,6 +407,9 @@ extracted, and the next build then failed in an unclear way. Since 0.8.1 the lau
   downloaded zip with one is unpacked even if the antivirus removed the builder as it was extracted (`HoldsBuilder`): the
   check then names `Arkeyan-Builder.exe` instead of "no kit" or "The download isn't a game kit". When a Repair's new copy is
   taken again, the dialog comes back (no "repaired" notification): the folder needs the exclusion.
+- **A zip's budget** (`ExtractZip`, kits and the macOS update): before anything is written, a zip past 20 000 entries,
+  1 GiB for one file, 4 GiB in all, or with two names one file apart on a disk that ignores case is "damaged"; one that
+  does not fit in the free space (plus 64 MiB) says "Not enough space". Today's kits: at most ~5000 entries, 300 MB.
 - **Test**: `ARKEYAN_LAUNCHER_TEST_KIT_ONLY=1 ArkeyanLauncherTest <spyro iso> <scratch>` runs `InstalledFilesChecks` and the
   `integrity` case of the kit flow (`App::TestIntegrityScript`): a kit next to the launcher that lost its `Arkeyan-Builder` is named at
   start, INSTALL is blocked, Repair unpacks the fake release's kit over it, the install writes the game's list, a changed game
