@@ -90,7 +90,7 @@ namespace online
         const art::DiscLanguages languages = StoredDiscLanguages(config, game);
         settings.language = GameLanguageToPass(Get(config, game, "language"), languages.text, true, i18n::Current());
         settings.voices =
-            GameLanguageToPass(Get(config, game, "voice_language"), languages.voice, false, i18n::Current());
+            GameLanguageToPass(Get(config, game, "voice_language"), languages.voice, false, settings.language);
         const std::string nightmare = Get(config, game, "nightmare_from_start", "0");
         settings.nightmareFromStart = room_inputs::Bool(nightmare);
         return settings;

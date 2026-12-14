@@ -682,10 +682,10 @@ GitHub issue) and the GitHub link bottom right. The launcher's own language is i
      (Game sound, then the system's outputs but a portal's; a saved one unplugged shows "(not connected)"), `[<game>.audio]`
      (docs/settings.md).
    - Sound and language, Language: game text and game voices (`[<game>] language`, `voice_language`). Giants' disc has twelve languages for both (English,
-     French, German, Spanish, Latin-American Spanish `es-419`, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish) and its
-     voices default to **Same as text** (an empty `voice_language`); Spyro's Adventure has ten, its voices default to English; Swap Force's
-     disc has English and French (USA, Australia) or Spanish and Italian (Europe); Trap Team's has two (English and German, or French
-     and Dutch), one choice for text and voices together (its language packs hold both).
+     French, German, Spanish, Latin-American Spanish `es-419`, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish), Spyro's
+     Adventure's ten; Swap Force's disc has English and French (USA, Australia) or Spanish and Italian (Europe); Trap Team's has two (English and German, or French
+     and Dutch), one choice for text and voices together (its language packs hold both). Every other game's voices default to
+     **Same as text** (an empty `voice_language`): the text's language when the disc has those voices, else the game's own.
      **The lists show only what the disc holds**: read from its file names (Trap Team: the entry names of two or three of its
      archives) at each disc check (`shared/art/disc_languages.h`) and kept in `[<game>] disc_text_languages` / `disc_voice_languages`.
      A saved language the disc lacks shows the list's first entry (the default); a game not checked since this was added shows a

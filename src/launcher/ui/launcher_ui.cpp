@@ -4095,10 +4095,9 @@ std::string LauncherLanguageLabel(const LauncherConfig& config, const GameInfo& 
 
 std::string LauncherVoiceLabel(const LauncherConfig& config, const GameInfo& game)
 {
-    const bool giants = game.id == std::string_view("giants");
-    std::string code = SettingGet(config, game.id, "voice_language", giants ? "" : "en");
+    std::string code = SettingGet(config, game.id, "voice_language", "");
     if (code.empty())
-        return LauncherLanguageLabel(config, game); // Giants' voices follow the text
+        return LauncherLanguageLabel(config, game); // the voices follow the text
     for (const Choice& choice : AllLanguageChoices)
         if (code == choice.value)
             return Tr(choice.label);

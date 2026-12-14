@@ -64,10 +64,11 @@ struct GameLaunch
 // the languages the disc holds, an older build's folders (docs/settings.md).
 GameLaunch PrepareGameLaunch(
     const GameInfo& game, LauncherConfig& config, const std::string& configPath, const std::string& installed);
-// The language code a game is started in, for its text (firstHeld) or its voices: the one saved, else the launcher's own
-// when the disc holds it; one the disc lacks becomes the disc's first (text) or nothing (voices). Empty: the game's default.
+// The language code a game is started in, for its text (firstHeld) or its voices: the one saved, else `unsaved` (the
+// launcher's own for the text, the text's for the voices) when the disc holds it; one the disc lacks becomes the disc's
+// first (text) or nothing (voices). Empty: the game's default.
 std::string GameLanguageToPass(
-    std::string saved, const std::vector<std::string>& held, bool firstHeld, std::string_view launcherLanguage);
+    std::string saved, const std::vector<std::string>& held, bool firstHeld, std::string_view unsaved);
 
 // The game's exit code when Direct3D 12 showed nothing on this PC (Windows): it wrote gpu_backend=vulkan and asks to be
 // started again; GameSession does it once, with ARKEYAN_GPU_BACKEND=vulkan (docs/launcher_ui.md, "A game running").

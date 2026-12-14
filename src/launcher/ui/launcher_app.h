@@ -129,8 +129,7 @@ namespace launcher_ui
     inline constexpr Choice LanguageChoices[] = { { "en", "English" }, { "fr", "Français" }, { "de", "Deutsch" },
         { "es", "Español" }, { "it", "Italiano" }, { "nl", "Nederlands" }, { "sv", "Svenska" }, { "no", "Norsk" },
         { "da", "Dansk" }, { "fi", "Suomi" } };
-    // Giants' disc has twelve text and voice languages: Spanish twice (Spain, Latin America) and Portuguese. Its voices follow the
-    // text unless one is chosen (an empty voice_language).
+    // Giants' disc has twelve text and voice languages: Spanish twice (Spain, Latin America) and Portuguese.
     inline constexpr Choice GiantsLanguageChoices[] = { { "en", "English" }, { "fr", "Français" }, { "de", "Deutsch" },
         { "es", "Español" }, { "es-419", "Español (Latinoamérica)" }, { "it", "Italiano" }, { "nl", "Nederlands" },
         { "pt", "Português" }, { "sv", "Svenska" }, { "no", "Norsk" }, { "da", "Dansk" }, { "fi", "Suomi" } };
@@ -142,10 +141,8 @@ namespace launcher_ui
         { "pt", "Português" }, { "sv", "Svenska" }, { "no", "Norsk" }, { "da", "Dansk" }, { "fi", "Suomi" },
         { "pl", "Polski" }, { "ru", N_("Russian") }, { "cs", "Čeština" }, { "hu", "Magyar" }, { "tr", "Türkçe" },
         { "el", N_("Greek") }, { "ja", N_("Japanese") }, { "ko", N_("Korean") }, { "zh", N_("Chinese") } };
-    inline constexpr Choice GiantsVoiceChoices[] = { { "", N_("Same as text") }, { "en", "English" },
-        { "fr", "Français" }, { "de", "Deutsch" }, { "es", "Español" }, { "es-419", "Español (Latinoamérica)" },
-        { "it", "Italiano" }, { "nl", "Nederlands" }, { "pt", "Português" }, { "sv", "Svenska" }, { "no", "Norsk" },
-        { "da", "Dansk" }, { "fi", "Suomi" } };
+    // An empty voice_language: the voices follow the text (GameLanguageToPass).
+    inline constexpr Choice SameAsText{ "", N_("Same as text") };
 
     inline int ChoiceIndex(std::span<const Choice> choices, const std::string& value, int fallback)
     {
@@ -172,7 +169,7 @@ namespace launcher_ui
     // A game's text (`voice` false) or voice language choices: those its disc holds (stored at the last disc check), else a short list
     // (a game checked before this was stored: Swap Force's was English and French, Trap Team's is English, the one language every disc
     // of it can hold). Swap Force and Trap Team name any language of AllLanguageChoices, the discs differing by release. The choice
-    // shown when the saved one is not among them is the first, the game's default.
+    // shown when the saved one is not among them is the first, the game's default ("Same as text" for voices).
     inline std::vector<Choice> GameLanguageChoices(const LauncherConfig& config, std::string_view game, bool voice)
     {
         const art::DiscLanguages onDisc = StoredDiscLanguages(config, game);
@@ -187,11 +184,13 @@ namespace launcher_ui
         if (game == "swapforce" || game == "trapteam" || game == "superchargers" || game == "imaginators")
             all = AllLanguageChoices;
         else if (game == "giants")
-            all = voice ? std::span<const Choice>(GiantsVoiceChoices) : std::span<const Choice>(GiantsLanguageChoices);
+            all = GiantsLanguageChoices;
         const std::vector<std::string>& held = voice ? onDisc.voice : onDisc.text;
         std::vector<Choice> shown = ChoicesOnDisc(all, held.empty() ? fewer : held);
         if (shown.empty()) // a stored list of codes the launcher does not know: as if it were not stored
             shown = ChoicesOnDisc(all, fewer);
+        if (voice && game != "trapteam") // Trap Team has one choice for both
+            shown.insert(shown.begin(), SameAsText);
         return shown;
     }
 

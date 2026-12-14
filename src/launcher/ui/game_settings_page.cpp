@@ -516,7 +516,7 @@ namespace launcher_ui
         {
             ui::SettingRow(Tr(strings::GameVoices), Tr(strings::GameVoicesHint));
             const std::vector<Choice> voice = GameLanguageChoices(m_config, m_s->game.id, true);
-            SettingSelect("##voice", m_s->game.id, "voice_language", voice, fallback(voice));
+            SettingSelect("##voice", m_s->game.id, "voice_language", voice, 0);
         }
         ui::EndSettings();
     }

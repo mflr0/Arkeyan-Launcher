@@ -4578,8 +4578,10 @@ static int RunChecks(int argc, char** argv)
     EXPECT(LauncherVoiceLabel(helperConfig, game) == "Svenska");
     helperConfig["ssa"]["language"] = "pt-BR";
     EXPECT(LauncherLanguageLabel(helperConfig, game) == "pt-BR");
-    helperConfig["ssa"]["language"].clear();
+    helperConfig["ssa"]["language"] = "fr";
     helperConfig["ssa"]["voice_language"].clear();
+    EXPECT(LauncherVoiceLabel(helperConfig, game) == "Français"); // nothing chosen: the voices follow the text
+    helperConfig["ssa"]["language"].clear();
     // Giants: twelve languages on its disc; its voices follow the text until one is chosen.
     const GameInfo& giantsGame = *FindGame("giants");
     EXPECT(LauncherVoiceLabel(helperConfig, giantsGame) == "English");
@@ -4591,12 +4593,9 @@ static int RunChecks(int argc, char** argv)
     helperConfig["giants"]["language"].clear();
     helperConfig["giants"]["voice_language"].clear();
     const char* const giantsCodes[] = { "en", "fr", "de", "es", "es-419", "it", "nl", "pt", "sv", "no", "da", "fi" };
-    EXPECT(std::size(launcher_ui::GiantsLanguageChoices) == std::size(giantsCodes) &&
-           std::size(launcher_ui::GiantsVoiceChoices) == std::size(giantsCodes) + 1);
+    EXPECT(std::size(launcher_ui::GiantsLanguageChoices) == std::size(giantsCodes));
     for (size_t i = 0; i < std::size(giantsCodes); i++)
-        EXPECT(std::string(launcher_ui::GiantsLanguageChoices[i].value) == giantsCodes[i] &&
-               std::string(launcher_ui::GiantsVoiceChoices[i + 1].value) == giantsCodes[i]);
-    EXPECT(std::string(launcher_ui::GiantsVoiceChoices[0].value).empty());
+        EXPECT(std::string(launcher_ui::GiantsLanguageChoices[i].value) == giantsCodes[i]);
     // Widescreen: the values the game reads for [video] aspect, auto first (the default).
     const char* const aspectValues[] = { "auto", "fill", "16:9" };
     EXPECT(std::size(launcher_ui::AspectChoices) == std::size(aspectValues));
