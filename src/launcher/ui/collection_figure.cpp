@@ -526,8 +526,177 @@ namespace launcher_ui
             m_editOther = m_editOtherBase = card.second->stats;
         snprintf(m_nickname, sizeof(m_nickname), "%s", figures::NicknameUtf8(f.stats).c_str());
         snprintf(m_label, sizeof(m_label), "%s", f.label.c_str());
+        m_crystal = m_crystalBase = {};
+        m_crystalType = f.type;
+        m_crystalAdvanced = false;
+        m_crystalParts.clear();
+        if (IsCrystal(f) && collection::ReadCrystal(f.path, m_crystalBase) != figures::AreaState::Damaged)
+        {
+            m_crystal = m_crystalBase;
+            if (!m_crystal.hasRecipe)
+            {
+                figures::DefaultCreation(m_crystal); // written only if Save is chosen on the Advanced tab
+                m_crystalAdvanced = true;
+            }
+        }
+        snprintf(m_crystalName, sizeof(m_crystalName), "%s", m_crystal.name.c_str());
         m_editing = true;
         m_confirm.clear();
+    }
+
+    bool CollectionPage::IsCrystal(const Figure& f)
+    {
+        return f.toy != nullptr && f.toy->category == collection::Category::CreationCrystal;
+    }
+
+    // A creation crystal's Stats tab: like a Skylander's (name, level, experience, gold; its upgrades below) once it has
+    // a creation. A blank one is made in the Advanced tab first.
+    void CollectionPage::DrawCrystalStats()
+    {
+        figures::CrystalStats& c = m_crystal;
+        const bool made = m_crystalBase.hasRecipe;
+        ui::TextFieldOptions digits;
+        digits.flags = ImGuiInputTextFlags_CallbackCharFilter;
+        digits.callback = DigitsOnly;
+        if (!made)
+            ui::SettingRow(Tr("Blank crystal"), Tr("Make its creation in Advanced first"));
+        else
+        {
+            ui::SettingRow(Tr("Creation's name"), Tr("Up to 31 letters, as the game writes it"));
+            if (ui::TextField("##crystalname", m_crystalName, sizeof(m_crystalName)))
+            {
+                c.name.clear();
+                for (const char* at = m_crystalName; *at != 0; at++)
+                    c.name += char(std::toupper(static_cast<unsigned char>(*at)));
+            }
+            int level = figures::CrystalLevel(c.experience);
+            ui::SettingRow(Tr("Level"), Tf("1 to {}", figures::MaxCrystalLevel).c_str());
+            if (ui::Slider("##crystallevel", &level, 1, figures::MaxCrystalLevel))
+                c.experience = figures::CrystalLevelExperience(level);
+            ui::SettingRow(Tr("Experience"), Tf("0 to {}", ui::FormatNumber(figures::MaxCrystalExperience)).c_str());
+            char experience[12];
+            snprintf(experience, sizeof experience, "%u", unsigned(c.experience));
+            if (ui::TextField("##crystalxp", experience, sizeof experience, digits))
+                c.experience = uint32_t(NumberFromText(experience, figures::MaxCrystalExperience));
+            ui::SettingRow(Tr("Gold"), Tf("0 to {}", ui::FormatNumber(figures::MaxGold)).c_str());
+            char gold[8];
+            snprintf(gold, sizeof gold, "%u", unsigned(c.gold));
+            if (ui::TextField("##crystalgold", gold, sizeof gold, digits))
+                c.gold = GoldFromText(gold);
+        }
+    }
+
+    // A creation crystal's Advanced tab: the class, the element (a crystal made here only) and the parts.
+    void CollectionPage::DrawCrystalAdvanced(const Figure& f)
+    {
+        figures::CrystalStats& c = m_crystal;
+        const bool french = i18n::Current() == "fr";
+        auto classIcon = [&](int battleClass) {
+            const FigureIconTexture* icon = TypeIcon(nullptr, battleClass);
+            return icon != nullptr && icon->texture != nullptr ? Ref(icon->texture) : ImTextureRef();
+        };
+        ui::SettingRow(Tr("Class"));
+        ui::SelectOptions classOptions;
+        classOptions.picture = classIcon(c.battleClass);
+        if (ui::BeginSelect("##crystalclass", collection::BattleClassText(c.battleClass, french).c_str(), classOptions))
+        {
+            for (int battleClass = 1; battleClass <= 10; battleClass++)
+                if (ui::SelectOption(
+                        fmt::format("{}##class{}", collection::BattleClassText(battleClass, french), battleClass)
+                            .c_str(),
+                        c.battleClass == battleClass, false, classIcon(battleClass)))
+                    figures::SetCrystalClass(c, battleClass);
+            ui::EndSelect();
+        }
+        // A real crystal's element is its toy's; one made here can change it (a new tag of the other element).
+        const bool real = !f.missingSignature;
+        auto elementName = [](uint16_t type) {
+            const collection::Toy* toy = collection::Catalogue::Get().Find(type);
+            return toy != nullptr ? toy->name : std::to_string(type);
+        };
+        ui::SettingRow(Tr("Element"), real ? Tr("A real crystal keeps its element") : nullptr);
+        ui::SelectOptions elementOptions;
+        elementOptions.disabled = real;
+        if (ui::BeginSelect("##crystalelement", elementName(m_crystalType).c_str(), elementOptions))
+        {
+            for (uint16_t type = figures::FirstCrystalType; type <= figures::LastCrystalType; type++)
+                if (ui::SelectOption(
+                        fmt::format("{}##element{}", elementName(type), type).c_str(), m_crystalType == type))
+                    m_crystalType = type;
+            ui::EndSelect();
+        }
+        // A part with names (gear, body, powers, voice...) is a list; a shape or a colour, or a part the disc did not
+        // name, a slider.
+        const int classParam = figures::CrystalParamIndex("Class");
+        for (size_t i = 0; i < figures::CrystalParamCount; i++)
+        {
+            if (int(i) == classParam)
+                continue; // the Class list above
+            const figures::CrystalParam& p = figures::CrystalParams()[i];
+            const figures::CrystalParamRange r = figures::CrystalParamValues(i, c.battleClass);
+            const uint16_t none = uint16_t((1u << p.bits) - 1);
+            const bool isNone = r.none && c.creation[i] == none;
+            std::vector<std::pair<uint16_t, std::string>>* named = nullptr;
+            if (p.kind != figures::CrystalParamKind::Shape && p.kind != figures::CrystalParamKind::Colour)
+            {
+                auto [found, added] = m_crystalParts.try_emplace(i);
+                if (added)
+                    for (int v = 0; v < figures::CrystalParamValues(i, 1).count; v++)
+                        if (std::string name = collection::PartName(m_model.gameId, p.min + v, i18n::Current());
+                            !name.empty())
+                            found->second.emplace_back(uint16_t(v), std::move(name));
+                if (!found->second.empty())
+                    named = &found->second;
+            }
+            if (named == nullptr)
+            {
+                int at = isNone ? r.count : std::clamp(int(c.creation[i]) - r.first, 0, r.count - 1);
+                ui::SettingRow(p.name, isNone ? Tr("None") : nullptr);
+                if (ui::Slider(fmt::format("##crystalpart{}", i).c_str(), &at, 0, r.count - (r.none ? 0 : 1)))
+                    c.creation[i] = uint16_t(at == r.count ? none : r.first + at);
+                continue;
+            }
+            auto nameOf = [&](uint16_t stored) {
+                for (const auto& [value, name] : *named)
+                    if (value == stored)
+                        return name;
+                return std::to_string(p.min + stored);
+            };
+            ui::SettingRow(p.name);
+            if (ui::BeginSelect(
+                    fmt::format("##crystalpart{}", i).c_str(), isNone ? Tr("None") : nameOf(c.creation[i]).c_str()))
+            {
+                if (r.none && ui::SelectOption(fmt::format("{}##none{}", Tr("None"), i).c_str(), isNone))
+                    c.creation[i] = none;
+                for (const auto& [value, name] : *named)
+                    if (value >= r.first && value < r.first + r.count &&
+                        ui::SelectOption(
+                            fmt::format("{}##part{}", name, value).c_str(), !isNone && c.creation[i] == value))
+                        c.creation[i] = value;
+                ui::EndSelect();
+            }
+        }
+    }
+
+    // Writes the crystal's edit when something changed; a blank one gets its first creation only with Advanced open.
+    bool CollectionPage::SaveCrystal(const Figure& f, std::string* error)
+    {
+        const figures::CrystalStats& c = m_crystal;
+        const figures::CrystalStats& base = m_crystalBase;
+        const bool changed = base.hasRecipe
+                                 ? c.name != base.name || c.experience != base.experience || c.gold != base.gold ||
+                                       c.upgrades != base.upgrades || c.battleClass != base.battleClass ||
+                                       c.creation != base.creation || m_crystalType != f.type
+                                 : m_crystalAdvanced;
+        if (!changed)
+            return true;
+        if (m_crystalType != f.type)
+        {
+            const collection::Toy* toy = collection::Catalogue::Get().Find(m_crystalType);
+            const uint16_t shape = toy != nullptr && !toy->variants.empty() ? toy->variants.front().id : 0;
+            return collection::ReplaceDump(f.path, figures::CreateCrystal(m_crystalType, shape, c), error);
+        }
+        return collection::WriteCrystal(f.path, c, error);
     }
 
     void CollectionPage::EditBottom(bool bottom)
@@ -935,7 +1104,6 @@ namespace launcher_ui
         ImGui::SameLine(0, ui::space::XS);
         if (ui::Button(Tr("None"), small))
             setBits(collection::NoUpgrades(table, bits));
-        ImDrawList* draw = ImGui::GetWindowDrawList();
         const int chosen = collection::ChosenPath(bits);
         for (collection::UpgradePath path : collection::UpgradeGroups(table))
         {
@@ -950,36 +1118,77 @@ namespace launcher_ui
                 const collection::Upgrade& upgrade = table.upgrades[i];
                 if (upgrade.path != path)
                     continue;
-                bool bought = collection::UpgradeBought(table, bits, upgrade);
-                const bool greyed = collection::UpgradeGreyed(table, bits, upgrade);
-                const std::string price = upgrade.price > 0 ? Tf("{} gold", ui::FormatNumber(upgrade.price)) : "";
-                ui::PushText(ui::TextStyle::Caption);
-                const float priceW = price.empty() ? 0 : ImGui::CalcTextSize(price.c_str()).x;
-                ui::PopText();
-                const float width = ImGui::GetContentRegionAvail().x;
-                const ImVec2 at = ImGui::GetCursorScreenPos();
-                ui::PushText(ui::TextStyle::Body);
-                const std::string name = ui::Ellipsize(UpgradeTitle(table, upgrade, language).c_str(),
-                    width - ui::height::Mark - 3 * ui::space::S - priceW);
-                ui::PopText();
-                if (greyed)
-                    ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ui::DisabledAlpha); // the other path's: it still toggles
-                if (ui::Checkbox((name + "##upgrade" + std::to_string(i)).c_str(), &bought))
+                // The other path's is greyed: it still toggles.
+                if (UpgradeRow(UpgradeTitle(table, upgrade, language),
+                        collection::UpgradeLine(upgrade.description, language), upgrade.price,
+                        collection::UpgradeBought(table, bits, upgrade),
+                        collection::UpgradeGreyed(table, bits, upgrade), "##upgrade" + std::to_string(i)))
                     setBits(collection::ToggleUpgrade(table, bits, upgrade));
-                const float below = ImGui::GetCursorScreenPos().y;
-                if (!price.empty())
-                    PutText(draw, ImVec2(at.x + width - priceW, at.y + (ui::height::Mark - ui::type::Caption) / 2),
-                        ui::TextStyle::Caption, false, bought ? ui::color::Info : ui::color::Dim, price, priceW);
-                if (std::string line = collection::UpgradeLine(upgrade.description, language); !line.empty())
-                {
-                    ImGui::SetCursorScreenPos(ImVec2(at.x + ui::height::Mark + ui::space::S, below - ui::space::XXS));
-                    ui::Text(
-                        ui::TextStyle::Caption, line.c_str(), ui::color::Dim, width - ui::height::Mark - ui::space::S);
-                }
-                if (greyed)
-                    ImGui::PopStyleVar();
-                ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetCursorScreenPos().y));
-                ImGui::Dummy(ImVec2(0, ui::space::XXS));
+            }
+        }
+    }
+
+    // One upgrade of an Edit list: its box, its name, its price at the right, its description under it. True: toggled.
+    bool CollectionPage::UpgradeRow(const std::string& title, const std::string& description, int gold, bool bought,
+        bool greyed, const std::string& id)
+    {
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        const std::string price = gold > 0 ? Tf("{} gold", ui::FormatNumber(gold)) : "";
+        ui::PushText(ui::TextStyle::Caption);
+        const float priceW = price.empty() ? 0 : ImGui::CalcTextSize(price.c_str()).x;
+        ui::PopText();
+        const float width = ImGui::GetContentRegionAvail().x;
+        const ImVec2 at = ImGui::GetCursorScreenPos();
+        ui::PushText(ui::TextStyle::Body);
+        const std::string name = ui::Ellipsize(title.c_str(), width - ui::height::Mark - 3 * ui::space::S - priceW);
+        ui::PopText();
+        if (greyed)
+            ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ui::DisabledAlpha);
+        const bool toggled = ui::Checkbox((name + id).c_str(), &bought);
+        const float below = ImGui::GetCursorScreenPos().y;
+        if (!price.empty())
+            PutText(draw, ImVec2(at.x + width - priceW, at.y + (ui::height::Mark - ui::type::Caption) / 2),
+                ui::TextStyle::Caption, false, bought ? ui::color::Info : ui::color::Dim, price, priceW);
+        if (!description.empty())
+        {
+            ImGui::SetCursorScreenPos(ImVec2(at.x + ui::height::Mark + ui::space::S, below - ui::space::XXS));
+            ui::Text(
+                ui::TextStyle::Caption, description.c_str(), ui::color::Dim, width - ui::height::Mark - ui::space::S);
+        }
+        if (greyed)
+            ImGui::PopStyleVar();
+        ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetCursorScreenPos().y));
+        ImGui::Dummy(ImVec2(0, ui::space::XXS));
+        return toggled;
+    }
+
+    // A creation crystal's upgrades, as a Skylander's list: one group per part of its class's tree.
+    void CollectionPage::DrawCrystalUpgrades()
+    {
+        figures::CrystalStats& c = m_crystal;
+        ui::SectionHeader(
+            Tr("Upgrades"), Tf("{} of {}", std::popcount(unsigned(c.upgrades)), figures::CrystalUpgradeCount).c_str());
+        ui::ButtonOptions small;
+        small.size = ui::Size::Small;
+        if (ui::Button(Tr("All"), small))
+            c.upgrades = figures::CrystalUpgradeMask;
+        ImGui::SameLine(0, ui::space::XS);
+        if (ui::Button(Tr("None"), small))
+            c.upgrades = 0;
+        const char* const groups[] = { Tr("Elemental attack"), Tr("Primary attack"), Tr("Specialist attack"),
+            Tr("Soul Gem") };
+        for (size_t g = 0; g < figures::CrystalUpgradeGroups.size(); g++)
+        {
+            const figures::CrystalUpgradeGroup& group = figures::CrystalUpgradeGroups[g];
+            ImGui::Dummy(ImVec2(0, ui::space::XXS));
+            ui::Text(ui::TextStyle::Body, groups[g], ui::color::Info, 0, true);
+            for (int i = 0; i < group.count; i++)
+            {
+                const int bit = group.firstBit + i;
+                const std::string title = group.count > 1 ? Tf("Upgrade {}", i + 1) : std::string(groups[g]);
+                if (UpgradeRow(title, {}, bit == 10 ? 0 : group.price, (c.upgrades >> bit & 1) != 0, false,
+                        "##crystalup" + std::to_string(bit))) // the specialist's fifth has no price
+                    c.upgrades ^= uint16_t(1u << bit);
             }
         }
     }
@@ -996,6 +1205,18 @@ namespace launcher_ui
             int half = m_editBottom ? 1 : 0;
             if (ui::Segmented("##edithalf", halves, &half, 0, bottom->state == figures::AreaState::Damaged))
                 EditBottom(half == 1);
+            ImGui::Dummy(ImVec2(0, ui::space::XS));
+        }
+        const bool crystal = IsCrystal(figure) && figure.state != figures::AreaState::Damaged;
+        if (crystal)
+        {
+            const char* const tabs[] = { Tr("Stats"), Tr("Advanced") };
+            int tab = m_crystalAdvanced ? 1 : 0;
+            if (ui::Segmented("##crystaltab", tabs, &tab))
+            {
+                m_crystalAdvanced = tab == 1;
+                m_sheetTop = true; // each tab opens at its top
+            }
             ImGui::Dummy(ImVec2(0, ui::space::XS));
         }
         const Figure& f = m_editBottom ? *bottom : figure;
@@ -1019,7 +1240,9 @@ namespace launcher_ui
         ImGui::SetScrollX(0.0f);
         if (!pairedBottom && ui::BeginSettings("##edit"))
         {
-            if (!pairedBottom)
+            if (crystal && m_crystalAdvanced)
+                DrawCrystalAdvanced(f);
+            else
             {
                 ui::SettingRow(Tr("Name in the lists"), Tr("Empty: the toy's name"));
                 ui::TextFieldOptions nameOptions;
@@ -1144,8 +1367,12 @@ namespace launcher_ui
                 ui::SettingRow(Tr("Nickname"), Tr("The name the game shows, up to 16 characters"));
                 ui::TextField("##nick", m_nickname, sizeof(m_nickname));
             }
+            if (crystal && !m_crystalAdvanced)
+                DrawCrystalStats();
             ui::EndSettings();
         }
+        if (crystal && !m_crystalAdvanced && m_crystalBase.hasRecipe)
+            DrawCrystalUpgrades();
         if (figures::IsVehicleType(f.type) && f.state == figures::AreaState::Blank)
             ui::Text(ui::TextStyle::Caption, Tr("Drive it once in the game to edit its gearbits and upgrades."),
                 ui::color::Dim);
@@ -1190,6 +1417,8 @@ namespace launcher_ui
                 saved = saveStats(
                     *bottom, bottomBase, m_editBottom ? m_edit : m_editOther, figures::NicknameUtf8(bottomBase));
             }
+            if (saved && IsCrystal(figure) && figure.state != figures::AreaState::Damaged)
+                saved = SaveCrystal(figure, &error);
             if (saved && trap && m_edit.villain != 0 &&
                 (m_edit.villain != m_editBase.villain || m_edit.villainEvolved != m_editBase.villainEvolved))
                 saved = collection::SetTrapVillain(f.path, uint8_t(m_edit.villain), m_edit.villainEvolved, &error);

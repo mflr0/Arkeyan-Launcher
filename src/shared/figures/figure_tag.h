@@ -192,7 +192,8 @@ namespace figures
     // (A from block 8, B from 36, packed without trailers), the trap's three checksums except that 0x0A covers 16 blocks
     // (0x40-0x13F): the last packed block (physical 34 and 62) is part of the factory signature with blocks 2 and 4,
     // never written. Packed offsets:
-    //   0x00 experience (24 bits), 0x03 gold, 0x05 play time (s), 0x09 sequence, 0x20-0x3F name (8-bit, zero ended),
+    //   0x00 experience (24 bits), 0x03 gold, 0x05 play time (s), 0x09 sequence, 0x10 (24 bits) the upgrades in bits
+    //   0-13 and the game's own counts above [V: the game's crystal reader and writer], 0x20-0x3F name (8-bit, zero ended),
     //   0x40 last placed, 0x50 created (dates as the first area's), 0x60-0x6F and 0x70 = 0x30 [?, kept],
     //   0x78 the recipe format's hash (LE32 0x458D186A), 0x7C the creation: CrystalParams() in order, each the value
     //   minus its minimum on `bits` bits, least significant bit first, 547 bits [V: the disc's GlobalCYOSParams.igz and
@@ -225,10 +226,24 @@ namespace figures
     // Index of a parameter by its name ("Class", "head", "Head Skin Primary"), -1 if none.
     int CrystalParamIndex(const char* name);
 
+    // A creation's upgrades, one bit each in the order of its class's upgrade tree (the game numbers them from bit 0,
+    // a Skylander's from bit 2) [V: the game's bit assignment; the same tree in the ten classes' data on the disc]: the
+    // elemental attack's four (1000 gold each), the primary attack's two (700), the specialist's four (2000) and a fifth
+    // with no price, the Soul Gem (4000).
+    struct CrystalUpgradeGroup
+    {
+        int firstBit, count, price;
+    };
+    constexpr std::array<CrystalUpgradeGroup, 4> CrystalUpgradeGroups{ { { 0, 4, 1000 }, { 4, 2, 700 }, { 6, 5, 2000 },
+        { 11, 1, 4000 } } }; // the specialist's fifth: price 0
+    constexpr int CrystalUpgradeCount = 12;
+    constexpr uint16_t CrystalUpgradeMask = (1u << CrystalUpgradeCount) - 1;
+
     struct CrystalStats
     {
         uint32_t experience = 0;
         uint16_t gold = 0;
+        uint16_t upgrades = 0; // CrystalUpgradeGroups' bits
         uint32_t playSeconds = 0;
         uint8_t sequence = 0;
         std::string name; // as stored: 8-bit characters, at most 31
@@ -237,6 +252,20 @@ namespace figures
         bool hasRecipe = false; // the recipe format's hash is there: `creation` holds the stored values
         std::array<uint16_t, CrystalParamCount> creation{}; // stored values (id - min), CrystalParams() order
     };
+
+    // A creation's class and the powers the game numbers by class (the made crystals of the dumps: the primary power is
+    // the class's base + 0 or 1, the tertiary its base + 0 to 3) [V]; the powers keep their choice.
+    void SetCrystalClass(CrystalStats& stats, int battleClass);
+    // The stored values a parameter may take: `first` to `first + count - 1`, then "none" (all ones) when `none` (a gear or
+    // body part). The class is 1-10; a class's primary and tertiary powers are its own two and four.
+    struct CrystalParamRange
+    {
+        int first, count;
+        bool none;
+    };
+    CrystalParamRange CrystalParamValues(size_t param, int battleClass);
+    // A blank crystal's first creation: no gear, mid sliders, one colour, a body seen on made crystals, a Knight.
+    void DefaultCreation(CrystalStats& stats);
 
     // "Knight", "Bowslinger", "Quickshot", "Ninja", "Brawler", "Smasher", "Sorcerer", "Swashbuckler", "Sentinel",
     // "Bazooker" for 1-10 [V: 55 made crystals of the dumps, named by class]; empty otherwise.

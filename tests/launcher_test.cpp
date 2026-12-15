@@ -592,8 +592,19 @@ namespace
             creation.battleClass = 7;
             collection::Figure crystal;
             EXPECT(collection::WriteCrystal(made, creation) && collection::Read(made, crystal) &&
-                   collection::CardName({ &crystal, nullptr }) == "ZAPPER (Air Angel Crystal)" &&
-                   collection::Delete(made) && collection::Trash().size() == 1 &&
+                   collection::CardName({ &crystal, nullptr }) == "ZAPPER (Air Angel Crystal)");
+            // Edit like a Skylander: level, gold and upgrades saved, the creation kept.
+            figures::CrystalStats edit;
+            EXPECT(collection::ReadCrystal(made, edit) == figures::AreaState::Valid);
+            edit.experience = figures::CrystalLevelExperience(30);
+            edit.gold = 4321;
+            edit.upgrades = 0x0801; // the first elemental upgrade and the Soul Gem
+            figures::CrystalStats back;
+            EXPECT(collection::WriteCrystal(made, edit) &&
+                   collection::ReadCrystal(made, back) == figures::AreaState::Valid &&
+                   figures::CrystalLevel(back.experience) == 30 && back.gold == 4321 && back.upgrades == 0x0801 &&
+                   back.battleClass == 7 && back.name == "ZAPPER");
+            EXPECT(collection::Delete(made) && collection::Trash().size() == 1 &&
                    collection::DeleteForGood(collection::Trash().front().id));
         }
         EXPECT(!collection::Backups(gill).empty());

@@ -1602,3 +1602,15 @@ Invincible	Usårlig
 Every level open	Alle baner åbne
 Every gate open	Alle porte åbne
 Only while it is on. Your save is untouched.	Kun mens det er slået til. Dit gemte spil ændres ikke.
+Blank crystal	Tomt krystal
+Make its creation in Advanced first	Lav først skabelsen under Avanceret
+Creation's name	Skabelsens navn
+Up to 31 letters, as the game writes it	Op til 31 bogstaver, som spillet skriver det
+Advanced	Avanceret
+Class	Klasse
+A real crystal keeps its element	Et ægte krystal beholder sit element
+Stats	Statistik
+Elemental attack	Elementangreb
+Primary attack	Primært angreb
+Specialist attack	Specialistangreb
+Upgrade {}	Opgradering {}

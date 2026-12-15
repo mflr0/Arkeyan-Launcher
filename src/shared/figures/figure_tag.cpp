@@ -985,6 +985,8 @@ namespace figures
             area[1] = uint8_t(experience >> 8);
             area[2] = uint8_t(experience >> 16);
             Put16(&area[0x03], std::min(stats.gold, MaxGold));
+            area[0x10] = uint8_t(stats.upgrades & CrystalUpgradeMask);
+            area[0x11] = uint8_t((area[0x11] & 0xF0) | ((stats.upgrades & CrystalUpgradeMask) >> 8));
             Put32(&area[0x05], stats.playSeconds);
             memset(&area[0x20], 0, CrystalNameSize);
             for (size_t i = 0, n = 0; i < stats.name.size() && n < CrystalNameSize - 1; i++)
@@ -997,6 +999,56 @@ namespace figures
             if (stats.hasRecipe)
                 WriteRecipe(area, stats);
         }
+    }
+
+    static constexpr int PrimaryBase[11] = { 0, 350, 0, 300, 400, 150, 50, 450, 250, 200, 100 };
+    static constexpr int TertiaryBase[11] = { 0, 0, 24, 20, 44, 8, 40, 32, 4, 12, 28 };
+
+    CrystalParamRange CrystalParamValues(size_t param, int battleClass)
+    {
+        const CrystalParam& p = CrystalParams()[param];
+        const int none = int((1u << p.bits) - 1), cls = std::clamp(battleClass, 1, 10);
+        if (int(param) == CrystalParamIndex("Class"))
+            return { 1, 10, false };
+        if (int(param) == CrystalParamIndex("PrimaryPower"))
+            return { PrimaryBase[cls], 2, false };
+        if (int(param) == CrystalParamIndex("TertiaryPower"))
+            return { TertiaryBase[cls], 4, false };
+        const bool part = p.kind == CrystalParamKind::Gear || p.kind == CrystalParamKind::Body;
+        return { 0, std::min(p.max - p.min + 1, none), part };
+    }
+
+    void SetCrystalClass(CrystalStats& c, int battleClass)
+    {
+        battleClass = std::clamp(battleClass, 1, 10);
+        int old = c.battleClass >= 1 && c.battleClass <= 10 ? c.battleClass : 1;
+        size_t primary = size_t(CrystalParamIndex("PrimaryPower")),
+               tertiary = size_t(CrystalParamIndex("TertiaryPower"));
+        int primaryChoice = std::clamp(int(c.creation[primary]) - PrimaryBase[old], 0, 1);
+        int tertiaryChoice = std::clamp(int(c.creation[tertiary]) - TertiaryBase[old], 0, 3);
+        c.battleClass = uint8_t(battleClass);
+        c.creation[size_t(CrystalParamIndex("Class"))] = uint16_t(battleClass);
+        c.creation[primary] = uint16_t(PrimaryBase[battleClass] + primaryChoice);
+        c.creation[tertiary] = uint16_t(TertiaryBase[battleClass] + tertiaryChoice);
+    }
+
+    void DefaultCreation(CrystalStats& c)
+    {
+        // Stored values: head 18, no torso, arms 3, legs 30, tail 42.
+        c.hasRecipe = true;
+        for (size_t i = 0; i < CrystalParamCount; i++)
+        {
+            const CrystalParam& p = CrystalParams()[i];
+            uint16_t none = uint16_t((1u << p.bits) - 1);
+            c.creation[i] = p.kind == CrystalParamKind::Gear     ? none
+                            : p.kind == CrystalParamKind::Shape  ? 4
+                            : p.kind == CrystalParamKind::Colour ? 8
+                                                                 : 0;
+        }
+        for (auto [part, value] :
+            { std::pair{ "head", 18 }, { "torso", 1023 }, { "arms", 3 }, { "legs", 30 }, { "tail", 42 } })
+            c.creation[size_t(CrystalParamIndex(part))] = uint16_t(value);
+        SetCrystalClass(c, 1);
     }
 
     AreaState ReadCrystalStats(const FigureData& tag, CrystalStats& stats)
@@ -1018,6 +1070,7 @@ namespace figures
         stats.gold = Le16(&area[0x03]);
         stats.playSeconds = Le32(&area[0x05]);
         stats.sequence = area[0x09];
+        stats.upgrades = uint16_t(Le16(&area[0x10]) & CrystalUpgradeMask);
         for (size_t i = 0; i < CrystalNameSize && area[0x20 + i] != 0; i++)
             stats.name += char(area[0x20 + i]);
         stats.lastPlaced = ReadDate(&area[0x40]);
