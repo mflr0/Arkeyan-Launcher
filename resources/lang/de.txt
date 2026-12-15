@@ -1600,3 +1600,15 @@ Invincible	Unbesiegbar
 Every level open	Alle Level offen
 Every gate open	Alle Tore offen
 Only while it is on. Your save is untouched.	Nur solange es an ist. Dein Spielstand bleibt unverändert.
+Blank crystal	Leerer Kristall
+Make its creation in Advanced first	Erstelle zuerst die Kreation unter Erweitert
+Creation's name	Name der Kreation
+Up to 31 letters, as the game writes it	Bis zu 31 Buchstaben, wie das Spiel ihn schreibt
+Advanced	Erweitert
+Class	Klasse
+A real crystal keeps its element	Ein echter Kristall behält sein Element
+Stats	Werte
+Elemental attack	Elementangriff
+Primary attack	Primärangriff
+Specialist attack	Spezialistenangriff
+Upgrade {}	Verbesserung {}

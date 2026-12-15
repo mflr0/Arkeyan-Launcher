@@ -1603,3 +1603,15 @@ Invincible	Odödlig
 Every level open	Alla banor öppna
 Every gate open	Alla portar öppna
 Only while it is on. Your save is untouched.	Bara medan det är på. Ditt sparade spel ändras inte.
+Blank crystal	Tom kristall
+Make its creation in Advanced first	Gör först skapelsen under Avancerat
+Creation's name	Skapelsens namn
+Up to 31 letters, as the game writes it	Upp till 31 bokstäver, som spelet skriver det
+Advanced	Avancerat
+Class	Klass
+A real crystal keeps its element	En äkta kristall behåller sitt element
+Stats	Statistik
+Elemental attack	Elementattack
+Primary attack	Primärattack
+Specialist attack	Specialistattack
+Upgrade {}	Uppgradering {}

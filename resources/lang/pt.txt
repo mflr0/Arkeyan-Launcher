@@ -1602,3 +1602,15 @@ Invincible	Invencível
 Every level open	Todos os níveis abertos
 Every gate open	Todos os portões abertos
 Only while it is on. Your save is untouched.	Só enquanto estiver ligado. O teu jogo guardado não muda.
+Blank crystal	Cristal vazio
+Make its creation in Advanced first	Crie primeiro a criação em Avançado
+Creation's name	Nome da criação
+Up to 31 letters, as the game writes it	Até 31 letras, como o jogo escreve
+Advanced	Avançado
+Class	Classe
+A real crystal keeps its element	Um cristal real mantém o seu elemento
+Stats	Estatísticas
+Elemental attack	Ataque elemental
+Primary attack	Ataque principal
+Specialist attack	Ataque de especialista
+Upgrade {}	Melhoria {}

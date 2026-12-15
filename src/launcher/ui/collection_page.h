@@ -254,6 +254,13 @@ namespace launcher_ui
         std::string UpgradeGame(const collection::Figure& figure) const; // UpgradeTextGame for this figure
         void OpenEdit(const collection::Figure& figure);
         void EditBottom(bool bottom); // a swapper's Edit: show the bottom's pending edit, or the top's
+        static bool IsCrystal(const collection::Figure& f);
+        void DrawCrystalStats();
+        void DrawCrystalAdvanced(const collection::Figure& f);
+        void DrawCrystalUpgrades();
+        bool UpgradeRow(const std::string& title, const std::string& description, int gold, bool bought, bool greyed,
+            const std::string& id);
+        bool SaveCrystal(const collection::Figure& f, std::string* error);
         void DeleteFigure(const std::string& path);
         void DrawAdd();
         void DrawAddFilters();
@@ -445,6 +452,13 @@ namespace launcher_ui
         figures::FigureStats m_editOther;
         figures::FigureStats m_editOtherBase;
         char m_nickname[64] = {}; // 16 characters of up to 3 bytes, and the terminator
+        // A creation crystal's Edit: its own fields, the class, element and parts under Advanced.
+        figures::CrystalStats m_crystal, m_crystalBase;
+        uint16_t m_crystalType = 0; // its element; changes only on a crystal made here
+        bool m_crystalAdvanced = false;
+        char m_crystalName[32] = {};
+        // Each part's named ids (collection::PartName) by parameter, read once per Edit: stored value, name.
+        std::map<size_t, std::vector<std::pair<uint16_t, std::string>>> m_crystalParts;
         char m_label[64] = {};
         std::string m_confirm; // "reset", "delete": the question asked over the sheet
         std::string m_addGame = "ssa";

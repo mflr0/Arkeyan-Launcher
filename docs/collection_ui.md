@@ -272,6 +272,17 @@ At the first visit to the page (`CollectionPage::Open`):
   as the Toy Box sets them; only for a toy Spyro's Adventure or Giants reads, the games that have them), the nickname the game shows (16 characters at most).
   Save re-reads the figure and writes only the fields changed (a game may have played it meanwhile); a name alone
   writes no stats (and makes no backup).
+- **A creation crystal** (#711, Imaginators): its Edit has two tabs, **Stats** and **Advanced** (`ui::Segmented`, as a
+  swapper's Top / Bottom). Stats is a Skylander's Edit (`CollectionPage::DrawCrystalStats`): the name in the lists, the
+  creation's name (31 letters, in capitals as the game writes them), the level (1 to 80, the game's table), experience,
+  gold, then the Upgrades list as a Skylander's (`DrawCrystalUpgrades`, the rows of `UpgradeRow`: its count, All and None,
+  one group per part of the class's tree, elemental attack, primary attack, specialist attack, Soul Gem:
+  `figures::CrystalUpgradeGroups`, each upgrade a checkbox with its price). Advanced has the class, the element (a crystal
+  made here only: Save writes a new tag of that element, `collection::ReplaceDump`) and the 74 parts by the game's names:
+  a list of the disc's names (`collection::PartName`) for a named part, a slider for a shape or a colour; the class has its
+  icons, and the powers are the class's own (`figures::CrystalParamValues`). Each tab opens at its top.
+  A blank crystal opens on Advanced ("Make its creation in Advanced first" on Stats); Save on the Advanced tab writes its
+  first creation, else nothing. Save writes only when a crystal field changed (`collection::WriteCrystal`).
 - **A racing trophy's villains** (#256, SuperChargers' Sky, Land and Sea Trophies): the sheet's "Captured" row names the
   villains the trophy holds ("None yet"), and its Edit has one switch per villain it can capture (the catalogue's
   `racing_villains`, four each), "Captured: it races in Racing"; Save writes them (`collection::SetTrophyVillains`). In
