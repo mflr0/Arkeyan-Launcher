@@ -34,6 +34,7 @@ Jul	juil.
 Aug	août
 Check for updates	Rechercher les mises à jour
 Clear the figures	Retirer les figurines
+Take off your Skylander	Retirer votre Skylander
 Game log	Journal du jeu
 Hold to clear the caches.	Maintenez pour vider les caches.
 Logs folder	Dossier des journaux

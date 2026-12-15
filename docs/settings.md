@@ -200,19 +200,19 @@ written in `[input]` by hand reaches every game.
 | --- | --- | --- |
 | `input`, `<game>.input` | `mouse` | `1`: the mouse is used. Absent or `0`: off, and the game never hides or holds the pointer. The game's line wins. |
 | `input`, `<game>.input` | `mouse_<action>` | `Mouse Left`, `Mouse Right`, `Mouse Middle`, `Mouse 4`, `Mouse 5`, `Wheel Up`, `Wheel Down`, or `none`. Absent: the game's default (attacks only). |
-| `input` | `key_toybox`, `key_toybox_add`, `key_toybox_clear` | Open the Toy Box, add the next figure, clear the portal: F6, F7, F8 by default (Tab also opens the Toy Box while `key_toybox` is not set), or `none`: no key. Shared by the games, never per game. |
+| `input` | `key_toybox`, `key_toybox_add`, `key_toybox_clear`, `key_toybox_takeoff` | Open the Toy Box, add the next figure, clear the portal, take off only your own Skylander (the other figures stay): F6, F7, F8, F9 by default (Tab also opens the Toy Box while `key_toybox` is not set), or `none`: no key. Shared by the games, never per game. |
 
 - The mouse names share the runtime's key list (ArkeyanRuntime's `host/mouse.h`).
 - **Reset to defaults** also clears the game's `mouse_` lines and its switch.
 - The game's F3 menu has the same rows (its Commands page) and writes the same lines in the game's section; the Toy Box keys in `[input]`.
 - **Settings > Controls > All games > Toy Box keys**: click a controller picker, then press one physical button for
-  **Swap wheel**, or two different buttons in order for **Open the Toy Box**, **Add a figure**, **Clear the figures**
-  and **Game menu** (the in-game F3 menu). Escape cancels. Hold the wheel button to open the wheel; tapping it still
-  performs the game's action. Add a figure and Clear the figures work like their keys while the game plays, and show
-  a dash until set; the reset arrow beside a changed shortcut puts its default back (a dash for these two). Keyboard
+  **Swap wheel**, or two different buttons in order for **Open the Toy Box**, **Add a figure**, **Clear the figures**,
+  **Take off your Skylander** and **Game menu** (the in-game F3 menu). Escape cancels. Hold the wheel button to open the wheel; tapping it still
+  performs the game's action. Add a figure, Clear the figures and Take off your Skylander work like their keys while the game plays, and
+  show a dash until set; the reset arrow beside a changed shortcut puts its default back (a dash for these three). Keyboard
   bindings remain available beside the controller pickers.
 - These global shortcuts are `[input] pad_wheel=back`, `pad_toybox=back+y`, and `pad_menu=back+start` by default;
-  `pad_toybox_add` and `pad_toybox_clear` are `none`, and `none` turns any two-button shortcut off.
+  `pad_toybox_add`, `pad_toybox_clear` and `pad_toybox_takeoff` are `none`, and `none` turns any two-button shortcut off.
   Missing or invalid values use those defaults. Names are the same sixteen names as controller remaps; chords use `+`
   between two different names. Game sections cannot override them, and game remaps never move the physical shortcuts.
 - A shortcut is marked red when its physical button performs a game's action in any game, following that game's remaps.

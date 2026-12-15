@@ -53,7 +53,7 @@ inline void ConfigPersistenceChecks(const std::filesystem::path& scratch)
     {
         LauncherConfig pad;
         const auto bindings = ToyboxPads();
-        EXPECT(bindings.size() == 5);
+        EXPECT(bindings.size() == 6);
         const std::array<int, 2> wheel = { 9, -1 }, toybox = { 9, 3 }, menu = { 9, 8 };
         EXPECT(ToyboxPadValue(pad, bindings[0]) == wheel && ToyboxPadValue(pad, bindings[1]) == toybox &&
                ToyboxPadValue(pad, bindings[2]) == menu);
@@ -85,6 +85,7 @@ inline void ConfigPersistenceChecks(const std::filesystem::path& scratch)
             EXPECT(ToyboxPadConflict(pad, bindings[4])); // B is a game's action
             ResetToyboxPad(pad, bindings[4]);
             EXPECT(pad["input"].count("pad_toybox_clear") == 0 && ToyboxPadValue(pad, bindings[4]) == none);
+            EXPECT(std::string(bindings[5].line) == "pad_toybox_takeoff" && ToyboxPadValue(pad, bindings[5]) == none);
             const std::string portable = PortableKeys(pad, "ssa");
             EXPECT(portable.find("pad_toybox_add=") == std::string::npos);
         }

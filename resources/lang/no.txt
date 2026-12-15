@@ -195,6 +195,7 @@ Clear all	Fjern alle
 Clear caches	Tøm hurtigbuffere
 Clear search and filters	Fjern søk og filtre
 Clear the figures	Fjern figurene
+Take off your Skylander	Fjern din Skylander
 Click or turn the wheel	Klikk eller drei hjulet
 Click, then press a mouse button or turn the wheel (Escape cancels).	Klikk, og trykk deretter en museknapp eller drei hjulet (Escape avbryter).
 Select: put it on {}	Velg: sett den på {}

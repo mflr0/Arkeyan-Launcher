@@ -192,6 +192,7 @@ Clear all	Alle entfernen
 Clear caches	Caches leeren
 Clear search and filters	Suche und Filter zurücksetzen
 Clear the figures	Figuren entfernen
+Take off your Skylander	Deinen Skylander entfernen
 Click or turn the wheel	Klicken oder Rad drehen
 Click, then press a mouse button or turn the wheel (Escape cancels).	Klicke, dann drücke eine Maustaste oder drehe das Rad (Esc bricht ab).
 Select: put it on {}	Auswählen: auf {} stellen

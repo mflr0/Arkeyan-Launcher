@@ -564,10 +564,10 @@ Disclosures, Toy Box shortcuts and, first, **Keys for all games**: one settings 
 headed Keyboard and Controller (`ui::BeginSettings` with a second width), a row per shared action (its key cap, its pad button's
 list; a dash where a side has none), never dimmed. The Toy Box keys are key caps in settings rows, two columns at the
 row's right: the keyboard's and physical controller pickers named for the pad in use or chosen, else Xbox's. The rows: the
-Toy Box's three actions with a key (Open the Toy Box, Add a figure, Clear the figures), then Swap wheel and Game menu. Swap wheel
+Toy Box's four actions with a key (Open the Toy Box, Add a figure, Clear the figures, Take off your Skylander), then Swap wheel and Game menu. Swap wheel
 captures one held button; Open the Toy Box and Game menu capture two different buttons in order. Escape cancels, and
 so does 5 s without a press (restarted by the first of two buttons): with no keyboard, every button is the binding.
-Add and clear figures keep a controller dash; Game menu shows its fixed F3 key. A controller shortcut used by a game's
+Add, clear and take off keep a controller dash; Game menu shows its fixed F3 key. A controller shortcut used by a game's
 action is marked red, except the default Back/View, Back/View + Y and Back/View + Start buttons. The section ends with a
 hold Reset to defaults for the global controller buttons, rumble and shortcuts. The Controller page shows an unchanged button by its own name ("A").
 Save backups are ListRows (when, files, size) with a Danger hold "Restore" beside each; the update check's last time and the

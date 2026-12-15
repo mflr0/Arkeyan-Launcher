@@ -630,7 +630,8 @@ namespace
     }
 
     constexpr ToyboxKey Toybox[] = { { "key_toybox", N_("Open the Toy Box"), "F6" },
-        { "key_toybox_add", N_("Add a figure"), "F7" }, { "key_toybox_clear", N_("Clear the figures"), "F8" } };
+        { "key_toybox_add", N_("Add a figure"), "F7" }, { "key_toybox_clear", N_("Clear the figures"), "F8" },
+        { "key_toybox_takeoff", N_("Take off your Skylander"), "F9" } };
 }
 
 bool GameMouseOn(const LauncherConfig& config, std::string_view gameId)
@@ -737,7 +738,8 @@ namespace
     constexpr ToyboxPad PadShortcuts[] = { { "pad_wheel", N_("Swap wheel"), { 9, -1 }, 1 },
         { "pad_toybox", N_("Open the Toy Box"), { 9, 3 } }, { "pad_menu", N_("Game menu"), { 9, 8 } },
         { "pad_toybox_add", N_("Add a figure"), { -1, -1 } },
-        { "pad_toybox_clear", N_("Clear the figures"), { -1, -1 } } };
+        { "pad_toybox_clear", N_("Clear the figures"), { -1, -1 } },
+        { "pad_toybox_takeoff", N_("Take off your Skylander"), { -1, -1 } } };
 
     int PhysicalButton(std::string_view name)
     {

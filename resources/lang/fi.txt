@@ -195,6 +195,7 @@ Clear all	Tyhjennä kaikki
 Clear caches	Tyhjennä välimuistit
 Clear search and filters	Tyhjennä haku ja suodattimet
 Clear the figures	Poista hahmot
+Take off your Skylander	Poista oma Skylanderisi
 Click or turn the wheel	Klikkaa tai pyöritä rullaa
 Click, then press a mouse button or turn the wheel (Escape cancels).	Klikkaa ja paina hiiren painiketta tai pyöritä rullaa (Escape peruu).
 Select: put it on {}	Valitse: aseta paikalle {}
