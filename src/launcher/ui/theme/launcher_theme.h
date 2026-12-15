@@ -66,7 +66,6 @@ namespace LauncherTheme
     inline constexpr float SidebarW = 270;
     inline constexpr float Pad = 24;
     inline constexpr float RadiusSmall = 10, RadiusLarge = 22;
-    inline constexpr float ControllerW = 190; // the controller menu's names
 
     // Fonts: Outfit for text, Bungee for titles and buttons (both SIL OFL 1.1, resources/fonts).
     inline constexpr float TextSize = 17, TitleSize = 22;

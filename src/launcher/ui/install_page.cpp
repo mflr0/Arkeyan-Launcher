@@ -1191,7 +1191,9 @@ namespace launcher_ui
             static int settledFrames = 0;
             if (m_testBegan != 0)
             {
-                if (++settledFrames < 6 || now < m_testBegan)
+                // The page's content rises into place after a page change: measure it at rest.
+                const bool risen = m_pageShownAt == 0 || SDL_GetTicks() - m_pageShownAt >= uint64_t(ui::motion::Normal);
+                if (++settledFrames < 6 || now < m_testBegan || !risen)
                     return;
                 const Fixture& previous = fixtures[m_testStep - 1];
                 Screenshot(previous.name);

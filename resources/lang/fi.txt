@@ -27,7 +27,7 @@ Android couldn't install the game: {}	Android ei voinut asentaa peliä: {}
 ,	 
 .	,
 0 to {}	0–{}
-1 gamepad connected.	1 peliohjain kytkettynä.
+1 gamepad connected: {}.	1 peliohjain yhdistetty: {}.
 1 to {}	1–{}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Avaa Windows-suojaus ja sitten Virus- ja uhkien torjunta > Suojaushistoria.
 The name the game shows, up to 16 characters	Pelin näyttämä nimi, enintään 16 merkkiä
@@ -119,12 +119,8 @@ Builds the game on your device: about {} min, {} GB, internet needed once.	Raken
 Built for this disc.	Tehty tälle levylle.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Tehty näillä: SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit ja Bungee. MIT-lisenssi.
 Button glyphs	Painikekuvakkeet
-Automatic (one player, all devices)	Automaattinen (yksi pelaaja, kaikki laitteet)
-Keyboard only	Vain näppäimistö
-{} only	Vain {}
-Two players: keyboard P1, gamepad P2	Kaksi pelaajaa: näppäimistö P1, peliohjain P2
-Two players: gamepad P1, keyboard P2	Kaksi pelaajaa: peliohjain P1, näppäimistö P2
-Two players	Kaksi pelaajaa
+Separated	Erillinen
+Automatic: the keyboard and the first gamepad are Player 1. Separated: each keyboard or gamepad is a player of its own, in the order they press a button.	Automaattinen: näppäimistö ja ensimmäinen peliohjain ovat Pelaaja 1. Erillinen: jokainen näppäimistö tai peliohjain on oma pelaajansa, siinä järjestyksessä kuin niiden painiketta painetaan.
 CHECKING...	TARKISTETAAN...
 Caches and logs	Välimuistit ja lokit
 Caches cleared	Välimuistit tyhjennetty
@@ -758,7 +754,6 @@ Same as text	Sama kuin teksti
 Save	Tallenna
 Save as...	Tallenna nimellä...
 Saved	Tallennettu
-Saved gamepad (not connected)	Tallennettu peliohjain (ei kytketty)
 Saves	Tallennukset
 Saves and data deleted	Tallennukset ja tiedot poistettu
 Saves restored from {}	Tallennukset palautettu: {}
@@ -1071,7 +1066,7 @@ yesterday	eilen
 {} figures moved to the trash	{} hahmoa siirretty roskakoriin
 {} files	{} tiedostoa
 {} freed.	{} vapautui.
-{} gamepads connected.	{} peliohjainta kytkettynä.
+{} gamepads connected: {}.	{} peliohjainta yhdistetty: {}.
 {} gold	{} kultaa
 {} h {:02} min	{} h {:02} min
 {} has no {} for this device	{}: ei ole {} tälle laitteelle

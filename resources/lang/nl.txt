@@ -26,7 +26,7 @@ Android couldn't install the game: {}	Android kon het spel niet installeren: {}
 ,	.
 .	,
 0 to {}	0 tot {}
-1 gamepad connected.	1 gamepad aangesloten.
+1 gamepad connected: {}.	1 controller verbonden: {}.
 1 to {}	1 tot {}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Open Windows-beveiliging en ga naar Virus- en bedreigingsbeveiliging > Beveiligingsgeschiedenis.
 The name the game shows, up to 16 characters	De naam die het spel toont, maximaal 16 tekens
@@ -118,12 +118,8 @@ Builds the game on your device: about {} min, {} GB, internet needed once.	Bouwt
 Built for this disc.	Gemaakt voor deze schijf.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Gebouwd met SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit en Bungee. MIT-licentie.
 Button glyphs	Knopsymbolen
-Automatic (one player, all devices)	Automatisch (één speler, alle apparaten)
-Keyboard only	Alleen toetsenbord
-{} only	Alleen {}
-Two players: keyboard P1, gamepad P2	Twee spelers: toetsenbord S1, gamepad S2
-Two players: gamepad P1, keyboard P2	Twee spelers: gamepad S1, toetsenbord S2
-Two players	Twee spelers
+Separated	Gescheiden
+Automatic: the keyboard and the first gamepad are Player 1. Separated: each keyboard or gamepad is a player of its own, in the order they press a button.	Automatisch: het toetsenbord en de eerste controller zijn Speler 1. Gescheiden: elk toetsenbord of elke controller is een eigen speler, in de volgorde waarin ze een knop indrukken.
 CHECKING...	CONTROLEREN...
 Caches and logs	Caches en logs
 Caches cleared	Caches gewist
@@ -757,7 +753,6 @@ Same as text	Zelfde als tekst
 Save	Opslaan
 Save as...	Opslaan als...
 Saved	Opgeslagen
-Saved gamepad (not connected)	Opgeslagen gamepad (niet aangesloten)
 Saves	Savegames
 Saves and data deleted	Savegames en gegevens verwijderd
 Saves restored from {}	Savegames hersteld uit {}
@@ -1070,7 +1065,7 @@ yesterday	gisteren
 {} figures moved to the trash	{} figuren naar de prullenbak verplaatst
 {} files	{} bestanden
 {} freed.	{} vrijgemaakt.
-{} gamepads connected.	{} gamepads aangesloten.
+{} gamepads connected: {}.	{} controllers verbonden: {}.
 {} gold	{} goud
 {} h {:02} min	{} u {:02} min
 {} has no {} for this device	{} heeft geen {} voor dit apparaat

@@ -53,7 +53,7 @@ The disc image isn't there. Choose it again.	L'image disque est introuvable. Cho
 That's a folder: choose the disc image (.iso).	C'est un dossier : choisissez l'image disque (.iso).
 Not an Xbox 360 disc image, or the file is incomplete.	Ce n'est pas une image disque Xbox 360, ou le fichier est incomplet.
 ({} earlier lines in Copy log)	({} lignes précédentes dans « Copier le journal »)
-1 gamepad connected.	1 manette connectée.
+1 gamepad connected: {}.	1 manette connectée : {}.
 16:9 (with bars)	16:9 (avec bandes)
 30 (original)	30 (d'origine)
 60 (experimental)	60 (expérimental)
@@ -77,12 +77,8 @@ Automatic	Automatique
 Back	Retour
 Built for this disc.	Construit pour ce disque.
 Button glyphs	Icônes des boutons
-Automatic (one player, all devices)	Automatique (un joueur, tous les appareils)
-Keyboard only	Clavier seul
-{} only	{} seule
-Two players: keyboard P1, gamepad P2	Deux joueurs : clavier J1, manette J2
-Two players: gamepad P1, keyboard P2	Deux joueurs : manette J1, clavier J2
-Two players	Deux joueurs
+Separated	Séparé
+Automatic: the keyboard and the first gamepad are Player 1. Separated: each keyboard or gamepad is a player of its own, in the order they press a button.	Automatique : le clavier et la première manette sont le Joueur 1. Séparé : chaque clavier ou manette est un joueur à part, dans l’ordre où ils appuient sur un bouton.
 CHECKING...	VÉRIFICATION...
 Caches cleared	Caches vidés
 Can't read the disc	Disque illisible
@@ -337,7 +333,6 @@ Retry	Réessayer
 {} can't be verified, so it wasn't installed	{} ne peut pas être vérifié : rien n'a été installé
 {} points outside its GitHub release, so it wasn't installed	{} pointe en dehors de sa release GitHub : rien n'a été installé
 Save as...	Enregistrer sous...
-Saved gamepad (not connected)	Manette enregistrée (non connectée)
 Saves	Sauvegardes
 Saves and data deleted	Sauvegardes et données supprimées
 Saves restored from {}	Sauvegardes restaurées : copie du {}
@@ -495,7 +490,7 @@ nothing yet	0 octet
 {} bytes	{} octets
 {} can't be used: {}	{} inutilisables : {}
 {} elapsed	Temps écoulé : {}
-{} gamepads connected.	{} manettes connectées.
+{} gamepads connected: {}.	{} manettes connectées : {}.
 {} has no {} for this device	{} n'a pas de {} pour cet appareil
 {} is busy: try again when it is done	{} est occupé : réessayez quand il aura terminé
 {} of {}	{} sur {}

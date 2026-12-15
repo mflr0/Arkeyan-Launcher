@@ -26,7 +26,7 @@ Android couldn't install the game: {}	Android no pudo instalar el juego: {}
 ,	.
 .	,
 0 to {}	De 0 a {}
-1 gamepad connected.	1 mando conectado.
+1 gamepad connected: {}.	1 mando conectado: {}.
 1 to {}	De 1 a {}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Abre Seguridad de Windows y ve a Protección antivirus y contra amenazas > Historial de protección.
 The name the game shows, up to 16 characters	El nombre que muestra el juego, 16 caracteres como máximo
@@ -118,12 +118,8 @@ Builds the game on your device: about {} min, {} GB, internet needed once.	Crea 
 Built for this disc.	Creado para este disco.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Creado con SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit y Bungee. Licencia MIT.
 Button glyphs	Iconos de botones
-Automatic (one player, all devices)	Automático (un jugador, todos los dispositivos)
-Keyboard only	Solo teclado
-{} only	Solo {}
-Two players: keyboard P1, gamepad P2	Dos jugadores: teclado J1, mando J2
-Two players: gamepad P1, keyboard P2	Dos jugadores: mando J1, teclado J2
-Two players	Dos jugadores
+Separated	Separado
+Automatic: the keyboard and the first gamepad are Player 1. Separated: each keyboard or gamepad is a player of its own, in the order they press a button.	Automático: el teclado y el primer mando son el Jugador 1. Separado: cada teclado o mando es un jugador propio, en el orden en que pulsan un botón.
 CHECKING...	COMPROBANDO...
 Caches and logs	Cachés y registros
 Caches cleared	Cachés vaciadas
@@ -757,7 +753,6 @@ Same as text	Igual que el texto
 Save	Guardar
 Save as...	Guardar como...
 Saved	Guardado
-Saved gamepad (not connected)	Mando guardado (no conectado)
 Saves	Partidas
 Saves and data deleted	Partidas y datos borrados
 Saves restored from {}	Partidas restauradas desde {}
@@ -1070,7 +1065,7 @@ yesterday	ayer
 {} figures moved to the trash	{} figuras movidas a la papelera
 {} files	{} archivos
 {} freed.	{} liberados.
-{} gamepads connected.	{} mandos conectados.
+{} gamepads connected: {}.	{} mandos conectados: {}.
 {} gold	{} de oro
 {} h {:02} min	{} h {:02} min
 {} has no {} for this device	{} no tiene {} para este dispositivo
