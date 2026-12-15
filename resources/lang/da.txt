@@ -194,6 +194,7 @@ Clear all	Ryd alt
 Clear caches	Ryd cache
 Clear search and filters	Ryd søgning og filtre
 Clear the figures	Fjern figurerne
+Take off your Skylander	Fjern din Skylander
 Click or turn the wheel	Klik eller drej hjulet
 Click, then press a mouse button or turn the wheel (Escape cancels).	Klik, og tryk derefter på en museknap eller drej hjulet (Escape annullerer).
 Select: put it on {}	Vælg: læg den på {}

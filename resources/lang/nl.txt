@@ -194,6 +194,7 @@ Clear all	Alles wissen
 Clear caches	Caches wissen
 Clear search and filters	Zoekopdracht en filters wissen
 Clear the figures	Figuren verwijderen
+Take off your Skylander	Je Skylander verwijderen
 Click or turn the wheel	Klik of draai het wiel
 Click, then press a mouse button or turn the wheel (Escape cancels).	Klik en druk dan op een muisknop of draai het wiel (Escape annuleert).
 Select: put it on {}	Selecteren: op {} zetten

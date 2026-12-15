@@ -194,6 +194,7 @@ Clear all	Limpar tudo
 Clear caches	Limpar caches
 Clear search and filters	Limpar pesquisa e filtros
 Clear the figures	Limpar as figuras
+Take off your Skylander	Remover o teu Skylander
 Click or turn the wheel	Clica ou roda a roda
 Click, then press a mouse button or turn the wheel (Escape cancels).	Clica e carrega num botão do rato ou roda a roda (Escape cancela).
 Select: put it on {}	Selecionar: pôr em {}

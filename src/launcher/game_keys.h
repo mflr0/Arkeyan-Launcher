@@ -146,7 +146,7 @@ std::string MouseDisplayName(const std::string& name);
 std::string CapturedMouseName(int sdlButton);
 std::string CapturedWheelName(float y);
 
-// ---- The Toy Box keys: [input] key_toybox, key_toybox_add, key_toybox_clear, shared by the games ----------------------------
+// ---- The Toy Box keys: [input] key_toybox, key_toybox_add, key_toybox_clear, key_toybox_takeoff, shared by the games ----------------------------
 struct ToyboxKey
 {
     const char* line; // "key_toybox"
