@@ -27,7 +27,7 @@ Android couldn't install the game: {}	Android kunde inte installera spelet: {}
 ,	 
 .	,
 0 to {}	0 till {}
-1 gamepad connected.	1 spelkontroll ansluten.
+1 gamepad connected: {}.	1 handkontroll ansluten: {}.
 1 to {}	1 till {}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Öppna Windows Säkerhet och gå till Virus- och hotskydd > Skyddshistorik.
 The name the game shows, up to 16 characters	Namnet som spelet visar, högst 16 tecken
@@ -119,12 +119,8 @@ Builds the game on your device: about {} min, {} GB, internet needed once.	Bygge
 Built for this disc.	Byggd för den här skivan.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Byggd med SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit och Bungee. MIT-licens.
 Button glyphs	Knappsymboler
-Automatic (one player, all devices)	Automatisk (en spelare, alla enheter)
-Keyboard only	Bara tangentbord
-{} only	Bara {}
-Two players: keyboard P1, gamepad P2	Två spelare: tangentbord S1, spelkontroll S2
-Two players: gamepad P1, keyboard P2	Två spelare: spelkontroll S1, tangentbord S2
-Two players	Två spelare
+Separated	Separat
+Automatic: the keyboard and the first gamepad are Player 1. Separated: each keyboard or gamepad is a player of its own, in the order they press a button.	Automatisk: tangentbordet och den första handkontrollen är Spelare 1. Separat: varje tangentbord eller handkontroll är en egen spelare, i den ordning de trycker på en knapp.
 CHECKING...	KONTROLLERAR...
 Caches and logs	Cacheminnen och loggar
 Caches cleared	Cacheminnena är rensade
@@ -757,7 +753,6 @@ Same as text	Samma som texten
 Save	Spara
 Save as...	Spara som...
 Saved	Sparad
-Saved gamepad (not connected)	Sparad spelkontroll (inte ansluten)
 Saves	Sparfiler
 Saves and data deleted	Sparfiler och data raderade
 Saves restored from {}	Sparfiler återställda från {}
@@ -1070,7 +1065,7 @@ yesterday	igår
 {} figures moved to the trash	{} figurer flyttade till papperskorgen
 {} files	{} filer
 {} freed.	{} frigjort.
-{} gamepads connected.	{} spelkontroller anslutna.
+{} gamepads connected: {}.	{} handkontroller anslutna: {}.
 {} gold	{} guld
 {} h {:02} min	{} h {:02} min
 {} has no {} for this device	{} har ingen {} för den här enheten

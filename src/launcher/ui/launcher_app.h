@@ -93,15 +93,14 @@ namespace launcher_ui
     inline constexpr Choice GlyphChoices[] = { { "auto", N_("Automatic") }, { "xbox360", "Xbox 360" },
         { "xboxone", N_("Xbox One / Series"), "xbox" }, { "playstation", "PlayStation" }, { "nintendo", "Nintendo" },
         { "keyboard", N_("Keyboard") } };
-    // The Controller list's two-player entries: [input] device=auto with keyboard_player=player1 or player2 (the
-    // keyboard and the mouse as one player, the first gamepad as the other).
-    inline constexpr const char* TwoPlayersKeyboardFirst = "two:keyboard";
-    inline constexpr const char* TwoPlayersGamepadFirst = "two:gamepad";
-    // The Controller list, as {value, label}: "auto", "keyboard", "gamepad:<pad key>" per pad, then the two-player entries.
-    std::vector<std::pair<std::string, std::string>> DeviceChoices(const std::vector<padkey::Pad>& pads);
-    // The list's value for the saved device (as App::CurrentDevice reads it) and [input] keyboard_player.
+    // The Controller list, [input] device: Automatic (the keyboard and the first gamepad are Player 1) or Separated
+    // (each device a player of its own, in the order of their first press).
+    inline constexpr Choice DeviceChoices[] = { { "auto", N_("Automatic") }, { "separated", N_("Separated") } };
+    // The list's value for the saved [input] device and keyboard_player: "keyboard" and "gamepad" (one device,
+    // before 0.10.0) read as "auto", "auto" with keyboard_player player1 or player2 (the 0.10.0 betas' two-player
+    // entries) as "separated".
     std::string DeviceChoice(const std::string& device, const std::string& keyboardPlayer);
-    // The [input] keys a value of the list writes: a single device or Automatic plays alone (keyboard_player=shared).
+    // The [input] keys a value of the list writes; keyboard_player=shared clears a former two-player entry.
     std::vector<std::pair<std::string, std::string>> DeviceChoiceSettings(const std::string& value);
     inline constexpr Choice FilterChoices[] = { { "1", N_("Trilinear") }, { "2", N_("Anisotropic 2x") },
         { "4", N_("Anisotropic 4x") }, { "8", N_("Anisotropic 8x") }, { "16", N_("Anisotropic 16x") } };
@@ -996,7 +995,7 @@ namespace launcher_ui
         std::vector<padkey::Pad> GamepadList() const; // m_gamepads' pads, same order
         PadFamily PadFamilyNow() const; // whose button names the Keyboard tab shows (game_keys.h)
         ui::Glyphs PadGlyphs() const; // the same family as the pictures of its buttons (never the keyboard)
-        std::vector<std::pair<std::string, std::string>> DeviceOptions() const; // value, label
+        std::string GamepadsLine() const; // how many gamepads are connected, and their names
         std::string CurrentDevice() const;
         std::string DeviceLabel() const;
         void SetDevice(const std::string& value);

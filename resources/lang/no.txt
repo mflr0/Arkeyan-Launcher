@@ -27,7 +27,7 @@ Android couldn't install the game: {}	Android kunne ikke installere spillet: {}
 ,	 
 .	,
 0 to {}	0 til {}
-1 gamepad connected.	1 håndkontroll tilkoblet.
+1 gamepad connected: {}.	1 kontroller tilkoblet: {}.
 1 to {}	1 til {}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Åpne Windows-sikkerhet, og velg Virus- og trusselbeskyttelse > Beskyttelseslogg.
 The name the game shows, up to 16 characters	Navnet spillet viser, maks 16 tegn
@@ -119,12 +119,8 @@ Builds the game on your device: about {} min, {} GB, internet needed once.	Bygge
 Built for this disc.	Bygget for denne platen.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Laget med SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit og Bungee. MIT-lisensiert.
 Button glyphs	Knappesymboler
-Automatic (one player, all devices)	Automatisk (én spiller, alle enheter)
-Keyboard only	Bare tastatur
-{} only	Bare {}
-Two players: keyboard P1, gamepad P2	To spillere: tastatur S1, håndkontroll S2
-Two players: gamepad P1, keyboard P2	To spillere: håndkontroll S1, tastatur S2
-Two players	To spillere
+Separated	Atskilt
+Automatic: the keyboard and the first gamepad are Player 1. Separated: each keyboard or gamepad is a player of its own, in the order they press a button.	Automatisk: tastaturet og den første kontrolleren er Spiller 1. Atskilt: hvert tastatur eller hver kontroller er en egen spiller, i den rekkefølgen de trykker på en knapp.
 CHECKING...	KONTROLLERER...
 Caches and logs	Hurtigbuffere og logger
 Caches cleared	Hurtigbuffere tømt
@@ -757,7 +753,6 @@ Same as text	Samme som tekst
 Save	Lagre
 Save as...	Lagre som...
 Saved	Lagret
-Saved gamepad (not connected)	Lagret håndkontroll (ikke tilkoblet)
 Saves	Lagringer
 Saves and data deleted	Lagringer og data slettet
 Saves restored from {}	Lagringer gjenopprettet fra {}
@@ -1070,7 +1065,7 @@ yesterday	i går
 {} figures moved to the trash	{} figurer flyttet til papirkurven
 {} files	{} filer
 {} freed.	{} frigjort.
-{} gamepads connected.	{} håndkontroller tilkoblet.
+{} gamepads connected: {}.	{} kontrollere tilkoblet: {}.
 {} gold	{} gull
 {} h {:02} min	{} t {:02} min
 {} has no {} for this device	{} har ingen {} for denne enheten

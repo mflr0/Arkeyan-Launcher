@@ -26,7 +26,7 @@ Android couldn't install the game: {}	O Android não conseguiu instalar o jogo: 
 ,	 
 .	,
 0 to {}	0 a {}
-1 gamepad connected.	1 comando ligado.
+1 gamepad connected: {}.	1 comando ligado: {}.
 1 to {}	1 a {}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Abre a Segurança do Windows e depois Proteção contra vírus e ameaças > Histórico de proteção.
 The name the game shows, up to 16 characters	O nome que o jogo mostra, no máximo 16 carateres
@@ -118,12 +118,8 @@ Builds the game on your device: about {} min, {} GB, internet needed once.	Cria 
 Built for this disc.	Feito para este disco.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Criado com SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit e Bungee. Licença MIT.
 Button glyphs	Símbolos dos botões
-Automatic (one player, all devices)	Automático (um jogador, todos os dispositivos)
-Keyboard only	Só teclado
-{} only	Só {}
-Two players: keyboard P1, gamepad P2	Dois jogadores: teclado J1, comando J2
-Two players: gamepad P1, keyboard P2	Dois jogadores: comando J1, teclado J2
-Two players	Dois jogadores
+Separated	Separado
+Automatic: the keyboard and the first gamepad are Player 1. Separated: each keyboard or gamepad is a player of its own, in the order they press a button.	Automático: o teclado e o primeiro comando são o Jogador 1. Separado: cada teclado ou comando é um jogador próprio, pela ordem em que carregam num botão.
 CHECKING...	A VERIFICAR...
 Caches and logs	Caches e registos
 Caches cleared	Caches limpas
@@ -756,7 +752,6 @@ Same as text	Igual ao texto
 Save	Guardar
 Save as...	Guardar como...
 Saved	Guardado
-Saved gamepad (not connected)	Comando guardado (não ligado)
 Saves	Gravações
 Saves and data deleted	Gravações e dados apagados
 Saves restored from {}	Gravações restauradas de {}
@@ -1069,7 +1064,7 @@ yesterday	ontem
 {} figures moved to the trash	{} figuras enviadas para o lixo
 {} files	{} ficheiros
 {} freed.	{} libertados.
-{} gamepads connected.	{} comandos ligados.
+{} gamepads connected: {}.	{} comandos ligados: {}.
 {} gold	{} de ouro
 {} h {:02} min	{} h {:02} min
 {} has no {} for this device	{} não tem {} para este dispositivo

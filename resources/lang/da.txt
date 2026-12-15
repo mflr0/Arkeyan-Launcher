@@ -26,7 +26,7 @@ Android couldn't install the game: {}	Android kunne ikke installere spillet: {}
 ,	.
 .	,
 0 to {}	0 til {}
-1 gamepad connected.	1 gamepad tilsluttet.
+1 gamepad connected: {}.	1 controller tilsluttet: {}.
 1 to {}	1 til {}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Åbn Windows-sikkerhed, og vælg Virus- og trusselsbeskyttelse > Beskyttelseshistorik.
 The name the game shows, up to 16 characters	Navnet, spillet viser, højst 16 tegn
@@ -118,12 +118,8 @@ Builds the game on your device: about {} min, {} GB, internet needed once.	Bygge
 Built for this disc.	Bygget til denne disk.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Bygget med SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit og Bungee. MIT-licens.
 Button glyphs	Knapikoner
-Automatic (one player, all devices)	Automatisk (én spiller, alle enheder)
-Keyboard only	Kun tastatur
-{} only	Kun {}
-Two players: keyboard P1, gamepad P2	To spillere: tastatur S1, gamepad S2
-Two players: gamepad P1, keyboard P2	To spillere: gamepad S1, tastatur S2
-Two players	To spillere
+Separated	Adskilt
+Automatic: the keyboard and the first gamepad are Player 1. Separated: each keyboard or gamepad is a player of its own, in the order they press a button.	Automatisk: tastaturet og den første controller er Spiller 1. Adskilt: hvert tastatur eller hver controller er sin egen spiller, i den rækkefølge de trykker på en knap.
 CHECKING...	KONTROLLERER...
 Caches and logs	Cache og logfiler
 Caches cleared	Cache ryddet
@@ -756,7 +752,6 @@ Same as text	Samme som tekst
 Save	Gem
 Save as...	Gem som...
 Saved	Gemt
-Saved gamepad (not connected)	Gemt gamepad (ikke tilsluttet)
 Saves	Gemte spil
 Saves and data deleted	Gemte spil og data slettet
 Saves restored from {}	Gemte spil gendannet fra {}
@@ -1069,7 +1064,7 @@ yesterday	i går
 {} figures moved to the trash	{} figurer lagt i papirkurven
 {} files	{} filer
 {} freed.	{} frigjort.
-{} gamepads connected.	{} gamepads tilsluttet.
+{} gamepads connected: {}.	{} controllere tilsluttet: {}.
 {} gold	{} guld
 {} h {:02} min	{} t {:02} min.
 {} has no {} for this device	{} har ingen {} til denne enhed
