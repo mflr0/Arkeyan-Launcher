@@ -252,6 +252,13 @@ Couldn't restart: start Arkeyan Launcher again	Kunde inte starta om: starta Arke
 Couldn't restore it: 	Kunde inte återställa: 
 Couldn't restore the backup: {}	Kunde inte återställa säkerhetskopian: {}
 Couldn't save it: 	Kunde inte spara: 
+Gold bank	Guldbank
+{} gold, kept in this collection, not on the toys	{} guld, sparat i den här samlingen, inte på figurerna
+Amount	Belopp
+Deposit	Sätt in
+Withdraw	Ta ut
+Couldn't move the gold: 	Kunde inte flytta guldet: 
+ · {} gold in the bank	 · {} guld i banken
 Couldn't save the download: {}	Kunde inte spara nedladdningen: {}
 Couldn't save the name	Kunde inte spara namnet
 Couldn't save the report	Kunde inte spara rapporten

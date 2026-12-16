@@ -178,6 +178,21 @@ namespace collection
 
     // Writes progress into the dump (both areas, docs/runtime/host/figures.md). Refused while another process uses it.
     bool WriteStats(const std::string& path, const figures::FigureStats& stats, std::string* error = nullptr);
+
+    // --- The gold bank: gold moved between figures of this collection ("bank" in collection.json) -------------------------
+
+    // The bank's gold; 0 when collection.json has none or cannot be read. It belongs to this collection, not to a toy.
+    int BankGold();
+    // The most the bank holds.
+    constexpr int MaxBankGold = INT32_MAX;
+    // `amount` (1 up to the figure's gold) moved from the figure into the bank. Refused, nothing changed, for a toy
+    // without progress, a damaged dump, a dump another process uses, a collection.json that cannot be read, or an amount
+    // out of range. A failed write never loses gold: the bank is credited first and the credit taken back if the dump
+    // cannot be written.
+    bool DepositGold(const std::string& path, int amount, std::string* error = nullptr);
+    // `amount` (1 up to the bank's gold and figures::MaxGold minus the figure's) moved from the bank onto the figure. The
+    // same refusals; the dump is written first and put back if the bank cannot be debited.
+    bool WithdrawGold(const std::string& path, int amount, std::string* error = nullptr);
     // Trap Team: makes `villain` (1-46) the trap's selected villain and sets whether it is evolved, keeping the other
     // villains it holds (figures::SelectTrapVillain). Refused while another process uses the dump, or for a
     // figure that is not a readable trap.

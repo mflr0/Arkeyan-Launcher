@@ -333,6 +333,13 @@ Save, writes to the collection's dump and then to the toy.
   writes them as a character's stats, the vehicle's own bytes kept. A vehicle never driven has only its name in Edit,
   with "Drive it once in the game to edit its gearbits and upgrades." (the game writes the fields beside the gearbits
   on its first use). Its mods are not mapped. Check: `ArkeyanLauncherTest`'s `vehicle` review.
+- **The gold bank** (#726): under Gold in a Skylander's Edit, a "Gold bank" row ("600 gold, kept in this collection, not
+  on the toys"), an Amount field, Deposit and Withdraw. They act at once, not on Save (`collection::DepositGold`,
+  `WithdrawGold`; the balance is `"bank"` in `collection.json`), each greyed when the amount is out of range: at most the
+  figure's saved gold in, at most the bank's and up to 65,000 on the figure out. A toy on the real portal is then written
+  as Save writes it. Only for the collection's own figures with progress (not a room's folder, not a portal toy without
+  a copy); the Collection header adds "· 600 gold in the bank" when it holds some. Check: `ArkeyanLauncherTest`'s
+  collection checks (`bankGold`).
 - **Add a figure** (a Modal, Large): a game Select (the six games, by name), a SearchField ("Search toys"), a **Type** Select (as the bar's, led by
   "Fits <seat>" when opened from a seat's `+`). The search is the shelf's smart search (`collection::SearchMatches`,
   `AddSearchHit`) on each toy as a new figure, a swapper with its bottom, then on each of its versions: a name, an

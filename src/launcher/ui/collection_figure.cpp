@@ -542,6 +542,7 @@ namespace launcher_ui
             }
         }
         snprintf(m_crystalName, sizeof(m_crystalName), "%s", m_crystal.name.c_str());
+        m_bankAmount[0] = 0;
         m_editing = true;
         m_confirm.clear();
     }
@@ -1371,6 +1372,10 @@ namespace launcher_ui
                 snprintf(gold, sizeof gold, "%u", unsigned(m_edit.gold));
                 if (ui::TextField("##gold", gold, sizeof gold, digits))
                     m_edit.gold = GoldFromText(gold);
+                // The gold bank, in the collection's own folder only (not a room's, not a portal toy without a copy).
+                if (m_model.sourceFolder.empty() && std::any_of(m_model.figures.begin(), m_model.figures.end(),
+                                                        [&](const Figure& own) { return own.path == f.path; }))
+                    DrawGoldBank(f);
                 constexpr int MaxHeroPoints = 100;
                 ui::SettingRow(Tr("Hero points"), Tf("0 to {}", MaxHeroPoints).c_str());
                 char hero[8];
@@ -1424,6 +1429,50 @@ namespace launcher_ui
             else
                 Toast(Tr("Couldn't save it: ") + error, ui::ToastKind::Error);
         }
+    }
+
+    void CollectionPage::DrawGoldBank(const Figure& f)
+    {
+        // Gold on the dump now (m_editBase), not a value typed in the Gold field and not saved yet.
+        const int gold = int(m_editBase.gold);
+        const long long amount = NumberFromText(m_bankAmount, collection::MaxBankGold);
+        ui::SettingRow(Tr("Gold bank"),
+            Tf("{} gold, kept in this collection, not on the toys", ui::FormatNumber(m_model.bankGold)).c_str());
+        ui::TextFieldOptions digits;
+        digits.flags = ImGuiInputTextFlags_CallbackCharFilter;
+        digits.callback = DigitsOnly;
+        digits.hint = Tr("Amount");
+        ui::ButtonOptions deposit, withdraw;
+        digits.width = ImGui::GetContentRegionAvail().x - ui::ButtonWidth(Tr("Deposit"), deposit) -
+                       ui::ButtonWidth(Tr("Withdraw"), withdraw) - 2 * ui::space::S;
+        ui::TextField("##bankamount", m_bankAmount, sizeof m_bankAmount, digits);
+        ImGui::SameLine(0, ui::space::S);
+        deposit.disabled = amount < 1 || amount > gold;
+        withdraw.disabled = amount < 1 || amount > std::min<long long>(m_model.bankGold, figures::MaxGold - gold);
+        const bool in = ui::Button(Tr("Deposit"), deposit);
+        ImGui::SameLine(0, ui::space::S);
+        const bool out = ui::Button(Tr("Withdraw"), withdraw);
+        if (!in && !out)
+            return;
+        std::string error;
+        if (!(in ? collection::DepositGold(f.path, int(amount), &error)
+                 : collection::WithdrawGold(f.path, int(amount), &error)))
+        {
+            Toast(Tr("Couldn't move the gold: ") + error, ui::ToastKind::Error);
+            return;
+        }
+        Figure now;
+        if (collection::Read(f.path, now))
+            m_edit.gold = m_editBase.gold = now.stats.gold;
+        m_bankAmount[0] = 0;
+        const collection::Card card = CardOf(f);
+        const std::vector<const Figure*> halves = card.Halves();
+        if (std::any_of(
+                halves.begin(), halves.end(), [&](const Figure* half) { return PortalToyOf(half->path) != nullptr; }))
+            WriteToToys(card);
+        else
+            Toast(Tr("Saved"), ui::ToastKind::Success);
+        Reload();
     }
 
     bool CollectionPage::ApplyEdits(const Figure& figure, const Figure* bottom, std::string* error)

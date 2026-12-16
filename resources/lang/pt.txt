@@ -251,6 +251,13 @@ Couldn't restart: start Arkeyan Launcher again	Não foi possível reiniciar: ini
 Couldn't restore it: 	Não foi possível restaurar: 
 Couldn't restore the backup: {}	Não foi possível restaurar a cópia de segurança: {}
 Couldn't save it: 	Não foi possível guardar: 
+Gold bank	Banco de ouro
+{} gold, kept in this collection, not on the toys	{} de ouro, guardado nesta coleção, não nos brinquedos
+Amount	Quantia
+Deposit	Depositar
+Withdraw	Levantar
+Couldn't move the gold: 	Não foi possível mover o ouro: 
+ · {} gold in the bank	 · {} de ouro no banco
 Couldn't save the download: {}	Não foi possível guardar a transferência: {}
 Couldn't save the name	Não foi possível guardar o nome
 Couldn't save the report	Não foi possível guardar o relatório

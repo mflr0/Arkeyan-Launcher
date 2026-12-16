@@ -249,6 +249,13 @@ Couldn't restart: start Arkeyan Launcher again	Neustart fehlgeschlagen: Starte A
 Couldn't restore it: 	Wiederherstellung fehlgeschlagen: 
 Couldn't restore the backup: {}	Sicherung konnte nicht wiederhergestellt werden: {}
 Couldn't save it: 	Speichern fehlgeschlagen: 
+Gold bank	Goldbank
+{} gold, kept in this collection, not on the toys	{} Gold, in dieser Sammlung verwahrt, nicht auf den Figuren
+Amount	Betrag
+Deposit	Einzahlen
+Withdraw	Abheben
+Couldn't move the gold: 	Gold nicht verschoben: 
+ · {} gold in the bank	 · {} Gold in der Bank
 Couldn't save the download: {}	Download konnte nicht gespeichert werden: {}
 Couldn't save the name	Name konnte nicht gespeichert werden
 Couldn't save the report	Bericht konnte nicht gespeichert werden

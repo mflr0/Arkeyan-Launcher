@@ -577,6 +577,13 @@ Couldn't put it back	Remise en place impossible
 Couldn't reset it: 	Réinitialisation impossible : 
 Couldn't restore it: 	Restauration impossible : 
 Couldn't save it: 	Enregistrement impossible : 
+Gold bank	Banque d'or
+{} gold, kept in this collection, not on the toys	{} or, gardé dans cette collection, pas sur les jouets
+Amount	Montant
+Deposit	Déposer
+Withdraw	Retirer
+Couldn't move the gold: 	Impossible de déplacer l'or : 
+ · {} gold in the bank	 · {} or en banque
 Couldn't save the name	Nom non enregistré
 Couldn't write the seats for the next start	Écriture des places pour le prochain lancement impossible
 Create {}	Créer {}

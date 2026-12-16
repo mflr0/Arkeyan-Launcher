@@ -251,6 +251,13 @@ Couldn't restart: start Arkeyan Launcher again	Impossibile riavviare: riavvia Ar
 Couldn't restore it: 	Impossibile ripristinarlo: 
 Couldn't restore the backup: {}	Impossibile ripristinare il backup: {}
 Couldn't save it: 	Impossibile salvarlo: 
+Gold bank	Banca dell'oro
+{} gold, kept in this collection, not on the toys	{} oro, custodito in questa collezione, non sulle statuine
+Amount	Importo
+Deposit	Deposita
+Withdraw	Preleva
+Couldn't move the gold: 	Impossibile spostare l'oro: 
+ · {} gold in the bank	 · {} oro in banca
 Couldn't save the download: {}	Impossibile salvare il download: {}
 Couldn't save the name	Impossibile salvare il nome
 Couldn't save the report	Impossibile salvare il rapporto

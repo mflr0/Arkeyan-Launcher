@@ -252,6 +252,13 @@ Couldn't restart: start Arkeyan Launcher again	Uudelleenkäynnistys ei onnistunu
 Couldn't restore it: 	Palautus ei onnistunut: 
 Couldn't restore the backup: {}	Varmuuskopion palautus ei onnistunut: {}
 Couldn't save it: 	Tallennus ei onnistunut: 
+Gold bank	Kultapankki
+{} gold, kept in this collection, not on the toys	{} kultaa, tässä kokoelmassa, ei leluissa
+Amount	Määrä
+Deposit	Talleta
+Withdraw	Nosta
+Couldn't move the gold: 	Kullan siirto epäonnistui: 
+ · {} gold in the bank	 · {} kultaa pankissa
 Couldn't save the download: {}	Latauksen tallennus ei onnistunut: {}
 Couldn't save the name	Nimen tallennus ei onnistunut
 Couldn't save the report	Raportin tallennus ei onnistunut

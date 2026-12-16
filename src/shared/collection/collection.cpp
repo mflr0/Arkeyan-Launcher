@@ -1003,6 +1003,89 @@ namespace collection
         return SaveDump(path, tag) || Refuse(error, "cannot write the file");
     }
 
+    namespace
+    {
+        int64_t BankGoldIn(const Json& index)
+        {
+            return std::clamp<int64_t>(index["bank"]["gold"].AsInt(), 0, MaxBankGold);
+        }
+
+        // The bank changed by `delta`, read and written at once; refused when collection.json cannot be read or the
+        // balance would leave 0..MaxBankGold.
+        bool ChangeBank(int64_t delta, std::string* error)
+        {
+            bool inRange = true;
+            const bool saved = UpdateIndex([&](Json& index) {
+                const int64_t gold = BankGoldIn(index) + delta;
+                inRange = gold >= 0 && gold <= MaxBankGold;
+                if (!inRange)
+                    return;
+                Json bank = index["bank"].IsObject() ? index["bank"] : Json::Object();
+                bank.Set("gold", gold);
+                index.Set("bank", std::move(bank));
+            });
+            if (!saved)
+                return Refuse(error, "cannot write collection.json");
+            return inRange || Refuse(error, "the bank cannot hold that");
+        }
+
+        // The figure whose gold moves: a readable toy with progress that no other process uses.
+        bool ReadForBank(const std::string& path, Figure& figure, std::string* error)
+        {
+            if (!Read(path, figure))
+                return Refuse(error, "not a figure dump");
+            if (!HasProgress(figure))
+                return Refuse(error, "this toy holds no gold");
+            if (figure.state == figures::AreaState::Damaged)
+                return Refuse(error, "damaged");
+            if (figure.lock.Busy())
+                return Refuse(error, "in use by " + figure.lock.game);
+            return true;
+        }
+    }
+
+    int BankGold() { return int(BankGoldIn(LoadJson(PathOf(IndexName)))); }
+
+    bool DepositGold(const std::string& path, int amount, std::string* error)
+    {
+        Figure figure;
+        if (!ReadForBank(path, figure, error))
+            return false;
+        if (amount <= 0 || amount > int(figure.stats.gold))
+            return Refuse(error, "out of range");
+        if (!ChangeBank(amount, error))
+            return false;
+        figures::FigureStats stats = figure.stats;
+        stats.gold = uint16_t(figure.stats.gold - amount);
+        if (WriteStats(path, stats, error))
+            return true;
+        ChangeBank(-int64_t(amount), nullptr);
+        return false;
+    }
+
+    bool WithdrawGold(const std::string& path, int amount, std::string* error)
+    {
+        Figure figure;
+        if (!ReadForBank(path, figure, error))
+            return false;
+        Json index;
+        if (!LoadIndexForWrite(PathOf(IndexName), index))
+            return Refuse(error, "cannot read collection.json");
+        if (amount <= 0 || amount > BankGoldIn(index) || amount > figures::MaxGold - int(figure.stats.gold))
+            return Refuse(error, "out of range");
+        FigureData before;
+        if (!LoadDump(path, before))
+            return Refuse(error, "not a figure dump");
+        figures::FigureStats stats = figure.stats;
+        stats.gold = uint16_t(figure.stats.gold + amount);
+        if (!WriteStats(path, stats, error))
+            return false;
+        if (ChangeBank(-int64_t(amount), error))
+            return true;
+        ReplaceDump(path, before);
+        return false;
+    }
+
     bool SetTrapVillain(const std::string& path, uint8_t villain, bool evolved, std::string* error)
     {
         if (GetLock(path).Busy())

@@ -259,6 +259,8 @@ namespace launcher_ui
         void DrawUpgradeList(const collection::Figure& figure);
         std::string UpgradeGame(const collection::Figure& figure) const; // UpgradeTextGame for this figure
         void OpenEdit(const collection::Figure& figure);
+        // Edit's gold bank row: the balance, an amount, Deposit and Withdraw (written at once, not on Save).
+        void DrawGoldBank(const collection::Figure& figure);
         void EditBottom(bool bottom); // a swapper's Edit: show the bottom's pending edit, or the top's
         static bool IsCrystal(const collection::Figure& f);
         void DrawCrystalStats();
@@ -468,6 +470,7 @@ namespace launcher_ui
         figures::FigureStats m_editOther;
         figures::FigureStats m_editOtherBase;
         char m_nickname[64] = {}; // 16 characters of up to 3 bytes, and the terminator
+        char m_bankAmount[12] = {}; // the gold bank's Deposit / Withdraw amount
         // A creation crystal's Edit: its own fields, the class, element and parts under Advanced.
         figures::CrystalStats m_crystal, m_crystalBase;
         uint16_t m_crystalType = 0; // its element; changes only on a crystal made here
