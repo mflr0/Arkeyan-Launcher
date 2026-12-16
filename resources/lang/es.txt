@@ -1610,3 +1610,22 @@ Elemental attack	Ataque elemental
 Primary attack	Ataque principal
 Specialist attack	Ataque de especialista
 Upgrade {}	Mejora {}
+Put a figure on your portal	Pon una figura en tu portal
+It shows here, ready to edit	Aparece aquí, lista para editar
+Can't read this figure	No se puede leer esta figura
+Lift it, then put it back	Quítala y vuelve a ponerla
+Choose which progress to keep	Elige qué progreso conservar
+The figure was lifted off the portal	La figura se ha quitado del portal
+Saved here, but not to the toy: keep it on the portal, then save again	Guardado aquí, pero no en la figura: déjala en el portal y vuelve a guardar
+Saving to the toy...	Guardando en la figura...
+Saved to the toy	Guardado en la figura
+{} was played on the toy and here since they were last together. Which progress do you keep? The other one is backed up first.	{} se ha jugado en la figura y aquí desde la última vez que estuvieron juntos. ¿Qué progreso conservas? El otro se guarda antes como copia de seguridad.
+This figure	Esta figura
+Which progress do you keep?	¿Qué progreso conservas?
+The toy's	El de la figura
+This copy's	El de la copia
+Couldn't update the copy: 	No se pudo actualizar la copia: 
+Save writes to the toy too: keep it on the portal until it says Saved.	Guardar también escribe en la figura: déjala en el portal hasta que diga «Guardado en la figura».
+Check	Revisar
+{} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} se jugó en el juguete y aquí desde la última vez que estuvieron juntos. Elige el progreso de cada mitad; el otro se guarda antes como copia de seguridad.
+Keep	Conservar

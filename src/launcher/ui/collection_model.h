@@ -139,6 +139,8 @@ namespace launcher_ui
     {
     public:
         std::vector<collection::Figure> figures; // List(): every dump of the collection
+        // A real portal's toys while no game runs and no copy is kept (collection_toys.cpp): Find's, never the shelf's.
+        std::vector<collection::Figure> portalToys;
         std::string gameId = "ssa"; // the game whose seats, views and sections are shown
         std::string sourceFolder; // a room pins the active profile's folder instead of the library's startup folder
         std::vector<std::string> seats; // per seat of Game()

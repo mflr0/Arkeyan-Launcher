@@ -1610,3 +1610,22 @@ Elemental attack	Elementangreb
 Primary attack	Primært angreb
 Specialist attack	Specialistangreb
 Upgrade {}	Opgradering {}
+Put a figure on your portal	Sæt en figur på din portal
+It shows here, ready to edit	Den vises her, klar til at redigere
+Can't read this figure	Figuren kan ikke læses
+Lift it, then put it back	Løft den, og sæt den tilbage
+Choose which progress to keep	Vælg hvilke fremskridt der skal beholdes
+The figure was lifted off the portal	Figuren blev løftet af portalen
+Saved here, but not to the toy: keep it on the portal, then save again	Gemt her, men ikke på figuren: lad den stå på portalen, og gem igen
+Saving to the toy...	Gemmer på figuren...
+Saved to the toy	Gemt på figuren
+{} was played on the toy and here since they were last together. Which progress do you keep? The other one is backed up first.	{} er spillet på figuren og her, siden de sidst var synkroniseret. Hvilke fremskridt beholder du? De andre sikkerhedskopieres først.
+This figure	Denne figur
+Which progress do you keep?	Hvilke fremskridt beholder du?
+The toy's	Figurens
+This copy's	Kopiens
+Couldn't update the copy: 	Kopien kunne ikke opdateres: 
+Save writes to the toy too: keep it on the portal until it says Saved.	Gem skriver også til figuren: lad den stå på portalen, indtil der står "Gemt på figuren".
+Check	Tjek
+{} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} er blevet spillet på legetøjet og her, siden de sidst var sammen. Vælg hver halvdels fremskridt; det andet sikkerhedskopieres først.
+Keep	Behold

@@ -204,6 +204,8 @@ struct PortalProbeResult
 };
 // Parses the probe's output (the part tests and the UI share).
 PortalProbeResult ParsePortalProbe(const std::string& output);
+// One line of a runtime's JSON output (--portal-probe, --portal-toys): a flat object's keys and values, as text.
+bool ParseJsonLine(const std::string& line, std::vector<std::pair<std::string, std::string>>& fields);
 // Runs the probe, waiting at most `timeoutMs`.
 PortalProbeResult RunPortalProbe(const std::string& runtime, uint32_t timeoutMs = 15000);
 // Why one portal can't be used, in the launcher's words (translated), with the system's own reason; empty when it answered.

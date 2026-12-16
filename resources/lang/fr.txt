@@ -1640,3 +1640,22 @@ Elemental attack	Attaque élémentaire
 Primary attack	Attaque principale
 Specialist attack	Attaque de spécialiste
 Upgrade {}	Amélioration {}
+Put a figure on your portal	Posez une figurine sur votre portail
+It shows here, ready to edit	Elle s’affiche ici, prête à modifier
+Can't read this figure	Impossible de lire cette figurine
+Lift it, then put it back	Retirez-la, puis reposez-la
+Choose which progress to keep	Choisissez la progression à garder
+The figure was lifted off the portal	La figurine a été retirée du portail
+Saved here, but not to the toy: keep it on the portal, then save again	Enregistré ici, mais pas sur la figurine : laissez-la sur le portail, puis enregistrez à nouveau
+Saving to the toy...	Enregistrement sur la figurine...
+Saved to the toy	Enregistré sur la figurine
+{} was played on the toy and here since they were last together. Which progress do you keep? The other one is backed up first.	{} a été joué sur la figurine et ici depuis leur dernière synchronisation. Quelle progression gardez-vous ? L’autre est d’abord sauvegardée.
+This figure	Cette figurine
+Which progress do you keep?	Quelle progression gardez-vous ?
+The toy's	Celle de la figurine
+This copy's	Celle de la copie
+Couldn't update the copy: 	Impossible de mettre à jour la copie : 
+Save writes to the toy too: keep it on the portal until it says Saved.	Enregistrer écrit aussi sur la figurine : laissez-la sur le portail jusqu’à « Enregistré sur la figurine ».
+Check	À vérifier
+{} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} a été joué sur le jouet et ici depuis leur dernière synchronisation. Choisissez la progression de chaque moitié ; l'autre est sauvegardée avant.
+Keep	Garder

@@ -1370,7 +1370,7 @@ namespace launcher_ui
             if (launch.runtime.empty())
                 Toast(launch.error.empty() ? Tr("Couldn't start the game: the file is missing") : launch.error,
                     ui::ToastKind::Error);
-            else if (!m_session.Start(m_s->game.id, launch, m_s->discPath, error))
+            else if (m_portalToys.Stop(); !m_session.Start(m_s->game.id, launch, m_s->discPath, error))
                 Toast(error, ui::ToastKind::Error);
             else
             {
@@ -1397,6 +1397,7 @@ namespace launcher_ui
         if (!m_session.Running().empty() && m_session.Running() != previous)
             m_sessionStart = now;
         WatchPortal(now);
+        UpdatePortalToys();
         UpdatePresence(now);
         if (!ended)
             return;
@@ -1592,6 +1593,34 @@ namespace launcher_ui
             activity.smallText = launcher;
         }
         m_presence.Set(activity);
+    }
+
+    void App::UpdatePortalToys()
+    {
+        // The launcher's own arkeyan-portal; without it (a build from source), the game's runtime does the same.
+#ifdef _WIN32
+        static const std::string tool = datadir::Text(datadir::ProgramPath().parent_path() / "arkeyan-portal.exe");
+#else
+        static const std::string tool = datadir::Text(datadir::ProgramPath().parent_path() / "arkeyan-portal");
+#endif
+        std::error_code error;
+        const std::string runtime = std::filesystem::is_regular_file(datadir::FromText(tool), error) ? tool
+                                    : !m_s->installed.runtime.empty() ? m_s->installed.runtime
+                                                                      : m_s->ownRuntime;
+        const char* mode = SDL_getenv("ARKEYAN_PORTAL"); // the tests' fake real portal stands for a plugged one
+        const bool plugged = m_portal.Current().connected || (mode != nullptr && std::string(mode) == "fake-real");
+        const bool wanted = plugged && !runtime.empty() && m_session.Running().empty() && !m_online.launched &&
+                            !OnlineSessionRunning() && m_probe.done;
+        if (m_portalToys.Running() && m_portalToys.Current().failed)
+        {
+            SDL_Log("portal toys: %s ended; not started again", m_portalToys.Runtime().c_str());
+            m_portalToysRefused = m_portalToys.Runtime();
+            m_portalToys.Stop();
+        }
+        if (m_portalToys.Running() && (!wanted || m_portalToys.Runtime() != runtime))
+            m_portalToys.Stop();
+        if (wanted && !m_portalToys.Running() && runtime != m_portalToysRefused && !m_portalToys.Start(runtime))
+            m_portalToysRefused = runtime;
     }
 
     void App::WatchPortal(uint64_t nowMs)
@@ -2286,6 +2315,17 @@ namespace launcher_ui
             options.selected = m_page == Page::Collection;
             if (ui::ListRow(Tr("Collection"), options))
                 GoTo(options.selected ? m_backPage : Page::Collection);
+            // Toys on the real portal and no game: they are edited live there.
+            if (m_session.Running().empty() && m_portalToys.Running() && !m_portalToys.Current().toys.empty())
+            {
+                // Red when one of them waits for the player there (which progress to keep, or not read).
+                const bool needs = m_s->collection->PortalNeedsYou();
+                const char* word = needs ? Tr("Check") : Tr("Live");
+                const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax(), badge = ui::BadgeSize(word);
+                ui::DrawBadge(ImGui::GetWindowDrawList(),
+                    ImVec2(max.x - ui::space::S - badge.x, std::round((min.y + max.y - badge.y) / 2)), word,
+                    needs ? ui::color::Danger : ui::color::Success);
+            }
             if (options.selected)
                 TakeFocus(FocusTo::Sidebar);
         }

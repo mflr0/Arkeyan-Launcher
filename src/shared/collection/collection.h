@@ -263,9 +263,13 @@ namespace collection
     bool RealCopyWritten(const std::string& path, const FigureData& image, int block, bool confirmed);
     // originals/<toy type>-<serial>.sky: the toy's image the first time it was read.
     std::string RealOriginalPath(const FigureData& toy);
-    // A swapper's half among the copies in play (`onPortal`): it and the other half there become one card (Pair) when
-    // neither has a partner yet. Returns the other half's path; empty when nothing was linked.
+    // A swapper's half among the copies in play (`onPortal`): it and the other half there become one card (Pair), over
+    // any earlier link (the portal shows how the toys go together now). The halves that leaves alone pair up again with
+    // lone real halves (RepairRealHalves). Returns the other half's path; empty when none is on the portal.
     std::string PairRealHalves(const std::string& path, const std::vector<std::string>& onPortal);
+    // Each lone real half of `paths` paired with a lone real half of the other kind: the same swapper as sold first (same
+    // edition, then any), then another half of `paths`, then the most recently changed. A half stays alone only when none is left.
+    void RepairRealHalves(const std::vector<std::string>& paths);
 
     // --- Swappers: two dumps, one card (docs/runtime/host/collection.md "Swappers") ------------------------------------------
 

@@ -316,7 +316,7 @@ namespace launcher_ui
     void CollectionPage::DrawFigureFacts(const Figure& f)
     {
         bool lastShown = false; // in the line under the bar, else a row
-        if (f.realCopy)
+        if (f.realCopy && PortalToyOf(f.path) == nullptr)
             ui::Text(ui::TextStyle::Body,
                 Tr("A copy of your real toy. Changes here go to the toy the next time it is placed."),
                 ui::color::InkSoft);
@@ -785,8 +785,11 @@ namespace launcher_ui
                 f.toy != nullptr ? collection::Catalogue::Get().Origin(*f.toy, f.variant) : nullptr)
             ui::Text(ui::TextStyle::Body, (KindLabel(f.Kind()) + " · " + ShortGameName(origin->id)).c_str(),
                 ui::color::InkSoft);
+        const PortalToy* onToy = PortalToyOf(path);
         if (card.Busy())
             ui::StatusPill(ui::Status::Warning, Tf("On the portal in {}: read-only", LiveGame(f)).c_str());
+        else if (onToy != nullptr)
+            ui::StatusPill(ui::Status::Success, Tr("On your portal"));
         else if (int seat = m_model.SeatOf(path); seat >= 0)
             ui::StatusPill(ui::Status::Info,
                 Tf("On {} at the next start of {}", SeatName(size_t(seat)), ShortGameName(m_model.gameId)).c_str());
@@ -799,7 +802,8 @@ namespace launcher_ui
         ui::ButtonOptions put;
         put.trailing = ui::Icon::ChevronDown;
         put.disabled = !m_model.CanEditSeats();
-        if (ui::Button(Tr("Put on the portal"), put) || m_testMenu == 3)
+        // A toy on the real portal is there already.
+        if (onToy == nullptr && (ui::Button(Tr("Put on the portal"), put) || m_testMenu == 3))
         {
             ui::OpenMenu("##puton");
             m_testMenu = 0;
@@ -832,37 +836,45 @@ namespace launcher_ui
             ui::EndMenu();
         }
         // 2. Edit: the name, and the stats of a figure that keeps them.
-        ImGui::SameLine(0, ui::space::S);
+        if (onToy == nullptr)
+            ImGui::SameLine(0, ui::space::S);
         ui::ButtonOptions edit;
         edit.disabled = !writable || f.state == figures::AreaState::Damaged;
         if (ui::Button(Tr("Edit"), edit))
             OpenEdit(f);
-        // 3. Favorite: shown first everywhere.
-        ImGui::SameLine(0, ui::space::S);
-        ui::ButtonOptions favourite;
-        favourite.icon = ui::Icon::Star;
-        if (ui::Button(f.favourite ? Tr("Favorite") : Tr("Add to favorites"), favourite))
+        const bool scratch = onToy != nullptr && !onToy->copy; // no copy kept: no collection figure
+        if (!scratch)
         {
-            collection::SetFavourite(path, !f.favourite);
-            Reload();
+            // 3. Favorite: shown first everywhere.
+            ImGui::SameLine(0, ui::space::S);
+            ui::ButtonOptions favourite;
+            favourite.icon = ui::Icon::Star;
+            if (ui::Button(f.favourite ? Tr("Favorite") : Tr("Add to favorites"), favourite))
+            {
+                collection::SetFavourite(path, !f.favourite);
+                Reload();
+            }
+            // The rest.
+            ImGui::SameLine(0, ui::space::S);
+            ui::IconButtonOptions more;
+            more.kind = ui::ButtonKind::Secondary;
+            if (ui::IconButton("##figuremore", ui::Icon::More, Tr("More actions"), more) || m_testMenu == 2)
+            {
+                ui::OpenMenu("##figuremenu", { .alignRight = true });
+                m_testMenu = 0;
+            }
+            DrawFigureMenu(f, writable);
         }
-        // The rest.
-        ImGui::SameLine(0, ui::space::S);
-        ui::IconButtonOptions more;
-        more.kind = ui::ButtonKind::Secondary;
-        if (ui::IconButton("##figuremore", ui::Icon::More, Tr("More actions"), more) || m_testMenu == 2)
-        {
-            ui::OpenMenu("##figuremenu", { .alignRight = true });
-            m_testMenu = 0;
-        }
-        DrawFigureMenu(f, writable);
-        if (!m_model.CanEditSeats())
+        if (onToy != nullptr)
+            ui::Text(ui::TextStyle::Caption,
+                Tr("Save writes to the toy too: keep it on the portal until it says Saved."), ui::color::Dim);
+        else if (!m_model.CanEditSeats())
             ui::Text(ui::TextStyle::Caption,
                 m_model.RunningGame().empty() ? Tr("Not available for this game yet")
                                               : Tr("The game is running: use its Toy Box"),
                 ui::color::Dim);
         // A swapper, or a half on its own (opened with its matching half picked), mixes its halves in the carousel.
-        if (f.IsSwapTop() || f.IsSwapBottom())
+        if ((f.IsSwapTop() || f.IsSwapBottom()) && onToy == nullptr)
         {
             ui::ButtonOptions swap;
             swap.size = ui::Size::Small;
@@ -1388,53 +1400,66 @@ namespace launcher_ui
         else if (result == ui::ModalResult::Confirm)
         {
             std::string error;
-            bool saved = true;
-            if (collection::CleanLabel(m_label) != figure.label)
-                saved = collection::SetLabel(figure.path, m_label);
-            // The figure as it is now (a game may have played it since the editor opened), with only the fields
-            // changed here. Only the name changed: no write to the figure (and no backup of it).
-            auto saveStats = [&](const Figure& half, const figures::FigureStats& base, const figures::FigureStats& edit,
-                                 const std::string& nickname) {
-                if (!(collection::HasProgress(half) || collection::EditsVehicle(half)) ||
-                    half.state == figures::AreaState::Damaged)
-                    return true;
-                const bool changed =
-                    edit.experience != base.experience || edit.giantsExperience != base.giantsExperience ||
-                    edit.swapForceExperience != base.swapForceExperience || edit.gold != base.gold ||
-                    edit.heroPoints != base.heroPoints || edit.heroicChallenges != base.heroicChallenges ||
-                    !figures::SameHats(edit, base) || edit.upgrades != base.upgrades || edit.wowPow != base.wowPow ||
-                    edit.otherPathUpgrades != base.otherPathUpgrades ||
-                    figures::NicknameUtf8(base) != Trimmed(nickname);
-                return !changed || SaveEditedStats(half.path, base, edit, nickname, &error);
-            };
-            const figures::FigureStats& topEdit = m_editBottom ? m_editOther : m_edit;
-            const figures::FigureStats& topBase = m_editBottom ? m_editOtherBase : m_editBase;
-            if (saved)
-                saved = saveStats(figure, topBase, topEdit, m_nickname);
-            if (saved && bottom != nullptr)
+            if (ApplyEdits(figure, bottom, &error))
             {
-                const figures::FigureStats& bottomBase = m_editBottom ? m_editBase : m_editOtherBase;
-                saved = saveStats(
-                    *bottom, bottomBase, m_editBottom ? m_edit : m_editOther, figures::NicknameUtf8(bottomBase));
-            }
-            if (saved && IsCrystal(figure) && figure.state != figures::AreaState::Damaged)
-                saved = SaveCrystal(figure, &error);
-            if (saved && trap && m_edit.villain != 0 &&
-                (m_edit.villain != m_editBase.villain || m_edit.villainEvolved != m_editBase.villainEvolved))
-                saved = collection::SetTrapVillain(f.path, uint8_t(m_edit.villain), m_edit.villainEvolved, &error);
-            if (saved && !trophyVillains.empty() &&
-                figures::TrophyVillains(m_edit) != figures::TrophyVillains(m_editBase))
-                saved = collection::SetTrophyVillains(f.path, figures::TrophyVillains(m_edit), &error);
-            if (saved)
-            {
-                Toast(Tr("Saved"), ui::ToastKind::Success);
+                const collection::Card card = CardOf(figure);
+                const std::vector<const Figure*> halves = card.Halves();
+                const bool toToy = std::any_of(halves.begin(), halves.end(),
+                    [&](const Figure* half) { return PortalToyOf(half->path) != nullptr; });
+                if (toToy)
+                    WriteToToys(card); // its own toast: the toy answers later
+                else
+                    Toast(Tr("Saved"), ui::ToastKind::Success);
                 m_editing = false;
                 Reload();
             }
             else
-                Toast(Tr("Couldn't save it: ") +
-                          (error.empty() ? std::string(Tr("the collection's index can't be written")) : error),
-                    ui::ToastKind::Error);
+                Toast(Tr("Couldn't save it: ") + error, ui::ToastKind::Error);
         }
+    }
+
+    bool CollectionPage::ApplyEdits(const Figure& figure, const Figure* bottom, std::string* error)
+    {
+        const Figure& f = m_editBottom && bottom != nullptr ? *bottom : figure;
+        const bool trap = IsTrap(f) && f.state != figures::AreaState::Damaged && !VillainsOf(f).empty();
+        const std::vector<const collection::Toy*> trophyVillains = TrophyVillainsOf(f);
+        bool saved = true;
+        if (collection::CleanLabel(m_label) != figure.label)
+            saved = collection::SetLabel(figure.path, m_label);
+        // The figure as it is now (a game may have played it since the editor opened), with only the fields
+        // changed here. Only the name changed: no write to the figure (and no backup of it).
+        auto saveStats = [&](const Figure& half, const figures::FigureStats& base, const figures::FigureStats& edit,
+                             const std::string& nickname) {
+            if (!(collection::HasProgress(half) || collection::EditsVehicle(half)) ||
+                half.state == figures::AreaState::Damaged)
+                return true;
+            const bool changed = edit.experience != base.experience || edit.giantsExperience != base.giantsExperience ||
+                                 edit.swapForceExperience != base.swapForceExperience || edit.gold != base.gold ||
+                                 edit.heroPoints != base.heroPoints || edit.heroicChallenges != base.heroicChallenges ||
+                                 !figures::SameHats(edit, base) || edit.upgrades != base.upgrades ||
+                                 edit.wowPow != base.wowPow || edit.otherPathUpgrades != base.otherPathUpgrades ||
+                                 figures::NicknameUtf8(base) != Trimmed(nickname);
+            return !changed || SaveEditedStats(half.path, base, edit, nickname, error);
+        };
+        const figures::FigureStats& topEdit = m_editBottom ? m_editOther : m_edit;
+        const figures::FigureStats& topBase = m_editBottom ? m_editOtherBase : m_editBase;
+        if (saved)
+            saved = saveStats(figure, topBase, topEdit, m_nickname);
+        if (saved && bottom != nullptr)
+        {
+            const figures::FigureStats& bottomBase = m_editBottom ? m_editBase : m_editOtherBase;
+            saved =
+                saveStats(*bottom, bottomBase, m_editBottom ? m_edit : m_editOther, figures::NicknameUtf8(bottomBase));
+        }
+        if (saved && IsCrystal(figure) && figure.state != figures::AreaState::Damaged)
+            saved = SaveCrystal(figure, error);
+        if (saved && trap && m_edit.villain != 0 &&
+            (m_edit.villain != m_editBase.villain || m_edit.villainEvolved != m_editBase.villainEvolved))
+            saved = collection::SetTrapVillain(f.path, uint8_t(m_edit.villain), m_edit.villainEvolved, error);
+        if (saved && !trophyVillains.empty() && figures::TrophyVillains(m_edit) != figures::TrophyVillains(m_editBase))
+            saved = collection::SetTrophyVillains(f.path, figures::TrophyVillains(m_edit), error);
+        if (!saved && error->empty())
+            *error = Tr("the collection's index can't be written");
+        return saved;
     }
 }

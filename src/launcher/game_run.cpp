@@ -855,6 +855,11 @@ std::string GameLogText(size_t maxBytes)
     return fmt::format("===== Game log: {} =====\n{}\n", GameLogHeading(log), ValidUtf8(part));
 }
 
+bool ParseJsonLine(const std::string& line, std::vector<std::pair<std::string, std::string>>& fields)
+{
+    return ParseFlatObject(line, fields);
+}
+
 PortalProbeResult ParsePortalProbe(const std::string& output)
 {
     PortalProbeResult result;

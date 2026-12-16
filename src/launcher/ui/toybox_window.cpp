@@ -159,6 +159,7 @@ namespace launcher_ui
             SDL_DestroyProcess(m_toyboxProcess);
             m_toyboxProcess = nullptr;
         }
+        DropLauncherLink(); // the window's now: the game takes one at a time
         const std::string self = datadir::Text(SelfExecutable());
         const char* arguments[] = { self.c_str(), "--toybox", game.c_str(), nullptr };
         m_toyboxProcess = SDL_CreateProcess(arguments, false);
@@ -190,6 +191,83 @@ namespace launcher_ui
             SDL_DestroyProcess(m_toyboxProcess);
             m_toyboxProcess = nullptr;
         }
+        PollLauncherLink();
+    }
+
+    void App::PollLauncherLink()
+    {
+        const std::string& running = m_session.Running();
+        CollectionPage* page = nullptr;
+        if (!running.empty() && m_toyboxProcess == nullptr && !m_online.launched && !OnlineSessionRunning())
+            for (const auto& slot : m_slots)
+                if (slot->game.id == running)
+                    page = slot->collection.get();
+        if (page != m_linkPage)
+            DropLauncherLink();
+        if (page == nullptr)
+            return;
+        if (m_linkPage == nullptr)
+        {
+            const collection::Game* game = collection::Catalogue::Get().FindGame(running);
+            const std::string session = game != nullptr ? SessionFile(*game) : std::string();
+            m_link = std::make_unique<toyboxlinkclient::Client>(toyboxlinkclient::LinkFileBeside(session));
+            m_linkState = m_link->Current();
+            m_linkSince = SDL_GetTicks();
+            m_linkPage = page;
+            page->SetLive(running, m_link.get());
+            page->LinkChanged();
+            m_busyFrames = 3;
+        }
+        PumpLink();
+    }
+
+    void App::DropLauncherLink()
+    {
+        if (m_linkPage == nullptr || ToyboxWindow())
+            return;
+        m_linkPage->SetLive(m_session.Running().empty() ? m_linkPage->GameId() : m_session.Running(), nullptr);
+        m_linkPage->LinkChanged();
+        m_linkPage = nullptr;
+        m_link.reset(); // the game ends an edit left half way: the toy as it was
+        m_linkSeen = false;
+        m_linkGeneration = 0;
+        m_busyFrames = 3;
+    }
+
+    toyboxlinkclient::Client::State App::PumpLink()
+    {
+        using State = toyboxlinkclient::Client::State;
+        const char* who = ToyboxWindow() ? "Toy Box window" : "Toy Box link";
+        const uint64_t now = SDL_GetTicks();
+        const State state = m_link->Current();
+        if (state != m_linkState)
+        {
+            static const char* const Names[] = { "waiting", "connected", "other version", "another window", "ended" };
+            fprintf(stderr, "launcher: %s: %s\n", who, Names[int(state)]);
+            if (state == State::Connected && !m_linkSeen)
+            {
+                m_linkSeen = true;
+                m_toyboxConnectedAt = now;
+            }
+            m_linkState = state;
+            m_linkSince = now;
+            m_linkPage->LinkChanged();
+            m_busyFrames = 3;
+        }
+        toyboxlinkclient::Client::Done done;
+        while (m_link->NextDone(done))
+        {
+            fprintf(stderr, "launcher: %s: %s %d: %s\n", who, done.verb.c_str(), done.seat, done.result.c_str());
+            if (done.result != "ok")
+                Toast(RefusalText(done.result), ui::ToastKind::Error);
+            m_busyFrames = 3;
+        }
+        if (m_link->Generation() != m_linkGeneration)
+        {
+            m_linkGeneration = m_link->Generation();
+            m_busyFrames = 3; // the seats changed: drawn now
+        }
+        return state;
     }
 
     // ---- In the window ------------------------------------------------------------------------------------------------
@@ -235,7 +313,8 @@ namespace launcher_ui
         m_link = std::make_unique<toyboxlinkclient::Client>(toyboxlinkclient::LinkFileBeside(session), "toybox-window");
         m_linkState = m_link->Current();
         m_linkSince = SDL_GetTicks();
-        m_s->collection->SetLive(m_toybox, m_link.get());
+        m_linkPage = m_s->collection.get();
+        m_linkPage->SetLive(m_toybox, m_link.get());
         fprintf(stderr, "launcher: Toy Box window for %s, waiting for the game\n", m_toybox.c_str());
     }
 
@@ -248,34 +327,7 @@ namespace launcher_ui
         }
         using State = toyboxlinkclient::Client::State;
         const uint64_t now = SDL_GetTicks();
-        const State state = m_link->Current();
-        if (state != m_linkState)
-        {
-            static const char* const Names[] = { "waiting", "connected", "other version", "another window", "ended" };
-            fprintf(stderr, "launcher: Toy Box window: %s\n", Names[int(state)]);
-            if (state == State::Connected && !m_linkSeen)
-            {
-                m_linkSeen = true;
-                m_toyboxConnectedAt = now;
-            }
-            m_linkState = state;
-            m_linkSince = now;
-            m_s->collection->LinkChanged();
-            m_busyFrames = 3;
-        }
-        toyboxlinkclient::Client::Done done;
-        while (m_link->NextDone(done))
-        {
-            fprintf(stderr, "launcher: Toy Box window: %s %d: %s\n", done.verb.c_str(), done.seat, done.result.c_str());
-            if (done.result != "ok")
-                Toast(RefusalText(done.result), ui::ToastKind::Error);
-            m_busyFrames = 3;
-        }
-        if (m_link->Generation() != m_linkGeneration)
-        {
-            m_linkGeneration = m_link->Generation();
-            m_busyFrames = 3; // the seats changed: drawn now
-        }
+        const State state = PumpLink();
         // The game ends: so does its window. A game that went without a word (a crash) is seen by its marker.
         if (state == State::Ended)
             m_running = false;

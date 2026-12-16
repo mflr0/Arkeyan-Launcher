@@ -184,6 +184,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/launcher/ui/collection_figure.cpp
     src/launcher/ui/collection_add.cpp
     src/launcher/ui/collection_swap.cpp
+    src/launcher/ui/collection_toys.cpp
     src/launcher/ui/collection_manage.cpp
     src/launcher/ui/collection_model.cpp
     src/launcher/ui/picture_loader.cpp
@@ -251,6 +252,7 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/discord_presence.cpp
     src/launcher/discord_images.cpp
     src/launcher/portal_status.cpp
+    src/launcher/portal_toys_client.cpp
     src/launcher/profiles.cpp
     src/launcher/game_keys.cpp
     src/launcher/game_settings.cpp

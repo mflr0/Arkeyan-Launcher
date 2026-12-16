@@ -9,6 +9,7 @@
 #include "launcher/game_settings.h"
 #include "launcher/install_checklist.h"
 #include "launcher/launcher.h"
+#include "launcher/portal_toys_client.h"
 #include "launcher/report.h"
 #include "launcher/updater.h"
 #include "shared/collection/file_list.h"
@@ -355,8 +356,59 @@ namespace
 
 namespace
 {
+    // The launcher's side of --portal-toys: the lines, then a session with the test binary as the runtime.
+    void PortalToysChecks()
+    {
+        portaltoys::State state;
+        SHELL_EXPECT(!portaltoys::Apply("[portal] hid: opened", state));
+        SHELL_EXPECT(portaltoys::Apply("{\"portal\":\"hid\"}", state) && state.portal == "hid");
+        const std::string ones(2048, 'f');
+        SHELL_EXPECT(portaltoys::Apply("{\"placed\":3,\"data\":\"" + ones + "\"}", state));
+        SHELL_EXPECT(portaltoys::Apply("{\"unreadable\":1}", state));
+        SHELL_EXPECT(state.toys.size() == 2 && state.toys[0].slot == 1 && state.toys[0].unreadable &&
+                     state.toys[1].slot == 3 && state.toys[1].data[1023] == 0xFF);
+        SHELL_EXPECT(!portaltoys::Apply("{\"placed\":4,\"data\":\"00\"}", state)); // cut short: not a toy
+        SHELL_EXPECT(portaltoys::Apply("{\"wrote\":3,\"ok\":false}", state));
+        SHELL_EXPECT(state.written.size() == 1 && !state.written[0].ok && !state.written[0].known);
+        SHELL_EXPECT(portaltoys::Apply("{\"lifted\":3}", state) && state.toys.size() == 1);
+        portaltoys::State old;
+        SHELL_EXPECT(portaltoys::Apply("{\"error\":\"no portal transport\"}", old) && old.failed);
+        FigureData image{};
+        image[5] = 0xAB;
+        const std::string command = portaltoys::WriteCommand(7, image);
+        SHELL_EXPECT(command.starts_with("write 7 0000000000ab00") && command.size() == 8 + 2048 + 1);
+
+        auto runtime = std::filesystem::path(SDL_GetBasePath()) / "ArkeyanLauncherTest";
+#if defined(_WIN32)
+        runtime += ".exe";
+#endif
+        TestSetEnv("ARKEYAN_FAKE_PORTAL_TOYS", "1");
+        portaltoys::Client client;
+        SHELL_EXPECT(client.Start(runtime.string()));
+        auto wait = [&](auto done) {
+            for (int i = 0; i < 500 && !done(); i++)
+                SDL_Delay(10);
+            return done();
+        };
+        SHELL_EXPECT(wait([&] { return client.Current().toys.size() == 1; }));
+        SHELL_EXPECT(client.Current().portal == "fake" && client.Current().toys[0].slot == 2);
+        SHELL_EXPECT(client.Write(2, image));
+        std::vector<portaltoys::Written> written;
+        SHELL_EXPECT(wait([&] {
+            for (const portaltoys::Written& w : client.TakeWritten())
+                written.push_back(w);
+            return !written.empty();
+        }));
+        SHELL_EXPECT(written.size() == 1 && written[0].ok && written[0].known && written[0].data == image);
+        SHELL_EXPECT(client.Current().toys[0].data == image);
+        client.Stop();
+        SHELL_EXPECT(!client.Running() && client.Current().toys.empty());
+        TestUnsetEnv("ARKEYAN_FAKE_PORTAL_TOYS");
+    }
+
     void GameRunChecks(const std::filesystem::path& scratch)
     {
+        PortalToysChecks();
         {
             auto runtime = std::filesystem::path(SDL_GetBasePath()) / "ArkeyanLauncherTest";
 #if defined(_WIN32)
