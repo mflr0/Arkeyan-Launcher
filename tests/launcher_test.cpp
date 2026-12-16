@@ -3654,6 +3654,17 @@ static int RunChecks(int argc, char** argv)
         SDL_Delay(5000);
         return 2;
     }
+    if (argc == 2 && std::string_view(argv[1]) == "--portal-toys" && std::getenv("ARKEYAN_FAKE_PORTAL_TOYS") == nullptr)
+    {
+        // The launcher's own loop, as ArkeyanLauncher --portal-toys runs it, for shell_test.cpp's check alone and on the
+        // fake portal only: a test never opens a real one plugged into the machine, and the page tests show no toys.
+        const char* portal = std::getenv("ARKEYAN_PORTAL");
+        if (std::getenv("ARKEYAN_TEST_PORTAL_TOYS") != nullptr && portal != nullptr &&
+            std::string_view(portal) == "fake-real")
+            return PortalToysMain();
+        printf("{\"error\":\"no portal transport\"}\n");
+        return 1;
+    }
     if (argc == 2 && std::string_view(argv[1]) == "--portal-toys" && std::getenv("ARKEYAN_FAKE_PORTAL_TOYS") != nullptr)
     {
         // A runtime's --portal-toys with one blank toy in slot 2: each write is taken as sent (shell_test.cpp).

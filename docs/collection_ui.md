@@ -190,12 +190,15 @@ At the first visit to the page (`CollectionPage::Open`):
 With a real portal plugged in and no game running, the seats give way to **On your portal** (#680): a tile per toy on it,
 live, as the seats are drawn ("Put a figure on your portal" while it is empty). A click opens the toy's sheet; Edit, then
 Save, writes to the collection's dump and then to the toy.
-- **How it reads the portal:** the installed game's runtime run with `--portal-toys` (the forge's
-  `docs/runtime/host/portal_toys.md`), as "Test the portal" runs `--portal-probe`: it reads each toy put on whole, and writes
-  the blocks that changed, each read back. `src/launcher/portal_toys_client.{h,cpp}` starts it and reads its lines
-  (`App::UpdatePortalToys`): only while a portal is detected, no game or online session runs and the portal test is not
-  running, and it is stopped before a game starts. A runtime that ends without serving it (a game older than the
-  option) is not started again until the launcher restarts; the seats stay then.
+- **How it reads the portal:** the launcher runs itself with `--portal-toys` (`src/main.cpp`), so no game needs to be
+  installed. That loop is the forge's own portal code (`lib/forge`, a pinned submodule; the contract is the forge's
+  `docs/runtime/host/portal_toys.md`, built as `ArkeyanPortalToys` in `CMakeLists.txt`): it reads each toy put on whole,
+  and writes the blocks that changed, each read back. `src/launcher/portal_toys_client.{h,cpp}` starts it and reads its
+  lines (`App::UpdatePortalToys`): only while a portal is detected, no game or online session runs and the portal test
+  is not running, and it is stopped before a game starts. One that ends without serving is not started again until the
+  launcher restarts; the seats stay then. The screenshot and test scripts (`ARKEYAN_LAUNCHER_SHOTS`) never open a real
+  portal, only the fake one (`ARKEYAN_PORTAL=fake-real`). A portal fix in the forge reaches the launcher by moving the
+  `lib/forge` pin.
 - **Keep a copy of real toys on** (Settings > Controls > Portal of Power): the toy is synced with its copy
   (`collection::SyncRealCopy`) and the tile is that copy's card, which stays on the shelf. A copy played since gets its
   blocks written to the toy at once; when both were played, "Which progress do you keep?" asks (`ChooseRealCopy`;

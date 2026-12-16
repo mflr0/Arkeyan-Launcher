@@ -7,6 +7,7 @@
 #include "launcher/game_settings.h"
 #include "launcher/launcher.h"
 #include "launcher/launcher_log.h"
+#include "launcher/portal_toys_client.h"
 #include "launcher/problem_report.h"
 #include "launcher/shortcut.h"
 #include "launcher/single_instance.h"
@@ -19,6 +20,9 @@
 
 int main(int argc, char** argv)
 {
+    // The launcher started again by itself for a real portal's toys while no game runs (App::UpdatePortalToys).
+    if (argc == 2 && std::string(argv[1]) == "--portal-toys")
+        return PortalToysMain();
     LauncherArguments arguments = ParseLauncherArguments(argc, argv);
     if (arguments.help)
     {

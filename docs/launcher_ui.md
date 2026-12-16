@@ -43,7 +43,8 @@ component has becomes a component (or an option of one) first, with its states d
   and the figure engine.
 - `src/shared/collection/` and `src/shared/figures/` - ArkeyanRuntime's collection library (copied by `tools/sync_collection.sh`:
   tag, crypto, catalogue, folder, locks, backups) and the launcher's `figure_icons` (generated icons and their `IconStyle`).
-- `lib/` - third-party code (SDL, Dear ImGui, XenonRecomp, zstd as submodules; stb and miniz vendored).
+- `lib/` - third-party code (SDL, Dear ImGui, XenonRecomp, zstd as submodules; stb and miniz vendored), and the forge
+  (`lib/forge`, its portal code for `--portal-toys`; `tools/submodules.sh` takes it without its own submodules).
 - `resources/fonts/` - licensed fonts (Bungee, Outfit) with their OFL licenses; they are also built into the executable.
 - `docs/settings.md` - the settings file the launcher writes and the game reads.
 

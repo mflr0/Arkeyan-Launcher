@@ -29,7 +29,7 @@ tree=$root/.scratch/pr-$number
 git worktree remove --force "$tree" 2>/dev/null || rm -rf "${tree:?}"
 git worktree add -q --detach "$tree" "$head"
 trap 'git -C "$root" worktree remove --force "$tree"' EXIT
-git -C "$tree" submodule update -q --init --recursive
+"$root/tools/submodules.sh" "$tree"
 
 jobs=format,pr,linux,sanitizers,windows
 [ $macos -eq 1 ] && jobs+=,macos

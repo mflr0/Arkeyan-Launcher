@@ -302,6 +302,26 @@ if(WIN32)
     target_link_libraries(ArkeyanLauncherCore PUBLIC cfgmgr32) # the USB device list for the portal chip (src/launcher/portal_status.cpp)
 endif()
 
+# A real portal's toys while no game runs (ArkeyanLauncher --portal-toys, docs/collection_ui.md): the forge's own portal
+# code, from lib/forge (a pinned submodule, initialised without its own submodules). figure_data and toybox_link are
+# src/shared's, the same files.
+set(FORGE_HOST lib/forge/runtime/host)
+add_library(ArkeyanPortalToys STATIC ${FORGE_HOST}/portal_toys_main.cpp ${FORGE_HOST}/portal_toys.cpp
+    ${FORGE_HOST}/portal_async.cpp ${FORGE_HOST}/portal_hid.cpp ${FORGE_HOST}/portal_adpcm.cpp ${FORGE_HOST}/portal_mixed.cpp
+    ${FORGE_HOST}/portal_emulated.cpp ${FORGE_HOST}/portal_identity.cpp ${FORGE_HOST}/portal_usb.cpp)
+target_include_directories(ArkeyanPortalToys PRIVATE lib/forge/runtime ${FORGE_HOST})
+target_compile_definitions(ArkeyanPortalToys PRIVATE ARKEYAN_GAME_ID="launcher") # no game: the default portal model
+target_link_libraries(ArkeyanPortalToys PRIVATE SDL3::SDL3-static)
+if(APPLE)
+    target_sources(ArkeyanPortalToys PRIVATE ${FORGE_HOST}/portal_usb_mac.cpp)
+elseif(WIN32)
+    target_sources(ArkeyanPortalToys PRIVATE ${FORGE_HOST}/portal_usb_win.cpp src/launcher/portal_gip_none.cpp
+        ${FORGE_HOST}/windows_devices.cpp)
+    target_compile_definitions(ArkeyanPortalToys PRIVATE _WIN32_WINNT=0x0A00)
+    target_link_libraries(ArkeyanPortalToys PUBLIC cfgmgr32 setupapi winusb runtimeobject ole32)
+endif()
+target_link_libraries(ArkeyanLauncherCore PUBLIC ArkeyanPortalToys)
+
 # Fonts are data, not game content: Outfit and Bungee (SIL Open Font License, license files next to them).
 set(LAUNCHER_FONTS
     ${CMAKE_SOURCE_DIR}/resources/fonts/Outfit-Regular.ttf

@@ -12,6 +12,10 @@
 #include <thread>
 #include <vector>
 
+// The forge's --portal-toys loop (lib/forge/runtime/host/portal_toys_main.cpp), built into the launcher: what
+// `ArkeyanLauncher --portal-toys` runs. Returns the exit code.
+int PortalToysMain();
+
 namespace portaltoys
 {
     struct Toy

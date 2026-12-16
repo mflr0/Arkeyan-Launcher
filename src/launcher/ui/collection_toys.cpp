@@ -106,8 +106,9 @@ namespace launcher_ui
             if (half.second->IsSwapTop() && half.second->partner.empty())
                 tops.push_back(half);
         std::sort(tops.begin(), tops.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
-        for (const auto& [topSlot, top] : tops)
+        for (const auto& [slot, top] : tops)
         {
+            const int topSlot = slot; // a lambda cannot capture a structured binding before C++20 in clang 15
             const std::pair<int, Figure*>* best = nullptr;
             auto rank = [&](int slot) { return slot < topSlot ? topSlot - slot : 1000 + slot - topSlot; };
             for (const auto& half : halves)

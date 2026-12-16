@@ -10,6 +10,7 @@
 #include "launcher/install_checklist.h"
 #include "launcher/launcher.h"
 #include "launcher/portal_toys_client.h"
+#include "shared/figures/figure_tag.h"
 #include "launcher/report.h"
 #include "launcher/updater.h"
 #include "shared/collection/file_list.h"
@@ -404,6 +405,24 @@ namespace
         client.Stop();
         SHELL_EXPECT(!client.Running() && client.Current().toys.empty());
         TestUnsetEnv("ARKEYAN_FAKE_PORTAL_TOYS");
+
+        // The forge's portal code built into the launcher: a fake real portal holding one toy, read whole.
+        const auto dump =
+            std::filesystem::temp_directory_path() / ("portal-toys-" + std::to_string(SDL_GetTicksNS()) + ".sky");
+        const FigureData spyro = figures::CreateFigure(16, 0);
+        SHELL_EXPECT(SDL_SaveFile(dump.string().c_str(), spyro.data(), spyro.size()));
+        TestSetEnv("ARKEYAN_TEST_PORTAL_TOYS", "1");
+        TestSetEnv("ARKEYAN_PORTAL", "fake-real");
+        TestSetEnv("ARKEYAN_PORTAL_FAKE_REAL", dump.string().c_str());
+        SHELL_EXPECT(client.Start(runtime.string()));
+        SHELL_EXPECT(wait([&] { return client.Current().toys.size() == 1; }));
+        SHELL_EXPECT(client.Current().toys.size() == 1 && client.Current().toys[0].data == spyro);
+        client.Stop();
+        TestUnsetEnv("ARKEYAN_PORTAL");
+        TestUnsetEnv("ARKEYAN_PORTAL_FAKE_REAL");
+        TestUnsetEnv("ARKEYAN_TEST_PORTAL_TOYS");
+        std::error_code removed;
+        std::filesystem::remove(dump, removed);
     }
 
     void GameRunChecks(const std::filesystem::path& scratch)

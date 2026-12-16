@@ -5,6 +5,9 @@
 #include <algorithm>
 #include <cstdlib>
 
+// The forge's portal code asks this; ARKEYAN_PORTAL_LOG=1 traces the portal's traffic, as in a game.
+bool PortalLogEnabled() { return SDL_getenv("ARKEYAN_PORTAL_LOG") != nullptr; }
+
 namespace portaltoys
 {
     namespace
