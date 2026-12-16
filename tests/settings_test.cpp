@@ -770,8 +770,9 @@ namespace
             SETTINGS_EXPECT(GameMouseName(mice, "swapforce", find("swapforce", "y")) == "Mouse Middle" &&
                             GameMouseName(mice, "swapforce", find("swapforce", "start")).empty() &&
                             GameMouseName(mice, "giants", find("giants", "start")) == "Mouse Middle");
-            SETTINGS_EXPECT(ToyboxKeys().size() == 3 && ToyboxKeyName(mice, ToyboxKeys()[0]) == "F6" &&
-                            ToyboxKeyName(mice, ToyboxKeys()[2]) == "F8");
+            SETTINGS_EXPECT(ToyboxKeys().size() == 4 && ToyboxKeyName(mice, ToyboxKeys()[0]) == "F6" &&
+                            ToyboxKeyName(mice, ToyboxKeys()[2]) == "F8" &&
+                            ToyboxKeyName(mice, ToyboxKeys()[3]) == "F9");
             mice["input"]["key_toybox_add"] = "G";
             SETTINGS_EXPECT(ToyboxKeyName(mice, ToyboxKeys()[1]) == "G");
         }
