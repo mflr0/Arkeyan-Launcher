@@ -185,6 +185,38 @@ At the first visit to the page (`CollectionPage::Open`):
   launcher window closes when the game starts (`main.cpp`), so this is seen when the launcher is opened beside a running
   game or after it.
 
+## A real portal (no game running)
+
+With a real portal plugged in and no game running, the seats give way to **On your portal** (#680): a tile per toy on it,
+live, as the seats are drawn ("Put a figure on your portal" while it is empty). A click opens the toy's sheet; Edit, then
+Save, writes to the collection's dump and then to the toy.
+- **How it reads the portal:** the installed game's runtime run with `--portal-toys` (the forge's
+  `docs/runtime/host/portal_toys.md`), as "Test the portal" runs `--portal-probe`: it reads each toy put on whole, and writes
+  the blocks that changed, each read back. `src/launcher/portal_toys_client.{h,cpp}` starts it and reads its lines
+  (`App::UpdatePortalToys`): only while a portal is detected, no game or online session runs and the portal test is not
+  running, and it is stopped before a game starts. A runtime that ends without serving it (a game older than the
+  option) is not started again until the launcher restarts; the seats stay then.
+- **Keep a copy of real toys on** (Settings > Controls > Portal of Power): the toy is synced with its copy
+  (`collection::SyncRealCopy`) and the tile is that copy's card, which stays on the shelf. A copy played since gets its
+  blocks written to the toy at once; when both were played, "Which progress do you keep?" asks (`ChooseRealCopy`;
+  closing it keeps the toy's; the side replaced is backed up first). Each block written is reported with
+  `RealCopyWritten`, so one the toy did not confirm is sent again at the next placement.
+- **Off:** the toy's image goes to a scratch dump, `<launcher data>/portal-toys/slot-<n>.sky`, deleted when it is lifted
+  (`CollectionModel::portalToys`: `Find`'s, never the shelf's). Its sheet has Edit only (no Put on the portal, Favorite or
+  menu). Saving backs the dump up first, as every edit does.
+- **Save:** the sheet says "Save writes to the toy too: keep it on the portal until it says Saved." The toast says
+  "Saving to the toy...", then "Saved to the toy", or "Saved here, but not to the toy: keep it on the portal, then save
+  again" when a block was refused, never confirmed, or the toy was lifted. A toy lifted while its sheet is open closes the
+  sheet ("The figure was lifted off the portal").
+- **Swappers, copies off:** the halves are linked in memory only (`PairHalvesBySlot`). The portal reads a swapper's
+  bottom just before its top, so a top goes with the nearest free bottom read before it: Wash Zone then Blast Buckler stay
+  as built. A link holds while both halves stay on the portal.
+- **While a game runs** nothing here edits a figure the game has on its portal: close the game first. The game's Toy Box
+  says so on a real toy's seat.
+- An unreadable toy (a block that never answers) shows "Can't read this figure · Lift it, then put it back".
+- Code: `src/launcher/ui/collection_toys.cpp` (sync, writes, the question), `CollectionPage::DrawPortalToys`.
+  Check: `ArkeyanLauncherTest`'s `PortalToysChecks` (the lines, and a session with the test binary as a fake runtime).
+
 ## The screens
 
 - **Header** (phase B, on the component library; `docs/launcher_ui.md`): the title "Collection" with the real portal's

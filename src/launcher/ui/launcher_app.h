@@ -30,6 +30,7 @@
 #include "launcher/ui/pad_input.h"
 #include "launcher/portal_status.h"
 #include "launcher/toybox_link_client.h"
+#include "launcher/portal_toys_client.h"
 #include "launcher/uninstall.h"
 #include "launcher/ui/theme/launcher_theme.h"
 #include "launcher/ui/collection_page.h"
@@ -1104,6 +1105,11 @@ namespace launcher_ui
         GameLog m_lastRun; // Support: the run Copy game log carries (LastGameLog)
         uint64_t m_lastRunLookAt = 0;
         launcher_portal::Watcher m_portal;
+        // A real portal's toys while no game runs (portal_toys_client.h), for the Collection page; stopped before a game
+        // or the portal test opens the portal.
+        portaltoys::Client m_portalToys;
+        std::string m_portalToysRefused; // a runtime that ended without serving them (too old): not started again
+        void UpdatePortalToys();
         bool m_reportOpen = false; // "Report a problem" shown (support_page.cpp)
         std::string m_reportText;
         std::string m_reportGame; // the game picked in the dialog
@@ -1188,8 +1194,14 @@ namespace launcher_ui
         toyboxlinkclient::Client::State m_linkState = toyboxlinkclient::Client::State::Waiting;
         uint64_t m_linkSince = 0, m_linkGeneration = 0, m_nextRaiseLook = 0;
         bool m_linkSeen = false; // the game answered once: losing it then means it ended
+        // The page the link shows live: the window's, or the launcher's for the running game while no window is open (the
+        // game takes one at a time).
+        CollectionPage* m_linkPage = nullptr;
         mutable int m_toyboxWithGame = -1; // the option as last read or set; -1: not read yet
         void PollToyboxWindow(); // the launcher: open it with the game, see its process end
+        void PollLauncherLink(); // the launcher: its page live while the game runs and no window is open
+        void DropLauncherLink();
+        toyboxlinkclient::Client::State PumpLink(); // both: the link's state and the game's answers, to m_linkPage
         void PlaceToyboxWindow(); // the window: its saved place and size, its title
         void SaveToyboxPlace();
         void StartToyboxLink();

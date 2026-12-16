@@ -823,10 +823,11 @@ namespace launcher_ui
     collection::Card CollectionPage::CardOf(const Figure& figure) const
     {
         if (!figure.partner.empty())
-            for (const Figure& other : m_model.figures)
-                if (other.file == figure.partner)
-                    return figure.IsSwapBottom() ? collection::Card{ &other, &figure }
-                                                 : collection::Card{ &figure, &other };
+            for (const std::vector<Figure>* list : { &m_model.figures, &m_model.portalToys })
+                for (const Figure& other : *list)
+                    if (other.file == figure.partner && other.path != figure.path)
+                        return figure.IsSwapBottom() ? collection::Card{ &other, &figure }
+                                                     : collection::Card{ &figure, &other };
         return { &figure, nullptr };
     }
 
@@ -842,9 +843,9 @@ namespace launcher_ui
     }
 
     // The game's words: the player's name for it, else the toy's name with the nickname the game shows.
-    std::string CollectionPage::Name(const Figure& figure) const
+    std::string CollectionPage::Name(const Figure& figure, bool asCard) const
     {
-        if (collection::Card card = CardOf(figure); card.Swapper())
+        if (collection::Card card = CardOf(figure); asCard && card.Swapper())
             return collection::CardName(card);
         if (!figure.label.empty())
             return figure.label;
@@ -1250,6 +1251,7 @@ namespace launcher_ui
         }
         if (m_choosing >= 0 && !m_model.CanEditSeats())
             m_choosing = -1; // a game started meanwhile
+        SyncPortalToys();
         Rebuild();
         if (m_selecting && m_pickedGeneration != m_generation)
         {
@@ -1269,6 +1271,13 @@ namespace launcher_ui
         ImGui::BeginDisabled(session);
         DrawHeader(width);
         DrawSeats(width);
+        if (RealPortalShown())
+        {
+            // A real portal while no game runs: its toys under the seats, each edited from its tile.
+            ui::Text(ui::TextStyle::Body, Tr("On your portal"), ui::color::InkSoft, -1);
+            ImGui::SetCursorScreenPos(ImVec2(ImGui::GetItemRectMin().x, ImGui::GetItemRectMax().y + ui::space::S));
+            DrawPortalToys(width);
+        }
         if (m_starterBanner)
             DrawStarterBanner();
         DrawBar();
@@ -1309,13 +1318,14 @@ namespace launcher_ui
         DrawSwapQuestion();
         DrawBatchConfirm();
         DrawOverlay();
+        DrawToyChoice();
         ImGui::EndDisabled();
     }
 
     void CollectionPage::DrawHeader(float width)
     {
         const ImVec2 top = ImGui::GetCursorScreenPos();
-        ui::Text(ui::TextStyle::Display, m_model.Live() ? Tr("Toy Box") : Tr("Collection"), ui::color::Ink,
+        ui::Text(ui::TextStyle::Display, m_app.ToyboxWindow() ? Tr("Toy Box") : Tr("Collection"), ui::color::Ink,
             -1); // the window is the Toy Box
         const ImVec2 title = ImGui::GetItemRectSize();
         const float x = ImGui::GetItemRectMax().x + ui::space::M;
@@ -1350,7 +1360,8 @@ namespace launcher_ui
         m_app.TakeFocus(FocusTo::Page);
         ImGui::SameLine(0, ui::space::S);
         const bool running = !m_model.Live() && m_model.RunningGame() == m_model.gameId;
-        const bool hasWindow = running && m_app.m_session.Running() == m_model.gameId;
+        const bool hasWindow = !m_app.ToyboxWindow() && m_model.RunningGame() == m_model.gameId &&
+                               m_app.m_session.Running() == m_model.gameId;
         if (ui::Button(Tr("Manage"), manage) || m_testMenu == 1)
         {
             ui::OpenMenu("##collectionmenu", { .alignRight = true });
@@ -1377,7 +1388,7 @@ namespace launcher_ui
                 OpenFolder(std::filesystem::path(std::u8string(folder.begin(), folder.end())));
             }
             // Here whatever the header's width.
-            if (m_model.Live())
+            if (m_app.ToyboxWindow())
             {
                 const bool withGame = m_app.ToyboxWithGame();
                 if (ui::MenuItem(Tr("Open with the game"), { .checked = withGame }))
@@ -1517,9 +1528,13 @@ namespace launcher_ui
             m_model.PollInBackground(SDL_GetTicks());
         if (m_model.Game() == nullptr)
             return; // a game the catalogue doesn't list yet has no seats to show
+        // No game, toys on the real portal: live as with a game, their rows in the seats' place (edited in Collection).
+        if (!live && !m_heroFixture)
+            SyncPortalToys();
+        const bool toysLive = !live && !m_heroFixture && RealPortalShown() && !m_portalToys.empty();
         ImGui::SetCursorScreenPos(at);
-        ui::BeginCard(
-            "##hero-portal", size, { .panel = true, .padding = ui::space::M, .edge = live ? ui::color::Success : 0 });
+        ui::BeginCard("##hero-portal", size,
+            { .panel = true, .padding = ui::space::M, .edge = live || toysLive ? ui::color::Success : 0 });
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ui::space::S, ui::space::XS));
         // From the top: the title (and Live while the game runs), the seats, the Toy Box's button across the card, then
         // the portal's line.
@@ -1528,7 +1543,7 @@ namespace launcher_ui
             at.x + ui::space::M, std::round(headerY + ui::height::Small / 2 - ui::CapMiddle(ui::TextStyle::Title))));
         ui::Text(ui::TextStyle::Title, Tr("On the portal"), ui::color::Ink, -1);
         const float labelRight = ImGui::GetItemRectMax().x;
-        if (live) // on the title's line, so the seats do not move when the game starts
+        if (live || toysLive) // on the title's line, so the seats do not move when the game starts
         {
             const ImVec2 badge = ui::BadgeSize(Tr("Live"));
             ImGui::SetCursorScreenPos(
@@ -1579,24 +1594,96 @@ namespace launcher_ui
             played.variantInfo = collection::Catalogue::Get().Describe(played.toy, played.variant);
             played.level = gameToy->level ? int(*gameToy->level) : 0;
         }
+        // The launcher holds the game's link (no Toy Box window open): every seat as the game has it, real toys too.
+        const bool linked =
+            !m_heroFixture && m_model.Live() && m_model.live->Current() == toyboxlinkclient::Client::State::Connected;
         size_t rowIndex = 0;
-        if (game != nullptr)
+        const std::vector<const PortalToy*> shownToys = toysLive ? ShownPortalToys() : std::vector<const PortalToy*>{};
+        if (toysLive)
+            for (size_t i = 0; i < shownToys.size() && i < count; i++)
+            {
+                const PortalToy& toy = *shownToys[i];
+                const Figure* figure = m_model.Find(toy.path);
+                const float rowY = std::floor(rowsY + i * (rowH + ui::space::XS));
+                ImGui::SetCursorScreenPos(ImVec2(at.x + ui::space::M, rowY));
+                const bool lone = figure != nullptr && LoneOnPortal(*figure);
+                const std::string name = figure != nullptr ? Name(*figure, !lone)
+                                         : toy.unreadable  ? std::string(Tr("Can't read this figure"))
+                                                           : std::string(Tr("A real figure"));
+                const bool needs = figure == nullptr; // not read, or its progress to choose: in Collection
+                const std::string detail = figure != nullptr ? Detail(*figure)
+                                           : toy.unreadable  ? std::string(Tr("Lift it, then put it back"))
+                                                             : std::string(Tr("Choose which progress to keep"));
+                ImGui::PushID(int(i) + 300);
+                ui::ListRowOptions row;
+                row.subtitle = detail.empty() ? nullptr : detail.c_str();
+                row.titleStyle = ui::TextStyle::Label;
+                row.subtitleStyle = ui::TextStyle::Body;
+                row.minHeight = std::floor(rowH);
+                if (row.minHeight < ui::height::Large)
+                {
+                    row.exactHeight = row.minHeight;
+                    row.titleStyle = ui::TextStyle::Body;
+                    row.subtitleStyle = ui::TextStyle::Caption;
+                }
+                row.imageWidth = ui::height::Normal;
+                row.image = [&](ImDrawList* draw, ImVec2 picture, ImVec2 box) {
+                    const float side = std::min(box.x, box.y);
+                    DrawMedallion(draw, figure, ImVec2(picture.x, picture.y + (box.y - side) / 2), side, !lone);
+                };
+                const bool open = ui::ListRow((name + "##hero-toy").c_str(), row);
+                if (needs)
+                {
+                    const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
+                    const ImVec2 badge = ui::BadgeSize(Tr("Check"));
+                    ui::DrawBadge(ImGui::GetWindowDrawList(),
+                        ImVec2(max.x - ui::space::S - badge.x, std::round((min.y + max.y - badge.y) / 2)), Tr("Check"),
+                        ui::color::Danger);
+                }
+                if (open)
+                {
+                    if (!m_opened)
+                        Open();
+                    m_app.GoTo(Page::Collection);
+                    if (figure != nullptr)
+                        OpenFigure(figure->path);
+                }
+                ImGui::PopID();
+            }
+        else if (game != nullptr)
             for (size_t i = 0; i < game->seats.size(); i++)
             {
-                if (realPortal && game->seats[i].id != "p1")
+                if (realPortal && !linked && game->seats[i].id != "p1")
                     continue;
+                const bool realRow = linked ? m_model.RealSeat(i) : realPortal;
+                Figure real;
+                if (linked && realRow)
+                {
+                    const toyboxlink::Seat& toy = m_model.liveSeats[i];
+                    real.type = toy.type;
+                    real.variant = toy.variant;
+                    real.toy = toy.known ? collection::Catalogue::Get().Find(toy.type) : nullptr;
+                    real.variantInfo = collection::Catalogue::Get().Describe(real.toy, real.variant);
+                    if (game->seats[i].id == "p1" && gameToy && gameToy->type == toy.type && gameToy->level)
+                        real.level = int(*gameToy->level);
+                }
                 const float rowY = std::floor(rowsY + rowIndex * (rowH + ui::space::XS));
                 ImGui::SetCursorScreenPos(ImVec2(at.x + ui::space::M, rowY));
                 rowIndex++;
-                const Figure* figure = realPortal                 ? (gameToy ? &played : nullptr)
+                const Figure* figure = linked && realRow          ? &real
+                                       : realRow                  ? (gameToy ? &played : nullptr)
                                        : i < m_model.seats.size() ? m_model.Find(m_model.seats[i])
                                                                   : nullptr;
                 const std::string seat = SeatName(i);
-                const std::string name = figure == nullptr ? Tf("{} · empty", seat)
-                                         : realPortal      ? collection::NameIn(*figure, m_model.gameId)
-                                                           : Name(*figure);
+                const std::optional<Figure> joined =
+                    linked && !realRow && figure != nullptr ? JoinedHalf(i) : std::nullopt;
+                const std::string name = joined              ? collection::CardName(JoinedCard(*figure, *joined))
+                                         : figure == nullptr ? Tf("{} · empty", seat)
+                                         : realRow && figure->toy == nullptr ? std::string(Tr("A real figure"))
+                                         : realRow ? collection::NameIn(*figure, m_model.gameId)
+                                                   : Name(*figure);
                 std::string detail;
-                if (realPortal && figure != nullptr)
+                if (realRow && figure != nullptr)
                     detail = figure->level > 0 ? Tf("{} · {}", seat, Tf("Level {}", figure->level)) : seat;
                 else if (figure != nullptr)
                 {
@@ -1623,7 +1710,11 @@ namespace launcher_ui
                 row.imageWidth = ui::height::Normal;
                 row.image = [&](ImDrawList* draw, ImVec2 picture, ImVec2 box) {
                     const float side = std::min(box.x, box.y);
-                    DrawMedallion(draw, figure, ImVec2(picture.x, picture.y + (box.y - side) / 2), side, !realPortal);
+                    const ImVec2 spot(picture.x, picture.y + (box.y - side) / 2);
+                    if (joined)
+                        DrawMedallion(draw, JoinedCard(*figure, *joined), spot, side);
+                    else
+                        DrawMedallion(draw, figure, spot, side, !realRow);
                 };
                 if (ui::ListRow((name + "##hero-seat").c_str(), row))
                 {
@@ -1634,7 +1725,7 @@ namespace launcher_ui
                 }
                 ImGui::PopID();
             }
-        if (realPortal && rowIndex < count)
+        if (realPortal && !linked && rowIndex < count)
         {
             const float rowY = std::floor(rowsY + rowIndex * (rowH + ui::space::XS));
             ImGui::SetCursorScreenPos(ImVec2(at.x + ui::space::M,
@@ -1795,9 +1886,10 @@ namespace launcher_ui
             Tr("Real figure · on the portal"), layout.room);
     }
 
-    void CollectionPage::DrawSeatPicture(ImDrawList* draw, const Figure& figure, ImVec2 at, float size)
+    void CollectionPage::DrawSeatPicture(ImDrawList* draw, const Figure& figure, ImVec2 at, float size, bool asCard)
     {
-        if (collection::Card card = CardOf(figure); !DrawSwapper(draw, card, at, size))
+        if (collection::Card card = asCard ? CardOf(figure) : collection::Card{ &figure };
+            !DrawSwapper(draw, card, at, size))
         {
             DrawIcon(draw, figure.toy, figure.Kind(), at, size, false, figure.variant, HeldVillain(figure),
                 collection::CreationPicturePath(figure));
@@ -1948,6 +2040,17 @@ namespace launcher_ui
                 choosing ? ui::color::Info : ui::color::Dim, SeatName(i), crossRoom);
             if (m_model.RealSeat(i))
                 DrawRealSeat(draw, i, at, end);
+            else if (const std::optional<Figure> half = occupied && figure != nullptr ? JoinedHalf(i) : std::nullopt)
+            {
+                // A virtual half the game plays with a real half on the portal: one swapper.
+                const collection::Card card = JoinedCard(*figure, *half);
+                if (!DrawSwapper(draw, card, picture, SeatPicture))
+                    DrawSeatPicture(draw, *figure, picture, SeatPicture, false);
+                PutText(draw, ImVec2(tx, second), ui::TextStyle::Body, true, ui::color::Ink, collection::CardName(card),
+                    room);
+                PutText(draw, ImVec2(tx, third), ui::TextStyle::Caption, false, ui::color::Success,
+                    Tr("On your portal"), room);
+            }
             else if (occupied && figure != nullptr)
             {
                 DrawSeatPicture(draw, *figure, picture, SeatPicture);
@@ -2005,6 +2108,75 @@ namespace launcher_ui
         DrawSeatMenu();
         ImGui::SetCursorScreenPos(
             ImVec2(row.x, row.y + float(rows.size()) * (SeatHeight + SeatGap) - SeatGap + ui::space::M));
+    }
+
+    // A real portal while no game runs: a tile per toy on it, as the seats; a click opens its sheet.
+    void CollectionPage::DrawPortalToys(float width)
+    {
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        const std::vector<const PortalToy*> shown = ShownPortalToys();
+        const size_t count = std::max<size_t>(shown.size(), 1);
+        const size_t perRow = std::min<size_t>(count, 4);
+        const size_t rows = (count + perRow - 1) / perRow;
+        const ImVec2 row = ImGui::GetCursorScreenPos();
+        const float w = SeatWidth(width, SeatGap, perRow);
+        for (size_t i = 0; i < count; i++)
+        {
+            const float x = row.x + float(i % perRow) * (w + SeatGap),
+                        y = row.y + float(i / perRow) * (SeatHeight + SeatGap);
+            const ImVec2 at(x, y), end(i % perRow + 1 == perRow ? row.x + width : x + w, y + SeatHeight);
+            const PortalToy* toy = i < shown.size() ? shown[i] : nullptr;
+            const Figure* figure = toy != nullptr ? m_model.Find(toy->path) : nullptr;
+            ImGui::SetCursorScreenPos(at);
+            ImGui::PushID(int(i) + 300);
+            if (ui::Hit("##toy", ImVec2(end.x - at.x, SeatHeight)) && figure != nullptr)
+                OpenFigure(figure->path);
+            const ui::State state = ui::ItemState();
+            ui::FocusRingIf(state, ui::radius::Card);
+            ImGui::PopID();
+            const bool lit = figure != nullptr && (state.hovered || ImGui::IsItemFocused());
+            ui::DrawFigureFrame(draw, at, end, { .raised = lit, .edged = lit && state.hovered });
+            const ui::SeatLayout layout(at, end, SeatPad, SeatPicture, SeatHeight);
+            const float tx = layout.textX, room = layout.room;
+            std::string name, detail;
+            ImU32 detailColor = ui::color::Dim;
+            if (figure != nullptr)
+            {
+                const bool lone = LoneOnPortal(*figure);
+                DrawSeatPicture(draw, *figure, layout.picture, SeatPicture, !lone);
+                name = Name(*figure, !lone);
+                detail = Detail(*figure);
+            }
+            else
+            {
+                ui::DrawFigurePlaceholder(draw, layout.picture, SeatPicture, ui::Icon::Circle, false, false);
+                if (toy == nullptr)
+                {
+                    name = Tr("Put a figure on your portal");
+                    detail = Tr("It shows here, ready to edit");
+                }
+                else if (toy->unreadable)
+                {
+                    name = Tr("Can't read this figure");
+                    detail = Tr("Lift it, then put it back");
+                    detailColor = ui::color::Danger;
+                }
+                else
+                {
+                    name = Tr("A real figure");
+                    detail = Tr("Choose which progress to keep");
+                }
+            }
+            // The empty tile has two lines: centred where the three lines go.
+            const float shift = toy != nullptr ? 0 : (layout.second - layout.first) / 2;
+            if (toy != nullptr)
+                PutText(draw, ImVec2(tx, layout.first), ui::TextStyle::Caption, false, ui::color::Success,
+                    Tr("On your portal"), room);
+            PutText(draw, ImVec2(tx, layout.second - shift), ui::TextStyle::Body, true,
+                toy != nullptr ? ui::color::Ink : ui::color::InkSoft, name, room);
+            PutText(draw, ImVec2(tx, layout.third - shift), ui::TextStyle::Caption, false, detailColor, detail, room);
+        }
+        ImGui::SetCursorScreenPos(ImVec2(row.x, row.y + float(rows) * (SeatHeight + SeatGap) - SeatGap + ui::space::M));
     }
 
     // The bar: what the shelf is for (a seat being chosen for), the search, the order and Filters.
@@ -2478,8 +2650,10 @@ namespace launcher_ui
         {
             const std::string tag = SeatTag(size_t(seat));
             const ImVec2 size = ui::BadgeSize(tag.c_str());
+            // Green while the game has it: on its portal now, not at the next start.
             ui::DrawBadge(draw, ImVec2(starAt.x - starSize / 2 - ui::space::XS - size.x, starAt.y - size.y / 2),
-                tag.c_str(), ui::color::AccentFill, ui::color::OnAccent);
+                tag.c_str(), m_model.Live() ? ui::color::Success : ui::color::AccentFill,
+                m_model.Live() ? 0 : ui::color::OnAccent);
         }
         if (dim)
             draw->AddRectFilled(

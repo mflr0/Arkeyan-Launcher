@@ -474,6 +474,27 @@ namespace
 
     // The collection: ArkeyanRuntime's library (src/shared/collection) and the launcher's model over it, in a scratch folder
     // (ARKEYAN_COLLECTION, ARKEYAN_SAVE_DIR, ARKEYAN_MIGRATE_FROM): never the player's own.
+    // Copies off, a real portal's swapper halves: Wash Zone then Blast Buckler, each bottom read before its top, stay as
+    // built (not as the sold Wash Buckler and Blast Zone); a link holds while its halves stay.
+    void SwapperPairChecks()
+    {
+        auto half = [](uint16_t type, const char* file) {
+            collection::Figure f = collection::FigureOf(figures::CreateFigure(type, 0));
+            f.file = file;
+            return f;
+        };
+        collection::Figure zone = half(1015, "z"), wash = half(2004, "w"), buckler = half(1004, "k"),
+                           blast = half(2015, "b");
+        EXPECT(wash.IsSwapTop() && zone.IsSwapBottom());
+        launcher_ui::CollectionPage::PairHalvesBySlot({ { 0, &zone }, { 1, &wash }, { 2, &buckler } });
+        EXPECT(wash.partner == "z" && zone.partner == "w" && buckler.partner.empty());
+        launcher_ui::CollectionPage::PairHalvesBySlot({ { 0, &zone }, { 1, &wash }, { 2, &buckler }, { 3, &blast } });
+        EXPECT(wash.partner == "z" && zone.partner == "w" && blast.partner == "k" && buckler.partner == "b");
+        // Its top lifted: the bottom is on its own again.
+        launcher_ui::CollectionPage::PairHalvesBySlot({ { 2, &buckler } });
+        EXPECT(buckler.partner.empty());
+    }
+
     void CollectionChecks(const std::filesystem::path& scratch)
     {
         namespace fs = std::filesystem;
@@ -3633,6 +3654,25 @@ static int RunChecks(int argc, char** argv)
         SDL_Delay(5000);
         return 2;
     }
+    if (argc == 2 && std::string_view(argv[1]) == "--portal-toys" && std::getenv("ARKEYAN_FAKE_PORTAL_TOYS") != nullptr)
+    {
+        // A runtime's --portal-toys with one blank toy in slot 2: each write is taken as sent (shell_test.cpp).
+        const std::string blank(2048, '0');
+        printf("[portal] a log line\n{\"portal\":\"fake\"}\n{\"placed\":2,\"data\":\"%s\"}\n", blank.c_str());
+        fflush(stdout);
+        char line[4200];
+        while (fgets(line, sizeof(line), stdin) != nullptr)
+        {
+            int slot = -1;
+            char hex[2049] = {};
+            if (sscanf(line, "write %d %2048s", &slot, hex) == 2)
+                printf("{\"wrote\":%d,\"ok\":true,\"data\":\"%s\"}\n", slot, hex);
+            else if (std::string_view(line).starts_with("quit"))
+                return 0;
+            fflush(stdout);
+        }
+        return 0;
+    }
     if (argc == 3 && std::string_view(argv[1]) == "--ui-render")
         return UiRenderChecks(argv[2]) == 0 ? 0 : 1;
     if (argc == 4 && std::string_view(argv[1]) == "--review-ui")
@@ -3956,6 +3996,7 @@ static int RunChecks(int argc, char** argv)
     if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_INSTALL_CARD_ONLY") != nullptr)
         return g_failures == 0 ? 0 : 1;
     CollectionChecks(scratch);
+    SwapperPairChecks();
     SweepChecks(scratch);
     StarterPackChecks();
     if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_AUDIT_ONLY") != nullptr)

@@ -538,6 +538,9 @@ namespace launcher_ui
         for (const collection::Figure& figure : figures)
             if (figure.path == path)
                 return &figure;
+        for (const collection::Figure& figure : portalToys)
+            if (figure.path == path)
+                return &figure;
         const std::string canonical = Canonical(path);
         for (const collection::Figure& figure : figures)
             if (figure.path == canonical)

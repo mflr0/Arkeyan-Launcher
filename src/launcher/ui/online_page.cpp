@@ -753,7 +753,7 @@ namespace launcher_ui
             !launcher_files::WriteAtomic(online_page::Root() / "destination.txt",
                 datadir::Text(room.realSaves) + "\n" + room.game + "\n" + status.remote.pseudo + "\n") ||
             !online::PrepareSession(*game, plan, online_page::Root() / "session", launch, error) ||
-            !m_session.Start(room.game, launch, slot->discPath, error))
+            (m_portalToys.Stop(), !m_session.Start(room.game, launch, slot->discPath, error)))
         {
             RecoverOnline();
             CloseOnline();

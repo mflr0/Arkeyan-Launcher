@@ -1610,3 +1610,22 @@ Elemental attack	Elementaanval
 Primary attack	Primaire aanval
 Specialist attack	Specialistaanval
 Upgrade {}	Verbetering {}
+Put a figure on your portal	Zet een figuur op je portal
+It shows here, ready to edit	Hij verschijnt hier, klaar om te bewerken
+Can't read this figure	Dit figuur kan niet worden gelezen
+Lift it, then put it back	Haal het eraf en zet het terug
+Choose which progress to keep	Kies welke voortgang je houdt
+The figure was lifted off the portal	Het figuur is van het portal gehaald
+Saved here, but not to the toy: keep it on the portal, then save again	Hier opgeslagen, maar niet op het figuur: laat het op het portal en sla opnieuw op
+Saving to the toy...	Opslaan op het figuur...
+Saved to the toy	Opgeslagen op het figuur
+{} was played on the toy and here since they were last together. Which progress do you keep? The other one is backed up first.	{} is op het figuur en hier gespeeld sinds ze voor het laatst gelijk waren. Welke voortgang houd je? De andere wordt eerst als back-up bewaard.
+This figure	Dit figuur
+Which progress do you keep?	Welke voortgang houd je?
+The toy's	Die van het figuur
+This copy's	Die van de kopie
+Couldn't update the copy: 	De kopie kon niet worden bijgewerkt: 
+Save writes to the toy too: keep it on the portal until it says Saved.	Opslaan schrijft ook naar het figuur: laat het op het portal tot er "Opgeslagen op het figuur" staat.
+Check	Controleer
+{} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} is op het speelgoed en hier gespeeld sinds ze voor het laatst samen waren. Kies de voortgang van elke helft; de andere wordt eerst bewaard als back-up.
+Keep	Behouden

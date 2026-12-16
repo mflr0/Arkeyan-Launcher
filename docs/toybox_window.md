@@ -6,8 +6,11 @@ Add a figure. A change of a seat goes to the game at once; the game puts the fig
 shows the same seats.
 
 ## Opening it
-- **While a game runs:** the Play page's **On the portal** card has **Toy Box window**; the Collection page has the same
-  button beside "<game> is running". Pressed again while the window is open, it brings the window to the front.
+- **While a game runs:** the Play page's **On the portal** card has **Toy Box window**; so has the Collection page's
+  Manage menu. Pressed again while the window is open, it brings the window to the front.
+- **The launcher's own Collection page** shows the running game's seats live, as the window does, while the window is
+  closed (`App::PollLauncherLink`): the game takes one link at a time, so the launcher lets go of it when the window opens
+  and takes it again when the window closes.
 - **With a real portal plugged in**, the game neither reads nor writes `portal.txt`, so the card cannot show its seats. Every
   3 seconds the launcher compares player 1 in the game's `presence.txt` with player 1 in `portal.txt`
   (`discordpresence::PlayerOneWatch`): two different reads in a row mean a real portal until the game ends. The card then

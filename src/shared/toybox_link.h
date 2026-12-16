@@ -68,6 +68,8 @@ namespace toyboxlink
         bool taken = false;      // Virtual: the game has read it since it was put on
         uint16_t type = 0, variant = 0; // Real: what the game read from the toy
         bool known = false;             // Real: the toy's type was read
+        // Virtual: a real swapper half the game plays with this lone virtual half (a mixed portal); type 0 none.
+        uint16_t realHalfType = 0, realHalfVariant = 0;
         bool operator==(const Seat&) const = default;
     };
     Message SeatMessage(int index, const Seat& seat);
@@ -77,14 +79,19 @@ namespace toyboxlink
     // Why a command was refused (the window words it in its own language).
     namespace refusal
     {
-        constexpr const char* Real = "real";           // the seat holds a real toy
-        constexpr const char* Unknown = "unknown";     // no such figure in the collection, or no such seat
-        constexpr const char* Busy = "busy";           // another program uses the figure
+        constexpr const char* Real = "real"; // the seat holds a real toy
+        constexpr const char* Unknown = "unknown"; // no such figure in the collection, or no such seat
+        constexpr const char* Busy = "busy"; // another program uses the figure
         constexpr const char* CannotRead = "cannot_read"; // the game does not read that figure on that seat
-        constexpr const char* Already = "already";     // it is already there
-        constexpr const char* Full = "full";           // the portal has no free slot
-        constexpr const char* NoPortal = "no_portal";  // this game has no virtual portal now
+        constexpr const char* Already = "already"; // it is already there
+        constexpr const char* Full = "full"; // the portal has no free slot
+        constexpr const char* NoPortal = "no_portal"; // this game has no virtual portal now
     }
+
+    // Bytes as lower-case hexadecimal digits, and back (a toy's image on a line): false unless `hex` is exactly `size`
+    // bytes of digits.
+    std::string ToHex(const uint8_t* data, size_t size);
+    bool FromHex(std::string_view hex, uint8_t* data, size_t size);
 
     // The link file: "skytoybox <version> <port> <token> <pid>".
     struct Endpoint

@@ -10,6 +10,7 @@
 #include <cstring>
 #include <ctime>
 #include <filesystem>
+#include <tuple>
 #include <map>
 #include "../env.h"
 #ifdef _WIN32
@@ -2226,20 +2227,92 @@ namespace collection
 
     bool WriteRealCopy(const std::string& path, const FigureData& image) { return SaveDump(path, image); }
 
+    namespace
+    {
+        bool OtherHalf(const Figure& a, const Figure& b)
+        {
+            return (a.IsSwapTop() && b.IsSwapBottom()) || (a.IsSwapBottom() && b.IsSwapTop());
+        }
+
+        // How well `b` goes with `a`: 2 its sold half (same swapper, same edition), 1 the same swapper, 0 another.
+        int SoldPair(const Figure& a, const Figure& b)
+        {
+            if (a.type % 1000 != b.type % 1000) // a swapper's halves: top 2000 + n, bottom 1000 + n
+                return 0;
+            return a.variant == b.variant ? 2 : 1;
+        }
+
+        std::filesystem::file_time_type Changed(const std::string& path)
+        {
+            std::error_code error;
+            const std::filesystem::file_time_type time = std::filesystem::last_write_time(path, error);
+            return error ? std::filesystem::file_time_type::min() : time;
+        }
+    }
+
     std::string PairRealHalves(const std::string& path, const std::vector<std::string>& onPortal)
     {
         Figure half;
-        if (!Read(path, half) || !half.realCopy || !half.partner.empty() || !(half.IsSwapTop() || half.IsSwapBottom()))
+        if (!Read(path, half) || !half.realCopy || !(half.IsSwapTop() || half.IsSwapBottom()))
             return {};
+        auto there = [&](const std::string& file) {
+            return !file.empty() && std::find(onPortal.begin(), onPortal.end(), PathOf(file)) != onPortal.end();
+        };
+        const Figure* best = nullptr;
+        std::vector<Figure> candidates;
+        candidates.reserve(onPortal.size());
         for (const std::string& other : onPortal)
         {
             Figure candidate;
-            if (other == path || !Read(other, candidate) || !candidate.realCopy || !candidate.partner.empty())
+            if (other == path || !Read(other, candidate) || !candidate.realCopy || !OtherHalf(half, candidate))
                 continue;
-            if ((half.IsSwapTop() ? candidate.IsSwapBottom() : candidate.IsSwapTop()) && Pair(path, other))
-                return other;
+            if (candidate.partner == half.file)
+                return other; // already one card
+            if (there(candidate.partner))
+                continue; // the other half of another swapper on the portal
+            candidates.push_back(std::move(candidate));
         }
-        return {};
+        for (const Figure& candidate : candidates)
+            if (best == nullptr || SoldPair(half, candidate) > SoldPair(half, *best))
+                best = &candidate;
+        if (best == nullptr)
+            return {};
+        std::vector<std::string> left;
+        for (const std::string& file : { half.partner, best->partner })
+            if (!file.empty())
+                left.push_back(PathOf(file));
+        const std::string other = best->path;
+        if (!Pair(path, other))
+            return {};
+        RepairRealHalves(left);
+        return other;
+    }
+
+    void RepairRealHalves(const std::vector<std::string>& paths)
+    {
+        std::vector<Figure> lone;
+        for (Figure& figure : List())
+            if (figure.realCopy && figure.partner.empty() && (figure.IsSwapTop() || figure.IsSwapBottom()))
+                lone.push_back(std::move(figure));
+        for (const std::string& path : paths)
+        {
+            auto half = std::find_if(lone.begin(), lone.end(), [&](const Figure& f) { return f.path == path; });
+            if (half == lone.end())
+                continue;
+            // The sold half first, then a half split off with this one, then the most recently changed.
+            auto rank = [&](const Figure& f) {
+                return std::make_tuple(
+                    SoldPair(*half, f), std::find(paths.begin(), paths.end(), f.path) != paths.end(), Changed(f.path));
+            };
+            auto best = lone.end();
+            for (auto it = lone.begin(); it != lone.end(); ++it)
+                if (OtherHalf(*half, *it) && (best == lone.end() || rank(*it) > rank(*best)))
+                    best = it;
+            if (best == lone.end() || !Pair(half->path, best->path))
+                continue;
+            const std::string a = half->path, b = best->path;
+            std::erase_if(lone, [&](const Figure& f) { return f.path == a || f.path == b; });
+        }
     }
 
     bool RealCopyWritten(const std::string& path, const FigureData& image, int block, bool confirmed)

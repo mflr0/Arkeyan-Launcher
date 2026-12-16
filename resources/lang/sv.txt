@@ -1611,3 +1611,22 @@ Elemental attack	Elementattack
 Primary attack	Primärattack
 Specialist attack	Specialistattack
 Upgrade {}	Uppgradering {}
+Put a figure on your portal	Ställ en figur på din portal
+It shows here, ready to edit	Den visas här, redo att redigeras
+Can't read this figure	Den här figuren kan inte läsas
+Lift it, then put it back	Lyft den och ställ tillbaka den
+Choose which progress to keep	Välj vilka framsteg som ska behållas
+The figure was lifted off the portal	Figuren lyftes av portalen
+Saved here, but not to the toy: keep it on the portal, then save again	Sparat här, men inte på figuren: låt den stå på portalen och spara igen
+Saving to the toy...	Sparar på figuren...
+Saved to the toy	Sparat på figuren
+{} was played on the toy and here since they were last together. Which progress do you keep? The other one is backed up first.	{} har spelats på figuren och här sedan de senast synkades. Vilka framsteg behåller du? De andra säkerhetskopieras först.
+This figure	Den här figuren
+Which progress do you keep?	Vilka framsteg behåller du?
+The toy's	Figurens
+This copy's	Kopians
+Couldn't update the copy: 	Kopian kunde inte uppdateras: 
+Save writes to the toy too: keep it on the portal until it says Saved.	Spara skriver också till figuren: låt den stå på portalen tills det står "Sparat på figuren".
+Check	Kolla
+{} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} har spelats på leksaken och här sedan de senast var tillsammans. Välj varje halvas framsteg; den andra säkerhetskopieras först.
+Keep	Behåll

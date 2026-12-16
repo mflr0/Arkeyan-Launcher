@@ -1611,3 +1611,22 @@ Elemental attack	Elementtihyökkäys
 Primary attack	Päähyökkäys
 Specialist attack	Erikoishyökkäys
 Upgrade {}	Päivitys {}
+Put a figure on your portal	Aseta hahmo portaalillesi
+It shows here, ready to edit	Se näkyy tässä valmiina muokattavaksi
+Can't read this figure	Tätä hahmoa ei voi lukea
+Lift it, then put it back	Nosta se pois ja aseta takaisin
+Choose which progress to keep	Valitse, mikä edistyminen säilytetään
+The figure was lifted off the portal	Hahmo nostettiin pois portaalilta
+Saved here, but not to the toy: keep it on the portal, then save again	Tallennettu tänne, mutta ei hahmoon: pidä se portaalilla ja tallenna uudelleen
+Saving to the toy...	Tallennetaan hahmoon...
+Saved to the toy	Tallennettu hahmoon
+{} was played on the toy and here since they were last together. Which progress do you keep? The other one is backed up first.	Hahmolla {} on pelattu sekä hahmossa että täällä viime synkronoinnin jälkeen. Kumman edistymisen säilytät? Toisesta tehdään ensin varmuuskopio.
+This figure	Tämä hahmo
+Which progress do you keep?	Kumman edistymisen säilytät?
+The toy's	Hahmon
+This copy's	Kopion
+Couldn't update the copy: 	Kopiota ei voitu päivittää: 
+Save writes to the toy too: keep it on the portal until it says Saved.	Tallennus kirjoittaa myös hahmoon: pidä se portaalilla, kunnes näkyy "Tallennettu hahmoon".
+Check	Tarkista
+{} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	Hahmoa {} on pelattu lelulla ja täällä sen jälkeen, kun ne olivat viimeksi yhdessä. Valitse kummankin puolikkaan edistyminen; toisesta tehdään ensin varmuuskopio.
+Keep	Säilytä

@@ -4,6 +4,7 @@
 // (docs/collection_ui.md). The figures are the shared collection's (ArkeyanRuntime's library); the
 // look is the launcher's. Drawn by App's widgets (a friend), in collection_page.cpp, collection_figure.cpp,
 // collection_add.cpp and collection_manage.cpp.
+#include "launcher/toybox_link_client.h"
 #include "launcher/ui/collection_model.h"
 #include "launcher/ui/components/components.h"
 #include "shared/figures/figure_icons.h"
@@ -123,6 +124,9 @@ namespace launcher_ui
     public:
         explicit CollectionPage(App& app);
         void SelectGame(const std::string& id) { m_model.gameId = id; } // before the page is first opened
+        const std::string& GameId() const { return m_model.gameId; }
+        // A real toy waits for the player in Collection (which progress to keep, or not read): the sidebar's red badge.
+        bool PortalNeedsYou();
         // The Toy Box window (docs/toybox_window.md): this page shows `game`'s portal live, over the link to it.
         void SetLive(const std::string& game, toyboxlinkclient::Client* link)
         {
@@ -372,13 +376,23 @@ namespace launcher_ui
         void MoveSeat(size_t from, size_t to);
         void DrawSwapQuestion();
         // A seated figure's picture (a swapper's halves joined), `size` square at `at`.
-        void DrawSeatPicture(ImDrawList* draw, const collection::Figure& figure, ImVec2 at, float size);
+        // `card`: a swapper half with its other half; false: the half alone (a real half on the portal without it).
+        void DrawSeatPicture(
+            ImDrawList* draw, const collection::Figure& figure, ImVec2 at, float size, bool card = true);
         void DrawDragged(const collection::Figure& figure); // its picture under the pointer, while it is dragged
         void OpenFigure(const std::string& path);
         void Import(const std::vector<std::string>& paths);
         void ExportTo(const std::vector<std::string>& paths);
         bool Writable(const collection::Figure& figure) const;
-        std::string Name(const collection::Figure& figure) const;
+        std::string Name(const collection::Figure& figure, bool card = true) const;
+        // A real half on the portal without its linked other half: shown as the half alone.
+        bool LoneOnPortal(const collection::Figure& figure) const;
+        // The real swapper half the game plays with a live seat's lone virtual half (a mixed portal), and the two as a card.
+        std::optional<collection::Figure> JoinedHalf(size_t seat) const;
+        static collection::Card JoinedCard(const collection::Figure& seated, const collection::Figure& half)
+        {
+            return seated.IsSwapTop() ? collection::Card{ &seated, &half } : collection::Card{ &half, &seated };
+        }
         std::string Detail(const collection::Figure& figure) const;
         std::string SeatName(size_t seat) const;
         std::string SeatTag(size_t seat) const; // "P1", "P2"; "On" for the shared seats
@@ -484,6 +498,54 @@ namespace launcher_ui
         bool m_manageFresh = true; // Manage has just opened: the focus goes to the tab it opened on, not the first
         std::string m_backupsOf;
         std::string m_backupsScrolled; // the figure whose backups were scrolled into view when they opened
+        // A real portal while no game runs (collection_toys.cpp, docs/collection_ui.md "A real portal"): its toys, each with
+        // the dump the sheet edits (its copy in the collection, or a scratch file when no copy is kept).
+        struct PortalToy
+        {
+            int slot = -1;
+            std::string path; // empty: unreadable, or waiting for the player's choice
+            bool copy = false; // `path` is the toy's copy in the collection
+            bool unreadable = false;
+            FigureData toy{}; // as last read from the toy
+        };
+        std::vector<PortalToy> m_portalToys;
+        uint64_t m_portalToysSeen = ~uint64_t(0);
+        struct ToyChoice // a copy and its toy both changed: which progress to keep
+        {
+            int slot = -1;
+            std::string path;
+            FigureData toy{};
+        };
+        std::vector<ToyChoice> m_toyChoices;
+        std::vector<int> m_toyChoiceKeep; // a swapper's dialog: per half, 0 the toy's progress, 1 the copy's
+        struct ToyWrite
+        {
+            int slot = -1;
+            std::string path;
+            bool copy = false, quiet = false; // quiet: a sync on placement, not the player's Save
+            FigureData before{}, image{};
+        };
+        std::vector<ToyWrite> m_toyWrites;
+        bool RealPortalShown() const; // the toys row takes the seats' place
+        void SyncPortalToys();
+        void ShowPortalToy(int slot, const FigureData& toy, const collection::RealCopy& copy);
+        void DropPortalToy(const PortalToy& toy);
+        void WriteToToys(const collection::Card& card); // after Save: each half on the portal gets its dump
+        void TookToyWrites();
+        void DrawPortalToys(float width);
+        void DrawToyChoice();
+        const PortalToy* PortalToyOf(const std::string& path) const;
+        // The toys as tiles: a swapper's bottom goes with its top (one tile, both halves).
+        std::vector<const PortalToy*> ShownPortalToys() const;
+        void PairToyHalves(); // copies off: the toys' halves on the portal as one card each
+    public:
+        // Each half's slot: a free top joins the nearest free bottom read before it; links of halves still there stay.
+        static void PairHalvesBySlot(const std::vector<std::pair<int, collection::Figure*>>& halves);
+
+    private:
+        // The editor's changes written to the figure as it is now (Save). False with the reason.
+        bool ApplyEdits(const collection::Figure& figure, const collection::Figure* bottom, std::string* error);
+
         uint16_t m_unknownType = 0xFFFF;
         int m_unknownCategory = -1;
         char m_unknownName[64] = {};
