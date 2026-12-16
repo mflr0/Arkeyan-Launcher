@@ -606,6 +606,16 @@ namespace
         EXPECT(collection::Read(gill, figure) && figure.state == figures::AreaState::Valid && figure.level == 3 &&
                figure.stats.gold == 1234 && figures::NicknameUtf8(figure.stats) == "Splash");
         {
+            // The gold bank: gold leaves the figure for collection.json, the Collection page reads the balance.
+            EXPECT(collection::DepositGold(gill, 234) && collection::BankGold() == 234 &&
+                   collection::Read(gill, figure) && figure.stats.gold == 1000);
+            launcher_ui::CollectionModel banked;
+            banked.Load();
+            EXPECT(banked.bankGold == 234);
+            EXPECT(collection::WithdrawGold(gill, 234) && collection::BankGold() == 0 &&
+                   collection::Read(gill, figure) && figure.stats.gold == 1234);
+        }
+        {
             // A made creation crystal reads, and sorts, by its creation's name first.
             std::string made = collection::Create(682, 0x5202);
             figures::CrystalStats creation;

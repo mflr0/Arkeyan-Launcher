@@ -252,6 +252,13 @@ Couldn't restart: start Arkeyan Launcher again	Kunne ikke starte på nytt: start
 Couldn't restore it: 	Kunne ikke gjenopprette den: 
 Couldn't restore the backup: {}	Kunne ikke gjenopprette sikkerhetskopien: {}
 Couldn't save it: 	Kunne ikke lagre den: 
+Gold bank	Gullbank
+{} gold, kept in this collection, not on the toys	{} gull, lagret i denne samlingen, ikke på figurene
+Amount	Beløp
+Deposit	Sett inn
+Withdraw	Ta ut
+Couldn't move the gold: 	Kunne ikke flytte gullet: 
+ · {} gold in the bank	 · {} gull i banken
 Couldn't save the download: {}	Kunne ikke lagre nedlastingen: {}
 Couldn't save the name	Kunne ikke lagre navnet
 Couldn't save the report	Kunne ikke lagre rapporten

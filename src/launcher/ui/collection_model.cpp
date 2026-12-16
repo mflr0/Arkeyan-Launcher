@@ -401,6 +401,7 @@ namespace launcher_ui
     {
         m_reads++;
         figures = std::move(read);
+        bankGold = collection::BankGold();
         if (live != nullptr)
             LoadLive();
         else

@@ -1407,6 +1407,8 @@ namespace launcher_ui
         std::string summary = FigureCountText(shown);
         if (favourites > 0)
             summary += favourites == 1 ? Tf(" · {} favorite", favourites) : Tf(" · {} favorites", favourites);
+        if (m_model.bankGold > 0)
+            summary += Tf(" · {} gold in the bank", ui::FormatNumber(m_model.bankGold));
         ui::Text(ui::TextStyle::Caption, summary.c_str(), ui::color::InkSoft, -1);
         const float line = std::max(top.y + row, ImGui::GetItemRectMax().y) + ui::space::M;
         if (m_model.Live())

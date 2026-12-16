@@ -251,6 +251,13 @@ Couldn't restart: start Arkeyan Launcher again	Opnieuw starten is mislukt: start
 Couldn't restore it: 	Herstellen is mislukt: 
 Couldn't restore the backup: {}	Back-up herstellen is mislukt: {}
 Couldn't save it: 	Opslaan is mislukt: 
+Gold bank	Goudbank
+{} gold, kept in this collection, not on the toys	{} goud, bewaard in deze collectie, niet op de figuren
+Amount	Bedrag
+Deposit	Storten
+Withdraw	Opnemen
+Couldn't move the gold: 	Kon het goud niet verplaatsen: 
+ · {} gold in the bank	 · {} goud in de bank
 Couldn't save the download: {}	Download opslaan is mislukt: {}
 Couldn't save the name	Naam opslaan is mislukt
 Couldn't save the report	Rapport opslaan is mislukt

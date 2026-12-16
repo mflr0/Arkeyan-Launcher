@@ -251,6 +251,13 @@ Couldn't restart: start Arkeyan Launcher again	No se pudo reiniciar: abre Arkeya
 Couldn't restore it: 	No se pudo restaurar: 
 Couldn't restore the backup: {}	No se pudo restaurar la copia: {}
 Couldn't save it: 	No se pudo guardar: 
+Gold bank	Banco de oro
+{} gold, kept in this collection, not on the toys	{} de oro, guardado en esta colección, no en los juguetes
+Amount	Cantidad
+Deposit	Depositar
+Withdraw	Retirar
+Couldn't move the gold: 	No se pudo mover el oro: 
+ · {} gold in the bank	 · {} de oro en el banco
 Couldn't save the download: {}	No se pudo guardar la descarga: {}
 Couldn't save the name	No se pudo guardar el nombre
 Couldn't save the report	No se pudo guardar el informe
