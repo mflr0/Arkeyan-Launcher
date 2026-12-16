@@ -65,6 +65,18 @@ namespace collection
             return table;
         }
 
+        // Swap Force's swapper halves name their basic group like an object, "BasicUpgrades" (seen by a player):
+        // a name with no space gets one between a lowercase and an uppercase letter.
+        std::string GroupName(std::string name)
+        {
+            if (name.find(' ') != std::string::npos)
+                return name;
+            for (size_t i = 1; i < name.size(); i++)
+                if (name[i - 1] >= 'a' && name[i - 1] <= 'z' && name[i] >= 'A' && name[i] <= 'Z')
+                    name.insert(i++, 1, ' ');
+            return name;
+        }
+
         // SuperChargers' vehicles [V] (figures.md, "SuperChargers' vehicles"): the garage's two gauges, five levels each,
         // one bit a level. The game names no level.
         UpgradeTable Vehicle(const std::string& language)
@@ -224,7 +236,7 @@ namespace collection
             int index = -1;
             std::from_chars(group.data(), group.data() + group.size(), index);
             if (index >= 0 && index < UpgradeGroupCount)
-                table.groupNames[index] = Text(names, language);
+                table.groupNames[index] = GroupName(Text(names, language));
         }
         return table;
     }
