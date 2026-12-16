@@ -731,6 +731,7 @@ Reset	Nulstil
 Reset to new	Nulstil til ny
 Reset to new...	Nulstil til ny...
 Reset {} to new? Level, gold and upgrades are lost.	Nulstil {} til ny? Niveau, guld og opgraderinger går tabt.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	Nulstil {} til ny? Skabelse, navn, niveau, guld og opgraderinger går tabt: den skabes igen i spillet.
 Resolution scale	Opløsningsskala
 Restart now	Genstart nu
 Restore	Gendan

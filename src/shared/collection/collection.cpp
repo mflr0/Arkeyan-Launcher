@@ -1398,10 +1398,12 @@ namespace collection
         if (Backup(path).empty())
             return Refuse(error, "cannot back up the dump first");
         PruneBackups(path);
-        // Sectors 1-15 hold the progress (encrypted; a zero block stays zero): cleared but for the trailers (keys).
-        for (size_t block = 4; block < FigureBlockCount; block++)
+        // Sectors 1-15 hold the progress (encrypted; a zero block stays zero): cleared but for the trailers (keys). A
+        // 2016 toy keeps its factory signature (blocks 2, 4, 34, 62) and blocks 5-6: without it the game refuses the toy.
+        bool signedToy = figures::NeedsFactorySignature(figures::ToyType(tag));
+        for (size_t block = signedToy ? 8 : 4; block < FigureBlockCount; block++)
         {
-            if (block % 4 != 3)
+            if (block % 4 != 3 && !(signedToy && (block == 34 || block == 62)))
                 memset(tag.data() + block * FigureBlockSize, 0, FigureBlockSize);
         }
         return SaveDump(path, tag) || Refuse(error, "cannot write the file");

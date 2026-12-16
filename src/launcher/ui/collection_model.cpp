@@ -796,7 +796,7 @@ namespace launcher_ui
                 continue;
             if (card.Busy() || OnlineSessionRunning())
                 result.inUse++;
-            else if (!collection::HasProgress(*card.first))
+            else if (!CanReset(*card.first))
                 result.unchanged++;
             else if (std::string error; collection::ResetToNew(card.first->path, &error))
                 result.done++;

@@ -729,6 +729,7 @@ Reset	Zurücksetzen
 Reset to new	Auf neu zurücksetzen
 Reset to new...	Auf neu zurücksetzen...
 Reset {} to new? Level, gold and upgrades are lost.	{} auf neu zurücksetzen? Stufe, Gold und Verbesserungen gehen verloren.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	{} auf neu zurücksetzen? Kreation, Name, Stufe, Gold und Verbesserungen gehen verloren: Die Kreation wird im Spiel neu erstellt.
 Resolution scale	Auflösungsfaktor
 Restart now	Jetzt neu starten
 Restore	Wiederherstellen
