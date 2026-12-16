@@ -56,6 +56,8 @@ namespace launcher_ui
     // The library's level, seat, sort and count texts in the launcher's language (the library words them in English and French).
     std::string LevelLabel(const collection::Figure& figure, const std::string& game);
     std::string CardLevelLabel(const collection::Card& card, const std::string& game);
+    // An Imaginators toy's signature for its Details: "factory", or "none (...)" for one made here; empty for other toys.
+    std::string SignatureLabel(const collection::Figure& figure);
     std::string SeatTagText(const collection::Seat& seat);
     std::string SortText(collection::Sort sort);
     std::string FigureCountText(int count);

@@ -98,7 +98,7 @@ namespace launcher_ui
 
     namespace
     {
-        // One piece of the library's English level line ("Level 10 (15)", "Shield 2", "Virtual", a crystal's class, a
+        // One piece of the library's English level line ("Level 10 (15)", "Shield 2", a crystal's class, a
         // category's title...), in the
         // launcher's language. A piece it does not know stays as it is (a name).
         std::string LevelPiece(const std::string& piece)
@@ -115,8 +115,6 @@ namespace launcher_ui
                 return Tf("Shield {}", level);
             if (std::sscanf(piece.c_str(), "Weapon %d", &level) == 1)
                 return Tf("Weapon {}", level);
-            if (piece == "Virtual")
-                return Tr("Virtual");
             if (piece == "Ready to create")
                 return Tr("Ready to create");
             if (piece == "Unreadable")
@@ -156,6 +154,13 @@ namespace launcher_ui
     std::string CardLevelLabel(const collection::Card& card, const std::string& game)
     {
         return LevelPieces(collection::CardLevelText(card, game));
+    }
+
+    std::string SignatureLabel(const collection::Figure& figure)
+    {
+        if (!figures::NeedsFactorySignature(figure.type))
+            return {};
+        return figure.missingSignature ? Tr("none (a real game would refuse it)") : Tr("factory");
     }
 
     std::string SeatTagText(const collection::Seat& seat)

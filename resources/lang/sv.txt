@@ -1113,7 +1113,9 @@ Item	Föremål
 P{}	S{}
 Unreadable	Oläslig
 Ready to create	Redo att skapa
-Virtual	Virtuell
+Signature	Signatur
+factory	från fabriken
+none (a real game would refuse it)	ingen (ett riktigt spel skulle neka den)
 Shield {}	Sköld {}
 Weapon {}	Vapen {}
 Level {} ({})	Nivå {} ({})

@@ -1112,7 +1112,9 @@ Item	Oggetto
 P{}	G{}
 Unreadable	Illeggibile
 Ready to create	Da creare
-Virtual	Virtuale
+Signature	Firma
+factory	di fabbrica
+none (a real game would refuse it)	nessuna (un gioco vero lo rifiuterebbe)
 Shield {}	Scudo {}
 Weapon {}	Arma {}
 Level {} ({})	Livello {} ({})

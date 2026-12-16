@@ -1110,7 +1110,9 @@ Item	Item
 P{}	S{}
 Unreadable	Nicht lesbar
 Ready to create	Zu erstellen
-Virtual	Virtuell
+Signature	Signatur
+factory	ab Werk
+none (a real game would refuse it)	keine (ein echtes Spiel würde sie ablehnen)
 Shield {}	Schild {}
 Weapon {}	Waffe {}
 Level {} ({})	Stufe {} ({})

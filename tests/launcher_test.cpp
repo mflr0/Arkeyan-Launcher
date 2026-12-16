@@ -2280,8 +2280,13 @@ void EditChecks()
         i18n::SetLanguage("fr");
         EXPECT(launcher_ui::LevelLabel(figure, "giants") == "G\xC3\xA9"
                                                             "ant \xC2\xB7 Niveau 15");
-        EXPECT(launcher_ui::LevelLabel(made, "imaginators") == "Virtuel \xC2\xB7 Ninja \xC2\xB7 Niveau 14");
+        EXPECT(launcher_ui::LevelLabel(made, "imaginators") == "Ninja \xC2\xB7 Niveau 14");
+        EXPECT(launcher_ui::SignatureLabel(made) == "aucune (un vrai jeu le refuserait)");
         i18n::SetLanguage("en");
+        // The signature row: every Imaginators toy has one, other toys none.
+        EXPECT(launcher_ui::SignatureLabel(made) == "none (a real game would refuse it)");
+        made.missingSignature = false;
+        EXPECT(launcher_ui::SignatureLabel(made) == "factory" && launcher_ui::SignatureLabel(figure).empty());
     }
 
     using launcher_ui::Trimmed;

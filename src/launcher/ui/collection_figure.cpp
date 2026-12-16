@@ -437,6 +437,8 @@ namespace launcher_ui
                                                      : std::string(Tr("Unknown")) });
         tips[rows.size() - 1] = Tf("{} · type {} · variant {:04X}",
             f.toy != nullptr ? f.toy->name : std::string(Tr("Unknown")), f.type, f.variant);
+        if (std::string signature = SignatureLabel(f); !signature.empty())
+            rows.push_back({ Tr("Signature"), signature });
         {
             // How the file came to be: the collection stores a word (created, imported, portal), shown in the player's language.
             static const char* const Origins[] = { N_("created"), N_("imported"), N_("portal") };

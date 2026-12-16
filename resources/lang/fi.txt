@@ -1113,7 +1113,9 @@ Item	Esine
 P{}	P{}
 Unreadable	Ei luettavissa
 Ready to create	Valmis luotavaksi
-Virtual	Virtuaali
+Signature	Allekirjoitus
+factory	tehtaan
+none (a real game would refuse it)	ei ole (oikea peli hylkäisi sen)
 Shield {}	Kilpi {}
 Weapon {}	Ase {}
 Level {} ({})	Taso {} ({})
