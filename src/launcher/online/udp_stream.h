@@ -22,6 +22,7 @@ namespace online
         void Receive(std::span<const uint8_t> packet, uint64_t now);
         void Poll(uint64_t now);
         bool Closed() const { return m_closed; }
+        uint64_t LastHeard() const { return m_lastHeard; } // the last authenticated packet
         bool Drained() const { return m_pending.empty() && m_sent.empty(); }
         size_t InFlight() const { return m_sent.size(); }
         uint64_t Rto() const { return m_rto; }

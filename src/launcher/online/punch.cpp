@@ -155,6 +155,8 @@ namespace online
                 if (!m_host && !Connected())
                     Emit(from, 1, {});
             }
+            else
+                m_knock = true;
             return true;
         }
         if (refusal != ByeReason(0))
