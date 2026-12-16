@@ -315,8 +315,9 @@ Configure with `-DCMAKE_C_COMPILER=clang-15 -DCMAKE_CXX_COMPILER=clang++-15`. Th
 The checks (`tools/ci/run.sh`) also need Docker: see [CONTRIBUTING.md](CONTRIBUTING.md#checks).
 
 ```sh
-git clone --recursive https://github.com/mflr0/Arkeyan-Launcher.git
+git clone https://github.com/mflr0/Arkeyan-Launcher.git
 cd Arkeyan-Launcher
+tools/submodules.sh   # not --recursive: lib/forge's own submodules are not needed
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 ninja -C build ArkeyanLauncher
 ```

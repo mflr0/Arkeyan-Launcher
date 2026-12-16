@@ -2,6 +2,7 @@
 // launcher's widgets. The collection's pages are in collection_page.cpp; the class is declared in launcher_app.h.
 // Every choice is written to launcher.ini, which the game runtime reads (docs/settings.md lists the keys).
 #include "launcher/ui/launcher_ui.h"
+#include "launcher/shortcut.h"
 #include "launcher/android_app.h"
 #include "launcher/env.h"
 #include "launcher/game_names.h"
@@ -1597,18 +1598,13 @@ namespace launcher_ui
 
     void App::UpdatePortalToys()
     {
-        // The launcher's own arkeyan-portal; without it (a build from source), the game's runtime does the same.
-#ifdef _WIN32
-        static const std::string tool = datadir::Text(datadir::ProgramPath().parent_path() / "arkeyan-portal.exe");
-#else
-        static const std::string tool = datadir::Text(datadir::ProgramPath().parent_path() / "arkeyan-portal");
-#endif
-        std::error_code error;
-        const std::string runtime = std::filesystem::is_regular_file(datadir::FromText(tool), error) ? tool
-                                    : !m_s->installed.runtime.empty() ? m_s->installed.runtime
-                                                                      : m_s->ownRuntime;
-        const char* mode = SDL_getenv("ARKEYAN_PORTAL"); // the tests' fake real portal stands for a plugged one
-        const bool plugged = m_portal.Current().connected || (mode != nullptr && std::string(mode) == "fake-real");
+        // The launcher itself, run with --portal-toys (src/main.cpp): no game needs to be installed.
+        static const std::string runtime = datadir::Text(SelfExecutable());
+        // The tests' fake real portal stands for a plugged one; a real one stays untouched by the screenshot and test
+        // scripts (ARKEYAN_LAUNCHER_SHOTS), whatever is plugged into the machine.
+        const char* mode = SDL_getenv("ARKEYAN_PORTAL");
+        const bool fake = mode != nullptr && std::string(mode) == "fake-real";
+        const bool plugged = fake || (m_portal.Current().connected && m_shots.empty());
         const bool wanted = plugged && !runtime.empty() && m_session.Running().empty() && !m_online.launched &&
                             !OnlineSessionRunning() && m_probe.done;
         if (m_portalToys.Running() && m_portalToys.Current().failed)

@@ -10,3 +10,7 @@
 [submodule "thirdparty/zstd"]
 	path = lib/zstd
 	url = https://github.com/facebook/zstd.git
+[submodule "lib/forge"]
+	path = lib/forge
+	url = https://github.com/arkeyan-forge/forge.git
+	shallow = true

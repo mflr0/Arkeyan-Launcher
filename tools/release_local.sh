@@ -29,7 +29,7 @@ commit=$(git rev-parse "$tag^{commit}")
 remote=$(git ls-remote origin "refs/tags/$tag^{}" "refs/tags/$tag" | awk 'NR==1 { print $1 }')
 [ -n "$remote" ] || { echo "error: $tag is not pushed" >&2; exit 1; }
 [ "$(git rev-parse "$remote^{commit}")" = "$commit" ] || { echo "error: origin's $tag is another commit" >&2; exit 1; }
-git submodule update -q --init --recursive
+tools/submodules.sh
 
 dist=$root/.scratch/release/$tag
 rm -rf "${dist:?}"
