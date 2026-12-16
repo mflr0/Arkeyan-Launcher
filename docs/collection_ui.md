@@ -23,7 +23,9 @@ and words, a sheet with three main actions. The look is dorydev's: the colours, 
   over plain art; then a family glyph, then the generated icon. `collection::PortraitPath(game, toy, variant, large)` implements
   this with `BestPicturePath` and `HalfPicturePath` through one shared selector. Icon sizes choose the same game and
   variant. A large figure view prefers artwork within that game, while an icon prefers its portrait, with artwork as
-  a fallback. A plain portrait from a game earlier in the order beats a plain artwork from a later one. Known figures pass their exact variant id, including
+  a fallback. A plain portrait from a game earlier in the order beats a plain artwork from a later one. Trap Team's and Swap Force's portraits are rounded squares: the cards and
+  the sheet cut them to a disc (`collection::RoundTile`), so every game's portrait shows round; a cut-out figure, a round
+  portrait and the player's own picture stay as they are. Known figures pass their exact variant id, including
   in the seats and half chooser; a kind alone is resolved with `VariantFor` when the id is unavailable.
   Existing `<data>/<Game>/portraits/` and `portraits/artworks/` files are used as they are: no cache version change or
   re-extraction. Missing pictures are added by the normal disc check. The shared library's `game_art.md` has the full

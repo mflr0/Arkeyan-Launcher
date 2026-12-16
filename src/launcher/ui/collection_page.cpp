@@ -280,18 +280,21 @@ namespace launcher_ui
         }
 
         // A file's picture; a creation crystal's is the disc's one magenta picture, tinted per element (CrystalPicture),
-        // a trap's has the villain it holds at its bottom (TrapPicture).
+        // a trap's has the villain it holds at its bottom (TrapPicture). A disc's rounded square portrait (Trap Team, Swap
+        // Force) is cut round like the other games' (RoundTile); the player's own picture stays as it is.
         DecodedPicture FilePicture(
             const collection::Toy& toy, const std::string& path, uint16_t variant = 0, uint16_t villain = 0)
         {
             if (path.empty())
                 return {};
-            if (villain != 0)
-                if (collection::Image held = collection::TrapPicture(toy, variant, villain, path); !held.Empty())
-                    return FromImage(held);
-            return FromImage(toy.category == collection::Category::CreationCrystal
-                                 ? collection::CrystalPicture(toy, path)
-                                 : collection::LoadPng(path));
+            collection::Image held =
+                villain != 0 ? collection::TrapPicture(toy, variant, villain, path) : collection::Image{};
+            collection::Image image = !held.Empty() ? std::move(held)
+                                      : toy.category == collection::Category::CreationCrystal
+                                          ? collection::CrystalPicture(toy, path)
+                                          : collection::LoadPng(path);
+            return FromImage(
+                path == collection::OwnPicturePath(toy.type, variant) ? image : collection::RoundTile(image));
         }
 
         // On the loader's thread: the newest cached art (independent of the viewed game, shared/collection/icons.h),

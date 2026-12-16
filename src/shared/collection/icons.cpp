@@ -1069,6 +1069,31 @@ namespace collection
         return Cut(image, x0, y0, x1, y1);
     }
 
+    Image RoundTile(const Image& image)
+    {
+        int x0, y0, x1, y1;
+        if (!VisibleBox(image, 8, x0, y0, x1, y1))
+            return image;
+        size_t filled = 0;
+        for (int y = y0; y < y1; y++)
+            for (int x = x0; x < x1; x++)
+                filled += (image.rgba[size_t(y) * image.width + x] >> 24) >= 128;
+        // A disc covers 79 % of its box, a cut-out figure less: only a square, its corners rounded or not, fills 90 %.
+        if (filled * 10 < size_t(x1 - x0) * size_t(y1 - y0) * 9)
+            return image;
+        Image out = image;
+        const float cx = (x0 + x1) / 2.0f, cy = (y0 + y1) / 2.0f, radius = std::min(x1 - x0, y1 - y0) / 2.0f;
+        for (int y = 0; y < out.height; y++)
+            for (int x = 0; x < out.width; x++)
+            {
+                uint32_t& pixel = out.rgba[size_t(y) * out.width + x];
+                const float cover =
+                    std::clamp(radius - std::hypot(x + 0.5f - cx, y + 0.5f - cy) + 0.5f, 0.0f, 1.0f); // smooth edge
+                pixel = (pixel & 0xFFFFFFu) | uint32_t(std::lround((pixel >> 24) * cover)) << 24;
+            }
+        return out;
+    }
+
     Image JoinHalves(const Image& top, const Image& bottom)
     {
         int box[4];
