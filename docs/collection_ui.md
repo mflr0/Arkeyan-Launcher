@@ -294,7 +294,8 @@ Save, writes to the collection's dump and then to the toy.
   more): nickname, hero points, **Hats** (the hat each game that takes the figure shows, by name: "Giants:
   Pirate Hat", one line per hat, "All games: ..." when every one shows the same, each line with the hat's icon when an installed game's disc has it: Swap
   Force's up to 154, SuperChargers' all, read with the disc's other pictures when the launcher checks it (`art::Hats`, `art::HatFolder`), or by the kit's builder; `HatLines`, `collection::HatIconPath`), the games it plays in, the toy in words
-  ("Skylanders · Series"; its name, type and variant ids in the tooltip), file and origin, backups ("3 · last: Today
+  ("Skylanders · Series"; its name, type and variant ids in the tooltip), an Imaginators toy's **Signature** ("factory", or
+  "none (a real game would refuse it)" for one made here; `SignatureLabel`), file and origin, backups ("3 · last: Today
   09:12"); then **Upgrades** (`DrawUpgradeList`, `SheetUpgrades`): one list per group under its title (the game's word
   when the disc has one), each upgrade's name after a read-only box, checked when it is bought, and its description
   under it, only the chosen path's once a path is chosen, no prices.

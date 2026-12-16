@@ -448,19 +448,14 @@ namespace collection
         return figures::IsVehicleType(figure.type) && figure.state == figures::AreaState::Valid;
     }
 
-    const char* VirtualToyText(const std::string& language)
+    std::string SignatureText(const Figure& figure, bool french)
     {
-        if (language == "fr")
-            return "Virtuel : un vrai jeu refuserait ce cristal";
-        if (language == "de")
-            return "Virtuell: Ein echtes Spiel würde diesen Kristall ablehnen";
-        if (language == "it")
-            return "Virtuale: un gioco vero rifiuterebbe questo cristallo";
-        if (language == "es")
-            return "Virtual: un juego real rechazaría este cristal";
-        if (language == "nl")
-            return "Virtueel: een echte game zou dit kristal weigeren";
-        return "Virtual: a real game would refuse this crystal";
+        if (!figures::NeedsFactorySignature(figure.type))
+            return {};
+        if (figure.missingSignature)
+            return french ? "Signature : aucune (un vrai jeu le refuserait)"
+                          : "Signature: none (a real game would refuse it)";
+        return french ? "Signature : d'usine" : "Signature: factory";
     }
 
     std::string BattleClassText(int battleClass, bool french)
@@ -499,8 +494,7 @@ namespace collection
             std::string text = BattleClassText(figure.battleClass, french);
             char level[32];
             snprintf(level, sizeof(level), french ? "Niveau %d" : "Level %d", figure.level);
-            std::string mark = figure.missingSignature ? (french ? "Virtuel · " : "Virtual · ") : "";
-            return mark + (text.empty() ? std::string("Imaginator") : text) + " · " + level;
+            return (text.empty() ? std::string("Imaginator") : text) + " · " + level;
         }
         if (figures::IsVehicleType(figure.type) && figure.state == figures::AreaState::Valid)
         {

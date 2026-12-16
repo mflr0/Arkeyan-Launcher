@@ -1141,7 +1141,9 @@ Item	Objet
 P{}	J{}
 Unreadable	Illisible
 Ready to create	À créer
-Virtual	Virtuel
+Signature	Signature
+factory	d'usine
+none (a real game would refuse it)	aucune (un vrai jeu le refuserait)
 Shield {}	Bouclier {}
 Weapon {}	Arme {}
 Level {} ({})	Niveau {} ({})

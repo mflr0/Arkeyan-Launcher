@@ -1112,7 +1112,9 @@ Item	Item
 P{}	S{}
 Unreadable	Onleesbaar
 Ready to create	Klaar om te maken
-Virtual	Virtueel
+Signature	Handtekening
+factory	van de fabriek
+none (a real game would refuse it)	geen (een echte game zou het weigeren)
 Shield {}	Schild {}
 Weapon {}	Wapen {}
 Level {} ({})	Niveau {} ({})

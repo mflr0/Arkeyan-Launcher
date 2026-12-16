@@ -1112,7 +1112,9 @@ Item	Genstand
 P{}	S{}
 Unreadable	Ulæselig
 Ready to create	Klar til at skabe
-Virtual	Virtuel
+Signature	Signatur
+factory	fabrik
+none (a real game would refuse it)	ingen (et rigtigt spil ville afvise den)
 Shield {}	Skjold {}
 Weapon {}	Våben {}
 Level {} ({})	Niveau {} ({})
