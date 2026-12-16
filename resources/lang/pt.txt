@@ -731,6 +731,7 @@ Reset	Repor
 Reset to new	Repor como novo
 Reset to new...	Repor como novo...
 Reset {} to new? Level, gold and upgrades are lost.	Repor {} como novo? O nível, o ouro e as melhorias perdem-se.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	Repor {} como novo? A criação, o nome, o nível, o ouro e as melhorias perdem-se: volta a ser criado no jogo.
 Resolution scale	Escala de resolução
 Restart now	Reiniciar agora
 Restore	Restaurar

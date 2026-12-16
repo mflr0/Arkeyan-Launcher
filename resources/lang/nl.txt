@@ -731,6 +731,7 @@ Reset	Resetten
 Reset to new	Terugzetten naar nieuw
 Reset to new...	Terugzetten naar nieuw...
 Reset {} to new? Level, gold and upgrades are lost.	{} terugzetten naar nieuw? Niveau, goud en upgrades gaan verloren.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	{} terugzetten naar nieuw? Creatie, naam, niveau, goud en upgrades gaan verloren: je maakt hem opnieuw in het spel.
 Resolution scale	Resolutieschaal
 Restart now	Nu opnieuw starten
 Restore	Herstellen

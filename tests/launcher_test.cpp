@@ -1467,14 +1467,14 @@ namespace
             // nothing to reset, is skipped and counted; a swapper goes whole and leaves its seat.
             const collection::SwapperPaths picked = collection::CreateSwapper(2005, 1005);
             const std::string hero = collection::Create(14), anvil = collection::Create(200),
-                              held = collection::Create(19);
+                              held = collection::Create(19), crystal = collection::Create(682);
             swap.Load();
             EXPECT(swap.SetSeat(0, picked.top) && swap.SeatOf(picked.top) == 0);
             if (otherPid > 0)
                 std::ofstream(held + ".lock") << fmt::format("{{ \"game\": \"ssa\", \"pid\": {} }}", otherPid);
             swap.Load();
-            launcher_ui::BatchResult reset = swap.ResetCards({ hero, anvil, held });
-            EXPECT(reset.done == 1 + (otherPid > 0 ? 0 : 1) && reset.unchanged == 1 &&
+            launcher_ui::BatchResult reset = swap.ResetCards({ hero, anvil, held, crystal });
+            EXPECT(reset.done == 2 + (otherPid > 0 ? 0 : 1) && reset.unchanged == 1 &&
                    reset.inUse == (otherPid > 0 ? 1 : 0) && reset.failed == 0);
             trashBefore = collection::Trash().size();
             launcher_ui::BatchResult removed = swap.DeleteCards({ picked.bottom, hero, held, "missing.sky" });

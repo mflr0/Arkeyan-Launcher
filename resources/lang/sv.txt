@@ -732,6 +732,7 @@ Reset	Nollställ
 Reset to new	Nollställ till ny
 Reset to new...	Nollställ till ny...
 Reset {} to new? Level, gold and upgrades are lost.	Nollställa {} till ny? Nivå, guld och uppgraderingar går förlorade.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	Nollställa {} till ny? Skapelse, namn, nivå, guld och uppgraderingar går förlorade: den skapas på nytt i spelet.
 Resolution scale	Upplösningsskala
 Restart now	Starta om nu
 Restore	Återställ

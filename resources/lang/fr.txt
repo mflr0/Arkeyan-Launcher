@@ -695,6 +695,7 @@ Put on the portal	Mettre sur le portail
 Reset to new	Remise à neuf
 Reset to new...	Remettre à neuf...
 Reset {} to new? Level, gold and upgrades are lost.	Remettre {} à neuf ? Niveau, or et améliorations seront perdus.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	Remettre {} à neuf ? Création, nom, niveau, or et améliorations seront perdus : vous le recréerez dans le jeu.
 Save	Enregistrer
 Saved	Enregistré
 Search the catalog	Rechercher dans le catalogue

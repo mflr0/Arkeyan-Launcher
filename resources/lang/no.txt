@@ -732,6 +732,7 @@ Reset	Tilbakestill
 Reset to new	Tilbakestill til ny
 Reset to new...	Tilbakestill til ny...
 Reset {} to new? Level, gold and upgrades are lost.	Tilbakestille {} til ny? Nivå, gull og oppgraderinger går tapt.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	Tilbakestille {} til ny? Skapelse, navn, nivå, gull og oppgraderinger går tapt: den skapes på nytt i spillet.
 Resolution scale	Oppløsningsskala
 Restart now	Start på nytt nå
 Restore	Gjenopprett

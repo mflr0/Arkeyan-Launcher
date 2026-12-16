@@ -288,7 +288,8 @@ Save, writes to the collection's dump and then to the toy.
   Bash)", a check on its own seat, disabled where it doesn't fit; Take it off), **Edit**, **Favorite** (a star), and a
   "More actions" icon: On the wheel, Duplicate, Back up now, Restore a backup... (opens Manage > Backups on this figure),
   Show in folder, then Reset to new... and Delete... (red menu rows: a danger dialog asks first, the focus on Cancel;
-  backed up first; Delete goes to the trash); "Level 10 (15)" with "1,000 XP to level 11" at its right, a ProgressBar to
+  backed up first; Delete goes to the trash; Reset to new is there for a figure with progress or a creation crystal, which
+  goes back to blank, its factory signature kept, and is written to the toy at once when it is a real one on the portal); "Level 10 (15)" with "1,000 XP to level 11" at its right, a ProgressBar to
   the next level, then one Caption: the experience, gold, play time and where and when it was last played
   (`ui::FormatWhen`; a figure with no level keeps a "Last played" row); **Details** (a Ghost button with a chevron; open by default in a window 800 points high or
   more): nickname, hero points, **Hats** (the hat each game that takes the figure shows, by name: "Giants:

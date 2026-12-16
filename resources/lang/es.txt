@@ -731,6 +731,7 @@ Reset	Restablecer
 Reset to new	Restablecer a nueva
 Reset to new...	Restablecer a nueva...
 Reset {} to new? Level, gold and upgrades are lost.	¿Restablecer {} a nueva? Se pierden nivel, oro y mejoras.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	¿Restablecer {} a nueva? Se pierden creación, nombre, nivel, oro y mejoras: se vuelve a crear en el juego.
 Resolution scale	Escala de resolución
 Restart now	Reiniciar ahora
 Restore	Restaurar

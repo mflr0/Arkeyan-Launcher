@@ -106,6 +106,12 @@ namespace launcher_ui
     uint32_t HeroicChallengeBits(int count);
     // Whether a game with Heroic Challenges (Spyro's Adventure, Giants) reads this toy: Edit shows the row only then.
     bool HasHeroicChallenges(uint16_t type);
+    // What Reset to new clears: a figure's progress, or a creation crystal's creation.
+    inline bool CanReset(const collection::Figure& f)
+    {
+        return collection::HasProgress(f) ||
+               (f.toy != nullptr && f.toy->category == collection::Category::CreationCrystal);
+    }
 
     // Add a figure's search: the shelf's smart search on `toy` as a new figure (a swapper with its bottom), then on each
     // of its versions. -1: no match; 0: the toy; 1 + i: its version i, the first that matches.
@@ -196,7 +202,7 @@ namespace launcher_ui
         // end. Paths no longer in the collection are left out of the counts.
         BatchResult DeleteCards(const std::vector<std::string>& paths);
         // collection::ResetToNew on each card's figure (a swapper's top, as its sheet does), skipping the busy ones and
-        // those with nothing to reset (collection::HasProgress).
+        // those with nothing to reset (CanReset).
         BatchResult ResetCards(const std::vector<std::string>& paths);
         // collection::Tidy that leaves the figures on a seat alone, then reloads. Returns how many moved.
         int Tidy();

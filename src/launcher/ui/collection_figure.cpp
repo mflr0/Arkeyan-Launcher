@@ -1024,8 +1024,7 @@ namespace launcher_ui
             OpenFolder(std::filesystem::path(std::u8string(folder.begin(), folder.end())));
         }
         ui::MenuSeparator();
-        if (collection::HasProgress(f) &&
-            ui::MenuItem(Tr("Reset to new..."), { ui::Icon::None, false, true, !writable }))
+        if (CanReset(f) && ui::MenuItem(Tr("Reset to new..."), { ui::Icon::None, false, true, !writable }))
             m_confirm = "reset";
         if (ui::MenuItem(Tr("Delete..."), { ui::Icon::Trash, false, true, !writable }))
             m_confirm = "delete";
@@ -1041,8 +1040,12 @@ namespace launcher_ui
         bool open = true;
         const ui::ModalResult result =
             ui::ConfirmDialog("##confirmfigure", reset ? Tr("Reset to new") : Tr("Move to the trash"),
-                (reset ? Tf("Reset {} to new? Level, gold and upgrades are lost.", Name(f))
-                       : Tf("Move {} to the trash? It stays there for 30 days.", Name(f)))
+                (reset && f.toy != nullptr && f.toy->category == collection::Category::CreationCrystal
+                        ? Tf("Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it "
+                             "again in the game.",
+                              Name(f))
+                    : reset ? Tf("Reset {} to new? Level, gold and upgrades are lost.", Name(f))
+                            : Tf("Move {} to the trash? It stays there for 30 days.", Name(f)))
                     .c_str(),
                 reset ? Tr("Reset") : Tr("Move to the trash"), Tr("Cancel"), &open, ui::ModalKind::Danger);
         if (result == ui::ModalResult::None)
@@ -1055,8 +1058,11 @@ namespace launcher_ui
         {
             std::string error;
             const bool done = collection::ResetToNew(path, &error);
-            Toast(done ? Tr("Reset to new") : Tr("Couldn't reset it: ") + error,
-                !done ? ui::ToastKind::Error : ui::ToastKind::Success);
+            if (done && PortalToyOf(path) != nullptr)
+                WriteToToys(CardOf(f)); // a real toy on the portal gets its reset dump, as Save does
+            else
+                Toast(done ? Tr("Reset to new") : Tr("Couldn't reset it: ") + error,
+                    !done ? ui::ToastKind::Error : ui::ToastKind::Success);
             Reload();
         }
         else

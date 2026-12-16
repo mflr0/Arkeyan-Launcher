@@ -731,6 +731,7 @@ Reset	Reimposta
 Reset to new	Riporta a nuovo
 Reset to new...	Riporta a nuovo...
 Reset {} to new? Level, gold and upgrades are lost.	Riportare {} a nuovo? Livello, oro e potenziamenti vanno persi.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	Riportare {} a nuovo? Creazione, nome, livello, oro e potenziamenti vanno persi: si ricrea nel gioco.
 Resolution scale	Scala della risoluzione
 Restart now	Riavvia ora
 Restore	Ripristina

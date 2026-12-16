@@ -732,6 +732,7 @@ Reset	Nollaa
 Reset to new	Nollaa uudeksi
 Reset to new...	Nollaa uudeksi...
 Reset {} to new? Level, gold and upgrades are lost.	Nollataanko {} uudeksi? Taso, kulta ja päivitykset menetetään.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	Nollataanko {} uudeksi? Luomus, nimi, taso, kulta ja päivitykset menetetään: se luodaan uudelleen pelissä.
 Resolution scale	Resoluution skaala
 Restart now	Käynnistä uudelleen
 Restore	Palauta
