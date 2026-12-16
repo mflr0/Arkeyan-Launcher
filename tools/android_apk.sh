@@ -9,7 +9,8 @@
 # shader compiler) and the kit (default dist/skylanders-kit-android-arm64.zip), packed as assets/kit.zip. Output:
 # dist/ArkeyanLauncher-android-arm64.apk. Signed with ARKEYAN_ANDROID_KEYSTORE (password ARKEYAN_ANDROID_KEY_PASS, key
 # alias "launcher"); when unset, a test key made once in private/android-test.jks, which never enters git: an APK
-# signed with another key cannot update an installed one. Prints the signing certificate's SHA-256 last.
+# signed with another key cannot update an installed one. VERSION=vX.Y.Z (a release's tag) sets the version the APK and
+# the app report; when unset, CMakeLists.txt's. Prints the signing certificate's SHA-256 last.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -36,16 +37,17 @@ if [ ! -f /.dockerenv ] && [ -z "${ARKEYAN_IN_ANDROID_IMAGE:-}" ]; then
     KEY_PASS=${ARKEYAN_ANDROID_KEY_PASS:-testtest}
     export KEY_PASS
     exec docker run --rm --init -u "$(id -u):$(id -g)" -e JOBS="${JOBS:-4}" -e ARKEYAN_IN_ANDROID_IMAGE=1 \
-        -e KIT_NAME="$(basename "$kit")" -e KEY_NAME="$(basename "$keystore")" \
+        -e VERSION="${VERSION:-}" -e KIT_NAME="$(basename "$kit")" -e KEY_NAME="$(basename "$keystore")" \
         -e KEY_PASS -w "$root" "$@" arkeyan-android sh "$root/tools/android_apk.sh"
 fi
 
 api=28
 b=$root/build-android
-version=$(sed -n 's/^set(LAUNCHER_VERSION "\([^"]*\)".*/\1/p' "$root/CMakeLists.txt")
+version=${VERSION#v}
+[ -n "$version" ] || version=$(sed -n 's/^set(LAUNCHER_VERSION "\([^"]*\)".*/\1/p' "$root/CMakeLists.txt")
 # fmt uses malloc and free without <cstdlib>, which the NDK's libc++ does not bring in through its other headers.
 cmake -S "$root" -B "$b" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" \
-    -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-$api -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release \
+    -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-$api -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release -DLAUNCHER_VERSION="$version" \
     -DCMAKE_C_FLAGS="-ffile-prefix-map=$root=." -DCMAKE_CXX_FLAGS="-include cstdlib -ffile-prefix-map=$root=." > "$b.cmake.log" 2>&1 ||
     { tail -30 "$b.cmake.log"; exit 1; }
 nice ninja -C "$b" -j"${JOBS:-4}" ArkeyanLauncher > "$b.build.log" 2>&1 || { grep -E 'error|FAILED' "$b.build.log" | head -30; exit 1; }
