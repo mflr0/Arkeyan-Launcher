@@ -94,7 +94,11 @@ its gameplay and real-disc installation still need testing:
   picture compared with a reference, saves, figures), and thousands of unit checks (figures, saves, the portal, the
   Toy Box, settings, the launcher's install, update and uninstall paths, damaged disc images).
 - **Automatic level tours** that load every level of each game one by one.
-- **The code translator** is proved against its reference on all 4,294,967,296 possible PowerPC instruction words.
+- **The code translator's instruction decoder** matched the disassembler it replaced on all 4,294,967,296 possible
+  32-bit words at one address (0x82000000), and on the code of the first four Xbox 360 games at their own addresses
+  (forge, 2026-11-02). That compares decoded instructions only, not the generated code. Separate forge unit tests
+  check the generated code and run it for individual instructions; the
+  [coverage table](https://github.com/arkeyan-forge/forge/blob/main/tools/xenonrecomp/coverage.tsv) lists which ones.
 - The Windows and Linux builds of Spyro's Adventure, Giants and Swap Force also run in Wine and in a container.
 - Before release, the author checks each version on a Mac, a Windows PC with an NVIDIA card and a Linux PC, with real
   portals.
