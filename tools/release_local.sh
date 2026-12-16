@@ -61,7 +61,8 @@ gh release create "$tag" "${assets[@]}" SHA256SUMS "${kind[@]}" --repo "$repo" -
 if [ -n "$kits" ]; then
     KITS_LAUNCHER_REPO=$repo "$kits/tools/ci/kits_local.sh" --attach "$tag"
     apk=ArkeyanLauncher-android-arm64.apk
-    "$root/tools/android_apk.sh" "$kits" | tee android_apk.log
+    VERSION=$tag "$root/tools/android_apk.sh" "$kits" | tee android_apk.log
+    grep -q "^apk: .*, version ${tag#v}, " android_apk.log || { echo "error: $apk does not report ${tag#v}" >&2; exit 1; }
     cp "$root/dist/$apk" .
     if LC_ALL=C grep -aqF "$HOME" "$apk"; then echo "error: $apk holds the home folder's path" >&2; exit 1; fi
     # Players check the APK against the fingerprint the README gives: a release signed with another key stops here.
