@@ -1605,6 +1605,9 @@ Select: tick	Selecteren: aanvinken
 game menu	spelmenu
 # Cheats (the Game tab)
 Cheats	Cheats
+Extras	Extra's
+Tweaks	Aanpassingen
+No cheats for this game yet	Nog geen cheats voor deze game
 Infinite gold	Oneindig goud
 Invincible	Onkwetsbaar
 Every level open	Alle levels open

@@ -1603,6 +1603,9 @@ Select: tick	Auswählen: abhaken
 game menu	Spielmenü
 # Cheats (the Game tab)
 Cheats	Cheats
+Extras	Extras
+Tweaks	Anpassungen
+No cheats for this game yet	Noch keine Cheats für dieses Spiel
 Infinite gold	Unendlich Gold
 Invincible	Unbesiegbar
 Every level open	Alle Level offen

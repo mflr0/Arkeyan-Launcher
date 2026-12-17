@@ -650,14 +650,17 @@ GitHub issue) and the GitHub link bottom right. The launcher's own language is i
 3. Collection - see below.
 4. Settings (the gear) - **the launcher's own settings and what both games share**, in four tabs: General (language slot, updates, data folder, **Remove Arkeyan Launcher**: "Uninstall everything", below), Controls (device, glyphs, mouse, rumble, the keys), Portal (state, choice, test, automatic Toy Box), Help (report a problem: the one entry, for the game picked in it; logs, then About: version, credits). The profiles are a dialog, from the profile menu's Manage profiles...
    Clicking a game goes back to Play; clicking the gear again, or B / Escape, goes back to the page you came from.
-5. Game settings (the Settings button on a game's Play page) - **that game's own settings**, five tabs: Picture, Controls
-   (Keyboard or Controller), Sound and language, Manage (compact rows: difficulty, disc, saves, desktop shortcut, portable
-   copy, folders, then Repair or uninstall; Disc, Saves and the last unfold in place, and a link to one opens it), Online
+5. Game settings (the Settings button on a game's Play page) - **that game's own settings**, six tabs: Picture, Controls
+   (Keyboard or Controller), Sound and language, Manage (compact rows: disc, saves, desktop shortcut, portable
+   copy, folders, then Repair or uninstall; Disc, Saves and the last unfold in place, and a link to one opens it), Extras
+   (**Tweaks**: skip intro movies, Nightmare from the start where the game offers it; **Cheats**: the game's
+   cheats, or "No cheats for this game yet". A tweak saves time and gives nothing; a cheat changes what
+   the game gives or its rules), Online
    ([online.md](online.md)); a Wii game shows its Sound (Volume only: its sound is stereo) and Language (the console's: text and
-   voices together) above Manage, without tabs. The
+   voices together) above Manage, without tabs, and keeps its Nightmare and cheats in Manage. The
    sidebar keeps the game selected; B / Escape or **Back** return to its Play page:
    - Picture, in three sections: **Display** (fullscreen, widescreen, frame rate limit and Drop to 30 FPS at 60, VSync, FPS
-     counter, skip intro movies), **Image quality** (resolution scale, FSR 3 (a switch) with FSR 3 quality and Frame generation
+     counter), **Image quality** (resolution scale, FSR 3 (a switch) with FSR 3 quality and Frame generation
      shown while it is on, Original resolution (Swap Force only), texture filtering, edge smoothing (Swap Force, Trap Team)),
      **Textures** (**Use HD textures**: every game; below). Frame generation is greyed and off ("Coming later"); the frame
      rate limit lists 30 and 60 only.
@@ -1166,7 +1169,7 @@ its existing layout and shortcuts; pad-only legends and extra banner height are 
 | Game page | LB RB Pages, Y Game settings when no game is running, A Select, B Back. |
 | Install card and compact installation progress | The game-page legend plus X Show details / Hide details. A selects the enabled Retry, Resume, Copy log, Logs, details or Cancel control. Opening a detailed card focuses its first enabled footer action. |
 | Settings: General, Controls, Portal, Help | LB RB Pages, LT RT Tabs, A Select, B Back. B closes the uninstall list before leaving Settings. The profile editor's ten color choices use the shared focus ring and navigation stops. |
-| Game settings: Picture, Controls, Sound and language, Manage, Online | LB RB Pages, LT RT Tabs, A Select, B Back to the game page. |
+| Game settings: Picture, Controls, Sound and language, Manage, Extras, Online | LB RB Pages, LT RT Tabs, A Select, B Back to the game page. |
 | Achievements | LB RB Pages, A Select, B Back to the game page. |
 | Collection | LB RB Pages, the available X action, Y Search, LT RT Other seat when seats exist, A Select, B Back; in select mode A Tick, X Done, B Leave. |
 | Figure sheet, Add a figure | A Select, B Close; Edit and Swap halves use B Back for their inner step; in Swap halves left and right spin the row in focus. |
@@ -1473,7 +1476,7 @@ shoots one game at a time ("A game running"): `running-1-game`, `running-2-other
 (`tabs-<game>-<NN>-<tab>`; `ARKEYAN_LAUNCHER_LANGUAGE` the language, `ARKEYAN_LAUNCHER_TEST_SIZE=1280x1650` a window tall enough for the Picture tab; a Wii game shoots only Manage's).
 `ARKEYAN_LAUNCHER_TEST_KEYS=1` shoots each game's Controls tab on Keyboard (`keys-<game>` for the six Xbox 360 games; `ARKEYAN_LAUNCHER_LANGUAGE=fr` for the French ones).
 `ARKEYAN_LAUNCHER_TEST_PAD=1` shoots each game's Controls tab on Controller with a few buttons given other jobs (`pad-ssa`, `pad-giants`, `pad-swapforce`)
-and Swap Force's Manage tab with Nightmare from the start on (`game-swapforce`).
+and Swap Force's Extras tab with Nightmare from the start on (`game-swapforce`).
 `ARKEYAN_LAUNCHER_TEST_LOGO=1` shoots each game's page (`logo-ssa`, `logo-giants`, `logo-swapforce`) from the art already cached in
 `ARKEYAN_DATA`; `ARKEYAN_LAUNCHER_TEST_SIZE=<w>x<h>` sets the window (the default one, a large one).
 `ARKEYAN_LAUNCHER_TEST_HDTEX=<game>` (with `ARKEYAN_LAUNCHER_TEST_DROP=<its disc>`, `ARKEYAN_LAUNCHER_KIT=<a kit>`, scratch data) records the game as built with a

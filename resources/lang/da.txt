@@ -1605,6 +1605,9 @@ Select: tick	Vælg: sæt flueben
 game menu	spilmenu
 # Cheats (the Game tab)
 Cheats	Snyd
+Extras	Ekstra
+Tweaks	Justeringer
+No cheats for this game yet	Ingen snydekoder til dette spil endnu
 Infinite gold	Uendeligt guld
 Invincible	Usårlig
 Every level open	Alle baner åbne

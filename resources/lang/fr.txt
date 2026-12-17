@@ -1635,6 +1635,9 @@ Select: tick	Choisir : cocher
 game menu	menu du jeu
 # Cheats (the Game tab)
 Cheats	Triches
+Extras	Bonus
+Tweaks	Ajustements
+No cheats for this game yet	Pas encore de triches pour ce jeu
 Infinite gold	Or infini
 Invincible	Invincible
 Every level open	Tous les niveaux ouverts

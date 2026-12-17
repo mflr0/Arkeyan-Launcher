@@ -1519,7 +1519,7 @@ namespace launcher_ui
                 SelectGame(*FindGame("swapforce"));
                 m_config["swapforce"]["nightmare_from_start"] = "1";
                 m_page = Page::GameSettings;
-                ShowGameTab(GameTab::Manage);
+                ShowGameTab(GameTab::Extras);
                 m_testShot = "game-swapforce";
             }
             m_testAt = now + 600;
@@ -1538,9 +1538,9 @@ namespace launcher_ui
             static const TabShot Tabs[] = { { GameTab::Picture, GameSection::None, "picture" },
                 { GameTab::Controls, GameSection::Keyboard, "keyboard" },
                 { GameTab::Controls, GameSection::Controller, "controller" },
-                { GameTab::Sound, GameSection::None, "sound" }, { GameTab::Manage, GameSection::None, "manage" },
-                { GameTab::Manage, GameSection::Disc, "disc" }, { GameTab::Manage, GameSection::Saves, "saves" },
-                { GameTab::Manage, GameSection::Repair, "repair" } };
+                { GameTab::Sound, GameSection::None, "sound" }, { GameTab::Extras, GameSection::None, "extras" },
+                { GameTab::Manage, GameSection::None, "manage" }, { GameTab::Manage, GameSection::Disc, "disc" },
+                { GameTab::Manage, GameSection::Saves, "saves" }, { GameTab::Manage, GameSection::Repair, "repair" } };
             if (m_testStep == 0)
                 if (const char* size = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SIZE"))
                 {
@@ -1549,7 +1549,7 @@ namespace launcher_ui
                         SDL_SetWindowSize(m_window, w, h);
                 }
             const GameInfo* game = FindGame(m_testGameTabs.c_str());
-            const int first = game != nullptr && game->platform == GamePlatform::Wii ? 4 : 0; // Manage's shots only
+            const int first = game != nullptr && game->platform == GamePlatform::Wii ? 5 : 0; // Manage's shots only
             if (game == nullptr || m_testStep >= int(std::size(Tabs)) - first)
             {
                 m_running = false;

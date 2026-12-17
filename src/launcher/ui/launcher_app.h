@@ -362,6 +362,7 @@ namespace launcher_ui
         Controls,
         Sound, // and language
         Manage,
+        Extras, // the tweaks and the cheats
         Online
     };
     // The part of a game tab a link opens: one of Controls' two pages, or one of Manage's folded rows.
@@ -731,6 +732,9 @@ namespace launcher_ui
         void ShowGameTab(GameTab tab, GameSection section = GameSection::None);
         void DrawGameControls();
         void DrawGameManage();
+        void DrawGameExtras();
+        void DrawNightmareRow();
+        void DrawCheatRows(uint32_t offered);
         void DrawGameRepair();
         void DrawPortableDialog();
         void DrawGameController();
