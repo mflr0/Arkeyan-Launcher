@@ -1604,6 +1604,9 @@ Select: tick	Valitse: merkitse
 game menu	pelivalikko
 # Cheats (the Game tab)
 Cheats	Huijaukset
+Extras	Lisät
+Tweaks	Säädöt
+No cheats for this game yet	Tähän peliin ei ole vielä huijauksia
 Infinite gold	Loputon kulta
 Invincible	Haavoittumaton
 Every level open	Kaikki tasot auki

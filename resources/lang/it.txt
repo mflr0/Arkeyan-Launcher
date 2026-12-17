@@ -1603,6 +1603,9 @@ Select: tick	Seleziona: spunta
 game menu	menu di gioco
 # Cheats (the Game tab)
 Cheats	Trucchi
+Extras	Extra
+Tweaks	Ritocchi
+No cheats for this game yet	Ancora nessun trucco per questo gioco
 Infinite gold	Oro infinito
 Invincible	Invincibile
 Every level open	Tutti i livelli aperti

@@ -1604,6 +1604,9 @@ Select: tick	Välj: bocka för
 game menu	spelmeny
 # Cheats (the Game tab)
 Cheats	Fusk
+Extras	Extra
+Tweaks	Justeringar
+No cheats for this game yet	Inga fusk för det här spelet än
 Infinite gold	Oändligt guld
 Invincible	Odödlig
 Every level open	Alla banor öppna

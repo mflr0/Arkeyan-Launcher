@@ -1604,6 +1604,9 @@ Select: tick	Velg: huk av
 game menu	spillmeny
 # Cheats (the Game tab)
 Cheats	Juks
+Extras	Ekstra
+Tweaks	Justeringer
+No cheats for this game yet	Ingen juks for dette spillet ennå
 Infinite gold	Uendelig gull
 Invincible	Usårbar
 Every level open	Alle brett åpne
