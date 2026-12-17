@@ -36,7 +36,7 @@ The launcher's environment for the active profile (`profiles::Environment`): `AR
 and `ARKEYAN_COLLECTION`, and `ARKEYAN_SETTINGS` pointing at its `game.ini`. A key of the settings file belongs to the player when
 `profiles::PersonalKey` says so: `[<game>.input]`, `[<game>.pad]`, the global layout's lines of `[input]` (`key_` but the
 Toy Box's, `pad_`, `rumble_`, `mouse`, `mouse_`, `global`), and `[<game>]` `language`, `voice_language`,
-`nightmare_from_start`, `cheats`, `share_pickups`.
+`nightmare_from_start`, `cheats`, `share_pickups`, `four_players`.
 
 ## Tests
 `ArkeyanLauncherTest` runs `ProfilesChecks` (`tests/profiles_test.cpp`; alone with `ARKEYAN_LAUNCHER_TEST_PROFILES_ONLY=1`).
