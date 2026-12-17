@@ -206,15 +206,18 @@ namespace ui
         ImGuiStorage* storage = ImGui::GetStateStorage();
         const ImGuiID toKey = ImGui::GetID("##to"), fromKey = ImGui::GetID("##from"),
                       slideKey = ImGui::GetID("##slide");
-        float* to = storage->GetFloatRef(toKey, float(*current));
-        float* from = storage->GetFloatRef(fromKey, float(*current));
-        if (*to != float(*current))
+        // By value: a storage insert (the next key, Ease) can move the pairs and free what a GetFloatRef pointed to.
+        float to = storage->GetFloat(toKey, float(*current));
+        float from = storage->GetFloat(fromKey, float(*current));
+        if (to != float(*current))
         {
-            *from += (*to - *from) * Smooth(storage->GetFloat(slideKey, 1)); // from where it is drawn
-            *to = float(*current);
+            from += (to - from) * Smooth(storage->GetFloat(slideKey, 1)); // from where it is drawn
+            to = float(*current);
             storage->SetFloat(slideKey, 0);
         }
-        const float at = *from + (*to - *from) * Ease(slideKey, 1, motion::Normal);
+        storage->SetFloat(toKey, to);
+        storage->SetFloat(fromKey, from);
+        const float at = from + (to - from) * Ease(slideKey, 1, motion::Normal);
         const State& chosen = states[size_t(std::clamp(*current, 0, count - 1))];
         const unsigned fill = Lift(Ctx().accent, chosen.pressed ? -0.15f : 0.12f * chosen.hover);
         const ImVec2 slideMin(min.x + inset + segment * at, min.y + inset);
