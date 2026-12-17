@@ -11,6 +11,7 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <regex>
 #include <set>
 #include <string>
 #include <vector>
@@ -148,9 +149,9 @@ namespace
     void CheckNoRawText(const std::vector<fs::path>& files)
     {
         static const char* const Calls[] = { "PillButton(", "Title(", "BoldText(", "Toast(", "Chip(", "HoldButton(",
-            "SettingRow(", "ui::Button(", "ui::Pill(", "ui::Chip(", "ui::Badge(", "ui::StatusPill(", "ui::Toggle(",
-            "ui::Checkbox(", "ui::Radio(", "ui::ListRow(", "ui::SectionHeader(", "ui::MenuItem(", "ui::Tooltip(",
-            "ImGui::Button(", "ImGui::TextUnformatted(", "ImGui::Selectable(", "ImGui::BeginCombo(",
+            "SettingRow(", "ui::Button(", "ui::Pill(", "ui::Chip(", "ui::Badge(", "ui::MarkBadge(", "ui::StatusPill(",
+            "ui::Toggle(", "ui::Checkbox(", "ui::Radio(", "ui::ListRow(", "ui::SectionHeader(", "ui::MenuItem(",
+            "ui::Tooltip(", "ImGui::Button(", "ImGui::TextUnformatted(", "ImGui::Selectable(", "ImGui::BeginCombo(",
             "ImGui::TextWrapped(", "ImGui::SetTooltip(", "ImGui::Text(" };
         for (const fs::path& file : files)
         {
@@ -233,11 +234,11 @@ namespace
         return found;
     }
 
-    // SKY_LAUNCHER_TEST_I18N_ALL lists every missing string (a new language starts from that list); SKY_LAUNCHER_TEST_I18N_DUMP=<file>
+    // ARKEYAN_LAUNCHER_TEST_I18N_ALL lists every missing string (a new language starts from that list); ARKEYAN_LAUNCHER_TEST_I18N_DUMP=<file>
     // writes every string of the code in the language files' format, the English with an empty translation.
     void CheckLanguage(const fs::path& file, const std::set<std::string>& keys)
     {
-        const int MaxListed = skyenv::Get("SKY_LAUNCHER_TEST_I18N_ALL") != nullptr ? 100000 : 25;
+        const int MaxListed = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_I18N_ALL") != nullptr ? 100000 : 25;
         i18n::Catalog catalog;
         std::string name = file.filename().string();
         if (!i18n::ParseCatalog(Read(file), catalog))
@@ -255,9 +256,9 @@ namespace
             if (translation.empty())
                 Fail(name + ": empty translation: " + english.substr(0, 60));
         }
-        // SKY_LAUNCHER_TEST_I18N_MISSING_OK=1 (pull requests, tools/ci/check_pr.sh): a missing string is a warning; the other languages
+        // ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK=1 (pull requests, tools/ci/check_pr.sh): a missing string is a warning; the other languages
         // are filled before a release (CONTRIBUTING.md), and every other check still fails.
-        const char* missingOk = skyenv::Get("SKY_LAUNCHER_TEST_I18N_MISSING_OK");
+        const char* missingOk = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK");
         const bool warnMissing = missingOk != nullptr && std::string(missingOk) == "1";
         int missing = 0;
         for (const std::string& key : keys)
@@ -303,7 +304,14 @@ int I18nChecks()
     const std::set<std::string> keys = TranslatedKeys(sources);
     I18N_EXPECT(keys.size() > 300);
     CheckNoRawText(sources);
-    if (const char* dump = skyenv::Get("SKY_LAUNCHER_TEST_I18N_DUMP"))
+    // The text fits any device: "PC" and "computer" only in Windows-only text and the Desktop shortcut's errors.
+    const std::set<std::string> pcAllowed = { "Vulkan, since Direct3D 12 showed nothing on this PC.",
+        "This computer has no Desktop folder." };
+    const std::regex pcWord(R"(\b(PC|computers?)\b)");
+    for (const std::string& key : keys)
+        if (std::regex_search(key, pcWord) && !pcAllowed.count(key) && key.find("Windows") == std::string::npos)
+            Fail("a string names the PC (say \"device\"): " + key.substr(0, 80));
+    if (const char* dump = arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_I18N_DUMP"))
     {
         std::ofstream out(dump, std::ios::binary | std::ios::trunc);
         for (const std::string& key : keys)

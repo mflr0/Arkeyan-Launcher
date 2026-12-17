@@ -1,4 +1,5 @@
 #include "launcher/updater.h"
+#include "launcher/android_app.h"
 #include "launcher/env.h"
 #include "launcher/i18n.h"
 #include "launcher/game_install.h"
@@ -8,9 +9,10 @@
 #include "shared/collection/progress.h"
 #include "shared/collection/save_backup.h"
 #include "launcher/profiles.h"
+#include "launcher/ui/launcher_ui.h"
 #include "shared/dir_list.h"
 #include "shared/collection/file_list.h"
-#include "shared/mini_json.h"
+#include "shared/collection/json.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cctype>
@@ -20,6 +22,7 @@
 #include <fstream>
 #include <initializer_list>
 #include <miniz.h>
+#include <optional>
 #if defined(_WIN32)
 #include <sys/utime.h>
 #else
@@ -29,6 +32,12 @@
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#elif defined(__APPLE__)
+#include <stdio.h> // renamex_np
+#elif defined(__linux__)
+#include <fcntl.h>
+#include <sys/syscall.h>
+#include <unistd.h>
 #endif
 
 #ifndef LAUNCHER_VERSION_STRING
@@ -63,6 +72,7 @@ namespace
         return ok;
     }
 
+#if !defined(__ANDROID__)
     std::string CurlProgram()
     {
 #if defined(_WIN32)
@@ -135,13 +145,21 @@ namespace
             }
             SDL_Delay(40);
         }
-        SDL_DestroyProcess(process);
 #if defined(_WIN32)
-        return code == 0 || code == -1; // a background process reports no code: the file tells
-#else
-        return code == 0;
+        // SDL reports 0 for a background process: read curl's own code (SDL's open handle keeps the PID ours).
+        if (HANDLE handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE,
+                DWORD(SDL_GetNumberProperty(SDL_GetProcessProperties(process), SDL_PROP_PROCESS_PID_NUMBER, 0))))
+        {
+            DWORD exitCode = 0;
+            if (GetExitCodeProcess(handle, &exitCode))
+                code = int(exitCode);
+            CloseHandle(handle);
+        }
 #endif
+        SDL_DestroyProcess(process);
+        return code == 0;
     }
+#endif
 
     std::string Trimmed(std::string text)
     {
@@ -171,6 +189,12 @@ namespace
         }
         return true;
     }
+
+    // What one zip may unpack, far above every kit (at most ~5000 entries, 300 MB): a zip deflates up to ~1000:1, so an
+    // unchecked one could fill the disk. miniz stops an entry that inflates past the size it declares.
+    constexpr mz_uint MaxZipEntries = 20000;
+    constexpr uint64_t MaxZipEntryBytes = 1ull << 30;
+    constexpr uint64_t MaxZipBytes = 4ull << 30;
 
     bool ZipLink(const fs::path& path)
     {
@@ -334,35 +358,34 @@ bool IsBetaVersion(std::string_view version)
 
 namespace
 {
-    void ReadRelease(const JsonValue& root, ReleaseInfo& release)
+    void ReadRelease(const collection::Json& root, ReleaseInfo& release)
     {
         release = {};
-        release.tag = root["tag_name"].Str();
-        release.name = root["name"].Str();
-        release.notes = root["body"].Str();
-        release.pageUrl = root["html_url"].Str();
-        release.prerelease = root["prerelease"].boolean;
-        const JsonValue& assets = root["assets"];
-        for (size_t i = 0; assets.IsArray() && i < assets.array.size(); i++)
-            release.assets.push_back({ assets[i]["name"].Str(), assets[i]["browser_download_url"].Str(),
-                uint64_t(assets[i]["size"].number) });
+        release.tag = root["tag_name"].AsString();
+        release.name = root["name"].AsString();
+        release.notes = root["body"].AsString();
+        release.pageUrl = root["html_url"].AsString();
+        release.prerelease = root["prerelease"].AsBool();
+        for (const collection::Json& asset : root["assets"].Items())
+            release.assets.push_back({ asset["name"].AsString(), asset["browser_download_url"].AsString(),
+                uint64_t(asset["size"].AsNumber()) });
     }
 }
 
 bool ParseRelease(const std::string& json, ReleaseInfo& release, std::string* error)
 {
-    JsonValue root;
+    collection::Json root;
     std::string parseError;
-    if (!ParseJson(json, root, &parseError))
+    if (!collection::Json::Parse(json, root, parseError))
     {
         if (error != nullptr)
             *error = Tf("The answer isn't valid JSON ({})", parseError);
         return false;
     }
-    if (root["tag_name"].Str().empty())
+    if (root["tag_name"].AsString().empty())
     {
         if (error != nullptr)
-            *error = root["message"].IsString() ? Tf("GitHub says: {}", root["message"].Str())
+            *error = root["message"].IsString() ? Tf("GitHub says: {}", root["message"].AsString())
                                                 : std::string(Tr("The answer has no release in it"));
         return false;
     }
@@ -373,9 +396,9 @@ bool ParseRelease(const std::string& json, ReleaseInfo& release, std::string* er
 bool ParseReleaseList(const std::string& json, std::vector<ReleaseInfo>& releases, std::string* error)
 {
     releases.clear();
-    JsonValue root;
+    collection::Json root;
     std::string parseError;
-    if (!ParseJson(json, root, &parseError))
+    if (!collection::Json::Parse(json, root, parseError))
     {
         if (error != nullptr)
             *error = Tf("The answer isn't valid JSON ({})", parseError);
@@ -384,16 +407,16 @@ bool ParseReleaseList(const std::string& json, std::vector<ReleaseInfo>& release
     if (!root.IsArray())
     {
         if (error != nullptr)
-            *error = root["message"].IsString() ? Tf("GitHub says: {}", root["message"].Str())
+            *error = root["message"].IsString() ? Tf("GitHub says: {}", root["message"].AsString())
                                                 : std::string(Tr("The answer has no release in it"));
         return false;
     }
-    for (size_t i = 0; i < root.array.size(); i++)
+    for (const collection::Json& item : root.Items())
     {
-        if (root[i]["tag_name"].Str().empty() || root[i]["draft"].boolean)
+        if (item["tag_name"].AsString().empty() || item["draft"].AsBool())
             continue;
         ReleaseInfo release;
-        ReadRelease(root[i], release);
+        ReadRelease(item, release);
         releases.push_back(std::move(release));
     }
     return true;
@@ -512,6 +535,8 @@ std::string LauncherAssetName()
     return "ArkeyanLauncher.exe";
 #elif defined(__APPLE__)
     return "ArkeyanLauncher-macOS.zip";
+#elif defined(__ANDROID__)
+    return "ArkeyanLauncher-android-arm64.apk";
 #else
     return "ArkeyanLauncher-x86_64.AppImage";
 #endif
@@ -523,6 +548,8 @@ std::string KitPlatform()
     return "windows-x64";
 #elif defined(__APPLE__)
     return "macos-arm64";
+#elif defined(__ANDROID__)
+    return "android-arm64";
 #else
     return "linux-x64";
 #endif
@@ -530,16 +557,37 @@ std::string KitPlatform()
 
 std::string KitAssetName() { return "skylanders-kit-" + KitPlatform() + ".zip"; }
 
+// ARKEYAN_LAUNCHER_UPDATE_URL: a local fake release (file://) for the tests, never a remote server. Anything else, empty
+// included, is ignored, and the real GitHub addresses and checks stay. Each new value is logged once.
+static std::string UpdateOverride()
+{
+    const char* value = LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL");
+    const std::string url = value != nullptr ? value : "";
+    const bool honoured = url.starts_with("file://");
+    static std::mutex mutex;
+    static std::optional<std::string> logged;
+    std::lock_guard lock(mutex);
+    if (value != nullptr && logged != url)
+    {
+        logged = url;
+        if (honoured)
+            SDL_Log("[update] test releases from %s", url.c_str());
+        else
+            SDL_Log("[update] ignored update URL override (only file:// is allowed)");
+    }
+    return honoured ? url : std::string();
+}
+
 std::string LatestReleaseUrl(const std::string& repo)
 {
-    if (const char* url = LauncherEnv("SKY_LAUNCHER_UPDATE_URL"); url != nullptr && *url != 0)
+    if (const std::string url = UpdateOverride(); !url.empty())
         return url;
     return "https://api.github.com/repos/" + repo + "/releases/latest";
 }
 
 std::string ReleaseListUrl(const std::string& repo)
 {
-    if (const char* url = LauncherEnv("SKY_LAUNCHER_UPDATE_URL"); url != nullptr && *url != 0)
+    if (const std::string url = UpdateOverride(); !url.empty())
     {
         std::string base = url;
         return base.substr(0, base.find_last_of('/') + 1) + "releases.json";
@@ -559,7 +607,7 @@ fs::path KitFolderFor(const fs::path& kitRoot, const std::string& tag)
 
 std::string TaggedReleaseUrl(const std::string& repo, const std::string& tag)
 {
-    if (const char* url = LauncherEnv("SKY_LAUNCHER_UPDATE_URL"); url != nullptr && *url != 0)
+    if (const std::string url = UpdateOverride(); !url.empty())
     {
         std::string base = url;
         return base.substr(0, base.find_last_of('/') + 1) + tag + ".json";
@@ -573,8 +621,7 @@ HttpResult HttpDownload(const std::string& url, const fs::path& file, const std:
     const std::atomic<bool>* cancel)
 {
     HttpResult result;
-    if (url.empty() || !(url.starts_with("https://") || url.starts_with("file://") ||
-                           LauncherEnv("SKY_LAUNCHER_UPDATE_URL") != nullptr))
+    if (url.empty() || !(url.starts_with("https://") || (url.starts_with("file://") && !UpdateOverride().empty())))
     {
         result.error = Tr("The address isn't a secure one (https)");
         return result;
@@ -585,14 +632,9 @@ HttpResult HttpDownload(const std::string& url, const fs::path& file, const std:
     part += ".part";
     fs::remove(part, error);
     std::string agent = "ArkeyanLauncher/" + LauncherVersion();
-    std::vector<std::string> arguments{ CurlProgram(), "-fsSL", "--connect-timeout", "15", "--max-time", "1800",
-        "--retry", "2", "-A", agent, "-H", "Accept: application/vnd.github+json", "-o", ToUtf8(part), url };
-    if (url.starts_with("https://"))
-        arguments.insert(
-            arguments.begin() + 1, { "--proto", "=https", "--tlsv1.2" }); // https only, never a redirect to plain http
     std::string output;
     uint64_t lastReport = 0;
-    bool ok = RunCurl(arguments, output, [&] {
+    auto tick = [&] {
         if (cancel != nullptr && *cancel)
             return false;
         uint64_t now = SDL_GetTicks();
@@ -605,7 +647,17 @@ HttpResult HttpDownload(const std::string& url, const fs::path& file, const std:
                 progress(uint64_t(size));
         }
         return true;
-    });
+    };
+#if defined(__ANDROID__)
+    bool ok = androidapp::HttpGet(url, ToUtf8(part), agent, output, tick);
+#else
+    std::vector<std::string> arguments{ CurlProgram(), "-fsSL", "--connect-timeout", "15", "--max-time", "1800",
+        "--retry", "2", "-A", agent, "-H", "Accept: application/vnd.github+json", "-o", ToUtf8(part), url };
+    if (url.starts_with("https://"))
+        arguments.insert(
+            arguments.begin() + 1, { "--proto", "=https", "--tlsv1.2" }); // https only, never a redirect to plain http
+    bool ok = RunCurl(arguments, output, tick);
+#endif
     if (!ok || !fs::exists(part, error))
     {
         fs::remove(part, error);
@@ -630,8 +682,8 @@ HttpResult HttpDownload(const std::string& url, const fs::path& file, const std:
 
 bool TrustedAssetUrl(const std::string& url, const std::string& repo)
 {
-    if (LauncherEnv("SKY_LAUNCHER_UPDATE_URL") != nullptr)
-        return true;
+    if (!UpdateOverride().empty())
+        return url.starts_with("file://"); // a local fake release's own files only
     const size_t slash = repo.find('/');
     if (slash == std::string::npos || slash == 0)
         return false;
@@ -640,15 +692,14 @@ bool TrustedAssetUrl(const std::string& url, const std::string& repo)
             c = char(std::tolower(static_cast<unsigned char>(c)));
         return text;
     };
-    const std::string prefix = "https://github.com/" + lower(repo.substr(0, slash)) + "/";
+    // Only the configured repository itself. GitHub redirects the old name's API to the new
+    // name, whose asset URLs carry the new one.
+    std::string expected = lower(repo);
+    if (expected == "mflr0/skylauncher")
+        expected = "mflr0/arkeyan-launcher";
     const std::string address = lower(url);
-    if (!address.starts_with(prefix))
-        return false;
-    // <name>/releases/download/<tag>/<file>: one path segment for the repository's name, no "..".
-    const std::string rest = address.substr(prefix.size());
-    const size_t name = rest.find('/');
-    return name != std::string::npos && name > 0 && rest.compare(name, 19, "/releases/download/") == 0 &&
-           rest.find("..") == std::string::npos;
+    return address.starts_with("https://github.com/" + expected + "/releases/download/") &&
+           address.find("..") == std::string::npos;
 }
 
 fs::path DownloadVerified(const ReleaseInfo& release, std::string_view assetName, const fs::path& folder,
@@ -664,7 +715,7 @@ fs::path DownloadVerified(const ReleaseInfo& release, std::string_view assetName
     }
     if (asset == nullptr)
     {
-        error = Tf("{} has no {} for this computer", release.tag, assetName);
+        error = Tf("{} has no {} for this device", release.tag, assetName);
         return {};
     }
     if (sums == nullptr)
@@ -711,13 +762,83 @@ fs::path DownloadVerified(const ReleaseInfo& release, std::string_view assetName
 
 // ---- Replacing what runs ------------------------------------------------------------------------------------------
 
+namespace
+{
+    fs::path BackupOf(const fs::path& target)
+    {
+        fs::path backup = target;
+        backup += ".old";
+        return backup;
+    }
+
+    // An update stopped between ReplaceInPlace's two moves leaves only the .old: it goes back in place.
+    void RestoreInterrupted(const fs::path& target, const fs::path& backup)
+    {
+        std::error_code error;
+        if (!fs::exists(target, error) && fs::exists(backup, error))
+            fs::rename(backup, target, error);
+    }
+
+#if defined(_WIN32)
+    // A running exe can be linked and renamed, not overwritten: the backup is a second link to it, then one rename with
+    // POSIX semantics (Windows 10 1809 and later) replaces the name. Folders have no such step.
+    bool SwapAtomically(const fs::path& target, const fs::path& fresh, const fs::path& backup)
+    {
+        std::error_code error;
+        if (!fs::is_regular_file(target, error) || !CreateHardLinkW(backup.c_str(), target.c_str(), nullptr))
+            return false;
+        bool replaced = false;
+        HANDLE file = CreateFileW(fresh.c_str(), DELETE | SYNCHRONIZE,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+        if (file != INVALID_HANDLE_VALUE)
+        {
+            const std::wstring name = target.wstring();
+            std::vector<char> buffer(sizeof(FILE_RENAME_INFO) + name.size() * sizeof(wchar_t));
+            auto* info = reinterpret_cast<FILE_RENAME_INFO*>(buffer.data());
+            info->Flags = FILE_RENAME_FLAG_REPLACE_IF_EXISTS | FILE_RENAME_FLAG_POSIX_SEMANTICS;
+            info->FileNameLength = DWORD(name.size() * sizeof(wchar_t));
+            std::copy(name.begin(), name.end(), info->FileName);
+            replaced = SetFileInformationByHandle(file, FileRenameInfoEx, info, DWORD(buffer.size())) != 0;
+            CloseHandle(file);
+        }
+        if (!replaced)
+            fs::remove(backup, error);
+        return replaced;
+    }
+#else
+    // Swaps the two names in one step (APFS and HFS+, Linux 3.15 and later), then the old one, now at `fresh`, becomes
+    // the backup; a leftover there goes with the update's work folder.
+    bool SwapAtomically(const fs::path& target, const fs::path& fresh, const fs::path& backup)
+    {
+#if defined(__APPLE__)
+        bool swapped = renamex_np(fresh.c_str(), target.c_str(), RENAME_SWAP) == 0;
+#elif defined(__linux__) && defined(SYS_renameat2)
+        constexpr unsigned kRenameExchange = 2; // RENAME_EXCHANGE, absent from older C libraries
+        bool swapped = syscall(SYS_renameat2, AT_FDCWD, fresh.c_str(), AT_FDCWD, target.c_str(), kRenameExchange) == 0;
+#else
+        bool swapped = false;
+#endif
+        if (swapped)
+        {
+            std::error_code error;
+            fs::rename(fresh, backup, error);
+        }
+        return swapped;
+    }
+#endif
+}
+
 bool ReplaceInPlace(const fs::path& target, const fs::path& fresh, std::string& error)
 {
     std::error_code fsError;
-    fs::path backup = target;
-    backup += ".old";
+    const fs::path backup = BackupOf(target);
+    RestoreInterrupted(target, backup);
     fs::remove_all(backup, fsError);
     bool hadTarget = fs::exists(target, fsError);
+    if (hadTarget && fs::exists(fresh, fsError) && SwapAtomically(target, fresh, backup))
+        return true;
+    // No one-step swap here (a Windows folder, a volume without it): two moves, the .old put back if a stop falls
+    // between them (RestoreInterrupted).
     if (hadTarget)
     {
         fs::rename(target, backup, fsError);
@@ -731,9 +852,14 @@ bool ReplaceInPlace(const fs::path& target, const fs::path& fresh, std::string& 
     if (fsError)
     {
         std::string reason = fsError.message();
-        if (hadTarget)
-            fs::rename(backup, target, fsError); // roll back
         error = Tf("Couldn't put the new {} in place: {}", ToUtf8(target.filename()), reason);
+        if (hadTarget)
+        {
+            fs::rename(backup, target, fsError); // roll back
+            if (fsError)
+                error = Tf("Couldn't put the new {} in place, and the old one is left as {}: {}",
+                    ToUtf8(target.filename()), ToUtf8(backup.filename()), reason);
+        }
         return false;
     }
     return true;
@@ -743,8 +869,8 @@ void CleanupOldUpdate(const fs::path& target)
 {
     if (target.empty())
         return;
-    fs::path backup = target;
-    backup += ".old";
+    const fs::path backup = BackupOf(target);
+    RestoreInterrupted(target, backup); // never delete the only copy
     std::error_code error;
     fs::remove_all(backup, error);
     fs::remove_all(target.parent_path() / ".skylauncher-update", error);
@@ -783,7 +909,7 @@ namespace
     }
 }
 
-bool ExtractZip(const fs::path& zip, const fs::path& folder, std::string& error)
+bool ExtractZip(const fs::path& zip, const fs::path& folder, std::string& error, int64_t freeBytes)
 {
     std::ifstream zipFile(zip, std::ios::binary | std::ios::ate);
     mz_zip_archive archive{};
@@ -794,7 +920,46 @@ bool ExtractZip(const fs::path& zip, const fs::path& folder, std::string& error)
         error = Tr("The download isn't a zip file");
         return false;
     }
+    // The whole budget first, before anything is written: entry count, sizes, and names that would land on one file on a
+    // disk that ignores case (shortcut: ASCII case only, kit names are ASCII).
+    uint64_t total = 0;
+    std::set<std::string> folded;
+    bool fits = mz_zip_reader_get_num_files(&archive) <= MaxZipEntries;
+    for (mz_uint i = 0; fits && i < mz_zip_reader_get_num_files(&archive); i++)
+    {
+        mz_zip_archive_file_stat stat;
+        fits = mz_zip_reader_file_stat(&archive, i, &stat) && stat.m_uncomp_size <= MaxZipEntryBytes;
+        if (!fits)
+            break;
+        total += stat.m_uncomp_size;
+        std::string name = stat.m_filename;
+        std::replace(name.begin(), name.end(), '\\', '/');
+        while (!name.empty() && name.back() == '/')
+            name.pop_back();
+        std::transform(name.begin(), name.end(), name.begin(),
+            [](unsigned char c) { return char(c >= 'A' && c <= 'Z' ? c + 32 : c); });
+        fits = total <= MaxZipBytes && folded.insert(name).second;
+    }
+    if (!fits)
+    {
+        mz_zip_reader_end(&archive);
+        error = Tr("The zip file is damaged");
+        return false;
+    }
     std::error_code fsError;
+    fs::path existing = folder;
+    while (!fs::exists(existing, fsError) && existing.has_relative_path())
+        existing = existing.parent_path();
+    const int64_t room = freeBytes >= 0 ? freeBytes : int64_t(fs::space(existing, fsError).available);
+    constexpr uint64_t Reserve = 64ull << 20; // kept free besides the files
+    if (!fsError && uint64_t(room) < total + (freeBytes >= 0 ? 0 : Reserve))
+    {
+        mz_zip_reader_end(&archive);
+        error =
+            Tf("Not enough space: {} needed, {} free.", LauncherFormatSize(total), LauncherFormatSize(uint64_t(room)));
+        return false;
+    }
+    fsError.clear();
     fs::create_directories(folder, fsError);
     bool ok = !fsError && !ZipLink(folder);
     if (!ok)
@@ -1045,7 +1210,8 @@ void KitDownloader::Start(
         };
         fs::path folder = DownloadKit(repo, tag, kitRoot, progress, &m_cancel, error, &releaseTag, into);
         std::lock_guard lock(m_mutex);
-        m_state.state = !folder.empty() ? State::Done : m_cancel ? State::Cancelled : State::Failed;
+        // A cancel during the unpacking ends here too: the kit stays on disk for next time, the install does not start.
+        m_state.state = m_cancel ? State::Cancelled : !folder.empty() ? State::Done : State::Failed;
         m_state.error = error;
         m_state.tag = releaseTag;
         m_state.folder = folder;
@@ -1060,6 +1226,15 @@ bool OfferLauncherRelease(const ReleaseInfo& release, std::string_view current, 
         return false;
     const int order = CompareSemVer(target, running);
     return order > 0 || (!betas && !running.pre.empty() && order != 0);
+}
+
+void OfferKitVersions(std::vector<GameUpdate>& games, const std::map<std::string, std::string>& kitVersions)
+{
+    for (GameUpdate& game : games)
+    {
+        auto found = kitVersions.find(game.id);
+        game.version = found != kitVersions.end() ? found->second : std::string();
+    }
 }
 
 bool GameNeedsRebuild(std::string_view offered, std::string_view installed)
@@ -1086,7 +1261,7 @@ bool PruneDownloadedKits(const fs::path& root, std::string_view target, std::str
             if (ec)
                 break;
             const std::string tag = ToUtf8(entry.path().filename());
-            if (fs::is_directory(status) && !tag.starts_with(".") && IsNewer(tag, target))
+            if (fs::is_directory(status) && !tag.starts_with(".") && !IsKitWorkFolder(tag) && IsNewer(tag, target))
             {
                 fs::remove_all(entry.path(), ec);
                 if (ec)
@@ -1330,6 +1505,10 @@ void UpdateManager::Check(const Settings& settings)
             m_state.checked = launcherOk;
             m_state.checkError = launcherOk ? std::string() : error;
             m_state.launcherNewer = launcherOk && OfferLauncherRelease(launcher, LauncherVersion(), m_settings.betas);
+#if defined(__ANDROID__)
+            // A release without the APK (a desktop-only one) is not offered: Android has no release page to fall back to.
+            m_state.launcherNewer = m_state.launcherNewer && FindAsset(launcher, LauncherAssetName()) != nullptr;
+#endif
             m_state.downgrade = m_state.launcherNewer && IsNewer(LauncherVersion(), launcher.tag);
             if (launcherOk)
                 m_state.launcher = launcher;
@@ -1358,17 +1537,31 @@ void UpdateManager::UpdateLauncher()
             m_state.error.clear();
             m_state.note.clear();
         }
-        if (downgrade)
-        {
+        fs::path self = LauncherSelf();
+#if defined(__APPLE__)
+        const bool inPlace = !self.empty();
+#else
+        // A folder the player can't write to (Program Files, /opt): the download could not even land there.
+        const bool inPlace = !self.empty() && Writable(self.parent_path());
+#endif
+        auto copyData = [&] {
+            if (!downgrade)
+                return true;
             SetPhase(Phase::Copying, "launcher");
             std::string error;
             const std::string version = release.tag.starts_with("v") ? release.tag.substr(1) : release.tag;
             if (!CopyDowngradeData(DowngradeDataPaths(), version, error))
             {
                 Fail(error);
-                m_busy = false;
-                return;
+                return false;
             }
+            return true;
+        };
+        // Replaced in place, the data is copied once the download is checked: a failed one leaves no copy behind.
+        if (!inPlace && !copyData())
+        {
+            m_busy = false;
+            return;
         }
         auto prepareKits = [&] {
             std::string error;
@@ -1387,11 +1580,10 @@ void UpdateManager::UpdateLauncher()
                                    ? std::min(1.0f, float(double(bytes) / double(asset->size)))
                                    : -1.0f;
         };
-        fs::path self = LauncherSelf();
         std::error_code fsError;
         SetPhase(Phase::Downloading, "launcher");
 #if defined(__APPLE__)
-        if (self.empty())
+        if (!inPlace)
         {
             // The app can't be replaced where it is: the disk image, opened for the player to drag from.
             std::string error;
@@ -1409,8 +1601,45 @@ void UpdateManager::UpdateLauncher()
             m_busy = false;
             return;
         }
+#elif defined(__ANDROID__)
+        // One APK: Android replaces the app after the player's tap, which ends this process.
+        {
+            std::string error;
+            fs::path apk =
+                DownloadVerified(release, assetName, LauncherDataFolder() / "update", progress, &m_cancel, error);
+            if (apk.empty())
+                Fail(error);
+            else if (copyData() && prepareKits())
+            {
+                SetPhase(Phase::Installing, "launcher");
+                const int session = androidapp::CreateInstallSession();
+                androidapp::Install status = androidapp::Install::Failed;
+                if (session >= 0 && androidapp::BeginInstall(session, ToUtf8(apk)))
+                    while ((status = androidapp::InstallStatus(session, error)) == androidapp::Install::Waiting)
+                        SDL_Delay(100);
+                else if (session >= 0)
+                    androidapp::InstallStatus(session, error); // why it didn't start
+                if (session >= 0)
+                {
+                    if (status == androidapp::Install::Interrupted)
+                        androidapp::AbandonInstall(session);
+                    androidapp::ForgetInstall(session);
+                }
+                if (status == androidapp::Install::Installed) // the install normally ends this process first
+                {
+                    std::lock_guard lock(m_mutex);
+                    m_state.phase = Phase::Done;
+                    m_state.launcherNewer = false;
+                }
+                else
+                    Fail(status == androidapp::Install::Failed ? Tf("Android didn't install the update: {}", error)
+                                                               : Tr("Android didn't install the update"));
+            }
+            m_busy = false;
+            return;
+        }
 #else
-        if (self.empty())
+        if (!inPlace)
         {
             if (!prepareKits())
             {
@@ -1438,6 +1667,7 @@ void UpdateManager::UpdateLauncher()
         SetPhase(Phase::Installing, "launcher");
         fs::path fresh = file;
 #if defined(__APPLE__)
+        fs::remove_all(folder / "app", fsError); // an earlier try's bundle: never mixed with this one
         if (!ExtractZip(file, folder / "app", error))
         {
             fs::remove_all(folder, fsError);
@@ -1464,12 +1694,13 @@ void UpdateManager::UpdateLauncher()
         fs::permissions(fresh, fs::perms::owner_exec | fs::perms::group_exec | fs::perms::others_exec,
             fs::perm_options::add, fsError);
 #endif
-        if (!prepareKits())
+        if (!copyData() || !prepareKits())
         {
             fs::remove_all(folder, fsError);
             m_busy = false;
             return;
         }
+        SetPhase(Phase::Installing, "launcher");
         bool ok = ReplaceInPlace(self, fresh, error);
         if (ok)
         {
@@ -1479,7 +1710,10 @@ void UpdateManager::UpdateLauncher()
             m_state.launcherNewer = false;
         }
         else
+        {
+            fs::remove_all(folder, fsError);
             Fail(error);
+        }
         m_busy = false;
     });
 }

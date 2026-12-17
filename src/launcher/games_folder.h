@@ -51,6 +51,7 @@ namespace gamesfolder
     {
         bool forceCopy = false; // skip the rename, as if the folders were on two volumes (tests)
         int64_t freeBytes = -1; // the room at the target; -1: ask the system (tests set it)
+        int failPlacing = -1;   // this entry (its index) can't take its own name at the new place (tests)
         std::function<void(uint64_t done)> progress; // bytes moved so far, from the moving thread
     };
     struct Result

@@ -2,8 +2,8 @@
 
 Every screen and state the screenshot tests reach was shot in English and French (the default window 1024x720, the
 smallest 1024x680, a large 1600x1000; the main button also at 150 % and 200 % UI scale) and looked at zoomed. The design is
-kept; only defects are listed. Shots: `SKY_LAUNCHER_SHOTS` with each `SKY_LAUNCHER_TEST_*` script (`docs/launcher_ui.md`,
-"Screenshot test"); `ArkeyanLauncherTest` with `SKY_LAUNCHER_TEST_KEEP=1` keeps its own shots (install, update, sidebar,
+kept; only defects are listed. Shots: `ARKEYAN_LAUNCHER_SHOTS` with each `ARKEYAN_LAUNCHER_TEST_*` script (`docs/launcher_ui.md`,
+"Screenshot test"); `ArkeyanLauncherTest` with `ARKEYAN_LAUNCHER_TEST_KEEP=1` keeps its own shots (install, update, sidebar,
 switch, copy, seat X) in its scratch folder.
 
 ## Fixed (root causes)
@@ -72,8 +72,8 @@ Nothing in the launcher. The kit's own English log and error lines are shown as 
 
 The design review asked for "as clean as possible, at a professional level": dorydev's style on a strict grid. Three
 screens were brought there first, for review before the rest: Home, the game page (with the sidebar and the
-band) and a game's Keyboard tab. Shots: `SKY_LAUNCHER_TEST_SCREENS=mouse|pad` ("Screenshot test" in `launcher_ui.md`), in
-English and French, 1024x720 and 1600x1000, with the mouse and with a pad, and at 2x (`SKY_LAUNCHER_TEST_SCALE=2`) for the
+band) and a game's Keyboard tab. Shots: `ARKEYAN_LAUNCHER_TEST_SCREENS=mouse|pad` ("Screenshot test" in `launcher_ui.md`), in
+English and French, 1024x720 and 1600x1000, with the mouse and with a pad, and at 2x (`ARKEYAN_LAUNCHER_TEST_SCALE=2`) for the
 zoomed checks; edges and centres measured on the 2x shots (pixel rows and the ink's bounding boxes).
 
 **Checklist** (each shot of the three screens, each item):
@@ -82,7 +82,7 @@ zoomed checks; edges and centres measured on the 2x shots (pixel rows and the in
 |---|---|---|
 | 1 | Spacing on the 4-point steps, from the tokens (no literal gaps) | Pass: sidebar header (XXS, L, XS), Home (XS under the title, L to the cards, XL to Coming later, XS to its badges), the disc block (XXS head, S to the body, XS lines), the Keyboard tab (S under a cross's title, XS between keys, M to the hairline) |
 | 2 | Even margins: a card's padding the same on its sides and foot | Pass: Home's cards L at the left and the foot (was M at the foot); the disc block M all round, centred in the page (was pinned left) |
-| 3 | One left edge per list | Pass: every sidebar row's title at the same x (a `GameLogoW` leading column for logos, initials, the chevron and the icons); the header on the rows' content edge (was 4 points left of it) |
+| 3 | One left edge per list | Pass: every sidebar row's title at the same x (a `GameTile` leading column for the tiles, the chevron and the icons); the header on the rows' content edge (was 4 points left of it) |
 | 4 | Each row's content centred on one line | Pass: list rows' title and state as one block centred on the row (cap top to baseline, within half a point at 2x); settings rows' labels on their control's middle (they sat at the cell's top); key caps' letters on their face |
 | 5 | Baselines shared on a line | Pass: the version after the title, a list row's note and trailing text, a settings row's note (the pad button) |
 | 6 | An icon on its text's line | Pass: the state's icon centred on the capitals of its words (measured: same centre at 2x); pills, buttons, chips, menus the same |
@@ -103,7 +103,7 @@ The same finish on the rest: the Collection (shelf, sheet, Add, Edit, Manage, fi
 tab (the new Controller tab too), Achievements, the install and update pages, the update banner, What's new, the problem report,
 the quit prompt, every modal and toast. Shots: every screenshot script (`default`, `COLLECTION`, `INSTALL` with the fake kit,
 `UPDATE` with a fake release, `PAD`, `ACHIEVEMENTS`, `UNINSTALL`), each in English and French, 1024x720 and 1600x1000, with the
-mouse and as a pad player sees it (`SKY_LAUNCHER_TEST_INPUT=pad`): eight runs of about 95 shots, looked at on contact sheets,
+mouse and as a pad player sees it (`ARKEYAN_LAUNCHER_TEST_INPUT=pad`): eight runs of about 95 shots, looked at on contact sheets,
 then zoomed where something looked off. The checklist is the model screens' (above), item for item.
 
 | Where | Defect (before) | Fix |
@@ -133,8 +133,8 @@ the pad navigation (14 of 14 steps) and the seat X (12 of 12) runs included.
 ## Review of 2026-10-29: eleven items
 
 A review of the launcher in use asked for eleven changes. Shots: the `default`, `COLLECTION`, `PAD`, `ACHIEVEMENTS`, `RUNNING` and
-`SCREENS` scripts, each in English and French, 1024x720, with the mouse and as a pad player sees it (`SKY_LAUNCHER_TEST_INPUT=pad`),
-looked at on contact sheets, then zoomed; the update offer from `ArkeyanLauncherTest`'s kit flow (`SKY_LAUNCHER_TEST_KEEP=1`); the
+`SCREENS` scripts, each in English and French, 1024x720, with the mouse and as a pad player sees it (`ARKEYAN_LAUNCHER_TEST_INPUT=pad`),
+looked at on contact sheets, then zoomed; the update offer from `ArkeyanLauncherTest`'s kit flow (`ARKEYAN_LAUNCHER_TEST_KEEP=1`); the
 spinner measured.
 
 | # | Where | Before | Now |

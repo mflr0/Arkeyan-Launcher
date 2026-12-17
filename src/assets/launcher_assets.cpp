@@ -29,10 +29,7 @@ namespace LauncherAssets
             art::Extract(game, art::ReadFrom(disc), meta.iconPng);
     }
 
-    Asset Provider::Get(Role role) const
-    {
-        return enabled ? Cached(game, role) : Asset{};
-    }
+    Asset Provider::Get(Role role) const { return enabled ? Cached(game, role) : Asset{}; }
 
     Asset Cached(const std::string& gameId, Role role)
     {

@@ -1,6 +1,6 @@
-// "Copy files" in the window (docs/launcher_ui.md "Game data"): the game settings' Disc tab section, where a game's disc
+// "Copy files" in the window (docs/launcher_ui.md "Game data"): the game settings' Manage > Disc section, where a game's disc
 // comes from at start (its copy or the remembered image), and the wrong-disc button. The files and the checks are
-// game_copy.h / shared/collection/game_data.h; the script at the end (SKY_LAUNCHER_TEST_COPY) drives all of it in an offscreen window.
+// game_copy.h / shared/collection/game_data.h; the script at the end (ARKEYAN_LAUNCHER_TEST_COPY) drives all of it in an offscreen window.
 #include "launcher/ui/launcher_app.h"
 #include "launcher/env.h"
 #include "shared/collection/datadir.h"
@@ -95,12 +95,21 @@ namespace launcher_ui
         }
     }
 
+    bool App::CopyInUse() const
+    {
+        return m_s->copyJob.Running() || Installing() || m_s->portableJob.Running() ||
+               m_session.Running() == m_s->game.id;
+    }
+
     void App::RemoveCopy()
     {
-        if (m_s->copyJob.Running())
+        if (CopyInUse())
             return;
         if (m_s->fromCopy && m_s->discCheck.Running())
-            m_s->discCheck.Cancel(); // it reads the copy
+        {
+            m_s->discCheck.Cancel(); // it reads the copy: it stops before the files go
+            FinishDiscCheck();
+        }
         const std::filesystem::path folder = GameFileOf(m_s->game.id, "gamedata");
         const uint64_t size = m_s->copy.total;
         std::string error;
@@ -129,10 +138,12 @@ namespace launcher_ui
             options.disabled = disabled;
             return options;
         };
-        auto remove = [](const char* hint) {
+        const bool inUse = CopyInUse();
+        auto remove = [inUse](const char* hint) {
             ui::ButtonOptions options;
             options.kind = ui::ButtonKind::Danger;
             options.hold = true;
+            options.disabled = inUse;
             options.tooltip = hint;
             return options;
         };
@@ -322,7 +333,7 @@ namespace launcher_ui
         ContinueInstall();
     }
 
-    // The Disc tab's pill: the check's progress, then what it found.
+    // The Disc section's pill: the check's progress, then what it found.
     void App::DrawDiscCheck()
     {
         using disccheck::Verdict;
@@ -353,6 +364,8 @@ namespace launcher_ui
     // (issue #64). Not when this disc matches a good copy.
     void App::OfferDiscCheck(const GameInfo& game)
     {
+        if (game.platform == GamePlatform::Wii)
+            return;
         const GameLog log = LastGameLog();
         if (log.file.empty() || log.game != game.id)
             return;
@@ -386,8 +399,8 @@ namespace launcher_ui
             {
                 SelectGame(*game);
                 GoTo(Page::GameSettings);
-                m_gameTab = GameTab::Disc;
-                Browse(); // the file dialog; the Disc tab shows the new image's check
+                ShowGameTab(GameTab::Manage, GameSection::Disc);
+                Browse(); // the file dialog; the Disc section shows the new image's check
             }
             ui::EndModal();
         }
@@ -397,10 +410,10 @@ namespace launcher_ui
 
     // ---- The test script -------------------------------------------------------------------------------------------------
 
-    // SKY_LAUNCHER_TEST_COPY, in an offscreen window, on tiny stand-in discs (the real default.xex alone): Giants is given SSA's
+    // ARKEYAN_LAUNCHER_TEST_COPY, in an offscreen window, on tiny stand-in discs (the real default.xex alone): Giants is given SSA's
     // disc, offers it to SSA (the wrong-disc button), and the copy goes through its states (not enough space, interrupted, carried on,
     // played from with no disc image, damaged and falling back to the disc image, repaired, removed). The stand-in discs and the
-    // fake kit are the C++ test's (tests/copy_test.cpp). Screenshots in SKY_LAUNCHER_SHOTS.
+    // fake kit are the C++ test's (tests/copy_test.cpp). Screenshots in ARKEYAN_LAUNCHER_SHOTS.
     void App::TestCopyScript(uint64_t now)
     {
         const GameInfo& ssa = *FindGame("ssa");
@@ -420,9 +433,9 @@ namespace launcher_ui
             else
                 SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), name);
         };
-        auto shoot = [&](const char* name, GameTab tab, uint64_t wait = 400) {
+        auto shoot = [&](const char* name, GameSection section, uint64_t wait = 400) {
             m_page = Page::GameSettings;
-            m_gameTab = tab;
+            ShowGameTab(GameTab::Manage, section);
             m_testShot = fmt::format("{:02}-{}", m_testStep, name);
             m_testAt = now + wait;
         };
@@ -430,8 +443,8 @@ namespace launcher_ui
             return slot.disc == DiscState::Verifying || slot.copyJob.Running() || slot.installer.Running();
         };
         const std::string folder = datadir::Text(GameFileOf("ssa", "gamedata"));
-        const std::string giantsIso = LauncherEnv("SKY_LAUNCHER_TEST_COPY_GIANTS_ISO") != nullptr
-                                          ? LauncherEnv("SKY_LAUNCHER_TEST_COPY_GIANTS_ISO")
+        const std::string giantsIso = LauncherEnv("ARKEYAN_LAUNCHER_TEST_COPY_GIANTS_ISO") != nullptr
+                                          ? LauncherEnv("ARKEYAN_LAUNCHER_TEST_COPY_GIANTS_ISO")
                                           : "";
         if (m_testBegan == 0)
             m_testBegan = now;
@@ -460,7 +473,7 @@ namespace launcher_ui
             m_testStep++;
             break;
         case 1:
-            shoot("wrong-disc", GameTab::Disc);
+            shoot("wrong-disc", GameSection::Disc);
             m_page = Page::Play;
             break;
         case 2: // the button: SSA gets the disc, Giants forgets it
@@ -479,7 +492,7 @@ namespace launcher_ui
                 "SSA has the disc");
             expect(SlotStatus(&a).state == SlotState::ReadyToInstall, "ready to install");
             // Not enough space: said, nothing copied.
-            env("SKY_LAUNCHER_COPY_FREE_BYTES", "1000");
+            env("ARKEYAN_LAUNCHER_COPY_FREE_BYTES", "1000");
             StartCopy();
             expect(a.copyJob.Running(), "the copy started");
             m_testStep++;
@@ -487,7 +500,7 @@ namespace launcher_ui
         case 4:
             if (a.copyJob.Running())
                 return;
-            env("SKY_LAUNCHER_COPY_FREE_BYTES", nullptr);
+            env("ARKEYAN_LAUNCHER_COPY_FREE_BYTES", nullptr);
             expect(
                 a.copyMessage.rfind("Not enough space", 0) == 0 && a.copy.state == gamedata::State::None && !a.fromCopy,
                 "not enough space is said");
@@ -507,7 +520,7 @@ namespace launcher_ui
                 "interrupted: partial, the disc image still plays");
             m_testStep++;
             break;
-        case 7: shoot("interrupted", GameTab::Disc); break;
+        case 7: shoot("interrupted", GameSection::Disc); break;
         case 8: // carried on
             StartCopy();
             m_testStep++;
@@ -522,7 +535,7 @@ namespace launcher_ui
                 "verified from the copy");
             m_testStep++;
             break;
-        case 10: shoot("copied", GameTab::Disc); break;
+        case 10: shoot("copied", GameSection::Disc); break;
         case 11: // no disc image at all (a launcher start with the image gone): still ready, from the copy
             m_config["ssa"].erase("iso");
             a.started = false;
@@ -555,7 +568,7 @@ namespace launcher_ui
             m_testStep++;
             break;
         case 14:
-            shoot("play-from-copy", GameTab::Disc);
+            shoot("play-from-copy", GameSection::Disc);
             m_page = Page::Play;
             break;
         case 15: // a file goes missing: PLAY notices, and with no disc image the state says so
@@ -569,7 +582,7 @@ namespace launcher_ui
             m_testStep++;
             break;
         case 16:
-            shoot("damaged-no-disc", GameTab::Disc);
+            shoot("damaged-no-disc", GameSection::Disc);
             m_page = Page::Play;
             break;
         case 17: // the disc image is chosen again: it is used, and the copy says what is wrong
@@ -586,7 +599,7 @@ namespace launcher_ui
                 "falls back to the disc image");
             m_testStep++;
             break;
-        case 19: shoot("damaged-fallback", GameTab::Disc); break;
+        case 19: shoot("damaged-fallback", GameSection::Disc); break;
         case 20: // repaired
             StartCopy();
             m_testStep++;

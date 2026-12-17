@@ -55,8 +55,7 @@ namespace
         fs::path base = fs::weakly_canonical(scratch, error), inner = fs::weakly_canonical(path, error);
         bool inside = !error && std::mismatch(base.begin(), base.end(), inner.begin(), inner.end()).first == base.end();
         if (!inside)
-            fprintf(stderr,
-                "FAIL copy_test: %s is not under the scratch folder: set SKYLANDERS_DATA before the checks\n",
+            fprintf(stderr, "FAIL copy_test: %s is not under the scratch folder: set ARKEYAN_DATA before the checks\n",
                 path.string().c_str());
         return inside;
     }
@@ -131,7 +130,7 @@ namespace
         const GameInfo& ssa = *FindGame("ssa");
         const GameInfo* giants = FindGame("giants");
         fs::create_directories(scratch);
-        SetEnv("SKYLANDERS_DATA", (scratch / "data").string());
+        SetEnv("ARKEYAN_DATA", (scratch / "data").string());
         const fs::path folder = gamedata::Folder("ssa");
         if (!UnderScratch(scratch, folder))
         {
@@ -248,29 +247,29 @@ namespace
         fs::create_directories(scratch / "shots");
         SetEnv("SDL_VIDEO_DRIVER", "offscreen");
         SetEnv("SDL_AUDIO_DRIVER", "dummy");
-        SetEnv("SKYLANDERS_DATA", (scratch / "window-data").string());
-        SetEnv("SKY_LAUNCHER_DATA", (scratch / "window-launcher-data").string());
-        SetEnv("SKY_COLLECTION", (scratch / "window-collection").string());
-        SetEnv("SKY_LAUNCHER_NO_UPDATE_CHECK", "1");
+        SetEnv("ARKEYAN_DATA", (scratch / "window-data").string());
+        SetEnv("ARKEYAN_LAUNCHER_DATA", (scratch / "window-launcher-data").string());
+        SetEnv("ARKEYAN_COLLECTION", (scratch / "window-collection").string());
+        SetEnv("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
         SetEnv("FAKE_ARKEYAN_BUILDER_DELAY", "0.01");
         UnsetEnv("FAKE_ARKEYAN_BUILDER_FAIL");
         UnsetEnv("FAKE_ARKEYAN_BUILDER_HOLD");
         // The other window checks leave their switches set (the first script that matches runs): only this one may be.
         for (const char* other :
             { "SWITCH", "SIDEBAR", "INSTALL", "UPDATE", "NAV", "COLLECTION", "SEATX", "BUTTONS", "DROP" })
-            UnsetEnv((std::string("SKY_LAUNCHER_TEST_") + other).c_str());
+            UnsetEnv((std::string("ARKEYAN_LAUNCHER_TEST_") + other).c_str());
         if (!UnderScratch(scratch, gamedata::Folder("ssa")) || !UnderScratch(scratch, datadir::Root()) ||
             !UnderScratch(scratch, LauncherDataFolder()))
         {
             g_failures++;
             return;
         }
-        SetEnv("SKY_LAUNCHER_SHOTS", (scratch / "shots").string());
-        SetEnv("SKY_LAUNCHER_TEST_COPY", "1");
+        SetEnv("ARKEYAN_LAUNCHER_SHOTS", (scratch / "shots").string());
+        SetEnv("ARKEYAN_LAUNCHER_TEST_COPY", "1");
         if (!giantsIso.empty())
-            SetEnv("SKY_LAUNCHER_TEST_COPY_GIANTS_ISO", giantsIso);
+            SetEnv("ARKEYAN_LAUNCHER_TEST_COPY_GIANTS_ISO", giantsIso);
         std::string ini = (scratch / "copy.ini").string();
-        SetEnv("SKY_LAUNCHER_INI", ini);
+        SetEnv("ARKEYAN_LAUNCHER_INI", ini);
         LauncherConfig config;
         config["launcher"]["kit"] = LAUNCHER_FAKE_KIT;
         config["giants"]["iso"] = standIn.string(); // the wrong disc for Giants
@@ -283,14 +282,14 @@ namespace
         }
         EXPECT(config["ssa"]["iso"] == standIn.string() &&
                config["giants"]["iso"] == giantsIso); // SSA got the disc Giants was given
-        UnsetEnv("SKY_LAUNCHER_TEST_COPY");
-        UnsetEnv("SKY_LAUNCHER_TEST_COPY_GIANTS_ISO");
+        UnsetEnv("ARKEYAN_LAUNCHER_TEST_COPY");
+        UnsetEnv("ARKEYAN_LAUNCHER_TEST_COPY_GIANTS_ISO");
         SetActiveGame("ssa");
         printf("Copy and wrong-disc button in the window: %s\n", g_failures == 0 ? "ok" : "FAILED");
     }
 }
 
-// SKY_LAUNCHER_TEST_COPY_REAL=1 (with SKYLANDERS_DATA on a scratch folder): copies the whole real discs the way the launcher does, checks
+// ARKEYAN_LAUNCHER_TEST_COPY_REAL=1 (with ARKEYAN_DATA on a scratch folder): copies the whole real discs the way the launcher does, checks
 // them, and leaves them there for a game run with no disc image (docs/launcher_ui.md "Game data").
 static void RealCopyChecks(const std::string& ssaIso, const std::string& giantsIso)
 {
@@ -326,7 +325,7 @@ static void RealCopyChecks(const std::string& ssaIso, const std::string& giantsI
 
 int CopyChecks(const fs::path& scratch, const std::string& ssaIso, const std::string& giantsIso)
 {
-    if (LauncherEnv("SKY_LAUNCHER_TEST_COPY_REAL") != nullptr)
+    if (LauncherEnv("ARKEYAN_LAUNCHER_TEST_COPY_REAL") != nullptr)
     {
         g_failures = 0;
         RealCopyChecks(ssaIso, giantsIso);

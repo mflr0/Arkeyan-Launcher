@@ -72,11 +72,7 @@ namespace uninstall
             return home.empty() || !IsOrHolds(path, home);
         }
 
-        bool IsLink(const fs::path& path)
-        {
-            std::error_code error;
-            return fs::is_symlink(fs::symlink_status(path, error));
-        }
+        bool IsLink(const fs::path& path) { return datadir::IsLink(path); }
 
         bool Exists(const fs::path& path)
         {
@@ -98,18 +94,7 @@ namespace uninstall
         public:
             explicit Guard(const Environment& env) : m_env(env) {}
 
-            bool IsDisc(const fs::path& path) const
-            {
-                std::string extension = Lower(datadir::Text(path.extension()));
-                if (extension == ".iso" || extension == ".xiso")
-                    return true;
-                std::error_code error;
-                for (const fs::path& image : m_env.discImages)
-                    if (!image.empty() &&
-                        (path.lexically_normal() == image.lexically_normal() || fs::equivalent(path, image, error)))
-                        return true;
-                return false;
-            }
+            bool IsDisc(const fs::path& path) const { return IsDiscImage(path, m_env.discImages); }
 
         private:
             const Environment& m_env;
@@ -230,7 +215,7 @@ namespace uninstall
                 fs::file_status status = fs::symlink_status(path, error);
                 if (!fs::exists(status))
                     return true;
-                if (fs::is_symlink(status)) // the link, never what it points at
+                if (IsLink(path)) // the link (a junction too), never what it points at
                     return File(path, 0);
                 if (fs::is_directory(status))
                 {
@@ -329,13 +314,13 @@ namespace uninstall
     {
         switch (os)
         {
-        case Os::Windows: return dirs.appData.empty() ? fs::path() : dirs.appData / "Skylanders";
+        case Os::Windows: return dirs.appData.empty() ? fs::path() : datadir::DefaultRoot(dirs.appData);
         case Os::MacOS:
-            return dirs.home.empty() ? fs::path() : dirs.home / "Library" / "Application Support" / "Skylanders";
+            return dirs.home.empty() ? fs::path() : datadir::DefaultRoot(dirs.home / "Library" / "Application Support");
         case Os::Linux:
             if (dirs.xdgData.is_absolute())
-                return dirs.xdgData / "Skylanders";
-            return dirs.home.empty() ? fs::path() : dirs.home / ".local" / "share" / "Skylanders";
+                return datadir::DefaultRoot(dirs.xdgData);
+            return dirs.home.empty() ? fs::path() : datadir::DefaultRoot(dirs.home / ".local" / "share");
         }
         return {};
     }
@@ -445,7 +430,7 @@ namespace uninstall
                           : GroupOfGameEntry(name, fs::is_regular_file(fs::symlink_status(entry.path(), error))),
                     game.id, entry.path());
             }
-            // Saves kept elsewhere than <folder>/saves (SKY_SAVE_DIR): the folder and its backups, if they are ours.
+            // Saves kept elsewhere than <folder>/saves (ARKEYAN_SAVE_DIR): the folder and its backups, if they are ours.
             if (!game.saves.empty())
             {
                 add(Group::Saves, game.id, game.saves);
@@ -840,7 +825,8 @@ namespace uninstall
 
     bool ScratchRun()
     {
-        for (const char* name : { "SKYLANDERS_DATA", "SKY_LAUNCHER_DATA", "SKY_LAUNCHER_INI", "SKY_COLLECTION" })
+        for (const char* name :
+            { "ARKEYAN_DATA", "ARKEYAN_LAUNCHER_DATA", "ARKEYAN_LAUNCHER_INI", "ARKEYAN_COLLECTION" })
             if (const char* value = LauncherEnv(name); value != nullptr && *value != 0)
                 return true;
         return false;
@@ -862,8 +848,8 @@ namespace uninstall
             env.launcherSelf = LauncherSelf();
         else
         {
-            const char* dummy = LauncherEnv("SKY_LAUNCHER_UNINSTALL_SELF");
-            const char* trash = LauncherEnv("SKY_LAUNCHER_UNINSTALL_TRASH");
+            const char* dummy = LauncherEnv("ARKEYAN_LAUNCHER_UNINSTALL_SELF");
+            const char* trash = LauncherEnv("ARKEYAN_LAUNCHER_UNINSTALL_TRASH");
             if (trash != nullptr && *trash != 0)
                 env.trash = datadir::FromText(trash);
             // A scratch run never reaches the real launcher, nor the real Trash.

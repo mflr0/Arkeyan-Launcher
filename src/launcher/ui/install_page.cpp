@@ -1,5 +1,6 @@
 // Installing the game: the INSTALL flow's state (StartInstall, PollInstall, what a launcher restart finds) and the
 // progress card that replaces the logo on Play (docs/install.md).
+#include "launcher/android_app.h"
 #include "launcher/install_checklist.h"
 #include "launcher/env.h"
 #include "launcher/ui/launcher_app.h"
@@ -11,6 +12,7 @@
 #include <cmath>
 #include <ctime>
 #include <fstream>
+#include <utility>
 #include <fmt/format.h>
 
 namespace launcher_ui
@@ -47,6 +49,8 @@ namespace launcher_ui
         std::string path = Utf8(folder);
 #if defined(_WIN32)
         return SDL_OpenURL(path.c_str()); // ShellExecute opens a folder from its path
+#elif defined(__ANDROID__)
+        return androidapp::OpenFolder(path);
 #else
         // A file URL: everything but unreserved characters and '/' percent-encoded ("Application Support").
         std::string url = "file://";
@@ -68,17 +72,31 @@ namespace launcher_ui
         m_s->ownRuntime = FindRuntime(m_s->game, m_config);
 
         // An install of an earlier session that never finished (the launcher was closed, or it failed): shown again, with
-        // its steps read back from its log, so the player can resume it.
+        // its steps read back from its log, so the player can resume it. It shows on its own game's page; the page shown
+        // stays (this also runs for a game in the background: a disc read, a games folder move).
         if (m_s->installer.Running() || m_s->installView || m_s->check.xexSha256.empty())
             return;
         std::string section = "install." + m_s->check.xexSha256;
         std::string state = SettingGet(m_config, section, "state");
         if (state != "running" && state != "failed")
             return;
-        m_s->installPast = ReadInstallLog(GameDataFolder(m_s->game.id));
-        if (m_s->installPast.state == InstallProgress::State::Idle ||
-            m_s->installPast.state == InstallProgress::State::Done)
+        InstallProgress previous = ReadInstallLog(GameDataFolder(m_s->game.id));
+#if defined(__ANDROID__)
+        if (previous.state == InstallProgress::State::Interrupted && previous.apkSession >= 0 &&
+            !previous.pendingApk.empty())
+            previous.state = InstallProgress::State::Running;
+        std::error_code error;
+        const bool finishedApk = previous.runtime.ends_with(".apk");
+        if (finishedApk && !std::filesystem::is_regular_file(datadir::FromText(previous.runtime), error))
+            previous.state = InstallProgress::State::Interrupted;
+#else
+        constexpr bool finishedApk = false;
+#endif
+        if (previous.state == InstallProgress::State::Idle ||
+            (previous.state == InstallProgress::State::Done && !finishedApk))
             return;
+        m_s->installPast = std::move(previous);
+        m_s->installKitVersion = m_s->kit ? m_s->kit->version : std::string();
         if (state == "running")
         {
             uint32_t pid = uint32_t(SettingInt(m_config, section, "pid", 0));
@@ -89,8 +107,6 @@ namespace launcher_ui
         m_s->installLog = false;
         m_toasts
             .Clear(); // the page comes back with the card's own buttons at the toasts' corner: nothing stale over them
-        if (m_shots.empty())
-            m_page = Page::Play;
     }
 
     bool App::NeedsInstall() const { return NeedsInstall(*m_s); }
@@ -98,6 +114,13 @@ namespace launcher_ui
     bool App::NeedsInstall(const GameSlot& slot) const
     {
         return slot.disc == DiscState::Ready && slot.installed.runtime.empty() && slot.ownRuntime.empty();
+    }
+
+    bool App::GameInstalled(std::string_view id) const
+    {
+        return std::any_of(m_slots.begin(), m_slots.end(), [&](const auto& slot) {
+            return slot->game.id == id && (!slot->installed.runtime.empty() || !slot->ownRuntime.empty());
+        });
     }
 
     bool App::UpdateAvailable() const { return UpdateAvailable(*m_s); }
@@ -188,11 +211,18 @@ namespace launcher_ui
 
     void App::StartInstall()
     {
-        if (m_s->installer.Running()) // the card shows it; a second start would only fight it
+        if (m_s->installer.Running() || m_s->installPast.WaitingForApk())
             return;
         if (m_s->hdJob.Running()) // it works on the build's folder
         {
             Toast(Tr("Wait for the HD textures to finish"), ui::ToastKind::Error);
+            return;
+        }
+        if (KitChangingFirst())
+            return;
+        if (KitDownloadBusy(*m_s))
+        {
+            Toast(Tr("Wait for the game tools to finish downloading"), ui::ToastKind::Error);
             return;
         }
         if (!UpdatingAll() && DefenderNoticeFirst([this] { StartInstall(); }))
@@ -240,6 +270,14 @@ namespace launcher_ui
 
     void App::ContinueInstall()
     {
+        // StartInstall refuses while tools download; past a disc check, one may have started since: wait for it, as
+        // its kit may serve this game too.
+        if (KitDownloadBusy(*m_s))
+        {
+            m_s->kitWaiting = true;
+            m_s->kitStep = { "kit", "Downloading the game tools", SDL_GetTicks(), 0 };
+            return; // PollInstall goes on
+        }
         if (KitNeedsFetch(*m_s))
         {
             if (const GameUpdate* pending = PendingUpdate(*m_s))
@@ -252,19 +290,32 @@ namespace launcher_ui
 
     void App::CancelInstall()
     {
+#if defined(__ANDROID__)
+        if (m_s->installPast.WaitingForApk())
+        {
+            androidapp::AbandonInstall(m_s->installPast.apkSession);
+            androidapp::ForgetInstall(m_s->installPast.apkSession);
+            m_s->installPast = {};
+            m_s->installView = false;
+            SetInstallState(m_s->installSha, nullptr);
+            Toast(Tr("Installation canceled"), ui::ToastKind::Info);
+            return;
+        }
+#endif
         m_s->installer.Cancel();
         m_s->kitDownload.Cancel();
-        if (m_s->installAfterCheck) // the check goes on for the Disc tab; the install stops here
+        if (m_s->installAfterCheck || m_s->kitWaiting || m_s->buildWaiting) // the check goes on for the Disc tab
         {
-            m_s->installAfterCheck = m_s->checkUsed = m_s->installView = false;
+            m_s->installAfterCheck = m_s->kitWaiting = m_s->buildWaiting = m_s->checkUsed = m_s->installView = false;
             Toast(Tr("Installation canceled"), ui::ToastKind::Info);
         }
     }
 
     // ---- Update all -----------------------------------------------------------------------------------------------------
-    // The games that have an update are started one after the other, each as UPDATE on its page would (StartInstall, with
-    // its own slot in place, the page the player is on left alone). The next one starts when the last has finished, built
-    // or not; a failure shows on that game's page as usual and the run goes on. Cancel stops the running one and the rest.
+    // The games that have an update are started MaxBuildsAtOnce at a time (all with Settings > General's switch), each as
+    // UPDATE on its page would (StartInstall, with its own slot in place, the page the player is on left alone). The next
+    // one starts when one has finished, built or not; a failure shows on that game's page as usual and the run goes on.
+    // Never while tools download: the next game may need them. Cancel stops the running ones and the rest.
 
     int App::GamesToUpdate() const
     {
@@ -286,63 +337,127 @@ namespace launcher_ui
         PollUpdateAll();
     }
 
+    void App::QueueInstall(const std::string& id)
+    {
+        if (!UpdatingAll())
+            m_updateAll = { .install = true };
+        if (!m_updateAll.install || // an Update all runs: this one stays on INSTALL
+            std::find(m_updateAll.queue.begin(), m_updateAll.queue.end(), id) != m_updateAll.queue.end() ||
+            std::find(m_updateAll.current.begin(), m_updateAll.current.end(), id) != m_updateAll.current.end())
+            return;
+        m_updateAll.queue.push_back(id);
+        m_updateAll.total++;
+        PollUpdateAll();
+    }
+
     void App::CancelUpdateAll()
     {
         m_updateAll.queue.clear();
+        GameSlot* shown = m_s;
         for (const auto& slot : m_slots)
-            if (std::string_view(slot->game.id) == m_updateAll.current)
+            if (std::find(m_updateAll.current.begin(), m_updateAll.current.end(), slot->game.id) !=
+                m_updateAll.current.end())
             {
-                slot->installer.Cancel();
-                slot->kitDownload.Cancel();
+                m_s = slot.get();
+                CancelInstall();
             }
-        // PollInstall sees the cancel and says so; the run ends when the game has stopped.
+        m_s = shown;
+        // PollInstall sees the cancel and says so; the run ends when the games have stopped.
     }
+
+    int App::BuildsRunning() const
+    {
+        int count = 0;
+        for (const auto& slot : m_slots)
+            count += slot->installer.Running() ? 1 : 0;
+        return count;
+    }
+
+    bool App::BuildsAllAtOnce() const { return SettingGet(m_config, "update", "all_at_once", "0") == "1"; }
 
     void App::PollUpdateAll()
     {
         if (!UpdatingAll())
             return;
-        if (!m_updateAll.current.empty())
+        // What the run does to a game: install it, or update it.
+        auto wanted = [this](const GameSlot& slot) {
+            return m_updateAll.install ? NeedsInstall(slot) : UpdateAvailable(slot);
+        };
+        // Started and not ended: a first install may wait for its image check, or for the tools another one downloads.
+        auto busy = [](const GameSlot& slot) {
+            return slot.installer.Running() || slot.kitDownload.Running() || slot.buildWaiting ||
+                   slot.installAfterCheck || slot.kitWaiting;
+        };
+        if (m_updateAll.held)
+        {
+            if (!m_defenderNoticeOpen) // "Not now": nothing is installed
+            {
+                m_updateAll.queue.clear();
+                m_updateAll.held = false;
+            }
+            return;
+        }
+        if (m_updateAll.install && !m_updateAll.queue.empty() &&
+            DefenderNoticeFirst([this] { m_updateAll.held = false; }))
+        {
+            m_updateAll.held = true;
+            return;
+        }
+        for (auto it = m_updateAll.current.begin(); it != m_updateAll.current.end();)
         {
             GameSlot* slot = nullptr;
             for (const auto& opened : m_slots)
-                if (std::string_view(opened->game.id) == m_updateAll.current)
+                if (opened->game.id == *it)
                     slot = opened.get();
-            if (slot != nullptr && (slot->installer.Running() || slot->kitDownload.Running()))
-                return;
-            if (slot != nullptr && (UpdateAvailable(*slot) || !slot->kitError.empty()))
+            if (slot != nullptr && busy(*slot))
+            {
+                ++it;
+                continue;
+            }
+            if (slot != nullptr && (wanted(*slot) || !slot->kitError.empty()))
                 m_updateAll.failed++; // stopped before it was built (failed or cancelled)
-            m_updateAll.current.clear();
+            it = m_updateAll.current.erase(it);
         }
         while (!m_updateAll.queue.empty())
         {
+            const bool downloading =
+                m_kitRepair.Running() ||
+                std::any_of(m_slots.begin(), m_slots.end(), [](const auto& s) { return s->kitDownload.Running(); });
+            if (downloading || (!BuildsAllAtOnce() && int(m_updateAll.current.size()) >= MaxBuildsAtOnce))
+                return;
             const std::string id = m_updateAll.queue.front();
             m_updateAll.queue.erase(m_updateAll.queue.begin());
             GameSlot* slot = nullptr;
             for (const auto& opened : m_slots)
                 if (std::string_view(opened->game.id) == id)
                     slot = opened.get();
-            if (slot == nullptr || !UpdateAvailable(*slot) ||
-                m_session.Running() == id) // a running game keeps its build
+            if (slot == nullptr || !wanted(*slot) || m_session.Running() == id) // a running game keeps its build
                 continue;
             GameSlot* shown = m_s;
             const Page page = m_page;
             m_s = slot;
             SetActiveGame(id);
             StartInstall();
-            const bool started = m_s->installer.Running() || m_s->kitDownload.Running();
+            const bool started = busy(*m_s);
             m_s = shown;
             SetActiveGame(m_s->game.id);
             m_page = page;
             if (started)
             {
-                m_updateAll.current = id;
+                m_updateAll.current.push_back(id);
                 m_updateAll.started++;
-                return;
+                continue;
             }
             m_updateAll.failed++;
         }
-        if (m_updateAll.total > 1)
+        if (!m_updateAll.current.empty())
+            return;
+        if (m_updateAll.total > 1 && m_updateAll.install)
+            Toast(m_updateAll.failed == 0
+                      ? Tr("All games are installed")
+                      : Tf("Games installed: {} of {}", m_updateAll.total - m_updateAll.failed, m_updateAll.total),
+                m_updateAll.failed != 0 ? ui::ToastKind::Error : ui::ToastKind::Success);
+        else if (m_updateAll.total > 1)
             Toast(m_updateAll.failed == 0
                       ? Tr("All games are updated")
                       : Tf("Games updated: {} of {}", m_updateAll.total - m_updateAll.failed, m_updateAll.total),
@@ -373,6 +488,11 @@ namespace launcher_ui
         if (m_s->kit && m_s->kit->chosen) // the player's own kit: not ours to replace
         {
             Toast(Tr("These game tools can't find editions: update them"), ui::ToastKind::Error);
+            return;
+        }
+        if (KitDownloadBusy(*m_s))
+        {
+            Toast(Tr("Wait for the game tools to finish downloading"), ui::ToastKind::Error);
             return;
         }
         m_s->editionAfterKit = true;
@@ -415,6 +535,13 @@ namespace launcher_ui
 
     void App::StartInstaller()
     {
+        if (!BuildMayStart(BuildsRunning(), BuildsAllAtOnce()))
+        {
+            m_s->buildWaiting = true; // PollInstall starts it when a place frees
+            m_s->waitStep = { "wait", "Waiting for another game to finish", SDL_GetTicks(), 0 };
+            return;
+        }
+        m_s->buildWaiting = false;
         // A kit that lost a file (an antivirus, often) would fail the build in an unclear way: the file is named instead.
         if (!KitIntact())
         {
@@ -423,7 +550,7 @@ namespace launcher_ui
         }
         if (m_s->installer.Start(m_s->kit, m_s->discPath, GameInstallFolder(m_s->installSha),
                 HdTexturesOffered() && HdTexturesWanted(*m_s) && m_s->kit && m_s->kit->hdTextures,
-                GameDataFolder(m_s->game.id)))
+                GameDataFolder(m_s->game.id), !BuildsAllAtOnce() && BuildsRunning() > 0))
         {
             auto& section = m_config["install." + m_s->installSha];
             section["pid"] = std::to_string(m_s->installer.ProcessId());
@@ -456,6 +583,22 @@ namespace launcher_ui
 
     InstallProgress App::InstallSnapshotAfterCheck(GameSlot& slot, size_t logTail)
     {
+        if (slot.buildWaiting)
+        {
+            InstallProgress progress;
+            if (slot.kitUsed)
+                progress.steps.push_back(slot.kitStep);
+            progress.steps.push_back(slot.waitStep);
+            progress.state = InstallProgress::State::Running;
+            return progress;
+        }
+        if (slot.kitWaiting)
+        {
+            InstallProgress progress;
+            progress.steps.push_back(slot.kitStep);
+            progress.state = InstallProgress::State::Running;
+            return progress;
+        }
         if (slot.kitUsed)
         {
             KitDownloader::Snapshot_ kit = slot.kitDownload.Snapshot();
@@ -487,12 +630,77 @@ namespace launcher_ui
 
     void App::PollInstall()
     {
+#if defined(__ANDROID__)
+        InstallProgress& previous = m_s->installPast;
+        if (previous.WaitingForApk() && SDL_GetTicks() >= m_s->installPastCheck)
+        {
+            m_s->installPastCheck = SDL_GetTicks() + 200;
+            std::string message;
+            const auto result = androidapp::InstallStatus(previous.apkSession, message);
+            if (result != androidapp::Install::Waiting)
+            {
+                const int session = previous.apkSession;
+                const auto folder = GameDataFolder(m_s->game.id);
+                std::error_code error;
+                if (result == androidapp::Install::Installed &&
+                    std::filesystem::is_regular_file(datadir::FromText(previous.pendingApk), error))
+                {
+                    const std::string confirmed = "@apk-installed " + previous.pendingApk;
+                    std::ofstream log(folder / "install.log", std::ios::app | std::ios::binary);
+                    log << confirmed << std::endl;
+                    previous.Apply(confirmed, 0);
+                    previous.state = InstallProgress::State::Done;
+                    if (log)
+                        androidapp::ForgetInstall(session);
+                }
+                else
+                {
+                    previous.state = InstallProgress::State::Interrupted;
+                    if (result == androidapp::Install::Refused || result == androidapp::Install::Failed)
+                    {
+                        previous.state = InstallProgress::State::Failed;
+                        previous.error =
+                            result == androidapp::Install::Refused
+                                ? Tr("Android didn't install the game. Install it again and allow the install to play.")
+                                : Tf("Android couldn't install the game: {}", message);
+                        std::ofstream log(folder / "install.log", std::ios::app | std::ios::binary);
+                        log << "@error " << previous.error << std::endl;
+                        if (log)
+                            androidapp::ForgetInstall(session);
+                        SetInstallState(m_s->installSha, "failed");
+                    }
+                    else
+                    {
+                        androidapp::AbandonInstall(session);
+                        androidapp::ForgetInstall(session);
+                    }
+                }
+            }
+        }
+#endif
         // A builder left running by an earlier launcher: wait for it to stop before offering to resume.
         if (m_s->installPastPid != 0 && SDL_GetTicks() >= m_s->installPastCheck)
         {
             m_s->installPastCheck = SDL_GetTicks() + 1000;
             if (!PlatformProcessAlive(m_s->installPastPid))
                 m_s->installPastPid = 0;
+        }
+        if (m_s->buildWaiting)
+        {
+            // A game started while it waited keeps its build until it is closed.
+            if (BuildMayStart(BuildsRunning(), BuildsAllAtOnce()) && m_session.Running() != m_s->game.id)
+                StartInstaller();
+            return;
+        }
+        if (m_s->kitWaiting)
+        {
+            if (!KitDownloadBusy(*m_s))
+            {
+                m_s->kitWaiting = false;
+                RefreshInstall(); // the kit just downloaded may build this game too
+                ContinueInstall();
+            }
+            return;
         }
         if (m_s->kitUsed && m_s->kitError.empty() && m_s->installView && !m_s->installer.Running() &&
             m_s->kitStep.endedAt == 0)
@@ -520,11 +728,19 @@ namespace launcher_ui
             }
             return;
         }
-        if (!m_s->installView || m_s->installer.Running() || m_s->installPast.state != InstallProgress::State::Idle)
+        const bool recovered = m_s->installPast.state == InstallProgress::State::Done;
+        if (!m_s->installView || m_s->installer.Running() ||
+            (!recovered && m_s->installPast.state != InstallProgress::State::Idle))
             return;
-        InstallProgress progress = m_s->installer.Snapshot();
+        InstallProgress progress = recovered ? std::exchange(m_s->installPast, {}) : m_s->installer.Snapshot();
         if (progress.state == InstallProgress::State::Done)
         {
+            if (recovered)
+            {
+                const auto folder = GameDataFolder(m_s->game.id);
+                CleanAfterInstall(GameInstallFolder(m_s->installSha), folder);
+                MarkGameLayout(folder);
+            }
             // The version built: what the kit says, else (a kit that does not) what the release published for the game.
             std::string version = m_s->kit ? m_s->kit->GameVersion(m_s->game.id) : std::string();
             if (const GameUpdate* pending = PendingUpdate(*m_s); version.empty() && pending != nullptr)
@@ -534,10 +750,18 @@ namespace launcher_ui
             if (m_s->kit && m_s->kit->gamesFolder)
                 m_config["install." + m_s->installSha]["games_folder"] = "1";
             SetInstallState(m_s->installSha, nullptr);
+            if (!AnyInstalling() && !AnyHdTextures()) // else the older kits go after a later install
+                RemoveOlderKits(m_s->installer.KitFolder());
             // What the install wrote, for the file check at the next starts.
             m_integrity.WriteGameList(GameInstallFolder(m_s->installSha), datadir::FromText(progress.runtime));
             std::erase_if(m_findings, [&](const IntegrityFinding& finding) { return finding.id == m_s->game.id; });
-            Toast(Tr("Game installed: press PLAY"), ui::ToastKind::Success);
+            if (progress.moviesIncomplete)
+                Toast(Tf("{} is installed, but some movies or loading screens may show black. Reinstall it from its "
+                         "settings to try again.",
+                          m_s->game.name),
+                    ui::ToastKind::Warning);
+            else
+                Toast(Tr("Game installed: press PLAY"), ui::ToastKind::Success);
             m_s->installView = false;
             RefreshInstall();
         }
@@ -935,14 +1159,14 @@ namespace launcher_ui
         ImGui::SetCursorScreenPos(ImVec2(left, buttonsAt.y + buttonsH));
     }
 
-    // The install screens (SKY_LAUNCHER_TEST_INSTALL, with SKY_LAUNCHER_KIT set to <build>/fake-kit): the Install button, the
+    // The install screens (ARKEYAN_LAUNCHER_TEST_INSTALL, with ARKEYAN_LAUNCHER_KIT set to <build>/fake-kit): the Install button, the
     // progress card early and during the compile, with its log, a failure, a retry that succeeds, Game data, and an
     // install read back after a restart.
     void App::TestInstallScript(uint64_t now)
     {
         // Deterministic display fixtures: no disc, installer or figure writes. The real install script below still
         // exercises the fake kit; these also cover a first install and an interrupted update with a playable build.
-        const char* mode = LauncherEnv("SKY_LAUNCHER_TEST_INSTALL");
+        const char* mode = LauncherEnv("ARKEYAN_LAUNCHER_TEST_INSTALL");
         if (mode != nullptr && std::string_view(mode) == "layout")
         {
             using State = InstallProgress::State;
@@ -967,7 +1191,9 @@ namespace launcher_ui
             static int settledFrames = 0;
             if (m_testBegan != 0)
             {
-                if (++settledFrames < 6 || now < m_testBegan)
+                // The page's content rises into place after a page change: measure it at rest.
+                const bool risen = m_pageShownAt == 0 || SDL_GetTicks() - m_pageShownAt >= uint64_t(ui::motion::Normal);
+                if (++settledFrames < 6 || now < m_testBegan || !risen)
                     return;
                 const Fixture& previous = fixtures[m_testStep - 1];
                 Screenshot(previous.name);
@@ -1071,7 +1297,7 @@ namespace launcher_ui
                      : name == "control-home"     ? Page::Home
                      : name == "control-settings" ? Page::Settings
                                                   : Page::Play;
-            m_gameTab = GameTab::Game;
+            ShowGameTab(GameTab::Manage, GameSection::Repair);
             m_testStep++;
             settledFrames = 0;
             m_testBegan = now + 200;
@@ -1080,8 +1306,8 @@ namespace launcher_ui
         InstallProgress progress = m_s->installer.Snapshot();
         if (m_testReal)
         {
-            // The real kit: INSTALL, then a screenshot every few minutes until it ends (and PLAY with SKY_LAUNCHER_TEST_PLAY).
-            const char* every = LauncherEnv("SKY_LAUNCHER_TEST_EVERY");
+            // The real kit: INSTALL, then a screenshot every few minutes until it ends (and PLAY with ARKEYAN_LAUNCHER_TEST_PLAY).
+            const char* every = LauncherEnv("ARKEYAN_LAUNCHER_TEST_EVERY");
             uint64_t interval = (every != nullptr ? uint64_t(std::atoi(every)) : 120) * 1000;
             if (m_testStep == 0)
             {
@@ -1090,7 +1316,7 @@ namespace launcher_ui
                     StartVerify(m_testDrop);
                 if (m_s->disc == DiscState::Ready)
                     StartInstall();
-                if (m_s->installView || m_defenderNoticeOpen) // SKY_LAUNCHER_TEST_DEFENDER: the notice's shot
+                if (m_s->installView || m_defenderNoticeOpen) // ARKEYAN_LAUNCHER_TEST_DEFENDER: the notice's shot
                     m_testAt = now + 3000;
             }
             else if (m_s->installer.Running() || m_s->installView)
@@ -1102,13 +1328,13 @@ namespace launcher_ui
             }
             else
             {
-                // SKY_LAUNCHER_TEST_PLAY: then PLAY, as the button does, once the game is built.
-                if (LauncherEnv("SKY_LAUNCHER_TEST_PLAY") != nullptr && m_s->disc == DiscState::Ready &&
+                // ARKEYAN_LAUNCHER_TEST_PLAY: then PLAY, as the button does, once the game is built.
+                if (LauncherEnv("ARKEYAN_LAUNCHER_TEST_PLAY") != nullptr && m_s->disc == DiscState::Ready &&
                     !NeedsInstall())
                 {
                     m_s->chosen = m_s->discPath;
                     m_s->chosenRuntime = m_s->installed.runtime;
-                    UnsetGameVariable("SKY_LAUNCHER_SHOTS"); // else the game runs its own shots
+                    UnsetGameVariable("ARKEYAN_LAUNCHER_SHOTS"); // else the game runs its own shots
                 }
                 m_running = false;
             }
@@ -1165,7 +1391,7 @@ namespace launcher_ui
             break;
         case 6:
             m_page = Page::GameSettings;
-            m_gameTab = GameTab::Game;
+            ShowGameTab(GameTab::Manage, GameSection::Repair);
             m_testAt = now + 400;
             break;
         case 7:

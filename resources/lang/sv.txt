@@ -4,6 +4,13 @@
 @code sv
 @name Svenska
 
+Can't open this file from here. Choose it in your device's storage, not in Recent.	Filen kan inte öppnas härifrån. Välj den i enhetens lagring, inte under Senaste.
+Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android ber dig installera spelet: tryck på Installera. Låt det sedan vara öppet: det förbereder sina filmer i upp till 2 minuter och stängs av sig självt.
+Android asks you to install the finished game: tap Install.	Android ber dig installera det färdiga spelet: tryck på Installera.
+Android didn't install the game. Install it again and allow the install to play.	Android installerade inte spelet. Installera det igen och tillåt installationen för att spela.
+Android didn't install the update	Android installerade inte uppdateringen
+Android didn't install the update: {}	Android installerade inte uppdateringen: {}
+Android couldn't install the game: {}	Android kunde inte installera spelet: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nTillåt åtkomst i Systeminställningar > Integritet och säkerhet > Filer och mappar.
 \n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, version {})
  (replaces {})	 (ersätter {})
@@ -20,29 +27,18 @@
 ,	 
 .	,
 0 to {}	0 till {}
-0%	0 %
-1 gamepad connected.	1 spelkontroll ansluten.
+1 gamepad connected: {}.	1 handkontroll ansluten: {}.
 1 to {}	1 till {}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Öppna Windows Säkerhet och gå till Virus- och hotskydd > Skyddshistorik.
-10%	10 %
-100%	100 %
-16 characters at most	Högst 16 tecken
+The name the game shows, up to 16 characters	Namnet som spelet visar, högst 16 tecken
 16:9 (with bars)	16:9 (med kanter)
 1st Power / Accept	Kraft 1 / Acceptera
 2. Open the blocked item, then Actions > Allow on device.	2. Öppna det blockerade objektet och välj Åtgärder > Tillåt på enhet.
-20%	20 %
 2nd Power	Kraft 2
-3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Skylanders\\kit.	3. Välj Hantera inställningar under Inställningar för virus- och hotskydd > Undantag > Lägg till eller ta bort undantag > Lägg till ett undantag > Mapp och välj %APPDATA%\\Skylanders\\kit.
+3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Arkeyan\\kit.	3. Välj Hantera inställningar under Inställningar för virus- och hotskydd > Undantag > Lägg till eller ta bort undantag > Lägg till ett undantag > Mapp och välj %APPDATA%\\Arkeyan\\kit.
 30 (original)	30 (original)
-30%	30 %
 4. Back here, choose Retry.	4. Tillbaka här väljer du Försök igen.
-40%	40 %
-50%	50 %
 60 (experimental)	60 (experimentell)
-60%	60 %
-70%	70 %
-80%	80 %
-90%	90 %
 A figure is in use: quit the game first.	En figur används: avsluta spelet först.
 A file of the game tools was changed: {}	En fil i spelverktygen har ändrats: {}
 A file of {0} was changed: {1}	En fil i {0} har ändrats: {1}
@@ -66,7 +62,7 @@ All games are updated	Alla spel är uppdaterade
 All types	Alla typer
 Also delete my saves and my figures	Ta även bort mina sparfiler och figurer
 Alternate deco	Alternativ deko
-AMD upscaling: faster, nearly as sharp (F3 in game).	AMD-uppskalning: snabbare, nästan lika skarp (F3 i spelet).
+AMD upscaling: faster, nearly as sharp ({} in game).	AMD-uppskalning: snabbare, nästan lika skarp ({} i spelet).
 An antivirus often does this: it may have put the file in quarantine. Restore it from the antivirus's quarantine, or add an exclusion for this folder:	Ett antivirusprogram gör ofta så: det kan ha lagt filen i karantän. Återställ den från antivirusprogrammets karantän eller lägg till ett undantag för den här mappen:
 And 1 other file.	(och 1 fil till)
 And {} other files.	(och {} filer till)
@@ -74,7 +70,6 @@ Anisotropic 16x	Anisotropisk 16x
 Anisotropic 2x	Anisotropisk 2x
 Anisotropic 4x	Anisotropisk 4x
 Anisotropic 8x	Anisotropisk 8x
-Anonymous: your names are removed. Save it, then add it to a GitHub issue.	Anonym: dina namn tas bort. Spara den och lägg sedan till den i ett GitHub-ärende.
 Appears once the game's disc is checked.	Visas när spelets skiva har kontrollerats.
 Apr	apr.
 Arkeyan Launcher can't remove itself from here: delete it by hand.	Arkeyan Launcher kan inte ta bort sig själv härifrån: radera den manuellt.
@@ -104,6 +99,8 @@ Auto: 5.1 when the device has six channels.	Auto: 5.1 när enheten har sex kanal
 Automatic	Automatisk
 Automatic detection	Automatisk identifiering
 Back	Tillbaka
+Latest: {}	Senaste: {}
+Locked	Låst
 Tabs	Flikar
 Back side button	Bakre sidoknapp
 Back up now	Säkerhetskopiera nu
@@ -111,18 +108,24 @@ Backed up	Säkerhetskopierad
 Backspace	Backsteg
 Backup restored	Säkerhetskopian är återställd
 Backups	Säkerhetskopior
+{} · last: {}	{} · senaste: {}
 Balanced	Balanserad
 Basic	Grundläggande
 Before you beat the game. Your save is untouched.	Innan du klarade spelet. Din sparfil är orörd.
+Shared pickups	Delat byte
+Gold, experience and food go to every player.	Guld, erfarenhet och mat går till alla spelare.
+Players 3 and 4	Spelare 3 och 4
+Two more players, each with their own controller.	Två spelare till, var och en med sin egen handkontroll.
 Blank figures from old versions. Tidy trashes them.	Tomma figurer från gamla versioner. Städa kastar dem i papperskorgen.
 Bottom file	Underdelsfil
 Brake / Reverse (vehicle)	Broms / Backa (fordon)
-Builds the game on your PC: about {} min, {} GB, internet needed once.	Bygger spelet på din dator: cirka {} min, {} GB, internet behövs en gång.
+Builds the game on your device: about {} min, {} GB, internet needed once.	Bygger spelet på din enhet: cirka {} min, {} GB, internet behövs en gång.
 Built for this disc.	Byggd för den här skivan.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Byggd med SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit och Bungee. MIT-licens.
 Button glyphs	Knappsymboler
+Separated	Separat
+Automatic: the keyboard and the first gamepad are Player 1. Separated: each keyboard or gamepad is a player of its own, in the order they press a button.	Automatisk: tangentbordet och den första handkontrollen är Spelare 1. Separat: varje tangentbord eller handkontroll är en egen spelare, i den ordning de trycker på en knapp.
 CHECKING...	KONTROLLERAR...
-COMING LATER	KOMMER SENARE
 Caches and logs	Cacheminnen och loggar
 Caches cleared	Cacheminnena är rensade
 Can't read the disc	Kan inte läsa skivan
@@ -134,8 +137,24 @@ Caps Lock	Caps Lock
 Carry on copying	Fortsätt kopiera
 Change disc...	Byt skiva...
 Change profile	Byt profil
-Change the bottom	Byt underdel
-Change the top	Byt överdel
+Bounce	Studs
+Climb	Klättra
+Dig	Gräva
+Rocket	Raket
+Sneak	Smyga
+Speed	Fart
+Spin	Snurr
+Teleport	Teleport
+Swap halves	Byt halvor
+Take it off the seat first	Ta först bort den från portalen
+In use by {}	Används av {}
+Untouched starter	Orörd startfigur
+{} keeps its other half on its own.	{} behåller sin andra halva ensam.
+Create swapper	Skapa swapper
+Confirm	Bekräfta
+Previous	Föregående
+Next	Nästa
+New: {}	Ny: {}
 Change...	Ändra...
 Changed	Ändrad
 Check at startup	Sök vid start
@@ -152,6 +171,9 @@ Chinese	Kinesiska
 Choose	Välj
 Choose a figure for {}	Välj en figur för {}
 Include HD textures	Ta med HD-texturer
+{} FPS	{} FPS
+{} of {} G	{} av {} G
+{} of {} unlocked	{} av {} upplåsta
 {} with them, {} without.	{} med dem, {} utan.
 Settings: {} FPS · Resolution scale {} · {}	Inställningar: {} FPS · Upplösningsskala {} · {}
 Choose a folder...	Välj en mapp...
@@ -169,17 +191,15 @@ Choose your {} disc image	Välj din skivavbild för {}
 Choose...	Välj...
 Chrome	Krom
 Circle	Cirkel
-Clean up	Städa upp
 Clear all	Rensa allt
 Clear caches	Rensa cacheminnen
 Clear search and filters	Rensa sökning och filter
 Clear the figures	Ta bort figurerna
-Clearing caches frees {}.	Att rensa cacheminnen frigör {}.
-Clearing caches frees {}; deleting saves and data frees {} more.	Att rensa cacheminnen frigör {}; att radera sparfiler och data frigör {} till.
+Take off your Skylander	Ta bort din Skylander
 Click or turn the wheel	Klicka eller vrid hjulet
 Click, then press a mouse button or turn the wheel (Escape cancels).	Klicka och tryck sedan på en musknapp eller vrid hjulet (Escape avbryter).
-Click: put it on {}	Klicka: lägg på {}
-Click: sheet · drag to a seat	Klicka: blad · dra till en plats
+Select: put it on {}	Välj: lägg på {}
+Select: sheet · drag to a seat	Välj: blad · dra till en plats
 Close	Stäng
 Code	Kod
 Collection	Samling
@@ -225,6 +245,7 @@ Couldn't open the folder	Kunde inte öppna mappen
 Couldn't put it back	Kunde inte lägga tillbaka
 Couldn't put the kit in place: {}	Kunde inte lägga kitet på plats: {}
 Couldn't put the new {} in place: {}	Kunde inte lägga den nya versionen av {} på plats: {}
+Couldn't put the new {} in place, and the old one is left as {}: {}	Kunde inte lägga den nya versionen av {} på plats, och den gamla ligger kvar som {}: {}
 Couldn't read the disc image. Check that it's complete.	Kunde inte läsa skivavbilden. Kontrollera att den är komplett.
 Couldn't read this image	Kunde inte läsa den här bilden
 Couldn't remove the copy: {}	Kunde inte ta bort kopian: {}
@@ -235,6 +256,13 @@ Couldn't restart: start Arkeyan Launcher again	Kunde inte starta om: starta Arke
 Couldn't restore it: 	Kunde inte återställa: 
 Couldn't restore the backup: {}	Kunde inte återställa säkerhetskopian: {}
 Couldn't save it: 	Kunde inte spara: 
+Gold bank	Guldbank
+{} gold, kept in this collection, not on the toys	{} guld, sparat i den här samlingen, inte på figurerna
+Amount	Belopp
+Deposit	Sätt in
+Withdraw	Ta ut
+Couldn't move the gold: 	Kunde inte flytta guldet: 
+ · {} gold in the bank	 · {} guld i banken
 Couldn't save the download: {}	Kunde inte spara nedladdningen: {}
 Couldn't save the name	Kunde inte spara namnet
 Couldn't save the report	Kunde inte spara rapporten
@@ -248,6 +276,11 @@ Couldn't write to the game folder.	Kunde inte skriva till spelmappen.
 Create	Skapa
 Create the profile	Skapa profilen
 Create the {} starter pack	Skapa startpaketet för {}
+No {} Skylanders yet	Inga Skylanders från {} än
+Create starter pack	Skapa startpaketet
+The starter pack is in your collection	Startpaketet finns i din samling
+Already in your collection	Redan i din samling
+Couldn't create the starter pack	Det gick inte att skapa startpaketet
 Create {}	Skapa {}
 Created {}	Skapade {}
 Creation Crystals	Creation Crystals
@@ -257,6 +290,10 @@ Crystal Clear	Kristallklar
 D-pad down	Styrkors ned
 D-pad left	Styrkors vänster
 D-pad right	Styrkors höger
+Upper right paddle	Övre högra bakknappen
+Upper left paddle	Övre vänstra bakknappen
+Lower right paddle	Nedre högra bakknappen
+Lower left paddle	Nedre vänstra bakknappen
 D-pad up	Styrkors upp
 Dark	Mörker
 Data folder	Datamapp
@@ -266,15 +303,13 @@ Delete	Radera
 Delete saves and data	Radera sparfiler och data
 Delete...	Radera...
 Deleted figures are kept 30 days.	Raderade figurer sparas i 30 dagar.
-Deleting saves and data frees {}.	Att radera sparfiler och data frigör {}.
-Designed by dorydev, made by mflr0, UI/UX by Gumelia.	Design av dorydev, gjord av mflr0, UI/UX av Gumelia.
+Designed by dorydev, made by mflr0 with help from Suolumi, UI/UX by Gumelia.	Design av dorydev, gjord av mflr0 med hjälp av Suolumi, UI/UX av Gumelia.
 Desktop shortcut	Skrivbordsgenväg
 Desktop shortcuts	Skrivbordsgenvägar
 Details	Detaljer
 Difficulty	Svårighetsgrad
 Disc	Skiva
 Disc checked	Skivan är kontrollerad
-Disc image	Skivavbild
 Disc not found	Skivan hittades inte
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Fördubblar spelets texturer från din skiva. Cirka {} diskutrymme, några minuter.
 Down	Ned
@@ -286,7 +321,6 @@ Drag Arkeyan Launcher to Applications, replacing the old one.	Dra Arkeyan Launch
 Drift (vehicle)	Drifta (fordon)
 Drop figure files or a folder on the window.	Släpp figurfiler eller en mapp i fönstret.
 Drop to 30 FPS when needed	Sänk till 30 FPS vid behov
-Dump textures	Dumpa texturer
 Duplicate	Duplicera
 Duplicated: 	Duplicerad: 
 Each has its own Toy Box, saves, keys and achievements.	Varje profil har egen Toy Box, egna sparfiler, tangenter och prestationer.
@@ -299,6 +333,7 @@ Edit profile	Redigera profil
 Element	Element
 Empty	Tom
 Empty: the toy's name	Tom: figurens namn
+Name in the lists	Namn i listorna
 Eon's Elite	Eon's Elite
 Erase	Rensa
 Escape	Escape
@@ -335,8 +370,7 @@ Finishing	Slutför
 Fire	Eld
 Flocked	Flockad
 Folders	Mappar
-For pack makers: saves the textures as DDS files.	För paketskapare: sparar texturerna som DDS-filer.
-For {}	För {}
+Search toys	Sök figurer
 Forward side button	Främre sidoknapp
 Found	Hittad
 Found, not answering	Hittad, svarar inte
@@ -372,7 +406,6 @@ Width	Bredd
 Height	Höjd
 {} or more	{} eller mer
 Game	Spel
-Game art comes from your own disc.	Spelets grafik kommer från din egen skiva.
 Game data	Speldata
 Game data copies	Speldatakopior
 Game data damaged	Speldata skadad
@@ -381,6 +414,7 @@ Game data damaged: using the disc image.	Speldata skadad: använder skivavbilden
 Game data damaged: {}	Speldata skadad: {}
 Game files	Spelfiler
 Game installed: press PLAY	Spelet är installerat: tryck på SPELA
+{} is installed, but some movies or loading screens may show black. Reinstall it from its settings to try again.	{} är installerat, men vissa filmer eller laddningsskärmar kan bli svarta. Installera om spelet från dess inställningar för att försöka igen.
 Game kit not found. Put the skylanders-kit folder next to Arkeyan Launcher, then press Retry.	Spelkitet hittades inte. Lägg mappen skylanders-kit bredvid Arkeyan Launcher och tryck sedan på Försök igen.
 Game language	Spelspråk
 Game log	Spellogg
@@ -393,6 +427,12 @@ Game voices	Spelröster
 Gamepad	Spelkontroll
 Games	Spel
 Games updated: {} of {}	Spel uppdaterade: {} av {}
+Drop an .iso here, or choose the folder with your discs.	Släpp en .iso här, eller välj mappen med dina skivor.
+Choose your discs	Välj dina skivor
+No game disc in that folder	Ingen spelskiva i den mappen
+Discs found: {}	Skivor hittade: {}
+All games are installed	Alla spel är installerade
+Games installed: {} of {}	Spel installerade: {} av {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Spel: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, delar av Xenia. Figurformatet är lärt från Dolphin och RPCS3.
 Gentle	Mild
 Giants	Giants
@@ -401,14 +441,16 @@ GitHub says: {}	GitHub säger: {}
 Glow in the Dark	Glow in the Dark
 Gold	Guld
 Greek	Grekiska
-Custom texture packs	Egna texturpaket
 Use HD textures	Använd HD-texturer
 HD textures ready	HD-texturerna är klara
 HD textures removed	HD-texturerna är borttagna
 HD textures stopped	HD-texturerna stoppades
 HID portals	HID-portaler
 Hat	Hatt
+Hats	Hattar
+{}: {}	{}: {}
 Hero points	Hjältepoäng
+Heroic challenges	Heroiska utmaningar
 Hidden achievement	Dold prestation
 Hide details	Dölj detaljer
 Higher scales need a dedicated graphics card.	Högre skalor kräver ett dedikerat grafikkort.
@@ -455,6 +497,10 @@ They are made when the game is installed.	De skapas när spelet installeras.
 It plays on {} without the launcher or the disc image, with the same saves and settings as the installed game. It never updates: to update it, export it again. Up to {}.	Den spelas på {} utan launchern eller skivavbilden, med samma sparfiler och inställningar som det installerade spelet. Den uppdateras aldrig: exportera den igen för att uppdatera. Upp till {}.
 Item or adventure	Föremål
 Its evolved look	Dess utvecklade utseende
+Captured	Fångade
+Captured: it races in Racing	Fångad: den tävlar i racingläget
+Gearbits	Gearbits
+Drive it once in the game to edit its gearbits and upgrades.	Kör den en gång i spelet för att ändra dess gearbits och uppgraderingar.
 Its name	Dess namn
 Jan	jan.
 Japanese	Japanska
@@ -475,8 +521,7 @@ Last played	Senast spelad
 Last played: {}	Senast spelad: {}
 Later	Senare
 Later games	Kommande spel
-Launcher	Launcher
-Launcher settings	Launcherinställningar
+Show all figures	Visa alla figurer
 Left	Vänster
 Left Alt	Vänster Alt
 Left Ctrl	Vänster Ctrl
@@ -486,7 +531,6 @@ Left click: attack 1. Right click: attack 2. The game keeps the pointer.	Vänste
 Legendary	Legendarisk
 Level in {}	Nivå i {}
 Level {}	Nivå {}
-Library	Bibliotek
 Licenses	Licenser
 Life	Liv
 Light	Ljus
@@ -507,7 +551,6 @@ Magic item	Föremål
 Making the HD textures	Skapar HD-texturerna
 Making the HD textures. You can keep using the launcher; the game waits.	Skapar HD-texturerna. Du kan fortsätta använda launchern; spelet väntar.
 Manage	Hantera
-Manage profiles	Hantera profiler
 Mar	mars
 Mark as not in use	Markera som inte använd
 Mark as not in use · {}	Markera som inte använd · {}
@@ -534,10 +577,8 @@ My Team	Mitt lag
 Name	Namn
 Name (optional)	Namn (valfritt)
 Name this toy	Namnge figuren
-Name, element, game, level...	Namn, element, spel, nivå...
 Named: shown at the next start	Namngiven: visas vid nästa start
-Native PC ports	Nativa PC-portar
-Native PC ports of Skylanders. No game code or art: it comes from your disc.	Nativa PC-portar av Skylanders. Ingen spelkod eller grafik ingår: den kommer från din skiva.
+Native ports of Skylanders. No game code or art: it comes from your disc.	Nativa portar av Skylanders. Ingen spelkod eller grafik ingår: den kommer från din skiva.
 Needs newer game tools: reinstall the game to get them.	Kräver nyare spelverktyg: installera om spelet för att få dem.
 Needs your disc	Kräver din skiva
 Never	Aldrig
@@ -555,8 +596,6 @@ No game this launcher knows	Inget spel som launchern känner till
 No gamepad connected.	Ingen spelkontroll ansluten.
 No hat	Ingen hatt
 No notes were published with this version.	Inga anteckningar publicerades med den här versionen.
-No other bottom to take.	Ingen annan underdel att ta.
-No other top to take.	Ingen annan överdel att ta.
 No portal found: the game will wait for one.	Ingen portal hittades: spelet väntar på en.
 No portal found: using the virtual portal.	Ingen portal hittades: använder den virtuella portalen.
 No saves or figures yet.	Inga sparfiler eller figurer ännu.
@@ -577,8 +616,9 @@ Not enough free space: about 6 GB needed.	Inte tillräckligt med ledigt utrymme:
 Not enough space: {} needed, {} free.	Inte tillräckligt med utrymme: {} behövs, {} är lediga.
 Not for this game	Annat spel
 Not for {}	Inte för {}
+Not on the portal	Inte på portalen
+On the portal for	På portalen för
 Not in the catalog. Name one to show it.	Finns inte i katalogen. Namnge en för att visa den.
-Not installed yet	Inte installerat ännu
 Not needed: the game plays from its copied data.	Behövs inte: spelet körs från sin kopierade data.
 Not now	Inte nu
 Not played yet	Inte spelat ännu
@@ -596,7 +636,6 @@ Older folders	Äldre mappar
 On	På
 On its own	På egen hand
 On the portal	På portalen
-On the portal for	På portalen för
 On the portal in {}: read-only	På portalen i {}: skrivskyddad
 On the wheel	På hjulet
 On the wheel: {}	På hjulet: {}
@@ -608,23 +647,23 @@ Open logs folder	Öppna loggmappen
 Open the Toy Box	Öppna Toy Box
 Open the folder	Öppna mappen
 Opening the disc image	Öppnar skivavbilden
-Opens a new issue on GitHub	Öppnar ett nytt ärende på GitHub
 Opens the Toy Box when the game asks for a figure.	Öppnar Toy Box när spelet ber om en figur.
-Or drop your .iso on this window. It stays on this computer.	Eller släpp din .iso i det här fönstret. Den stannar på den här datorn.
+Keep a copy of real toys	Spara en kopia av riktiga figurer
+Play each toy later without it, and change its stats in the Toy Box.	Spela senare med varje figur utan den och ändra dess statistik i Toy Box.
+A copy of your real toy. Changes here go to the toy the next time it is placed.	En kopia av din riktiga figur. Ändringar här förs över till figuren nästa gång den sätts på.
+Or drop your .iso on this window. It stays on this device.	Eller släpp din .iso i det här fönstret. Den stannar på den här enheten.
 Original resolution	Originalupplösning
 Other	Övrigt
 Other files in the figures folder stay.	Andra filer i figurmappen blir kvar.
 Other seat	Annan plats
 Performance	Prestanda
 PLAY	SPELA
-PLAY WITH	SPELA MED
 Pages	Sidor
 Pause	Paus
 Pick a figure.	Välj en figur.
 Pick one below	Välj en nedan
 Picture	Bild
 Play	Spela
-Play time: {}	Speltid: {}
 {}/{} achievements	{}/{} prestationer
 In the launcher	I startprogrammet
 Discord	Discord
@@ -694,7 +733,6 @@ Repair builds the game again from your disc.	Reparera bygger spelet igen från d
 Repair downloads the game tools again.	Reparera hämtar spelverktygen igen.
 Repair needs the disc of {}	Reparera kräver skivan för {}
 Repair the copy	Reparera kopian
-Replaces the game's textures with your pack.	Ersätter spelets texturer med ditt paket.
 Report	Rapport
 Report a bug	Rapportera en bugg
 Report a problem	Rapportera ett problem
@@ -705,6 +743,7 @@ Reset	Nollställ
 Reset to new	Nollställ till ny
 Reset to new...	Nollställ till ny...
 Reset {} to new? Level, gold and upgrades are lost.	Nollställa {} till ny? Nivå, guld och uppgraderingar går förlorade.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	Nollställa {} till ny? Skapelse, namn, nivå, guld och uppgraderingar går förlorade: den skapas på nytt i spelet.
 Resolution scale	Upplösningsskala
 Restart now	Starta om nu
 Restore	Återställ
@@ -726,10 +765,7 @@ Same	Samma
 Same as text	Samma som texten
 Save	Spara
 Save as...	Spara som...
-Save backups	Säkerhetskopior av sparfiler
-Save to Desktop	Spara på skrivbordet
 Saved	Sparad
-Saved gamepad (not connected)	Sparad spelkontroll (inte ansluten)
 Saves	Sparfiler
 Saves and data deleted	Sparfiler och data raderade
 Saves restored from {}	Sparfiler återställda från {}
@@ -764,6 +800,11 @@ Skylanders, Spyro and Activision are trademarks of Activision Publishing, Inc. T
 Some figures are marked as in use, but their game is not running.	Vissa figurer är markerade som använda, men deras spel körs inte.
 Something went wrong while {}.	Något gick fel vid {}.
 Sort: {}	Sortering: {}
+Sort by	Sortera efter
+Show only	Visa bara
+Category	Kategori
+Minis	Minis
+Sort and filter	Sortera och filtrera
 Space	Mellanslag
 Speakers	Högtalare
 Special Power / Back	Specialkraft / Tillbaka
@@ -777,7 +818,6 @@ Stopping keeps the files already copied.	Om du stoppar behålls de redan kopiera
 Stopping...	Stoppar...
 Strong	Stark
 SuperChargers	SuperChargers
-Support	Support
 Swap Force bottoms	Swap Force-underdelar
 Swap Force tops	Swap Force-överdelar
 Swapper	Swapper
@@ -790,7 +830,6 @@ Test	Testa
 Test the portal	Testa portalen
 Testing...	Testar...
 Texture filtering	Texturfiltrering
-Custom packs folder	Mapp för egna paket
 That's a folder: choose the disc image (.iso).	Det är en mapp: välj skivavbilden (.iso).
 The 3D scene at the console's size.	3D-scenen i konsolens storlek.
 The HD textures stopped before they were made.	HD-texturerna stoppades innan de hade skapats.
@@ -815,10 +854,11 @@ The figure can't be read. Reopen it before saving.	Figuren kan inte läsas. Öpp
 The figure was kept, but its seat couldn't be restored.	Figuren behölls, men dess plats kunde inte återställas.
 The figures on the portal when the game starts	Figurerna på portalen när spelet startar
 The file stays where it is.	Filen blir kvar där den är.
-The frame rate in a corner of the game (F3 in game).	Bildfrekvensen i ett hörn av spelet (F3 i spelet).
+The frame rate in a corner of the game ({} in game).	Bildfrekvensen i ett hörn av spelet ({} i spelet).
 The game ({}) wasn't found next to Arkeyan Launcher.\n\nPut it in the same folder.	Spelet ({}) hittades inte bredvid Arkeyan Launcher.\n\nLägg det i samma mapp.
 The game didn't finish the portal test.	Spelet slutförde inte portaltestet.
 The game in one file: it plays without the launcher or the disc image.	Spelet i en fil: det körs utan launchern eller skivavbilden.
+The game in one folder: it plays without the launcher or the disc image.	Spelet i en mapp: det körs utan launchern eller skivavbilden.
 The game is running: quit it first.	Spelet körs: avsluta det först.
 The game is running: quit it to restore a backup.	Spelet körs: avsluta det för att återställa en säkerhetskopia.
 The game is running: use its Toy Box	Spelet körs: använd dess Toy Box
@@ -829,7 +869,7 @@ The game tools are incomplete.	Spelverktygen är ofullständiga.
 The game tools are missing a file: {}	Spelverktygen saknar en fil: {}
 The game tools are repaired	Spelverktygen är reparerade
 The game uses the disc image instead.	Spelet använder skivavbilden i stället.
-The game's volume (F3 in game).	Spelets volym (F3 i spelet).
+The game's volume ({} in game).	Spelets volym ({} i spelet).
 The install stops and can resume later.	Installationen stoppas och kan återupptas senare.
 The installer couldn't start.	Installationsprogrammet kunde inte startas.
 The installer stopped before the game was built.	Installationsprogrammet stoppades innan spelet hade byggts.
@@ -841,7 +881,11 @@ The portal can't be opened: using the virtual portal.	Portalen kan inte öppnas:
 The portal test took too long and was stopped.	Portaltestet tog för lång tid och stoppades.
 The release {} has no {}	Utgåvan {} saknar {}
 The test failed	Testet misslyckades
-The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	Rösterna från Traps: en Traptanium-portal spelar upp dem, annars datorn (F3 i spelet).
+The traps' voices: a Traptanium portal plays them, else the device ({} in game).	Rösterna från Traps: en Traptanium-portal spelar upp dem, annars enheten ({} i spelet).
+Portal sound output	Utgång för portalljud
+Where the device plays the traps' voices, such as a controller's speaker.	Var enheten spelar upp rösterna från Traps, till exempel en spelkontrolls högtalare.
+Game sound	Spelets ljud
+{} (not connected)	{} (inte ansluten)
 The trash is empty.	Papperskorgen är tom.
 The update failed: {}	Uppdateringen misslyckades: {}
 The wheel is full: take a figure off it first	Hjulet är fullt: ta bort en figur från det först
@@ -862,11 +906,12 @@ Tidy the starters	Städa startpaketen
 Tidy · {}	Städa · {}
 Today {}	Idag {}
 Top: {} · Bottom: {}	Överdel: {} · Underdel: {}
+Top	Överdel
+Bottom	Underdel
 Total	Totalt
 Touchpad	Pekplatta
 Toy	Figur
 Toy Box	Toy Box
-Toy Box keys	Toy Box-tangenter
 Toy type {}	Figurtyp {}
 Translating the game code	Översätter spelkoden
 Translating the shaders	Översätter shaders
@@ -885,7 +930,7 @@ Each game's menu theme, on its page.	Varje spels menytema, på spelets sida.
 Type	Typ
 Ultra Performance	Ultraprestanda
 Frame generation	Bildgenerering
-Doubles the frames shown; a little more input delay (F3 in game).	Fördubblar bilderna som visas; lite mer fördröjning (F3 i spelet).
+Doubles the frames shown; a little more input delay ({} in game).	Fördubblar bilderna som visas; lite mer fördröjning ({} i spelet).
 UPDATE	UPPDATERA
 UPDATING THE GAME	UPPDATERAR SPELET
 UPDATING...	UPPDATERAR...
@@ -908,7 +953,11 @@ Update available: {}	Uppdatering finns: {}
 Update failed	Uppdateringen misslyckades
 Update now	Uppdatera nu
 Updates	Uppdateringar
-Updates {} games, one after the other	Uppdaterar {} spel, ett i taget
+Updates {} games at once	Uppdaterar {} spel samtidigt
+Updates {} games, two at a time	Uppdaterar {} spel, två i taget
+Waiting for another game to finish	Väntar på att ett annat spel blir klart
+Update every game at once	Uppdatera alla spel samtidigt
+Else two at a time. More at once can slow the device down.	Annars två i taget. Fler samtidigt kan göra enheten långsam.
 Updating	Uppdaterar
 Upgrades	Uppgraderingar
 Use / Talk	Använd / Prata
@@ -933,6 +982,9 @@ Virtual portal	Virtuell portal
 Virtual portal chosen.	Virtuell portal vald.
 Volume	Volym
 Wait for the HD textures to finish	Vänta tills HD-texturerna är klara
+Wait for the game tools to be repaired	Vänta tills spelverktygen är reparerade
+Wait for Arkeyan Launcher's update to finish	Vänta tills uppdateringen av Arkeyan Launcher är klar
+Wait for the game tools to finish downloading	Vänta tills spelverktygen har hämtats
 Wait for the copy to finish	Vänta tills kopieringen är klar
 Wait for the export to finish	Vänta tills exporten är klar
 Wait for the game to finish.	Vänta tills spelet är klart.
@@ -940,7 +992,7 @@ Wait for the installation to finish	Vänta tills installationen är klar
 Water	Vatten
 Welcome, {}	Välkommen, {}
 What goes	Det som tas bort
-What it wears in the game	Vad den bär i spelet
+As {} gives one	Som {} ger en
 What's new	Nyheter
 What's new in {}	Nyheter i {}
 Wheel down	Hjul ned
@@ -956,7 +1008,7 @@ Works in {}	Fungerar i {}
 Wrong disc	Fel skiva
 Xbox One / Series	Xbox One / Series
 Xbox portal	Xbox-portal
-YOUR GAMES	DINA SPEL
+Your games	Dina spel
 Yesterday {}	Igår {}
 You can set up your portal while you wait.	Du kan ställa in din portal medan du väntar.
 Your disc images are never touched.	Dina skivavbilder rörs aldrig.
@@ -968,7 +1020,6 @@ about {0} h {1:02} min left	cirka {0} h {1:02} min kvar
 about {} min left	cirka {} min kvar
 and {} more	och {} till
 another game (title ID {:08X})	ett annat spel (titel-ID {:08X})
-bottom	underdel
 choose a folder outside the installed game	välj en mapp utanför det installerade spelet
 couldn't copy the game: {}	kunde inte kopiera spelet: {}
 couldn't open the disc image	kunde inte öppna skivavbilden
@@ -991,6 +1042,8 @@ no hat	ingen hatt
 nothing yet	inget ännu
 only what {} reads	bara det {} läser
 owned x{}	ägda x{}
+owned	ägd
+not owned	inte ägd
 plays as {0} in {1}	spelas som {0} i {1}
 plays as {}	spelas som {}
 portal	portal
@@ -999,7 +1052,6 @@ the copy can't be read back: {}	kopian kan inte läsas tillbaka: {}
 the installed game is missing: install it again	det installerade spelet saknas: installera det igen
 tidied	städad
 today	idag
-top	överdel
 yesterday	igår
 {0} is missing a file: {1}	{0} saknar en fil: {1}
 {0} {1} {2}	{0} {1} {2}
@@ -1007,7 +1059,7 @@ yesterday	igår
 {} GB	{} GB
 {} KB	{} KB
 {} MB	{} MB
-{} XP · {}	{} XP · {}
+{} XP	{} XP
 {} Xbox, PlayStation and Switch pads are compatible.	{} Xbox-, PlayStation- och Switch-kontroller är kompatibla.
 {} accepts this portal.	{} godkänner den här portalen.
 {} already plays from its copied game data	{} spelas redan från sin kopierade speldata
@@ -1026,10 +1078,10 @@ yesterday	igår
 {} figures moved to the trash	{} figurer flyttade till papperskorgen
 {} files	{} filer
 {} freed.	{} frigjort.
-{} gamepads connected.	{} spelkontroller anslutna.
+{} gamepads connected: {}.	{} handkontroller anslutna: {}.
 {} gold	{} guld
 {} h {:02} min	{} h {:02} min
-{} has no {} for this computer	{} har ingen {} för den här datorn
+{} has no {} for this device	{} har ingen {} för den här enheten
 {} is a disc image: it stays.	{} är en skivavbild: den blir kvar.
 {} is a link: it stays.	{} är en länk: den blir kvar.
 {} is busy: try again when it is done	{} är upptaget: försök igen när det är klart
@@ -1043,26 +1095,24 @@ yesterday	igår
 {} keep no level or gold.	{} behåller ingen nivå eller guld.
 {} min	{} min
 {} of {}	{} av {}
-{} of {} unlocked · {} of {} G	{} av {} upplåsta · {} av {} G
 {} points outside its GitHub release, so it wasn't installed	{} pekar utanför sin GitHub-utgåva och installerades därför inte
 {} rejects this portal: {}.	{} avvisar den här portalen: {}.
 {} settings	{}-inställningar
 {} stopped unexpectedly (exit code {}).\n\nPress Report to save a report file with the log and where the game stopped.	{} stoppades oväntat (slutkod {}).\n\nTryck på Rapport för att spara en rapportfil med loggen och var spelet stoppade.
-{} to level {}	{} till nivå {}
+{} XP to level {}	{} XP till nivå {}
 {} warns about this portal: {}.	{} varnar för den här portalen: {}.
 {} x {} for the 3D scene	{} x {} för 3D-scenen
 {} · Evolved	{} · Utvecklad
 {} · empty	{} · tom
 {} · type {} · variant {:04X}	{} · typ {} · variant {:04X}
 {} · {}	{} · {}
-{} · {} played	{} · {} spelad
-{} · {} · {} upgrades	{} · {} · {} uppgraderingar
+last played in {}: {}	senast spelad i {}: {}
+never played in a game	aldrig spelad i ett spel
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{} %
 {}'s Toy Box, saves and keys go to the profiles' trash.	{}s Toy Box, sparfiler och tangenter flyttas till profilernas papperskorg.
 {}: game data copied	{}: speldata kopierad
-{}: pick the new {}	{}: välj ny {}
 {}: {} ({} of {})	{}: {} ({} av {})
 {}: {} freed	{}: {} frigjort
 {}: {} taken off	{}: {} togs bort
@@ -1075,10 +1125,17 @@ Item	Föremål
 P{}	S{}
 Unreadable	Oläslig
 Ready to create	Redo att skapa
-Virtual	Virtuell
+Signature	Signatur
+factory	från fabriken
+none (a real game would refuse it)	ingen (ett riktigt spel skulle neka den)
 Shield {}	Sköld {}
 Weapon {}	Vapen {}
 Level {} ({})	Nivå {} ({})
+Giant	Giant
+Trap Master	Trap Master
+SuperCharger	SuperCharger
+Sensei	Sensei
+Mini	Mini
 {} figure	{} figur
 {} figures	{} figurer
 Knight	Riddare
@@ -1106,7 +1163,6 @@ Real figure · on the portal	Riktig figur · på portalen
 Start a game first	Starta ett spel först
 The Toy Box in its own window, to keep beside the game	Toy Box i ett eget fönster, bredvid spelet
 The other seats: in the Toy Box window	De andra platserna: i Toy Box-fönstret
-The Toy Box window opens each time you play	Toy Box-fönstret öppnas varje gång du spelar
 The game cannot read this figure there	Spelet kan inte läsa den här figuren där
 The game did not find this figure	Spelet hittade inte den här figuren
 The game has no virtual portal now	Spelet har ingen virtuell portal nu
@@ -1192,9 +1248,6 @@ The disc image of {} is damaged	Skivavbilden för {} är skadad
 Reset to defaults	Återställ till standard
 Hold to reset every key of this game.	Håll in för att återställa alla tangenter för det här spelet.
 Hold to reset every button of this game.	Håll in för att återställa alla knappar för det här spelet.
-Use the global setting	Använd den globala inställningen
-Use the default	Använd standard
-Dimmed values follow Launcher settings.	Nedtonade värden följer Launcherinställningar.
 Games use these unless their own settings change them.	Spelen använder dessa om inte deras egna inställningar ändrar dem.
 Buttons	Knappar
 Stats / Info	Statistik / Info
@@ -1203,9 +1256,9 @@ Stats / Info	Statistik / Info
 Swap wheel	Byteshjul
 Game menu	Spelmeny
 Hold to open the swap wheel.	Håll inne för att öppna byteshjulet.
-Press a button (Escape cancels).	Tryck på en knapp (Escape avbryter).
-Press two buttons in order (Escape cancels).	Tryck på två knappar i följd (Escape avbryter).
-Press the second button (Escape cancels).	Tryck på den andra knappen (Escape avbryter).
+Press a button, or wait to cancel.	Tryck på en knapp, eller vänta för att avbryta.
+Press two buttons in order, or wait to cancel.	Tryck på två knappar i följd, eller vänta för att avbryta.
+Press the second button, or wait to cancel.	Tryck på den andra knappen, eller vänta för att avbryta.
 This button is used by another action	En annan åtgärd använder denna knapp
 Hold to reset the controller buttons for all games.	Håll inne för att återställa kontrollknapparna för alla spel.
 Toy Box in the game: {}, or {} on a controller.	Toy Box i spelet: {} eller {} på en handkontroll.
@@ -1251,3 +1304,346 @@ Swap players?	Byta spelare?
 Swap	Byt
 {} goes on {}, and {} on {}.	{} går till {} och {} till {}.
 Players swapped	Spelarna bytte plats
+
+# Online
+Couldn't read your picture; choose it again in your profile.	Din bild kunde inte läsas; välj den igen i din profil.
+Couldn't read your saves; check that their folder is accessible.	Dina sparfiler kunde inte läsas; kontrollera att deras mapp är tillgänglig.
+Couldn't restore the session's saves or figures; check the data folder and restart.	Sessionens sparfiler eller figurer kunde inte återställas; kontrollera datamappen och starta om.
+Couldn't start the online game; check your game installation and try again.	Onlinespelet kunde inte startas; kontrollera spelinstallationen och försök igen.
+Host	Var värd
+Join	Gå med
+Leave	Lämna
+Online	Online
+Online room	Onlinerum
+Online with {}	Online med {}
+Online · {}	Online · {}
+A player couldn't join: {}	En spelare kunde inte gå med: {}
+Both choose the same game, then try again.	Välj båda samma spel och försök igen.
+Both update the launcher in Settings, then try again.	Uppdatera båda startprogrammet i Inställningar och försök igen.
+Change it only if another program uses it.	Ändra den bara om ett annat program använder den.
+Check that you both have the same game, disc and launcher.	Kontrollera att ni båda har samma spel, skiva och startprogram.
+Check that your friend's room is open: they pressed HOST A ROOM.	Kontrollera att din väns rum är öppet: din vän har tryckt på VAR VÄRD FÖR ETT RUM.
+Choose figures	Välj figurer
+Choose your figures and press I'm ready. Your friend starts the game.	Välj dina figurer och tryck på "Jag är redo". Din vän startar spelet.
+Connection	Anslutning
+{} ms round trip · input delay 1 frame	{} ms tur och retur · inmatningsfördröjning 1 bildruta
+{} ms round trip · input delay {} frames	{} ms tur och retur · inmatningsfördröjning {} bildrutor
+Cross-platform sessions	Spel mellan system
+Details for your router	Detaljer för din router
+Everyone is ready: press Start.	Alla är redo: tryck på Starta.
+Everyone is ready: the host starts.	Alla är redo: värden startar.
+Get ready	Gör dig redo
+Get ready and start	Gör dig redo och starta
+Go to the game's page	Gå till spelets sida
+Player 1 · Host	Spelare 1 · Värd
+Player 2 · Guest	Spelare 2 · Gäst
+HOST A ROOM	VAR VÄRD FÖR ETT RUM
+Hide	Dölj
+How PLAY starts the game	Så startar SPELA spelet
+How it works	Så fungerar det
+How to fix it	Så löser du det
+I'm ready	Jag är redo
+Invite your friend	Bjud in din vän
+JOIN A ROOM	GÅ MED I ETT RUM
+Lets friends outside your home in. Most routers allow it.	Släpper in vänner utanför ditt hem. De flesta routrar tillåter det.
+No figures on the portal yet	Inga figurer på portalen ännu
+Not in the same home? Their router may block it: their room shows them how to fix it.	Är ni inte i samma hem? Din väns router kan blockera anslutningen: rummet visar din vän hur det går att lösa.
+Not ready	Inte redo
+On the game's page, in place of PLAY.	På spelets sida, i stället för SPELA.
+On your portal	På din portal
+On their portal	På deras portal
+Online play needs the same edition of the disc on both devices, for example both USA.	Onlinespel kräver samma skivutgåva på båda enheterna, till exempel USA på båda.
+Open my router automatically	Öppna min router automatiskt
+Open my router automatically asks your router with UPnP or NAT-PMP.	"Öppna min router automatiskt" skickar en förfrågan till routern med UPnP eller NAT-PMP.
+Open or join a room again to play.	Öppna eller gå med i ett rum igen för att spela.
+Open the Online tab	Öppna fliken Online
+Paste it below	Klistra in den nedan
+Play with a friend on another system. Not tested yet: both must turn it on.	Spela med en vän på ett annat system. Inte testat ännu: båda måste slå på det.
+Play with a friend over the internet, each on your own device.	Spela med en vän över internet, på varsin enhet.
+Playing between systems isn't tested yet. To try it, both turn on Cross-platform sessions in the game's Online tab.	Spel mellan system är inte testat ännu. För att prova slår båda på "Spel mellan system" på spelets Online-flik.
+Press HOST A ROOM	Tryck på VAR VÄRD FÖR ETT RUM
+Press I'm ready when your figures are set.	Tryck på "Jag är redo" när dina figurer är på plats.
+Press JOIN A ROOM	Tryck på GÅ MED I ETT RUM
+Sending your save to {}...	Skickar din sparfil till {}...
+Show	Visa
+Solo	Solo
+Someone else is already in it: a room is for two players.	Någon annan är redan där: ett rum är för två spelare.
+Something needs fixing	Något behöver åtgärdas
+The connection failed	Anslutningen misslyckades
+The connection was lost	Anslutningen bröts
+The one with the older version updates the game on its page, then you try again.	Den som har den äldre versionen uppdaterar spelet på dess sida, sedan försöker ni igen.
+The room couldn't open	Rummet kunde inte öppnas
+The room is closed	Rummet är stängt
+This port is already in use	Den här porten används redan
+This room is full	Det här rummet är fullt
+Try again	Försök igen
+Try again. If it keeps failing, both restart the launcher.	Försök igen. Om det fortsätter att misslyckas startar ni båda om startprogrammet.
+Waiting for player 2	Väntar på spelare 2
+Waiting for player 2 to join.	Väntar på att spelare 2 går med.
+Waiting for {} to be ready.	Väntar på att {} är redo.
+The connection with {} is very slow right now.	Anslutningen till {} är mycket långsam just nu.
+You both choose your figures and press I'm ready. Then you press Start.	Ni väljer båda era figurer och trycker på "Jag är redo". Sedan trycker du på Starta.
+You both need this game with the same disc edition, and the same launcher version.	Ni behöver båda det här spelet med samma skivutgåva och samma version av startprogrammet.
+You chose different games	Ni valde olika spel
+You play on different systems	Ni spelar på olika system
+You play on this device. To play with a friend over the internet, choose Host to open a room for them, or Join to enter theirs.	Du spelar på den här enheten. För att spela med en vän över internet väljer du Var värd för att öppna ett rum åt din vän, eller Gå med för att gå in i din väns rum.
+You: {}	Du: {}
+Your discs aren't the same edition	Era skivor är inte samma utgåva
+Your friend joins	Din vän går med
+Your friend left the room	Din vän lämnade rummet
+Your friend stopped answering. Check both internet connections, then try again.	Din vän slutade svara. Kontrollera båda internetanslutningarna och försök igen.
+Your friend's room	Din väns rum
+Your friend's room didn't answer	Din väns rum svarade inte
+Your friend: {}	Din vän: {}
+Your game versions differ	Era spelversioner skiljer sig
+Your games don't match	Era spel matchar inte
+Your launchers aren't the same version	Era startprogram har olika versioner
+Your router lets friends in from anywhere.	Din router släpper in vänner var de än är.
+Slow	Långsam
+Port	Port
+Start	Starta
+The connection failed; open or join a room again.	Anslutningen misslyckades; öppna eller gå med i ett rum igen.
+The other player left; open or join a room again.	Den andra spelaren lämnade; öppna eller gå med i ett rum igen.
+The other player stopped answering; check your connection and reconnect.	Den andra spelaren slutade svara; kontrollera anslutningen och anslut igen.
+This port is busy; choose another port.	Porten används redan; välj en annan port.
+This room is full; ask the host to open another room.	Rummet är fullt; be värden öppna ett annat rum.
+You chose different games; choose the same game.	Ni valde olika spel; välj samma spel.
+Your disc editions differ; use the same disc edition.	Era skivutgåvor skiljer sig; använd samma utgåva.
+Your game versions differ; update both games.	Era spelversioner skiljer sig; uppdatera båda spelen.
+Your games don't match; check both games and launchers.	Era spel matchar inte; kontrollera båda spelen och startprogrammen.
+Your launcher versions differ; update both launchers.	Era startprogramsversioner skiljer sig; uppdatera båda startprogrammen.
+Your room	Ditt rum
+Your rooms aren't compatible; update both launchers.	Era rum är inte kompatibla; uppdatera båda startprogrammen.
+Your saves exceed 64 MB; remove unused saves first.	Dina sparfiler överstiger 64 MB; ta bort oanvända sparfiler först.
+Your saves hold more than 256 files; remove unused saves first.	Dina sparfiler är fler än 256; ta bort oanvända sparfiler först.
+Your systems differ; both players must allow cross-platform sessions.	Era system skiljer sig; båda måste tillåta spel mellan system.
+Your game: {} FPS	Ditt spel: {} FPS
+Your game: {} FPS · text and voices in {}	Ditt spel: {} FPS · text och röster på {}
+Your game: {} FPS · text in {}, voices in {}	Ditt spel: {} FPS · text på {}, röster på {}
+This port isn't valid; choose a number from 1 to 65535.	Porten är ogiltig; välj ett tal från 1 till 65535.
+The games lost sync; reopen the room and try again	Spelen är inte längre synkroniserade; öppna rummet igen och försök på nytt
+Your frame rates differ; choose the same frame rate	Era bildfrekvenser skiljer sig; välj samma bildfrekvens
+The portal figures didn't match; choose your figures again in Collection	Portalfigurerna stämmer inte överens; välj dina figurer igen i Samling
+The online session ended unexpectedly; reopen the room and try again	Onlinespelet avslutades oväntat; öppna rummet igen och försök på nytt
+Another program uses it. Choose another port in the Online tab, for example 47641, and send your friend the new room code.	Ett annat program använder den. Välj en annan port på fliken Online, till exempel 47641, och skicka den nya rumskoden till din vän.
+Their room code may have changed: ask them to copy it again.	Rumskoden kan ha ändrats: be din vän kopiera den igen.
+Get the room code	Hämta rumskoden
+Getting your room code...	Hämtar rumskoden...
+Paste your friend's room code first.	Klistra in din väns rumskod först.
+Room code	Rumskod
+Paste	Klistra in
+New code	Ny kod
+Room code copied. Paste it in a message to your friend.	Rumskoden kopierad. Klistra in den i ett meddelande till din vän.
+Send your friend this room code:	Skicka din vän den här rumskoden:
+The host didn't answer; check the room code and ask them to open the room.	Värden svarade inte; kontrollera rumskoden och be hen öppna rummet.
+They choose Join in this tab, paste your room code, then press JOIN A ROOM.	Hen väljer Gå med på den här fliken, klistrar in din rumskod och trycker på GÅ MED I ETT RUM.
+This room code isn't right	Rumskoden stämmer inte
+This room code isn't valid; ask your friend to copy it again.	Rumskoden är ogiltig; be din vän kopiera den igen.
+Your internet provider shares your address with other homes, so a friend elsewhere can't reach you this way.	Din internetleverantör delar din adress med andra hem, så en vän någon annanstans kan inte nå dig på det här sättet.
+Your router didn't let your friend in by itself, so a friend elsewhere can't join over the internet yet.	Din router släppte inte in din vän av sig själv, så en vän någon annanstans kan inte gå med via internet än.
+Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 too.	Din router öppnades inte, så den här koden använder IPv6. Den fungerar om din väns internet också har IPv6.
+Your router isn't opened automatically: to join over the internet, a friend elsewhere needs the port opened.	Din router öppnas inte automatiskt: för att gå med via internet behöver en vän någon annanstans att porten är öppen.
+{} (you)	{} (du)
+A room code is needed	En rumskod behövs
+An address alone can't open a room any more: ask your friend for the room code.	Enbart en adress kan inte längre öppna ett rum: be din vän om rumskoden.
+Copy the whole room code from your friend's room: letters and digits in groups of four.	Kopiera hela rumskoden från din väns rum: bokstäver och siffror i grupper om fyra.
+In the room, copy your room code and send it to them by message.	Kopiera din rumskod i rummet och skicka den till din vän i ett meddelande.
+Paste the whole code in Room code.	Klistra in hela koden under Rumskod.
+The whole code your friend sent you.	Hela koden som din vän skickade till dig.
+This room code is wrong or old: ask your friend to copy it again.	Den här rumskoden är fel eller gammal: be din vän att kopiera den igen.
+Wrong room code	Fel rumskod
+Your friend opens a room and sends you its code.	Din vän öppnar ett rum och skickar koden till dig.
+Your game stopped during the session. Play together again from where you saved.	Ditt spel stoppade under sessionen. Spela tillsammans igen från där ni sparade.
+{}'s device played this game at about {} FPS: the session will go at that pace.	{}s enhet körde spelet i ungefär {} FPS: sessionen går i den takten.
+This connection is very slow: the game will be slow to answer your buttons.	Den här anslutningen är mycket långsam: spelet svarar långsamt på dina knappar.
+Your device played this game at about {} FPS: the session will go at that pace.	Din enhet körde spelet i ungefär {} FPS: sessionen går i den takten.
+Perfect	Perfekt
+Playable	Spelbar
+Very slow	Mycket långsam
+Testing the connection with your friend...	Testar anslutningen till din vän...
+The round trip varies by {} ms: the input delay grows to absorb it.	Svarstiden varierar med {} ms: kontrollfördröjningen ökar för att jämna ut det.
+
+If your router refuses, open (forward) port {} for UDP to this device in your router's settings.	Om routern nekar, öppna (vidarebefordra) port {} för UDP till den här enheten i routerns inställningar.
+Open port {} (UDP) to this device in your router's settings: search the web for your router's name and "port forwarding".	Öppna port {} (UDP) till den här enheten i routerns inställningar: sök på webben efter routerns namn och "port forwarding".
+The room uses port {}, for UDP.	Rummet använder port {} för UDP.
+Trying to reach your friend's room...	Försöker nå din väns rum...
+
+from your home	från ditt hem
+over the internet	via internet
+over Radmin VPN	via Radmin VPN
+over Hamachi	via Hamachi
+over Tailscale	via Tailscale
+over ZeroTier	via ZeroTier
+over a virtual network	via ett virtuellt nätverk
+{} or {}	{} eller {}
+{}, {}	{}, {}
+Your friend can join {}.	Din vän kan gå med {}.
+A shared virtual network is added to your room code automatically.	Ett gemensamt virtuellt nätverk läggs automatiskt till i rumskoden.
+The room code holds your addresses. Share it only with your friend.	Rumskoden innehåller dina adresser. Dela den bara med din vän.
+One room code works at home, over the internet or on your shared virtual network.	En rumskod fungerar hemma, via internet eller på ert gemensamma virtuella nätverk.
+For a virtual network, both of you must join the same one.	För ett virtuellt nätverk måste ni båda ansluta till samma nätverk.
+The room code changed: copy it again.	Rumskoden har ändrats: kopiera den igen.
+No open port? Both of you can join one virtual network (Radmin VPN, ZeroTier or Tailscale): this code then holds it by itself.	Ingen öppen port? Ni kan båda ansluta till ett virtuellt nätverk (Radmin VPN, ZeroTier eller Tailscale): koden tar då med det automatiskt.
+Tunnel address	Tunneladress
+A tunnel such as playit.gg gives an address and a port: enter them here and the room code holds them too.	En tunnel som playit.gg ger en adress och en port: ange dem här så tar rumskoden med dem också.
+During the session, change figures in the game ({} > Toy Box).	Byt figurer i spelet under sessionen ({} > Toy Box).
+The room closed: choose your disc image again	Rummet stängdes: välj din skivavbildning igen
+Your friend left the room.	Din vän lämnade rummet.
+
+# Persistent room and figure picker.
+Room · {}	Rum · {}
+Starting the session...	Startar sessionen…
+Connecting...	Ansluter…
+Waiting for a friend	Väntar på en vän
+Both players are ready	Båda spelarna är redo
+{} is ready	{} är redo
+{} is here, not ready yet	{} är här, inte redo än
+{} joined the room	{} gick med i rummet
+{} left the room	{} lämnade rummet
+The host started the session	Värden startade sessionen
+Leave the room?	Lämna rummet?
+Your friend will be disconnected.	Din vän kopplas från.
+Your room will close.	Ditt rum stängs.
+Stay	Stanna
+No figures for this game in your collection.	Inga figurer för det här spelet i din samling.
+Couldn't change the portal figures. Try again.	Det gick inte att byta portalfigurer. Försök igen.
+Couldn't read a figure; choose your figures again in the room.	Det gick inte att läsa en figur; välj dina figurer igen i rummet.
+
+# Wii discs
+Choose a Wii disc image (.rvz).	Välj en Wii-skivavbild (.rvz).
+another game	ett annat spel
+This disc edition isn't supported yet. Choose another edition.	Den här utgåvan stöds inte ännu. Välj en annan utgåva.
+Your own copy, as an .rvz	Din egen kopia som .rvz
+Wii disc image (.rvz)	Wii-skivavbild (.rvz)
+Xbox 360 disc image (.iso)	Xbox 360-skivavbild (.iso)
+Or drop your .rvz on this window. It stays on this device.	Eller dra din .rvz till det här fönstret. Den stannar på den här enheten.
+Search {} figure	Sök bland {} figur
+Search {} figures	Sök bland {} figurer
+Back to the common setting	Tillbaka till den gemensamma inställningen
+A dot marks what was changed for this game.	En prick markerar det som har ändrats för det här spelet.
+Sound and language	Ljud och språk
+Repair or uninstall	Reparera eller avinstallera
+Get started	Kom igång
+Choose a disc	Välj en skiva
+1. Choose a disc   2. Install   3. Play	1. Välj en skiva   2. Installera   3. Spela
+Save the report	Spara rapporten
+Open GitHub	Öppna GitHub
+Anonymous: your names are removed.	Anonymt: dina namn tas bort.
+Attach the saved report to the issue.	Bifoga den sparade rapporten i ärendet.
+See what the report contains	Se vad rapporten innehåller
+General	Allmänt
+Help	Hjälp
+Keys for all games	Tangenter för alla spel
+Toy Box shortcuts	Genvägar till Toy Box
+Manage profiles...	Hantera profiler...
+Folder	Mapp
+Caches	Cacheminnen
+Saves and data	Sparfiler och data
+Frees {}.	Frigör {}.
+Fits {}	Passar på {}
+Use the default	Använd standard
+That file is not a disc the launcher can use	Den filen är inte en skiva som launchern kan använda
+
+# Collection: select mode (several figures reset or deleted at once)
+Pick several figures to reset or delete them	Välj flera figurer att nollställa eller radera
+Select: tick · Shift-click: tick a range	Välj: bocka för · Skift-klicka: bocka för ett område
+Done	Klar
+Tick	Bocka för
+Picked: {} ({} hidden)	Valda: {} ({} dolda)
+Picked: {}	Valda: {}
+Select all	Välj alla
+Reset {} figures to new? Level, gold and upgrades are lost.	Nollställ {} figurer till nya? Nivå, guld och uppgraderingar går förlorade.
+Move {} figures to the trash? They stay there for 30 days.	Flytta {} figurer till papperskorgen? De ligger kvar där i 30 dagar.
+One is on the portal for the next start: its spot empties.	En står på portalen vid nästa start: dess plats töms.
+{} are on the portal for the next start: their spots empty.	{} står på portalen vid nästa start: deras platser töms.
+Reset to new: {}	Nollställda till nya: {}
+Moved to the trash: {}	Flyttade till papperskorgen: {}
+skipped, in use: {}	hoppade över, används: {}
+skipped, nothing to reset: {}	hoppade över, inget att nollställa: {}
+Couldn't change {} of them: {}	{} kunde inte ändras: {}
+Soul Gem	Själsjuvel
+Shield	Sköld
+Weapon	Vapen
+Remove the key	Ta bort tangenten
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Avsluta spelet först
+Couldn't export the saves	Kunde inte exportera sparfilerna
+No saves to export yet	Inga sparfiler att exportera än
+Couldn't read the file	Kunde inte läsa filen
+This saves file is too big	Den här filen med sparfiler är för stor
+This isn't a saves file	Det här är ingen fil med sparfiler
+This file comes from a newer launcher: update Arkeyan Launcher first	Den här filen kommer från en nyare launcher: uppdatera Arkeyan Launcher först
+Couldn't unpack the saves	Kunde inte packa upp sparfilerna
+This file has no saves of {}	Den här filen har inga sparfiler från {}
+Quit {} before importing saves	Avsluta {} innan du importerar sparfiler
+Couldn't import the saves of {}: {}	Kunde inte importera sparfilerna från {}: {}
+Hold to import; your current saves are kept first.	Håll in för att importera; dina nuvarande sparfiler sparas först.
+Export...	Exportera...
+Import...	Importera...
+{} saves	{} sparfiler
+Saves file	Fil med sparfiler
+Export the saves	Exportera sparfilerna
+Import saves	Importera sparfiler
+Saves exported	Sparfiler exporterade
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Sparfiler importerade från en annan profil: om ett spel inte öppnar dem, återställ den senaste säkerhetskopian
+Saves imported	Sparfiler importerade
+Saves imported: {}	Sparfiler importerade: {}
+All saves	Alla sparfiler
+Every game's saves of {}.	Alla spels sparfiler för {}.
+Touch buttons	Pekknappar
+To play without a controller. They hide when a controller is used.	För att spela utan handkontroll. De döljs när en handkontroll används.
+Show on screen	Visa på skärmen
+Size	Storlek
+Opacity	Opacitet
+Stick	Spak
+Floating: it appears where your thumb lands.	Flytande: visas där tummen nuddar skärmen.
+Floating	Flytande
+Fixed	Fast
+Choose your .iso.	Välj din .iso.
+Choose your .iso. It stays on this device.	Välj din .iso. Den stannar på den här enheten.
+Choose your .rvz. It stays on this device.	Välj din .rvz. Den stannar på den här enheten.
+No figures yet. Add one to start.	Inga figurer ännu. Lägg till en för att börja.
+Select: tick	Välj: bocka för
+game menu	spelmeny
+# Cheats (the Game tab)
+Cheats	Fusk
+Extras	Extra
+Tweaks	Justeringar
+No cheats for this game yet	Inga fusk för det här spelet än
+Infinite gold	Oändligt guld
+Invincible	Odödlig
+Every level open	Alla banor öppna
+Every gate open	Alla portar öppna
+Only while it is on. Your save is untouched.	Bara medan det är på. Ditt sparade spel ändras inte.
+Blank crystal	Tom kristall
+Make its creation in Advanced first	Gör först skapelsen under Avancerat
+Creation's name	Skapelsens namn
+Up to 31 letters, as the game writes it	Upp till 31 bokstäver, som spelet skriver det
+Advanced	Avancerat
+Class	Klass
+A real crystal keeps its element	En äkta kristall behåller sitt element
+Stats	Statistik
+Elemental attack	Elementattack
+Primary attack	Primärattack
+Specialist attack	Specialistattack
+Upgrade {}	Uppgradering {}
+Put a figure on your portal	Ställ en figur på din portal
+It shows here, ready to edit	Den visas här, redo att redigeras
+Can't read this figure	Den här figuren kan inte läsas
+Lift it, then put it back	Lyft den och ställ tillbaka den
+Choose which progress to keep	Välj vilka framsteg som ska behållas
+The figure was lifted off the portal	Figuren lyftes av portalen
+Saved here, but not to the toy: keep it on the portal, then save again	Sparat här, men inte på figuren: låt den stå på portalen och spara igen
+Saving to the toy...	Sparar på figuren...
+Saved to the toy	Sparat på figuren
+{} was played on the toy and here since they were last together. Which progress do you keep? The other one is backed up first.	{} har spelats på figuren och här sedan de senast synkades. Vilka framsteg behåller du? De andra säkerhetskopieras först.
+This figure	Den här figuren
+Which progress do you keep?	Vilka framsteg behåller du?
+The toy's	Figurens
+This copy's	Kopians
+Couldn't update the copy: 	Kopian kunde inte uppdateras: 
+Save writes to the toy too: keep it on the portal until it says Saved.	Spara skriver också till figuren: låt den stå på portalen tills det står "Sparat på figuren".
+Check	Kolla
+{} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} har spelats på leksaken och här sedan de senast var tillsammans. Välj varje halvas framsteg; den andra säkerhetskopieras först.
+Keep	Behåll

@@ -93,10 +93,4 @@ namespace figures
         return name;
     }
 
-    std::string StarterFileName(const ToyInfo& toy)
-    {
-        char prefix[8];
-        snprintf(prefix, sizeof(prefix), "%03u ", toy.toyType);
-        return prefix + std::string(toy.name) + ".sky";
-    }
 }

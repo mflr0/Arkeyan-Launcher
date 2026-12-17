@@ -1,19 +1,24 @@
 // ArkeyanLauncherTest's checks for the launcher shell: the install checklist,
 // game runs and logs, the updater, settings. Called from launcher_test.cpp's
 // main; returns the number of failures.
+#include "launcher/android_app.h"
 #include "launcher/discord_presence.h"
 #include "launcher/env.h"
 #include "launcher/game_install.h"
 #include "launcher/game_run.h"
+#include "launcher/game_settings.h"
 #include "launcher/install_checklist.h"
 #include "launcher/launcher.h"
+#include "launcher/portal_toys_client.h"
+#include "shared/figures/figure_tag.h"
 #include "launcher/report.h"
 #include "launcher/updater.h"
 #include "shared/collection/file_list.h"
 #include "shared/collection/save_backup.h"
 #include "shared/dir_list.h"
-#include "shared/mini_json.h"
+#include "shared/collection/json.h"
 #include "shared/runtime_names.h"
+#include "shared/toybox_socket.h"
 #include "test_env.h"
 #include <SDL3/SDL.h>
 #include <cstdio>
@@ -26,6 +31,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <thread>
 
 namespace
 {
@@ -57,16 +63,65 @@ namespace
         using RowState = InstallChecklist::RowState;
         // Nothing yet: eight waiting rows, the first one current.
         InstallChecklist empty = MakeInstallChecklist(Feed({}), 1000);
-        SHELL_EXPECT(empty.rows.size() == 8 && empty.current == 0 && empty.overall == 0 && empty.etaMs == -1);
+        SHELL_EXPECT(empty.rows.size() == 8 && empty.current == 0 && empty.overall == 0 && empty.etaMs > 0);
         SHELL_EXPECT(empty.rows.front().title == "Preparing the compiler" && empty.rows.back().id == "finish");
         SHELL_EXPECT(empty.action == "Starting the installer");
+        // Builds at once: two, a third waits (its own row), unless the player allows every one; a shared build gets
+        // half the compilers.
+        SHELL_EXPECT(BuildMayStart(0, false) && BuildMayStart(1, false) && !BuildMayStart(2, false));
+        SHELL_EXPECT(BuildMayStart(2, true) && BuildMayStart(5, true));
+        SHELL_EXPECT(SharedBuildJobs(14) == 7 && SharedBuildJobs(1) == 1 && SharedBuildJobs(0) == 1);
+        InstallProgress waiting;
+        waiting.steps.push_back({ "wait", "Waiting for another game to finish", 1000, 0 });
+        waiting.state = InstallProgress::State::Running;
+        InstallChecklist queued = MakeInstallChecklist(waiting, 2000);
+        SHELL_EXPECT(queued.rows.front().id == "wait" && queued.current == 0 &&
+                     queued.rows.front().title == "Waiting for another game to finish");
+        SHELL_EXPECT(std::none_of(empty.rows.begin(), empty.rows.end(), [](const auto& r) { return r.id == "wait"; }));
+        {
+            // A time left from the start, from each game's usual step times: SuperChargers with 7 compilers
+            // (a 16 GB PC with 12 threads) takes about 4 min, with 15 compilers about 2.
+            InstallProgress start = Feed({});
+            start.threads = 12;
+            start.jobs = 7;
+            const int64_t seven = MakeInstallChecklist(start, 1000, "superchargers").etaMs;
+            SHELL_EXPECT(seven > 150000 && seven < 320000);
+            start.threads = 16;
+            start.jobs = 15;
+            const int64_t fifteen = MakeInstallChecklist(start, 1000, "superchargers").etaMs;
+            SHELL_EXPECT(fifteen > 80000 && fifteen < seven * 3 / 5);
+            SHELL_EXPECT(MakeInstallChecklist(start, 1000, "giants").etaMs < fifteen);
+            // It counts down while a step that says nothing about the machine runs (the disc, the compiler
+            // download), and never reaches zero while steps are left.
+            InstallProgress disc = start;
+            disc.Apply("@step toolchain Preparing the compiler", 1000);
+            disc.Apply("@step disc Reading the disc", 2000);
+            disc.Apply("@progress 1 40", 3000);
+            const int64_t early = MakeInstallChecklist(disc, 5000, "trapteam").etaMs,
+                          later = MakeInstallChecklist(disc, 15000, "trapteam").etaMs,
+                          stuck = MakeInstallChecklist(disc, 600000, "trapteam").etaMs;
+            SHELL_EXPECT(early > later && later > stuck && stuck > 30000 && stuck < 120000);
+            // A rebuild of an installed game: most steps are up to date, so no time from the table.
+            start.rebuild = true;
+            SHELL_EXPECT(MakeInstallChecklist(start, 1000, "superchargers").etaMs == -1);
+            // Once steps that measure the machine have run, their pace scales the rest: a machine four times as
+            // slow as the table on the code and the shaders expects two to four times the table's compile.
+            InstallProgress slow = Feed({ { "@step toolchain Preparing the compiler", 1000 },
+                { "@step disc Reading the disc", 2000 }, { "@step recompile Translating the game code", 3000 },
+                { "@step shaders Translating the shaders", 15000 }, { "@step compile Compiling the game", 47000 } });
+            slow.threads = 16;
+            slow.jobs = 15;
+            const int64_t slowLeft = MakeInstallChecklist(slow, 47000, "superchargers").etaMs;
+            SHELL_EXPECT(slowLeft > 2 * 98000 && slowLeft < 4 * 98000);
+        }
 
-        // Each game's own shares: the compiler (skipped, so done) and the disc are
-        // most of Trap Team, a sliver of Giants (9 of 108).
+        // Each game's own shares: the compiler (skipped, so done) and the disc are a large part of Trap Team, a
+        // sliver of Giants. The compiler's time differs per system, so Giants is compared with Trap Team.
         InstallProgress read =
             Feed({ { "@step disc Reading the disc", 1000 }, { "@step recompile Translating the game code", 61000 } });
-        SHELL_EXPECT(MakeInstallChecklist(read, 62000, "trapteam").overall > 0.4f);
-        SHELL_EXPECT(MakeInstallChecklist(read, 62000, "giants").overall < 0.1f);
+        const float trapteamRead = MakeInstallChecklist(read, 62000, "trapteam").overall;
+        SHELL_EXPECT(
+            trapteamRead > 0.25f && MakeInstallChecklist(read, 62000, "giants").overall < trapteamRead - 0.25f);
 
         // Two steps done, the third running at a quarter: ticks with times, a
         // spinner, a bar, a time left.
@@ -79,16 +134,17 @@ namespace
         SHELL_EXPECT(list.rows[0].state == RowState::Done && list.rows[0].ms == 60000 && list.rows[1].ms == 30000);
         SHELL_EXPECT(list.rows[3].state == RowState::Waiting && list.rows[7].state == RowState::Waiting);
         SHELL_EXPECT(list.elapsedMs == 120000 && list.action == "ppc_recomp.12.cpp");
-        SHELL_EXPECT(list.overall > 0.08f && list.overall < 0.12f); // (8 + 2 + 6/4) of 104
-  // The current step: 30 s for a quarter, 90 s left of it; the rest at the
-  // measured pace (90 s for 6+2+2.5 weight).
+        SHELL_EXPECT(list.overall > 0.05f && list.overall < 0.35f); // the compiler, the disc, a quarter of the code
+        // The current step: 30 s for a quarter, 90 s left of it; the rest at the pace of that quarter, slower than
+        // the table.
         SHELL_EXPECT(list.etaMs > 90000 + 200000 && list.etaMs < 90000 + 900000);
         {
             // Four minutes on the disc, the rest of the install at a normal pace: no
             // estimate of hours, then or after.
             InstallProgress slow = Feed({ { "@step toolchain Preparing the compiler", 1000 },
                 { "@step disc Reading the disc", 2000 }, { "@progress 1 40", 60000 } });
-            SHELL_EXPECT(MakeInstallChecklist(slow, 120000).etaMs == -1);
+            const int64_t onDisc = MakeInstallChecklist(slow, 120000).etaMs;
+            SHELL_EXPECT(onDisc > 0 && onDisc < 600000);
             InstallProgress after = Feed({ { "@step toolchain Preparing the compiler", 1000 },
                 { "@step disc Reading the disc", 2000 }, { "@step recompile Translating the game code", 240000 },
                 { "@step shaders Translating the shaders", 245000 }, { "@progress 20 40", 275000 } });
@@ -104,7 +160,7 @@ namespace
         // A new step: its bar starts again, the time left waits for its progress.
         progress.Apply("@step shaders Translating the shaders", 130000);
         list = MakeInstallChecklist(progress, 131000);
-        SHELL_EXPECT(list.current == 3 && list.rows[3].fraction < 0 && list.etaMs == -1 && list.action == "Working");
+        SHELL_EXPECT(list.current == 3 && list.rows[3].fraction < 0 && list.etaMs > 0 && list.action == "Working");
 
         // After the movie shaders, the second pass is "Finishing", whose time adds
         // up.
@@ -136,6 +192,17 @@ namespace
         list = MakeInstallChecklist(failed, 3000);
         SHELL_EXPECT(list.rows[0].state == RowState::Done && list.rows[4].state == RowState::Failed);
         SHELL_EXPECT(InstallFailureHeadline(list, failed) == "Something went wrong while compiling the game.");
+        // The compiler's download runs beside the disc steps, so its failure comes in the compile step.
+        for (const char* error :
+            { "@error could not download the compiler (llvm-mingw 20260922): check the internet connection",
+                "@error the downloaded compiler does not match its SHA-256 (00); it was deleted, try again" })
+        {
+            failed = Feed({ { "@step compile Compiling the game", 1000 }, { error, 2000 } });
+            failed.state = InstallProgress::State::Failed;
+            list = MakeInstallChecklist(failed, 3000);
+            SHELL_EXPECT(
+                InstallFailureHeadline(list, failed) == "Couldn't download the compiler. Check your connection.");
+        }
         // macOS, Xcode 26: the Metal shader compiler to download, its own headline (issue #67).
         failed = Feed({ { "@step toolchain Preparing the compiler", 1000 },
             { "@error the Metal shader compiler is missing: run xcodebuild -downloadComponent MetalToolchain (Xcode "
@@ -290,17 +357,86 @@ namespace
 
 namespace
 {
+    // The launcher's side of --portal-toys: the lines, then a session with the test binary as the runtime.
+    void PortalToysChecks()
+    {
+        portaltoys::State state;
+        SHELL_EXPECT(!portaltoys::Apply("[portal] hid: opened", state));
+        SHELL_EXPECT(portaltoys::Apply("{\"portal\":\"hid\"}", state) && state.portal == "hid");
+        const std::string ones(2048, 'f');
+        SHELL_EXPECT(portaltoys::Apply("{\"placed\":3,\"data\":\"" + ones + "\"}", state));
+        SHELL_EXPECT(portaltoys::Apply("{\"unreadable\":1}", state));
+        SHELL_EXPECT(state.toys.size() == 2 && state.toys[0].slot == 1 && state.toys[0].unreadable &&
+                     state.toys[1].slot == 3 && state.toys[1].data[1023] == 0xFF);
+        SHELL_EXPECT(!portaltoys::Apply("{\"placed\":4,\"data\":\"00\"}", state)); // cut short: not a toy
+        SHELL_EXPECT(portaltoys::Apply("{\"wrote\":3,\"ok\":false}", state));
+        SHELL_EXPECT(state.written.size() == 1 && !state.written[0].ok && !state.written[0].known);
+        SHELL_EXPECT(portaltoys::Apply("{\"lifted\":3}", state) && state.toys.size() == 1);
+        portaltoys::State old;
+        SHELL_EXPECT(portaltoys::Apply("{\"error\":\"no portal transport\"}", old) && old.failed);
+        FigureData image{};
+        image[5] = 0xAB;
+        const std::string command = portaltoys::WriteCommand(7, image);
+        SHELL_EXPECT(command.starts_with("write 7 0000000000ab00") && command.size() == 8 + 2048 + 1);
+
+        auto runtime = std::filesystem::path(SDL_GetBasePath()) / "ArkeyanLauncherTest";
+#if defined(_WIN32)
+        runtime += ".exe";
+#endif
+        TestSetEnv("ARKEYAN_FAKE_PORTAL_TOYS", "1");
+        portaltoys::Client client;
+        SHELL_EXPECT(client.Start(runtime.string()));
+        auto wait = [&](auto done) {
+            for (int i = 0; i < 500 && !done(); i++)
+                SDL_Delay(10);
+            return done();
+        };
+        SHELL_EXPECT(wait([&] { return client.Current().toys.size() == 1; }));
+        SHELL_EXPECT(client.Current().portal == "fake" && client.Current().toys[0].slot == 2);
+        SHELL_EXPECT(client.Write(2, image));
+        std::vector<portaltoys::Written> written;
+        SHELL_EXPECT(wait([&] {
+            for (const portaltoys::Written& w : client.TakeWritten())
+                written.push_back(w);
+            return !written.empty();
+        }));
+        SHELL_EXPECT(written.size() == 1 && written[0].ok && written[0].known && written[0].data == image);
+        SHELL_EXPECT(client.Current().toys[0].data == image);
+        client.Stop();
+        SHELL_EXPECT(!client.Running() && client.Current().toys.empty());
+        TestUnsetEnv("ARKEYAN_FAKE_PORTAL_TOYS");
+
+        // The forge's portal code built into the launcher: a fake real portal holding one toy, read whole.
+        const auto dump =
+            std::filesystem::temp_directory_path() / ("portal-toys-" + std::to_string(SDL_GetTicksNS()) + ".sky");
+        const FigureData spyro = figures::CreateFigure(16, 0);
+        SHELL_EXPECT(SDL_SaveFile(dump.string().c_str(), spyro.data(), spyro.size()));
+        TestSetEnv("ARKEYAN_TEST_PORTAL_TOYS", "1");
+        TestSetEnv("ARKEYAN_PORTAL", "fake-real");
+        TestSetEnv("ARKEYAN_PORTAL_FAKE_REAL", dump.string().c_str());
+        SHELL_EXPECT(client.Start(runtime.string()));
+        SHELL_EXPECT(wait([&] { return client.Current().toys.size() == 1; }));
+        SHELL_EXPECT(client.Current().toys.size() == 1 && client.Current().toys[0].data == spyro);
+        client.Stop();
+        TestUnsetEnv("ARKEYAN_PORTAL");
+        TestUnsetEnv("ARKEYAN_PORTAL_FAKE_REAL");
+        TestUnsetEnv("ARKEYAN_TEST_PORTAL_TOYS");
+        std::error_code removed;
+        std::filesystem::remove(dump, removed);
+    }
+
     void GameRunChecks(const std::filesystem::path& scratch)
     {
+        PortalToysChecks();
         {
             auto runtime = std::filesystem::path(SDL_GetBasePath()) / "ArkeyanLauncherTest";
 #if defined(_WIN32)
             runtime += ".exe";
 #endif
-            TestSetEnv("SKY_FAKE_PROBE_CLOSED_OUTPUT", "1");
+            TestSetEnv("ARKEYAN_FAKE_PROBE_CLOSED_OUTPUT", "1");
             const auto result = RunPortalProbe(runtime.string(), 20);
             SHELL_EXPECT(!result.ran && result.error.find("too long") != std::string::npos);
-            TestUnsetEnv("SKY_FAKE_PROBE_CLOSED_OUTPUT");
+            TestUnsetEnv("ARKEYAN_FAKE_PROBE_CLOSED_OUTPUT");
         }
         PortalProbeResult none = ParsePortalProbe("{\"done\":true,\"count\":0}\n");
         SHELL_EXPECT(none.ran && none.portals.empty() && none.error.empty());
@@ -491,7 +627,7 @@ namespace
         SHELL_EXPECT(PortalStatusText(entry).starts_with("This portal is on another driver (WinUSB, libusbK...)."));
         entry.status = "error: an Xbox portal (driver xusb22): Arkeyan reaches Xbox "
                        "portals through libusb-1.0, which Windows does not have "
-                       "(SKY_LIBUSB)";
+                       "(ARKEYAN_LIBUSB)";
         SHELL_EXPECT(PortalStatusText(entry) == "Xbox portals need libusb-1.0, which Windows doesn't have.");
         // 0.9.6: Xbox 360 portals need WinUSB once; the Xbox One portal goes
         // through Windows' own Xbox driver.
@@ -501,7 +637,7 @@ namespace
         SHELL_EXPECT(PortalStatusText(entry) == "This Xbox 360 portal needs Windows' WinUSB driver, set once: "
                                                 "see the README.");
         entry.status = "error: an Xbox 360 portal on the libusbK driver, which only "
-                       "libusb-1.0.dll opens (SKY_LIBUSB): use WinUSB instead, ...";
+                       "libusb-1.0.dll opens (ARKEYAN_LIBUSB): use WinUSB instead, ...";
         SHELL_EXPECT(PortalStatusText(entry) == "This Xbox portal's driver can't be used: it needs WinUSB.");
         entry.status = "error: Windows handed the portal to no program within 3 s "
                        "(Windows.Gaming.Input.Custom)";
@@ -543,7 +679,7 @@ namespace
                 PortalStatusText(moved).find("In the first command's list, find the libusbK driver's "
                                              "oemNN.inf and put its name in the second.") != std::string::npos);
             SHELL_EXPECT(PortalDriverCommands(moved).find("delete-driver oemNN.inf") != std::string::npos);
-            // Other reasons have no commands; none of the texts names SKY_LIBUSB.
+            // Other reasons have no commands; none of the texts names ARKEYAN_LIBUSB.
             SHELL_EXPECT(PortalDriverCommands(entry).empty());
             moved.status = "error: an Xbox 360 portal on the libusbK driver, which "
                            "Arkeyan cannot open (it opens WinUSB devices): use WinUSB "
@@ -591,12 +727,16 @@ namespace
         closed.portals.push_back({ "hid", "1430", "0150", "Portal", true, "ok" });
         SHELL_EXPECT(PortalVerdict("auto", closed, usable) == "Real portal: the game will use it." && usable);
 
+        // macOS's clipboard takes nothing from a text with one byte that is not UTF-8 (#474).
+        SHELL_EXPECT(ValidUtf8(std::string("caf\xE9 \xC3\xA9t\xC3\xA9\0!\xE2\x82", 14)) ==
+                     "caf\xEF\xBF\xBD \xC3\xA9t\xC3\xA9!\xEF\xBF\xBD\xEF\xBF\xBD");
+
 #if !defined(_WIN32)
         // A stand-in runtime: a shell script that prints, then exits with a code, or
         // answers --portal-probe.
         std::filesystem::path logs = scratch / "logs";
         std::filesystem::create_directories(logs);
-        TestSetEnv("SKY_LAUNCHER_LOG_DIR", logs.string().c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_LOG_DIR", logs.string().c_str());
         std::filesystem::path script = scratch / "fake_runtime.sh";
         std::ofstream(script) << "#!/bin/sh\nif [ \"$1\" = --portal-probe ]; then echo "
                                  "'{\"kind\":\"hid\",\"vid\":\"1430\",\"pid\":\"0150\","
@@ -610,13 +750,13 @@ namespace
         SHELL_EXPECT(capture.find("out line") != std::string::npos && capture.find("err line") != std::string::npos);
         SHELL_EXPECT(capture.find("exit code 3") != std::string::npos);
         RunGame(script.string(), "disc.iso");
-        SHELL_EXPECT(std::filesystem::exists(logs / "skylauncher-game.prev.log"));
+        SHELL_EXPECT(std::filesystem::exists(logs / "arkeyan-game.prev.log"));
         // A game built by an older kit, started outside the launcher, writes
         // SSARecomp.log: it is read in place.
         // Just played: the capture is the copy, under one heading.
         std::string text = GameLogText();
         SHELL_EXPECT(text.starts_with("===== Game log: ") &&
-                     text.find(", skylauncher-game.log =====\n") != std::string::npos &&
+                     text.find(", arkeyan-game.log =====\n") != std::string::npos &&
                      text.find("out line") != std::string::npos);
         std::filesystem::last_write_time(
             logs / CaptureLogName, std::filesystem::file_time_type::clock::now() - std::chrono::hours(1));
@@ -630,8 +770,7 @@ namespace
         SHELL_EXPECT(text.find("SSARecomp.log") == std::string::npos &&
                      std::filesystem::exists(logs / runtime_names::LegacyLog));
         // One copy of a run: never the capture beside it.
-        SHELL_EXPECT(
-            text.find("skylauncher-game.log") == std::string::npos && text.find("out line") == std::string::npos);
+        SHELL_EXPECT(text.find("arkeyan-game.log") == std::string::npos && text.find("out line") == std::string::npos);
         PortalProbeResult probe = RunPortalProbe(script.string());
         SHELL_EXPECT(probe.ran && probe.portals.size() == 1 && probe.portals[0].product == "Fake");
         SHELL_EXPECT(!RunGame((scratch / "nowhere").string(), "x").started);
@@ -640,7 +779,7 @@ namespace
         std::ofstream(logs / "big.log") << "aaaa\nbbbb\ncccc\n";
         SHELL_EXPECT(
             ReadLogTail(logs / "big.log", 7) == "cccc\n" && ReadLogTail(logs / "big.log", 100) == "aaaa\nbbbb\ncccc\n");
-        TestUnsetEnv("SKY_LAUNCHER_LOG_DIR");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_LOG_DIR");
 #endif
         printf("Game run: capture of stdout and stderr, exit code, logs text and "
                "portal probe checked\n");
@@ -657,7 +796,7 @@ namespace
         namespace fs = std::filesystem;
         const fs::path root = scratch / "session";
         fs::create_directories(root / "logs");
-        TestSetEnv("SKY_LAUNCHER_LOG_DIR", (root / "logs").string().c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_LOG_DIR", (root / "logs").string().c_str());
         auto script = [&](const char* name, const std::string& body) {
             const fs::path path = root / name;
             std::ofstream(path) << "#!/bin/sh\n" << body;
@@ -674,8 +813,8 @@ namespace
         std::map<std::string, bool> marked; // the games' markers, as this test sets them
         GameSession session({ "ssa", "giants" }, [&](const std::string& game) { return marked[game]; });
         GameLaunch launch;
-        launch.runtime = script("quits.sh", "echo \"language $SKY_LANGUAGE\"\nsleep 1\nexit 0\n");
-        launch.variables = { { "SKY_LANGUAGE", "fr" } };
+        launch.runtime = script("quits.sh", "echo \"language $ARKEYAN_LANGUAGE\"\nsleep 1\nexit 0\n");
+        launch.variables = { { "ARKEYAN_LANGUAGE", "fr" } };
         std::string error;
         SHELL_EXPECT(session.Running().empty() && session.Start("ssa", launch, "disc.iso", error));
         SHELL_EXPECT(session.Running() == "ssa" && session.Ours());
@@ -731,7 +870,7 @@ namespace
         SHELL_EXPECT(!second.Start("ssa", launch, "disc.iso", error));
         ended = waitEnd(second);
         SHELL_EXPECT(ended && ended->game == "ssa" && !ended->ours && second.Running().empty());
-        TestUnsetEnv("SKY_LAUNCHER_LOG_DIR");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_LOG_DIR");
         printf("One game at a time: start, refusals, exit codes, markers and a "
                "launcher restarted while its game runs checked\n");
 #else
@@ -938,25 +1077,37 @@ namespace
         }
 
         // JSON and the release answer.
-        JsonValue value;
-        SHELL_EXPECT(ParseJson("{\"a\":[1,2.5e1,\"x\\u00e9\\ud83d\\ude00\",true,null],\"b\":{}}", value) &&
-                     value["a"][1].number == 25 && value["a"][2].Str() == "x\xC3\xA9\xF0\x9F\x98\x80" &&
-                     value["a"][3].boolean && value["a"][9]["x"].Str().empty());
         std::string error;
-        SHELL_EXPECT(!ParseJson("{\"a\":", value, &error) && !error.empty());
-        SHELL_EXPECT(!ParseJson("[1] 2", value) && !ParseJson(std::string(200, '['), value));
+        collection::Json value;
+        SHELL_EXPECT(
+            collection::Json::Parse("{\"a\":[1,2.5e1,\"x\\u00e9\\ud83d\\ude00\",true,null],\"b\":{}}", value, error) &&
+            value["a"].Items()[1].AsNumber() == 25 && value["a"].Items()[2].AsString() == "x\xC3\xA9\xF0\x9F\x98\x80" &&
+            value["a"].Items()[3].AsBool() && value["b"]["x"]["name"].AsString().empty() &&
+            value["missing"]["assets"].Items().empty());
+        SHELL_EXPECT(!collection::Json::Parse("{\"a\":", value, error) && !error.empty());
+        SHELL_EXPECT(!collection::Json::Parse("[1] 2", value, error) &&
+                     !collection::Json::Parse(std::string(200, '['), value, error));
         ReleaseInfo release;
         SHELL_EXPECT(
             !ParseRelease("<html>rate limited</html>", release, &error) && error.find("JSON") != std::string::npos);
-        // Assets only from the repository owner's GitHub release downloads (a renamed
-        // repository still matches).
-        if (LauncherEnv("SKY_LAUNCHER_UPDATE_URL") == nullptr)
+        // Assets only from the configured repository's GitHub release downloads (its old
+        // name still matches the new one).
+        if (LauncherEnv("ARKEYAN_LAUNCHER_UPDATE_URL") == nullptr)
         {
             SHELL_EXPECT(TrustedAssetUrl("https://github.com/mflr0/Arkeyan-Launcher/"
                                          "releases/download/v0.8.0/SHA256SUMS",
                 "mflr0/Arkeyan-Launcher"));
             SHELL_EXPECT(TrustedAssetUrl("https://github.com/mflr0/Arkeyan-Launcher/"
                                          "releases/download/v0.8.0/a.zip",
+                "mflr0/Skylauncher"));
+            SHELL_EXPECT(!TrustedAssetUrl("https://github.com/mflr0/Other-Project/"
+                                          "releases/download/v1/a.zip",
+                "mflr0/Arkeyan-Launcher"));
+            SHELL_EXPECT(!TrustedAssetUrl("https://github.com/mflr0/Arkeyan-Launcher-fork/"
+                                          "releases/download/v1/a.zip",
+                "mflr0/Arkeyan-Launcher"));
+            SHELL_EXPECT(!TrustedAssetUrl("https://github.com/mflr0/Other-Project/"
+                                          "releases/download/v1/a.zip",
                 "mflr0/Skylauncher"));
             SHELL_EXPECT(!TrustedAssetUrl("https://github.com/someone/Arkeyan-Launcher/"
                                           "releases/download/v0.8.0/a.zip",
@@ -999,10 +1150,104 @@ namespace
                      KitAssetName() == "skylanders-kit-linux-x64.zip");
 #endif
 
+        // Android's file picker answers with document URIs: those of the device's storage, an SD card and a download's
+        // "raw:" id name a path; Recent's media ids and other apps' do not.
+        {
+            using androidapp::PathFromDocumentUri;
+            SHELL_EXPECT(PathFromDocumentUri(
+                             "content://com.android.externalstorage.documents/document/"
+                             "primary%3ADownload%2FSpyro%20Disc.iso") == "/storage/emulated/0/Download/Spyro Disc.iso");
+            SHELL_EXPECT(PathFromDocumentUri(
+                             "content://com.android.externalstorage.documents/tree/1A2B-3C4D%3AGames/"
+                             "document/1A2B-3C4D%3AGames%2Fgiants.iso") == "/storage/1A2B-3C4D/Games/giants.iso");
+            SHELL_EXPECT(PathFromDocumentUri("content://com.android.providers.downloads.documents/document/"
+                                             "raw%3A%2Fstorage%2Femulated%2F0%2FDownload%2Fssa.iso") ==
+                         "/storage/emulated/0/Download/ssa.iso");
+            SHELL_EXPECT(
+                PathFromDocumentUri("content://com.android.providers.downloads.documents/document/msf%3A42").empty() &&
+                PathFromDocumentUri("content://com.android.providers.downloads.documents/document/1234").empty());
+            SHELL_EXPECT(
+                PathFromDocumentUri("content://com.android.providers.media.documents/document/document%3A99").empty());
+            SHELL_EXPECT(
+                PathFromDocumentUri("content://com.android.externalstorage.documents/document/no-colon").empty());
+            SHELL_EXPECT(PathFromDocumentUri("file:///sdcard/a%20b.iso") == "/sdcard/a b.iso" &&
+                         PathFromDocumentUri("/sdcard/x.iso") == "/sdcard/x.iso");
+
+            // The other way, for the Files app's folder view: only the shared storage has a document ID.
+            using androidapp::DocumentIdFromPath;
+            SHELL_EXPECT(DocumentIdFromPath("/storage/emulated/0/Arkeyan/logs") == "primary:Arkeyan/logs" &&
+                         DocumentIdFromPath("/sdcard/Arkeyan/logs/") == "primary:Arkeyan/logs" &&
+                         DocumentIdFromPath("/sdcard") == "primary:" &&
+                         DocumentIdFromPath("/storage/1A2B-3C4D/Games") == "1A2B-3C4D:Games");
+            SHELL_EXPECT(DocumentIdFromPath("/data/user/0/org.arkeyan.launcher/files/Arkeyan").empty() &&
+                         DocumentIdFromPath("/sdcardx/a").empty() &&
+                         DocumentIdFromPath("/storage/emulated/10/a").empty() &&
+                         DocumentIdFromPath("/storage/self/primary/a").empty());
+        }
+
+        // Android: Arkeyan-Builder's @run-game request (movies/run.txt), the game the launcher installs and starts.
+        {
+            const androidapp::GameStart start = androidapp::ParseGameStart(
+                "apk /w/out/a b.apk\npackage org.arkeyan.game.ssa\nargument /sdcard/Arkeyan/disc.iso\r\n"
+                "environment ARKEYAN_HEADLESS=1\nenvironment ARKEYAN_PRESS=\nunknown x\nexit_file "
+                "/w/movies/exited.txt\n");
+            SHELL_EXPECT(start.apk == "/w/out/a b.apk" && start.package == "org.arkeyan.game.ssa" &&
+                         (start.arguments == std::vector<std::string>{ "/sdcard/Arkeyan/disc.iso" }) &&
+                         (start.environment == std::vector<std::string>{ "ARKEYAN_HEADLESS=1", "ARKEYAN_PRESS=" }) &&
+                         start.exitFile == "/w/movies/exited.txt");
+            SHELL_EXPECT(androidapp::ParseGameStart("apk x.apk\nexit_file e\n").package.empty());
+            SHELL_EXPECT(androidapp::ParseGameStart("package p\nexit_file e\n").package.empty());
+        }
+
+        // ARKEYAN_LAUNCHER_UPDATE_URL is only ever a local fake release (file://): a remote or empty one is ignored with a
+        // log line, and the GitHub addresses and checks stay. Plain http is never downloaded.
+        {
+            std::string logged;
+            SDL_LogOutputFunction previousLog = nullptr;
+            void* previousLogData = nullptr;
+            SDL_GetLogOutputFunction(&previousLog, &previousLogData);
+            SDL_SetLogOutputFunction(
+                [](void* data, int, SDL_LogPriority, const char* message) {
+                    *static_cast<std::string*>(data) += std::string(message) + "\n";
+                },
+                &logged);
+            const std::string repo = "mflr0/Arkeyan-Launcher";
+            const std::string githubAsset = "https://github.com/" + repo + "/releases/download/v1/a.zip";
+            const std::string localRelease = FileUrl(updates / "r1" / "latest.json");
+            ReleaseInfo local;
+            SHELL_EXPECT(ParseRelease(ReadBytes(updates / "r1" / "latest.json"), local));
+            for (const char* ignored : { "https://example.test/latest.json", "http://example.test/latest.json", "" })
+            {
+                TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", ignored);
+                std::string why;
+                SHELL_EXPECT(LatestReleaseUrl(repo) == "https://api.github.com/repos/" + repo + "/releases/latest" &&
+                             TrustedAssetUrl(githubAsset, repo) &&
+                             !TrustedAssetUrl(FileUrl(updates / "r1" / "ArkeyanLauncher.exe"), repo));
+                SHELL_EXPECT(
+                    DownloadVerified(local, "ArkeyanLauncher.exe", updates / "ignored", {}, nullptr, why).empty() &&
+                    why.find("outside") != std::string::npos);
+                SHELL_EXPECT(!HttpDownload("http://example.test/x", updates / "ignored" / "x").ok &&
+                             !HttpDownload(localRelease, updates / "ignored" / "y").ok &&
+                             !std::filesystem::exists(updates / "ignored" / "y"));
+            }
+            SHELL_EXPECT(
+                logged.find("[update] ignored update URL override (only file:// is allowed)") != std::string::npos);
+            TestUnsetEnv("ARKEYAN_LAUNCHER_UPDATE_URL");
+            SHELL_EXPECT(!HttpDownload("http://example.test/x", updates / "ignored" / "x").ok);
+            // Honoured: the local release's own files only, never a remote asset it names.
+            TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", localRelease.c_str());
+            SHELL_EXPECT(LatestReleaseUrl(repo) == localRelease && !TrustedAssetUrl(githubAsset, repo) &&
+                         TrustedAssetUrl(FileUrl(updates / "r1" / "ArkeyanLauncher.exe"), repo) &&
+                         !HttpDownload("http://example.test/x", updates / "ignored" / "x").ok);
+            SHELL_EXPECT(logged.find("[update] test releases from " + localRelease) != std::string::npos);
+            SDL_SetLogOutputFunction(previousLog, previousLogData);
+            TestUnsetEnv("ARKEYAN_LAUNCHER_UPDATE_URL");
+        }
+
         // Downloads: good, damaged, and a release without SHA256SUMS. Local releases
         // (file://) are the tests' own: allowed as the update tests allow them,
-        // through SKY_LAUNCHER_UPDATE_URL.
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "r1" / "latest.json").c_str());
+        // through ARKEYAN_LAUNCHER_UPDATE_URL.
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "r1" / "latest.json").c_str());
         std::string downloadError;
         auto file = DownloadVerified(release, "ArkeyanLauncher.exe", updates / "got", {}, nullptr, downloadError);
         SHELL_EXPECT(!file.empty() && ReadBytes(file) == "exe bytes" &&
@@ -1027,7 +1272,27 @@ namespace
                      !std::filesystem::exists(updates / "got-line" / "ArkeyanLauncher.exe"));
         HttpResult missing = HttpDownload(FileUrl(updates / "nowhere.bin"), updates / "got4" / "x");
         SHELL_EXPECT(!missing.ok && !missing.error.empty() && !std::filesystem::exists(updates / "got4" / "x.part"));
-        SHELL_EXPECT(!HttpDownload("http://example.test/x", updates / "got4" / "y").ok); // never plain http
+        // A transfer cut after its first bytes fails as a download, not as a damaged file once the checksum runs (https:
+        // plain http is refused before any connection).
+        toyboxsocket::Startup();
+        int port = 0;
+        toyboxsocket::Handle listener = toyboxsocket::Listen(port);
+        std::thread server([&] {
+            if (toyboxsocket::Wait(&listener, 1, 10000) == 0)
+                return;
+            toyboxsocket::Handle client = toyboxsocket::Accept(listener);
+            char request[2048];
+            toyboxsocket::Receive(client, request, sizeof(request));
+            toyboxsocket::Send(client, "HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\nten bytes!");
+            toyboxsocket::Close(client);
+        });
+        HttpResult cut =
+            HttpDownload("https://127.0.0.1:" + std::to_string(port) + "/cut.bin", updates / "got4" / "cut");
+        server.join();
+        toyboxsocket::Close(listener);
+        SHELL_EXPECT(listener != toyboxsocket::Invalid && !cut.ok && cut.error.find("failed") != std::string::npos &&
+                     !std::filesystem::exists(updates / "got4" / "cut") &&
+                     !std::filesystem::exists(updates / "got4" / "cut.part"));
 
         DownloadHashChecks(updates);
 
@@ -1042,6 +1307,16 @@ namespace
             !ReplaceInPlace(app, updates / "swap" / "absent", error) && ReadBytes(app) == "new" && !error.empty());
         CleanupOldUpdate(app);
         SHELL_EXPECT(!std::filesystem::exists(app.string() + ".old") && ReadBytes(app) == "new");
+
+        // An update stopped between the two moves leaves only the .old: the next start puts it
+        // back instead of deleting it, and the next update keeps it as its backup.
+        std::filesystem::rename(app, app.string() + ".old");
+        CleanupOldUpdate(app);
+        SHELL_EXPECT(ReadBytes(app) == "new" && !std::filesystem::exists(app.string() + ".old"));
+        std::filesystem::rename(app, app.string() + ".old");
+        WriteBytes(updates / "swap" / "newer", "newer");
+        SHELL_EXPECT(ReplaceInPlace(app, updates / "swap" / "newer", error) && ReadBytes(app) == "newer" &&
+                     ReadBytes(app.string() + ".old") == "new");
 
         // Bundles and kits are directory trees: rollback preserves nested contents,
         // then permits a retry.
@@ -1101,6 +1376,40 @@ namespace
         WriteBytes(updates / "outside" / "keep.txt", "original");
         SHELL_EXPECT(!ExtractZip(zip, updates / "linked-unzip", error));
         SHELL_EXPECT(ReadBytes(updates / "outside" / "keep.txt") == "original");
+        // A zip past its budget (entries, one size, the sum, names one file apart by case) or the free space is
+        // refused before anything is written. The sizes are declared only: miniz stores a 1-byte stand-in.
+        const auto budgetZip = [&](const std::vector<std::pair<std::string, uint64_t>>& entries) {
+            mz_zip_archive archive{};
+            void* data = nullptr;
+            size_t size = 0;
+            mz_zip_writer_init_heap(&archive, 0, 0);
+            for (const auto& [name, bytes] : entries)
+                mz_zip_writer_add_mem_ex(&archive, name.c_str(), bytes ? "x" : nullptr, bytes ? 1 : 0, nullptr, 0,
+                    bytes ? MZ_ZIP_FLAG_COMPRESSED_DATA : 0, bytes, 0);
+            mz_zip_writer_finalize_heap_archive(&archive, &data, &size);
+            WriteBytes(zip, std::string(static_cast<const char*>(data), size));
+            mz_zip_writer_end(&archive);
+        };
+        std::vector<std::pair<std::string, uint64_t>> many;
+        for (int i = 0; i <= 20000; i++)
+            many.push_back({ "e" + std::to_string(i), 0 });
+        budgetZip(many);
+        SHELL_EXPECT(!ExtractZip(zip, updates / "budget", error) && error.find("damaged") != std::string::npos &&
+                     !std::filesystem::exists(updates / "budget"));
+        budgetZip({ { "big", (1ull << 30) + 1 } });
+        SHELL_EXPECT(!ExtractZip(zip, updates / "budget", error) && !std::filesystem::exists(updates / "budget"));
+        budgetZip({ { "a", 1ull << 30 }, { "b", 1ull << 30 }, { "c", 1ull << 30 }, { "d", 1ull << 30 }, { "e", 1 } });
+        SHELL_EXPECT(!ExtractZip(zip, updates / "budget", error) && !std::filesystem::exists(updates / "budget"));
+        MakeZip(zip, { { "Kit/A.txt", "first" }, { "Kit/a.txt", "second" } });
+        SHELL_EXPECT(!ExtractZip(zip, updates / "budget", error) && error.find("damaged") != std::string::npos &&
+                     !std::filesystem::exists(updates / "budget"));
+        MakeZip(zip, { { "Kit/", "" }, { "kit/", "" } });
+        SHELL_EXPECT(!ExtractZip(zip, updates / "budget", error) && !std::filesystem::exists(updates / "budget"));
+        MakeZip(zip, { { "Kit/a.txt", "abc" } });
+        SHELL_EXPECT(!ExtractZip(zip, updates / "budget", error, 2) && error.find("space") != std::string::npos &&
+                     !std::filesystem::exists(updates / "budget"));
+        SHELL_EXPECT(
+            ExtractZip(zip, updates / "budget", error, 3) && ReadBytes(updates / "budget" / "Kit" / "a.txt") == "abc");
         MakeZip(zip, { { "SSABuild", "first install" }, { "SSABuild.exe", "first install" } });
         SHELL_EXPECT(InstallKitZip(zip, updates / "fresh" / "ssa-kit", error) &&
                      ReadBytes(updates / "fresh" / "ssa-kit" / "SSABuild") == "first install");
@@ -1143,8 +1452,8 @@ namespace
 
         // The manager: a check against the fake latest.json, then the kit update from
         // it.
-        TestSetEnv("SKY_LAUNCHER_DATA", (updates / "data").string().c_str());
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "r1" / "latest.json").c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_DATA", (updates / "data").string().c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "r1" / "latest.json").c_str());
         UpdateManager manager;
         UpdateManager::Settings settings;
         manager.Check(settings);
@@ -1153,13 +1462,13 @@ namespace
         SHELL_EXPECT(state.checked && state.launcherNewer && state.launcher.tag == "v99.0.0" && state.games.empty() &&
                      state.phase == UpdateManager::Phase::Idle);
         MakeRelease(updates / "r4", "v0.0.1", { { "ArkeyanLauncher.exe", "x" } }, {});
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "r4" / "latest.json").c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "r4" / "latest.json").c_str());
         manager.Check(settings);
         WaitFor(manager);
         SHELL_EXPECT(manager.Snapshot().checked &&
                      manager.Snapshot().launcherNewer == IsBetaVersion(LauncherVersion()) &&
                      manager.Snapshot().downgrade == IsBetaVersion(LauncherVersion()));
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "none.json").c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "none.json").c_str());
         manager.Check(settings);
         WaitFor(manager);
         SHELL_EXPECT(!manager.Snapshot().checked && !manager.Snapshot().checkError.empty());
@@ -1170,7 +1479,7 @@ namespace
         ParseGamesLineChecks();
         const std::string withLine = "Notes.\n\n<!-- games: ssa=0.9.0 giants=0.8.2 x=? -->";
         MakeRelease(updates / "r5", "v2.0.0", { { "ArkeyanLauncher.exe", "x" } }, {}, true, withLine);
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "r5" / "latest.json").c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "r5" / "latest.json").c_str());
         settings.kitRepo = "someone/kit";
         manager.Check(settings);
         WaitFor(manager);
@@ -1178,7 +1487,7 @@ namespace
         SHELL_EXPECT(state.checked && state.games.size() == 2 && state.games[1].id == "giants" &&
                      state.games[1].version == "0.8.2" && state.games[1].kit == "v2.0.0");
         MakeRelease(updates / "r5c", "v2.0.0", { { "ArkeyanLauncher.exe", "x" } }, {});
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "r5c" / "latest.json").c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "r5c" / "latest.json").c_str());
         manager.Check(settings);
         WaitFor(manager);
         SHELL_EXPECT(manager.Snapshot().checked && manager.Snapshot().games.empty()); // a body without the line
@@ -1199,7 +1508,7 @@ namespace
             "[" + releaseJson("draft", "v99.2.0", false, true, "") + "," +
                 releaseJson("b2", "v99.1.0b2", true, false, "") + "," +
                 releaseJson("b10", "v99.1.0b10", true, false, "<!-- games: ssa=9.1.0 -->") + "," + finalJson + "]");
-        TestSetEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "list" / "latest.json").c_str());
+        TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "list" / "latest.json").c_str());
         settings.kitRepo = settings.repo;
         manager.Check(settings);
         WaitFor(manager);
@@ -1229,7 +1538,7 @@ namespace
         // The kit download INSTALL starts with: the release of this launcher's tag,
         // else the latest, verified, then found.
         auto setEnv = [](const char* name, const std::string& value) { TestSetEnv(name, value.c_str()); };
-        TestUnsetEnv("SKY_LAUNCHER_KIT");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_KIT");
         std::string launcherTag = "v" + LauncherVersion();
         std::string dlZip = MakeZip(updates / "dl" / KitAssetName(),
             { { "ssa-kit/", "" }, { "ssa-kit/SSABuild", "dl kit" }, { "ssa-kit/SSABuild.exe", "dl kit" },
@@ -1239,7 +1548,7 @@ namespace
         std::filesystem::copy_file(updates / "dl" / "latest.json", updates / "dl-other" / (launcherTag + ".json"));
         MakeRelease(
             updates / "dl-other", "v77.0.0", { { KitAssetName(), "wrong zip" } }, {}); // the latest: must not be used
-        setEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-other" / "latest.json"));
+        setEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-other" / "latest.json"));
         std::string kitError, kitTag;
         uint64_t lastBytes = 0;
         std::filesystem::path kitDir = DownloadKit(
@@ -1251,6 +1560,12 @@ namespace
                      !std::filesystem::exists(DownloadedKitsFolder() / ".download"));
         auto found = FindInstallKit({});
         SHELL_EXPECT(found && found->folder == kitDir && found->version == "b9");
+        // A work folder left by a cut-short kit install is never a kit, however its name reads.
+        WriteBytes(DownloadedKitsFolder() / "v99.0.0.old" / "SSABuild", "leftover");
+        WriteBytes(DownloadedKitsFolder() / "v99.0.0.old" / "SSABuild.exe", "leftover");
+        found = FindInstallKit({});
+        SHELL_EXPECT(found && found->folder == kitDir);
+        std::filesystem::remove_all(DownloadedKitsFolder() / "v99.0.0.old");
         // A newer downloaded kit wins, whatever the folder dates are.
         WriteBytes(DownloadedKitsFolder() / "v0.10.0" / "SSABuild", "newer");
         WriteBytes(DownloadedKitsFolder() / "v0.10.0" / "SSABuild.exe", "newer");
@@ -1261,28 +1576,28 @@ namespace
         std::string latestZip = MakeZip(
             updates / "dl-latest" / KitAssetName(), { { "SSABuild", "latest kit" }, { "SSABuild.exe", "latest kit" } });
         MakeRelease(updates / "dl-latest", "v77.0.0", { { KitAssetName(), latestZip } }, {});
-        setEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-latest" / "latest.json"));
+        setEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-latest" / "latest.json"));
         kitDir = DownloadKit("x/y", launcherTag, updates / "data2" / "kit", {}, nullptr, kitError);
         SHELL_EXPECT(kitDir == updates / "data2" / "kit" / "v77.0.0" && ReadBytes(kitDir / "SSABuild") == "latest kit");
         // A bad hash and a SHA256SUMS without the line are refused, and nothing is
         // left behind.
         MakeRelease(updates / "dl-bad", "v78.0.0", { { KitAssetName(), latestZip } },
             { { KitAssetName(), std::string(64, 'b') } });
-        setEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-bad" / "latest.json"));
+        setEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-bad" / "latest.json"));
         kitDir = DownloadKit("x/y", launcherTag, updates / "data3" / "kit", {}, nullptr, kitError);
         SHELL_EXPECT(kitDir.empty() && kitError.find("damaged") != std::string::npos &&
                      !std::filesystem::exists(updates / "data3" / "kit" / "v78.0.0"));
         MakeRelease(updates / "dl-line", "v79.0.0", { { KitAssetName(), latestZip }, { "other.bin", "x" } }, {});
         WriteBytes(updates / "dl-line" / "SHA256SUMS", Sha("x") + "  other.bin\n");
-        setEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-line" / "latest.json"));
+        setEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-line" / "latest.json"));
         kitDir = DownloadKit("x/y", launcherTag, updates / "data3" / "kit", {}, nullptr, kitError);
         SHELL_EXPECT(kitDir.empty() && kitError.find("can't be verified") != std::string::npos);
         MakeRelease(updates / "dl-noasset", "v80.0.0", { { "ArkeyanLauncher.exe", "x" } }, {});
-        setEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-noasset" / "latest.json"));
+        setEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-noasset" / "latest.json"));
         SHELL_EXPECT(DownloadKit("x/y", launcherTag, updates / "data3" / "kit", {}, nullptr, kitError).empty() &&
                      kitError.find(KitAssetName()) != std::string::npos);
         // On a thread, as the card polls it.
-        setEnv("SKY_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-latest" / "latest.json"));
+        setEnv("ARKEYAN_LAUNCHER_UPDATE_URL", FileUrl(updates / "dl-latest" / "latest.json"));
         KitDownloader downloader;
         downloader.Start("x/y", launcherTag, updates / "data4" / "kit");
         for (int i = 0; i < 500 && downloader.Running(); i++)
@@ -1290,8 +1605,14 @@ namespace
         KitDownloader::Snapshot_ result = downloader.Snapshot();
         SHELL_EXPECT(result.state == KitDownloader::State::Done && result.tag == "v77.0.0" &&
                      std::filesystem::exists(result.folder / "SSABuild"));
-        TestUnsetEnv("SKY_LAUNCHER_DATA");
-        TestUnsetEnv("SKY_LAUNCHER_UPDATE_URL");
+        // A cancel, wherever it lands (the download or the unpacking), ends as cancelled: no install starts.
+        downloader.Start("x/y", launcherTag, updates / "data5" / "kit");
+        downloader.Cancel();
+        for (int i = 0; i < 500 && downloader.Running(); i++)
+            SDL_Delay(20);
+        SHELL_EXPECT(downloader.Snapshot().state == KitDownloader::State::Cancelled);
+        TestUnsetEnv("ARKEYAN_LAUNCHER_DATA");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_UPDATE_URL");
         printf("Updater: versions, release JSON, SHA-256 check, swap with rollback, "
                "kit zip and the manager checked\n");
     }
@@ -1381,6 +1702,140 @@ namespace
         SHELL_EXPECT(launcher_report::Redact("before /Users/alice after", identity) == "before ~ after");
         SHELL_EXPECT(launcher_report::Redact("", identity).empty());
 
+        // launcher.ini names every game's disc and the Games folder: none of those folders is in a report, whatever game
+        // it is for.
+        {
+            const std::filesystem::path other = scratch / "reportfolders";
+            std::filesystem::create_directories(other);
+            WriteBytes(other / "launcher.ini", "[launcher]\ngames=E:\\Alice SSD\\Games\n[ssa]\niso=D:\\Discs\\SSA.iso\n"
+                                               "[giants]\niso=/Volumes/Alice Backup/Giants.iso\n");
+            launcher_report::Sources paths;
+            paths.settingsFile = other / "launcher.ini";
+            paths.runtimeFolder = paths.logFolder = other;
+            paths.iso = "D:\\Discs\\SSA.iso";
+            const std::string anonymous = launcher_report::BuildReport(paths);
+            SHELL_EXPECT(anonymous.find("Alice SSD") == std::string::npos);
+            SHELL_EXPECT(anonymous.find("Alice Backup") == std::string::npos);
+            // A disc the settings no longer name, quoted by an older log (the report's and Copy game log's).
+            const std::string quoted = "[disc] image /Volumes/Alice Old/SSA.iso opened\n[disc] H:\\Alice USB\\G.ISO\n";
+            WriteBytes(other / "install.prev.log", quoted);
+            const std::string older = launcher_report::BuildReport(paths);
+            SHELL_EXPECT(older.find("Alice Old") == std::string::npos && older.find("Alice USB") == std::string::npos);
+            const std::string copied = launcher_report::Anonymous(quoted, {});
+            SHELL_EXPECT(copied.find("Alice") == std::string::npos && copied.find("SSA.iso") != std::string::npos);
+            // A removable or second drive's name and folders are often the player's, whatever the path points at.
+            for (const char* line : { "[texpack] folder /run/media/<user>/Alice Deck/Packs",
+                     "[portal] dump /media/<user>/Alice Stick/figures/spyro.sky", "games=/Volumes/Alice SSD",
+                     "kit=/mnt/Alice Drive/kits", "[save] E:\\Alice Perso\\saves", "[save] F:/Alice Perso/saves",
+                     "[copy] \\\\NAS\\Alice share\\copy",
+                     "[log] /var/run/media/<user>/Alice Deck/Arkeyan.log, started" })
+                SHELL_EXPECT(launcher_report::Anonymous(line, {}).find("Alice") == std::string::npos);
+            SHELL_EXPECT(launcher_report::Anonymous("[disc] /run/media/<user>/Alice Deck/SSA.iso", {}) ==
+                         "[disc] <folder>/SSA.iso"); // a disc image's folder has its own word
+            // What names nothing of the player's is left as it is.
+            for (const char* plain : { "see https://github.com/a/b", "[gpu] C:\\Windows\\System32\\d3d12.dll",
+                     "[perf] 60 fps, 16.6 ms p99", "~/media/notes", "/usr/lib/libSDL3.so" })
+                SHELL_EXPECT(launcher_report::Anonymous(plain, {}) == plain);
+        }
+        // The cleaning runs at every start: a second pass changes nothing, whatever the account or computer is called,
+        // and words a log is made of are never taken for a name.
+        {
+            const char* corpus = "[log] C:\\Users\\User\\AppData\\Roaming\\Skylanders\\SSA\\Arkeyan.log\n"
+                                 "# game ssa\n[input] user 1 connected\n[log] started\n[system] host computer\n"
+                                 "[save] <drive>/a.sky <folder>/b.iso <computer> <user> <iso folder>\n";
+            for (const auto& [user, computer] : std::vector<std::pair<const char*, const char*>>{ { "User", "" },
+                     { "user", "" }, { "game", "" }, { "log", "" }, { "folder", "computer" }, { "drive", "Mac" } })
+            {
+                launcher_report::Identity who;
+                who.userName = user;
+                who.computerName = computer;
+                const std::string once = launcher_report::Anonymous(corpus, who);
+                SHELL_EXPECT(launcher_report::Anonymous(once, who) == once);
+                for (const char* kept : { "# game ssa\n", "[input] user 1 connected\n", "[log] started\n",
+                         "<drive>/a.sky <folder>/b.iso <computer> <user> <iso folder>" })
+                    SHELL_EXPECT(once.find(kept) != std::string::npos);
+            }
+            // A disc kept straight in the home folder hides that disc's folder, not every home path.
+            launcher_report::Identity sam;
+            sam.userName = "sam";
+            sam.homeFolder = "/Users/sam";
+            SHELL_EXPECT(launcher_report::Anonymous("[disc] /Users/sam/SSA.iso\n[log] /Users/sam/Library/x.log\n",
+                             sam) == "[disc] ~/SSA.iso\n[log] ~/Library/x.log\n");
+            launcher_report::Identity fromSettings = sam;
+            WriteBytes(
+                scratch / "home-disc.ini", "[ssa]\niso=/Users/sam/SSA.iso\n[giants]\niso=/Users/sam/Discs/G.iso\n");
+            launcher_report::AddSettingsFolders(fromSettings, scratch / "home-disc.ini");
+            SHELL_EXPECT(fromSettings.otherFolders == std::vector<std::string>{ "/Users/sam/Discs" });
+            // The launcher's capture names the game and its disc on one line: each path keeps what it needs.
+            SHELL_EXPECT(launcher_report::Anonymous("# /Users/sam/Games/SSA.app /Volumes/Ext Disk/Discs/SSA.iso",
+                             sam) == "# ~/Games/SSA.app <folder>/SSA.iso");
+            // Any account's folder, in any spelling: a short name, doubled separators, another account, a second home root.
+            for (const auto& [in, out] : std::vector<std::pair<const char*, const char*>>{
+                     { "[tmp] C:\\Users\\JEANDU~1\\AppData\\Local\\Temp\\x.log",
+                         "[tmp] C:\\Users\\<user>\\AppData\\Local\\Temp\\x.log" },
+                     { "{\"iso\":\"C:\\\\Users\\\\jeand\\\\x.bin\"}", "{\"iso\":\"C:\\\\Users\\\\<user>\\\\x.bin\"}" },
+                     { "[log] /home/other/.local/x", "[log] /home/<user>/.local/x" },
+                     { "[log] /var/home/jean/.local/x", "[log] /var/home/<user>/.local/x" },
+                     { "[log] C:/Users/Public/x", "[log] C:/Users/Public/x" } })
+                SHELL_EXPECT(launcher_report::Anonymous(in, {}) == out);
+            SHELL_EXPECT(
+                launcher_report::Anonymous("games=/var/mnt/Jean Perso/Games", {}).find("Jean") == std::string::npos);
+            // The online room's address and password never leave in a report.
+            const std::filesystem::path online = scratch / "online-report";
+            std::filesystem::create_directories(online);
+            WriteBytes(
+                online / "launcher.ini", "[ssa.online]\naddress=203.0.113.9:47640\npassword=hunter2\nport=47640\n");
+            launcher_report::Sources room;
+            room.settingsFile = online / "launcher.ini";
+            room.runtimeFolder = room.logFolder = online;
+            const std::string roomReport = launcher_report::BuildReport(room);
+            SHELL_EXPECT(roomReport.find("hunter2") == std::string::npos);
+            SHELL_EXPECT(roomReport.find("203.0.113.9") == std::string::npos);
+            SHELL_EXPECT(roomReport.find("port=47640") != std::string::npos);
+        }
+        // At start-up the cleaning runs off the window's thread, and whoever reads a log waits for it: the copy is clean.
+        {
+            const std::filesystem::path logs = scratch / "logclean-start";
+            std::filesystem::create_directories(logs);
+            const std::string home = launcher_report::CurrentIdentity("").homeFolder;
+            WriteBytes(logs / "Arkeyan.log", "[log] " + home + "/Library/Skylanders/SSA/Arkeyan.log\n");
+            WriteBytes(logs / CaptureLogName, "# game ssa\n[disc] /Volumes/Alice SSD/SSA.iso\n");
+            TestSetEnv("ARKEYAN_LAUNCHER_LOG_DIR", logs.string().c_str());
+            CleanGameLogsInBackground(scratch / "no-settings.ini");
+            const std::string copied = GameLogText();
+            SHELL_EXPECT(!copied.empty() && copied.find("Alice") == std::string::npos);
+            WaitGameLogs();
+            std::ifstream in(logs / "Arkeyan.log", std::ios::binary);
+            const std::string own((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            SHELL_EXPECT(home.size() < 2 || own.find(home) == std::string::npos);
+            std::ifstream capture(logs / CaptureLogName, std::ios::binary);
+            const std::string captured((std::istreambuf_iterator<char>(capture)), std::istreambuf_iterator<char>());
+            SHELL_EXPECT(captured.starts_with("# game ssa\n") && captured.find("Alice") == std::string::npos);
+        }
+        // The game logs on disk, which players attach by hand, are redacted where they are: same time (the newest log is
+        // found by it), and a second pass changes nothing.
+        {
+            const std::filesystem::path file = scratch / "logclean" / "Arkeyan.log";
+            std::filesystem::create_directories(file.parent_path());
+            WriteBytes(file, "[log] /home/alice/.local/share/Skylanders/SSA/Arkeyan.log\r\n"
+                             "[disc] /run/media/alice/Alice Deck/SSA.iso\n[perf] 60 fps\n");
+            const auto written = std::filesystem::last_write_time(file) - std::chrono::hours(3);
+            std::filesystem::last_write_time(file, written);
+            launcher_report::Identity player;
+            player.userName = "alice";
+            player.homeFolder = "/home/alice";
+            SHELL_EXPECT(launcher_report::AnonymiseFile(file, player));
+            std::string clean;
+            {
+                std::ifstream in(file, std::ios::binary);
+                clean.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+            }
+            SHELL_EXPECT(clean == "[log] ~/.local/share/Skylanders/SSA/Arkeyan.log\r\n"
+                                  "[disc] <folder>/SSA.iso\n[perf] 60 fps\n");
+            const auto moved = std::filesystem::last_write_time(file) - written;
+            SHELL_EXPECT(moved < std::chrono::seconds(2) && moved > -std::chrono::seconds(2));
+            SHELL_EXPECT(!launcher_report::AnonymiseFile(file, player));
+        }
         // The whole report: every file, the versions and the GPU line, all redacted.
         std::filesystem::path data = scratch / "reportdata";
         std::filesystem::path game = data / "SSA";
@@ -1392,7 +1847,8 @@ namespace
                                            "[version] SSARecomp 1.0.0, build abc123\n[system] macOS "
                                            "15\n[system] CPU Test CPU 3000\n"
                                            "[gpu] adapter Apple M2: vendor 106B, integrated, unified memory, "
-                                           "8192 MB of video memory, driver n/a\n");
+                                           "8192 MB of video memory, driver n/a\n"
+                                           "[gpu] Metal on Apple M2, swapchain output\n");
         WriteBytes(game / "SSARecomp.prev.log", "previous run\n\nFault (signal 11 segv) at host address 0x0\n"
                                                 "[crash] where: guest thread 7, lr 0x8262D6D4, ctr 0x82850DA8, r1 "
                                                 "0x700B7D30, r3 0x40070600, r31 0x82BB0000\n"
@@ -1417,6 +1873,8 @@ namespace
             report.find("Launcher: 0.4.0\n") != std::string::npos && report.find("Kit: 1.2.3\n") != std::string::npos);
         SHELL_EXPECT(report.find("Game build: SSARecomp 1.0.0, build abc123\n") != std::string::npos);
         SHELL_EXPECT(report.find("GPU: Apple M2") != std::string::npos);
+        SHELL_EXPECT(report.find("OS: macOS 15\n") != std::string::npos);
+        SHELL_EXPECT(report.find("Graphics: Metal on Apple M2, swapchain output\n") != std::string::npos);
         SHELL_EXPECT(report.find("===== launcher.ini =====") != std::string::npos);
         SHELL_EXPECT(report.find("===== migration.log =====") != std::string::npos);
         // One copy of the last run: the capture, written with the game's log (the
@@ -1426,6 +1884,23 @@ namespace
         SHELL_EXPECT(report.find("===== SSARecomp.log =====") == std::string::npos &&
                      report.find("===== skylauncher-game.log =====") == std::string::npos);
         SHELL_EXPECT(report.find("===== SSARecomp.prev.log =====") != std::string::npos);
+        {
+            // The capture of this launcher, newer than an older launcher's beside it, is the one quoted.
+            launcher_report::Sources fresh = sources;
+            fresh.logFolder = scratch / "reportcapture";
+            WriteBytes(fresh.logFolder / "skylauncher-game.log", "older launcher\n");
+            std::filesystem::last_write_time(fresh.logFolder / "skylauncher-game.log",
+                std::filesystem::file_time_type::clock::now() - std::chrono::minutes(5));
+            WriteBytes(fresh.logFolder / "arkeyan-game.log", "current launcher\n");
+            const std::string text = launcher_report::BuildReport(fresh);
+            SHELL_EXPECT(text.find(" (local time), arkeyan-game.log =====\ncurrent launcher\n") != std::string::npos &&
+                         text.find("older launcher") == std::string::npos);
+            SHELL_EXPECT(CaptureLog(fresh.logFolder) == fresh.logFolder / "arkeyan-game.log");
+            std::filesystem::remove(fresh.logFolder / "arkeyan-game.log");
+            SHELL_EXPECT(CaptureLog(fresh.logFolder) == fresh.logFolder / "skylauncher-game.log");
+            std::filesystem::remove(fresh.logFolder / "skylauncher-game.log");
+            SHELL_EXPECT(CaptureLog(fresh.logFolder) == fresh.logFolder / "arkeyan-game.log");
+        }
         SHELL_EXPECT(report.find("===== install.log =====") != std::string::npos);
         SHELL_EXPECT(report.find("===== install.prev.log =====") != std::string::npos);
         SHELL_EXPECT(report.find("===== install-logs/compile.txt =====") != std::string::npos);
@@ -1597,8 +2072,8 @@ namespace
             WriteBytes(folder / "SSABuild.exe", "x");
             WriteBytes(folder / "kit.txt", text);
         };
-        TestUnsetEnv("SKY_LAUNCHER_KIT");
-        setEnv("SKY_LAUNCHER_DATA", (root / "data").string());
+        TestUnsetEnv("ARKEYAN_LAUNCHER_KIT");
+        setEnv("ARKEYAN_LAUNCHER_DATA", (root / "data").string());
 
         // What a kit builds: games= in kit.txt; a kit from before 0.5.0 says nothing
         // and builds Spyro's Adventure only.
@@ -1631,7 +2106,7 @@ namespace
 
         // Next to the launcher or downloaded: the kit next to it, unless a downloaded
         // one comes from a newer release.
-        setEnv("SKY_LAUNCHER_BASE_PATH", (root / "base").string());
+        setEnv("ARKEYAN_LAUNCHER_BASE_PATH", (root / "base").string());
         kit(root / "base" / "ssa-kit-windows-x64", "version=0.3.1\nbuild=beside\n");
         auto found = FindInstallKit({});
         SHELL_EXPECT(found && found->version == "beside" && found->tag.empty() && !found->chosen);
@@ -1642,12 +2117,12 @@ namespace
         found = FindInstallKit({});
         SHELL_EXPECT(found && found->version == "beside");
         // The player's own choice wins over both, and is never called old.
-        setEnv("SKY_LAUNCHER_KIT", (root / "old").string());
+        setEnv("ARKEYAN_LAUNCHER_KIT", (root / "old").string());
         found = FindInstallKit({});
         SHELL_EXPECT(found && found->chosen && found->version == "a" && !KitOlderThanLauncher(*found, "9.0.0"));
-        TestUnsetEnv("SKY_LAUNCHER_KIT");
-        TestUnsetEnv("SKY_LAUNCHER_BASE_PATH");
-        TestUnsetEnv("SKY_LAUNCHER_DATA");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_KIT");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_BASE_PATH");
+        TestUnsetEnv("ARKEYAN_LAUNCHER_DATA");
         printf("Kit: games=, the release it comes from, next to the launcher against "
                "downloaded, the player's own\n");
     }
@@ -1658,7 +2133,7 @@ namespace
 // a release for each of `tags`, the last one the latest; `<tag>.json` is the
 // release of that tag, as the launcher asks for its own; `gamesLine` (when not
 // empty) is the release's hidden games line, "ssa=0.9.0 giants=0.8.1". `folder`
-// is what SKY_LAUNCHER_UPDATE_URL points into. Where `zip` exists the Unix
+// is what ARKEYAN_LAUNCHER_UPDATE_URL points into. Where `zip` exists the Unix
 // modes are kept (so the kit's SSABuild runs once unpacked).
 void MakeKitRelease(const std::filesystem::path& folder, const std::vector<std::string>& tags,
     const std::filesystem::path& kitFolder, const std::string& gamesLine)

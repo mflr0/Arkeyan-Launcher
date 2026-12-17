@@ -26,6 +26,12 @@ struct GameRelease
     const char* contentSha256 = nullptr;
 };
 
+enum class GamePlatform
+{
+    Xbox360,
+    Wii
+};
+
 struct GameInfo
 {
     const char* id; // settings file section
@@ -33,6 +39,8 @@ struct GameInfo
     std::span<const GameRelease> releases;
     const char* runtime; // current executable filename
     const char* legacyRuntime = nullptr; // accepted for existing installs
+    GamePlatform platform = GamePlatform::Xbox360;
+    const char* discId = nullptr; // Wii release supported by the kit
 };
 
 // Runtime registry (launcher_games.cpp).
@@ -58,7 +66,7 @@ struct GameSourceCheck
 {
     GameSourceStatus status{};
     std::string message; // why the source can't be used, for the player
-    std::string xexSha256; // the verified default.xex (Ok only): which installed game belongs to this disc
+    std::string xexSha256; // install identity (Ok only): default.xex SHA-256 on Xbox, "rvz-<disc id>" on Wii
     std::string
         otherGame; // WrongGame, when the disc is another supported game: its id ("This disc is Spyro's Adventure")
     art::DiscLanguages languages; // the text and voice languages the disc holds (Ok only; empty lists: not known)
@@ -68,12 +76,23 @@ struct GameSourceCheck
 };
 
 std::string Sha256Hex(std::span<const uint8_t> data); // lowercase hex
+// Reads only the RVZ header and its uncompressed copy of the Wii disc header; empty if incomplete or invalid.
+std::string ReadRvzDiscId(std::span<const uint8_t> header);
 
 // Checks that `path` is a disc image of one of `game`'s known releases, or the folder of the copied game data
 // (shared/collection/game_data.h). `progress`, when set, receives
 // a 0..1 fraction and a short description of the current step; it may be called from a worker thread.
 using GameSourceProgress = std::function<void(float, std::string_view)>;
 GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, const GameSourceProgress& progress = {});
+
+// The disc images (.iso, .rvz) directly in `folder` (not in its subfolders, no links), each with the game it holds: the
+// first by name for each game. Files that hold no known game are left out. Reads each image's default.xex: a worker's job.
+struct FoundDisc
+{
+    std::string game; // GameInfo::id
+    std::string path;
+};
+std::vector<FoundDisc> FindDiscs(const std::string& folder);
 
 // Name and icon from the XDBF resource of a verified default.xex. Game content: keep it in memory only.
 struct TitleMetadata
@@ -91,10 +110,13 @@ std::string LauncherConfigPath();
 const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& config);
 LauncherConfig LoadLauncherConfig(const std::string& path);
 bool SaveLauncherConfig(const std::string& path, const LauncherConfig& config);
+// What a game changed in the settings file it was given (`after` against `before`, what it was given) put into `config`;
+// the rest of `config` stays as the launcher has it now (an install finished meanwhile, another game's settings).
+void MergeGameChanges(LauncherConfig& config, const LauncherConfig& before, const LauncherConfig& after);
 // After "Uninstall everything" has removed the settings file: SaveLauncherConfig writes nothing any more.
 void FreezeLauncherConfig();
 
-// The environment a game or a builder is started with: the launcher's own, and every variable of the SKY_ family set under one of
+// The environment a game or a builder is started with: the launcher's own, and every variable of the ARKEYAN_ family set under one of
 // its names also under the others (SKY_X, SSA_X; SKY_LAUNCHER_X, SKYLAUNCHER_X, SSA_LAUNCHER_X), without replacing one already set. A
 // game built by an older kit reads only the SSA_ names, a newer one the SKY_ names (shared/env.h). The launcher's own environment is
 // not changed. The caller passes it as SDL_PROP_PROCESS_CREATE_ENVIRONMENT_POINTER and destroys it (SDL_DestroyEnvironment).
@@ -127,15 +149,6 @@ struct LauncherArguments
 };
 LauncherArguments ParseLauncherArguments(int argc, const char* const* argv);
 const char* LauncherUsage();
-
-// The game's text and voice language codes (see language.h): SKY_LANGUAGE and SKY_VOICE_LANGUAGE, else the
-// "language" and "voice_language" keys of the game's section in the settings file. Empty where neither picks one.
-struct LanguageChoice
-{
-    std::string text;
-    std::string voice;
-};
-LanguageChoice ResolveLanguages(const GameInfo& game);
 
 // The languages the game's disc holds, kept in the game's section after each disc check ("disc_text_languages",
 // "disc_voice_languages": codes joined by commas) so a restart shows them before the disc is read again. Empty lists remove the keys.

@@ -58,14 +58,14 @@ namespace ui
         const ImVec2 centre(at.x + height::Normal / 2, at.y + height::Normal / 2);
         ImDrawList* draw = ImGui::GetWindowDrawList();
         if (active)
-            draw->AddCircleFilled(centre, height::Normal / 2, Col(color::AccentFill));
+            draw->AddCircleFilled(centre, height::Normal / 2, Col(Ctx().accent));
         else
             draw->AddCircle(centre, height::Normal / 2, Col(color::Edge), 0, stroke::Hairline);
         const std::string value = std::to_string(number);
         PushText(TextStyle::Label, true);
         DrawText(draw,
             ImVec2(centre.x - ImGui::CalcTextSize(value.c_str()).x / 2, centre.y - CapMiddle(TextStyle::Label, true)),
-            Col(active ? color::OnAccent : color::InkSoft), value.c_str());
+            Col(active ? InkOn(Ctx().accent, color::OnAccent) : color::InkSoft), value.c_str());
         PopText();
         ImGui::SetCursorScreenPos(ImVec2(at.x + lead, at.y));
         Text(TextStyle::Label, title, color::Ink, textWidth, true);
@@ -78,19 +78,72 @@ namespace ui
     }
     // ---- Card ------------------------------------------------------------------------------------------------------
 
+    namespace
+    {
+        // A rounded rectangle's outline in dashes (the empty seat's dashed ring, as a card's edge).
+        void DashedRect(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding, ImU32 color, float thickness)
+        {
+            constexpr float Dash = 6, Gap = 5;
+            draw->PathRect(min, max, rounding);
+            std::vector<ImVec2> path(draw->_Path.begin(), draw->_Path.end());
+            draw->PathClear();
+            if (path.empty())
+                return;
+            path.push_back(path.front());
+            float along = 0; // into the current dash and its gap
+            for (size_t i = 1; i < path.size(); i++)
+            {
+                const ImVec2 a = path[i - 1], b = path[i];
+                const float length = std::hypot(b.x - a.x, b.y - a.y);
+                for (float t = 0; t < length;)
+                {
+                    const bool on = along < Dash;
+                    const float step = std::min(length - t, (on ? Dash : Dash + Gap) - along);
+                    if (on)
+                    {
+                        if (draw->_Path.Size == 0)
+                            draw->PathLineTo(ImLerp(a, b, t / length));
+                        draw->PathLineTo(ImLerp(a, b, (t + step) / length));
+                    }
+                    t += step;
+                    along += step;
+                    if (on && along >= Dash)
+                        draw->PathStroke(color, 0, thickness);
+                    if (along >= Dash + Gap)
+                        along = 0;
+                }
+            }
+            draw->PathStroke(color, 0, thickness);
+        }
+    }
+
     void BeginCard(const char* id, ImVec2 size, const CardOptions& options)
     {
         const Elevation& level = elevation::Card;
-        ImGui::PushStyleColor(ImGuiCol_ChildBg,
-            options.inset ? LauncherTheme::Rgb(color::Inset) : LauncherTheme::Rgb(level.fill, level.fillAlpha));
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, options.dashed  ? IM_COL32(0, 0, 0, 0)
+                                                : options.inset ? LauncherTheme::Rgb(color::Inset)
+                                                                : LauncherTheme::Rgb(level.fill, level.fillAlpha));
         ImGui::PushStyleColor(ImGuiCol_Border, LauncherTheme::Rgb(options.edge != 0 ? options.edge : color::Hairline));
-        ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, options.panel ? radius::Panel : radius::Card);
-        ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, options.inset ? 0.0f : level.border);
+        const float rounding = options.panel ? radius::Panel : radius::Card;
+        ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, rounding);
+        ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, options.inset || options.dashed ? 0.0f : level.border);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(options.padding, options.padding));
         ImGui::BeginChild(id, size,
             ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding | ImGuiChildFlags_NavFlattened |
                 options.flags);
         ImGui::SetScrollX(0.0f);
+        if (options.dashed)
+        {
+            // The child's clip leaves out half its padding: the edge is drawn with the whole window's.
+            const ImVec2 min = ImGui::GetWindowPos(),
+                         max(min.x + ImGui::GetWindowWidth(), min.y + ImGui::GetWindowHeight());
+            ImDrawList* draw = ImGui::GetWindowDrawList();
+            draw->PushClipRect(min, max);
+            const float half = stroke::Edge / 2;
+            DashedRect(draw, ImVec2(min.x + half, min.y + half), ImVec2(max.x - half, max.y - half), rounding,
+                Col(color::Edge), stroke::Edge);
+            draw->PopClipRect();
+        }
     }
 
     void EndCard()
@@ -162,10 +215,13 @@ namespace ui
                     : state.hovered ? color::RaisedHover
                                     : color::Raised),
                 radius::Control);
-        if (options.selected)
-            draw->AddRectFilled(min, ImVec2(min.x + stroke::Selection + 2, max.y),
-                Col(options.selectedColor != 0 ? options.selectedColor : color::Selected), radius::Control,
-                ImDrawFlags_RoundCornersLeft);
+        if (options.selected) // a hairline round it, and the bar on its left edge, away from its corners
+        {
+            draw->AddRect(min, max, Col(color::Hairline), radius::Control, 0, stroke::Hairline);
+            const float inset = std::min(float(space::S), h / 4);
+            draw->AddRectFilled(ImVec2(min.x, min.y + inset), ImVec2(min.x + stroke::Selection, max.y - inset),
+                Col(options.selectedColor != 0 ? options.selectedColor : color::Selected), stroke::Selection / 2);
+        }
 
         // The leading column (an icon, or the caller's image), centred in `leadWidth` when the list gives one: the titles of a
         // list's rows then start on one edge.
@@ -175,6 +231,12 @@ namespace ui
         {
             const float slot = std::max(icon::Normal, options.leadWidth);
             DrawIcon(draw, options.icon, ImVec2(x + slot / 2, mid), icon::Normal, Col(color::InkSoft));
+            x += slot + space::S;
+        }
+        else if (options.dot != 0)
+        {
+            const float slot = std::max(icon::Small, options.leadWidth);
+            draw->AddCircleFilled(ImVec2(x + slot / 2, min.y + h / 2), space::XXS, Col(options.dot));
             x += slot + space::S;
         }
         else if (options.image)
@@ -216,10 +278,15 @@ namespace ui
         // The title (and subtitle) cut with "..." before the trailing part, never under it.
         const float room = right - x;
         const unsigned titleInk = options.dim ? color::Dim : color::Ink;
-        PushText(titleStyle, titleBold);
+        // Smaller (down to Caption) before it is cut, on its baseline: SuperChargers Racing beside its logo.
+        const float titleSize = std::min(SizeOf(titleStyle),
+            std::floor(
+                std::max(type::Caption, FitSize(FontOf(titleStyle, titleBold), SizeOf(titleStyle), title, room))));
+        ImGui::PushFont(FontOf(titleStyle, titleBold), titleSize);
         const std::string shown = Ellipsize(title, room);
-        DrawText(draw, ImVec2(x, titleTop), Col(titleInk), shown.c_str());
-        PopText();
+        DrawText(draw, ImVec2(x, std::round(baseline - Baseline(titleStyle, titleBold, titleSize))), Col(titleInk),
+            shown.c_str());
+        ImGui::PopFont();
         if (options.subtitle != nullptr)
         {
             // The state's icon on the subtitle's line, centred on its capitals, at the title's left edge.
@@ -246,7 +313,9 @@ namespace ui
         }
         if (options.progress >= 0)
         {
-            const float barLeft = x, barRight = max.x - space::S, y = max.y - space::XS + 1;
+            // Under the text's column, on the row's bottom edge: across the whole row it looked too long, close under
+            // the subtitle it read as its underline.
+            const float barLeft = x, barRight = max.x - space::S, y = max.y - stroke::Selection;
             draw->AddRectFilled(ImVec2(barLeft, y), ImVec2(barRight, y + stroke::Selection), Col(color::Hairline),
                 stroke::Selection / 2);
             const float fill = std::floor(barLeft + (barRight - barLeft) * std::min(options.progress, 1.0f));
@@ -408,6 +477,90 @@ namespace ui
 
     // ---- SectionHeader ---------------------------------------------------------------------------------------------
 
+    bool BeginDisclosure(const char* id, const char* title, bool* open, const DisclosureOptions& options)
+    {
+        ImGui::PushID(id);
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        const ImVec2 min = ImGui::GetCursorScreenPos();
+        const float width = ImGui::GetContentRegionAvail().x;
+        // As high as a settings row: its control and the table's padding above and under it.
+        const float rowH = std::max(height::Large, height::Normal + 2 * space::S);
+        const ImVec2 max(min.x + width, min.y + rowH);
+        const float chevronX = max.x - height::Normal;
+        const float actionW = options.action != nullptr ? ButtonWidth(options.action, options.actionOptions) : 0;
+        const float actionX = chevronX - actionW;
+        // The focus's stop ends before the action, so the pad reaches both; the chevron is the pointer's twin of the row.
+        const float stopEnd = options.action != nullptr ? actionX - space::S : max.x;
+        if (options.divider)
+            draw->AddLine(min, ImVec2(max.x, min.y), Col(color::Hairline, 110 / 255.0f), stroke::Hairline);
+        ImGui::BeginDisabled(options.disabled);
+        bool toggled = Hit("##row", ImVec2(stopEnd - min.x, rowH));
+        if (options.reveal)
+            ImGui::ScrollToItem(ImGuiScrollFlags_AlwaysCenterY);
+        State state = ItemState(options.disabled);
+        if (options.action != nullptr)
+        {
+            ImGui::SetCursorScreenPos(ImVec2(chevronX, min.y));
+            ImGui::PushItemFlag(ImGuiItemFlags_NoNav, true);
+            toggled |= ImGui::InvisibleButton("##chevron", ImVec2(max.x - chevronX, rowH));
+            state.hovered |= ImGui::IsItemHovered();
+            ImGui::PopItemFlag();
+        }
+        if (toggled)
+            *open = !*open;
+        if (state.hovered || state.pressed)
+            draw->AddRectFilled(ImVec2(min.x - space::XS, min.y), ImVec2(max.x + space::XS, max.y),
+                Col(state.pressed ? color::RaisedPressed : color::RaisedHover, 0.55f), radius::Control);
+        const float mid = std::round((min.y + max.y) / 2), x = min.x; // a settings row's label edge
+        const float room = stopEnd - space::XS - x - (options.action != nullptr ? 0 : height::Normal);
+        const float block = options.summary != nullptr ? CapTop(TextStyle::Body) + SizeOf(TextStyle::Body) +
+                                                             space::XXS + Baseline(TextStyle::Caption)
+                                                       : 0;
+        const float top =
+            options.summary != nullptr ? std::round(mid - block / 2) : std::round(mid - CapMiddle(TextStyle::Body));
+        PushText(TextStyle::Body); // a settings row's label: the same weight
+        DrawText(draw, ImVec2(x, top), Col(color::Ink), Ellipsize(title, room).c_str());
+        PopText();
+        if (options.summary != nullptr)
+        {
+            PushText(TextStyle::Caption);
+            DrawText(draw, ImVec2(x, top + SizeOf(TextStyle::Body) + space::XXS), Col(color::Dim),
+                Ellipsize(options.summary, room).c_str());
+            PopText();
+        }
+        DrawIcon(draw, *open ? Icon::ChevronDown : Icon::ChevronRight, ImVec2(chevronX + height::Normal / 2, mid),
+            icon::Normal, Col(color::InkSoft));
+        if (state.focused)
+        {
+            const float out = focus::Offset + focus::Width / 2; // the ring stays in the row: the rows touch
+            FocusRing(ImVec2(min.x, min.y + out), ImVec2(stopEnd, max.y - out), radius::Control);
+        }
+        if (options.action != nullptr)
+        {
+            ImGui::SetCursorScreenPos(ImVec2(actionX, mid - height::Normal / 2));
+            if (Button(options.action, options.actionOptions) && options.actionPressed != nullptr)
+                *options.actionPressed = true;
+        }
+        ImGui::EndDisabled();
+        ImGui::SetCursorScreenPos(ImVec2(min.x, max.y));
+        ImGui::Dummy(ImVec2(width, 0));
+        if (!*open || options.disabled)
+        {
+            ImGui::PopID();
+            return false;
+        }
+        // No indent: what is unfolded lines up under the title and with the settings rows around it.
+        ImGui::BeginGroup();
+        return true;
+    }
+
+    void EndDisclosure()
+    {
+        ImGui::EndGroup();
+        ImGui::Dummy(ImVec2(0, space::S));
+        ImGui::PopID();
+    }
+
     void SectionHeader(const char* title, const char* subtitle, bool divider)
     {
         if (divider)
@@ -509,7 +662,7 @@ namespace ui
         return true;
     }
 
-    ModalResult ModalActions(bool* open, const char* confirm, const char* cancel, ModalKind kind)
+    ModalResult ModalActions(bool* open, const char* confirm, const char* cancel, ModalKind kind, bool canConfirm)
     {
         g_modalBack.back() = cancel;
         ModalResult result = ModalResult::None;
@@ -517,19 +670,20 @@ namespace ui
         ButtonOptions cancelOptions;
         ButtonOptions confirmOptions;
         confirmOptions.kind = kind == ModalKind::Danger ? ButtonKind::Danger : ButtonKind::Primary;
+        confirmOptions.disabled = !canConfirm;
         float width = ButtonWidth(cancel, cancelOptions) +
                       (confirm != nullptr ? space::S + ButtonWidth(confirm, confirmOptions) : 0);
         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, ImGui::GetContentRegionAvail().x - width));
         if (Button(cancel, cancelOptions))
             result = ModalResult::Cancel;
-        if ((kind == ModalKind::Danger || confirm == nullptr) && ImGui::IsWindowAppearing())
+        if ((kind == ModalKind::Danger || confirm == nullptr || !canConfirm) && ImGui::IsWindowAppearing())
             ImGui::SetItemDefaultFocus();
         if (confirm != nullptr)
         {
             ImGui::SameLine(0, space::S);
             if (Button(confirm, confirmOptions))
                 result = ModalResult::Confirm;
-            if (kind != ModalKind::Danger && ImGui::IsWindowAppearing())
+            if (kind != ModalKind::Danger && canConfirm && ImGui::IsWindowAppearing())
                 ImGui::SetItemDefaultFocus();
         }
         if (result != ModalResult::None)
@@ -584,32 +738,57 @@ namespace ui
 
     namespace
     {
-        constexpr ImGuiID AnchorX = 0x4D454E58, AnchorY = 0x4D454E59,
-                          AnchorPivot = 0x4D454E5A; // "MENX", "MENY", "MENZ": where a menu opens, by its id
-        constexpr float IconSlot =
-            space::L; // a menu row's room for its icon or check, kept when it has none (the labels align)
+        // "MENL", "MENT", "MENR", "MEND", "MENZ": the opener's rectangle and the side asked, by the menu's id
+        constexpr ImGuiID AnchorLeft = 0x4D454E4C, AnchorTop = 0x4D454E54, AnchorRight = 0x4D454E52,
+                          AnchorBottom = 0x4D454E44, AnchorSide = 0x4D454E5A;
+        constexpr int SideRight = 1, SideAbove = 2;
+        constexpr const char* MenuHasIcons = "##menuicons"; // in the menu's own storage
+
+        // Before the menu's window begins: as wide as its opener, on the side asked or the other one when that lacks
+        // room, and inside the window.
+        void PlaceMenu(ImGuiID key)
+        {
+            ImGuiStorage* storage = ImGui::GetStateStorage();
+            const ImVec2 min(storage->GetFloat(key ^ AnchorLeft), storage->GetFloat(key ^ AnchorTop)),
+                max(storage->GetFloat(key ^ AnchorRight), storage->GetFloat(key ^ AnchorBottom));
+            const int side = storage->GetInt(key ^ AnchorSide);
+            const ImGuiViewport* view = ImGui::GetMainViewport();
+            const ImVec2 from(view->WorkPos.x + space::XS, view->WorkPos.y + space::XS),
+                to(view->WorkPos.x + view->WorkSize.x - space::XS, view->WorkPos.y + view->WorkSize.y - space::XS);
+            const ImVec2 most(std::max(1.0f, to.x - from.x), std::max(1.0f, to.y - from.y));
+            ImGui::SetNextWindowSizeConstraints(ImVec2(std::clamp(max.x - min.x, 1.0f, most.x), 0), most);
+            char name[24];
+            ImFormatString(name, sizeof(name), "##Popup_%08x", key);
+            ImGuiWindow* window = ImGui::FindWindowByName(name);
+            // Not known on the menu's first frame, which is not shown.
+            const ImVec2 size =
+                window != nullptr && window->WasActive ? ImGui::CalcWindowNextAutoFitSize(window) : ImVec2(0, 0);
+            const float below = max.y + space::XS, above = min.y - space::XS - size.y;
+            const bool fitsBelow = below + size.y <= to.y, fitsAbove = above >= from.y;
+            const bool up = side & SideAbove ? fitsAbove || !fitsBelow : !fitsBelow && fitsAbove;
+            const float x = side & SideRight ? max.x - size.x : min.x;
+            ImGui::SetNextWindowPos(ImVec2(std::max(from.x, std::min(x, to.x - size.x)),
+                std::max(from.y, std::min(up ? above : below, to.y - size.y))));
+        }
     }
 
     void OpenMenu(const char* id, MenuAnchor anchor)
     {
         ImGuiStorage* storage = ImGui::GetStateStorage();
         const ImGuiID key = ImGui::GetID(id);
-        storage->SetFloat(key ^ AnchorX, anchor.alignRight ? ImGui::GetItemRectMax().x : ImGui::GetItemRectMin().x);
-        storage->SetFloat(key ^ AnchorY,
-            anchor.above ? ImGui::GetItemRectMin().y - space::XS : ImGui::GetItemRectMax().y + space::XS);
-        storage->SetInt(key ^ AnchorPivot, (anchor.alignRight ? 1 : 0) | (anchor.above ? 2 : 0));
+        const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
+        storage->SetFloat(key ^ AnchorLeft, min.x);
+        storage->SetFloat(key ^ AnchorTop, min.y);
+        storage->SetFloat(key ^ AnchorRight, max.x);
+        storage->SetFloat(key ^ AnchorBottom, max.y);
+        storage->SetInt(key ^ AnchorSide, (anchor.alignRight ? SideRight : 0) | (anchor.above ? SideAbove : 0));
         ImGui::OpenPopup(id);
     }
 
     bool BeginMenu(const char* id)
     {
-        ImGuiStorage* storage = ImGui::GetStateStorage();
-        const ImGuiID key = ImGui::GetID(id);
         if (ImGui::IsPopupOpen(id))
-            ImGui::SetNextWindowPos(ImVec2(storage->GetFloat(key ^ AnchorX), storage->GetFloat(key ^ AnchorY)),
-                ImGuiCond_Appearing,
-                ImVec2(storage->GetInt(key ^ AnchorPivot) & 1 ? 1.0f : 0.0f,
-                    storage->GetInt(key ^ AnchorPivot) & 2 ? 1.0f : 0.0f));
+            PlaceMenu(ImGui::GetID(id));
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(space::XS, space::XS));
         ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, radius::Control);
         ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, elevation::Raised.border);
@@ -624,35 +803,47 @@ namespace ui
         return open;
     }
 
+    // A row of a Select's list: the text at the left, the check at the right, the same fill and outline.
     bool MenuItem(const char* label, const MenuItemOptions& options)
     {
         const char* end = LabelEnd(label);
-        PushText(TextStyle::Body);
-        const float textW = ImGui::CalcTextSize(label, end).x;
-        const float lead = space::S + IconSlot,
-                    w = std::max(ImGui::GetContentRegionAvail().x, std::ceil(lead + textW + space::XL));
-        PopText();
-        const ImVec2 min = ImGui::GetCursorScreenPos(), max(min.x + w, min.y + height::Small);
+        // A menu with an icon keeps its room on every row (the labels align); one without has none.
+        ImGuiStorage* storage = ImGui::GetStateStorage();
+        const ImGuiID iconsKey = ImGui::GetCurrentWindow()->GetID(MenuHasIcons);
+        if (options.icon != Icon::None)
+            storage->SetBool(iconsKey, true);
+        const float lead = space::S + (storage->GetBool(iconsKey) ? icon::Small + space::XS : 0);
+        const float natural = lead + TextSize(TextStyle::Body, label, end).x + space::S + icon::Small + space::S;
+        const float w = std::max(ImGui::GetContentRegionAvail().x, std::ceil(natural));
+        const ImVec2 min = ImGui::GetCursorScreenPos(), max(min.x + w, min.y + height::Normal);
         ImGui::BeginDisabled(options.disabled);
-        const bool pressed = Hit(label, ImVec2(w, height::Small));
-        State state = ItemState(options.disabled);
+        const bool pressed = Hit(label, ImVec2(w, height::Normal)) && !options.disabled;
+        const State state = ItemState(options.disabled);
+        ImGui::EndDisabled(); // a disabled row is dimmed by its ink, as in a Select
+        if (options.checked && ImGui::IsWindowAppearing())
+            ImGui::SetItemDefaultFocus();
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        if (state.hovered || state.pressed || state.focused)
-            draw->AddRectFilled(
-                min, max, Col(state.pressed ? color::RaisedPressed : color::RaisedHover), radius::Control);
-        const unsigned ink = options.danger ? color::Danger : color::Ink;
+        if (options.checked || state.hovered || state.pressed)
+            draw->AddRectFilled(min, max,
+                Col(state.pressed   ? color::RaisedPressed
+                    : state.hovered ? color::RaisedHover
+                                    : color::InsetActive),
+                radius::Control);
+        if (state.focused) // inside the row: the rows touch
+            draw->AddRect(min, max, Col(Ctx().accent), radius::Control, 0, focus::Width);
+        const unsigned ink = options.disabled ? color::Dim : options.danger ? color::Danger : color::Ink;
         const float mid = std::round((min.y + max.y) / 2);
-        Icon icon = options.checked ? Icon::Check : options.icon;
-        if (icon != Icon::None)
-            DrawIcon(draw, icon, ImVec2(min.x + space::S + IconSlot / 2 - space::XXS, mid), icon::Small,
-                Col(options.checked ? Ctx().accent : ink));
+        if (options.icon != Icon::None)
+            DrawIcon(draw, options.icon, ImVec2(min.x + space::S + icon::Small / 2, mid), icon::Small, Col(ink));
         PushText(TextStyle::Body);
         DrawText(draw, ImVec2(min.x + lead, std::round(mid - CapMiddle(TextStyle::Body))), Col(ink), label, end);
         PopText();
-        ImGui::EndDisabled();
-        if (pressed && !options.disabled)
+        if (options.checked)
+            DrawIcon(
+                draw, Icon::Check, ImVec2(max.x - space::S - icon::Small / 2, mid), icon::Small, Col(Ctx().accent));
+        if (pressed)
             ImGui::CloseCurrentPopup();
-        return pressed && !options.disabled;
+        return pressed;
     }
 
     void MenuSeparator()

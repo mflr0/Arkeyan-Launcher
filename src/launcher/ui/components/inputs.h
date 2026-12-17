@@ -8,11 +8,11 @@
 
 namespace ui
 {
-    // A row of words, the selected one bold with an accent line under it. LB / RB (the pad's bumpers) change tab, and their
+    // A row of words, the selected one bold with an accent line under it. LT / RT (the pad's triggers) change tab, and their
     // key caps show at the row's ends while a pad is in use.
     struct TabsOptions
     {
-        bool bumpers = true;       // LB / RB change tab
+        bool bumpers = true;       // LT / RT change tab
         bool focusSelected = false; // the selected tab takes the keyboard and pad focus this frame
         bool showFocus = false;     // and shows its ring
     };
@@ -21,28 +21,33 @@ namespace ui
         None,
         Click,
         Bumper
-    }; // Bumper: by LB / RB
+    }; // Bumper: by LT / RT
     TabChange Tabs(const char* id, std::span<const char* const> labels, int* current, const TabsOptions& options = {});
 
     // Two to four exclusive choices side by side, in one track (a short list that fits: "30 / 60", "Grid / List").
     bool Segmented(
         const char* id, std::span<const char* const> labels, int* current, float width = 0, bool disabled = false);
 
-    // A closed box with the chosen value and a chevron; its list opens under it. Between BeginSelect (true while open) and
-    // EndSelect, one SelectOption per choice: the chosen one has a check.
+    // A closed box with the chosen value and a chevron; its list, as wide as the box, opens under it, or above
+    // when it does not fit below. Between BeginSelect (true while open) and EndSelect, one SelectOption per choice
+    // (height::Normal): the chosen one has a check at its right.
     struct SelectOptions
     {
         float width = -1; // < 0: the available width
         bool disabled = false;
-        bool inherited = false; // the value comes from elsewhere (the global layout): the closed box's text dimmed
+        ImTextureRef picture; // the chosen value's small picture before it, as its SelectOption's
     };
     bool BeginSelect(const char* id, const char* preview, const SelectOptions& options = {});
     float SelectWidth(const char* longest); // a select as narrow as can show `longest` uncut
-    bool SelectOption(const char* label, bool selected, bool disabled = false);
+    // `picture`: a small picture before the label (a hat's icon), kept square in the row's height.
+    bool SelectOption(const char* label, bool selected, bool disabled = false, ImTextureRef picture = {});
     void EndSelect();
 
     // A switch: on (accent) or off, its label after it ("##id" for none: a settings row's label is the row's).
     bool Toggle(const char* label, bool* value, bool disabled = false);
+    // A toggle's groove when it is on, and a slider's fill: `accent` darkened until the light knob stands out on it (3.5:1;
+    // `lit`, a little lighter under the pointer, still 3:1).
+    unsigned OnGroove(unsigned accent, bool lit);
     // A box with a check, its label after it: one of several independent options.
     bool Checkbox(const char* label, bool* value, bool disabled = false);
     // A round choice among several, its label after it; true when chosen.

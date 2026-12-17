@@ -48,6 +48,49 @@ namespace launcher_ui
                    !catalogue.Read(game, &toy, variant.id).exact;
         }
 
+        struct AddGroup
+        {
+            std::string title;
+            std::vector<const Toy*> toys;
+            bool element = false; // an element's characters (the Type menu already picks the other kinds)
+        };
+
+        // The Toy Box's Add sections: the characters by element (Kaos, who has none, last), then the Minis, Traps,
+        // Vehicles, Creation Crystals, Magic Items, Adventure Packs and Trophies; any other kind after them. Empty ones
+        // are left out.
+        std::vector<AddGroup> AddGroups(const std::vector<const Toy*>& toys)
+        {
+            using collection::Element;
+            const auto character = [](const Toy& toy) {
+                return toy.category != Category::Mini && toy.category <= Category::Sensei;
+            };
+            std::vector<AddGroup> groups;
+            std::vector<bool> placed(toys.size());
+            auto take = [&](std::string title, auto belongs, bool element = false) {
+                AddGroup group{ std::move(title), {}, element };
+                for (size_t i = 0; i < toys.size(); i++)
+                    if (!placed[i] && belongs(*toys[i]))
+                    {
+                        placed[i] = true;
+                        group.toys.push_back(toys[i]);
+                    }
+                if (!group.toys.empty())
+                    groups.push_back(std::move(group));
+            };
+            for (Element element : { Element::Magic, Element::Earth, Element::Water, Element::Air, Element::Fire,
+                     Element::Life, Element::Undead, Element::Tech, Element::Light, Element::Dark })
+                take(
+                    ElementName(element), [&](const Toy& toy) { return character(toy) && toy.element == element; },
+                    true);
+            take("Kaos", character);
+            for (Category category : { Category::Mini, Category::Trap, Category::Vehicle, Category::CreationCrystal,
+                     Category::MagicItem, Category::Adventure, Category::Trophy })
+                take(CategoryLabel(category), [&](const Toy& toy) { return toy.category == category; });
+            for (int category = 0; category < int(Category::Count); category++)
+                take(CategoryLabel(Category(category)), [&](const Toy& toy) { return int(toy.category) == category; });
+            return groups;
+        }
+
         size_t CountVersions(const std::string& game, const Toy& toy)
         {
             return size_t(std::count_if(toy.variants.begin(), toy.variants.end(),
@@ -57,30 +100,66 @@ namespace launcher_ui
 
     std::string AddToyRequirement(const Toy& toy) { return Tf("needs {}", ShortGameName(toy.game)); }
 
+    namespace
+    {
+        // The wide card's left part, as the Toy Box's: the corner icons' column, then the picture.
+        constexpr float AddArt = ui::height::Normal;
+        constexpr float AddTextX = ui::space::XS + ui::icon::Small + ui::space::XS + AddArt + ui::space::XS;
+        constexpr float AddCardH = AddArt + 2 * ui::space::XS;
+    }
+
+    bool CanCreateFor(const std::string& game, uint16_t type)
+    {
+        const collection::Game* found = collection::Catalogue::Get().FindGame(game);
+        return found == nullptr ||
+               std::find(found->rejects.begin(), found->rejects.end(), type) == found->rejects.end();
+    }
+
     float AddToyMinCell()
     {
-        float width = ui::height::Main + ui::height::Normal;
+        // The longest requirement, else room for "Trap Master · owned x2": two cards side by side in the dialog.
+        float width = ui::height::SettingControl / 2 - ui::space::XL;
         ui::PushText(ui::TextStyle::Caption);
         for (const collection::Game& game : collection::Catalogue::Get().Games())
         {
             Toy toy;
             toy.game = game.id;
-            width = std::max(width, ImGui::CalcTextSize(AddToyRequirement(toy).c_str()).x + 2 * ui::space::XS);
+            width = std::max(width, ImGui::CalcTextSize(AddToyRequirement(toy).c_str()).x);
         }
         ui::PopText();
-        return std::ceil(width);
+        return std::ceil(AddTextX + width + ui::space::XS);
     }
 
     void CollectionPage::DrawAdd()
     {
         DrawAddFilters();
 
-        std::string search = Lower(m_addSearch);
+        const std::string search = m_addSearch;
+        // A chip per element of the game's characters (the Type menu already picks the other kinds), wrapped onto as many
+        // rows as it needs; a chip scrolls the grid to its section.
+        const float chipsY = ImGui::GetCursorPosY();
+        const float right = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
+        bool first = true;
+        for (const AddGroup& group : AddGroups(AddToys(false, search)))
+        {
+            if (!group.element)
+                continue;
+            ui::PushText(ui::TextStyle::Body);
+            const float width = ImGui::CalcTextSize(group.title.c_str()).x + 2 * ui::space::S;
+            ui::PopText();
+            if (!first)
+                ImGui::SameLine(0, ui::space::XS);
+            if (!first && ImGui::GetCursorScreenPos().x + width > right)
+                ImGui::NewLine();
+            first = false;
+            if (ui::Chip(group.title.c_str()))
+                m_addJump = group.title;
+        }
         constexpr float PanelW = ui::height::SettingControl - ui::space::XL;
         // The grid ends above the footer; its scrollbar (always there, so nothing shifts) sits against the last column, and the
         // cards share the width left, so the grid fills its column.
-        const float listH =
-            OverlayBody(4 * ui::height::Main + ui::height::Normal, 4 * ui::height::Main, 8 * ui::height::Main);
+        const float listH = OverlayBody(4 * ui::height::Main + ui::height::Normal + ImGui::GetCursorPosY() - chipsY,
+            4 * ui::height::Main, 8 * ui::height::Main);
         const float gridW = ImGui::GetContentRegionAvail().x - PanelW - ui::space::S;
         const Toy* chosen = DrawAddGrid(ImVec2(gridW, listH), search);
 
@@ -97,7 +176,7 @@ namespace launcher_ui
         const float selectW = (room - 2 * ui::space::S) / 4;
         ui::SelectOptions gameOptions;
         gameOptions.width = selectW;
-        if (ui::BeginSelect("##addgame", Tf("For {}", ShortGameName(m_addGame)).c_str(), gameOptions))
+        if (ui::BeginSelect("##addgame", ShortGameName(m_addGame).c_str(), gameOptions))
         {
             for (const collection::Game& game : catalogue.Games())
                 if (ui::SelectOption(ShortGameName(game.id).c_str(), game.id == m_addGame))
@@ -108,46 +187,74 @@ namespace launcher_ui
             ui::EndSelect();
         }
         ImGui::SameLine(0, ui::space::S);
-        ui::SearchField("##addsearch", m_addSearch, sizeof(m_addSearch), Tr("Search the catalog"),
-            room - 2 * selectW - 2 * ui::space::S);
-        // Type: the same menu as the shelf's bar.
+        ui::SearchField(
+            "##addsearch", m_addSearch, sizeof(m_addSearch), Tr("Search toys"), room - 2 * selectW - 2 * ui::space::S);
+        // Type: the same menu as the shelf's bar, led by what the seat of the + takes.
         ImGui::SameLine(0, ui::space::S);
         ui::SelectOptions typeOptions;
         typeOptions.width = selectW;
-        if (ui::BeginSelect("##addtype",
-                m_addCategory < 0 ? Tr("All types") : CategoryLabel(Category(m_addCategory)).c_str(), typeOptions))
+        const std::string fits = AddSeat() != nullptr ? Tf("Fits {}", SeatName(size_t(m_addSeat))) : std::string();
+        const bool fitting = m_addFits && !fits.empty();
+        const std::string label = fitting             ? fits
+                                  : m_addCategory < 0 ? std::string(Tr("All types"))
+                                                      : CategoryLabel(Category(m_addCategory));
+        if (ui::BeginSelect("##addtype", label.c_str(), typeOptions))
         {
-            if (ui::SelectOption(Tr("All types"), m_addCategory < 0))
+            if (!fits.empty() && ui::SelectOption(fits.c_str(), fitting))
+            {
+                m_addFits = true;
                 m_addCategory = -1;
+            }
+            if (ui::SelectOption(Tr("All types"), !fitting && m_addCategory < 0))
+            {
+                m_addFits = false;
+                m_addCategory = -1;
+            }
             for (int category = 0; category < int(Category::Count); category++)
                 if (std::any_of(catalogue.Toys().begin(), catalogue.Toys().end(),
                         [&](const Toy& toy) { return int(toy.category) == category; }))
-                    if (ui::SelectOption(CategoryLabel(Category(category)).c_str(), m_addCategory == category))
+                    if (ui::SelectOption(
+                            CategoryLabel(Category(category)).c_str(), !fitting && m_addCategory == category))
+                    {
+                        m_addFits = false;
                         m_addCategory = category;
+                    }
             ui::EndSelect();
         }
     }
 
+    const collection::Seat* CollectionPage::AddSeat() const
+    {
+        const collection::Game* game = m_model.Game();
+        return game != nullptr && m_addSeat >= 0 && size_t(m_addSeat) < game->seats.size()
+                   ? &game->seats[size_t(m_addSeat)]
+                   : nullptr;
+    }
+
     int CollectionPage::FirstAddMatchingVersion(const Toy& toy, const std::string& search) const
     {
-        // The first matching version is 1-based; 0 selects the toy itself.
-        if (search.empty())
-            return 0;
-        for (size_t i = 0; i < toy.variants.size(); i++)
-            if (!PlainDuplicate(ViewGame(m_addGame, toy), toy, toy.variants[i]) &&
-                Lower(toy.variants[i].name).find(search) != std::string::npos)
-                return int(i) + 1;
-        return 0;
+        if (const std::string key = search + '\n' + m_addGame; key != m_addHitsFor)
+        {
+            m_addHitsFor = key;
+            m_addHits.clear();
+        }
+        const auto [at, fresh] = m_addHits.try_emplace(toy.type, 0);
+        if (fresh)
+            at->second = AddSearchHit(toy, search, m_addGame);
+        return at->second;
     }
 
     bool CollectionPage::MatchesAddToy(const Toy& toy, const std::string& search) const
     {
         if (toy.category == Category::SwapBottom)
             return false; // the bottom comes with its top
+        if (toy.FromTrophy())
+            return false; // a racing villain or its vehicle: no toy, a trophy captures it
         if (m_addCategory >= 0 && int(toy.category) != m_addCategory)
             return false;
-        return search.empty() || Lower(toy.name).find(search) != std::string::npos ||
-               FirstAddMatchingVersion(toy, search) > 0;
+        if (const collection::Seat* seat = m_addFits ? AddSeat() : nullptr; seat != nullptr && !SeatTakes(*seat, toy))
+            return false;
+        return FirstAddMatchingVersion(toy, search) >= 0;
     }
 
     int CollectionPage::CountAddOwned(uint16_t type, int variant, const std::string& edition) const
@@ -163,15 +270,12 @@ namespace launcher_ui
 
     bool CollectionPage::DrawAddToy(const Toy& toy, int pass, float cell, const std::string& search)
     {
-        constexpr float Art = ui::height::Main + ui::space::XS;
-        constexpr float CardH =
-            ui::space::XS + Art + ui::space::XS + ui::type::Caption + ui::space::XXS + ui::height::Small;
         ImVec2 at = ImGui::GetCursorScreenPos();
         ImGui::PushID(toy.type);
-        if (ui::Hit("##toy", ImVec2(cell, CardH)))
+        if (ui::Hit("##toy", ImVec2(cell, AddCardH)))
         {
             m_addToy = toy.type;
-            m_addVersion = FirstAddMatchingVersion(toy, search);
+            m_addVersion = std::max(0, FirstAddMatchingVersion(toy, search));
             m_created.clear();
             m_addLabel[0] = 0;
         }
@@ -179,8 +283,10 @@ namespace launcher_ui
         ui::FocusRingIf(state, ui::radius::Card);
         ImGui::PopID();
         const bool hovered = state.hovered, selected = m_addToy == toy.type;
+        if (!ImGui::IsItemVisible())
+            return selected;
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        const ImVec2 end(at.x + cell, at.y + CardH);
+        const ImVec2 end(at.x + cell, at.y + AddCardH);
         draw->AddRectFilled(at, end,
             ui::Col(selected  ? ui::color::RaisedPressed
                     : hovered ? ui::color::Raised
@@ -188,39 +294,62 @@ namespace launcher_ui
             ui::radius::Card);
         if (selected)
             draw->AddRect(at, end, ui::Col(ui::color::AccentFill), ui::radius::Card, 0, ui::stroke::Edge);
+        // The Toy Box's Add card: the element and type icons in a column, the picture, then the name over the type and
+        // how many are owned ("Trap Master · owned x2"), or what a later game's toy needs; its versions' count after the
+        // name.
         uint16_t bottomVariant = 0;
-        const ImVec2 art(at.x + (cell - Art) / 2, at.y + ui::space::XS);
-        if (!IsSwapper(toy) || !DrawSwapper(draw, &toy, 0, BottomOf(toy, 0, bottomVariant), bottomVariant, art, Art))
-            DrawIcon(draw, &toy, collection::VariantKind::Base, art, Art, false);
-        const std::string name = IsSwapper(toy) ? WithoutHalf(toy.name) : toy.name;
-        ui::PushText(ui::TextStyle::Caption, true);
-        const std::string cut = ui::Ellipsize(name.c_str(), cell - 2 * ui::space::XS);
-        ui::DrawText(draw, ImVec2(at.x + (cell - ImGui::CalcTextSize(cut.c_str()).x) / 2, art.y + Art + ui::space::XS),
-            ui::Col(ui::color::Ink), cut.c_str());
-        ui::PopText();
-        const int owns = CountAddOwned(toy.type, -1, {});
-        const float noteY = art.y + Art + ui::space::XS + ui::type::Caption + ui::space::XXS;
-        if (pass == 1)
+        const Toy* bottom = IsSwapper(toy) ? BottomOf(toy, 0, bottomVariant) : nullptr;
+        DrawCornerIcons(draw, &toy, bottom != nullptr ? bottom : &toy, bottom, 0,
+            ImVec2(at.x + ui::space::XS, at.y + ui::space::XS), ui::icon::Small);
+        const ImVec2 art(at.x + AddTextX - ui::space::XS - AddArt, at.y + ui::space::XS);
+        if (bottom == nullptr || !DrawSwapper(draw, &toy, 0, bottom, bottomVariant, art, AddArt))
+            DrawIcon(draw, &toy, collection::VariantKind::Base, art, AddArt, false);
+        const size_t versions = CountVersions(ViewGame(m_addGame, toy), toy);
+        const std::string more = versions > 0 ? "+" + std::to_string(versions) : std::string();
+        const float textX = at.x + AddTextX, room = end.x - ui::space::XS - textX;
+        const float nameY = at.y + ui::space::XS;
+        PutText(draw, ImVec2(textX, nameY), ui::TextStyle::Body, true, ui::color::Ink,
+            IsSwapper(toy) ? WithoutHalf(toy.name) : toy.name,
+            room - (more.empty() ? 0 : ui::BadgeSize(more.c_str()).x + ui::space::XS));
+        const float lineY = end.y - ui::space::XS - ui::type::Caption;
+        PutText(draw, ImVec2(textX, lineY), ui::TextStyle::Caption, false,
+            !AddToyNeedsGame(toy, pass) && CountAddOwned(toy.type, -1, {}) > 0 ? ui::color::Success : ui::color::Dim,
+            AddToyLine(toy, pass), room);
+        if (!more.empty()) // it has versions: a small badge, the count
         {
-            ui::PushText(ui::TextStyle::Caption);
-            const std::string note = AddToyRequirement(toy);
-            ui::DrawText(draw, ImVec2(at.x + (cell - ImGui::CalcTextSize(note.c_str()).x) / 2, noteY),
-                ui::Col(ui::color::Dim), note.c_str());
-            ui::PopText();
-        }
-        else if (owns > 0)
-        {
-            const std::string note = Tf("owned x{}", owns);
-            ui::DrawBadge(draw, ImVec2(at.x + (cell - ui::BadgeSize(note.c_str()).x) / 2, noteY), note.c_str(),
-                ui::color::Success);
-        }
-        if (CountVersions(ViewGame(m_addGame, toy), toy) > 0) // it has versions: a small badge, the count
-        {
-            const std::string more = "+" + std::to_string(CountVersions(ViewGame(m_addGame, toy), toy));
-            ui::DrawBadge(draw, ImVec2(end.x - ui::BadgeSize(more.c_str()).x - ui::space::XS, at.y + ui::space::XS),
+            const ImVec2 size = ui::BadgeSize(more.c_str());
+            ui::DrawBadge(draw, ImVec2(end.x - size.x - ui::space::XS, nameY + (ui::type::Body - size.y) / 2),
                 more.c_str(), ui::color::AccentFill, ui::color::OnAccent);
         }
         return selected;
+    }
+
+    bool CollectionPage::AddToyNeedsGame(const Toy& toy, int pass) const
+    {
+        return pass == 1 && !m_app.GameInstalled(toy.game);
+    }
+
+    std::string CollectionPage::AddToyLine(const Toy& toy, int pass) const
+    {
+        if (AddToyNeedsGame(toy, pass))
+            return AddToyRequirement(toy);
+        const int owns = CountAddOwned(toy.type, -1, {});
+        std::string line = owns == 0   ? std::string(Tr("not owned"))
+                           : owns == 1 ? std::string(Tr("owned"))
+                                       : Tf("owned x{}", owns);
+        if (const std::string title = collection::CategoryTitle(toy.category); !title.empty())
+            line = std::string(Tr(title.c_str())) + " \xC2\xB7 " + line;
+        return line;
+    }
+
+    std::vector<const Toy*> CollectionPage::AddToys(bool later, const std::string& search) const
+    {
+        const collection::Catalogue& catalogue = collection::Catalogue::Get();
+        std::vector<const Toy*> toys;
+        for (const Toy& toy : catalogue.Toys())
+            if (catalogue.Accepts(m_addGame, toy.type) != later && MatchesAddToy(toy, search))
+                toys.push_back(&toy);
+        return toys;
     }
 
     const Toy* CollectionPage::DrawAddGrid(ImVec2 size, const std::string& search)
@@ -239,28 +368,47 @@ namespace launcher_ui
         const Toy* chosen = nullptr;
         if (!found)
             ui::EmptyState(ui::Icon::Search, Tr("No figure matches"));
-        for (int pass = 0; pass < 2; pass++) // the game's own toys, then the later games'
+        auto cards = [&](const std::vector<const Toy*>& toys, int pass) {
+            for (size_t i = 0; i < toys.size(); i++)
+            {
+                if (i % columns != 0)
+                    ImGui::SameLine(0, Gap);
+                if (DrawAddToy(*toys[i], pass, Cell, search))
+                    chosen = toys[i];
+            }
+            ImGui::Dummy(ImVec2(0, ui::space::XS));
+        };
+        // The game's own toys in the Toy Box's sections, then, after Show all figures, the later games' in one.
+        for (int pass = 0; pass < 2; pass++)
         {
-            std::vector<const Toy*> toys;
-            for (const Toy& toy : catalogue.Toys())
-                if (matches(toy) && catalogue.Accepts(m_addGame, toy.type) == (pass == 0))
-                    toys.push_back(&toy);
+            const std::vector<const Toy*> toys = AddToys(pass == 1, search);
             if (toys.empty())
                 continue;
+            if (pass == 1 && !m_addShowAll)
+            {
+                if (ui::Button(Tr("Show all figures")))
+                    m_addShowAll = true;
+                continue;
+            }
             const std::string count = FigureCountText(int(toys.size()));
             ui::SectionHeader(pass == 0 ? Tf("Works in {}", ShortGameName(m_addGame)).c_str() : Tr("Later games"),
                 count.c_str(), pass > 0);
             ImGui::Dummy(ImVec2(0, ui::space::XXS));
-            for (size_t i = 0; i < toys.size(); i++)
+            if (pass == 1)
             {
-                const Toy& toy = *toys[i];
-                if (i % columns != 0)
-                    ImGui::SameLine(0, Gap);
-                if (DrawAddToy(toy, pass, Cell, search))
-                    chosen = &toy;
+                cards(toys, pass);
+                continue;
             }
-            ImGui::Dummy(ImVec2(0, ui::space::XS));
+            for (const AddGroup& group : AddGroups(toys))
+            {
+                if (group.title == m_addJump)
+                    ImGui::SetScrollHereY(0.0f);
+                ui::Text(ui::TextStyle::Caption, fmt::format("{} \xC2\xB7 {}", group.title, group.toys.size()).c_str(),
+                    ui::color::InkSoft, 0, true);
+                cards(group.toys, pass);
+            }
         }
+        m_addJump.clear();
         ui::EndRoomyChild();
 
         return chosen;
@@ -277,13 +425,25 @@ namespace launcher_ui
             ui::Text(ui::TextStyle::Body, Tr("Pick a figure."), ui::color::Dim);
         else
         {
-            ui::Text(ui::TextStyle::Body, (IsSwapper(*chosen) ? WithoutHalf(chosen->name) : chosen->name).c_str(),
-                ui::color::Ink, 0, true);
-            ui::Text(ui::TextStyle::Caption,
-                fmt::format("{} · {}", ElementName(chosen->element),
-                    IsSwapper(*chosen) ? std::string(Tr("Swapper")) : CategoryLabel(chosen->category))
-                    .c_str(),
-                ui::color::Dim);
+            // The Toy Box's head: the picture, the name, then the element and the type ("Fire · Giant").
+            constexpr float Art = ui::height::Main;
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            ImDrawList* draw = ImGui::GetWindowDrawList();
+            uint16_t bottomVariant = 0;
+            if (!IsSwapper(*chosen) ||
+                !DrawSwapper(draw, chosen, 0, BottomOf(*chosen, 0, bottomVariant), bottomVariant, at, Art))
+                DrawPicture(draw, chosen, chosen->edition, 0, at, Art);
+            const std::string title = collection::CategoryTitle(chosen->category);
+            const float textX = at.x + Art + ui::space::XS,
+                        room = ImGui::GetContentRegionAvail().x - Art - ui::space::XS;
+            PutText(draw, ImVec2(textX, at.y + Art / 2 - ui::type::Body - ui::space::XXS / 2), ui::TextStyle::Body,
+                true, ui::color::Ink, IsSwapper(*chosen) ? WithoutHalf(chosen->name) : chosen->name, room);
+            PutText(draw, ImVec2(textX, at.y + Art / 2 + ui::space::XXS / 2), ui::TextStyle::Caption, false,
+                ui::color::Dim,
+                fmt::format("{} \xC2\xB7 {}", ElementName(chosen->element),
+                    title.empty() ? CategoryLabel(chosen->category) : std::string(Tr(title.c_str()))),
+                room);
+            ImGui::Dummy(ImVec2(0, Art + ui::space::XXS));
             std::vector<std::pair<std::string, collection::VariantKind>> versions{
                 { IsSwapper(*chosen) ? WithoutHalf(chosen->name) : chosen->name, chosen->edition }
             };
@@ -303,10 +463,9 @@ namespace launcher_ui
                             : chosen->variants[i - 1].sameTag
                                 ? CountAddOwned(chosen->type, -1, chosen->variants[i - 1].name)
                                 : CountAddOwned(chosen->type, chosen->variants[i - 1].id, {});
-                // A row: the version's picture (the toy's own when it has none), its name, its kind and how many are owned.
+                // A row: the version's picture (the toy's own when it has none), its name, kind and game, owned count.
                 const std::string title = IsSwapper(*chosen) ? WithoutHalf(versions[i].first) : versions[i].first;
-                std::string kind = versions[i].second == collection::VariantKind::Base ? std::string(Tr("Standard"))
-                                                                                       : KindLabel(versions[i].second);
+                std::string kind = VersionSubtitle(*chosen, i);
                 if (i > 0 && PlaysAsPlain(m_addGame, *chosen, chosen->variants[i - 1]))
                     kind +=
                         " · " + Tf("plays as {0} in {1}", IsSwapper(*chosen) ? WithoutHalf(chosen->name) : chosen->name,
@@ -338,6 +497,8 @@ namespace launcher_ui
 
     void CollectionPage::CreateAddFigure(const Toy* chosen, const std::string& versionName)
     {
+        if (!CanCreateFor(m_addGame, chosen->type))
+            return;
         const collection::Variant* variant = m_addVersion > 0 ? &chosen->variants[m_addVersion - 1] : nullptr;
         std::string path;
         if (IsSwapper(*chosen))
@@ -358,17 +519,31 @@ namespace launcher_ui
                 variant != nullptr ? (variant->sameTag ? collection::StandardVariant(*chosen) : variant->id)
                                    : collection::StandardVariant(*chosen));
         if (path.empty())
-            Toast(Tr("Couldn't create the figure"), ui::ToastKind::Error);
-        else
         {
-            if (variant != nullptr && variant->sameTag)
-                collection::SetEdition(path, variant->name, variant->kind);
-            if (!collection::CleanLabel(m_addLabel).empty())
-                collection::SetLabel(path, m_addLabel);
-            m_created = path;
-            m_addLabel[0] = 0;
-            Reload();
-            Toast(Tf("Created {}", versionName), ui::ToastKind::Success);
+            Toast(Tr("Couldn't create the figure"), ui::ToastKind::Error);
+            return;
+        }
+        if (variant != nullptr && variant->sameTag)
+            collection::SetEdition(path, variant->name, variant->kind);
+        AddCreated(path, versionName);
+    }
+
+    void CollectionPage::AddCreated(const std::string& path, const std::string& name)
+    {
+        if (!collection::CleanLabel(m_addLabel).empty())
+            collection::SetLabel(path, m_addLabel);
+        m_created = path;
+        m_addLabel[0] = 0;
+        Reload();
+        Toast(Tf("Created {}", name), ui::ToastKind::Success);
+        // Opened from an empty seat's +: straight onto that seat when it takes the figure, and Add a figure closes.
+        const collection::Figure* made = m_model.Find(path);
+        if (m_addSeat >= 0 && made != nullptr && m_model.seats.size() > size_t(m_addSeat) &&
+            m_model.seats[size_t(m_addSeat)].empty() && Refusal(size_t(m_addSeat), *made).empty())
+        {
+            PutOn(size_t(m_addSeat), path);
+            m_created.clear();
+            CloseOverlay();
         }
     }
 
@@ -410,8 +585,25 @@ namespace launcher_ui
             }
         }
         ImGui::SameLine(0, ui::space::S);
+        // A swapper can be mixed before it is made: the carousel opens on the chosen top, each side a new half.
+        if (IsSwapper(*chosen))
+        {
+            ui::ButtonOptions swap;
+            swap.kind = ui::ButtonKind::Secondary;
+            swap.disabled = !CanCreateFor(m_addGame, chosen->type);
+            if (ui::Button(Tr("Swap halves"), swap))
+            {
+                const uint16_t variant = m_addVersion > 0 ? chosen->variants[size_t(m_addVersion - 1)].id : 0;
+                uint16_t bottomVariant = 0;
+                const Toy* bottom = BottomOf(*chosen, variant, bottomVariant);
+                OpenSwap({}, {}, { {}, chosen->type, variant },
+                    { {}, bottom != nullptr ? bottom->type : uint16_t(0), bottomVariant }, true);
+            }
+            ImGui::SameLine(0, ui::space::S);
+        }
         const std::string create = Tf("Create {}", ui::Ellipsize(versionName.c_str(), ui::height::SettingControl / 2));
-        const ui::ModalResult result = OverlayActions(Tr("Close"), create.c_str());
+        const ui::ModalResult result =
+            OverlayActions(Tr("Close"), create.c_str(), !CanCreateFor(m_addGame, chosen->type), ui::Icon::Plus);
         if (result == ui::ModalResult::Cancel)
             CloseOverlay();
         else if (result == ui::ModalResult::Confirm)

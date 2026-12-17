@@ -1,10 +1,13 @@
 // Arkeyan Launcher: shows the launcher; PLAY starts the game runtime from the window, which stays open (game_run.h, GameSession).
 #include "shared/collection/datadir.h"
+#include "launcher/android_app.h"
 #include "launcher/disc_check.h"
 #include "launcher/game_install.h"
 #include "launcher/game_run.h"
 #include "launcher/game_settings.h"
 #include "launcher/launcher.h"
+#include "launcher/launcher_log.h"
+#include "launcher/portal_toys_client.h"
 #include "launcher/problem_report.h"
 #include "launcher/shortcut.h"
 #include "launcher/single_instance.h"
@@ -17,6 +20,9 @@
 
 int main(int argc, char** argv)
 {
+    // The launcher started again by itself for a real portal's toys while no game runs (App::UpdatePortalToys).
+    if (argc == 2 && std::string(argv[1]) == "--portal-toys")
+        return PortalToysMain();
     LauncherArguments arguments = ParseLauncherArguments(argc, argv);
     if (arguments.help)
     {
@@ -63,6 +69,7 @@ int main(int argc, char** argv)
     }
     // One launcher per data folder, decided before any window, update check or file write: a second start hands its
     // request (come to the front; a shortcut's game to play) to the one running and exits (single_instance.h).
+#if !defined(__ANDROID__) // Android runs one process per app, and its shared storage has no flock
     single_instance::Lock instance;
     if (!instance.Acquire(datadir::Root(), arguments.afterUpdate ? 10000 : 0))
     {
@@ -77,8 +84,14 @@ int main(int argc, char** argv)
             return 0;
         }
     }
+#endif
     fprintf(stderr, "launcher: Arkeyan Launcher %s\n", LauncherVersion().c_str()); // which build a report came from
     datadir::MigrateOnce(); // the older folders into <data root> (docs/install.md), before any path is used
+    launcherlog::Start(GameLogFolder());
+    SDL_Log("launcher: Arkeyan Launcher %s", LauncherVersion().c_str());
+#if defined(__ANDROID__)
+    androidapp::LogDevice();
+#endif
     std::string configPath = LauncherConfigPath();
     LauncherConfig config = LoadLauncherConfig(configPath);
     MigrateFrameRates(config);
@@ -116,7 +129,7 @@ int main(int argc, char** argv)
     if (chosen.empty())
         return 0;
 
-    // A screenshot script that plays (SKY_LAUNCHER_TEST_PLAY) returns its choice: the game runs here, the window closed. PLAY
+    // A screenshot script that plays (ARKEYAN_LAUNCHER_TEST_PLAY) returns its choice: the game runs here, the window closed. PLAY
     // itself starts the game from the window, which stays (GameSession).
     GameLaunch launch = PrepareGameLaunch(*game, config, configPath, installed);
     if (launch.runtime.empty())
@@ -126,7 +139,7 @@ int main(int argc, char** argv)
     }
     for (const auto& [name, value] : launch.variables)
         SetGameVariable(name.c_str(), value.c_str());
-    GameRunResult run = RunGame(launch.runtime, chosen);
+    GameRunResult run = RunGame(launch.runtime, game->platform == GamePlatform::Wii ? std::string() : chosen);
     // The game's own menu (F3) writes [<game>.video] and [<game>.audio] itself, and they win over [video]: nothing is copied back.
     if (!run.started)
     {

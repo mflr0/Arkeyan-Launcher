@@ -10,6 +10,7 @@
 #include <cstring>
 #include <ctime>
 #include <filesystem>
+#include <tuple>
 #include <map>
 #include "../env.h"
 #ifdef _WIN32
@@ -34,6 +35,15 @@ namespace collection
     namespace
     {
         constexpr const char* IndexName = "collection.json";
+
+        // `folder`/`name`.
+        std::string Child(const std::string& folder, const std::string& name)
+        {
+            std::string path = folder;
+            path += '/';
+            path += name;
+            return path;
+        }
 
         int64_t ProcessId()
         {
@@ -183,6 +193,12 @@ namespace collection
             if (file != nullptr)
             {
                 written = fwrite(text.data(), 1, text.size(), file) == text.size();
+                // On the disk before the rename: a power cut leaves the old file or the new one, never an empty dump.
+#ifdef _WIN32
+                written = fflush(file) == 0 && _commit(fd) == 0 && written;
+#else
+                written = fflush(file) == 0 && fsync(fd) == 0 && written;
+#endif
                 written = fclose(file) == 0 && written;
             }
 #ifdef _WIN32
@@ -298,7 +314,7 @@ namespace collection
                     if (IsDumpName(found[i]))
                         names.push_back(found[i]);
                 }
-                SDL_free(found);
+                SDL_free(reinterpret_cast<void*>(found));
             }
             std::sort(names.begin(), names.end());
             return names;
@@ -311,8 +327,14 @@ namespace collection
             std::string stem = dot == std::string::npos ? wanted : wanted.substr(0, dot);
             std::string extension = dot == std::string::npos ? ".sky" : wanted.substr(dot);
             std::string name = stem + extension;
-            for (int n = 2; Exists(folder + "/" + name); n++)
-                name = stem + " (" + std::to_string(n) + ")" + extension;
+            for (int n = 2; Exists(Child(folder, name)); n++)
+            {
+                name = stem;
+                name += " (";
+                name += std::to_string(n);
+                name += ')';
+                name += extension;
+            }
             return name;
         }
 
@@ -349,7 +371,7 @@ namespace collection
             for (const char* word : reserved)
             {
                 if (Lower(head) == Lower(word))
-                    stem = "_" + stem;
+                    stem.insert(0, 1, '_');
             }
             if (stem.size() + extension.size() > MaxNameBytes)
             {
@@ -406,25 +428,34 @@ namespace collection
         return reading.seen != nullptr ? reading.seen->name : figure.toy->name;
     }
 
+    std::string CreationName(const Figure& figure)
+    {
+        if (figure.toy == nullptr || figure.toy->category != Category::CreationCrystal || !figure.label.empty() ||
+            figure.state != figures::AreaState::Valid)
+            return {};
+        std::string nickname = figures::NicknameUtf8(figure.stats);
+        return nickname.empty() ? std::string() : nickname + " (" + figure.DisplayName() + ")";
+    }
+
     bool Figure::IsSwapTop() const { return toy != nullptr && toy->category == Category::SwapTop; }
 
     bool Figure::IsSwapBottom() const { return toy != nullptr && toy->category == Category::SwapBottom; }
 
     bool HasProgress(const Figure& figure) { return figure.toy != nullptr && figure.toy->category <= Category::Mini; }
 
-    const char* VirtualToyText(const std::string& language)
+    bool EditsVehicle(const Figure& figure)
     {
-        if (language == "fr")
-            return "Virtuel : un vrai jeu refuserait ce cristal";
-        if (language == "de")
-            return "Virtuell: Ein echtes Spiel würde diesen Kristall ablehnen";
-        if (language == "it")
-            return "Virtuale: un gioco vero rifiuterebbe questo cristallo";
-        if (language == "es")
-            return "Virtual: un juego real rechazaría este cristal";
-        if (language == "nl")
-            return "Virtueel: een echte game zou dit kristal weigeren";
-        return "Virtual: a real game would refuse this crystal";
+        return figures::IsVehicleType(figure.type) && figure.state == figures::AreaState::Valid;
+    }
+
+    std::string SignatureText(const Figure& figure, bool french)
+    {
+        if (!figures::NeedsFactorySignature(figure.type))
+            return {};
+        if (figure.missingSignature)
+            return french ? "Signature : aucune (un vrai jeu le refuserait)"
+                          : "Signature: none (a real game would refuse it)";
+        return french ? "Signature : d'usine" : "Signature: factory";
     }
 
     std::string BattleClassText(int battleClass, bool french)
@@ -434,6 +465,21 @@ namespace collection
         if (battleClass < 1 || battleClass > 10)
             return {};
         return french ? France[battleClass - 1] : figures::BattleClassName(battleClass);
+    }
+
+    std::string CategoryTitle(Category category, bool french)
+    {
+        switch (category)
+        {
+        case Category::Giant: return french ? "Géant" : "Giant";
+        case Category::SwapTop:
+        case Category::SwapBottom: return "Swapper";
+        case Category::TrapMaster: return french ? "Maître du Piège" : "Trap Master";
+        case Category::SuperCharger: return "SuperCharger";
+        case Category::Sensei: return "Sensei";
+        case Category::Mini: return "Mini";
+        default: return {};
+        }
     }
 
     std::string LevelText(const Figure& figure, const std::string& game, bool french)
@@ -448,8 +494,7 @@ namespace collection
             std::string text = BattleClassText(figure.battleClass, french);
             char level[32];
             snprintf(level, sizeof(level), french ? "Niveau %d" : "Level %d", figure.level);
-            std::string mark = figure.missingSignature ? (french ? "Virtuel · " : "Virtual · ") : "";
-            return mark + (text.empty() ? std::string("Imaginator") : text) + " · " + level;
+            return (text.empty() ? std::string("Imaginator") : text) + " · " + level;
         }
         if (figures::IsVehicleType(figure.type) && figure.state == figures::AreaState::Valid)
         {
@@ -471,7 +516,8 @@ namespace collection
             snprintf(text, sizeof(text), french ? "Niveau %d (%d)" : "Level %d (%d)", cap, figure.level);
         else
             snprintf(text, sizeof(text), french ? "Niveau %d" : "Level %d", figure.level);
-        return text;
+        std::string title = figure.toy != nullptr ? CategoryTitle(figure.toy->category, french) : std::string();
+        return title.empty() ? std::string(text) : title + " · " + text;
     }
 
     std::string DefaultFolder()
@@ -484,9 +530,9 @@ namespace collection
     {
         static const std::string folder = [] {
             std::string chosen;
-            if (const char* path = skyenv::Get("SKY_COLLECTION"); path != nullptr && *path != '\0')
+            if (const char* path = arkeyanenv::Get("ARKEYAN_COLLECTION"); path != nullptr && *path != '\0')
                 chosen = path;
-            else if (const char* old = skyenv::Get("SKY_FIGURES"); old != nullptr && *old != '\0')
+            else if (const char* old = arkeyanenv::Get("ARKEYAN_FIGURES"); old != nullptr && *old != '\0')
                 chosen = old;
             else
                 chosen = DefaultFolder();
@@ -628,24 +674,9 @@ namespace collection
             if (!LoadDump(path, tag))
                 return false;
             const Catalogue& catalogue = Catalogue::Get();
-            figure = {};
+            figure = FigureOf(tag);
             figure.path = path;
             figure.file = FileName(path);
-            figure.type = figures::ToyType(tag);
-            figure.variant = figures::Variant(tag);
-            figure.toy = catalogue.Find(figure.type);
-            figure.variantInfo = catalogue.Describe(figure.toy, figure.variant);
-            figure.state = figures::ReadStats(tag, figure.stats);
-            figure.level =
-                figures::LevelForExperience(figures::TotalExperience(figure.stats), figures::MaxLevelSwapForce);
-            figure.missingSignature = figures::NeedsFactorySignature(figure.type) && !figures::HasFactorySignature(tag);
-            if (figures::IsCrystalType(figure.type))
-            {
-                figures::CrystalStats crystal;
-                figures::ReadCrystalStats(tag, crystal);
-                figure.battleClass = crystal.battleClass;
-                figure.level = figures::CrystalLevel(crystal.experience);
-            }
             figure.lock = GetLock(path);
 
             const Json& entry = index["figures"][figure.file];
@@ -657,6 +688,7 @@ namespace collection
             figure.lastGame = entry["last_game"].AsString();
             figure.lastUsed = entry["last_used"].AsString();
             figure.origin = entry["origin"].AsString();
+            figure.realCopy = entry["real"].IsObject();
             for (const auto& [game, use] : entry["games"].Members())
                 figure.uses.push_back({ game, use["last_used"].AsString(), int(use["uses"].AsInt()) });
 
@@ -675,6 +707,30 @@ namespace collection
             }
             return true;
         }
+    }
+
+    Figure FigureOf(const FigureData& tag)
+    {
+        const Catalogue& catalogue = Catalogue::Get();
+        Figure figure;
+        figure.type = figures::ToyType(tag);
+        figure.variant = figures::Variant(tag);
+        char serial[9];
+        snprintf(serial, sizeof(serial), "%02x%02x%02x%02x", tag[0], tag[1], tag[2], tag[3]);
+        figure.serial = serial;
+        figure.toy = catalogue.Find(figure.type);
+        figure.variantInfo = catalogue.Describe(figure.toy, figure.variant);
+        figure.state = figures::ReadStats(tag, figure.stats);
+        figure.level = figures::LevelForExperience(figures::TotalExperience(figure.stats), figures::MaxLevelSwapForce);
+        figure.missingSignature = figures::NeedsFactorySignature(figure.type) && !figures::HasFactorySignature(tag);
+        if (figures::IsCrystalType(figure.type))
+        {
+            figures::CrystalStats crystal;
+            figures::ReadCrystalStats(tag, crystal);
+            figure.battleClass = crystal.battleClass;
+            figure.level = figures::CrystalLevel(crystal.experience);
+        }
+        return figure;
     }
 
     std::string Figure::LastUsedIn(const std::string& game) const
@@ -699,6 +755,8 @@ namespace collection
         std::vector<Figure> list;
         Json index = LoadJson(PathOf(IndexName));
         auto passes = [&](const Figure& figure) {
+            if (figure.toy != nullptr && figure.toy->FromTrophy())
+                return false; // a racing villain or its vehicle: the game plays it from a trophy (Toy::FromTrophy)
             if (!filter.game.empty() && !catalogue.Accepts(filter.game, figure.type))
                 return false;
             if (filter.category >= 0 && (figure.toy == nullptr || int(figure.toy->category) != filter.category))
@@ -801,6 +859,11 @@ namespace collection
             bottom->category != Category::SwapBottom)
             return {};
         SwapperPaths made;
+        // A version for the top alone: the bottom of that version too (both halves of a swapper share its ids).
+        if (bottomVariant == 0 && topVariant != 0)
+            for (const Variant& variant : bottom->variants)
+                if (variant.id == topVariant)
+                    bottomVariant = variant.id;
         // No version given: the standard swapper, each half under the id it is sold with.
         if (topVariant == 0)
             topVariant = StandardVariant(*top);
@@ -842,6 +905,90 @@ namespace collection
         return created;
     }
 
+    uint16_t StarterVariant(const StarterFigure& starter)
+    {
+        if (starter.variant != 0)
+            return starter.variant;
+        const Toy* toy = Catalogue::Get().Find(starter.type);
+        return toy != nullptr ? StandardVariant(*toy) : uint16_t(0);
+    }
+
+    std::vector<std::string> StarterPackNames(const std::string& game)
+    {
+        const Catalogue& catalogue = Catalogue::Get();
+        const Game* info = catalogue.FindGame(game);
+        if (info == nullptr)
+            return {};
+        std::vector<std::string> names;
+        for (const StarterFigure& starter : info->starter)
+        {
+            const Toy* toy = catalogue.Find(starter.type);
+            if (toy == nullptr)
+                continue;
+            std::string name = catalogue.Describe(toy, StarterVariant(starter)).name;
+            const std::string half = " (top)";
+            if (toy->category == Category::SwapTop && name.ends_with(half))
+                name.resize(name.size() - half.size());
+            names.push_back(std::move(name));
+        }
+        return names;
+    }
+
+    bool HasCharacterOf(const std::string& game, const std::vector<Figure>& figures)
+    {
+        const Catalogue& catalogue = Catalogue::Get();
+        const Game* info = catalogue.FindGame(game);
+        if (info == nullptr)
+            return false;
+        // A character is what one of the players' places takes: the seats say it per game (a sidekick sits on the
+        // item's place in the game that brought them).
+        auto playable = [&](Category category) {
+            if (category == Category::Vehicle || category == Category::SwapBottom)
+                return false;
+            return std::any_of(info->seats.begin(), info->seats.end(), [&](const Seat& seat) {
+                return seat.player > 0 &&
+                       std::find(seat.accepts.begin(), seat.accepts.end(), category) != seat.accepts.end();
+            });
+        };
+        return std::any_of(figures.begin(), figures.end(), [&](const Figure& figure) {
+            return figure.toy != nullptr && playable(figure.toy->category) &&
+                   catalogue.Origin(*figure.toy, figure.variant) == info && !UntouchedStarter(figure);
+        });
+    }
+
+    bool OffersStarterPack(const std::string& game, const std::vector<Figure>& figures, bool realPortal)
+    {
+        if (realPortal)
+            return false;
+        const Game* info = Catalogue::Get().FindGame(game);
+        return info != nullptr && !info->starter.empty() && !HasCharacterOf(game, figures);
+    }
+
+    StarterPackResult CreateStarterPack(const std::string& game, const std::vector<Figure>& figures)
+    {
+        const Catalogue& catalogue = Catalogue::Get();
+        const Game* info = catalogue.FindGame(game);
+        if (info == nullptr)
+            return {};
+        StarterPackResult result;
+        for (const StarterFigure& starter : info->starter)
+        {
+            const uint16_t variant = StarterVariant(starter);
+            if (std::any_of(figures.begin(), figures.end(), [&](const Figure& figure) {
+                    return figure.type == starter.type && figure.variant == variant && !UntouchedStarter(figure);
+                }))
+                continue;
+            const Toy* toy = catalogue.Find(starter.type);
+            bool made = false;
+            if (toy != nullptr && toy->category == Category::SwapTop)
+                made = !CreateSwapper(starter.type, MatchingHalf(starter.type), variant).top.empty();
+            else if (toy != nullptr)
+                made = !Create(starter.type, variant).empty();
+            (made ? result.made : result.failed)++;
+        }
+        return result;
+    }
+
     bool WriteStats(const std::string& path, const figures::FigureStats& stats, std::string* error)
     {
         if (GetLock(path).Busy())
@@ -854,6 +1001,89 @@ namespace collection
         PruneBackups(path);
         figures::WriteStats(tag, stats);
         return SaveDump(path, tag) || Refuse(error, "cannot write the file");
+    }
+
+    namespace
+    {
+        int64_t BankGoldIn(const Json& index)
+        {
+            return std::clamp<int64_t>(index["bank"]["gold"].AsInt(), 0, MaxBankGold);
+        }
+
+        // The bank changed by `delta`, read and written at once; refused when collection.json cannot be read or the
+        // balance would leave 0..MaxBankGold.
+        bool ChangeBank(int64_t delta, std::string* error)
+        {
+            bool inRange = true;
+            const bool saved = UpdateIndex([&](Json& index) {
+                const int64_t gold = BankGoldIn(index) + delta;
+                inRange = gold >= 0 && gold <= MaxBankGold;
+                if (!inRange)
+                    return;
+                Json bank = index["bank"].IsObject() ? index["bank"] : Json::Object();
+                bank.Set("gold", gold);
+                index.Set("bank", std::move(bank));
+            });
+            if (!saved)
+                return Refuse(error, "cannot write collection.json");
+            return inRange || Refuse(error, "the bank cannot hold that");
+        }
+
+        // The figure whose gold moves: a readable toy with progress that no other process uses.
+        bool ReadForBank(const std::string& path, Figure& figure, std::string* error)
+        {
+            if (!Read(path, figure))
+                return Refuse(error, "not a figure dump");
+            if (!HasProgress(figure))
+                return Refuse(error, "this toy holds no gold");
+            if (figure.state == figures::AreaState::Damaged)
+                return Refuse(error, "damaged");
+            if (figure.lock.Busy())
+                return Refuse(error, "in use by " + figure.lock.game);
+            return true;
+        }
+    }
+
+    int BankGold() { return int(BankGoldIn(LoadJson(PathOf(IndexName)))); }
+
+    bool DepositGold(const std::string& path, int amount, std::string* error)
+    {
+        Figure figure;
+        if (!ReadForBank(path, figure, error))
+            return false;
+        if (amount <= 0 || amount > int(figure.stats.gold))
+            return Refuse(error, "out of range");
+        if (!ChangeBank(amount, error))
+            return false;
+        figures::FigureStats stats = figure.stats;
+        stats.gold = uint16_t(figure.stats.gold - amount);
+        if (WriteStats(path, stats, error))
+            return true;
+        ChangeBank(-int64_t(amount), nullptr);
+        return false;
+    }
+
+    bool WithdrawGold(const std::string& path, int amount, std::string* error)
+    {
+        Figure figure;
+        if (!ReadForBank(path, figure, error))
+            return false;
+        Json index;
+        if (!LoadIndexForWrite(PathOf(IndexName), index))
+            return Refuse(error, "cannot read collection.json");
+        if (amount <= 0 || amount > BankGoldIn(index) || amount > figures::MaxGold - int(figure.stats.gold))
+            return Refuse(error, "out of range");
+        FigureData before;
+        if (!LoadDump(path, before))
+            return Refuse(error, "not a figure dump");
+        figures::FigureStats stats = figure.stats;
+        stats.gold = uint16_t(figure.stats.gold + amount);
+        if (!WriteStats(path, stats, error))
+            return false;
+        if (ChangeBank(-int64_t(amount), error))
+            return true;
+        ReplaceDump(path, before);
+        return false;
     }
 
     bool SetTrapVillain(const std::string& path, uint8_t villain, bool evolved, std::string* error)
@@ -943,6 +1173,19 @@ namespace collection
         return WriteStats(path, figure.stats, error);
     }
 
+    bool SetTrophyVillains(const std::string& path, uint8_t captured, std::string* error)
+    {
+        Figure figure;
+        if (!Read(path, figure))
+            return Refuse(error, "not a figure dump");
+        if (figure.toy == nullptr || figure.toy->racingVillains.empty())
+            return Refuse(error, "not a racing trophy");
+        if (figure.state == figures::AreaState::Damaged)
+            return Refuse(error, "damaged");
+        figures::SetTrophyVillains(figure.stats, captured);
+        return WriteStats(path, figure.stats, error);
+    }
+
     bool SetNickname(const std::string& path, const std::string& utf8, std::string* error)
     {
         Figure figure;
@@ -970,7 +1213,7 @@ namespace collection
                     moved = SDL_RenamePath(
                                 (from + "/" + found[i]).c_str(), (to + "/" + FreeNameIn(to, found[i])).c_str()) &&
                             moved;
-                SDL_free(found);
+                SDL_free(reinterpret_cast<void*>(found));
             }
             SDL_RemovePath(from.c_str()); // empty now, else left as it is
             return moved;
@@ -1139,15 +1382,30 @@ namespace collection
         return paths;
     }
 
+    namespace
+    {
+        // A free backups/<file>/<UTC date and time>.sky name for the dump.
+        std::string NewBackupPath(const std::string& path)
+        {
+            std::string folder = Folder() + "/backups/" + FileName(path);
+            SDL_CreateDirectory(folder.c_str());
+            std::string stamp = Now();
+            stamp.erase(std::remove(stamp.begin(), stamp.end(), ':'), stamp.end()); // 2026-10-24T101500Z
+            std::string backup = folder + "/" + stamp + ".sky";
+            for (int n = 2; Exists(backup); n++)
+            {
+                backup = Child(folder, stamp);
+                backup += '-';
+                backup += std::to_string(n);
+                backup += ".sky";
+            }
+            return backup;
+        }
+    }
+
     std::string Backup(const std::string& path)
     {
-        std::string folder = Folder() + "/backups/" + FileName(path);
-        SDL_CreateDirectory(folder.c_str());
-        std::string stamp = Now();
-        stamp.erase(std::remove(stamp.begin(), stamp.end(), ':'), stamp.end()); // 2026-10-24T101500Z
-        std::string backup = folder + "/" + stamp + ".sky";
-        for (int n = 2; Exists(backup); n++)
-            backup = folder + "/" + stamp + "-" + std::to_string(n) + ".sky";
+        std::string backup = NewBackupPath(path);
         return CopyBytes(path, backup) ? backup : std::string();
     }
 
@@ -1182,8 +1440,8 @@ namespace collection
         for (const std::string& name : names)
         {
             FigureData tag;
-            if (!known || (LoadDump(folder + "/" + name, tag) && SameToy(tag, current)))
-                backups.push_back(folder + "/" + name);
+            if (!known || (LoadDump(Child(folder, name), tag) && SameToy(tag, current)))
+                backups.push_back(Child(folder, name));
         }
         return backups;
     }
@@ -1223,10 +1481,12 @@ namespace collection
         if (Backup(path).empty())
             return Refuse(error, "cannot back up the dump first");
         PruneBackups(path);
-        // Sectors 1-15 hold the progress (encrypted; a zero block stays zero): cleared but for the trailers (keys).
-        for (size_t block = 4; block < FigureBlockCount; block++)
+        // Sectors 1-15 hold the progress (encrypted; a zero block stays zero): cleared but for the trailers (keys). A
+        // 2016 toy keeps its factory signature (blocks 2, 4, 34, 62) and blocks 5-6: without it the game refuses the toy.
+        bool signedToy = figures::NeedsFactorySignature(figures::ToyType(tag));
+        for (size_t block = signedToy ? 8 : 4; block < FigureBlockCount; block++)
         {
-            if (block % 4 != 3)
+            if (block % 4 != 3 && !(signedToy && (block == 34 || block == 62)))
                 memset(tag.data() + block * FigureBlockSize, 0, FigureBlockSize);
         }
         return SaveDump(path, tag) || Refuse(error, "cannot write the file");
@@ -1375,6 +1635,47 @@ namespace collection
         return true;
     }
 
+    std::string ApplySwap(const std::string& top, const std::string& bottom, const SwapHalf& newTop,
+        const SwapHalf& newBottom, std::string* error)
+    {
+        const bool topChanged = newTop.path.empty() || newTop.path != top;
+        const bool bottomChanged = newBottom.path.empty() || newBottom.path != bottom;
+        if (!topChanged && !bottomChanged)
+            return top;
+        if (newTop.path.empty() && newBottom.path.empty())
+        {
+            std::string made = CreateSwapper(newTop.type, newBottom.type, newTop.variant, newBottom.variant).top;
+            if (made.empty())
+                Refuse(error, "the figure can't be created");
+            return made;
+        }
+        std::vector<std::string> made;
+        const auto take = [&](const SwapHalf& half) {
+            if (!half.path.empty())
+                return half.path;
+            const Toy* toy = Catalogue::Get().Find(half.type);
+            std::string path = toy == nullptr
+                                   ? std::string()
+                                   : Create(half.type, half.variant != 0 ? half.variant : StandardVariant(*toy));
+            if (!path.empty())
+                made.push_back(path);
+            return path;
+        };
+        const std::string t = topChanged ? take(newTop) : top, b = bottomChanged ? take(newBottom) : bottom;
+        bool done = false;
+        if (t.empty() || b.empty())
+            Refuse(error, "the figure can't be created");
+        else if (topChanged && bottomChanged)
+            done = Pair(t, b, error);
+        else
+            done = ChangeHalf(topChanged ? b : t, topChanged ? t : b, error);
+        if (done)
+            return t;
+        for (const std::string& path : made)
+            Delete(path);
+        return {};
+    }
+
     std::vector<const Figure*> Card::Halves() const
     {
         std::vector<const Figure*> halves = { first };
@@ -1437,7 +1738,10 @@ namespace collection
     std::string CardName(const Card& card)
     {
         if (card.second == nullptr || !card.first->label.empty())
-            return card.first->DisplayName();
+        {
+            std::string creation = CreationName(*card.first);
+            return creation.empty() ? card.first->DisplayName() : creation;
+        }
         auto plain = [](std::string name) {
             for (const char* suffix : { " (top)", " (bottom)" })
             {
@@ -1537,7 +1841,7 @@ namespace collection
         std::string stamp = Now();
         stamp.erase(std::remove(stamp.begin(), stamp.end(), ':'), stamp.end());
         std::string id = stamp + " " + FileName(path);
-        for (int n = 2; Exists(folder + "/" + id); n++)
+        for (int n = 2; Exists(Child(folder, id)); n++)
             id = stamp + "-" + std::to_string(n) + " " + FileName(path);
         // The index first: when it cannot be written (collection.json unreadable or bad) nothing has moved, so the file and
         // its metadata never disagree; when the move fails the entry is taken back out.
@@ -1570,13 +1874,13 @@ namespace collection
         };
         if (!record(true))
             return Refuse(error, "collection.json cannot be updated (unreadable, or kept as .bad-*)");
-        if (!SDL_RenamePath(path.c_str(), (folder + "/" + id).c_str()))
+        if (!SDL_RenamePath(path.c_str(), (Child(folder, id)).c_str()))
         {
             record(false);
             return Refuse(error, "cannot move the file to the trash");
         }
         // The figure's backups go with it, so a new figure under the same name does not inherit them.
-        if (!MoveFolder(Folder() + "/backups/" + FileName(path), folder + "/" + id + BackupsSuffix))
+        if (!MoveFolder(Folder() + "/backups/" + FileName(path), Child(folder, id) + BackupsSuffix))
             fprintf(stderr, "[collection] the backups of %s stay where they were\n", FileName(path).c_str());
         if (lock.locked)
             BreakLock(path);
@@ -1690,7 +1994,7 @@ namespace collection
             if (SDL_GetPathInfo(path.c_str(), &info) && info.type == SDL_PATHTYPE_DIRECTORY)
             {
                 for (const std::string& name : DumpNames(path))
-                    files.push_back(path + "/" + name);
+                    files.push_back(Child(path, name));
             }
             else
                 files.push_back(path);
@@ -1755,6 +2059,358 @@ namespace collection
         return path;
     }
 
+    // --- Copies of real toys ---------------------------------------------------------------------------------------------
+
+    namespace
+    {
+        constexpr const char* OriginalsFolder = "originals";
+
+        // Block 0 (the serial) is never written, the sector trailers hold the keys: a sync compares the others.
+        bool SyncedBlock(size_t block) { return block > 0 && block % 4 != 3; }
+
+        bool SameBlock(const FigureData& a, const FigureData& b, size_t block)
+        {
+            return memcmp(a.data() + block * FigureBlockSize, b.data() + block * FigureBlockSize, FigureBlockSize) == 0;
+        }
+
+        std::string SerialText(const FigureData& tag)
+        {
+            char text[9];
+            snprintf(text, sizeof(text), "%02x%02x%02x%02x", tag[0], tag[1], tag[2], tag[3]);
+            return text;
+        }
+
+        std::string HexText(const uint8_t* bytes, size_t size)
+        {
+            static constexpr char Digits[] = "0123456789abcdef";
+            std::string text;
+            text.reserve(size * 2);
+            for (size_t i = 0; i < size; i++)
+            {
+                text += Digits[bytes[i] >> 4];
+                text += Digits[bytes[i] & 15];
+            }
+            return text;
+        }
+
+        bool FromHex(const std::string& text, uint8_t* bytes, size_t size)
+        {
+            if (text.size() != size * 2)
+                return false;
+            for (size_t i = 0; i < size; i++)
+            {
+                char pair[3] = { text[i * 2], text[i * 2 + 1], '\0' };
+                char* end = nullptr;
+                const unsigned long value = strtoul(pair, &end, 16);
+                if (end != pair + 2)
+                    return false;
+                bytes[i] = uint8_t(value);
+            }
+            return true;
+        }
+
+        // The "real" entry of a copy: the toy it copies, the image both sides held at the last sync, and the blocks the toy
+        // did not confirm (a 64-bit mask, as hexadecimal text: a JSON number is a double).
+        struct RealLink
+        {
+            FigureData base{};
+            uint64_t behind = 0;
+        };
+
+        bool LoadRealLink(const Json& entry, const FigureData& toy, RealLink& link)
+        {
+            const Json& real = entry["real"];
+            uint8_t behind[8] = {};
+            if (!real.IsObject() || real["serial"].AsString() != SerialText(toy) ||
+                real["type"].AsInt(-1) != figures::ToyType(toy) ||
+                !FromHex(real["base"].AsString(), link.base.data(), link.base.size()) ||
+                !FromHex(real["behind"].AsString(), behind, sizeof(behind)))
+                return false;
+            link.behind = 0;
+            for (uint8_t byte : behind)
+                link.behind = link.behind << 8 | byte;
+            return true;
+        }
+
+        bool SaveRealLink(const std::string& path, const FigureData& toy, const RealLink& link)
+        {
+            uint8_t behind[8];
+            for (int i = 0; i < 8; i++)
+                behind[i] = uint8_t(link.behind >> (56 - i * 8));
+            return UpdateFigure(path, [&](Json& entry) {
+                Json real = Json::Object();
+                real.Set("type", int(figures::ToyType(toy)));
+                real.Set("serial", SerialText(toy));
+                real.Set("base", HexText(link.base.data(), link.base.size()));
+                real.Set("behind", HexText(behind, sizeof(behind)));
+                entry.Set("real", std::move(real));
+            });
+        }
+
+        // The dump linked to the toy, empty if none.
+        std::string FindRealCopy(const FigureData& toy, FigureData& copy, RealLink& link)
+        {
+            const Json index = LoadJson(PathOf(IndexName));
+            for (const auto& [file, entry] : index["figures"].Members())
+            {
+                if (IsDumpName(file) && LoadRealLink(entry, toy, link) && LoadDump(PathOf(file), copy) &&
+                    SameToy(copy, toy))
+                    return PathOf(file);
+            }
+            return {};
+        }
+
+        // The toy's image as a dump keeps it: with the keys a real portal does not give.
+        FigureData AsDump(const FigureData& toy)
+        {
+            FigureData tag = toy;
+            figures::WriteSectorKeys(tag);
+            return tag;
+        }
+
+        bool BackupTag(const std::string& path, const FigureData& tag)
+        {
+            return SaveAtomically(
+                NewBackupPath(path), std::string(reinterpret_cast<const char*>(tag.data()), tag.size()));
+        }
+
+        struct RealDiff
+        {
+            uint64_t toy = 0, copy = 0, both = 0; // the blocks each side changed alone, and those both changed
+            uint64_t All() const { return toy | copy | both; }
+        };
+
+        RealDiff CompareReal(const FigureData& toy, const FigureData& copy, const RealLink& link)
+        {
+            RealDiff diff;
+            for (size_t block = 0; block < FigureBlockCount; block++)
+            {
+                if (!SyncedBlock(block) || SameBlock(toy, copy, block))
+                    continue;
+                const uint64_t bit = uint64_t(1) << block;
+                if ((link.behind & bit) != 0 || SameBlock(toy, link.base, block))
+                    diff.copy |= bit;
+                else if (SameBlock(copy, link.base, block))
+                    diff.toy |= bit;
+                else
+                    diff.both |= bit;
+            }
+            return diff;
+        }
+
+        // The copy takes the toy's progress, backed up first; its own keys stay.
+        RealCopy KeepToy(const std::string& path, const FigureData& toy, const FigureData& copy, std::string* error)
+        {
+            RealCopy result{ path, RealSide::ToyAhead, copy, 0 };
+            for (size_t block = 0; block < FigureBlockCount; block++)
+            {
+                if (SyncedBlock(block))
+                    memcpy(result.image.data() + block * FigureBlockSize, toy.data() + block * FigureBlockSize,
+                        FigureBlockSize);
+            }
+            if (Backup(path).empty() || !SaveDump(path, result.image) || !SaveRealLink(path, toy, { result.image, 0 }))
+                return Refuse(error, "cannot update the copy"), RealCopy{};
+            PruneBackups(path, RealBackups);
+            return result;
+        }
+
+        // The toy is to take the copy's progress: its own image backed up first, and from now on the base.
+        RealCopy KeepCopy(
+            const std::string& path, const FigureData& toy, const FigureData& copy, uint64_t write, std::string* error)
+        {
+            if (!BackupTag(path, AsDump(toy)) || !SaveRealLink(path, toy, { toy, 0 }))
+                return Refuse(error, "cannot back up the toy"), RealCopy{};
+            PruneBackups(path, RealBackups);
+            return { path, RealSide::CopyAhead, copy, write };
+        }
+
+        // Held by this process too: an emulated slot of this game plays the file, and the toy's copy would be its second
+        // writer.
+        bool InPlay(const std::string& path)
+        {
+            const LockInfo lock = GetLock(path);
+            return lock.locked && !lock.stale;
+        }
+
+        // The copy of `path` and its link, checked to be the toy's and free to change.
+        bool OpenRealCopy(
+            const std::string& path, const FigureData& toy, FigureData& copy, RealLink& link, std::string* error)
+        {
+            if (GetLock(path).Busy())
+                return Refuse(error, "in use by " + GetLock(path).game);
+            const Json index = LoadJson(PathOf(IndexName));
+            if (!LoadDump(path, copy) || !SameToy(copy, toy) ||
+                !LoadRealLink(index["figures"][FileName(path)], toy, link))
+                return Refuse(error, "not the copy of this toy");
+            return true;
+        }
+    }
+
+    std::string RealOriginalPath(const FigureData& toy)
+    {
+        return Folder() + "/" + OriginalsFolder + "/" + std::to_string(figures::ToyType(toy)) + "-" + SerialText(toy) +
+               ".sky";
+    }
+
+    RealCopy SyncRealCopy(const FigureData& toy, std::string* error)
+    {
+        if (!IsTag(std::string(reinterpret_cast<const char*>(toy.data()), toy.size())))
+            return Refuse(error, "not a complete tag"), RealCopy{};
+        // The toy as it was first read, for good: never replaced, pruned or deleted.
+        if (const std::string original = RealOriginalPath(toy); !Exists(original))
+        {
+            const FigureData tag = AsDump(toy);
+            SDL_CreateDirectory((Folder() + "/" + OriginalsFolder).c_str());
+            if (!SaveAtomically(original, std::string(reinterpret_cast<const char*>(tag.data()), tag.size())))
+                return Refuse(error, "cannot keep the toy's original"), RealCopy{};
+        }
+        FigureData copy;
+        RealLink link;
+        const std::string path = FindRealCopy(toy, copy, link);
+        if (path.empty())
+        {
+            const FigureData tag = AsDump(toy);
+            const std::string name = DefaultName(figures::ToyType(toy), figures::Variant(toy));
+            const std::string made = SaveNew(tag, name.substr(0, name.size() - 4) + " (portal).sky");
+            if (made.empty() || !SaveRealLink(made, toy, { tag, 0 }))
+                return Refuse(error, "cannot write the copy"), RealCopy{};
+            SetOrigin(made, "portal");
+            return { made, RealSide::New, tag, 0 };
+        }
+        if (InPlay(path))
+            return Refuse(error, "in use by " + GetLock(path).game), RealCopy{};
+        const RealDiff diff = CompareReal(toy, copy, link);
+        if (diff.both != 0 || (diff.toy != 0 && diff.copy != 0))
+            return { path, RealSide::Both, copy, 0 };
+        if (diff.toy != 0)
+            return KeepToy(path, toy, copy, error);
+        if (diff.copy != 0)
+            return KeepCopy(path, toy, copy, diff.copy, error);
+        // In sync; a base left behind by a write never recorded catches up.
+        if (link.behind != 0 || CompareReal(link.base, copy, {}).All() != 0)
+            SaveRealLink(path, toy, { copy, 0 });
+        return { path, RealSide::Same, copy, 0 };
+    }
+
+    RealCopy ChooseRealCopy(const std::string& path, const FigureData& toy, bool keepToy, std::string* error)
+    {
+        FigureData copy;
+        RealLink link;
+        if (InPlay(path))
+            return Refuse(error, "in use by " + GetLock(path).game), RealCopy{};
+        if (!OpenRealCopy(path, toy, copy, link, error))
+            return {};
+        return keepToy ? KeepToy(path, toy, copy, error)
+                       : KeepCopy(path, toy, copy, CompareReal(toy, copy, link).All(), error);
+    }
+
+    bool WriteRealCopy(const std::string& path, const FigureData& image) { return SaveDump(path, image); }
+
+    namespace
+    {
+        bool OtherHalf(const Figure& a, const Figure& b)
+        {
+            return (a.IsSwapTop() && b.IsSwapBottom()) || (a.IsSwapBottom() && b.IsSwapTop());
+        }
+
+        // How well `b` goes with `a`: 2 its sold half (same swapper, same edition), 1 the same swapper, 0 another.
+        int SoldPair(const Figure& a, const Figure& b)
+        {
+            if (a.type % 1000 != b.type % 1000) // a swapper's halves: top 2000 + n, bottom 1000 + n
+                return 0;
+            return a.variant == b.variant ? 2 : 1;
+        }
+
+        std::filesystem::file_time_type Changed(const std::string& path)
+        {
+            std::error_code error;
+            const std::filesystem::file_time_type time = std::filesystem::last_write_time(path, error);
+            return error ? std::filesystem::file_time_type::min() : time;
+        }
+    }
+
+    std::string PairRealHalves(const std::string& path, const std::vector<std::string>& onPortal)
+    {
+        Figure half;
+        if (!Read(path, half) || !half.realCopy || !(half.IsSwapTop() || half.IsSwapBottom()))
+            return {};
+        auto there = [&](const std::string& file) {
+            return !file.empty() && std::find(onPortal.begin(), onPortal.end(), PathOf(file)) != onPortal.end();
+        };
+        const Figure* best = nullptr;
+        std::vector<Figure> candidates;
+        candidates.reserve(onPortal.size());
+        for (const std::string& other : onPortal)
+        {
+            Figure candidate;
+            if (other == path || !Read(other, candidate) || !candidate.realCopy || !OtherHalf(half, candidate))
+                continue;
+            if (candidate.partner == half.file)
+                return other; // already one card
+            if (there(candidate.partner))
+                continue; // the other half of another swapper on the portal
+            candidates.push_back(std::move(candidate));
+        }
+        for (const Figure& candidate : candidates)
+            if (best == nullptr || SoldPair(half, candidate) > SoldPair(half, *best))
+                best = &candidate;
+        if (best == nullptr)
+            return {};
+        std::vector<std::string> left;
+        for (const std::string& file : { half.partner, best->partner })
+            if (!file.empty())
+                left.push_back(PathOf(file));
+        const std::string other = best->path;
+        if (!Pair(path, other))
+            return {};
+        RepairRealHalves(left);
+        return other;
+    }
+
+    void RepairRealHalves(const std::vector<std::string>& paths)
+    {
+        std::vector<Figure> lone;
+        for (Figure& figure : List())
+            if (figure.realCopy && figure.partner.empty() && (figure.IsSwapTop() || figure.IsSwapBottom()))
+                lone.push_back(std::move(figure));
+        for (const std::string& path : paths)
+        {
+            auto half = std::find_if(lone.begin(), lone.end(), [&](const Figure& f) { return f.path == path; });
+            if (half == lone.end())
+                continue;
+            // The sold half first, then a half split off with this one, then the most recently changed.
+            auto rank = [&](const Figure& f) {
+                return std::make_tuple(
+                    SoldPair(*half, f), std::find(paths.begin(), paths.end(), f.path) != paths.end(), Changed(f.path));
+            };
+            auto best = lone.end();
+            for (auto it = lone.begin(); it != lone.end(); ++it)
+                if (OtherHalf(*half, *it) && (best == lone.end() || rank(*it) > rank(*best)))
+                    best = it;
+            if (best == lone.end() || !Pair(half->path, best->path))
+                continue;
+            const std::string a = half->path, b = best->path;
+            std::erase_if(lone, [&](const Figure& f) { return f.path == a || f.path == b; });
+        }
+    }
+
+    bool RealCopyWritten(const std::string& path, const FigureData& image, int block, bool confirmed)
+    {
+        FigureData copy;
+        RealLink link;
+        if (block < 0 || size_t(block) >= FigureBlockCount || !OpenRealCopy(path, image, copy, link, nullptr))
+            return false;
+        const uint64_t bit = uint64_t(1) << block;
+        if (confirmed)
+        {
+            memcpy(link.base.data() + block * FigureBlockSize, image.data() + block * FigureBlockSize, FigureBlockSize);
+            link.behind &= ~bit;
+        }
+        else
+            link.behind |= bit;
+        return SaveRealLink(path, image, link);
+    }
+
     int Export(const std::vector<std::string>& paths, const std::string& folder)
     {
         SDL_CreateDirectory(folder.c_str());
@@ -1770,10 +2426,16 @@ namespace collection
             const std::string stem = dot == std::string::npos ? wanted : wanted.substr(0, dot);
             const std::string extension = dot == std::string::npos ? std::string() : wanted.substr(dot);
             std::string name = wanted;
-            for (int n = 2; Exists(folder + "/" + name) && LoadBounded(folder + "/" + name, there) && there != bytes;
+            for (int n = 2; Exists(Child(folder, name)) && LoadBounded(Child(folder, name), there) && there != bytes;
                 n++)
-                name = stem + " (" + std::to_string(n) + ")" + extension;
-            if (Exists(folder + "/" + name) ? there == bytes : CopyBytes(path, folder + "/" + name))
+            {
+                name = stem;
+                name += " (";
+                name += std::to_string(n);
+                name += ')';
+                name += extension;
+            }
+            if (Exists(Child(folder, name)) ? there == bytes : CopyBytes(path, Child(folder, name)))
                 copied++;
         }
         return copied;
@@ -1820,6 +2482,21 @@ namespace collection
             saved.Set("show", view.show);
             saved.Set("fold_foreign", view.foldForeign);
             forGame.Set(app, std::move(saved));
+        });
+    }
+
+    std::string GetSort(const std::string& app)
+    {
+        Json index = LoadJson(PathOf(IndexName));
+        return index["sorts"][app].AsString();
+    }
+
+    bool SetSort(const std::string& app, const std::string& id)
+    {
+        return UpdateIndex([&](Json& index) {
+            Json sorts = index["sorts"].IsObject() ? index["sorts"] : Json::Object();
+            sorts.Set(app, id);
+            index.Set("sorts", std::move(sorts));
         });
     }
 
@@ -1883,8 +2560,7 @@ namespace collection
                 return seats;
             for (const Seat& seat : g->seats)
             {
-                if (seat.player > 0 &&
-                    std::find(seat.accepts.begin(), seat.accepts.end(), figure.toy->category) != seat.accepts.end())
+                if (seat.player > 0 && seat.Takes(*figure.toy))
                     seats.push_back(seat.id);
             }
             return seats;
@@ -1956,28 +2632,6 @@ namespace collection
 
     // --- Sections --------------------------------------------------------------------------------------------------------
 
-    GroupBy ParseGroupBy(const std::string& id)
-    {
-        static const char* const Ids[] = { "smart", "element", "game", "category", "series", "level", "name" };
-        for (size_t i = 0; i < std::size(Ids); i++)
-        {
-            if (id == Ids[i])
-                return GroupBy(i);
-        }
-        return GroupBy::Smart;
-    }
-
-    OrderBy ParseOrderBy(const std::string& id)
-    {
-        static const char* const Ids[] = { "recent", "level", "name", "toy" };
-        for (size_t i = 0; i < std::size(Ids); i++)
-        {
-            if (id == Ids[i])
-                return OrderBy(i);
-        }
-        return OrderBy::Recent;
-    }
-
     namespace
     {
         // The elements in the order the games' menus show them.
@@ -1987,6 +2641,8 @@ namespace collection
         // Variants and other editions of a character sort together: "Legendary Spyro" next to "Spyro".
         std::string CharacterKey(const Figure& figure)
         {
+            if (std::string creation = CreationName(figure); !creation.empty())
+                return Lower(creation); // each creation its own character, not every crystal of its shape
             std::string name = figure.toy != nullptr ? figure.toy->name : figure.file;
             for (const char* prefix : { "Legendary ", "Dark " })
             {
@@ -2210,9 +2866,9 @@ namespace collection
 
     std::string LegacyFolder()
     {
-        if (const char* from = skyenv::Get("SKY_MIGRATE_FROM"))
+        if (const char* from = arkeyanenv::Get("ARKEYAN_MIGRATE_FROM"))
             return from;
-        if (skyenv::Get("SKY_COLLECTION") != nullptr || skyenv::Get("SKY_FIGURES") != nullptr)
+        if (arkeyanenv::Get("ARKEYAN_COLLECTION") != nullptr || arkeyanenv::Get("ARKEYAN_FIGURES") != nullptr)
             return {};
         // Where the game's own figures folder is now; the datadir migration moved it there from SSARecomp/figures.
         std::filesystem::path folder = datadir::Game("ssa");
@@ -2238,7 +2894,7 @@ namespace collection
             if (done.Has(name))
                 continue;
             std::string bytes;
-            if (!LoadBytes(source + "/" + name, bytes) || bytes.size() < sizeof(FigureData))
+            if (!LoadBytes(Child(source, name), bytes) || bytes.size() < sizeof(FigureData))
             {
                 result.failed++;
                 continue;

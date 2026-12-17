@@ -1,6 +1,6 @@
 // A folder whose name has accents (a Windows user name does): the data root, the collection and the install folder, each
 // written, read, listed and deleted. It runs in a process of its own (the collection folder is fixed for a process), with the
-// system's data folder moved into scratch: APPDATA on Windows, SKYLANDERS_DATA elsewhere. The word is only a word.
+// system's data folder moved into scratch: APPDATA on Windows, ARKEYAN_DATA elsewhere. The word is only a word.
 #include "launcher/game_install.h"
 #include "launcher/launcher.h"
 #include "launcher/ui/launcher_app.h"
@@ -63,9 +63,7 @@ namespace
     // Every spelling of a variable out of the way, so that only the system's folder decides.
     void Clear(const char* name)
     {
-        std::string first, second;
-        skyenv::OlderNames(name, first, second);
-        for (const std::string& spelling : { std::string(name), first, second })
+        for (const std::string& spelling : arkeyanenv::AllNames(name))
             if (!spelling.empty())
                 TestUnsetEnv(spelling.c_str());
     }
@@ -74,7 +72,7 @@ namespace
     {
         const fs::path data = datadir::Root();
 #ifdef _WIN32
-        ACCENT_EXPECT(data == root / "Roaming" / "Skylanders");
+        ACCENT_EXPECT(data == root / "Roaming" / "Arkeyan");
 #else
         ACCENT_EXPECT(data == root / "data");
 #endif
@@ -189,7 +187,10 @@ namespace
             ACCENT_EXPECT(fs::last_write_time(folder / "out" / "kit" / "kit.txt", error) ==
                           fs::last_write_time(folder / "again" / "kit" / "kit.txt", error));
             // curl writes where it is told (-o), in that folder: from a plain address, a local file.
+            // Local files are read only for a local fake release (the update tests' override).
+            TestSetEnv("ARKEYAN_LAUNCHER_UPDATE_URL", TestFileUrl(plain).c_str());
             HttpResult got = HttpDownload(TestFileUrl(plain), folder / "downloaded.zip");
+            TestUnsetEnv("ARKEYAN_LAUNCHER_UPDATE_URL");
             // Under Wine, curl.exe gets the accented -o path in the wrong code page (TestUnderWine).
             ACCENT_EXPECT(TestUnderWine() || (got.ok && Slurp(folder / "downloaded.zip") == Slurp(plain)));
             if (!got.ok)
@@ -206,17 +207,17 @@ int AccentChecks(const fs::path& scratch)
     const fs::path root = scratch / "accents" / fs::path(u8"données-é");
     fs::remove_all(scratch / "accents");
     fs::create_directories(root);
-    for (const char* name : { "SKYLANDERS_DATA", "SKY_COLLECTION", "SKY_FIGURES", "SKY_LAUNCHER_DATA",
-             "SKY_LAUNCHER_INI", "SKY_SAVE_DIR", "SKY_MIGRATE_FROM" })
+    for (const char* name : { "ARKEYAN_DATA", "ARKEYAN_COLLECTION", "ARKEYAN_FIGURES", "ARKEYAN_LAUNCHER_DATA",
+             "ARKEYAN_LAUNCHER_INI", "ARKEYAN_SAVE_DIR", "ARKEYAN_MIGRATE_FROM" })
         Clear(name);
-    TestSetEnv("SKY_LAUNCHER_NO_UPDATE_CHECK", "1");
+    TestSetEnv("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
 #ifdef _WIN32
     // The system's own variables are wide: a player's folder arrives as it is, never through the ANSI code page.
     _wputenv_s(L"APPDATA", (root / "Roaming").c_str());
     _wputenv_s(L"LOCALAPPDATA", (root / "Local").c_str());
 #else
     const std::u8string data = (root / "data").u8string();
-    setenv("SKYLANDERS_DATA", std::string(data.begin(), data.end()).c_str(), 1);
+    setenv("ARKEYAN_DATA", std::string(data.begin(), data.end()).c_str(), 1);
 #endif
     DataRootChecks(root);
     CollectionChecks();
@@ -239,7 +240,7 @@ int AccentChecksInChild(const char* executable, const fs::path& scratch)
         return 1;
     }
     int code = -1;
-    SDL_WaitProcess(process, true, &code);
+    TestWaitChild(process, TestChildLimitMs, &code);
     SDL_DestroyProcess(process);
     if (code != 0)
         printf("FAIL accent_test: the accented folder checks ended with %d\n", code);

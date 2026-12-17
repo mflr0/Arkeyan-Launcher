@@ -420,14 +420,14 @@ namespace art::alchemy
         };
         if (entry.flags == 0xFFFFFFFF)
             return read(entry.offset, size);
-        // Compression kind 1 is raw DEFLATE (SuperChargers and Imaginators); kind 2 is LZMA.
-        const uint32_t compression = entry.flags >> 28;
-        if (!m_verified && compression != 1 && compression != 2)
+        // The mode's top 4 bits are the compression: 2 is LZMA [V: v8], 1 raw deflate [V: Imaginators, most of its IGZ
+        // files, the level textures among them]. Others (LZ4 [?]) are not decoded.
+        const uint32_t mode = entry.flags >> 28;
+        if (!m_verified && mode != 2 && mode != 1)
             return {};
 
         // Chunked: 0x8000 bytes of output per chunk, each chunk at an aligned offset (0x100; v10: 0x800),
         // [u16 n, little-endian in every version][LZMA props][n bytes] or stored (a chunk that doesn't start with the props).
-        // DEFLATE chunks omit the LZMA properties: [u16 compressed length][raw DEFLATE bytes].
         const uint64_t align = m_chunkAlign - 1;
         std::vector<uint8_t> out;
         out.reserve(size);
@@ -437,23 +437,46 @@ namespace art::alchemy
             if (p >= m_length)
                 return {};
             size_t want = std::min(ChunkSize, size - out.size());
+            // A deflate chunk is decoded whole even when `size` stops inside it.
             size_t chunkSize = std::min<size_t>(ChunkSize, entry.size - out.size());
             std::vector<uint8_t> head = read(p, 7);
             if (head.size() < 7)
                 return {};
             size_t n = head[0] | (head[1] << 8);
-            if (compression == 1 && n < chunkSize)
+            if (mode == 1 && n != 0)
             {
-                if (n == 0 || p + 2 > m_length || n > m_length - p - 2)
+                // [u16 n][n bytes of raw deflate] giving the chunk's bytes. The next chunk starts at a multiple of 16
+                // after it, though not always the first one ([V] Imaginators: 0 to 2 more 16-byte steps, which the
+                // chunk does not say): it is the first of those whose deflate gives the next chunk's size exactly. Swap
+                // Force's (v10) start at the archive's chunk alignment instead [V: every deflated .igx of its disc].
+                // `read` pads past the archive's end with zeros: a truncated body must not inflate.
+                if (p + 2 > m_length || n > m_length - p - 2)
                     return {};
                 std::vector<uint8_t> body = read(p + 2, n), chunk;
                 if (body.size() != n || !lux::InflateRaw(body.data(), body.size(), chunk, chunkSize) ||
                     chunk.size() != chunkSize)
                     return {};
                 out.insert(out.end(), chunk.begin(), chunk.begin() + want);
-                p = (p + 2 + n + align) & ~align;
+                uint64_t next = (p + 2 + n + 15) & ~uint64_t(15);
+                p = next;
+                size_t nextWant = std::min<size_t>(ChunkSize, entry.size - out.size());
+                const uint64_t aligned = (p + align) & ~align;
+                for (int step = 0; step < 5 && out.size() < size; step++)
+                {
+                    uint64_t at = step < 4 ? next + 16 * uint64_t(step) : aligned;
+                    std::vector<uint8_t> nextHead = read(at, 2);
+                    size_t nextSize = nextHead.size() == 2 ? size_t(nextHead[0] | nextHead[1] << 8) : 0;
+                    std::vector<uint8_t> nextBody = nextSize ? read(at + 2, nextSize) : std::vector<uint8_t>();
+                    std::vector<uint8_t> probe;
+                    if (!nextBody.empty() && lux::InflateRaw(nextBody.data(), nextBody.size(), probe, ChunkSize) &&
+                        probe.size() == nextWant)
+                    {
+                        p = at;
+                        break;
+                    }
+                }
             }
-            else if (compression == 2 && memcmp(&head[2], LzmaProps, 5) == 0)
+            else if (memcmp(&head[2], LzmaProps, 5) == 0)
             {
                 std::vector<uint8_t> body = read(p + 7, n + 8);
                 size_t at = out.size();

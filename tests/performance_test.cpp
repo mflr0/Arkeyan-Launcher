@@ -210,10 +210,10 @@ namespace launcher_ui
         static int Run(bool check, bool memory, bool background)
         {
             auto start = Clock::now();
-            LauncherConfig config = LoadLauncherConfig(skyenv::Get("SKY_LAUNCHER_INI"));
+            LauncherConfig config = LoadLauncherConfig(arkeyanenv::Get("ARKEYAN_LAUNCHER_INI"));
             config["launcher"]["experimental_superchargers"] = "1";
             config["collection"]["moved"] = "1";
-            App app(*FindGame("ssa"), skyenv::Get("SKY_LAUNCHER_INI"), config);
+            App app(*FindGame("ssa"), arkeyanenv::Get("ARKEYAN_LAUNCHER_INI"), config);
             if (!app.Init())
                 throw std::runtime_error(SDL_GetError());
             app.m_startGames = false;
@@ -362,6 +362,19 @@ namespace launcher_ui
                     Tick(app, false);
                 ui::Ctx().animating = true;
                 expect(app.IdleWait() >= 250, "focus loss requests a wait even on a loaded machine");
+                {
+                    // An open room keeps the loop awake, focused or not: the pings time the network, not the sleep.
+                    online::HostOptions room;
+                    bool open = false;
+                    for (uint16_t port = 47760; port < 47800 && !open; ++port)
+                    {
+                        room.port = port;
+                        open = app.m_online.lobby.Host(room);
+                    }
+                    expect(open && app.IdleWait() <= App::RoomWaitMs, "an open room keeps the unfocused loop awake");
+                    app.m_online.lobby.Leave();
+                    expect(app.IdleWait() >= 250, "a closed room lets the unfocused loop sleep again");
+                }
                 start = Clock::now();
                 int backgroundFrames = 0;
                 while (Ms(start) < 1100)
@@ -446,7 +459,7 @@ namespace launcher_ui
                 app.m_tab = SettingsTab(i);
                 Measure(app, ("settings_" + std::to_string(i)).c_str());
             }
-            for (int i = 0; i < 8; ++i)
+            for (int i = 0; i < 4; ++i)
             {
                 app.GoTo(Page::GameSettings);
                 app.m_gameTab = GameTab(i);
@@ -513,7 +526,7 @@ namespace launcher_ui
             printf("time,picture_read_decode_ms,%.3f\n", Ms(start) / 100);
             start = Clock::now();
             for (int i = 0; i < 100; ++i)
-                SaveLauncherConfig(skyenv::Get("SKY_LAUNCHER_INI"), config);
+                SaveLauncherConfig(arkeyanenv::Get("ARKEYAN_LAUNCHER_INI"), config);
             printf("time,config_save_ms,%.3f\n", Ms(start) / 100);
             return 0;
         }
@@ -525,20 +538,21 @@ int main(int argc, char** argv)
     try
     {
         const auto scratch = std::filesystem::current_path() / ".scratch";
-        for (const char* name : { "HOME", "CFFIXED_USER_HOME", "SKY_LAUNCHER_INI", "SKY_SETTINGS", "SKY_LAUNCHER_DATA",
-                 "SKYLANDERS_DATA", "SKY_COLLECTION", "SKY_SAVE_DIR", "SKY_LAUNCHER_DESKTOP" })
+        for (const char* name :
+            { "HOME", "CFFIXED_USER_HOME", "ARKEYAN_LAUNCHER_INI", "ARKEYAN_SETTINGS", "ARKEYAN_LAUNCHER_DATA",
+                "ARKEYAN_DATA", "ARKEYAN_COLLECTION", "ARKEYAN_SAVE_DIR", "ARKEYAN_LAUNCHER_DESKTOP" })
         {
-            if (!skyenv::Get(name) || !*skyenv::Get(name))
+            if (!arkeyanenv::Get(name) || !*arkeyanenv::Get(name))
                 throw std::runtime_error("scratch environment required");
-            const auto relative = std::filesystem::absolute(datadir::FromText(skyenv::Get(name)))
+            const auto relative = std::filesystem::absolute(datadir::FromText(arkeyanenv::Get(name)))
                                       .lexically_normal()
                                       .lexically_relative(scratch);
             if (relative.empty() || *relative.begin() == "..")
                 throw std::runtime_error("paths must stay under the clone's scratch folder");
         }
-        for (auto [name, value] : { std::pair{ "SKY_LAUNCHER_NO_UPDATE_CHECK", "1" },
+        for (auto [name, value] : { std::pair{ "ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1" },
                  { "SDL_VIDEO_DRIVER", "offscreen" }, { "SDL_AUDIO_DRIVER", "dummy" } })
-            if (!skyenv::Get(name) || std::string(skyenv::Get(name)) != value)
+            if (!arkeyanenv::Get(name) || std::string(arkeyanenv::Get(name)) != value)
                 throw std::runtime_error("offscreen, dummy audio and updates disabled required");
         if (argc == 2 && std::string_view(argv[1]) == "--seed")
         {

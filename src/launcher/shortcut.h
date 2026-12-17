@@ -7,7 +7,7 @@
 //   Windows  a "<Game>.lnk" with the icon as a .ico kept in the game's folder
 //   Linux    a "<game>.desktop" file with the icon as a PNG kept in the game's folder
 // The file builders are pure and are checked on every system by ArkeyanLauncherTest. Nothing here writes outside `folder`
-// (and the icon file's folder): SKY_LAUNCHER_DESKTOP replaces the Desktop, so tests never touch the real one.
+// (and the icon file's folder): ARKEYAN_LAUNCHER_DESKTOP replaces the Desktop, so tests never touch the real one.
 #include <cstdint>
 #include <filesystem>
 #include <string>
@@ -33,17 +33,22 @@ struct ShortcutResult
     std::string error;
 };
 
-// The Desktop: SKY_LAUNCHER_DESKTOP, else the system's Desktop folder (OneDrive's included on Windows).
+// The Desktop: ARKEYAN_LAUNCHER_DESKTOP, else the system's Desktop folder (OneDrive's included on Windows).
 std::filesystem::path DesktopFolder();
-// The running Arkeyan Launcher: SKY_LAUNCHER_EXE (tests), else the AppImage file on Linux, else the executable itself.
+// The running Arkeyan Launcher: ARKEYAN_LAUNCHER_EXE (tests), else the AppImage file on Linux, else the executable itself.
 std::filesystem::path SelfExecutable();
 
 // Writes the shortcut for this system (macOS, Windows or Linux) and replaces an older one of the same game.
 ShortcutResult CreateDesktopShortcut(const ShortcutSpec& spec);
 
+// The macOS shortcut's bundle id is the prefix and the game's id; launchers before 0.10.0 wrote the legacy one.
+inline constexpr char ShortcutBundlePrefix[] = "io.github.mflr0.arkeyan.shortcut.";
+inline constexpr char LegacyShortcutBundlePrefix[] = "io.github.mflr0.skylauncher.shortcut.";
+
 // Rewrites the macOS and Linux shortcuts made by a launcher called Skylauncher (before 0.6.0) so that they start `launcher`
 // and carry the new name: the shortcut of each of `games` ({id, name}) in `folder` that is ours, names the old launcher and
-// differs from what is written today. Their icons and everything else stay. Returns how many were rewritten.
+// differs from what is written today. A macOS shortcut with the legacy bundle id gets the current one. Their place, name,
+// icon and everything else stay. Returns how many shortcuts were rewritten.
 int RefreshShortcuts(const std::filesystem::path& folder, const std::vector<std::pair<std::string, std::string>>& games,
     const std::filesystem::path& launcher);
 

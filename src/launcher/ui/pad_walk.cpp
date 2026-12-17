@@ -1,4 +1,4 @@
-// The pad walk (SKY_LAUNCHER_TEST_PADWALK): every page, tab and dialog shot as a pad player sees it, then walked with the
+// The pad walk (ARKEYAN_LAUNCHER_TEST_PADWALK): every page, tab and dialog shot as a pad player sees it, then walked with the
 // D-pad alone (every control must be reached, every move in reading order; "quick": until every control is reached), then B
 // (it must go back one step) and, on the main pages, LB and RB (the page before and after). docs/launcher_ui.md, "Navigation
 // model". Scratch folders only, as every screenshot test.
@@ -118,10 +118,11 @@ namespace launcher_ui
                     "{} from {} stays, {} is that way", Names[direction], name(from), name(expected->id));
             if (b == nullptr)
                 return {}; // a stop the walk doesn't know (0.8.0's selects and fields were not recorded)
-            if (!beyond(*b))
-                return fmt::format("{} from {} goes the wrong way, to {}", Names[direction], name(from), name(to));
+            // Before the direction: a stop scrolled out of view keeps its whole rectangle, not where it will show.
             if (!b->shown)
                 return {}; // a list scrolling on to its next row, before the focus leaves it (the model's rule)
+            if (!beyond(*b))
+                return fmt::format("{} from {} goes the wrong way, to {}", Names[direction], name(from), name(to));
             if (vertical ? !SameRow(*b, *expected) && distance(*b) > distance(*expected)
                          : !SameRow(*b, *a) || distance(*b) > distance(*expected) + 1)
                 return fmt::format(
@@ -162,11 +163,11 @@ namespace launcher_ui
             { "17-swapforce-game", BackTo::GamePage, false },
             { "18-achievements", BackTo::GamePage, false },
             { "19-settings-controls", BackTo::Home, true },
-            { "20-settings-launcher", BackTo::Home, false },
+            { "20-settings-general", BackTo::Home, false },
             { "21-uninstall-list", BackTo::Collection /* checked by hand below */, false },
-            { "22-settings-support", BackTo::Home, false },
+            { "22-settings-help", BackTo::Home, false },
             { "23-problem-report", BackTo::Closes, false },
-            { "24-settings-about", BackTo::Home, false },
+            { "24-settings-portal", BackTo::Home, false },
             { "25-collection", BackTo::Home, true },
             { "26-collection-choosing", BackTo::Collection, false },
             { "27-figure-sheet", BackTo::Closes, false },
@@ -180,11 +181,15 @@ namespace launcher_ui
             { "35-install-ready", BackTo::Home, false },
             { "36-profile-menu", BackTo::Closes, false },
             { "37-profile-editor", BackTo::Closes, false },
-            { "38-settings-profiles", BackTo::Home, false },
+            { "38-profiles-dialog", BackTo::Closes, false },
             { "39-file-check", BackTo::Closes, false },
             { "40-game-trapteam", BackTo::Home, true },
             { "41-game-superchargers", BackTo::Home, true },
             { "42-game-imaginators", BackTo::Home, true },
+            { "racing-play", BackTo::Home, true },
+            { "racing-disc", BackTo::GamePage, false },
+            { "racing-saves", BackTo::GamePage, false },
+            { "racing-game", BackTo::GamePage, false },
             { "43-trapteam-game", BackTo::GamePage, false },
             { "44-trapteam-controller", BackTo::GamePage, false },
             { "45-superchargers-game", BackTo::GamePage, false },
@@ -193,6 +198,14 @@ namespace launcher_ui
             { "48-imaginators-controller", BackTo::GamePage, false },
             { "49-portable-not-installed", BackTo::GamePage, false },
             { "50-ssa-sound", BackTo::GamePage, false },
+            { "51-online-host", BackTo::GamePage, false },
+            { "52-online-join", BackTo::GamePage, false },
+            { "53-online-waiting", BackTo::GamePage, false },
+            { "54-online-ready", BackTo::GamePage, false },
+            { "55-online-guest", BackTo::GamePage, false },
+            { "56-room-picker-host", BackTo::Closes, false },
+            { "57-room-picker-guest", BackTo::Closes, false },
+            { "58-room-leave", BackTo::Closes, false },
         };
         ImGuiContext& g = *ImGui::GetCurrentContext();
         ImGuiIO& io = ImGui::GetIO();
@@ -200,7 +213,7 @@ namespace launcher_ui
         // "quick" (ArkeyanLauncherTest): fewer frames between steps, a view walked only until every stop is reached, and the
         // long lists (Add a figure's catalogue, a uniform grid) only for 300 moves. Without it a long list is walked until every
         // stop is reached too (its four moves each would take half an hour).
-        static const bool quick = std::string_view(LauncherEnv("SKY_LAUNCHER_TEST_PADWALK")) == "quick";
+        static const bool quick = std::string_view(LauncherEnv("ARKEYAN_LAUNCHER_TEST_PADWALK")) == "quick";
         constexpr int QuickBound = 300, LongList = 100;
         auto fail = [&](const std::string& what) {
             fprintf(stderr, "FAIL padwalk %s: %s\n", Views[w.view].name, what.c_str());
@@ -208,9 +221,9 @@ namespace launcher_ui
         };
         if (m_testBegan == 0)
             m_testBegan = now;
-        // SKY_LAUNCHER_TEST_PADWALK_MINUTES: a longer limit for slow builds (the sanitizers job of tools/ci/run.sh).
+        // ARKEYAN_LAUNCHER_TEST_PADWALK_MINUTES: a longer limit for slow builds (the sanitizers job of tools/ci/run.sh).
         static const uint64_t limitMs = [&] {
-            const char* minutes = LauncherEnv("SKY_LAUNCHER_TEST_PADWALK_MINUTES");
+            const char* minutes = LauncherEnv("ARKEYAN_LAUNCHER_TEST_PADWALK_MINUTES");
             const unsigned long long value = minutes != nullptr ? std::strtoull(minutes, nullptr, 10) : 0;
             return value > 0 ? value * 60000ull : (quick ? 900000ull : 3600000ull);
         }();
@@ -229,6 +242,26 @@ namespace launcher_ui
                 StartVerify(m_testDrop);
             if (m_s->disc == DiscState::Verifying)
                 return;
+            // A controller capture gives up after 5 s without a press; the first of two buttons restarts the wait.
+            const uint64_t start = SDL_GetTicks();
+            m_toyboxPadCapturing = &ToyboxPads()[1];
+            m_toyboxPadFirst = -1;
+            m_toyboxPadUntil = start + 100;
+            SDL_Event press = {};
+            press.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
+            press.gbutton.button = SDL_GAMEPAD_BUTTON_LEFT_SHOULDER;
+            CaptureToyboxPad(press);
+            ExpireToyboxPadCapture(start + 4000);
+            const bool restarted = m_toyboxPadCapturing != nullptr && m_toyboxPadFirst == 4;
+            ExpireToyboxPadCapture(SDL_GetTicks() + 5000);
+            if (!restarted || m_toyboxPadCapturing != nullptr || ToyboxPadOwn(m_config, ToyboxPads()[1]))
+            {
+                fprintf(stderr, "FAIL padwalk: the controller capture's 5 s wait (restarted %d)\n", int(restarted));
+                m_testFailures++;
+            }
+            m_toyboxPadCapturing = nullptr;
+            m_toyboxPadFirst = -1;
+            m_toyboxPadBlockInput = false;
             w.view = 0;
             w.phase = 0;
         }
@@ -274,8 +307,8 @@ namespace launcher_ui
         {
         case 0: // the view, as a pad player arrives on it
         {
-            // SKY_LAUNCHER_TEST_PADWALK_VIEW=<prefix>[,<prefix>...]: those views only ("26-", "2", "25-,26-").
-            if (const char* only = LauncherEnv("SKY_LAUNCHER_TEST_PADWALK_VIEW"))
+            // ARKEYAN_LAUNCHER_TEST_PADWALK_VIEW=<prefix>[,<prefix>...]: those views only ("26-", "2", "25-,26-").
+            if (const char* only = LauncherEnv("ARKEYAN_LAUNCHER_TEST_PADWALK_VIEW"))
             {
                 bool wanted = false;
                 for (std::string_view list = only; !list.empty() && !wanted;)
@@ -300,6 +333,7 @@ namespace launcher_ui
             m_integrityOpen = false;
             m_findings.clear();
             m_profileEditor.open = false;
+            m_profilesOpen = false;
             if (name == "00-first-start")
                 ; // as the launcher opens: Home, the focus in the sidebar
             else if (name == "01-home")
@@ -322,16 +356,22 @@ namespace launcher_ui
             }
             else if (name.find("-ssa-") != std::string_view::npos || name.starts_with("06-") || name.starts_with("13-"))
             {
-                static const std::pair<const char*, GameTab> Tabs[] = { { "video", GameTab::Video },
-                    { "keyboard", GameTab::Keyboard }, { "controller", GameTab::Controller },
-                    { "sound", GameTab::Sound }, { "language", GameTab::Language }, { "disc", GameTab::Disc },
-                    { "saves", GameTab::Saves }, { "game", GameTab::Game } };
                 game("ssa");
                 GoTo(Page::GameSettings);
-                m_gameTab = GameTab::Game;
-                for (const auto& [tab, value] : Tabs)
-                    if (name.ends_with(tab))
-                        m_gameTab = value;
+                if (name.ends_with("video"))
+                    ShowGameTab(GameTab::Picture);
+                else if (name.ends_with("keyboard"))
+                    ShowGameTab(GameTab::Controls, GameSection::Keyboard);
+                else if (name.ends_with("controller"))
+                    ShowGameTab(GameTab::Controls, GameSection::Controller);
+                else if (name.ends_with("sound") || name.ends_with("language"))
+                    ShowGameTab(GameTab::Sound);
+                else if (name.ends_with("disc"))
+                    ShowGameTab(GameTab::Manage, GameSection::Disc);
+                else if (name.ends_with("saves"))
+                    ShowGameTab(GameTab::Manage, GameSection::Saves);
+                else
+                    ShowGameTab(GameTab::Manage, GameSection::Repair);
                 m_portableAsk = name.starts_with("13-");
                 if (m_portableAsk) // the copy is offered for an installed game with its disc only (the checks run with no disc image)
                 {
@@ -344,13 +384,17 @@ namespace launcher_ui
             {
                 game("giants");
                 GoTo(Page::GameSettings);
-                m_gameTab = name.starts_with("14-") ? GameTab::Keyboard : GameTab::Controller;
+                ShowGameTab(
+                    GameTab::Controls, name.starts_with("14-") ? GameSection::Keyboard : GameSection::Controller);
             }
             else if (name.starts_with("16-") || name.starts_with("17-"))
             {
                 game("swapforce");
                 GoTo(Page::GameSettings);
-                m_gameTab = name.starts_with("16-") ? GameTab::Keyboard : GameTab::Game;
+                if (name.starts_with("16-"))
+                    ShowGameTab(GameTab::Controls, GameSection::Keyboard);
+                else
+                    ShowGameTab(GameTab::Manage, GameSection::Repair);
             }
             else if (name.starts_with("18-"))
             {
@@ -363,9 +407,10 @@ namespace launcher_ui
             {
                 GoTo(Page::Settings);
                 m_tab = name.starts_with("19-")                              ? SettingsTab::Controls
-                        : name.starts_with("20-") || name.starts_with("21-") ? SettingsTab::Launcher
-                        : name.starts_with("24-")                            ? SettingsTab::About
-                                                                             : SettingsTab::Support;
+                        : name.starts_with("20-") || name.starts_with("21-") ? SettingsTab::General
+                        : name.starts_with("24-")                            ? SettingsTab::Portal
+                                                                             : SettingsTab::Help;
+                m_globalKeysOpen = m_toyboxShortcutsOpen = name.starts_with("19-"); // the walk reaches what they hold
                 if (name.starts_with("21-"))
                     OpenUninstall();
                 if (name.starts_with("23-"))
@@ -381,8 +426,8 @@ namespace launcher_ui
             {
                 if (m_profiles.profiles.size() < 2) // a second profile, to have something to switch to
                     profiles::Add(m_profiles, "Kaos", 7);
-                GoTo(name.starts_with("38-") ? Page::Settings : Page::Home);
-                m_tab = SettingsTab::Profiles;
+                GoTo(Page::Home);
+                m_profilesOpen = name.starts_with("38-");
                 m_testOpenProfileMenu = name.starts_with("36-");
                 if (name.starts_with("37-"))
                     OpenProfileEditor({});
@@ -395,16 +440,44 @@ namespace launcher_ui
                 ShowFinding({ "ssa", "ssa-game",
                     { { Kind::Missing, "game/data.bin" }, { Kind::Changed, "game/engine.dat" } } });
             }
+            else if (name.starts_with("racing-"))
+            {
+                game("racing");
+                GoTo(name == "racing-play" ? Page::Play : Page::GameSettings);
+                ShowGameTab(GameTab::Manage, name == "racing-saves"  ? GameSection::Saves
+                                             : name == "racing-game" ? GameSection::None
+                                                                     : GameSection::Disc);
+            }
             else if (name.starts_with("40-") || name.starts_with("41-") || name.starts_with("42-"))
             {
                 game(name.starts_with("40-") ? "trapteam" : name.starts_with("41-") ? "superchargers" : "imaginators");
                 GoTo(Page::Play);
             }
+            else if (name.starts_with("51-") || name.starts_with("52-") || name.starts_with("53-") ||
+                     name.starts_with("54-") || name.starts_with("55-") || name.starts_with("56-") ||
+                     name.starts_with("57-") || name.starts_with("58-"))
+            {
+                game("ssa");
+                GoTo(Page::Online);
+                const int saved = m_testStep;
+                // TestOnlineScript's steps: the Online tab as Host and Join, the waiting room, both ready, the guest.
+                m_testStep = name.starts_with("51-")   ? 1
+                             : name.starts_with("52-") ? 2
+                             : name.starts_with("53-") ? 4
+                             : name.starts_with("54-") ? 6
+                             : name.starts_with("55-") ? 7
+                             : name.starts_with("56-") ? 9
+                             : name.starts_with("57-") ? 10
+                                                       : 17;
+                TestOnlineScript(now);
+                m_testStep = saved;
+                RequestFocus(FocusTo::Page);
+            }
             else if (name.starts_with("49-"))
             {
                 game("ssa");
                 GoTo(Page::GameSettings);
-                m_gameTab = GameTab::Game;
+                ShowGameTab(GameTab::Manage, GameSection::Repair);
                 m_s->installed.runtime.clear();
                 m_portableAsk = true; // set as a dialog left open on an earlier page would be
             }
@@ -412,7 +485,10 @@ namespace launcher_ui
             {
                 game(name[1] <= '4' ? "trapteam" : name[1] <= '6' ? "superchargers" : "imaginators");
                 GoTo(Page::GameSettings);
-                m_gameTab = name.ends_with("controller") ? GameTab::Controller : GameTab::Game;
+                if (name.ends_with("controller"))
+                    ShowGameTab(GameTab::Controls, GameSection::Controller);
+                else
+                    ShowGameTab(GameTab::Manage, GameSection::Repair);
             }
             else
             {
@@ -437,18 +513,20 @@ namespace launcher_ui
         case 1: // the stops of the window the focus is in, from the frame just drawn
         {
             // The pointer rests on a figure's card, then the pad moves the focus: the card's tip ("Click: sheet...") stays hidden.
-            if (name.starts_with("25-") && w.hover < 3)
+            if (name.starts_with("25-") && (w.hover < 3 || w.hover == 4))
             {
-                if (w.hover == 0)
+                if (w.hover == 0 || w.hover == 4)
                 {
                     const auto card = std::find_if(w.frameStops.begin(), w.frameStops.end(), [&](const Stop& s) {
                         return s.shown && s.root == RootOf(g.NavWindow) && s.max.x - s.min.x > 90 &&
                                s.max.y - s.min.y > 110 && s.min.x > 300;
                     });
+                    // Two steps, as a real pointer: ImGui lets the mouse hover again only once it has moved between two
+                    // known positions, and the pointer may start with none.
                     if (card != w.frameStops.end())
-                        io.AddMousePosEvent(MidX(*card), MidY(*card));
-                    w.hover = card != w.frameStops.end() ? 1 : 3;
-                    w.wait = 3;
+                        io.AddMousePosEvent(MidX(*card) - (w.hover == 0 ? 8 : 0), MidY(*card));
+                    w.hover = card == w.frameStops.end() ? 3 : w.hover == 0 ? 4 : 1;
+                    w.wait = w.hover == 4 ? 1 : 3;
                 }
                 else if (w.hover == 1)
                 {
@@ -520,7 +598,8 @@ namespace launcher_ui
                 };
                 if (!has(ui::PadButton::South, Tr("Select")) || !has(ui::PadButton::East))
                     fail("the legend must include Select and the current back action");
-                const bool tabs = m_page == Page::Settings || m_page == Page::GameSettings;
+                const bool tabs = m_page == Page::Settings ||
+                                  (m_page == Page::GameSettings && m_s->game.platform != GamePlatform::Wii);
                 const bool modal = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
                 const bool pairedTabs = std::any_of(hints.begin(), hints.end(), [](const ui::Context::TestHint& hint) {
                     return hint.button == int(ui::PadButton::LeftTrigger) && hint.label == Tr("Tabs") && hint.withNext;
@@ -529,6 +608,10 @@ namespace launcher_ui
                     fail("a settings legend must contain LT RT Tabs");
                 if (modal && !has(ui::PadButton::LeftTrigger) && hints.size() != 2)
                     fail("a dialog without tabs must only name Select and its back action");
+                if (m_drawn["sidebar-fit"] == "cut")
+                    fail("the sidebar's games and Coming later must fit the window");
+                if (name.starts_with("37-") && m_drawn["profile-confirm"] != "shown")
+                    fail("New profile must show its Create button before a name is typed");
             }
             w.phase = 2;
             return;
@@ -632,11 +715,12 @@ namespace launcher_ui
             w.phase = 2;
             return;
         case 5: // LT / RT tab shortcuts, then B
-            if ((m_page == Page::Settings || m_page == Page::GameSettings) &&
+            if ((m_page == Page::Settings ||
+                    (m_page == Page::GameSettings && m_s->game.platform != GamePlatform::Wii)) &&
                 !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel))
             {
                 w.indexAt = m_page == Page::Settings ? int(m_tab) : int(m_gameTab);
-                const int count = m_page == Page::Settings ? 5 : 8;
+                const int count = m_page == Page::Settings ? int(SettingsTab::Help) + 1 : int(GameTab::Online) + 1;
                 w.stepDir = w.indexAt == count - 1 ? -1 : 1;
                 press(w.stepDir > 0 ? ImGuiKey_GamepadR2 : ImGuiKey_GamepadL2);
                 w.phase = 11;
@@ -662,8 +746,7 @@ namespace launcher_ui
             }
             bool ok = true;
             BackTo back = view.back;
-            if (name.starts_with(
-                    "21-")) // the uninstall list is a step of the Launcher tab: B closes it, Settings stays
+            if (name.starts_with("21-")) // the uninstall list is a step of the General tab: B closes it, Settings stays
                 ok = m_page == Page::Settings && m_un.stage == UninstallStage::Closed;
             else if (name.starts_with("18-") && w.pageAt != Page::Achievements)
                 ok = true; // no achievements without the disc's list: the game page was shown
@@ -710,6 +793,14 @@ namespace launcher_ui
             {
                 game("swapforce");
                 GoTo(Page::Play);
+            }
+            else if (name.starts_with("racing-"))
+            {
+                game("racing");
+                GoTo(name == "racing-play" ? Page::Play : Page::GameSettings);
+                ShowGameTab(GameTab::Manage, name == "racing-saves"  ? GameSection::Saves
+                                             : name == "racing-game" ? GameSection::None
+                                                                     : GameSection::Disc);
             }
             else if (name.starts_with("40-") || name.starts_with("41-") || name.starts_with("42-"))
             {

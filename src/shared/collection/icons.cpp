@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <mutex>
@@ -342,6 +343,18 @@ namespace collection
         Paint(image, x0, y0, extent, KindMark(kind), ink, ink, ink, 0);
     }
 
+    Image VariantKindMark(VariantKind kind, int size)
+    {
+        if (kind == VariantKind::Base || size <= 0)
+            return {};
+        Image image{ size, size, std::vector<uint32_t>(size_t(size) * size) };
+        const Rgba white = { 1, 1, 1, 1 };
+        // The marks reach about 0.7 of their square: grown so that they fill this one.
+        const float extent = size / 0.7f, at = (size - extent) / 2;
+        Paint(image, at, at, extent, KindMark(kind), white, white, white, 0);
+        return image;
+    }
+
     namespace
     {
         // What one folder of cached pictures holds, read once: the callers ask for a picture of every visible card on
@@ -415,13 +428,13 @@ namespace collection
             return folder;
         }
 
-        // SKY_PORTRAITS, else <data>/<Game>/portraits; remembered per data root (the path costs an environment read, a
+        // ARKEYAN_PORTRAITS, else <data>/<Game>/portraits; remembered per data root (the path costs an environment read, a
         // working-folder lookup and, on macOS, a user database lookup).
         std::string PortraitFolder(const Game& game)
         {
-            if (const char* portraits = skyenv::Get("SKY_PORTRAITS"))
+            if (const char* portraits = arkeyanenv::Get("ARKEYAN_PORTRAITS"))
                 return std::string(portraits) + "/";
-            const char* data = skyenv::Get("SKYLANDERS_DATA");
+            const char* data = arkeyanenv::Get("ARKEYAN_DATA");
             std::string key = game.id + "\n" + (data != nullptr ? data : "");
             if (auto found = g_portraitFolders.find(key); found != g_portraitFolders.end())
                 return found->second;
@@ -452,7 +465,7 @@ namespace collection
             return {};
         }
 
-        // The first of `names` cached in the game's portraits folder (SKY_PORTRAITS, else <data>/<Game>/portraits).
+        // The first of `names` cached in the game's portraits folder (ARKEYAN_PORTRAITS, else <data>/<Game>/portraits).
         std::string FirstCached(const Game& game, const std::vector<std::string>& names)
         {
             std::lock_guard<std::mutex> lock(g_pictureFoldersLock);
@@ -783,6 +796,87 @@ namespace collection
 
     namespace
     {
+        // icons/<key> in `gameId`'s portraits folder, else in the newest game's.
+        std::string CachedIcon(const std::string& gameId, const std::string& key)
+        {
+            const Catalogue& catalogue = Catalogue::Get();
+            if (const Game* game = catalogue.FindGame(gameId))
+                if (std::string path = FirstCached(*game, { "icons/" + key }); !path.empty())
+                    return path;
+            std::vector<const Game*> newest;
+            for (const Game& game : catalogue.Games())
+                newest.push_back(&game);
+            std::stable_sort(
+                newest.begin(), newest.end(), [](const Game* a, const Game* b) { return a->year > b->year; });
+            for (const Game* game : newest)
+                if (std::string path = game->id != gameId ? FirstCached(*game, { "icons/" + key }) : std::string();
+                    !path.empty())
+                    return path;
+            return {};
+        }
+    }
+
+    std::string ElementIconPath(const std::string& gameId, Element element)
+    {
+        if (element >= Element::None)
+            return {};
+        return CachedIcon(gameId, std::string("element_") + ElementId(element));
+    }
+
+    std::string ElementIconPath(const std::string& gameId, const Toy& toy)
+    {
+        if (!toy.elementIcon.empty())
+            return CachedIcon(gameId, "element_" + toy.elementIcon);
+        // The item families, which have no element: their own mark.
+        if (toy.category == Category::MagicItem)
+            return CachedIcon(gameId, "element_magicitem");
+        if (toy.category == Category::Adventure)
+            return CachedIcon(gameId, "element_adventure");
+        return ElementIconPath(gameId, toy.element);
+    }
+
+    std::string TypeIconPath(const std::string& gameId, const Toy& toy)
+    {
+        if (!toy.swapType.empty())
+            return CachedIcon(gameId, "swap_" + toy.swapType);
+        if (!toy.ride.empty())
+            return CachedIcon(gameId, "ride_" + toy.ride);
+        switch (toy.category)
+        {
+        case Category::TrapMaster: return CachedIcon(gameId, "type_trapmaster");
+        case Category::Giant: return CachedIcon(gameId, "type_giant");
+        case Category::Mini: return CachedIcon(gameId, "type_mini");
+        default: break;
+        }
+        return ClassIconPath(gameId, toy.battleClass);
+    }
+
+    std::string ClassIconPath(const std::string& gameId, int battleClass)
+    {
+        std::string name = battleClass == 11 ? "Kaos" : figures::BattleClassName(battleClass);
+        if (name.empty())
+            return {};
+        return CachedIcon(gameId, "class_" + Lower(name));
+    }
+
+    std::string HatIconPath(uint16_t hat)
+    {
+        const Catalogue& catalogue = Catalogue::Get();
+        std::string icon = catalogue.HatIcon(hat);
+        if (icon.empty())
+            return {};
+        std::vector<const Game*> newest;
+        for (const Game& game : catalogue.Games())
+            newest.push_back(&game);
+        std::stable_sort(newest.begin(), newest.end(), [](const Game* a, const Game* b) { return a->year > b->year; });
+        for (const Game* game : newest)
+            if (std::string path = FirstCached(*game, { "hats/" + icon }); !path.empty())
+                return path;
+        return {};
+    }
+
+    namespace
+    {
         enum class PictureKind
         {
             Portrait,
@@ -952,6 +1046,19 @@ namespace collection
                     out.rgba.begin() + size_t(y - y0) * out.width);
             return out;
         }
+
+        // `top` composited over `bottom`, both straight alpha.
+        uint32_t Over(uint32_t top, uint32_t bottom)
+        {
+            uint32_t at = top >> 24, ab = bottom >> 24;
+            uint32_t a = at * 255 + ab * (255 - at); // alpha x 255
+            if (a == 0)
+                return 0;
+            uint32_t out = ((a + 127) / 255) << 24;
+            for (int shift = 0; shift < 24; shift += 8)
+                out |= ((((top >> shift) & 255) * at * 255 + ((bottom >> shift) & 255) * ab * (255 - at)) / a) << shift;
+            return out;
+        }
     }
 
     Image CropToVisible(const Image& image, uint8_t minAlpha)
@@ -960,6 +1067,31 @@ namespace collection
         if (!VisibleBox(image, minAlpha, x0, y0, x1, y1))
             return image;
         return Cut(image, x0, y0, x1, y1);
+    }
+
+    Image RoundTile(const Image& image)
+    {
+        int x0, y0, x1, y1;
+        if (!VisibleBox(image, 8, x0, y0, x1, y1))
+            return image;
+        size_t filled = 0;
+        for (int y = y0; y < y1; y++)
+            for (int x = x0; x < x1; x++)
+                filled += (image.rgba[size_t(y) * image.width + x] >> 24) >= 128;
+        // A disc covers 79 % of its box, a cut-out figure less: only a square, its corners rounded or not, fills 90 %.
+        if (filled * 10 < size_t(x1 - x0) * size_t(y1 - y0) * 9)
+            return image;
+        Image out = image;
+        const float cx = (x0 + x1) / 2.0f, cy = (y0 + y1) / 2.0f, radius = std::min(x1 - x0, y1 - y0) / 2.0f;
+        for (int y = 0; y < out.height; y++)
+            for (int x = 0; x < out.width; x++)
+            {
+                uint32_t& pixel = out.rgba[size_t(y) * out.width + x];
+                const float cover =
+                    std::clamp(radius - std::hypot(x + 0.5f - cx, y + 0.5f - cy) + 0.5f, 0.0f, 1.0f); // smooth edge
+                pixel = (pixel & 0xFFFFFFu) | uint32_t(std::lround((pixel >> 24) * cover)) << 24;
+            }
+        return out;
     }
 
     Image JoinHalves(const Image& top, const Image& bottom)
@@ -971,20 +1103,7 @@ namespace collection
         int width = std::max(top.width, bottom.width), height = std::max(top.height, bottom.height);
         Image upper = Resize(top, width, height), lower = Resize(bottom, width, height);
         for (size_t i = 0; i < lower.rgba.size(); i++)
-        {
-            uint32_t t = upper.rgba[i], b = lower.rgba[i];
-            uint32_t at = t >> 24, ab = b >> 24;
-            uint32_t a = at * 255 + ab * (255 - at); // alpha x 255
-            if (a == 0)
-            {
-                lower.rgba[i] = 0;
-                continue;
-            }
-            uint32_t out = ((a + 127) / 255) << 24;
-            for (int shift = 0; shift < 24; shift += 8)
-                out |= ((((t >> shift) & 255) * at * 255 + ((b >> shift) & 255) * ab * (255 - at)) / a) << shift;
-            lower.rgba[i] = out;
-        }
+            lower.rgba[i] = Over(upper.rgba[i], lower.rgba[i]);
         if (!VisibleBox(lower, 0, box[0], box[1], box[2], box[3]))
             return {};
         return Cut(lower, box[0], box[1], box[2], box[3]);
@@ -1027,6 +1146,36 @@ namespace collection
             };
             texel = (texel & 0xFF000000) | mix(b, tb) << 16 | mix(g, tg) << 8 | mix(r, tr);
         }
+        return picture;
+    }
+
+    Image TrapPicture(const Toy& trap, uint16_t variant, uint16_t villain, const std::string& path)
+    {
+        const Game* game = Catalogue::Get().FindGame(trap.game);
+        if (trap.category != Category::Trap || villain == 0 || path.empty() || game == nullptr ||
+            !OwnPicturePath(trap.type, variant).empty())
+            return {};
+        auto held = std::find_if(game->villains.begin(), game->villains.end(),
+            [&](const Villain& candidate) { return candidate.id == villain + figures::VillainResourceBase; });
+        const std::string villainPath = held != game->villains.end() ? VillainPicturePath(game->id, *held) : "";
+        if (villainPath.empty())
+            return {};
+        Image picture = LoadPng(path), badge = CropToVisible(LoadPng(villainPath));
+        if (picture.Empty() || badge.Empty())
+            return {};
+        // A box of 0.34 of the picture, centred across and at 0.76 down: its corners stay inside the inscribed circle
+        // (0.17^2 + 0.43^2 < 0.5^2).
+        const int box = std::max(1, std::min(picture.width, picture.height) * 34 / 100);
+        const float scale = std::min(float(box) / badge.width, float(box) / badge.height);
+        const int w = std::max(1, int(badge.width * scale)), h = std::max(1, int(badge.height * scale));
+        badge = Resize(badge, w, h);
+        const int x0 = picture.width / 2 - w / 2, y0 = picture.height * 76 / 100 - h / 2;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                uint32_t& texel = picture.rgba[size_t(y0 + y) * picture.width + size_t(x0 + x)];
+                texel = Over(badge.rgba[size_t(y) * w + x], texel);
+            }
         return picture;
     }
 
@@ -1097,6 +1246,36 @@ namespace collection
         if (saved)
             ForgetPictureFolders(); // the next lookup finds it
         return saved;
+    }
+
+    std::string CreationPicturePath(const Figure& figure)
+    {
+        if (figure.toy == nullptr || figure.toy->category != Category::CreationCrystal || figure.serial.empty())
+            return {};
+        const std::string folder = Folder() + "/creations/", prefix = figure.serial + "-";
+        std::lock_guard<std::mutex> lock(g_pictureFoldersLock);
+        const PictureFolder& listing = CachedPictureFolder(folder);
+        auto found = listing.files.lower_bound(prefix);
+        return found != listing.files.end() && found->first.rfind(prefix, 0) == 0 ? folder + found->second
+                                                                                  : std::string();
+    }
+
+    bool SaveCreationPicture(const Figure& figure, const Image& image)
+    {
+        if (figure.toy == nullptr || figure.toy->category != Category::CreationCrystal || figure.serial.empty())
+            return false;
+        const std::string before = CreationPicturePath(figure), folder = Folder() + "/creations";
+        std::error_code error;
+        std::filesystem::create_directories(folder, error);
+        SDL_Time now = 0;
+        SDL_GetCurrentTime(&now);
+        const std::string path = folder + "/" + figure.serial + "-" + std::to_string(now) + ".png";
+        if (!SavePng(image, path))
+            return false;
+        if (!before.empty() && before != path)
+            std::filesystem::remove(before, error);
+        ForgetPictureFolders();
+        return true;
     }
 
     Image Resize(const Image& image, int width, int height)

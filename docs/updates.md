@@ -7,7 +7,7 @@ No telemetry: the only request is `GET https://api.github.com/repos/<repo>/relea
 ## Flow
 
 1. **Check**: at **every** start (the launcher's release and the games' versions, one request each, `[update] last_check` keeps
-   the time), unless `[update] auto_check=0`; and on demand in Settings > Launcher > Check now. `SKY_LAUNCHER_NO_UPDATE_CHECK`
+   the time), unless `[update] auto_check=0`; and on demand in Settings > Launcher > Check now. `ARKEYAN_LAUNCHER_NO_UPDATE_CHECK`
    turns the start-up check off. **Offline, or any failure, is silent**: nothing is shown and nothing is asked again until the
    next start.
 2. The tag (`vX.Y.Z`) is compared, as semver, with the built version (`LAUNCHER_VERSION`, the CMake cache variable the
@@ -23,21 +23,27 @@ No telemetry: the only request is `GET https://api.github.com/repos/<repo>/relea
 
 | OS | Asset | Swap |
 | --- | --- | --- |
-| Windows | `ArkeyanLauncher.exe` | the running exe is renamed to `<its name>.old`, the new one moved into place, the old one deleted at the next start |
+| Windows | `ArkeyanLauncher.exe` | the running exe gets a second link, `<its name>.old`, then the new one replaces its name in one step; the `.old` is deleted at the next start |
 | macOS | `ArkeyanLauncher-macOS.zip` (the `.app`) | the `.app` is replaced if its folder is writable (`.old` kept until the next start); otherwise `ArkeyanLauncher-macOS.dmg` is downloaded, verified and opened |
 | Linux | `ArkeyanLauncher-x86_64.AppImage` | the AppImage (`$APPIMAGE`) is replaced the same way; not an AppImage: the release page is opened |
+| Android | `ArkeyanLauncher-android-arm64.apk` | downloaded into the data folder's `update/`, verified, then installed through Android's prompt (the player's tap), which ends the launcher; it is reopened by hand. A release without it is not offered. The games' updates offer only what the APK's kit builds ([android.md](android.md#updates)) |
 
 The program is replaced **where it is, under the name the player gave it**: an install called `Skylauncher.exe`,
 `Skylauncher.app` or `Skylauncher-x86_64.AppImage` (made by a launcher before 0.6.0) keeps that name after the update, and
 shows "Arkeyan Launcher" everywhere it draws its name. On macOS the new bundle is found in the zip whatever its name.
 
-If the second move fails the first is undone (`ReplaceInPlace`), so a failed update leaves the program as it was. A copy that
-isn't installed (a build folder) opens the release page instead.
+The swap has no moment without the program (`ReplaceInPlace`): Windows replaces the exe's name in one step (Windows 10
+1809 and later), macOS and Linux exchange the two names in one step. Where that is refused (an older Windows, a volume
+without it, a kit folder on Windows) it falls back to two moves: if the second fails the first is undone, and if the
+launcher stops between them, the next start or update puts the `.old` back instead of deleting it (a launcher left
+without its program that way is started again by renaming its `.old` back). A copy that isn't installed (a build
+folder) opens the release page instead.
 
 ### Names (0.6.1 and later)
 
 A release carries `ArkeyanLauncher.exe`, `ArkeyanLauncher-macOS.zip`, `ArkeyanLauncher-macOS.dmg`,
-`ArkeyanLauncher-x86_64.AppImage`, `skylanders-kit-<platform>.zip` and `SHA256SUMS`, and nothing else. The names of Skylauncher
+`ArkeyanLauncher-x86_64.AppImage`, `ArkeyanLauncher-android-arm64.apk` (with `--kits`), `skylanders-kit-<platform>.zip` and
+`SHA256SUMS`, and nothing else. The names of Skylauncher
 (`Skylauncher*`, `ssa-kit-<platform>.zip`, a `Skylauncher.app` bundle) were published next to them in 0.6.0 and are gone. A
 Skylauncher 0.4.x or 0.5.x asks for those names, so it finds no update: its player downloads Arkeyan Launcher 0.6.1 by hand (the
 release notes say so).
@@ -89,7 +95,7 @@ kits, so it installs and builds games like a final release.
   "Going back to {version}. Saves and figures made with the test build may not open in it. A copy of them is kept."
   Continue copies the save folders (including save backups), the collection and its metadata, achievements, play time and
   portal choices, plus the other profiles, into dated sibling folders named `<name>-before-<version>-<YYYYMMDD-HHMMSS>`.
-  This includes the locations selected by `SKY_SAVE_DIR` and `SKY_COLLECTION`, the game's folders in `LauncherDataFolder()`
+  This includes the locations selected by `ARKEYAN_SAVE_DIR` and `ARKEYAN_COLLECTION`, the game's folders in `LauncherDataFolder()`
   and the shared data folder. A single progress file gets a sibling folder containing that file. Shared or nested sources
   are copied once. Originals are never moved, overwritten or deleted. Any read or copy failure cancels the update and
   shows a short error; an existing dated copy is never overwritten. Cancel starts no copy or update.
@@ -99,8 +105,9 @@ kits, so it installs and builds games like a final release.
 
 ## The game kit
 
-The kit is an asset of the launcher's own release: `skylanders-kit-windows-x64.zip`, `skylanders-kit-macos-arm64.zip` and
-`skylanders-kit-linux-x64.zip`, listed in the release's `SHA256SUMS`. `[update] kit_repo=owner/name` says where (default `mflr0/Arkeyan-Launcher`).
+The kit is an asset of the launcher's own release: `skylanders-kit-windows-x64.zip`, `skylanders-kit-macos-arm64.zip`,
+`skylanders-kit-linux-x64.zip` and `skylanders-kit-android-arm64.zip` (also inside the APK), listed in the release's
+`SHA256SUMS`. `[update] kit_repo=owner/name` says where (default `mflr0/Arkeyan-Launcher`).
 
 - **First install**: with no kit, INSTALL starts with "Downloading the game tools" (docs/install.md): the release tagged
   `v<launcher version>`, else the latest one; the zip is checked against that release's `SHA256SUMS` (a mismatch or a missing line
@@ -129,21 +136,23 @@ game update. Wherever the notes are shown (What's new) HTML comments are removed
 - When the channel's games line gives a version different from the built one (including an older version after changing
   channel, or a build that recorded none), the game's main button
   reads **UPDATE** and the sidebar says "Update available". Under the button one muted line says the version on offer, the
-  download (the kit's size; none when the kit in use is already the right one) and the time ("0.8.2 · 41 MB · ~15 min"), then
-  the link **Play without updating** (below). One click fetches the kit of the release
+  download (the kit's size; none when the kit in use is already the right one) and the time ("0.8.2 · 41 MB · ~15 min"), and
+  on the same row the link **Play without updating** (below). One click fetches the kit of the release
   `kit` names if the kit in use differs, then rebuilds the game (Arkeyan-Builder is incremental); PLAY is back at the end.
-- **Play without updating**, a small link under that line, under the UPDATE button, plays what is built (offline,
+- **Play without updating**, a small link after that line, under the UPDATE button, plays what is built (offline,
   in a hurry) and sets the offer aside until the launcher is closed.
 - **Update all** (Home): when **two or more** games have an update, a button at the right of the "Library" title updates them
-  one after the other, in the order of the sidebar, each as its own UPDATE would (`App::StartUpdateAll`, `install_page.cpp`: the
-  game's slot is put in place for `StartInstall`, the page the player is on is left alone). While it runs the button gives
-  way to "<game>: Updating 40 % (1 of 2)", its progress bar and **Cancel**, which stops the running build and starts no other. The next
-  game starts when the last one has ended, built or not: a failure shows on that game's page as it always does and the run goes
-  on; at the end a note says "All games are updated" or how many were ("Games updated: 1 of 2"). The kit is fetched once for the
-  first game that needs it (`[update] kit_fetched`). A game played without updating (the link on its page) is not in the run.
-  Test: `ArkeyanLauncherTest`'s "updates" flow, steps 11 to 16 (two games made older, one click, both built one after the other
-  with Home shown the whole time, then a second run cancelled with both still old); screenshots `11-home-update-all`,
-  `12-home-updating-all`, `13-home-updated-all`, `16-home-cancelled`.
+  two at a time (all at once with the setting below), in the order of the sidebar, each as its own UPDATE would
+  (`App::StartUpdateAll`, `install_page.cpp`: the game's slot is put in place for `StartInstall`, the page the player is on
+  is left alone). While it runs the button gives way to "<game>: Updating 40 % (2 of 3)" (the first game still running),
+  its progress bar and **Cancel**, which stops the running builds and starts no other. The next game starts when one has
+  ended, built or not, and never while tools download (it may need them): a failure shows on that game's page as it always
+  does and the run goes on; at the end a note says "All games are updated" or how many were ("Games updated: 1 of 2"). The
+  kit is fetched once for the first game that needs it (`[update] kit_fetched`). A game played without updating (the link
+  on its page) is not in the run.
+  Test: `ArkeyanLauncherTest`'s "updates" flow, steps 11 to 16 (two games made older, one click, both built together, the
+  second with half the compilers, with Home shown the whole time, then a second run cancelled with both still old);
+  screenshots `11-home-update-all`, `12-home-updating-all`, `13-home-updated-all`, `16-home-cancelled`.
 - **Nothing is downloaded in the background**: tools are fetched only by a click on INSTALL or UPDATE, with the install card
   showing it. Only the launcher's own update is offered at start (the banner above), as before.
 
@@ -160,12 +169,13 @@ The kit follows the selected channel, and the launcher never starts Arkeyan-Buil
 - **Which release a kit comes from**: the `kit/<tag>/` folder of a downloaded kit, else `version=` in `kit.txt`; a kit that says
   nothing is left alone. The requested channel release's downloaded kit is preferred even when a newer one is present.
   A kit next to the launcher that is older than a downloaded one, or cannot build the game while the downloaded one can,
-  is not used. The kit the player chose with `SKY_LAUNCHER_KIT` or `[launcher] kit=` is never replaced.
+  is not used. The kit the player chose with `ARKEYAN_LAUNCHER_KIT` or `[launcher] kit=` is never replaced.
 - **Before a downgrade is installed**, every downloaded kit directory with a valid tag newer than the target release is
   removed from `DownloadedKitsFolder()`. Older and equal tags, unversioned folders and files are kept. A removal failure
   stops the update. This happens after the safety copy and download verification, before replacement (or before opening
   the installer). An older final launcher's parser may read `v0.9.8b1` as `0.9.8`: leaving that kit behind would make it
-  keep building with the test tools. Kits outside this folder are not pruned.
+  keep building with the test tools. Kits outside this folder are not pruned. No build loses its kit to it: the update
+  waits for installs and HD textures, which wait for a downgrade (`docs/install.md`, "Housekeeping").
 - With no published release for the launcher's tag the latest release is used (a build of the development branch), and that is
   then the best there is: `kit_fetched` stops it asking again.
 
@@ -176,12 +186,20 @@ The kit follows the selected channel, and the launcher never starts Arkeyan-Buil
 3. `tools/release_local.sh vX.Y.Z --kits <forge checkout>` (a Mac with Docker, `gh`): runs every check of
    `tools/ci/run.sh` with that version, builds the launcher assets, writes `SHA256SUMS` and makes a **draft** release; a
    tag other than `vX.Y.Z` (`v0.9.8b1`) is also marked as a **pre-release**. With `--kits`, the forge's
-   `tools/ci/kits_local.sh` then builds the three kits and adds them, as step 4 does.
+   `tools/ci/kits_local.sh` then builds the four kits (Windows, macOS, Linux, Android) and adds them, as step 4 does,
+   then the Android APK with the release key (docs/android.md, "Building"): `--kits` needs `ARKEYAN_ANDROID_KEYSTORE`
+   and `ARKEYAN_ANDROID_KEY_PASS`.
+   The Windows job also leaves `ArkeyanLauncherTest-windows.zip` in `.scratch/release/vX.Y.Z/` (never attached): the
+   same checks for a real Windows PC, which Wine does not replace (file locks, Defender). The test reads the paths it
+   was built with (`/work/build`, `/work/src`), so run it from a drive whose root holds the zip's `work/`: unzip it into
+   a folder, `subst W: <folder>`, then from `W:\` run `work\build\ArkeyanLauncherTest.exe --no-disc <empty scratch
+   folder>` with the scratch settings of `tools/ci/job.sh`'s Windows job, and `subst W: /d` after.
 4. Kits built elsewhere: `tools/release_kit.sh vX.Y.Z skylanders-kit-windows-x64.zip skylanders-kit-macos-arm64.zip` (needs `gh`): uploads the kit zips,
    downloads the release's `SHA256SUMS`, replaces or appends the kit lines and uploads it again with `--clobber`, then puts the
    games line (from the kits' `kit.txt`) at the end of the release's notes. `DRY_RUN=1` prints the new notes and the upload list and
    changes nothing.
-5. Check the draft (the launcher files, the kits, `SHA256SUMS` listing them all, the games line), then publish it:
+5. Check the draft (the launcher files, the APK, the kits, `SHA256SUMS` listing them all, the games line, the APK's
+   certificate line in the notes), then publish it:
    `gh release edit <tag> --draft=false` (a test build stays a pre-release). Players see nothing before this step.
 
 A test build is released the same way from the next version's release branch, tagged `v<X.Y.Z>b<N>`; no code change is
@@ -194,20 +212,23 @@ A kit-only update is a new release the same way (a new tag, the launcher unchang
 `tools/release_local.sh` attaches `ArkeyanLauncher.exe`, `ArkeyanLauncher-x86_64.AppImage`,
 `ArkeyanLauncher-macOS.dmg`, `ArkeyanLauncher-macOS.zip` and **`SHA256SUMS`**
 (`sha256sum` format, one line per asset, written by the script; the kits are added by the forge's `tools/ci/kits_local.sh`
-or `tools/release_kit.sh`). Only a pushed tag `v<version>` makes a release, always a **draft**, and a **pre-release** when
+or `tools/release_kit.sh`). With `--kits` it also attaches `ArkeyanLauncher-android-arm64.apk`, which holds the Android
+kit too, and `skylanders-kit-android-arm64.zip` comes with the other kits. Only a pushed tag `v<version>` makes a release, always a **draft**, and a **pre-release** when
 the tag is not `vX.Y.Z`; the script builds that version (`-DLAUNCHER_VERSION` from the tag) and stops before GitHub when
 a check fails or a file holds the home folder's path. `tools/ci/run.sh` alone publishes nothing.
 
 ## Testing
 
 `ArkeyanLauncherTest` builds fake releases in a scratch folder (`latest.json`, assets, `SHA256SUMS`, served as `file://` through
-`SKY_LAUNCHER_UPDATE_URL`): version compare, the JSON, a good download, a damaged one, no `SHA256SUMS`, the swap and its
-rollback, zip path escapes, the kit install (`Arkeyan-Builder` or `SSABuild`), the kit download (a fake release with a kit zip: good, bad hash, missing line, fallback to the latest), the games line (read, skipped entries, absent, comments stripped), the manager, and the test builds (their order, the list of releases with "Receive betas" on and off, drafts left out). "The kit follows the launcher" has its own checks (`ArkeyanLauncherTest`; `SKY_LAUNCHER_TEST_KIT_ONLY=1` runs only them; `SKY_LAUNCHER_TEST_LANGUAGE=fr` takes the screenshots in French, the text checks then fail):
+`ARKEYAN_LAUNCHER_UPDATE_URL`; the launcher honours it only as a local `file://` release whose assets are `file://` too, logs
+`[update] test releases from <url>`, and ignores any other value, empty included, with `[update] ignored update URL override
+(only file:// is allowed)`: the GitHub addresses and checks then stay, and plain `http://` is never downloaded): version compare, the JSON, a good download, a damaged one, no `SHA256SUMS`, the swap and its
+rollback, zip path escapes, the kit install (`Arkeyan-Builder` or `SSABuild`), the kit download (a fake release with a kit zip: good, bad hash, missing line, fallback to the latest), the games line (read, skipped entries, absent, comments stripped), the manager, and the test builds (their order, the list of releases with "Receive betas" on and off, drafts left out). "The kit follows the launcher" has its own checks (`ArkeyanLauncherTest`; `ARKEYAN_LAUNCHER_TEST_KIT_ONLY=1` runs only them; `ARKEYAN_LAUNCHER_TEST_LANGUAGE=fr` takes the screenshots in French, the text checks then fail):
 `kit.txt` `games=`, the release a kit comes from, a kit next to the launcher against a downloaded one
-(`SKY_LAUNCHER_BASE_PATH` stands in for the folder the launcher is in), then the window against a fake release (a kit next to the
+(`ARKEYAN_LAUNCHER_BASE_PATH` stands in for the folder the launcher is in), then the window against a fake release (a kit next to the
 launcher from an older release, replaced before INSTALL builds; a kit without `giants` and a Giants disc, the right kit first; at
 the game updates: a fake release whose games line bumps Giants only: UPDATE for Giants and PLAY for the other, no kit downloaded
-in the background, Play without updating, UPDATE fetching the kit and rebuilding Giants only; and the same offline: silent). `SKY_LAUNCHER_TEST_UPDATE=1` with `SKY_LAUNCHER_UPDATE_URL` on a
+in the background, Play without updating, UPDATE fetching the kit and rebuilding Giants only; and the same offline: silent). `ARKEYAN_LAUNCHER_TEST_UPDATE=1` with `ARKEYAN_LAUNCHER_UPDATE_URL` on a
 fake `latest.json` takes the banner, What's new, About and failure screenshots.
 
 The download checks also verify an empty asset, binary hashes around SHA-256 padding and 1 MiB buffer boundaries, a missing
@@ -217,5 +238,5 @@ checks. Download verification and shared file hashing each print their elapsed t
 
 `ArkeyanLauncherTest --channel-switch <scratch>` checks the channel decisions, rebuilds in either direction, kit pruning,
 and dated copies with untouched originals and copy failures. Built as a test version, it also checks the manager's
-`downgrade` state, that copy failure cancels before installation, and the confirmation through `SKY_LAUNCHER_SHOTS`
+`downgrade` state, that copy failure cancels before installation, and the confirmation through `ARKEYAN_LAUNCHER_SHOTS`
 (`channel-downgrade-dialog.png`). Run with all data and settings locations isolated, offscreen video and disk audio.

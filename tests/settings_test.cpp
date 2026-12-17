@@ -14,6 +14,7 @@
 #include "launcher/report.h"
 #include "launcher/shortcut.h"
 #include "launcher/ui/launcher_app.h"
+#include "launcher/ui/window_size.h"
 #include "shared/collection/datadir.h"
 #include "shared/collection/save_backup.h"
 #include "shared/collection/game_data.h"
@@ -26,6 +27,7 @@
 #include <stb_image_write.h>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -283,6 +285,20 @@ namespace
             for (const char* odd : { "", "0x0", "abc", "1600", "x900", "1600x", "-1x5", "1600x900x1" })
                 SETTINGS_EXPECT(!WindowSizeOf(odd, width, height));
         }
+        // Custom picked in one game's Picture tab stays that game's: another game on a preset shows the preset.
+        {
+            using launcher_ui::ShowsCustomWindowSize;
+            launcher_ui::WindowSizeCustom custom;
+            SETTINGS_EXPECT(!ShowsCustomWindowSize(custom, "ssa", "1920x1080"));
+            custom.chosen = true; // Custom picked for SSA, still on a preset value
+            SETTINGS_EXPECT(ShowsCustomWindowSize(custom, "ssa", "1920x1080"));
+            SETTINGS_EXPECT(!ShowsCustomWindowSize(custom, "giants", "1920x1080"));
+            SETTINGS_EXPECT(!ShowsCustomWindowSize(custom, "giants", "")); // Last used
+            SETTINGS_EXPECT(ShowsCustomWindowSize(custom, "giants", "1700x950")); // no preset matches
+            SETTINGS_EXPECT(!ShowsCustomWindowSize(custom, "ssa", "1920x1080")); // back on SSA: its saved preset
+            SETTINGS_EXPECT(
+                launcher_ui::IsPresetWindowSize("2560x1440") && !launcher_ui::IsPresetWindowSize("1700x950"));
+        }
 
         // A resolution scale the page does not offer (hand-edited) is shown as Auto and the game gets Auto too (issue #9, S-26).
         SETTINGS_EXPECT(ResolutionScaleOf("3") == 3 && ResolutionScaleOf("10") == 10 &&
@@ -453,6 +469,14 @@ namespace
             SETTINGS_EXPECT(NightmareFromStartOffered(id));
         for (std::string_view id : { "ssa", "giants", "superchargers", "" })
             SETTINGS_EXPECT(!NightmareFromStartOffered(id));
+
+        // "Shared pickups" on Spyro's Adventure only: the later games share gold, experience and food themselves.
+        SETTINGS_EXPECT(SharePickupsOffered("ssa"));
+        for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "" })
+            SETTINGS_EXPECT(!SharePickupsOffered(id));
+        SETTINGS_EXPECT(FourPlayersOffered("ssa"));
+        for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
+            SETTINGS_EXPECT(!FourPlayersOffered(id));
 
         // Through the settings file, sections with a dot included.
         fs::path scratch = root / "video.ini";
@@ -754,8 +778,9 @@ namespace
             SETTINGS_EXPECT(GameMouseName(mice, "swapforce", find("swapforce", "y")) == "Mouse Middle" &&
                             GameMouseName(mice, "swapforce", find("swapforce", "start")).empty() &&
                             GameMouseName(mice, "giants", find("giants", "start")) == "Mouse Middle");
-            SETTINGS_EXPECT(ToyboxKeys().size() == 3 && ToyboxKeyName(mice, ToyboxKeys()[0]) == "F6" &&
-                            ToyboxKeyName(mice, ToyboxKeys()[2]) == "F8");
+            SETTINGS_EXPECT(ToyboxKeys().size() == 4 && ToyboxKeyName(mice, ToyboxKeys()[0]) == "F6" &&
+                            ToyboxKeyName(mice, ToyboxKeys()[2]) == "F8" &&
+                            ToyboxKeyName(mice, ToyboxKeys()[3]) == "F9");
             mice["input"]["key_toybox_add"] = "G";
             SETTINGS_EXPECT(ToyboxKeyName(mice, ToyboxKeys()[1]) == "G");
         }
@@ -780,6 +805,36 @@ namespace
             keys["ssa.input"]["key_a"] = "f7"; // whatever its case
             SETTINGS_EXPECT(GameKeyConflict(keys, "ssa", GameKeys("ssa")[4]) && ToyboxKeyConflict(keys, toybox[1]));
             SETTINGS_EXPECT(ToyboxKeyName(keys, toybox[1]) == "F7" && keys["ssa.input"]["key_a"] == "f7");
+        }
+
+        // "none": a key taken away. A game's none is its own line (the reset arrow brings the inherited key back) and stays
+        // its own when [input] is none too; [input]'s none is every inheriting game's; none is never a conflict; a dash.
+        {
+            LauncherConfig keys;
+            const std::span<const ToyboxKey> toybox = ToyboxKeys();
+            const GameKey& jump = find("giants", "a");
+            SetGameKey(keys, "giants", jump, "none");
+            SETTINGS_EXPECT(keys["giants.input"]["key_a"] == "none" && GameKeyOwn(keys, "giants", jump) &&
+                            GameKeyName(keys, "giants", jump) == "none");
+            ClearGameKey(keys, "giants", jump);
+            SETTINGS_EXPECT(GameKeyName(keys, "giants", jump) == "Space");
+            const GameKey& up = find("ssa", "left_up");
+            SetGlobalKey(keys, up, "none");
+            for (const char* game : games)
+                SETTINGS_EXPECT(GameKeyName(keys, game, find(game, "left_up")) == "none" &&
+                                !GameKeyOwn(keys, game, find(game, "left_up")));
+            SetGameKey(keys, "ssa", up, "none");
+            SETTINGS_EXPECT(GameKeyOwn(keys, "ssa", up) && keys["ssa.input"]["key_left_up"] == "none");
+            SetGameKey(keys, "giants", find("giants", "left_down"), "none");
+            SetGameKey(keys, "giants", jump, "none");
+            for (const GameKey& key : GameKeys("giants"))
+                SETTINGS_EXPECT(!GameKeyConflict(keys, "giants", key));
+            SETTINGS_EXPECT(!GlobalKeyConflict(keys, up));
+            keys["input"]["key_toybox"] = "none";
+            keys["input"]["key_toybox_add"] = "none";
+            SETTINGS_EXPECT(ToyboxKeyName(keys, toybox[0]) == "none" && !ToyboxKeyConflict(keys, toybox[0]) &&
+                            !ToyboxKeyConflict(keys, toybox[1]));
+            SETTINGS_EXPECT(KeyDisplayName("none") == "\xE2\x80\x94");
         }
 
         // Through the settings file, sections with a dot included.
@@ -894,7 +949,8 @@ namespace
     {
         const char* all[] = { "SKY_LAUNCHER_ZZ", "SKYLAUNCHER_ZZ", "SSA_LAUNCHER_ZZ", "SKY_ZZ", "SSA_ZZ", "SKY_YY",
             "SSA_YY", "SKYLAUNCHER_XX", "SKY_LAUNCHER_XX", "SSA_LAUNCHER_XX", "SKY_LAUNCHER_WW", "SKYLAUNCHER_WW",
-            "SSA_LAUNCHER_WW" };
+            "SSA_LAUNCHER_WW", "ARKEYAN_LAUNCHER_ZZ", "ARKEYAN_ZZ", "ARKEYAN_YY", "ARKEYAN_LAUNCHER_XX",
+            "ARKEYAN_LAUNCHER_WW", "ARKEYAN_VV", "SKY_VV", "SSA_VV" };
         auto clear = [&] {
             for (const char* name : all)
                 SetEnv(name, "");
@@ -909,7 +965,7 @@ namespace
         SetEnv("SKY_LAUNCHER_ZZ", "a");
         SETTINGS_EXPECT(std::string(LauncherEnv("SKY_LAUNCHER_ZZ")) == "a");
         SetEnv("SSA_ZZ", "game");
-        SETTINGS_EXPECT(std::string(skyenv::Get("SKY_ZZ")) == "game");
+        SETTINGS_EXPECT(std::string(arkeyanenv::Get("SKY_ZZ")) == "game");
 
         // A game is started with both names of everything set: the older kits read SSA_, the newer ones SKY_. The launcher's own
         // environment is left as it is.
@@ -941,6 +997,17 @@ namespace
         SETTINGS_EXPECT(own("SSA_YY") == "<unset>" && own("SKY_ZZ") == "<unset>" &&
                         own("SKY_LAUNCHER_XX") == "<unset>" &&
                         own("SSA_LAUNCHER_XX") == "<unset>"); // the launcher's own is unchanged
+        // The ARKEYAN_ names too, and the data folder under both its names: a game from a kit before 0.10.0 would
+        // otherwise use the Skylanders folder, renamed Arkeyan by the launcher.
+        SETTINGS_EXPECT(
+            var("ARKEYAN_YY") == "new" && var("ARKEYAN_ZZ") == "old" && var("ARKEYAN_LAUNCHER_XX") == "launcher");
+        const std::string data = datadir::Text(datadir::Root());
+        SETTINGS_EXPECT(!data.empty() && var("ARKEYAN_DATA") == data && var("SKYLANDERS_DATA") == data);
+        SDL_DestroyEnvironment(game);
+        SetEnv("ARKEYAN_VV", "now");
+        game = CreateGameEnvironment();
+        SETTINGS_EXPECT(game != nullptr);
+        SETTINGS_EXPECT(var("ARKEYAN_VV") == "now" && var("SKY_VV") == "now" && var("SSA_VV") == "now");
         SDL_DestroyEnvironment(game);
         // Linux under Steam (issue #22): the game gets the system's library path, never Steam's runtime folders.
         SETTINGS_EXPECT(GameLibraryPath("/steam/ubuntu12_32/steam-runtime/lib:/usr/lib", "/opt/lib") == "/opt/lib");
@@ -1016,7 +1083,8 @@ namespace
         std::string plist = MacInfoPlist("Skylanders: Giants & co", "giants", true);
         SETTINGS_EXPECT(plist.find("<string>Skylanders Giants &amp; co</string>") != std::string::npos &&
                         plist.find("<key>CFBundleIconFile</key>") != std::string::npos &&
-                        plist.find("<string>launch</string>") != std::string::npos);
+                        plist.find("<string>launch</string>") != std::string::npos &&
+                        plist.find("<string>io.github.mflr0.arkeyan.shortcut.giants</string>") != std::string::npos);
         SETTINGS_EXPECT(MacInfoPlist("X", "ssa", false).find("CFBundleIconFile") == std::string::npos);
         std::string entry = LinuxDesktopEntry("Skylanders: Giants", "/games/Skylauncher.AppImage", "giants",
             "/games/.local/share/Skylanders/Giants/shortcut-icon.png");
@@ -1030,11 +1098,11 @@ namespace
         SETTINGS_EXPECT(LinuxDesktopEntry("X", "/x", "ssa", {}).find("Icon=") == std::string::npos);
 
         // The files on disk: a Desktop of the test's own, replaced when made again, the script really starting the launcher.
-        SetEnv("SKY_LAUNCHER_DESKTOP", (scratch / "desktop").string());
+        SetEnv("ARKEYAN_LAUNCHER_DESKTOP", (scratch / "desktop").string());
         SETTINGS_EXPECT(DesktopFolder() == scratch / "desktop");
-        SetEnv("SKY_LAUNCHER_EXE", "/somewhere/Skylauncher");
+        SetEnv("ARKEYAN_LAUNCHER_EXE", "/somewhere/Skylauncher");
         SETTINGS_EXPECT(SelfExecutable() == fs::path("/somewhere/Skylauncher"));
-        SetEnv("SKY_LAUNCHER_EXE", "");
+        SetEnv("ARKEYAN_LAUNCHER_EXE", "");
 
         ShortcutSpec spec;
         spec.gameId = "giants";
@@ -1119,6 +1187,20 @@ namespace
                                           oldExec + "' --game giants --play\n";
             Write(desktop / "Skylanders Giants.app" / "Contents" / "MacOS" / "launch", oldScript);
             Write(desktop / "Skylanders Giants.app" / "Contents" / "Resources" / "icon.icns", "icon");
+            const auto legacyPlist = [](std::string_view name, std::string_view id) {
+                std::string plist = MacInfoPlist(name, id, true);
+                plist.replace(
+                    plist.find(ShortcutBundlePrefix), std::strlen(ShortcutBundlePrefix), LegacyShortcutBundlePrefix);
+                return plist;
+            };
+            Write(desktop / "Skylanders Giants.app" / "Contents" / "Info.plist",
+                legacyPlist("Skylanders: Giants", "giants"));
+            // Made by a launcher before 0.10.0: only its bundle id changes.
+            const fs::path newer = "/Applications/Arkeyan Launcher.app/Contents/MacOS/ArkeyanLauncher";
+            Write(desktop / "Skylanders Swap Force.app" / "Contents" / "MacOS" / "launch",
+                MacLaunchScript(newer, "swapforce"));
+            Write(desktop / "Skylanders Swap Force.app" / "Contents" / "Info.plist",
+                legacyPlist("Skylanders: Swap Force", "swapforce"));
             const std::string oldEntry = "[Desktop Entry]\nType=Application\nVersion=1.0\nName=Skylanders: Spyro's "
                                          "Adventure\nComment=Play Skylanders: Spyro's Adventure with Skylauncher\n"
                                          "Exec=\"/games/Skylauncher-x86_64.AppImage\" --game ssa "
@@ -1129,8 +1211,13 @@ namespace
                 "[Desktop Entry]\nName=Skylanders: Swap Force\nComment=with Skylauncher\nExec=/bin/true\n");
             const std::vector<std::pair<std::string, std::string>> games = { { "ssa", "Skylanders: Spyro's Adventure" },
                 { "giants", "Skylanders: Giants" }, { "swapforce", "Skylanders: Swap Force" } };
-            const fs::path newer = "/Applications/Arkeyan Launcher.app/Contents/MacOS/ArkeyanLauncher";
-            SETTINGS_EXPECT(RefreshShortcuts(desktop, games, newer) == 2);
+            SETTINGS_EXPECT(RefreshShortcuts(desktop, games, newer) == 3);
+            SETTINGS_EXPECT(Read(desktop / "Skylanders Giants.app" / "Contents" / "Info.plist") ==
+                            MacInfoPlist("Skylanders: Giants", "giants", true));
+            SETTINGS_EXPECT(Read(desktop / "Skylanders Swap Force.app" / "Contents" / "Info.plist") ==
+                                MacInfoPlist("Skylanders: Swap Force", "swapforce", false) &&
+                            Read(desktop / "Skylanders Swap Force.app" / "Contents" / "MacOS" / "launch") ==
+                                MacLaunchScript(newer, "swapforce"));
             SETTINGS_EXPECT(Read(desktop / "Skylanders Giants.app" / "Contents" / "MacOS" / "launch") ==
                             MacLaunchScript(newer, "giants"));
             SETTINGS_EXPECT(
@@ -1147,7 +1234,7 @@ namespace
             SETTINGS_EXPECT(
                 RefreshShortcuts(desktop / "nowhere", games, newer) == 0 && RefreshShortcuts(desktop, games, {}) == 0);
         }
-        SetEnv("SKY_LAUNCHER_DESKTOP", "");
+        SetEnv("ARKEYAN_LAUNCHER_DESKTOP", "");
         printf("Shortcut: macOS .app (script run), Linux .desktop, Windows .ico, names and quoting, shortcuts of older "
                "launchers rewritten\n");
     }
@@ -1183,7 +1270,7 @@ namespace
     void DataChecks(const fs::path& scratch)
     {
         // The seat of the data folder these paths come from: the helpers answer for the folders they are given.
-        SetEnv("SKY_SAVE_DIR", "");
+        SetEnv("ARKEYAN_SAVE_DIR", "");
         GameFolders folders = Populate(scratch / "data");
 
         GameDataSizes sizes = MeasureGameData(folders);
@@ -1263,6 +1350,21 @@ namespace
         SETTINGS_EXPECT(config.count("install.aaaa") == 0 && config.count("install.bbbb") == 1 &&
                         config["giants"]["iso"] == "/discs/giants.iso" && config["giants.video"]["fps_limit"] == "30");
 
+        // A player's disc image next to the build stays, in either folder, alone or in a folder of its own.
+        folders = Populate(scratch / "discs");
+        folders.files = scratch / "discs-games" / "Giants";
+        Write(folders.files / "SGRecomp.exe", std::string(10, 'x'));
+        Write(folders.game / "giants.ISO", "iso");
+        Write(folders.game / "disc" / "giants.rvz", "rvz");
+        Write(folders.files / "giants.xiso", "xiso");
+        Write(folders.files / "image", "an image the settings name");
+        config.clear();
+        config["giants"]["iso"] = (folders.files / "image").string();
+        SETTINGS_EXPECT(UninstallGame(folders, config).ok);
+        SETTINGS_EXPECT(fs::exists(folders.game / "giants.ISO") && fs::exists(folders.game / "disc" / "giants.rvz") &&
+                        fs::exists(folders.files / "giants.xiso") && fs::exists(folders.files / "image"));
+        SETTINGS_EXPECT(!fs::exists(folders.files / "SGRecomp.exe") && !fs::exists(folders.game / "SGRecomp.app"));
+
         // A custom save folder and migration's conflict copies are still player data when uninstalling a game.
         folders = Populate(scratch / "cached-saves");
         folders.saves = folders.game / "launcher-cache" / "custom-saves";
@@ -1305,15 +1407,47 @@ namespace
             !DeleteGameData(nothing).ok && !UninstallGame(nothing, config).ok && MeasureGameData(nothing).saves == 0);
         SETTINGS_EXPECT(fs::exists(scratch / "data" / "Giants" / "textures" / "t.dds"));
 
-        // FoldersOf names the game's folder in the data folder, and SKY_SAVE_DIR moves the saves.
-        SetEnv("SKYLANDERS_DATA", (scratch / "root").string());
-        SetEnv("SKY_LAUNCHER_DATA", "");
+        // FoldersOf names the game's folder in the data folder, and ARKEYAN_SAVE_DIR moves the saves.
+        SetEnv("ARKEYAN_DATA", (scratch / "root").string());
+        SetEnv("ARKEYAN_LAUNCHER_DATA", "");
         SETTINGS_EXPECT(FoldersOf("giants").game == scratch / "root" / "Giants" &&
                         FoldersOf("giants").saves == scratch / "root" / "Giants" / "saves");
         SETTINGS_EXPECT(FoldersOf("ssa").game == scratch / "root" / "SSA");
-        SetEnv("SKY_SAVE_DIR", (scratch / "elsewhere-saves").string());
+        SetEnv("ARKEYAN_SAVE_DIR", (scratch / "elsewhere-saves").string());
         SETTINGS_EXPECT(FoldersOf("ssa").saves == scratch / "elsewhere-saves");
-        SetEnv("SKY_SAVE_DIR", "");
+        SetEnv("ARKEYAN_SAVE_DIR", "");
+        // Another profile's achievements and play time are its own: deleting its data never takes the first profile's.
+        SetEnv("ARKEYAN_PROFILE_DIR", (scratch / "kaos").string());
+        {
+            const GameFolders kaos = FoldersOf("giants");
+            SETTINGS_EXPECT(kaos.player == scratch / "kaos" / "Giants");
+            fs::create_directories(kaos.game);
+            fs::create_directories(kaos.player);
+            Write(kaos.game / "achievements.txt", "first");
+            Write(kaos.player / "achievements.txt", "kaos");
+            SETTINGS_EXPECT(MeasureGameData(kaos).saves == 4 && DeleteGameData(kaos).ok);
+            SETTINGS_EXPECT(
+                fs::exists(kaos.game / "achievements.txt") && !fs::exists(kaos.player / "achievements.txt"));
+        }
+        SetEnv("ARKEYAN_PROFILE_DIR", "");
+        // A link in a folder that goes (a junction on Windows too): the link goes, never what it points at.
+        {
+            const fs::path tree = scratch / "linked-tree", kept = scratch / "link-target";
+            fs::create_directories(tree / "sub");
+            fs::create_directories(kept);
+            Write(kept / "keep.txt", "keep");
+            std::error_code error;
+            fs::create_directory_symlink(kept, tree / "sub" / "link", error);
+            // Wine makes the link but reports it as a plain folder, to the system and the standard library alike.
+            std::error_code statusError;
+            if (!error && fs::is_symlink(fs::symlink_status(tree / "sub" / "link", statusError)))
+            {
+                SETTINGS_EXPECT(datadir::IsLink(tree / "sub" / "link") && !datadir::IsLink(tree / "sub"));
+                SETTINGS_EXPECT(datadir::RemoveTree(tree, error) == 3 && !error && !fs::exists(tree) &&
+                                fs::exists(kept / "keep.txt"));
+                SETTINGS_EXPECT(datadir::RemoveTree(tree, error) == 0 && !error);
+            }
+        }
         {
             const fs::path file = scratch / "config.ini", protectedFile = scratch / "protected.txt";
             Write(protectedFile, "keep");
@@ -1356,10 +1490,14 @@ namespace
         art::DiscLanguages europe{ { "es", "it" }, { "es", "it" } };
         StoreDiscLanguages(config, "swapforce", europe);
         SETTINGS_EXPECT(config["swapforce"]["disc_text_languages"] == "es,it");
-        // Nothing chosen: the launcher's language when the disc holds it, else the game's own default.
+        // Nothing chosen: the launcher's language (text) or the text's (voices) when the disc holds it, else the game's default.
         const std::vector<std::string> enFr = { "en", "fr" }, frNl = { "fr", "nl" };
         SETTINGS_EXPECT(
             GameLanguageToPass("", enFr, true, "fr") == "fr" && GameLanguageToPass("", enFr, false, "fr") == "fr");
+        // Giants with French text and an English launcher: "Same as text" gives French voices, not the launcher's English.
+        SETTINGS_EXPECT(GameLanguageToPass("", enFr, false, GameLanguageToPass("fr", enFr, true, "en")) == "fr");
+        SETTINGS_EXPECT(GameLanguageToPass("en", enFr, false, "fr") == "en" &&
+                        GameLanguageToPass("", { "en" }, false, "fr").empty());
         SETTINGS_EXPECT(
             GameLanguageToPass("", { "en" }, true, "fr").empty() && GameLanguageToPass("", {}, true, "fr").empty());
         SETTINGS_EXPECT(
@@ -1383,9 +1521,9 @@ namespace
         // Spyro's Adventure with voices on the disc but one text language less: each list on its own.
         StoreDiscLanguages(config, "ssa", { { "en", "fr", "de" }, { "en", "es" } });
         SETTINGS_EXPECT(values(GameLanguageChoices(config, "ssa", false)) == V({ "en", "fr", "de" }));
-        SETTINGS_EXPECT(values(GameLanguageChoices(config, "ssa", true)) == V({ "en", "es" }));
+        SETTINGS_EXPECT(values(GameLanguageChoices(config, "ssa", true)) == V({ "", "en", "es" }));
 
-        // Giants keeps "Same as text" whatever the disc says.
+        // Every game with its own voice choice offers "Same as text" first, whatever the disc says.
         StoreDiscLanguages(config, "giants", { { "en", "fr" }, { "en", "fr" } });
         SETTINGS_EXPECT(values(GameLanguageChoices(config, "giants", true)) == V({ "", "en", "fr" }));
 
@@ -1398,11 +1536,20 @@ namespace
         SETTINGS_EXPECT(values(GameLanguageChoices(config, "trapteam", false)) == V({ "en", "de" }));
         SETTINGS_EXPECT(values(GameLanguageChoices(config, "trapteam", true)) == V({ "en" }));
 
+        // SuperChargers Racing: the languages of its disc a Wii console has, nothing stored; the launcher's own passed when
+        // one of them (the game takes the console's), nothing else.
+        SETTINGS_EXPECT(
+            values(GameLanguageChoices(config, "racing", false)) == V({ "en", "fr", "de", "es", "it", "nl" }));
+        const std::vector<std::string> racing = StoredDiscLanguages(config, "racing").text;
+        SETTINGS_EXPECT(
+            GameLanguageToPass("", racing, true, "fr") == "fr" && GameLanguageToPass("", racing, true, "sv").empty());
+        SETTINGS_EXPECT(GameLanguageToPass("it", racing, true, "fr") == "it");
+
         // Languages beyond Giants' twelve are named, with a word of the launcher's where the font cannot draw the language's own,
         // in English and in French; a code nobody knows is ignored (and a list of such codes alone is as if nothing were stored).
         StoreDiscLanguages(config, "swapforce", { { "ru", "pl", "ja", "xx", "en" }, { "en", "ru" } });
         SETTINGS_EXPECT(values(GameLanguageChoices(config, "swapforce", false)) == V({ "en", "pl", "ru", "ja" }));
-        SETTINGS_EXPECT(values(GameLanguageChoices(config, "swapforce", true)) == V({ "en", "ru" }));
+        SETTINGS_EXPECT(values(GameLanguageChoices(config, "swapforce", true)) == V({ "", "en", "ru" }));
         for (const char* code : { "es-419", "pt", "pl", "ru", "cs", "hu", "tr", "el", "ja", "ko", "zh", "sv" })
         {
             const Choice* named = nullptr;
@@ -1433,7 +1580,7 @@ namespace
         SETTINGS_EXPECT(GameLanguageChoices(old, "ssa", false).size() == 10 &&
                         GameLanguageChoices(old, "giants", false).size() == 12);
         SETTINGS_EXPECT(GameLanguageChoices(old, "giants", true).size() == 13);
-        SETTINGS_EXPECT(values(GameLanguageChoices(old, "swapforce", true)) == V({ "en", "fr" }));
+        SETTINGS_EXPECT(values(GameLanguageChoices(old, "swapforce", true)) == V({ "", "en", "fr" }));
         SETTINGS_EXPECT(values(GameLanguageChoices(old, "trapteam", false)) == V({ "en" }));
         // Forgetting the disc clears them.
         StoreDiscLanguages(config, "swapforce", {});
@@ -1518,11 +1665,11 @@ namespace
         fs::create_directories(data);
         fs::create_directories(games);
         fs::create_directories(other);
-        const std::string savedData = Value("SKY_LAUNCHER_DATA"), savedRoot = Value("SKYLANDERS_DATA"),
-                          savedSaves = Value("SKY_SAVE_DIR");
-        SetEnv("SKY_LAUNCHER_DATA", data.string());
-        SetEnv("SKYLANDERS_DATA", data.string());
-        SetEnv("SKY_SAVE_DIR", "");
+        const std::string savedData = Value("ARKEYAN_LAUNCHER_DATA"), savedRoot = Value("ARKEYAN_DATA"),
+                          savedSaves = Value("ARKEYAN_SAVE_DIR");
+        SetEnv("ARKEYAN_LAUNCHER_DATA", data.string());
+        SetEnv("ARKEYAN_DATA", data.string());
+        SetEnv("ARKEYAN_SAVE_DIR", "");
         SetActiveGame("ssa");
 
         // Empty: today's layout, everything in <data>/<Game>.
@@ -1535,7 +1682,7 @@ namespace
         // Set: the built game goes to <games>/<Game>, the rest stays; the shared code (the game, the builder) agrees.
         config["launcher"]["games"] = datadir::Text(games);
         ApplyGamesFolder(config);
-        SETTINGS_EXPECT(GamesFolder() == games && Value("SKY_GAMES_DIR") == datadir::Text(games));
+        SETTINGS_EXPECT(GamesFolder() == games && Value("ARKEYAN_GAMES_DIR") == datadir::Text(games));
         SETTINGS_EXPECT(GameInstallFolder({}) == games / "SSA" && GameFilesFolder("giants") == games / "Giants");
         SETTINGS_EXPECT(GameDataFolder("ssa") == data / "SSA" && FoldersOf("ssa").game == data / "SSA" &&
                         FoldersOf("ssa").files == games / "SSA");
@@ -1551,14 +1698,14 @@ namespace
             SETTINGS_EXPECT(launcher_report::CurrentIdentity({}).gamesFolder == datadir::Text(games));
         }
 
-        // The game PLAY starts gets SKY_GAMES_DIR; a game built here is not an older layout (layout.txt is data side).
+        // The game PLAY starts gets ARKEYAN_GAMES_DIR; a game built here is not an older layout (layout.txt is data side).
         {
             LauncherConfig launchConfig = config;
             const fs::path runtime = BuildIn(launchConfig, games / "SSA", data / "SSA", "aaaa", true);
             GameLaunch launch = PrepareGameLaunch(
                 *FindGame("ssa"), launchConfig, datadir::Text(scratch / "launch.ini"), datadir::Text(runtime));
-            SETTINGS_EXPECT(!launch.runtime.empty() && HasVariable(launch, "SKY_GAMES_DIR", datadir::Text(games)));
-            SETTINGS_EXPECT(!HasVariable(launch, "SKY_SAVE_DIR", datadir::Text(games / "SSA" / "saves")));
+            SETTINGS_EXPECT(!launch.runtime.empty() && HasVariable(launch, "ARKEYAN_GAMES_DIR", datadir::Text(games)));
+            SETTINGS_EXPECT(!HasVariable(launch, "ARKEYAN_SAVE_DIR", datadir::Text(games / "SSA" / "saves")));
             SETTINGS_EXPECT(!IsOlderLayoutBuild(runtime, games / "SSA", data / "SSA"));
             fs::remove_all(games / "SSA");
             fs::remove_all(data / "SSA");
@@ -1719,6 +1866,23 @@ namespace
                             fs::exists(data / "SSA" / "textures-hd") && fs::exists(data / "SSA" / "game_icon.png"));
             SETTINGS_EXPECT(!fs::exists(games / "SSA") || fs::is_empty(games / "SSA"));
 
+            // One entry can't take its name at the new place (a scanner holding a file), renamed or copied: the entries
+            // placed before it and the ones after all go back, every old copy stays.
+            for (const bool copied : { false, true })
+            {
+                gamesfolder::Options held;
+                held.forceCopy = copied;
+                held.failPlacing = 1;
+                result = gamesfolder::Move(plan, held, go);
+                SETTINGS_EXPECT(result.state == gamesfolder::Result::State::Failed && !result.error.empty());
+                SETTINGS_EXPECT(Read(data / "SSA" / "SSARecomp.app" / "Contents" / "MacOS" / "SSARecomp") ==
+                                    std::string(1000, 'r') &&
+                                Read(data / "SSA" / "textures-hd" / "a.dds") == std::string(2000, 'h') &&
+                                Read(data / "SSA" / "gamedata" / "default.xex") == std::string(3000, 'x') &&
+                                fs::exists(data / "SSA" / "game_icon.png"));
+                SETTINGS_EXPECT(!fs::exists(games / "SSA") || fs::is_empty(games / "SSA"));
+            }
+
             // Not enough room for the copy: nothing is touched.
             gamesfolder::Options small;
             small.forceCopy = true;
@@ -1749,12 +1913,14 @@ namespace
         }
 
         ApplyGamesFolder({});
-        SetEnv("SKY_LAUNCHER_DATA", savedData);
-        SetEnv("SKYLANDERS_DATA", savedRoot);
-        SetEnv("SKY_SAVE_DIR", savedSaves);
+        SetEnv("ARKEYAN_LAUNCHER_DATA", savedData);
+        SetEnv("ARKEYAN_DATA", savedRoot);
+        SetEnv("ARKEYAN_SAVE_DIR", savedSaves);
         printf(
-            "Games folder: the setting, the builder's and the game's SKY_GAMES_DIR, refusals, a missing folder, Remove "
-            "game in both folders, the move renamed and copied, stopped, short of room, an older build\n");
+            "Games folder: the setting, the builder's and the game's ARKEYAN_GAMES_DIR, refusals, a missing folder, "
+            "Remove "
+            "game in both folders, the move renamed and copied, stopped, a rename that fails, short of room, an older "
+            "build\n");
     }
 }
 

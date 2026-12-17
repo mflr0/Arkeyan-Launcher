@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <string>
 #include <string_view>
+#include <vector>
 
 // The [video] keys that belong to a game (docs/settings.md).
 std::span<const char* const> GameVideoKeys();
@@ -28,6 +29,16 @@ bool FrameGenerationOffered(std::string_view gameId);
 // until the story is beaten (Swap Force, Trap Team, Imaginators). SuperChargers offers it at once; Spyro's Adventure and Giants
 // have none.
 bool NightmareFromStartOffered(std::string_view gameId);
+
+// Whether the Game tab offers "Shared pickups" ([<game>] share_pickups, on by default): Spyro's Adventure, whose gold,
+// experience and food go to the player who picks them up only; the later games share them.
+bool SharePickupsOffered(std::string_view gameId);
+// Whether the Extras tab offers "Players 3 and 4" ([<game>] four_players, off by default): Spyro's Adventure, whose
+// game has two players; the game adds two more.
+bool FourPlayersOffered(std::string_view gameId);
+// The cheats the Game tab offers for a game ([<game>] cheats, shared/cheats.h bits): those its hooks know (the game's
+// adapter, game::Adapter::cheats in the forge). The game ignores any other.
+uint32_t CheatsOffered(std::string_view gameId);
 // A saved resolution_scale as the game takes it: 1 to 10, else 0 (Auto: missing, "auto", or any value outside the list the page
 // offers). The page shows it and PLAY passes it on, so they agree.
 int ResolutionScaleOf(std::string_view value);
@@ -54,7 +65,9 @@ unsigned MaxFrameRate(std::string_view gameId);
 struct GameFolders
 {
     std::filesystem::path game;  // the game's folder
-    std::filesystem::path saves; // its saves (SKY_SAVE_DIR, else <game>/saves); the backups are <saves>-backup
+    std::filesystem::path saves; // its saves (ARKEYAN_SAVE_DIR, else <game>/saves); the backups are <saves>-backup
+    // The player's portal.txt, achievements.txt and playtime.txt: the active profile's folder for the game; empty: `game`.
+    std::filesystem::path player;
     // Its built game, textures-hd and gamedata when the Games folder is set (<games folder>/<Game>); empty or `game`: none.
     std::filesystem::path files;
 };
@@ -82,8 +95,10 @@ DataResult ClearGameCaches(const GameFolders& folders);
 // the textures folder, and the shared figure collection (it is not in the game's folder).
 DataResult DeleteGameData(const GameFolders& folders);
 // The built game and its install logs go, in both folders (`game` and `files`); the saves, backups, seats, textures, the
-// copied game data and the art cache stay, so installing again brings the player back to where they were. Also forgets
-// what the settings file knows of the build ([install.<sha>]).
+// copied game data, the art cache and any disc image (or a folder holding one) stay, so installing again brings the player
+// back to where they were. Also forgets what the settings file knows of the build ([install.<sha>]).
 DataResult UninstallGame(const GameFolders& folders, LauncherConfig& config);
+// A disc image: any .iso, .xiso or .rvz, or one of `images` (the settings' iso= paths). No uninstall deletes one.
+bool IsDiscImage(const std::filesystem::path& path, const std::vector<std::filesystem::path>& images);
 
 bool GameIsRunning(const GameFolders& folders);

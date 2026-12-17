@@ -5,6 +5,36 @@
 
 namespace toyboxlink
 {
+    std::string ToHex(const uint8_t* data, size_t size)
+    {
+        static const char digits[] = "0123456789abcdef";
+        std::string hex;
+        hex.reserve(size * 2);
+        for (size_t i = 0; i < size; i++)
+            hex += { digits[data[i] >> 4], digits[data[i] & 15] };
+        return hex;
+    }
+
+    bool FromHex(std::string_view hex, uint8_t* data, size_t size)
+    {
+        if (hex.size() != size * 2)
+            return false;
+        auto nibble = [](char c) {
+            return c >= '0' && c <= '9'   ? c - '0'
+                   : c >= 'a' && c <= 'f' ? c - 'a' + 10
+                   : c >= 'A' && c <= 'F' ? c - 'A' + 10
+                                          : -1;
+        };
+        for (size_t i = 0; i < size; i++)
+        {
+            const int high = nibble(hex[2 * i]), low = nibble(hex[2 * i + 1]);
+            if (high < 0 || low < 0)
+                return false;
+            data[i] = uint8_t(high << 4 | low);
+        }
+        return true;
+    }
+
     namespace
     {
         bool ToInt(std::string_view text, long long& value)
@@ -100,6 +130,9 @@ namespace toyboxlink
         case Seat::Kind::Empty: message.fields.push_back("empty"); break;
         case Seat::Kind::Virtual:
             message.fields.insert(message.fields.end(), { "virtual", seat.path, seat.path2, seat.taken ? "1" : "0" });
+            if (seat.realHalfType != 0)
+                message.fields.insert(
+                    message.fields.end(), { std::to_string(seat.realHalfType), std::to_string(seat.realHalfVariant) });
             break;
         case Seat::Kind::Real:
             message.fields.insert(message.fields.end(),
@@ -122,9 +155,19 @@ namespace toyboxlink
         if (f[1] == "virtual")
         {
             seat.kind = Seat::Kind::Virtual;
-            seat.path = f.size() == 5 ? f[2] : std::string();
-            seat.path2 = f.size() == 5 ? f[3] : std::string();
-            return f.size() == 5 && !seat.path.empty() && ToFlag(f[4], seat.taken);
+            const bool sized = f.size() == 5 || f.size() == 7;
+            seat.path = sized ? f[2] : std::string();
+            seat.path2 = sized ? f[3] : std::string();
+            if (f.size() == 7)
+            {
+                long long type = 0, variant = 0;
+                if (!ToInt(f[5], type) || !ToInt(f[6], variant) || type <= 0 || type > 0xFFFF || variant < 0 ||
+                    variant > 0xFFFF)
+                    return false;
+                seat.realHalfType = uint16_t(type);
+                seat.realHalfVariant = uint16_t(variant);
+            }
+            return sized && !seat.path.empty() && ToFlag(f[4], seat.taken);
         }
         if (f[1] == "real")
         {

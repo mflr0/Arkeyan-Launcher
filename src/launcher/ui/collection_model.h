@@ -4,8 +4,10 @@
 // of the game's next session, and what changes on disk while a game runs (docs/collection_ui.md).
 #include "shared/collection/collection.h"
 #include "shared/collection/search.h"
+#include "shared/collection/upgrades.h"
 #include "shared/toybox_link.h"
 #include <cstdint>
+#include <functional>
 #include <future>
 #include <string>
 #include <string_view>
@@ -18,23 +20,37 @@ namespace toyboxlinkclient
 
 namespace launcher_ui
 {
-    // The file the game's emulated portal starts from: portal.txt in its save folder (SKY_SAVE_DIR, else its runtime's
+    // The file the game's emulated portal starts from: portal.txt in its save folder (ARKEYAN_SAVE_DIR, else its runtime's
     // data folder), "<slot> <path>" lines, rewritten by the game at every change. Empty for a game with no runtime.
     std::string SessionFile(const collection::Game& game);
 
     // Whether a figure can sit on the seat. Unknown toys must be identified before seating.
     bool SeatAccepts(const collection::Seat& seat, const collection::Figure& figure);
+    // Whether the seat takes the toy's family (Add a figure's "Fits <seat>").
+    bool SeatTakes(const collection::Seat& seat, const collection::Toy& toy);
 
     // One path per seat of `game` (empty: a free seat), from the session file: a figure goes to the seat of its slot when
     // it fits there, else to the first free seat that takes it, as the game's Toy Box does. Paths of the old figure
     // folder lead to their copies in the collection.
+    // A file beside a figure, in the collection's own path format (collection::PathOf: folder, "/", file),
+    // so a swapper's other half compares equal to its path on every system.
+    std::string BesideFigure(const std::string& figurePath, const std::string& file);
     std::vector<std::string> ReadSeats(const collection::Game& game, const std::string& file);
-    // Seat i in slot i; Swap Force's six slots: player 1 on 0 and 1, player 2 on 2 and 3, the item on 4, the adventure pack on
-    // 5, a swapper's bottom (the top's partner) in the slot after its top. False if the file cannot be written.
+    // Each seat in its slot (collection::SeatSlot: two for a player seat where the seats take swappers), a swapper's
+    // bottom (the top's partner) in the slot after its top. False if the file cannot be written.
     bool WriteSeats(const collection::Game& game, const std::string& file, const std::vector<std::string>& seats);
     // The portal slot a seat starts at, and the seat of a slot, for the game.
     int SeatFirstSlot(const collection::Game& game, size_t seat);
     int SlotSeat(const collection::Game& game, int slot);
+
+    // A hat's name in the launcher's language (English when that language has none), "hat 7" for a number no game has,
+    // "no hat" for 0.
+    std::string HatText(uint16_t hat);
+    // What the figure sheet's Hats row says: the hat each game that takes the figure shows, one line per hat ("Giants:
+    // Pirate Hat"; "All games: ..." when every one of them shows the same); empty when none shows one.
+    std::string HatsText(const collection::Figure& f);
+    // The same, line by line, with the hat each line names.
+    std::vector<std::pair<uint16_t, std::string>> HatLines(const collection::Figure& f);
 
     // "Spyro's Adventure" for "ssa": the game's name without the series' prefix; the id itself if unknown.
     std::string ShortGameName(const std::string& game);
@@ -60,12 +76,46 @@ namespace launcher_ui
     figures::FigureStats MergeEditedStats(const figures::FigureStats& now, const figures::FigureStats& base,
         const figures::FigureStats& edited, const std::string& baseNickname, const std::string& nickname);
 
+    // The game whose upgrade texts the sheet and Edit show for a toy: the one picked in the selector when it reads the
+    // toy, else the newest game that reads it and is installed (`installed`), else the selector's.
+    std::string UpgradeTextGame(
+        const std::string& selected, uint16_t type, const std::function<bool(std::string_view game)>& installed);
+
+    // The sheet's Upgrades block: the groups in order, each with the upgrades it shows (collection::UpgradeShown: once a
+    // path is chosen only that path's), each marked bought or not. A group with nothing to show is left out.
+    struct SheetUpgrade
+    {
+        size_t index = 0; // into the table's upgrades
+        bool bought = false;
+    };
+    struct SheetUpgradeGroup
+    {
+        collection::UpgradePath path = collection::UpgradePath::Basic;
+        std::vector<SheetUpgrade> upgrades;
+    };
+    std::vector<SheetUpgradeGroup> SheetUpgrades(const collection::UpgradeTable& table, uint16_t bits);
+
     // Re-read immediately before saving; an unreadable or damaged figure is never rebuilt from the editor's old copy.
     bool SaveEditedStats(const std::string& path, const figures::FigureStats& base, const figures::FigureStats& edited,
         const std::string& nickname, std::string* error);
 
     // Edit stats' gold from what was typed: the digits at the start (none: 0), never above figures::MaxGold.
     uint16_t GoldFromText(std::string_view text);
+
+    // Edit's Heroic Challenges: `count` done (0 to 32), the first ones, as the Toy Box sets them.
+    uint32_t HeroicChallengeBits(int count);
+    // Whether a game with Heroic Challenges (Spyro's Adventure, Giants) reads this toy: Edit shows the row only then.
+    bool HasHeroicChallenges(uint16_t type);
+    // What Reset to new clears: a figure's progress, or a creation crystal's creation.
+    inline bool CanReset(const collection::Figure& f)
+    {
+        return collection::HasProgress(f) ||
+               (f.toy != nullptr && f.toy->category == collection::Category::CreationCrystal);
+    }
+
+    // Add a figure's search: the shelf's smart search on `toy` as a new figure (a swapper with its bottom), then on each
+    // of its versions. -1: no match; 0: the toy; 1 + i: its version i, the first that matches.
+    int AddSearchHit(const collection::Toy& toy, const std::string& search, const std::string& game);
 
     // The bar's filters on the shelf (docs/collection_ui.md); -1 or empty: all.
     struct ShelfFilter
@@ -75,15 +125,31 @@ namespace launcher_ui
         int category = -1;     // a collection::Category
         std::string
             text; // the smart search (collection::SearchMatches): names, elements, games, types, versions, levels
-        collection::Sort sort = collection::Sort::Recent;
+        collection::Sort sort = collection::DefaultSort;
+        bool fitsGame = false; // with no `game`: without the toys the shown game can't take
         int seat = -1; // choosing for this seat of the model's game: only what goes there and the game reads
+    };
+
+    bool OnlineSessionRunning();
+    // What one Reset or Delete over the picked cards did (select mode, docs/collection_ui.md).
+    struct BatchResult
+    {
+        int done = 0;
+        int inUse = 0; // skipped: a game uses it, or it sits on a seat that can't change now
+        int unchanged = 0; // skipped: nothing to reset (an item, a trap...)
+        int failed = 0;
+        std::string error; // the first failure's reason
     };
 
     class CollectionModel
     {
     public:
         std::vector<collection::Figure> figures; // List(): every dump of the collection
+        int bankGold = 0; // collection::BankGold(), read with the figures
+        // A real portal's toys while no game runs and no copy is kept (collection_toys.cpp): Find's, never the shelf's.
+        std::vector<collection::Figure> portalToys;
         std::string gameId = "ssa"; // the game whose seats, views and sections are shown
+        std::string sourceFolder; // a room pins the active profile's folder instead of the library's startup folder
         std::vector<std::string> seats; // per seat of Game()
         // The Toy Box window (docs/toybox_window.md): the running game's seats come over its link (`live`), and every
         // change of a seat is sent to the game, which puts the figure on its portal at once and sends its seats back.
@@ -105,6 +171,9 @@ namespace launcher_ui
         // collection often): true on the call that swaps the new figures in, a poll or two later. The page uses this one.
         bool PollInBackground(uint64_t now, uint64_t interval = 1500);
         void WaitForReload(); // the background reading done (the checks)
+        // Counts the readings swapped in, by Load, a poll or the game's link: a page that polled elsewhere (the game
+        // page's portal card) still sees the change.
+        uint64_t Reads() const { return m_reads; }
         const collection::Figure* Find(const std::string& path) const;
         // The game holding a figure right now ("ssa"), empty when none: its portal is live, the seats are read-only.
         std::string RunningGame() const;
@@ -115,6 +184,9 @@ namespace launcher_ui
         std::vector<std::string> LeftoverLocks() const;
         bool CanEditSeats() const;
         bool Incompatible(const collection::Figure& figure) const;
+        // The banner that offers the game's starter pack above the shelf (collection::OffersStarterPack): not for an
+        // empty collection (its empty state offers the pack), nor while choosing a figure for a seat.
+        bool ShowsStarterBanner(bool realPortal, bool choosing) const;
         // Puts the figure on the seat (taking it off any other seat), or clears the seat with an empty path, and writes
         // the session file. False when the seats cannot be changed now or the game cannot read the figure.
         bool SetSeat(size_t seat, const std::string& path);
@@ -127,34 +199,53 @@ namespace launcher_ui
         bool Delete(const std::string& path, std::string* error);
         // A swapper's card: both halves go to the trash.
         bool DeleteCard(const std::string& path, std::string* error);
+        // DeleteCard on each card (a swapper by either half), skipping the busy ones; the collection is read once, at the
+        // end. Paths no longer in the collection are left out of the counts.
+        BatchResult DeleteCards(const std::vector<std::string>& paths);
+        // collection::ResetToNew on each card's figure (a swapper's top, as its sheet does), skipping the busy ones and
+        // those with nothing to reset (CanReset).
+        BatchResult ResetCards(const std::vector<std::string>& paths);
         // collection::Tidy that leaves the figures on a seat alone, then reloads. Returns how many moved.
         int Tidy();
         std::vector<std::string> OnPortal() const; // the seated paths
-        // The figures the page shows, into `shown`, cut by collection::Group's shelf for Game(): every figure once,
-        // favorites first, then what the game took (newest first), then by element (Sort::Recent; the other sorts ignore
-        // favorites); incompatible figures keep their normal place, unknown toys follow the shelf. Choosing for a seat
+        // The figures the page shows, into `shown`, cut by collection::Shelf: every figure once, in titled sections
+        // (Game, the shown game's first; Element; Category) or one shelf (the other sorts). Incompatible figures keep
+        // their normal place and section, unknown toys follow the shelf. Choosing for a seat
         // leaves out incompatible figures. The untouched starters the game made on its own
         // are left out unless seated; `hidden` (optional) counts them.
         std::vector<collection::Section> Shelf(
             const ShelfFilter& filter, std::vector<collection::Figure>& shown, int* hidden = nullptr) const;
 
     private:
+        // What a poll compares: the folder's files, and the session file apart, since writing the seats changes only it.
+        struct FolderState
+        {
+            std::string files;
+            std::string session;
+            bool operator==(const FolderState&) const = default;
+        };
         struct Reloaded
         {
-            std::string signature;
+            FolderState signature;
             bool changed = false;
             std::vector<collection::Figure> figures;
             std::vector<std::string> seats;
             uint64_t loads = 0;
         };
-        static std::string SignatureOf(const std::string& gameId);
-        std::string Signature() const { return SignatureOf(gameId); }
+        static std::vector<collection::Figure> ReadFigures(const std::string& folder);
+        static FolderState SignatureOf(const std::string& gameId, const std::string& folder);
+        static std::string SessionSignatureOf(const std::string& gameId);
+        FolderState Signature() const { return SignatureOf(gameId, sourceFolder); }
+        void SeatsWritten(); // after this model wrote the session file
         void LoadLive(); // seats and liveSeats from the link
-        void Adopt(std::vector<collection::Figure> read, std::vector<std::string> readSeats, std::string signature);
-        std::string m_signature;
+        bool Remove(const std::string& path, std::string* error); // Delete without the reload
+        collection::Card CardAt(const std::string& path) const; // the card a figure belongs to; first null: not found
+        void Adopt(std::vector<collection::Figure> read, std::vector<std::string> readSeats, FolderState signature);
+        FolderState m_signature;
+        uint64_t m_reads = 0;
         uint64_t m_nextPoll = 0;
         uint64_t m_liveGeneration = 0;
-        uint64_t m_loads = 0; // Load calls: a background reading started before the last one is dropped
+        uint64_t m_loads = 0; // Load calls and seat writes: a background reading started before the last one is dropped
         std::future<Reloaded> m_reload;
     };
 }

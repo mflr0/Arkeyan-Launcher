@@ -54,14 +54,14 @@ Build with `cmake --build build --target ArkeyanLauncherTest`. The focused mode 
 IGZ, compression and cache checks without launching an application:
 
 ```sh
-SKY_LAUNCHER_TEST_LEVEL_NAMES_ONLY=1 ./build/ArkeyanLauncherTest --no-disc <empty-scratch>
+ARKEYAN_LAUNCHER_TEST_LEVEL_NAMES_ONLY=1 ./build/ArkeyanLauncherTest --no-disc <empty-scratch>
 ```
 
 For disc checks, set any of `SSA_ISO`, `GIANTS_ISO`, `SWAPFORCE_ISO`, `TRAPTEAM_ISO`, `SUPERCHARGERS_ISO` and
 `IMAGINATORS_ISO`, and pass the disc image as the first argument:
 
 ```sh
-SKY_LAUNCHER_TEST_LEVEL_NAMES_ONLY=1 ./build/ArkeyanLauncherTest "$SSA_ISO" <empty-scratch>
+ARKEYAN_LAUNCHER_TEST_LEVEL_NAMES_ONLY=1 ./build/ArkeyanLauncherTest "$SSA_ISO" <empty-scratch>
 ```
 
 Each unset variable skips that game's check. Real-disc checks keep text in memory and print counts only. They never

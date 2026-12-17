@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -28,6 +29,9 @@ inline bool IsNewer(std::string_view candidate, std::string_view current)
     SemVer a = ParseSemVer(candidate), b = ParseSemVer(current);
     return a.valid && b.valid && CompareSemVer(a, b) > 0;
 }
+// InstallKitZip's work folders beside the kits (<tag>.new, <tag>.old), left by a crash or a locked file: never a kit, and
+// "v0.10.0b3.old" would read as 0.10.0, newer than the kit itself.
+inline bool IsKitWorkFolder(std::string_view name) { return name.ends_with(".new") || name.ends_with(".old"); }
 std::string LauncherVersion(); // the built version, "0.1.0", or a test build's "0.9.8b1"
 // A test build's version ("0.9.8b1", "1.0.0-rc.1"): shown with a Beta badge, and it receives betas by default.
 bool IsBetaVersion(std::string_view version);
@@ -54,8 +58,8 @@ bool OfferLauncherRelease(const ReleaseInfo& release, std::string_view current, 
 bool GameNeedsRebuild(std::string_view offered, std::string_view installed);
 const ReleaseAsset* FindAsset(const ReleaseInfo& release, std::string_view name);
 // An asset address the launcher downloads: https://github.com/<the repo's owner>/<name>/releases/download/... (the
-// owner's, so a renamed repository still matches). Any address when SKY_LAUNCHER_UPDATE_URL is set (the tests' local
-// releases).
+// owner's, so a renamed repository still matches). With ARKEYAN_LAUNCHER_UPDATE_URL naming a local fake release (file://,
+// the tests'), only file:// addresses.
 bool TrustedAssetUrl(const std::string& url, const std::string& repo);
 // The expected hash of `name` in a SHA256SUMS file ("<64 hex>  <name>" or "<hex> *<name>" lines); empty when absent.
 std::string FindChecksum(const std::string& sums, std::string_view name);
@@ -69,19 +73,23 @@ struct GameUpdate
 // Reads the first `<!-- games: id=X.Y.Z ... -->` comment of `notes` into `games` (cleared first). Ids are [a-z0-9]+, versions X.Y.Z;
 // other entries are skipped. No such line: `games` stays empty.
 void ParseGamesLine(const std::string& notes, const std::string& tag, std::vector<GameUpdate>& games);
+// A kit the launcher never replaces (the player's own, Android's in its APK) builds only its own versions: each offered
+// version becomes the one `kitVersions` gives (kit.txt's game_version.<id>), none when it has none.
+void OfferKitVersions(std::vector<GameUpdate>& games, const std::map<std::string, std::string>& kitVersions);
 // `text` without its HTML comments (the notes are shown to the player; the games line is not).
 std::string StripHtmlComments(std::string text);
 
-// The release asset for this OS: ArkeyanLauncher.exe, ArkeyanLauncher-macOS.zip, ArkeyanLauncher-x86_64.AppImage.
+// The release asset for this OS: ArkeyanLauncher.exe, ArkeyanLauncher-macOS.zip, ArkeyanLauncher-x86_64.AppImage,
+// ArkeyanLauncher-android-arm64.apk.
 std::string LauncherAssetName();
 // The kit's: skylanders-kit-windows-x64.zip, skylanders-kit-macos-arm64.zip, skylanders-kit-linux-x64.zip.
 std::string KitAssetName();
 
 // ---- Pieces (synchronous, tested on their own) ------------------------------------------------------------------------
 
-// Where the latest release of "owner/name" is told; SKY_LAUNCHER_UPDATE_URL replaces it (tests, mirrors).
+// Where the latest release of "owner/name" is told; ARKEYAN_LAUNCHER_UPDATE_URL replaces it (file:// only, tests).
 std::string LatestReleaseUrl(const std::string& repo);
-// Where its recent releases, test builds included, are listed; with SKY_LAUNCHER_UPDATE_URL set, "releases.json" next to
+// Where its recent releases, test builds included, are listed; with ARKEYAN_LAUNCHER_UPDATE_URL set, "releases.json" next to
 // that file.
 std::string ReleaseListUrl(const std::string& repo);
 
@@ -106,8 +114,10 @@ std::filesystem::path DownloadVerified(const ReleaseInfo& release, std::string_v
 bool ReplaceInPlace(const std::filesystem::path& target, const std::filesystem::path& fresh, std::string& error);
 void CleanupOldUpdate(const std::filesystem::path& target);
 
-// Unzips into `folder` (made if needed), refusing names that leave it. Unix file modes are kept.
-bool ExtractZip(const std::filesystem::path& zip, const std::filesystem::path& folder, std::string& error);
+// Unzips into `folder` (made if needed), refusing names that leave it, a zip past its size budget, and one that does not
+// fit in the free space (`freeBytes`; < 0: ask the file system, tests set it). Unix file modes are kept.
+bool ExtractZip(
+    const std::filesystem::path& zip, const std::filesystem::path& folder, std::string& error, int64_t freeBytes = -1);
 
 // What runs now and can be replaced: the exe (Windows), the .app (macOS, when its folder is writable), the AppImage
 // (Linux, $APPIMAGE). Empty when none applies (a build run from a build folder): updates then open the release page.
@@ -120,7 +130,7 @@ bool InstallKitZip(const std::filesystem::path& zip, const std::filesystem::path
 // Where the kit of release `tag` goes: kitRoot/<tag>.
 std::filesystem::path KitFolderFor(const std::filesystem::path& kitRoot, const std::string& tag);
 
-// The release tagged `tag` of "owner/name"; with SKY_LAUNCHER_UPDATE_URL set, "<tag>.json" next to that file.
+// The release tagged `tag` of "owner/name"; with ARKEYAN_LAUNCHER_UPDATE_URL set, "<tag>.json" next to that file.
 std::string TaggedReleaseUrl(const std::string& repo, const std::string& tag);
 
 // Downloads the kit for this OS into `kitRoot`/<release tag>/: from the release tagged `tag` (v<launcher version>), else

@@ -4,6 +4,7 @@
 // machine (docs/install.md). The launcher finds the kit, starts Arkeyan-Builder, follows its "@" events on stdout and remembers
 // the built game per disc, by the SHA-256 of its default.xex.
 #include "launcher/launcher.h"
+#include <algorithm>
 #include <atomic>
 #include <cstdint>
 #include <filesystem>
@@ -28,11 +29,11 @@ struct InstallKit
     std::map<std::string, std::string>
         gameVersions; // "game_version.<id>=" in kit.txt: the version of each game the kit builds ("0.8.2"); a kit before 0.5.2 has none
     std::string tag; // the release it was downloaded from (its kit/<tag>/ folder), "" for any other kit
-    bool chosen = false; // SKY_LAUNCHER_KIT or "[launcher] kit=": the player's own, never replaced by the launcher
+    bool chosen = false; // ARKEYAN_LAUNCHER_KIT or "[launcher] kit=": the player's own, never replaced by the launcher
     bool hdTextures =
         false; // the builder knows --hd-textures (0.9.1 on): its file holds the option's name; an older kit does not
     bool editionReport = false; // the builder knows --edition-report (0.9.5 on): "Find my edition"
-    bool gamesFolder = false; // the builder and the games it builds read SKY_GAMES_DIR (0.9.9 on): the Games folder
+    bool gamesFolder = false; // the builder and the games it builds read ARKEYAN_GAMES_DIR (0.9.9 on): the Games folder
 
     bool Builds(std::string_view gameId) const;
     std::string GameVersion(std::string_view gameId) const; // "" when the kit does not say
@@ -42,16 +43,16 @@ struct InstallKit
 // False for a kit that says nothing about it, and for the player's own (`chosen`).
 bool KitOlderThanLauncher(const InstallKit& kit, std::string_view launcherVersion);
 
-// Where Arkeyan Launcher keeps what it makes: the "Skylanders" data folder shared with the games (datadir.h: SKYLANDERS_DATA, else
-// %APPDATA%\Skylanders on Windows, ~/Library/Application Support/Skylanders on macOS, ~/.local/share/Skylanders on Linux), or
-// SKY_LAUNCHER_DATA (tests). The built games are in <game>/ (SSA/), the downloaded kits in kit/, the compiler in toolchains/.
+// Where Arkeyan Launcher keeps what it makes: the "Arkeyan" data folder shared with the games (datadir.h: ARKEYAN_DATA, else
+// %APPDATA%\Arkeyan on Windows, ~/Library/Application Support/Arkeyan on macOS, ~/.local/share/Arkeyan on Linux), or
+// ARKEYAN_LAUNCHER_DATA (tests). The built games are in <game>/ (SSA/), the downloaded kits in kit/, the compiler in toolchains/.
 std::filesystem::path LauncherDataFolder();
 std::filesystem::path DownloadedKitsFolder(); // kit/<release tag>/ folders, each holding Arkeyan-Builder
 
 // The kit in `folder`: empty when it holds no Arkeyan-Builder (nor SkyBuild or SSABuild, from older kits).
 std::optional<InstallKit> InstallKitIn(const std::filesystem::path& folder);
 
-// The kit: SKY_LAUNCHER_KIT, else "[launcher] kit=", else a folder next to the launcher (or its macOS app bundle) named
+// The kit: ARKEYAN_LAUNCHER_KIT, else "[launcher] kit=", else a folder next to the launcher (or its macOS app bundle) named
 // skylanders-kit, ssa-kit, kit, or starting with skylanders-kit or ssa-kit (an unzipped "skylanders-kit-windows-x64") unless a downloaded kit comes from a newer
 // release (or when it cannot build `gameId`, if one is given and the downloaded kit can), else the newest downloaded kit.
 // A requested releaseTag prefers its downloaded kit even when another downloaded kit is newer; chosen kits still win.
@@ -59,9 +60,9 @@ std::optional<InstallKit> InstallKitIn(const std::filesystem::path& folder);
 std::optional<InstallKit> FindInstallKit(
     const LauncherConfig& config, std::string_view gameId = {}, std::string_view releaseTag = {});
 
-// A runtime the player set up themselves: SKY_LAUNCHER_RUNTIME, else "[launcher] runtime=" in the settings file, else
+// A runtime the player set up themselves: ARKEYAN_LAUNCHER_RUNTIME, else "[launcher] runtime=" in the settings file, else
 // the game's runtime executable next to the launcher (or inside its macOS app bundle). Empty when none exists.
-// `overrideOnly` keeps only SKY_LAUNCHER_RUNTIME, which wins over an installed game.
+// `overrideOnly` keeps only ARKEYAN_LAUNCHER_RUNTIME, which wins over an installed game.
 // Searches current and legacy filenames, including executable and bundle layouts.
 std::string FindRuntimeInFolder(const GameInfo& game, const std::filesystem::path& directory);
 std::string FindRuntime(const GameInfo& game, const LauncherConfig& config, bool overrideOnly = false);
@@ -75,10 +76,10 @@ std::string_view ActiveGame();
 // HD textures (textures-hd/) and copied game data (gamedata/) go, in <games folder>/<Game>. Empty, and always in portable
 // mode: the data folder, as before. Everything else of a game stays in the data folder (GameDataFolder).
 std::filesystem::path ChosenGamesFolder(const LauncherConfig& config);
-// Makes the setting the launcher's own: SKY_GAMES_DIR (datadir::GameFiles), which the builder and the games it starts
+// Makes the setting the launcher's own: ARKEYAN_GAMES_DIR (datadir::GameFiles), which the builder and the games it starts
 // inherit, set to the chosen folder, or removed.
 void ApplyGamesFolder(const LauncherConfig& config);
-// The games folder in use (SKY_GAMES_DIR); empty: the data folder.
+// The games folder in use (ARKEYAN_GAMES_DIR); empty: the data folder.
 std::filesystem::path GamesFolder();
 // It is chosen but not there (an unplugged drive, a deleted folder): nothing is built or started anywhere else.
 bool GamesFolderMissing();
@@ -111,11 +112,11 @@ void RecordInstalledGame(LauncherConfig& config, const std::string& xexSha256, c
     const std::string& kitVersion, const std::string& gameVersion = {});
 
 // After a successful install (docs/install.md, "Housekeeping"): the build's work folder (2-3 GB) goes but its logs stay in
-// <logFolder>/install-logs (the game's data folder; empty: gameFolder), the kits older than `kitFolder` (a downloaded kit,
-// kit/<release tag>/) go, and so do compiler archives that are already extracted. Never touches a kit that is not under
-// DownloadedKitsFolder().
-void CleanAfterInstall(const std::filesystem::path& gameFolder, const std::filesystem::path& kitFolder,
-    const std::filesystem::path& logFolder = {});
+// <logFolder>/install-logs (the game's data folder; empty: gameFolder), and compiler archives that are already extracted go.
+void CleanAfterInstall(const std::filesystem::path& gameFolder, const std::filesystem::path& logFolder = {});
+// The kits older than `kitFolder` (a downloaded kit, kit/<release tag>/). Never touches a kit that is not under
+// DownloadedKitsFolder(). Only once no other build runs: one may be using an older kit.
+void RemoveOlderKits(const std::filesystem::path& kitFolder);
 
 // A game built by a kit up to 0.3.0 still uses the older folders (SSARecomp/...). Installs from 0.3.1 on leave
 // "layout.txt" in the game folder; a runtime under `gameFolder` without it is such an older build, and the launcher
@@ -161,18 +162,34 @@ struct InstallProgress
     bool startFailed =
         false; // the installer never started (the kit, the folder): `error` is in the launcher's language
     std::string runtime; // @done
+    // "@warn movies-incomplete": built, but the movie pass ended short (some movies or a loading screen may be black)
+    int apkSession = -1; // Android's final install session, before the finished APK is confirmed
+    std::string pendingApk;
+    bool moviesIncomplete = false;
     std::string action; // the current step's last @log line
     bool hdTextures = false; // the build was asked for the HD textures: their step is expected after the others
+    unsigned threads = 0, jobs = 0; // this machine's threads and compilers, for the time left; 0: the table's machine
+    bool rebuild =
+        false; // the game folder holds an earlier build, whose steps may be up to date: no time from the table
     std::vector<std::string> log; // every line, @log text and anything else Arkeyan-Builder printed
     size_t logLines = 0; // lines in the full log (the copy may hold only the last ones)
+
+    bool WaitingForApk() const { return state == State::Running && apkSession >= 0; }
 
     // Applies one stdout line at time `now`.
     void Apply(std::string_view line, uint64_t now);
 };
 
-// An install read back from its install.log (the launcher was closed while it ran, or it failed): Interrupted, or
-// Failed when Arkeyan-Builder reported an error. Its steps have no times. Idle when there is no log.
+// Replays install.log without step times. Idle if missing, Done if the runtime is ready, Failed if an error was
+// recorded, and Interrupted otherwise. A pending Android session is kept for the caller to reconcile.
 InstallProgress ReadInstallLog(const std::filesystem::path& gameFolder);
+
+// Game builds running together: each takes most of the machine, so at most MaxBuildsAtOnce run unless the player allows
+// every one ("[update] all_at_once", Settings > General); the others wait their turn (docs/install.md, "Builds at once").
+constexpr int MaxBuildsAtOnce = 2;
+inline bool BuildMayStart(int running, bool allAtOnce) { return allAtOnce || running < MaxBuildsAtOnce; }
+// The compilers of a build started beside another: its share of Arkeyan-Builder's default.
+inline unsigned SharedBuildJobs(unsigned jobs) { return std::max(1u, jobs / MaxBuildsAtOnce); }
 
 // Runs Arkeyan-Builder for one disc. Its stdout (and stderr) is read on a thread; the window polls Snapshot().
 class GameInstaller
@@ -184,8 +201,9 @@ public:
     // `hdTextures`: also make the game's HD texture pack at the end (--hd-textures auto, docs/tools/hd_textures.md).
     // `logFolder`: where install.log, install-logs/ and layout.txt go (the game's data folder); empty: `out`.
     // Refused, with nothing created, while the games folder is missing (GamesFolderMissing).
+    // `shared`: another build runs, this one gets SharedBuildJobs (unless ARKEYAN_LAUNCHER_BUILD_JOBS says).
     bool Start(const std::optional<InstallKit>& kit, const std::string& iso, const std::filesystem::path& out,
-        bool hdTextures = false, const std::filesystem::path& logFolder = {});
+        bool hdTextures = false, const std::filesystem::path& logFolder = {}, bool shared = false);
     // The HD texture step alone, for a game already built (no --out): `on` makes the pack, else removes it. Its log is
     // logFolder/hd-textures.log (the game's data folder), never the install's. Fails to start with a reason when the kit is
     // too old for it. `olderBuild`: a game built before the games folder, whose pack stays in the data folder.
@@ -199,12 +217,17 @@ public:
     std::string FullLog();
     bool Running() const { return m_running; }
     uint32_t ProcessId() const { return m_pid; } // Arkeyan-Builder's, while it runs
+    const std::filesystem::path& KitFolder() const { return m_kitFolder; } // the kit of the last start
 
 private:
     bool Launch(const std::optional<InstallKit>& kit, const std::string& iso, const std::filesystem::path& out,
-        const char* hdTextures, bool hdOnly, const std::filesystem::path& logFolder, bool olderBuild);
+        const char* hdTextures, bool hdOnly, const std::filesystem::path& logFolder, bool olderBuild, bool shared);
     void Read();
     void Join();
+    // Arkeyan-Builder's process: SDL's, or on Android (where SDL has none) the launcher's own (android_app.h).
+    bool WaitBuilder(bool block, int* exitCode);
+    void KillBuilder(bool force);
+    size_t ReadBuilder(char* buffer, size_t size, bool* ended); // what its output holds now; `ended`: closed
 
     std::mutex m_mutex;
     InstallProgress m_progress;
@@ -213,8 +236,10 @@ private:
     bool m_hdOnly = false; // the HD texture step alone: none of an install's housekeeping applies
     std::atomic<uint64_t> m_cancelledAt{ 0 };
     SDL_Process* m_process = nullptr;
+    std::mutex m_processMutex; // WaitBuilder() and KillBuilder()
     std::atomic<uint32_t> m_pid{ 0 };
     void* m_job = nullptr; // Windows job object holding Arkeyan-Builder and its compilers
+    int m_output = -1; // Android: Arkeyan-Builder's output, the read end of its pipe
     std::filesystem::path m_logFile;
     std::filesystem::path m_out, m_kitFolder; // the game folder being built and the kit building it
     std::filesystem::path m_logFolder; // the game's data folder: the install's logs and layout.txt

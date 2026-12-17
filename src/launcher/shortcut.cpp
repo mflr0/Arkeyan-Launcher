@@ -167,8 +167,8 @@ std::string MacInfoPlist(std::string_view gameName, std::string_view gameId, boo
            "\t<key>CFBundleDisplayName</key>\n\t<string>" +
            name +
            "</string>\n"
-           "\t<key>CFBundleIdentifier</key>\n\t<string>io.github.mflr0.skylauncher.shortcut." +
-           XmlEscape(gameId) +
+           "\t<key>CFBundleIdentifier</key>\n\t<string>" +
+           std::string(ShortcutBundlePrefix) + XmlEscape(gameId) +
            "</string>\n"
            "\t<key>CFBundleExecutable</key>\n\t<string>launch</string>\n"
            "\t<key>CFBundlePackageType</key>\n\t<string>APPL</string>\n"
@@ -282,7 +282,7 @@ std::vector<uint8_t> ShortcutIco(const ShortcutSpec& spec)
 
 fs::path DesktopFolder()
 {
-    if (const char* folder = LauncherEnv("SKY_LAUNCHER_DESKTOP"); folder != nullptr && *folder != 0)
+    if (const char* folder = LauncherEnv("ARKEYAN_LAUNCHER_DESKTOP"); folder != nullptr && *folder != 0)
         return datadir::FromText(folder);
     if (const char* folder = SDL_GetUserFolder(SDL_FOLDER_DESKTOP))
         return datadir::FromText(folder);
@@ -291,7 +291,7 @@ fs::path DesktopFolder()
 
 fs::path SelfExecutable()
 {
-    if (const char* exe = LauncherEnv("SKY_LAUNCHER_EXE"); exe != nullptr && *exe != 0)
+    if (const char* exe = LauncherEnv("ARKEYAN_LAUNCHER_EXE"); exe != nullptr && *exe != 0)
         return datadir::FromText(exe);
 #if defined(__APPLE__)
     char buffer[PATH_MAX];
@@ -454,15 +454,25 @@ int RefreshShortcuts(
     {
         const std::string arguments = ShortcutArguments(id);
         // Ours: it starts this game the way the launcher writes it. Old: it still says Skylauncher.
-        auto old = [&](const std::string& text) {
-            return text.find(arguments) != std::string::npos && text.find("Skylauncher") != std::string::npos;
-        };
-        // macOS: the script of the small app.
-        fs::path script = folder / (ShortcutFileName(name) + ".app") / "Contents" / "MacOS" / "launch";
+        auto ours = [&](const std::string& text) { return text.find(arguments) != std::string::npos; };
+        auto old = [&](const std::string& text) { return ours(text) && text.find("Skylauncher") != std::string::npos; };
+        // macOS: the script of the small app, and its bundle id when a launcher before 0.10.0 made it.
+        const fs::path app = folder / (ShortcutFileName(name) + ".app"), script = app / "Contents" / "MacOS" / "launch",
+                       plist = app / "Contents" / "Info.plist";
         if (fs::is_regular_file(script, error) && !fs::is_symlink(script, error))
         {
             std::string text = ReadText(script), fresh = MacLaunchScript(launcher, id);
-            if (old(text) && text != fresh && WriteText(script, fresh))
+            bool changed = old(text) && text != fresh && WriteText(script, fresh);
+            const std::string info = ReadText(plist);
+            if (ours(text) && info.find(LegacyShortcutBundlePrefix) != std::string::npos &&
+                !fs::is_symlink(plist, error) &&
+                WriteText(
+                    plist, MacInfoPlist(name, id, fs::exists(app / "Contents" / "Resources" / "icon.icns", error))))
+            {
+                fs::last_write_time(app, fs::file_time_type::clock::now(), error); // Launch Services reads it again
+                changed = true;
+            }
+            if (changed)
                 rewritten++;
         }
         // Linux: the .desktop file, its icon kept.

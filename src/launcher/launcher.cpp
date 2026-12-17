@@ -12,6 +12,7 @@
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -201,6 +202,21 @@ std::string Sha256Hex(std::span<const uint8_t> data)
     return hash.FinishHex();
 }
 
+std::string ReadRvzDiscId(std::span<const uint8_t> header)
+{
+    // RVZ: the second header begins at 0x48, with the disc header copy at its offset 0x10.
+    constexpr size_t DiscHeader = 0x58;
+    if (header.size() < DiscHeader + 0x80 || memcmp(header.data(), "RVZ\x01", 4) != 0 ||
+        ReadBE32(header.data() + 0x0C) < 0x90 || ReadBE32(header.data() + 0x48) != 2 ||
+        ReadBE32(header.data() + DiscHeader + 0x18) != 0x5D1C9EA3)
+        return {};
+    std::string id(reinterpret_cast<const char*>(header.data() + DiscHeader), 6);
+    for (char c : id)
+        if (!(c >= 'A' && c <= 'Z') && !(c >= '0' && c <= '9'))
+            return {};
+    return id;
+}
+
 GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, const GameSourceProgress& progress)
 {
     using enum GameSourceStatus;
@@ -215,8 +231,10 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
         return { NotFound, Tr("The disc image isn't there. Choose it again.") };
     // A folder is only the copy of the game data (shared/collection/game_data.h); the disc reader reads it like an image.
     const bool copy = info.type == SDL_PATHTYPE_DIRECTORY;
-    if (copy && !std::filesystem::exists(datadir::FromText(path) / gamedata::ManifestName))
-        return { Folder, Tr("That's a folder: choose the disc image (.iso).") };
+    if (copy && (game.platform == GamePlatform::Wii ||
+                    !std::filesystem::exists(datadir::FromText(path) / gamedata::ManifestName)))
+        return { Folder, game.platform == GamePlatform::Wii ? Tr("Choose a Wii disc image (.rvz).")
+                                                            : Tr("That's a folder: choose the disc image (.iso).") };
 
     report(0.10f, Tr("Opening the disc image"));
     if (!copy)
@@ -224,13 +242,41 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
         SDL_IOStream* file = SDL_IOFromFile(path.c_str(), "rb");
         if (file == nullptr)
             return { Unreadable, Tf("Can't read the disc image ({}).{}", SDL_GetError(), Tr(PermissionHint)) };
+        uint8_t header[0xD8]{};
+        const size_t read = SDL_ReadIO(file, header, sizeof header);
         SDL_CloseIO(file);
+        if (read >= 4 && memcmp(header, "RVZ\x01", 4) == 0)
+        {
+            const std::string id = ReadRvzDiscId({ header, read });
+            if (id.empty())
+                return { Damaged, Tr("The disc image is incomplete. Copy the disc again.") };
+            const GameInfo* racing = FindGame("racing");
+            const bool isRacing = id.starts_with("SKN") && id.ends_with("52");
+            if (game.platform != GamePlatform::Wii || !isRacing)
+                return { WrongGame,
+                    Tf("This disc image is {}, not {}.", isRacing ? racing->name : Tr("another game"), game.name), {},
+                    isRacing ? "racing" : "" };
+            if (game.discId == nullptr || id != game.discId)
+            {
+                GameSourceCheck check{ WrongVersion,
+                    Tr("This disc edition isn't supported yet. Choose another edition.") };
+                // For a "New disc edition" issue: the ids of the disc header the RVZ keeps uncompressed.
+                check.discDetails = fmt::format(
+                    "Arkeyan Launcher {}: a disc edition it doesn't know\nGame: {}\nDisc ID: {}\nRevision: {}\n",
+                    LauncherVersion(), game.name, id, header[0x58 + 7]);
+                return check;
+            }
+            report(1.0f, Tr("Verified"));
+            return { Ok, {}, "rvz-" + id };
+        }
     }
 
     report(0.25f, Tr("Reading the Xbox 360 disc layout"));
     DiscFileSystem disc;
     if (!disc.Open(path.c_str()))
-        return { NotXboxDisc, Tr("Not an Xbox 360 disc image, or the file is incomplete.") };
+        return { NotXboxDisc, game.platform == GamePlatform::Wii
+                                  ? Tr("Choose a Wii disc image (.rvz).")
+                                  : Tr("Not an Xbox 360 disc image, or the file is incomplete.") };
 
     report(0.42f, Tr("Finding default.xex"));
     const DiscFileSystem::Entry* entry = disc.Find("default.xex");
@@ -364,6 +410,41 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
     return check;
 }
 
+std::vector<FoundDisc> FindDiscs(const std::string& folder)
+{
+    std::vector<std::filesystem::path> images;
+    std::error_code error;
+    for (const auto& entry : std::filesystem::directory_iterator(datadir::FromText(folder), error))
+    {
+        std::string extension = datadir::Text(entry.path().extension());
+        std::transform(extension.begin(), extension.end(), extension.begin(),
+            [](unsigned char c) { return char(std::tolower(c)); });
+        if ((extension == ".iso" || extension == ".rvz") && !entry.is_symlink(error) && entry.is_regular_file(error))
+            images.push_back(entry.path());
+    }
+    std::sort(images.begin(), images.end());
+    std::vector<FoundDisc> found;
+    // Checked as the Wii game: an Xbox 360 disc then always names its game (WrongGame), whatever its edition or state.
+    const auto wii = std::find_if(
+        g_games.begin(), g_games.end(), [](const GameInfo& game) { return game.platform == GamePlatform::Wii; });
+    if (wii == g_games.end())
+        return found;
+    for (const auto& image : images)
+    {
+        const std::string path = datadir::Text(image);
+        const GameSourceCheck check = CheckGameSource(path, *wii);
+        const std::string game =
+            check.status == GameSourceStatus::WrongGame ? check.otherGame
+            : check.status == GameSourceStatus::Ok || check.status == GameSourceStatus::WrongVersion
+                ? std::string(wii->id)
+                : std::string();
+        if (!game.empty() &&
+            std::none_of(found.begin(), found.end(), [&](const FoundDisc& disc) { return disc.game == game; }))
+            found.push_back({ game, path });
+    }
+    return found;
+}
+
 TitleMetadata ReadTitleMetadata(const std::vector<uint8_t>& xex)
 {
     TitleMetadata metadata;
@@ -431,7 +512,7 @@ const char* LauncherUsage()
     return "Arkeyan Launcher [--game <id>] [--play]\n\n"
            "  --game <id>  open on that game's page: ssa (Spyro's Adventure), giants (Giants), swapforce (Swap Force), "
            "trapteam (Trap Team),\n"
-           "               superchargers (SuperChargers) or imaginators (Imaginators)\n"
+           "               superchargers (SuperChargers), racing (SuperChargers Racing) or imaginators (Imaginators)\n"
            "  --play       start the game as soon as its disc is checked (what a desktop shortcut runs)\n"
            "  --toybox <id> the Toy Box window of that game while it runs (the launcher opens it)\n"
            "  --help       show this";
@@ -440,7 +521,7 @@ const char* LauncherUsage()
 std::string LauncherConfigPath()
 {
     // Tests point the launcher and the game at the same scratch file (the runtime reads this name too).
-    if (const char* file = LauncherEnv("SKY_LAUNCHER_INI"))
+    if (const char* file = LauncherEnv("ARKEYAN_LAUNCHER_INI"))
         return file;
     return datadir::Text(datadir::LauncherIni());
 }
@@ -547,6 +628,27 @@ namespace
     }
 }
 
+void MergeGameChanges(LauncherConfig& config, const LauncherConfig& before, const LauncherConfig& after)
+{
+    auto value = [](const LauncherConfig& from, const std::string& section,
+                     const std::string& key) -> const std::string* {
+        const auto keys = from.find(section);
+        if (keys == from.end())
+            return nullptr;
+        const auto entry = keys->second.find(key);
+        return entry != keys->second.end() ? &entry->second : nullptr;
+    };
+    for (const auto& [section, keys] : after)
+        for (const auto& [key, now] : keys)
+            if (const std::string* was = value(before, section, key); was == nullptr || *was != now)
+                config[section][key] = now;
+    for (const auto& [section, keys] : before)
+        for (const auto& [key, was] : keys)
+            if (value(after, section, key) == nullptr)
+                if (const auto mine = config.find(section); mine != config.end())
+                    mine->second.erase(key);
+}
+
 bool SaveLauncherConfig(const std::string& path, const LauncherConfig& config)
 {
     if (g_configFrozen)
@@ -577,25 +679,22 @@ bool SaveLauncherConfig(const std::string& path, const LauncherConfig& config)
 
 namespace
 {
-    // SSA_LAUNCHER_X, SKYLAUNCHER_X and SSA_X are the older spellings of SKY_LAUNCHER_X and SKY_X.
-    std::string CurrentVariableName(const std::string& name)
+    // Every spelling of a variable of ours, the current one (ARKEYAN_X) first; any other name alone (shared/env.h).
+    // SSA_LAUNCHER_X, SKYLAUNCHER_X and SSA_X, the oldest spellings, are known by their SKY_ name.
+    std::vector<std::string> AllNamesOf(const std::string& name)
     {
-        for (const auto& [older, current] : { std::pair<const char*, const char*>{ "SSA_LAUNCHER_", "SKY_LAUNCHER_" },
+        std::string sky = name;
+        for (const auto& [older, newer] : { std::pair<const char*, const char*>{ "SSA_LAUNCHER_", "SKY_LAUNCHER_" },
                  { "SKYLAUNCHER_", "SKY_LAUNCHER_" }, { "SSA_", "SKY_" } })
             if (name.rfind(older, 0) == 0 && name.size() > strlen(older))
-                return current + name.substr(strlen(older));
-        return name;
-    }
-
-    // The current name and its older ones.
-    std::vector<std::string> AllNamesOf(const std::string& current)
-    {
-        std::string first, second;
-        skyenv::OlderNames(current, first, second);
-        std::vector<std::string> names{ current };
-        for (const std::string& name : { first, second })
-            if (!name.empty())
-                names.push_back(name);
+            {
+                sky = newer + name.substr(strlen(older));
+                break;
+            }
+        std::vector<std::string> names;
+        for (const std::string& each : arkeyanenv::AllNames(sky))
+            if (!each.empty())
+                names.push_back(each);
         return names;
     }
 }
@@ -639,12 +738,17 @@ SDL_Environment* CreateGameEnvironment(const std::vector<std::pair<std::string, 
         size_t equals = entry.find('=');
         if (equals == std::string::npos || equals == 0)
             continue;
-        std::string current = CurrentVariableName(entry.substr(0, equals));
-        if (current.rfind("SKY_", 0) == 0)
-            for (const std::string& name : AllNamesOf(current))
+        const std::vector<std::string> names = AllNamesOf(entry.substr(0, equals));
+        if (names.size() > 1)
+            for (const std::string& name : names)
                 SDL_SetEnvironmentVariable(environment, name.c_str(), entry.c_str() + equals + 1, false);
     }
     SDL_free(variables);
+    // A game from a kit before 0.10.0 would use <home>/Skylanders, renamed Arkeyan since: every game gets the folder.
+    if (SDL_GetEnvironmentVariable(environment, "ARKEYAN_DATA") == nullptr)
+        if (const std::filesystem::path root = datadir::Root(); !root.empty())
+            for (const std::string& name : AllNamesOf("ARKEYAN_DATA"))
+                SDL_SetEnvironmentVariable(environment, name.c_str(), datadir::Text(root).c_str(), true);
 #if defined(__linux__)
     if (const std::string path = GameLibraryPath(SDL_getenv("LD_LIBRARY_PATH"), SDL_getenv("SYSTEM_LD_LIBRARY_PATH"));
         path.empty())
@@ -670,16 +774,6 @@ void UnsetGameVariable(const char* currentName)
         SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), name.c_str()), SDL_unsetenv_unsafe(name.c_str());
 }
 
-LanguageChoice ResolveLanguages(const GameInfo& game)
-{
-    LauncherConfig config = LoadLauncherConfig(LauncherConfigPath());
-    auto pick = [&](const char* variable, const char* key) {
-        const char* value = getenv(variable);
-        return value != nullptr ? std::string(value) : config[game.id][key];
-    };
-    return { pick("SKY_LANGUAGE", "language"), pick("SKY_VOICE_LANGUAGE", "voice_language") };
-}
-
 void StoreDiscLanguages(LauncherConfig& config, std::string_view game, const art::DiscLanguages& languages)
 {
     auto& section = config[std::string(game)];
@@ -696,6 +790,8 @@ void StoreDiscLanguages(LauncherConfig& config, std::string_view game, const art
 art::DiscLanguages StoredDiscLanguages(const LauncherConfig& config, std::string_view game)
 {
     art::DiscLanguages languages;
+    if (game == "racing") // the languages of its disc a Wii console has: the game starts in the console's
+        languages.text = { "en", "fr", "de", "es", "it", "nl" };
     auto section = config.find(std::string(game));
     if (section == config.end())
         return languages;

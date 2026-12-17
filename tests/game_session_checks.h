@@ -6,14 +6,15 @@ inline void GameControlChecks(const std::filesystem::path& scratch)
     namespace fs = std::filesystem;
     const fs::path root = scratch / "game-control";
     fs::create_directories(root / "logs");
-    SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "SKY_LAUNCHER_LOG_DIR", (root / "logs").string().c_str(), true);
+    SDL_SetEnvironmentVariable(
+        SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_LOG_DIR", (root / "logs").string().c_str(), true);
     fs::path runtime = fs::path(SDL_GetBasePath()) / "ArkeyanLauncherTest";
 #if defined(_WIN32)
     runtime += ".exe";
 #endif
     auto launch = [&](const char* name, const char* mode) {
         return GameLaunch{ runtime.string(),
-            { { "SKY_FAKE_GAME_MODE", mode }, { "SKY_FAKE_GAME_READY", (root / name).string() } }, {} };
+            { { "ARKEYAN_FAKE_GAME_MODE", mode }, { "ARKEYAN_FAKE_GAME_READY", (root / name).string() } }, {} };
     };
     auto ready = [&](const char* name, GameSession& session) {
         uint32_t pid = 0;
@@ -101,12 +102,21 @@ inline void GameControlChecks(const std::filesystem::path& scratch)
     };
     SHELL_EXPECT(started(1) == "1 -" && started(2) == "1 vulkan" && !fs::exists(root / "gpu.3"));
 
+    // A crash leaves the marker; the launcher that saw its game end removes it (Windows reuses process numbers).
+    const fs::path saves = FoldersOf("ssa").saves;
+    const fs::path lock = savebackup::BackupRoot(saves) / "game.lock";
+    GameLaunch crash = launch("crash", "crash");
+    crash.variables.emplace_back("ARKEYAN_FAKE_GAME_SAVES", saves.string());
+    SHELL_EXPECT(!saves.empty() && session.Start("ssa", crash, "--fake-game", error));
+    ended = waitEnd(session);
+    SHELL_EXPECT(ended && ended->exitCode == 1 && !ended->stopped && !fs::exists(lock));
+
     GameSession marked({ "ssa" }, [](const std::string&) { return true; }, windows);
     marked.Poll(SDL_GetTicks());
     queried = shown = 0;
     SHELL_EXPECT(marked.Running() == "ssa" && !marked.Ours() && marked.Pid() == 0);
     SHELL_EXPECT(!marked.Stop(SDL_GetTicks()) && !marked.Show() && !marked.CanShow() && queried == 0 && shown == 0);
-    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "SKY_LAUNCHER_LOG_DIR");
+    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_LOG_DIR");
     printf("Game controls: clean stop, timeout, same-executable PID isolation, window capability and activation "
            "routing, the one restart with Vulkan checked\n");
 }

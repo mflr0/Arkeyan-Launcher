@@ -30,14 +30,15 @@ ninja -C build ArkeyanLauncher ArkeyanLauncherTest
 tools/check_format.sh          # tools/check_format.sh --fix formats for you (clang-format 23: pip install clang-format==23.1.4)
 ```
 To hunt memory bugs, build the tests with the sanitizers (the checks run them too):
-`cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSKY_SANITIZE=ON`. Every build also checks the
+`cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DARKEYAN_SANITIZE=ON` (`=thread` for data races
+between threads, in a build folder of its own; the known ones are listed in `tools/ci/tsan.supp`). Every build also checks the
 standard library's bounds (`std::vector` indexes...): a wrong index stops the launcher instead of reading other memory.
 
 New behaviour needs a test in `tests/`. A bug fix should come with a test that fails without it when that's possible.
 Try your build in **portable mode**, never on your real data: an empty `portable.txt` next to the launcher (on macOS
 next to the `.app`) keeps its settings, games, saves and figures in a `data` folder beside it
-([docs/install.md](docs/install.md)). `SKY_LAUNCHER_NO_UPDATE_CHECK=1` stops it from looking for updates.
-`SKY_LAUNCHER_WINDOW_TITLE` replaces the window's title, to tell a test build from your own.
+([docs/install.md](docs/install.md)). `ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1` stops it from looking for updates.
+`ARKEYAN_LAUNCHER_WINDOW_TITLE` replaces the window's title, to tell a test build from your own.
 
 ## Code
 - C++20, the style in `.clang-format` (4 spaces, braces on their own line, 120 columns). The checks cover it.
@@ -62,10 +63,14 @@ what you send.
 ## Checks
 On a Mac with Docker, `tools/ci/run.sh` runs everything: no former project name outside
 `tools/ci/naming_allow.txt`, the format, the macOS build and tests, and in containers the
-Linux build, the sanitizer build and the Windows build with its tests under Wine, all at the same time (a job that
+Linux build, the sanitizer builds (address and thread) and the Windows build with its tests under Wine, all at the same time (a job that
 fails among them runs again alone; `--serial`: one after the other). A job that already passed on the same files (the docs
-aside) is skipped (`--force` runs it again). `--quick` runs the format and the macOS part only;
-`git config core.hooksPath tools/git-hooks` runs that before each push. Without a Mac, run the
+aside) is skipped (`--force` runs it again). One run at a time per machine: a run started while another goes on, from
+any checkout (the forge's `tools/ci/run.sh` included), says whose it waits for and starts when it ends; the builds use
+4 compiles each (`CMAKE_BUILD_PARALLEL_LEVEL=N tools/ci/run.sh` sets another number, for a job run alone).
+`--quick` runs the format and the macOS part only;
+`git config core.hooksPath tools/git-hooks` runs that before each push. Off a Mac, the macOS part is left out
+(`--only macos` still runs it) and `--quick` runs the format and the Linux part. Without Docker, run the
 commands of [Building and testing](#building-and-testing) on your system.
 
 ## Review and merge

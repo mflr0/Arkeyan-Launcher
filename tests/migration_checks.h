@@ -66,6 +66,26 @@ inline void FolderMigrationChecks(const std::filesystem::path& scratch)
         EXPECT(datadir::Migrate(gameOnly, blocked, options).failed == 0 &&
                read(blocked / "SSA" / "saves" / "slot") == "retry save");
     }
-    printf("Folder migration: rename/copy, path rewrite, duplicate recovery, conflicts and failed-destination retry "
-           "checked\n");
+
+    // The data folder before 0.10.0, "Skylanders", becomes "Arkeyan" whole, and launcher.ini's paths follow it.
+    {
+        const fs::path home = scratch / "folder-migration" / "skylanders";
+        const fs::path older = home / "Skylanders", root = home / "Arkeyan";
+        EXPECT(datadir::DefaultRoot(home) == root);
+        put(older / "SSA" / "game", "synthetic game");
+        put(older / "Collection" / "figure.sky", "synthetic figure");
+        put(older / "launcher.ini", "[install.synthetic]\nruntime=" + datadir::Text(older / "SSA" / "game") + "\n");
+        EXPECT(datadir::DefaultRoot(home) == older); // not moved yet: still the data folder
+        datadir::OldRoots old;
+        old.skylanders = older;
+        const auto report = datadir::Migrate(old, root, { false, "test" });
+        EXPECT(report.failed == 0 && report.moved > 0 && !fs::exists(older));
+        EXPECT(read(root / "SSA" / "game") == "synthetic game" &&
+               read(root / "Collection" / "figure.sky") == "synthetic figure");
+        auto config = LoadLauncherConfig(datadir::Text(root / "launcher.ini"));
+        EXPECT(config["install.synthetic"]["runtime"] == datadir::Text(root / "SSA" / "game"));
+        EXPECT(datadir::DefaultRoot(home) == root);
+    }
+    printf("Folder migration: rename/copy, path rewrite, duplicate recovery, conflicts, failed-destination retry and "
+           "the Skylanders folder renamed Arkeyan checked\n");
 }

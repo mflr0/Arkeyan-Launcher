@@ -25,11 +25,6 @@ namespace ui
     }
     namespace
     {
-        // Light or dark ink, whichever reads better on `fill`.
-        unsigned BestInk(unsigned fill)
-        {
-            return Contrast(0xFFFFFF, fill) >= Contrast(color::OnAccent, fill) ? 0xFFFFFF : color::OnAccent;
-        }
         bool VeryDark(unsigned rgb) { return Luminance(rgb) < 0.03f; }
     }
 
@@ -57,6 +52,103 @@ namespace ui
     {
         ImVec2 at = ImGui::GetCursorScreenPos();
         ImGui::Dummy(DrawBadge(ImGui::GetWindowDrawList(), at, text, fill, ink));
+    }
+
+    namespace
+    {
+        // The light tint of `rgb` a mark badge is filled with (as a status pill's).
+        unsigned BadgeTint(unsigned rgb) { return Mix(color::Surface, rgb, 0.24f); }
+
+        // The part of the convex `shape` on one side of the line through `a` and `b` (`keep` its side's sign).
+        std::vector<ImVec2> CutConvex(const std::vector<ImVec2>& shape, ImVec2 a, ImVec2 b, float keep)
+        {
+            auto side = [&](ImVec2 p) { return keep * ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)); };
+            std::vector<ImVec2> out;
+            for (size_t i = 0; i < shape.size(); i++)
+            {
+                const ImVec2 p = shape[i], q = shape[(i + 1) % shape.size()];
+                const float sp = side(p), sq = side(q);
+                if (sp >= 0)
+                    out.push_back(p);
+                if ((sp < 0) != (sq < 0))
+                {
+                    const float t = sp / (sp - sq);
+                    out.emplace_back(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t);
+                }
+            }
+            return out;
+        }
+    }
+
+    ImVec2 MarkBadgeSize(const char* text, bool mark)
+    {
+        const ImVec2 plain = BadgeSize(text);
+        return mark ? ImVec2(std::ceil(plain.x - space::XS + space::XXS + icon::Small + space::XXS), plain.y) : plain;
+    }
+
+    void MarkBadge(const char* text, const BadgeMark& mark, const MarkBadgeLook& look)
+    {
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        const ImVec2 at = ImGui::GetCursorScreenPos(), size = MarkBadgeSize(text, bool(mark)),
+                     end(at.x + size.x, at.y + size.y);
+        const float r = size.y / 2;
+        const unsigned fill = look.color ? BadgeTint(*look.color) : color::Raised;
+        if (look.lower)
+        {
+            // The pill's outline as a convex polygon, each colour on its side of the diagonal.
+            draw->PathRect(at, end, r);
+            const std::vector<ImVec2> pill(draw->_Path.Data, draw->_Path.Data + draw->_Path.Size);
+            draw->PathClear();
+            const ImVec2 topRight(end.x, at.y), bottomLeft(at.x, end.y);
+            for (auto [part, rgb] : { std::pair{ CutConvex(pill, topRight, bottomLeft, 1), fill },
+                     std::pair{ CutConvex(pill, topRight, bottomLeft, -1), BadgeTint(*look.lower) } })
+                if (part.size() >= 3)
+                    draw->AddConvexPolyFilled(part.data(), int(part.size()), Col(rgb));
+        }
+        else
+            draw->AddRectFilled(at, end, Col(fill), r);
+        if (look.color)
+            draw->AddRect(ImVec2(at.x + 0.5f, at.y + 0.5f), ImVec2(end.x - 0.5f, end.y - 0.5f),
+                Col(look.lower ? Mix(*look.color, *look.lower, 0.5f) : *look.color, 0.5f), r, 0, stroke::Hairline);
+        const unsigned ink = BestInk(fill);
+        float x = at.x + space::XS;
+        if (mark)
+        {
+            mark(draw, ImVec2(at.x + space::XXS, std::round(at.y + (size.y - icon::Small) / 2)), float(icon::Small),
+                ink);
+            x = at.x + space::XXS + icon::Small + space::XXS;
+        }
+        PushText(TextStyle::Caption, true);
+        DrawText(draw, ImVec2(x, at.y + space::XXS / 2), Col(ink), text);
+        PopText();
+        ImGui::Dummy(size);
+    }
+
+    // ---- Tag -------------------------------------------------------------------------------------------------------
+
+    namespace
+    {
+        constexpr float TagDot = space::XS; // the dot's diameter
+    }
+
+    float TagWidth(const char* text)
+    {
+        return std::ceil(space::S + TagDot + space::XS + TextSize(TextStyle::Caption, text).x + space::S);
+    }
+
+    void Tag(const char* text, unsigned dot)
+    {
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        const ImVec2 at = ImGui::GetCursorScreenPos(), end(at.x + TagWidth(text), at.y + height::Small);
+        const float mid = std::round((at.y + end.y) / 2);
+        draw->AddRectFilled(at, end, Col(color::Surface), height::Small / 2);
+        draw->AddRect(at, end, Col(color::Hairline), height::Small / 2, 0, stroke::Hairline);
+        draw->AddCircleFilled(ImVec2(at.x + space::S + TagDot / 2, mid), TagDot / 2, Col(dot));
+        PushText(TextStyle::Caption);
+        DrawText(draw, ImVec2(at.x + space::S + TagDot + space::XS, std::round(mid - CapMiddle(TextStyle::Caption))),
+            Col(color::InkSoft), text);
+        PopText();
+        ImGui::Dummy(ImVec2(end.x - at.x, end.y - at.y));
     }
 
     // ---- Chip ------------------------------------------------------------------------------------------------------
@@ -146,19 +238,23 @@ namespace ui
 
     void DrawStatusIcon(ImDrawList* draw, Status status, Icon icon, ImVec2 centre, float size)
     {
-        if (status == Status::Busy)
+        if (status == Status::Busy || icon == Icon::Loader)
             DrawSpinner(draw, centre, size, Col(ColorOf(status)));
         else
             DrawIcon(draw, icon, centre, size, Col(ColorOf(status)));
     }
 
-    void StatusPill(Status status, const char* text, Icon icon)
+    float StatusPillWidth(const char* text)
     {
         // [XS] icon [XXS] text [XS + 2]: the icon's own margin (Lucide's 2 of 24) evens the ends.
+        return std::ceil(
+            space::XS + icon::Small + space::XXS + TextSize(TextStyle::Caption, text, nullptr, true).x + space::XS + 2);
+    }
+
+    void StatusPill(Status status, const char* text, Icon icon)
+    {
         const float iconSize = icon::Small, h = PillHeight;
-        const float textW = TextSize(TextStyle::Caption, text, nullptr, true).x;
-        const ImVec2 min = ImGui::GetCursorScreenPos(),
-                     max(min.x + std::ceil(space::XS + iconSize + space::XXS + textW + space::XS + 2), min.y + h);
+        const ImVec2 min = ImGui::GetCursorScreenPos(), max(min.x + StatusPillWidth(text), min.y + h);
         ImGui::Dummy(ImVec2(max.x - min.x, h));
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const unsigned tone = ColorOf(status);
@@ -214,8 +310,8 @@ namespace ui
         ImGui::Dummy(ImVec2(w + label, h));
         Track(min, max);
         if (fraction > 0) // a whole cap at both ends, even when nearly empty
-            ImGui::GetWindowDrawList()->AddRectFilled(min,
-                ImVec2(min.x + std::max(w * std::min(fraction, 1.0f), BarH), max.y), Col(color::AccentFill), BarH / 2);
+            ImGui::GetWindowDrawList()->AddRectFilled(
+                min, ImVec2(min.x + std::max(w * std::min(fraction, 1.0f), BarH), max.y), Col(Ctx().accent), BarH / 2);
         if (showPercent)
         {
             PushText(TextStyle::Caption);
@@ -237,12 +333,12 @@ namespace ui
             // Still: short dashes along the whole track, which no one reads as a percentage.
             for (float x = min.x; x + BarH < max.x; x += 3 * BarH)
                 draw->AddRectFilled(
-                    ImVec2(x, min.y), ImVec2(x + 1.5f * BarH, max.y), Col(color::AccentFill, 0.7f), BarH / 2);
+                    ImVec2(x, min.y), ImVec2(x + 1.5f * BarH, max.y), Col(Ctx().accent, 0.7f), BarH / 2);
             return;
         }
         const float band = w * 0.3f, from = min.x - band + (w + band) * Phase(motion::Spin * 2);
         draw->PushClipRect(min, max, true);
-        draw->AddRectFilled(ImVec2(from, min.y), ImVec2(from + band, max.y), Col(color::AccentFill), BarH / 2);
+        draw->AddRectFilled(ImVec2(from, min.y), ImVec2(from + band, max.y), Col(Ctx().accent), BarH / 2);
         draw->PopClipRect();
     }
 
@@ -255,35 +351,37 @@ namespace ui
 
     // ---- Toasts ----------------------------------------------------------------------------------------------------
 
+    static bool Stays(ToastKind kind) { return kind == ToastKind::Error || kind == ToastKind::Warning; }
+
     void Toasts::Push(std::string text, ToastKind kind)
     {
-        // Long enough to read: 5 s, more for a long message, up to 8 s. An error stays until it is closed.
+        // Long enough to read: 5 s, more for a long message, up to 8 s. An error or a warning stays until it is closed.
         const uint64_t now = SDL_GetTicks();
         const uint64_t readMs = std::clamp<uint64_t>(5000 + 45 * (text.size() > 40 ? text.size() - 40 : 0), 5000, 8000);
-        const uint64_t until = kind == ToastKind::Error ? 0 : now + readMs;
+        const uint64_t until = Stays(kind) ? 0 : now + readMs;
         for (Item& item : m_items)
             if (item.text == text) // the same words again: the one already shown, kept longer
             {
                 if (kind == ToastKind::Error || item.kind == ToastKind::Error)
-                {
                     item.kind = ToastKind::Error;
-                    item.until = 0;
-                }
-                else
-                    item.until = until;
+                else if (kind == ToastKind::Warning)
+                    item.kind = ToastKind::Warning;
+                item.until = Stays(item.kind) ? 0 : until;
                 return;
             }
-        m_items.push_back({ std::move(text), kind, until, ++m_serial });
+        m_items.push_back({ std::move(text), kind, until, ++m_serial, now });
         if (m_items.size() > Max)
             m_items.erase(m_items.begin());
     }
 
     int Toasts::NextWakeMs(uint64_t now) const
     {
+        // Wake as its fade out begins; the fade itself keeps frames coming (Context::animating).
         int wait = -1;
         for (const Item& item : m_items)
-            if (item.until > now)
-                wait = wait < 0 ? int(item.until - now) + 1 : std::min(wait, int(item.until - now) + 1);
+            if (const uint64_t at = Ctx().reduceMotion ? item.until : item.until - motion::Normal;
+                item.until != 0 && at > now)
+                wait = wait < 0 ? int(at - now) + 1 : std::min(wait, int(at - now) + 1);
         return wait;
     }
 
@@ -302,25 +400,38 @@ namespace ui
         float bottom = display.y - space::L - bottomInset;
         int closed = -1;
         bool closedByNav = false;
-        // The newest error takes the keyboard and pad focus once, when they are in use.
+        // The newest error or warning takes the keyboard and pad focus once, when they are in use.
         const Item* newestError = nullptr;
         for (const Item& item : m_items)
-            if (item.kind == ToastKind::Error)
+            if (Stays(item.kind))
                 newestError = &item;
         PushText(TextStyle::Body);
         for (size_t i = m_items.size(); i-- > 0;)
         {
             const Item& item = m_items[i];
-            const bool error = item.kind == ToastKind::Error;
-            const unsigned tone = error                             ? color::Danger
+            const bool error = Stays(item.kind); // closed by hand
+            const unsigned tone = item.kind == ToastKind::Error     ? color::Danger
+                                  : item.kind == ToastKind::Warning ? color::Warning
                                   : item.kind == ToastKind::Success ? color::Success
                                                                     : color::Info;
+            // It slides up and fades in as it arrives, fades out before it goes.
+            float shown = 1;
+            if (!Ctx().reduceMotion)
+            {
+                shown = std::min(1.0f, float(now - item.since) / motion::Normal);
+                if (item.until != 0)
+                    shown = std::min(shown, float(item.until - now) / motion::Normal);
+                if (shown < 1)
+                    Ctx().animating = true;
+                shown = Smooth(shown);
+            }
+            const float slide = std::round((1 - shown) * space::S);
             const ImVec2 text = ImGui::CalcTextSize(item.text.c_str(), nullptr, false, maxTextWidth);
             const float width = padX + icon + space::S + text.x + padX + (error ? cross : 0.0f);
             const float heightNeeded = std::max(text.y, error ? cross : 0.0f) + 2 * padY;
             // Whole points, so the ring covers whole pixels at 1x and 2x.
-            const ImVec2 min(std::round(display.x - space::L - width), std::round(bottom - heightNeeded)),
-                max(std::round(display.x - space::L), std::round(bottom));
+            const ImVec2 min(std::round(display.x - space::L - width), std::round(bottom - heightNeeded) + slide),
+                max(std::round(display.x - space::L), std::round(bottom) + slide);
             // A window of its own, so a click closes the message and does not reach what is under it.
             ImGui::SetNextWindowPos(min);
             ImGui::SetNextWindowSize(ImVec2(max.x - min.x, max.y - min.y));
@@ -358,6 +469,7 @@ namespace ui
             ImGui::PopStyleColor();
             ImGui::PopStyleVar(2);
 
+            const int firstVertex = draw->VtxBuffer.Size;
             draw->AddRectFilled(
                 min, max, LauncherTheme::Rgb(elevation::Raised.fill, elevation::Raised.fillAlpha), radius::Card);
             // AddRect puts the line's centre half a point in: a 2-point ring then runs between whole points only from 1 point in.
@@ -365,7 +477,8 @@ namespace ui
                 radius::Card - 1, 0, 2.0f);
             const float mid = (min.y + max.y) / 2, textTop = std::round(mid - text.y / 2);
             DrawIcon(draw,
-                error                             ? Icon::Error
+                item.kind == ToastKind::Error     ? Icon::Error
+                : item.kind == ToastKind::Warning ? Icon::Warning
                 : item.kind == ToastKind::Success ? Icon::Check
                                                   : Icon::Info,
                 ImVec2(min.x + padX + icon / 2, std::round(textTop + ImGui::GetFontSize() / 2)), icon,
@@ -388,7 +501,14 @@ namespace ui
                 draw->AddRect(ImVec2(min.x - out, min.y - out), ImVec2(max.x + out, max.y + out),
                     LauncherTheme::Rgb(Ctx().accent), radius::Card + out, 0, focus::Width);
             }
-            bottom = min.y - space::XS;
+            if (shown < 1) // every part of it at `shown` of its alpha
+                for (int v = firstVertex; v < draw->VtxBuffer.Size; v++)
+                {
+                    ImU32& c = draw->VtxBuffer[v].col;
+                    c = (c & ~IM_COL32_A_MASK) |
+                        (ImU32(float((c & IM_COL32_A_MASK) >> IM_COL32_A_SHIFT) * shown) << IM_COL32_A_SHIFT);
+                }
+            bottom = min.y - slide - space::XS;
         }
         PopText();
         if (closed >= 0)

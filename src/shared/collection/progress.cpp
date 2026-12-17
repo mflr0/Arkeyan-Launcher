@@ -17,8 +17,8 @@ namespace progress
 {
     namespace
     {
-        constexpr const char* UnlocksFile = "achievements.txt";
-        constexpr const char* PlayTimeFile = "playtime.txt";
+        constexpr const char* UnlocksFile = savebackup::ProgressFiles[0]; // what an export of the saves carries
+        constexpr const char* PlayTimeFile = savebackup::ProgressFiles[1];
 
         std::string Read(const fs::path& file)
         {
@@ -38,7 +38,7 @@ namespace progress
 
     fs::path Folder(std::string_view game)
     {
-        if (const char* saves = skyenv::Get("SKY_SAVE_DIR"); saves != nullptr && *saves != '\0')
+        if (const char* saves = arkeyanenv::Get("ARKEYAN_SAVE_DIR"); saves != nullptr && *saves != '\0')
             return datadir::FromText(saves);
         return datadir::PlayerGame(game);
     }

@@ -29,11 +29,11 @@ namespace datadir
     {
         bool Set(const char* name)
         {
-            const char* value = skyenv::Get(name);
+            const char* value = arkeyanenv::Get(name);
             return value != nullptr && *value != '\0';
         }
 
-        // The user's data folder, where "Skylanders" goes: what SDL_GetPrefPath("", ...) would use.
+        // The user's data folder, where "Arkeyan" goes: what SDL_GetPrefPath("", ...) would use.
         fs::path DataHome()
         {
 #if defined(_WIN32)
@@ -46,10 +46,11 @@ namespace datadir
                 return fs::path(entry->pw_dir) / "Library" / "Application Support";
             return {};
 #else
+            // Linux; and Android, where main.cpp sets XDG_DATA_HOME to the app's storage.
             if (Set("XDG_DATA_HOME"))
-                return fs::path(skyenv::Get("XDG_DATA_HOME"));
+                return fs::path(arkeyanenv::Get("XDG_DATA_HOME"));
             if (Set("HOME"))
-                return fs::path(skyenv::Get("HOME")) / ".local" / "share";
+                return fs::path(arkeyanenv::Get("HOME")) / ".local" / "share";
             return {};
 #endif
         }
@@ -78,7 +79,7 @@ namespace datadir
 
     fs::path Root()
     {
-        if (const char* data = skyenv::Get("SKYLANDERS_DATA"); data != nullptr && *data != '\0')
+        if (const char* data = arkeyanenv::Get("ARKEYAN_DATA"); data != nullptr && *data != '\0')
         {
             std::error_code error;
             fs::path path = FromText(data);
@@ -86,7 +87,16 @@ namespace datadir
             return error ? path : absolute;
         }
         fs::path home = DataHome();
-        return home.empty() ? fs::path() : home / "Skylanders";
+        return home.empty() ? fs::path() : DefaultRoot(home);
+    }
+
+    fs::path DefaultRoot(const fs::path& home)
+    {
+        fs::path root = home / "Arkeyan", older = home / "Skylanders";
+        std::error_code error;
+        if (!fs::exists(fs::symlink_status(root, error)) && fs::is_directory(older, error))
+            return older;
+        return root;
     }
 
     std::string GameFolderName(std::string_view id)
@@ -114,16 +124,57 @@ namespace datadir
 
     fs::path PlayerGame(std::string_view id)
     {
-        if (const char* profile = skyenv::Get("SKY_PROFILE_DIR"); profile != nullptr && *profile != '\0')
+        if (const char* profile = arkeyanenv::Get("ARKEYAN_PROFILE_DIR"); profile != nullptr && *profile != '\0')
             return FromText(profile) / GameFolderName(id);
         return Game(id);
     }
 
     fs::path GameFiles(std::string_view id)
     {
-        if (const char* games = skyenv::Get("SKY_GAMES_DIR"); games != nullptr && *games != '\0')
+        if (const char* games = arkeyanenv::Get("ARKEYAN_GAMES_DIR"); games != nullptr && *games != '\0')
             return FromText(games) / GameFolderName(id);
         return Game(id);
+    }
+
+    bool IsLink(const fs::path& path)
+    {
+#if defined(_WIN32)
+        const DWORD attributes = GetFileAttributesW(path.c_str());
+        if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
+            return true;
+#endif
+        std::error_code error;
+        return fs::is_symlink(fs::symlink_status(path, error));
+    }
+
+    std::uintmax_t RemoveTree(const fs::path& path, std::error_code& error)
+    {
+        error.clear();
+        const fs::file_status status = fs::symlink_status(path, error);
+        if (!fs::exists(status))
+        {
+            if (status.type() == fs::file_type::not_found)
+                error.clear();
+            return 0;
+        }
+        std::uintmax_t removed = 0;
+        if (!IsLink(path) && fs::is_directory(status))
+        {
+            std::vector<fs::path> entries;
+            for (fs::directory_iterator it(path, error), end; !error && it != end; it.increment(error))
+                entries.push_back(it->path());
+            if (error)
+                return removed;
+            for (const fs::path& entry : entries)
+            {
+                removed += RemoveTree(entry, error);
+                if (error)
+                    return removed;
+            }
+        }
+        if (fs::remove(path, error))
+            removed++;
+        return removed;
     }
 
     namespace
@@ -193,16 +244,16 @@ namespace datadir
 
     bool ApplyPortable()
     {
-        if (Set("SKYLANDERS_DATA"))
+        if (Set("ARKEYAN_DATA"))
             return false;
         fs::path root = PortableRoot(ProgramFolder());
         if (root.empty())
             return false;
 #if defined(_WIN32)
-        return _wputenv_s(L"SKYLANDERS_DATA", root.wstring().c_str()) == 0;
+        return _wputenv_s(L"ARKEYAN_DATA", root.wstring().c_str()) == 0;
 #else
         // Called first thing in main, before any thread starts.
-        return setenv("SKYLANDERS_DATA", root.c_str(), 1) == 0; // NOLINT(concurrency-mt-unsafe)
+        return setenv("ARKEYAN_DATA", root.c_str(), 1) == 0; // NOLINT(concurrency-mt-unsafe)
 #endif
     }
 
@@ -213,45 +264,6 @@ namespace datadir
     }
 
     fs::path FromText(std::string_view utf8) { return fs::path(std::u8string(utf8.begin(), utf8.end())); }
-
-    uint64_t TrimFolder(const fs::path& folder, uint64_t maxBytes)
-    {
-        struct Item
-        {
-            fs::path path;
-            uint64_t size;
-            fs::file_time_type time;
-        };
-        std::vector<Item> items;
-        uint64_t total = 0;
-        std::error_code error;
-        for (fs::recursive_directory_iterator it(folder, error), end; !error && it != end; it.increment(error))
-        {
-            std::error_code entryError;
-            if (!it->is_regular_file(entryError))
-                continue;
-            uint64_t size = it->file_size(entryError);
-            fs::file_time_type time = it->last_write_time(entryError);
-            if (entryError)
-                continue;
-            items.push_back({ it->path(), size, time });
-            total += size;
-        }
-        std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) { return a.time < b.time; });
-        uint64_t freed = 0;
-        for (const Item& item : items)
-        {
-            if (total <= maxBytes)
-                break;
-            std::error_code removeError;
-            if (fs::remove(item.path, removeError))
-            {
-                total -= item.size;
-                freed += item.size;
-            }
-        }
-        return freed;
-    }
 
     // --- Migration -----------------------------------------------------------------------------------------------------
 
@@ -299,7 +311,7 @@ namespace datadir
         void RemoveTree(const fs::path& path)
         {
             std::error_code error;
-            fs::remove_all(path, error);
+            datadir::RemoveTree(path, error);
         }
 
         struct Move
@@ -319,6 +331,7 @@ namespace datadir
 
             MigrationReport Run()
             {
+                MoveSkylanders();
                 Plan();
                 for (const Move& move : m_plan)
                     Apply(move);
@@ -348,6 +361,35 @@ namespace datadir
                 std::sort(entries.begin(), entries.end());
                 for (const fs::path& entry : entries)
                     Add(entry, to / entry.filename());
+            }
+
+            // The root before 0.10.0: renamed whole when the root is not there; when that fails it stays the root, and
+            // the older folders below move into it.
+            void MoveSkylanders()
+            {
+                const fs::path& from = m_old.skylanders;
+                std::error_code error;
+                if (from.empty() || !fs::is_directory(from, error))
+                    return;
+                if (fs::exists(fs::symlink_status(m_root, error)))
+                {
+                    AddEntries(from, m_root);
+                    m_folders.push_back({ from, m_root });
+                    m_cleanup.push_back(from);
+                    return;
+                }
+                fs::rename(from, m_root, error);
+                if (error)
+                {
+                    fs::path root = m_root;
+                    m_root = from;
+                    Log("FAILED (left in place, still the data folder): " + error.message(), from, root);
+                    m_report.failed++;
+                    return;
+                }
+                Log("move", from, m_root);
+                m_report.moved++;
+                m_done.push_back({ from, m_root });
             }
 
             void Plan()
@@ -638,6 +680,7 @@ namespace datadir
             return old;
         old.ssarecomp = home / "SSARecomp";
         old.skylauncher = home / "Skylauncher";
+        old.skylanders = home / "Skylanders";
 #if defined(_WIN32)
         if (const wchar_t* local = _wgetenv(L"LOCALAPPDATA"); local != nullptr && *local != L'\0')
         {
@@ -654,10 +697,11 @@ namespace datadir
         if (done)
             return {};
         done = true;
-        for (const char* name : { "SKYLANDERS_DATA", "SKY_LAUNCHER_DATA", "SKY_SAVE_DIR", "SKY_SETTINGS",
-                 "SKY_LAUNCHER_INI", "SKY_COLLECTION" })
+        for (const char* name : { "ARKEYAN_DATA", "ARKEYAN_LAUNCHER_DATA", "ARKEYAN_SAVE_DIR", "ARKEYAN_SETTINGS",
+                 "ARKEYAN_LAUNCHER_INI", "ARKEYAN_COLLECTION" })
             if (Set(name))
                 return {};
-        return Migrate(RealOldRoots(), Root());
+        fs::path home = DataHome();
+        return home.empty() ? MigrationReport{} : Migrate(RealOldRoots(), home / "Arkeyan");
     }
 }

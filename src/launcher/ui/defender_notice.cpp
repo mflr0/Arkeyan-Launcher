@@ -15,14 +15,14 @@ namespace launcher_ui
 
     bool App::DefenderNoticeFirst(std::function<void()> then)
     {
-        // Tests: SKY_LAUNCHER_TEST_DEFENDER shows it on any system; ArkeyanLauncherTest sets SKY_LAUNCHER_NO_DEFENDER_NOTICE
+        // Tests: ARKEYAN_LAUNCHER_TEST_DEFENDER shows it on any system; ArkeyanLauncherTest sets ARKEYAN_LAUNCHER_NO_DEFENDER_NOTICE
         // so its scripted installs and updates on Windows are not held.
 #if defined(_WIN32)
-        bool windows = LauncherEnv("SKY_LAUNCHER_NO_DEFENDER_NOTICE") == nullptr;
+        bool windows = LauncherEnv("ARKEYAN_LAUNCHER_NO_DEFENDER_NOTICE") == nullptr;
 #else
         bool windows = false;
 #endif
-        windows = windows || LauncherEnv("SKY_LAUNCHER_TEST_DEFENDER") != nullptr;
+        windows = windows || LauncherEnv("ARKEYAN_LAUNCHER_TEST_DEFENDER") != nullptr;
         if (m_defenderNoticeOpen)
             return true; // already asking: the first request waits for the answer
         if (!windows || SettingGet(m_config, "launcher", "defender_notice", "") == "1")
@@ -58,7 +58,7 @@ namespace launcher_ui
                 N_("1. Open Windows Security, then Virus & threat protection > Protection history."),
                 N_("2. Open the blocked item, then Actions > Allow on device."),
                 N_("3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove "
-                   "exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Skylanders\\kit."),
+                   "exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Arkeyan\\kit."),
                 N_("4. Back here, choose Retry."),
             };
             for (const char* step : steps)
@@ -68,14 +68,14 @@ namespace launcher_ui
                 Tr("Every download is checked against the release's SHA-256 before it runs, and every release is built "
                    "from the public source."),
                 ui::color::Dim);
+            if (ui::BeginSettings("##defenderrows"))
+            {
+                ui::SettingRow(Tr("Why this happens"));
+                if (ui::Button(Tr("Open GitHub"), { .icon = ui::Icon::External }))
+                    SDL_OpenURL(AlertsUrl);
+                ui::EndSettings();
+            }
             go = ui::ModalActions(&open, Tr("Continue"), Tr("Not now")) == ui::ModalResult::Confirm;
-            // Why, at the left of the actions' row.
-            const float actionsY = ImGui::GetItemRectMin().y, afterY = ImGui::GetCursorPosY();
-            ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x + ImGui::GetCursorStartPos().x, actionsY));
-            if (ui::Button(Tr("Why this happens"), { .kind = ui::ButtonKind::Ghost, .icon = ui::Icon::External }))
-                SDL_OpenURL(AlertsUrl);
-            ImGui::SetCursorPosY(afterY);
-            ImGui::Dummy(ImVec2(0, 0));
             ui::EndModal();
         }
         if (open)

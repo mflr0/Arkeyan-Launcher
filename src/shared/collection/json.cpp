@@ -230,7 +230,7 @@ namespace collection
                     const char* begin = text.c_str() + at;
                     char* end = nullptr;
                     double number = strtod(begin, &end);
-                    if (end == begin || !(c == '-' || (c >= '0' && c <= '9')))
+                    if (end == begin || !(c == '-' || (c >= '0' && c <= '9')) || !std::isfinite(number))
                         return Fail("unexpected character");
                     at += size_t(end - begin);
                     out = Json(number);

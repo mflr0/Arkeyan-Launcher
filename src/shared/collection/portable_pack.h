@@ -7,9 +7,10 @@
 //   [anything] [file data ...] [index] ["skypack1" | index offset | index size | "SKYPACK!"]    (u64, little-endian)
 //   index: "skypack 1\n", then one "<offset>\t<size>\t<name>\n" per file, offsets from the start of the whole file
 //
-// so a pack may follow the game's executable (Windows, Linux: the loader maps the image and never reads the bytes after it,
-// and the 4 GB limit of a Windows image does not apply to them) or stand alone (macOS: <app>/Contents/Resources/game.skypack,
-// the bundle keeps its signed executable as it is). Names use '/' and stay relative.
+// so a pack may follow the game's executable (Linux: the loader maps the image and never reads the bytes after it) or stand
+// alone: macOS <app>/Contents/Resources/game.skypack (the bundle keeps its signed executable as it is), Windows
+// <name>.skypack beside <name>.exe (Windows refuses to start an executable file over 4 GB, even when the bytes past the
+// image are appended data, and every disc is larger). Names use '/' and stay relative.
 //
 // What a portable holds, by name: game/<disc path, lowercase> (the disc's files), portable.txt (Info), keys.ini (the game's
 // [<game>.input] section of launcher.ini), settings.ini (the game's other launcher.ini sections as it played them: video,
@@ -31,6 +32,7 @@
 namespace portable
 {
     inline constexpr char PackName[] = "game.skypack"; // macOS: in the bundle's Contents/Resources
+    inline constexpr char SidecarExtension[] = ".skypack"; // Windows: <name>.skypack beside <name>.exe
     inline constexpr char GamePrefix[] = "game/";
     inline constexpr char CollectionPrefix[] = "collection/";
     inline constexpr char InfoName[] = "portable.txt";
@@ -56,6 +58,11 @@ namespace portable
     const Entry* Find(const std::vector<Entry>& entries, std::string_view name);
     // A small entry's bytes (the info, the keys, a figure); empty when it cannot be read.
     std::vector<uint8_t> ReadEntry(const std::filesystem::path& file, const Entry& entry);
+    // The pack of a portable game's `program` with its entries: game.skypack in a macOS bundle's Contents/Resources;
+    // else <program's stem>.skypack beside it (Windows), or that folder's only .skypack (the program renamed); else the
+    // program itself (Linux, and Windows copies made before the side file). Only a pack holding game/default.xex counts.
+    // Empty when there is none.
+    std::filesystem::path FindOwnPack(const std::filesystem::path& program, std::vector<Entry>& entries);
 
     // What the launcher records at export, read back by the game.
     struct Info

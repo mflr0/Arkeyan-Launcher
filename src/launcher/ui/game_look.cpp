@@ -24,7 +24,7 @@ namespace LauncherTheme
 {
     const GameStyle& StyleOf(const char* game)
     {
-        static constexpr GameStyle Launcher = { AccentHover, AccentDark, AccentInk, Accent };
+        static constexpr GameStyle Launcher = { Accent, AccentInk };
         if (game != nullptr && strcmp(game, "ssa") == 0)
             return SpyrosAdventureStyle;
         if (game != nullptr && strcmp(game, "giants") == 0)
@@ -33,7 +33,7 @@ namespace LauncherTheme
             return SwapForceStyle;
         if (game != nullptr && strcmp(game, "trapteam") == 0)
             return TrapTeamStyle;
-        if (game != nullptr && strcmp(game, "superchargers") == 0)
+        if (game != nullptr && (strcmp(game, "superchargers") == 0 || strcmp(game, "racing") == 0))
             return SuperChargersStyle;
         if (game != nullptr && strcmp(game, "imaginators") == 0)
             return ImaginatorsStyle;
@@ -175,9 +175,9 @@ namespace launcher_ui
                 cached.push_back(name);
         std::string last = SettingGet(m_config, game, "last_scene");
         std::string name = art::PickScene(cached, last, std::random_device{}());
-        // The screenshot tests show a given scene (SKY_LAUNCHER_TEST_SCENE), else the manifest's first: the hero checks
+        // The screenshot tests show a given scene (ARKEYAN_LAUNCHER_TEST_SCENE), else the manifest's first: the hero checks
         // compare the painting with the plain page, which a dark scene would not pass.
-        if (const char* forced = LauncherEnv("SKY_LAUNCHER_TEST_SCENE");
+        if (const char* forced = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SCENE");
             forced != nullptr && !art::CachedScene(game, forced).empty())
             name = forced;
         else if (m_testHero && !cached.empty())
@@ -195,7 +195,7 @@ namespace launcher_ui
     // focus ring, tab bar and switches; 3:1 for its sidebar row's bar (a shape, not text: it keeps more of the game's colour).
     unsigned App::ReadableAccent(const char* game, float contrast) const
     {
-        const unsigned glow = StyleOf(game).glow;
+        const unsigned glow = StyleOf(game).fill;
         unsigned accent = glow;
         for (float t = 0.1f; ui::Contrast(accent, Panel) < contrast && t <= 1.0f; t += 0.1f)
             accent = ui::Mix(glow, 0xFFFFFF, t);
@@ -376,12 +376,13 @@ namespace launcher_ui
     {
         ImGui::SetCursorScreenPos(at);
         ui::BeginCard("##hero-steps", size, { .panel = true, .padding = ui::space::M });
-        ui::Text(ui::TextStyle::Body, Tr("Three steps"), ui::color::Dim, -1, true);
+        ui::Text(ui::TextStyle::Title, Tr("Three steps"), ui::color::Ink, -1); // as the portal's card
         ImGui::Dummy(ImVec2(0, ui::space::M));
         const char* titles[] = { Tr("Choose your disc"), Tr("Install"), Tr("Play") };
         const std::string install = Tf("About {} min, {} GB", InstallMinutesFor(m_s->game.id), InstallGigabytes);
-        const char* notes[] = { Tr("Your own copy, as an .iso"), install.c_str(),
-            Tr("Controller, keyboard, real or virtual portal") };
+        const char* notes[] = { m_s->game.platform == GamePlatform::Wii ? Tr("Your own copy, as an .rvz")
+                                                                        : Tr("Your own copy, as an .iso"),
+            install.c_str(), Tr("Controller, keyboard, real or virtual portal") };
         for (int i = 0; i < 3; i++)
             ui::GuideStep(i + 1, titles[i], notes[i], ImGui::GetContentRegionAvail().x, i == 0);
         ui::EndCard();
@@ -601,43 +602,6 @@ namespace launcher_ui
 
     App::MainActionHit App::DrawMainAction(ImVec2 at, const MainAction& action)
     {
-        if (action.danger)
-        {
-            ImGui::SetCursorScreenPos(at);
-            const ImVec2 end(at.x + action.width, at.y + ui::height::Large);
-            m_testMainAt = ImVec2((at.x + end.x) / 2, (at.y + end.y) / 2);
-            m_testGearAt = ImVec2(-1, -1);
-            ImGui::BeginDisabled(!action.enabled);
-            const bool pressed = ui::Hit("##main", ImVec2(action.width, ui::height::Large));
-            ui::State state = ui::ItemState(!action.enabled);
-            if (m_focusTo == FocusTo::Page && action.enabled)
-            {
-                ui::FocusLastItem(m_focusShow);
-                state.focused = m_focusShow;
-                m_focusTo = FocusTo::None;
-            }
-            ImDrawList* draw = ImGui::GetWindowDrawList();
-            const unsigned fill = state.pressed                    ? ui::color::DangerFillPressed
-                                  : state.hovered || state.focused ? ui::color::DangerFillHover
-                                                                   : ui::color::DangerFill;
-            draw->AddRectFilled(at, end, ui::Col(fill, ui::DisabledAlpha), ui::radius::Control);
-            draw->AddRect(at, end, ui::Col(ui::color::Danger), ui::radius::Control, 0, ui::stroke::Edge);
-            const float lead = ui::icon::Normal + ui::space::S;
-            const float fontSize = ui::FitSize(
-                ui::Ctx().fonts.title, ui::type::Title, action.label, action.width - 2 * ui::space::M - lead);
-            ImGui::PushFont(ui::Ctx().fonts.title, fontSize);
-            const float textW = ImGui::CalcTextSize(action.label).x;
-            const float x = m_testMainAt.x - (lead + textW) / 2;
-            const float mid = m_testMainAt.y + (state.pressed ? ui::stroke::Hairline : 0);
-            ui::DrawIcon(
-                draw, action.icon, ImVec2(x + ui::icon::Normal / 2, mid), ui::icon::Normal, ui::Col(ui::color::Danger));
-            ui::DrawText(draw, ImVec2(x + lead, mid - ui::CapMiddle(ui::TextStyle::Title, false, fontSize)),
-                ui::Col(ui::color::Danger), action.label);
-            ImGui::PopFont();
-            ui::FocusRingIf(state, ui::radius::Control);
-            ImGui::EndDisabled();
-            return pressed ? MainActionHit::Main : MainActionHit::None;
-        }
         // ui::MainAction (components/buttons.h) in the shown game's colours; it takes the page's focus when asked.
         ui::MainActionOptions options;
         options.label = action.label;
@@ -645,13 +609,12 @@ namespace launcher_ui
         options.progress = action.progress;
         options.indeterminate = action.indeterminate;
         options.style = &StyleOf(m_s->game.id);
-        options.separated = true;
         options.icon = action.icon;
         options.danger = action.danger;
         options.width = action.width;
         const std::string tooltip = Tf("{} settings", m_s->game.name);
         options.gearTooltip = tooltip.c_str();
-        options.takeFocus = m_focusTo == FocusTo::Page;
+        options.takeFocus = m_focusTo == FocusTo::Page && (!action.danger || action.enabled);
         options.showFocus = m_focusShow;
         if (options.takeFocus)
             m_focusTo = FocusTo::None;

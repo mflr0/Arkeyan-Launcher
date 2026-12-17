@@ -5,17 +5,17 @@
 <a href="https://github.com/mflr0/Arkeyan-Launcher/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/mflr0/Arkeyan-Launcher/total"></a>
 <a href="https://github.com/mflr0/Arkeyan-Launcher/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/mflr0/Arkeyan-Launcher"></a>
 <a href="https://github.com/mflr0/Arkeyan-Launcher/milestone/6"><img alt="Next version" src="https://img.shields.io/github/milestones/progress-percent/mflr0/Arkeyan-Launcher/6?label=0.9.9"></a>
-<img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-blue">
+<img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-blue">
 <a href="https://discord.gg/UMQY4SAS3F"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white"></a>
 <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/mflr0/Arkeyan-Launcher"></a>
 </p>
 
-# Arkeyan Launcher: native Skylanders on PC, macOS and Linux
+# Arkeyan Launcher: native Skylanders on PC, macOS, Linux and Android
 
-**Play Skylanders natively on Windows PC, macOS, Linux and the Steam Deck.** Arkeyan Launcher turns your own Xbox 360
+**Play Skylanders natively on Windows PC, macOS, Linux, the Steam Deck and Android handhelds (arm64).** Arkeyan Launcher turns your own Xbox 360
 disc of *Spyro's Adventure*, *Giants*, *Swap Force*, *Trap Team*, *SuperChargers* or *Imaginators* into a real PC game, by
 static recompilation: no emulator, sharper than the console at up to 60 FPS, your figures on a virtual portal (or your
-real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. Drop your disc image on
+real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii game *SuperChargers Racing* uses an RVZ disc image. Drop your disc image on
 the window, click INSTALL, then PLAY. Formerly Skylauncher: it updates itself to this version.
 
 <p align="center"><a href="https://github.com/mflr0/Arkeyan-Launcher/releases/latest"><b>Download</b></a> ·
@@ -50,25 +50,25 @@ on your computer.
 - **Each system's own graphics**: Direct3D 12 on Windows (or Vulkan, a choice in each game's settings), Metal on macOS,
   Vulkan on Linux.
 
-Coming later: online co-op, frame generation, custom texture packs, and SuperChargers Racing, Cloud Patrol and Lost
-Islands.
+Coming later: online co-op, frame generation, custom texture packs, Cloud Patrol and Lost Islands.
 
 ## The games
 
-| Game | Mac | Windows | Linux | Played so far |
-|---|---|---|---|---|
-| Spyro's Adventure | ✅ | ✅ | ✅ | 27 story levels and the Ruins played with a hero; bosses and Heroic Challenges not all confirmed |
-| Giants | ✅ | ✅ | ✅ | Chapter 1, and 78 of its 91 levels in an automatic tour; a real portal on Linux |
-| Swap Force | ✅ | ✅ | ✅ | The tutorial, the first area of the story and the two-player arenas; 158 of 195 zones in an automatic tour |
-| Trap Team | ✅ | ✅ | ⚠️ not tested yet | The tutorial, the first chapters and the Academy, a villain captured and kept in its trap; 53 of 56 levels in an automatic tour |
-| SuperChargers | ✅ | ✅ | ✅ (Steam Deck) | The opening and the Academy, a vehicle on the portal |
-| Imaginators | ✅ | ✅ | ⚠️ not tested yet | The opening and the hub |
+| Game | Mac | Windows | Linux | Android | Played so far |
+|---|---|---|---|---|---|
+| Spyro's Adventure | ✅ | ✅ | ✅ | ✅ (up to Dark Water Cove) | 27 story levels and the Ruins played with a hero; bosses and Heroic Challenges not all confirmed |
+| Giants | ✅ | ✅ | ✅ | ✅ (first level) | Chapter 1, and 78 of its 91 levels in an automatic tour; a real portal on Linux |
+| Swap Force | ✅ | ✅ | ✅ | ✅ (first level) | The tutorial, the first area of the story and the two-player arenas; 158 of 195 zones in an automatic tour |
+| Trap Team | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The tutorial, the first chapters and the Academy, a villain captured and kept in its trap; 53 of 56 levels in an automatic tour |
+| SuperChargers | ✅ | ✅ | ✅ (Steam Deck) | ⚠️ not tested yet | The opening and the Academy, a vehicle on the portal |
+| SuperChargers Racing (Wii) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming: the game is not finished yet |
+| Imaginators | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The opening and the hub |
 
 ✅ means played on a real computer of that kind, by the author or by players; each one has its evidence (an issue or a
 tester's log) on the game's status page in the [forge](https://github.com/arkeyan-forge/forge). The Steam Deck works in
 Game Mode and in Desktop Mode.
 
-Finished a game, or played one on Windows or Linux? Please say so in an
+Finished a game, or played one on Windows, Linux or Android? Please say so in an
 [issue](https://github.com/mflr0/Arkeyan-Launcher/issues): it is how this table gets filled.
 
 **Testers wanted**, above all on Linux, on the Steam Deck, with Xbox portals, and with Imaginators on Windows. Join the
@@ -85,7 +85,8 @@ Known so far: `1430:0150` (Wii, Wii U, PlayStation, PC), `1430:1F17` (Xbox 360),
 
 ## Tested
 
-Every release is checked before it ships, on the six games:
+Every release is checked before it ships, on the six Xbox 360 games. Racing has synthetic launcher checks;
+its gameplay and real-disc installation still need testing:
 
 - **A clean install of each game** from the release's own kit, then its first level played by a script in a real window
   (movies on, figures on the virtual portal, frames captured).
@@ -93,15 +94,19 @@ Every release is checked before it ships, on the six games:
   picture compared with a reference, saves, figures), and thousands of unit checks (figures, saves, the portal, the
   Toy Box, settings, the launcher's install, update and uninstall paths, damaged disc images).
 - **Automatic level tours** that load every level of each game one by one.
-- **The code translator** is proved against its reference on all 4,294,967,296 possible PowerPC instruction words.
+- **The code translator's instruction decoder** matched the disassembler it replaced on all 4,294,967,296 possible
+  32-bit words at one address (0x82000000), and on the code of the first four Xbox 360 games at their own addresses
+  (forge, 2026-11-02). That compares decoded instructions only, not the generated code. Separate forge unit tests
+  check the generated code and run it for individual instructions; the
+  [coverage table](https://github.com/arkeyan-forge/forge/blob/main/tools/xenonrecomp/coverage.tsv) lists which ones.
 - The Windows and Linux builds of Spyro's Adventure, Giants and Swap Force also run in Wine and in a container.
 - Before release, the author checks each version on a Mac, a Windows PC with an NVIDIA card and a Linux PC, with real
   portals.
 
 ## What you need
 
-- Your own copy of *Skylanders: Spyro's Adventure*, *Skylanders: Giants*, *Skylanders: Swap Force*, *Skylanders: Trap Team*, *Skylanders: SuperChargers* or *Skylanders: Imaginators* for Xbox 360, as a disc image (`.iso`).
-- Windows 10 or 11 (64-bit), a Mac with Apple Silicon, or a Linux PC (below).
+- Your own copy of *Skylanders: Spyro's Adventure*, *Skylanders: Giants*, *Skylanders: Swap Force*, *Skylanders: Trap Team*, *Skylanders: SuperChargers* or *Skylanders: Imaginators* for Xbox 360, as a disc image (`.iso`), or *Skylanders SuperChargers Racing* for Wii (`.rvz`, Europe).
+- Windows 10 or 11 (64-bit), a Mac with Apple Silicon, a Linux PC or an Android device (below).
 - Apple Silicon Mac required (M1 or later).
 - An internet connection the first time: INSTALL downloads the game tools (about 30 to 40 MB) and the compiler.
 - **Linux:** an x86_64 PC with a Vulkan driver (Mesa or NVIDIA), about 6 GB free, and a distribution from 2022 or later
@@ -115,10 +120,12 @@ Every release is checked before it ships, on the six games:
   ```
 
   Then unplug the portal and plug it in again.
+- **Android:** an arm64 device with Android 9 or later and free space for the games. The launcher asks for all files
+  access at its first start, so it can read your disc images anywhere on the device.
 
 ## Supported discs
 
-Xbox 360 discs only.
+The six main games use Xbox 360 discs (`.iso`). SuperChargers Racing uses a Wii disc (`.rvz`).
 
 | Game | Regions | Languages |
 |---|---|---|
@@ -127,9 +134,10 @@ Xbox 360 discs only.
 | Swap Force | USA, Australia, Europe | English, French, Spanish, Italian |
 | Trap Team | Europe, USA | English, German, French, Dutch |
 | SuperChargers | Europe | English, German, French, Dutch |
+| SuperChargers Racing (Wii) | Europe (`SKNP52`) | Not checked yet |
 | Imaginators | Europe, USA | French, Dutch |
 
-Another edition whose game code is the same as a supported one (only the disc's header differs: another region, media ID or version) is accepted as that edition. Any other edition is refused with a message. If you have one, click **Find my edition** under that message: the game tools read your disc and copy a short report (its IDs, region, languages and fingerprints, and which addresses of the game they found in it). Open a [New disc edition](https://github.com/mflr0/Arkeyan-Launcher/issues/new?template=new_disc_edition.yml) issue and paste it. Never attach the disc image or game files.
+Another edition whose game code is the same as a supported one (only the disc's header differs: another region, media ID or version) is accepted as that edition. Any other edition is refused with a message. If you have one, click **Find my edition** under that message: the game tools read your disc and copy a short report (its IDs, region, languages and fingerprints, and which addresses of the game they found in it). For SuperChargers Racing, click **Copy disc details** instead. Open a [New disc edition](https://github.com/mflr0/Arkeyan-Launcher/issues/new?template=new_disc_edition.yml) issue and paste it. Never attach the disc image or game files.
 
 
 ## Get started
@@ -139,7 +147,9 @@ Another edition whose game code is the same as a supported one (only the disc's 
      reports a trojan such as `Bearfoos`, read [Windows Defender alerts](#windows-defender-alerts).
    - **Mac:** `ArkeyanLauncher-macOS.dmg`. The app is not notarized: the first time, macOS blocks it; go to System Settings > Privacy & Security and choose Open Anyway (macOS 14 and earlier: right-click the app and choose Open).
    - **Linux:** `ArkeyanLauncher-x86_64.AppImage`, after `chmod +x`.
-2. Drop your `.iso` on the window, or click the button to choose it. The disc is checked.
+   - **Android:** `ArkeyanLauncher-android-arm64.apk`. Allow installs from unknown sources when Android asks, then
+     grant all files access at the first start. To check the download, see [Checking the Android APK](#checking-the-android-apk).
+2. Select the game, then drop your `.iso` (`.rvz` for Racing) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
 3. Click **INSTALL**. The game is built from your disc, once: a few minutes (2 to 4 on an Apple Silicon Mac, more on a
    slower computer).
 4. Click **PLAY**.
@@ -240,8 +250,8 @@ commands** copies both), then plug the portal in again.
   folders removed) to attach.
 - Settings (the gear) > Support > **Copy game log** copies the log to paste in the issue (or drop the `.txt` file into it).
   **Open logs folder** shows the files.
-- Everything is in one "Skylanders" folder: `%APPDATA%\Skylanders\` on Windows, `~/Library/Application Support/Skylanders/`
-  on Mac, `~/.local/share/Skylanders/` on Linux. The logs are in its `logs/` folder and in each game's folder.
+- Everything is in one "Arkeyan" folder: `%APPDATA%\Arkeyan\` on Windows, `~/Library/Application Support/Arkeyan/`
+  on Mac, `~/.local/share/Arkeyan/` on Linux ("Skylanders" before 0.10.0, renamed at the first start). The logs are in its `logs/` folder and in each game's folder.
 - If the game stops with an error, a window offers Copy log and Report.
 - Starting Arkeyan Launcher while it is already open brings its window to the front; a game's shortcut plays that game in it.
 - Updates (Arkeyan Launcher's and each game's) are looked for at every start; an offline start says nothing. Every download is checked against the release's SHA-256.
@@ -268,6 +278,18 @@ What you can check, and do:
 - Restore the file from Windows Security > Protection history (Allow on device), and add an exclusion for
   `%APPDATA%\Skylanders\kit`. Reporting it to Microsoft as a false positive
   ([file submission](https://www.microsoft.com/wdsi/filesubmission)) helps every other player too.
+
+## Checking the Android APK
+
+Each release's `ArkeyanLauncher-android-arm64.apk` is signed with our key. Its certificate's SHA-256 fingerprint is:
+
+```
+69:81:3C:D8:A5:D4:12:B3:42:97:4F:90:11:2F:26:B8:AF:6C:66:E9:E5:18:82:C6:5F:AC:39:7E:20:C8:B7:A0
+```
+
+Check it with `apksigner verify --print-certs ArkeyanLauncher-android-arm64.apk` (from the Android SDK's build tools; it
+prints the same digest without the colons) or an app such as AppVerifier. Any other fingerprint means the APK is not
+ours: do not install it.
 
 ## Build from source
 
@@ -297,14 +319,16 @@ Configure with `-DCMAKE_C_COMPILER=clang-15 -DCMAKE_CXX_COMPILER=clang++-15`. Th
 The checks (`tools/ci/run.sh`) also need Docker: see [CONTRIBUTING.md](CONTRIBUTING.md#checks).
 
 ```sh
-git clone --recursive https://github.com/mflr0/Arkeyan-Launcher.git
+git clone https://github.com/mflr0/Arkeyan-Launcher.git
 cd Arkeyan-Launcher
+tools/submodules.sh   # not --recursive: lib/forge's own submodules are not needed
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 ninja -C build ArkeyanLauncher
 ```
 
 The developer docs are in `docs/`: `launcher_ui.md` covers the screens and theme, `install.md` the install,
-`collection_ui.md` the figures, `toybox_window.md` the Toy Box window, `updates.md` the updater and releases, `portable.md` the portable copy, and `support.md` the logs.
+`collection_ui.md` the figures, `toybox_window.md` the Toy Box window, `updates.md` the updater and releases, `portable.md` the portable copy, `support.md` the logs, and `android.md` the
+Android build.
 
 ## Known issues
 
@@ -358,10 +382,18 @@ checks). Security problems: [SECURITY.md](SECURITY.md).
 
 ## Credits and license
 
-Designed by dorydev, made by mflr0, UI/UX by Gumelia.
+Designed by [dorydev](https://github.com/dorydev), made by [mflr0](https://github.com/mflr0) with help from
+[Suolumi](https://github.com/Suolumi), UI/UX by [Guumelia](https://github.com/Guumelia).
 
 Thank you to everyone who contributes to this project, and to the testers on the
 [Discord](https://discord.gg/UMQY4SAS3F): every report, log and test on real hardware makes it better.
+
+Thank you to [pitredaniel9-create](https://github.com/pitredaniel9-create) for testing the whole Android
+port.
+
+Thank you to [333sensation](https://github.com/333sensation) and
+[hotstreak-hub](https://github.com/333sensation/hotstreak-hub) for their help with the research on Skylanders
+SuperChargers Racing.
 
 The ports are built with [XenonRecomp](https://github.com/hedge-dev/XenonRecomp) and
 [XenosRecomp](https://github.com/hedge-dev/XenosRecomp) (hedge-dev; [squidbus's fork](https://github.com/squidbus/XenosRecomp)),
@@ -371,7 +403,8 @@ blocks of a tag and their checksums) was learned by reading the Skylanders porta
 [Dolphin](https://github.com/dolphin-emu/dolphin) and [RPCS3](https://github.com/RPCS3/rpcs3); none of their code is
 used. Thank you to all of them.
 
-MIT license, see `LICENSE`. The third-party components are listed in `THIRD_PARTY_NOTICES.md`.
+MIT license, see [LICENSE](LICENSE). The third-party components are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Skylanders, Spyro and Activision are trademarks or registered trademarks of Activision Publishing, Inc. This project is
 independent: it is not affiliated with, endorsed or sponsored by Activision Publishing, Inc. You need your own copy of the

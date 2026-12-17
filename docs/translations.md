@@ -51,20 +51,20 @@ with no restart.
   the launcher has, else English.
 - **A language** is that language; a code that has no file in `resources/lang` shows English.
 - An old `game` (follow the shown game's text language) is read as `System default` and erased at the next save.
-- `SKY_LAUNCHER_LANGUAGE=<code>` forces a language (the tests and the screenshots use it).
+- `ARKEYAN_LAUNCHER_LANGUAGE=<code>` forces a language (the tests and the screenshots use it).
 
 ## Adding a language
 1. Take the language's code from the disc's: `de`, `es`, `it`, `nl`, `sv`, `no`, `da`, `fi` (the codes of
    `LanguageChoices` in `ui/launcher_app.h`; Norwegian is `no`, whatever the system calls it).
-2. Make the list of strings: `SKY_LAUNCHER_TEST_I18N_DUMP=/path/to/list.txt SKY_LAUNCHER_TEST_I18N_ONLY=1 ArkeyanLauncherTest x <scratch>`
+2. Make the list of strings: `ARKEYAN_LAUNCHER_TEST_I18N_DUMP=/path/to/list.txt ARKEYAN_LAUNCHER_TEST_I18N_ONLY=1 ArkeyanLauncherTest x <scratch>`
    writes every English string, each followed by a tab, in the file format. Copy it to `resources/lang/<code>.txt`, add
    `@code` and `@name` at the top, and write the translations after the tabs.
 3. Build (CMake finds the file). The language is in the menu.
-4. Run `SKY_LAUNCHER_TEST_I18N_ALL=1 SKY_LAUNCHER_TEST_I18N_ONLY=1 ArkeyanLauncherTest x <scratch>`: it lists the strings still
+4. Run `ARKEYAN_LAUNCHER_TEST_I18N_ALL=1 ARKEYAN_LAUNCHER_TEST_I18N_ONLY=1 ArkeyanLauncherTest x <scratch>`: it lists the strings still
    missing, the placeholders that differ from the English, and the entries the code no longer has. The key coverage test is part
    of the full `ArkeyanLauncherTest`.
-5. Look at it in the window, smallest size included (`SKY_LAUNCHER_LANGUAGE=<code>`; `SKY_LAUNCHER_TEST_SIZE=1024x680` with
-   `SKY_LAUNCHER_SHOTS` takes the screenshot test's pictures at that size): a language is often longer than English. Buttons
+5. Look at it in the window, smallest size included (`ARKEYAN_LAUNCHER_LANGUAGE=<code>`; `ARKEYAN_LAUNCHER_TEST_SIZE=1024x680` with
+   `ARKEYAN_LAUNCHER_SHOTS` takes the screenshot test's pictures at that size): a language is often longer than English. Buttons
    widen to their label; a long sentence is better shortened.
 
 ## For a developer
@@ -88,9 +88,11 @@ things are particular to them:
 - **The library's names** (elements, types, versions) are English in the shared library; the page translates them with
   `ElementName`, `CategoryLabel` and `KindLabel` (tables of `N_`). The library's own French (`LevelText`, `SeatTag`) is
   asked for with `French()`.
-- **Data stays as it is**: the catalogue's toy and version names, Giants' hat names, and a figure's own label. A swapper's name
-  ("Doom Stone", "Magna Jet") is data too; the words around it ("Swapper", "Top: ... · Bottom: ...", "Change the
-  bottom", "Change the top") are translated, with the Toy Box's French ("Changer le bas", "Changer le haut").
+- **Data stays as it is**: the catalogue's toy and version names, and a figure's own label. Hat names are the one
+  exception: the catalogue carries them in the languages the games' discs give (`hat_names`; Giants' in all eleven, Trap Team's
+  later hats in French and Dutch), and `HatText` shows the launcher's language, English when the discs give none. A swapper's name
+  ("Doom Stone", "Magna Jet") is data too; the words around it ("Swapper", "Top: ... · Bottom: ...", "Swap
+  halves") are translated.
 - **A count with a plural** is two strings (`{} figure`, `{} figures`), as everywhere.
 - **The library's own texts** (a figure's level line "Level 10 (15)", "Shield 2 · Weapon 3", "New", "Unreadable", an Imaginators crystal's
   battle class, a seat's tag, the sort names, the figures' count) are English in the shared library, with a French variant the

@@ -46,17 +46,14 @@ namespace launcher_ui
     {
         RefreshProgress();
         const GameProgress& progress = m_progress;
-        const char* title = GameName(m_s->game.id, GameNameForm::Full);
-        BeginSettingsPage("##achievementscolumn", title != nullptr ? title : m_s->game.name, true,
+        BeginSettingsPage("##achievementscolumn", Tr("Achievements"), ShortGameName(m_s->game.id).c_str(), true,
             true); // the D-pad scrolls the list
         if (!ImGui::IsAnyItemActive())
         {
             const float step = ui::height::Large;
-            if (ImGui::IsKeyPressed(ImGuiKey_DownArrow) || ImGui::IsKeyPressed(ImGuiKey_GamepadDpadDown) ||
-                ImGui::IsKeyPressed(ImGuiKey_GamepadLStickDown))
+            if (ImGui::IsKeyPressed(ImGuiKey_DownArrow) || ImGui::IsKeyPressed(ImGuiKey_GamepadDpadDown))
                 ImGui::SetScrollY(ImGui::GetScrollY() + step);
-            if (ImGui::IsKeyPressed(ImGuiKey_UpArrow) || ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp) ||
-                ImGui::IsKeyPressed(ImGuiKey_GamepadLStickUp))
+            if (ImGui::IsKeyPressed(ImGuiKey_UpArrow) || ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp))
                 ImGui::SetScrollY(ImGui::GetScrollY() - step);
         }
         BeginCard("##achievements", ImVec2(0, 0), ImGuiChildFlags_AutoResizeY);
@@ -67,29 +64,34 @@ namespace launcher_ui
             EndSettingsPage();
             return;
         }
-        ui::SectionHeader(Tr("Achievements"),
-            Tf("{} of {} unlocked · {} of {} G", progress.unlocked, progress.rows.size(), progress.gamerscore,
-                progress.totalGamerscore)
-                .c_str(),
-            false);
+        // The page's caption names it: the heading is the count, the score at its right.
+        const ImVec2 head = ImGui::GetCursorScreenPos();
+        const float headW = ImGui::GetContentRegionAvail().x;
+        ui::SectionHeader(Tf("{} of {} unlocked", progress.unlocked, progress.rows.size()).c_str(), nullptr, false);
+        const std::string total = Tf("{} of {} G", progress.gamerscore, progress.totalGamerscore);
+        ui::PushText(ui::TextStyle::Caption);
+        ui::DrawText(ImGui::GetWindowDrawList(),
+            ImVec2(head.x + headW - ImGui::CalcTextSize(total.c_str()).x,
+                head.y + ui::CapMiddle(ui::TextStyle::Title) - ui::CapMiddle(ui::TextStyle::Caption)),
+            ui::Col(ui::color::Dim), total.c_str());
+        ui::PopText();
         ImGui::Dummy(ImVec2(0, ui::space::XXS));
         ui::ProgressBar(
             progress.totalGamerscore > 0 ? float(progress.gamerscore) / float(progress.totalGamerscore) : 0.0f);
-        if (std::string line = PlayTimeLine(progress.play, int64_t(std::time(nullptr))); !line.empty())
-            ui::Text(ui::TextStyle::Caption, line.c_str(), ui::color::InkSoft);
-        ImGui::Dummy(ImVec2(0, ui::space::XS));
 
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const float cardWidth = ImGui::GetContentRegionAvail().x;
         const float rightW = 4 * ui::height::Small; // the score and the date
         const float textX = Picture + ui::space::M, textW = cardWidth - textX - rightW - ui::space::M;
+        // A settings table's rows: its padding and least height, each hairline on the edge between two rows.
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, 0));
         for (size_t i = 0; i < progress.rows.size(); i++)
         {
             const AchievementRow& row = progress.rows[i];
             const float descriptionH =
                 ui::TextSize(ui::TextStyle::Caption, row.description.c_str(), nullptr, false, textW).y;
             const float blockH = ui::type::Body + ui::space::XXS + descriptionH;
-            const float rowH = std::max(Picture, blockH) + 2 * ui::space::S;
+            const float rowH = std::max(ui::height::Large, std::max(Picture, blockH) + 2 * ui::space::S);
             const ImVec2 at = ImGui::GetCursorScreenPos();
             ImGui::Dummy(ImVec2(cardWidth, rowH));
             if (i > 0)
@@ -108,7 +110,7 @@ namespace launcher_ui
                     ui::Col(ui::color::Inset), ui::radius::Control);
             ui::PushText(ui::TextStyle::Body, true);
             ui::DrawText(draw, ImVec2(at.x + textX, top), ui::Col(row.unlocked ? ui::color::Ink : ui::color::Dim),
-                row.name.c_str());
+                ui::Ellipsize(row.name.c_str(), textW).c_str());
             ui::PopText();
             ui::PushText(ui::TextStyle::Caption);
             draw->AddText(ImGui::GetFont(), ImGui::GetFontSize(),
@@ -125,16 +127,19 @@ namespace launcher_ui
                     right - ImGui::CalcTextSize(score.c_str()).x, baseline - ui::Baseline(ui::TextStyle::Body, true)),
                 ui::Col(row.unlocked ? ui::color::AccentFill : ui::color::Dim), score.c_str());
             ui::PopText();
-            if (row.unlocked && row.time > 0)
+            const std::string day = !row.unlocked  ? std::string(Tr("Locked"))
+                                    : row.time > 0 ? ui::FormatDate(row.time)
+                                                   : std::string();
+            if (!day.empty())
             {
-                const std::string day = ui::FormatDate(row.time);
                 ui::PushText(ui::TextStyle::Caption);
                 ui::DrawText(draw,
                     ImVec2(right - ImGui::CalcTextSize(day.c_str()).x, top + ui::type::Body + ui::space::XXS),
-                    ui::Col(ui::color::InkSoft), day.c_str());
+                    ui::Col(row.unlocked ? ui::color::InkSoft : ui::color::Dim), day.c_str());
                 ui::PopText();
             }
         }
+        ImGui::PopStyleVar();
         EndCard();
         if (m_testAchievements && m_testStep >= 3)
             ImGui::SetScrollY(ImGui::GetScrollMaxY()); // the screenshot test's last rows

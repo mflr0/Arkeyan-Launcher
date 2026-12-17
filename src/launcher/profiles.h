@@ -63,10 +63,10 @@ namespace profiles
     // Initials for the drawn picture: the first letter of the first two words, or the first two letters.
     std::string Initials(const std::string& name);
 
-    // The environment a profile gives the launcher and its games: its Toy Box (SKY_COLLECTION), its folder for the games'
-    // player files (SKY_PROFILE_DIR, datadir::PlayerGame), its pseudo, picture and Xbox id (SKY_PLAYER_NAME, _PICTURE,
+    // The environment a profile gives the launcher and its games: its Toy Box (ARKEYAN_COLLECTION), its folder for the games'
+    // player files (ARKEYAN_PROFILE_DIR, datadir::PlayerGame), its pseudo, picture and Xbox id (ARKEYAN_PLAYER_NAME, _PICTURE,
     // _XUID). The first profile sets only its name, picture and id: its Toy Box and saves are where they always were.
-    // `player2`: the profile of the second pad, if any (SKY_PLAYER2_NAME, _PICTURE, _XUID).
+    // `player2`: the profile of the second pad, if any (ARKEYAN_PLAYER2_NAME, _PICTURE, _XUID).
     std::vector<std::pair<std::string, std::string>> Environment(
         const Profile& profile, const Profile* player2 = nullptr);
 

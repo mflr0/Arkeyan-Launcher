@@ -3,6 +3,13 @@
 @code es
 @name Español
 
+Can't open this file from here. Choose it in your device's storage, not in Recent.	No se puede abrir este archivo desde aquí. Elígelo en el almacenamiento del dispositivo, no en Recientes.
+Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android te pide instalar el juego: toca Instalar. Luego déjalo abierto: prepara sus vídeos durante hasta 2 minutos y se cierra solo.
+Android asks you to install the finished game: tap Install.	Android te pide instalar el juego terminado: toca Instalar.
+Android didn't install the game. Install it again and allow the install to play.	Android no instaló el juego. Vuelve a instalarlo y permite la instalación para jugar.
+Android didn't install the update	Android no instaló la actualización
+Android didn't install the update: {}	Android no instaló la actualización: {}
+Android couldn't install the game: {}	Android no pudo instalar el juego: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nPermite el acceso en Ajustes del Sistema > Privacidad y seguridad > Archivos y carpetas.
 \n- {} (media ID {:08X}, version {})	\n- {} (ID de medio {:08X}, versión {})
  (replaces {})	 (sustituye a {})
@@ -19,29 +26,18 @@
 ,	.
 .	,
 0 to {}	De 0 a {}
-0%	0%
-1 gamepad connected.	1 mando conectado.
+1 gamepad connected: {}.	1 mando conectado: {}.
 1 to {}	De 1 a {}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Abre Seguridad de Windows y ve a Protección antivirus y contra amenazas > Historial de protección.
-10%	10%
-100%	100%
-16 characters at most	16 caracteres como máximo
+The name the game shows, up to 16 characters	El nombre que muestra el juego, 16 caracteres como máximo
 16:9 (with bars)	16:9 (con barras)
 1st Power / Accept	1.er poder / Aceptar
 2. Open the blocked item, then Actions > Allow on device.	2. Abre el elemento bloqueado y elige Acciones > Permitir en el dispositivo.
-20%	20%
 2nd Power	2.º poder
-3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Skylanders\\kit.	3. En Configuración de Protección antivirus y contra amenazas, elige Administrar la configuración > Exclusiones > Agregar o quitar exclusiones > Agregar una exclusión > Carpeta, y selecciona %APPDATA%\\Skylanders\\kit.
+3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Arkeyan\\kit.	3. En Configuración de Protección antivirus y contra amenazas, elige Administrar la configuración > Exclusiones > Agregar o quitar exclusiones > Agregar una exclusión > Carpeta, y selecciona %APPDATA%\\Arkeyan\\kit.
 30 (original)	30 (original)
-30%	30%
 4. Back here, choose Retry.	4. De vuelta aquí, elige Reintentar.
-40%	40%
-50%	50%
 60 (experimental)	60 (experimental)
-60%	60%
-70%	70%
-80%	80%
-90%	90%
 A figure is in use: quit the game first.	Hay una figura en uso: cierra el juego primero.
 A file of the game tools was changed: {}	Se cambió un archivo de las herramientas del juego: {}
 A file of {0} was changed: {1}	Se cambió un archivo de {0}: {1}
@@ -65,7 +61,7 @@ All games are updated	Todos los juegos están actualizados
 All types	Todos los tipos
 Also delete my saves and my figures	Borrar también mis partidas y mis figuras
 Alternate deco	Decoración alternativa
-AMD upscaling: faster, nearly as sharp (F3 in game).	Escalado de AMD: más rápido, casi igual de nítido (F3 en el juego).
+AMD upscaling: faster, nearly as sharp ({} in game).	Escalado de AMD: más rápido, casi igual de nítido ({} en el juego).
 An antivirus often does this: it may have put the file in quarantine. Restore it from the antivirus's quarantine, or add an exclusion for this folder:	Un antivirus suele hacer esto: puede haber puesto el archivo en cuarentena. Restáuralo desde la cuarentena del antivirus o añade una exclusión para esta carpeta:
 And 1 other file.	y 1 archivo más.
 And {} other files.	y {} archivos más.
@@ -73,7 +69,6 @@ Anisotropic 16x	Anisotrópico 16x
 Anisotropic 2x	Anisotrópico 2x
 Anisotropic 4x	Anisotrópico 4x
 Anisotropic 8x	Anisotrópico 8x
-Anonymous: your names are removed. Save it, then add it to a GitHub issue.	Anónimo: se quitan tus nombres. Guárdalo y adjúntalo a una incidencia de GitHub.
 Appears once the game's disc is checked.	Aparece al comprobar el disco del juego.
 Apr	abr.
 Arkeyan Launcher can't remove itself from here: delete it by hand.	Arkeyan Launcher no puede borrarse desde aquí: elimínalo a mano.
@@ -103,6 +98,8 @@ Auto: 5.1 when the device has six channels.	Auto: 5.1 si el dispositivo tiene se
 Automatic	Automático
 Automatic detection	Detección automática
 Back	Atrás
+Latest: {}	Última: {}
+Locked	Bloqueado
 Tabs	Pestañas
 Back side button	Botón lateral trasero
 Back up now	Copiar ahora
@@ -110,18 +107,24 @@ Backed up	Copia hecha
 Backspace	Retroceso
 Backup restored	Copia restaurada
 Backups	Copias
+{} · last: {}	{} · la última: {}
 Balanced	Equilibrado
 Basic	Básico
 Before you beat the game. Your save is untouched.	Antes de pasarte el juego. Tu partida no se toca.
+Shared pickups	Botín compartido
+Gold, experience and food go to every player.	El oro, la experiencia y la comida van a todos los jugadores.
+Players 3 and 4	Jugadores 3 y 4
+Two more players, each with their own controller.	Dos jugadores más, cada uno con su propio mando.
 Blank figures from old versions. Tidy trashes them.	Figuras en blanco de versiones antiguas. Limpiar las envía a la papelera.
 Bottom file	Archivo inferior
 Brake / Reverse (vehicle)	Frenar / Marcha atrás (vehículo)
-Builds the game on your PC: about {} min, {} GB, internet needed once.	Crea el juego en tu PC: unos {} min, {} GB, hace falta internet una vez.
+Builds the game on your device: about {} min, {} GB, internet needed once.	Crea el juego en tu dispositivo: unos {} min, {} GB, hace falta internet una vez.
 Built for this disc.	Creado para este disco.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Creado con SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit y Bungee. Licencia MIT.
 Button glyphs	Iconos de botones
+Separated	Separado
+Automatic: the keyboard and the first gamepad are Player 1. Separated: each keyboard or gamepad is a player of its own, in the order they press a button.	Automático: el teclado y el primer mando son el Jugador 1. Separado: cada teclado o mando es un jugador propio, en el orden en que pulsan un botón.
 CHECKING...	COMPROBANDO...
-COMING LATER	PRÓXIMAMENTE
 Caches and logs	Cachés y registros
 Caches cleared	Cachés vaciadas
 Can't read the disc	No se puede leer el disco
@@ -133,8 +136,24 @@ Caps Lock	Bloq Mayús
 Carry on copying	Seguir copiando
 Change disc...	Cambiar disco...
 Change profile	Cambiar de perfil
-Change the bottom	Cambiar la parte inferior
-Change the top	Cambiar la parte superior
+Bounce	Rebote
+Climb	Escalada
+Dig	Excavación
+Rocket	Cohete
+Sneak	Sigilo
+Speed	Velocidad
+Spin	Giro
+Teleport	Teletransporte
+Swap halves	Intercambiar mitades
+Take it off the seat first	Quítala antes del portal
+In use by {}	En uso por {}
+Untouched starter	Figura inicial sin tocar
+{} keeps its other half on its own.	{} se queda sola con su otra mitad.
+Create swapper	Crear swapper
+Confirm	Confirmar
+Previous	Anterior
+Next	Siguiente
+New: {}	Nueva: {}
 Change...	Cambiar...
 Changed	Cambiado
 Check at startup	Buscar al iniciar
@@ -151,6 +170,9 @@ Chinese	Chino
 Choose	Elegir
 Choose a figure for {}	Elige una figura para {}
 Include HD textures	Incluir texturas HD
+{} FPS	{} FPS
+{} of {} G	{} de {} G
+{} of {} unlocked	{} de {} desbloqueados
 {} with them, {} without.	{} con ellas, {} sin ellas.
 Settings: {} FPS · Resolution scale {} · {}	Ajustes: {} FPS · Escala de resolución {} · {}
 Choose a folder...	Elegir una carpeta...
@@ -168,17 +190,15 @@ Choose your {} disc image	Elige tu imagen de disco de {}
 Choose...	Elegir...
 Chrome	Cromado
 Circle	Círculo
-Clean up	Limpiar
 Clear all	Quitar todo
 Clear caches	Vaciar cachés
 Clear search and filters	Borrar búsqueda y filtros
 Clear the figures	Quitar las figuras
-Clearing caches frees {}.	Vaciar las cachés libera {}.
-Clearing caches frees {}; deleting saves and data frees {} more.	Vaciar las cachés libera {}; borrar partidas y datos libera {} más.
+Take off your Skylander	Quitar tu Skylander
 Click or turn the wheel	Haz clic o gira la rueda
 Click, then press a mouse button or turn the wheel (Escape cancels).	Haz clic y pulsa un botón del ratón o gira la rueda (Escape cancela).
-Click: put it on {}	Clic: ponerla en {}
-Click: sheet · drag to a seat	Clic: ficha · arrastra a un sitio
+Select: put it on {}	Seleccionar: ponerla en {}
+Select: sheet · drag to a seat	Seleccionar: ficha · arrastra a un sitio
 Close	Cerrar
 Code	Código
 Collection	Colección
@@ -224,6 +244,7 @@ Couldn't open the folder	No se pudo abrir la carpeta
 Couldn't put it back	No se pudo devolver
 Couldn't put the kit in place: {}	No se pudo colocar el kit: {}
 Couldn't put the new {} in place: {}	No se pudo colocar el nuevo {}: {}
+Couldn't put the new {} in place, and the old one is left as {}: {}	No se pudo colocar el nuevo {} y el anterior quedó como {}: {}
 Couldn't read the disc image. Check that it's complete.	No se pudo leer la imagen de disco. Comprueba que esté completa.
 Couldn't read this image	No se pudo leer esta imagen
 Couldn't remove the copy: {}	No se pudo eliminar la copia: {}
@@ -234,6 +255,13 @@ Couldn't restart: start Arkeyan Launcher again	No se pudo reiniciar: abre Arkeya
 Couldn't restore it: 	No se pudo restaurar: 
 Couldn't restore the backup: {}	No se pudo restaurar la copia: {}
 Couldn't save it: 	No se pudo guardar: 
+Gold bank	Banco de oro
+{} gold, kept in this collection, not on the toys	{} de oro, guardado en esta colección, no en los juguetes
+Amount	Cantidad
+Deposit	Depositar
+Withdraw	Retirar
+Couldn't move the gold: 	No se pudo mover el oro: 
+ · {} gold in the bank	 · {} de oro en el banco
 Couldn't save the download: {}	No se pudo guardar la descarga: {}
 Couldn't save the name	No se pudo guardar el nombre
 Couldn't save the report	No se pudo guardar el informe
@@ -247,6 +275,11 @@ Couldn't write to the game folder.	No se pudo escribir en la carpeta del juego.
 Create	Crear
 Create the profile	Crear el perfil
 Create the {} starter pack	Crear el pack inicial de {}
+No {} Skylanders yet	Aún no tienes Skylanders de {}
+Create starter pack	Crear el pack inicial
+The starter pack is in your collection	El pack inicial está en tu colección
+Already in your collection	Ya está en tu colección
+Couldn't create the starter pack	No se pudo crear el pack inicial
 Create {}	Crear {}
 Created {}	Creado: {}
 Creation Crystals	Cristales de Creación
@@ -256,6 +289,10 @@ Crystal Clear	Cristal transparente
 D-pad down	Cruceta abajo
 D-pad left	Cruceta izquierda
 D-pad right	Cruceta derecha
+Upper right paddle	Palanca trasera superior derecha
+Upper left paddle	Palanca trasera superior izquierda
+Lower right paddle	Palanca trasera inferior derecha
+Lower left paddle	Palanca trasera inferior izquierda
 D-pad up	Cruceta arriba
 Dark	Oscuridad
 Data folder	Carpeta de datos
@@ -265,15 +302,13 @@ Delete	Borrar
 Delete saves and data	Borrar partidas y datos
 Delete...	Borrar...
 Deleted figures are kept 30 days.	Las figuras borradas se guardan 30 días.
-Deleting saves and data frees {}.	Borrar partidas y datos libera {}.
-Designed by dorydev, made by mflr0, UI/UX by Gumelia.	Diseñado por dorydev, creado por mflr0, UI/UX por Gumelia.
+Designed by dorydev, made by mflr0 with help from Suolumi, UI/UX by Gumelia.	Diseñado por dorydev, creado por mflr0 con ayuda de Suolumi, UI/UX por Gumelia.
 Desktop shortcut	Acceso en Escritorio
 Desktop shortcuts	Accesos en Escritorio
 Details	Detalles
 Difficulty	Dificultad
 Disc	Disco
 Disc checked	Disco comprobado
-Disc image	Imagen de disco
 Disc not found	Disco no encontrado
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Duplica las texturas del juego desde tu disco. Unos {} de disco, unos minutos.
 Down	Abajo
@@ -285,7 +320,6 @@ Drag Arkeyan Launcher to Applications, replacing the old one.	Arrastra Arkeyan L
 Drift (vehicle)	Derrape (vehículo)
 Drop figure files or a folder on the window.	Suelta archivos de figuras o una carpeta en la ventana.
 Drop to 30 FPS when needed	Bajar a 30 FPS si hace falta
-Dump textures	Volcar texturas
 Duplicate	Duplicar
 Duplicated: 	Duplicado: 
 Each has its own Toy Box, saves, keys and achievements.	Cada uno tiene su Toy Box, partidas, teclas y logros.
@@ -298,6 +332,7 @@ Edit profile	Editar perfil
 Element	Elemento
 Empty	Vacío
 Empty: the toy's name	Vacío: el nombre del juguete
+Name in the lists	Nombre en las listas
 Eon's Elite	Eon's Elite
 Erase	Borrar
 Escape	Escape
@@ -334,8 +369,7 @@ Finishing	Terminando
 Fire	Fuego
 Flocked	Aterciopelado
 Folders	Carpetas
-For pack makers: saves the textures as DDS files.	Para creadores de packs: guarda las texturas como archivos DDS.
-For {}	Para {}
+Search toys	Buscar juguetes
 Forward side button	Botón lateral delantero
 Found	Encontrado
 Found, not answering	Encontrado, no responde
@@ -371,7 +405,6 @@ Width	Ancho
 Height	Alto
 {} or more	{} o más
 Game	Juego
-Game art comes from your own disc.	Los gráficos del juego salen de tu propio disco.
 Game data	Datos del juego
 Game data copies	Copias de datos del juego
 Game data damaged	Datos del juego dañados
@@ -380,6 +413,7 @@ Game data damaged: using the disc image.	Datos del juego dañados: se usa la ima
 Game data damaged: {}	Datos del juego dañados: {}
 Game files	Archivos del juego
 Game installed: press PLAY	Juego instalado: pulsa JUGAR
+{} is installed, but some movies or loading screens may show black. Reinstall it from its settings to try again.	{} está instalado, pero algunos vídeos o pantallas de carga pueden verse en negro. Reinstálalo desde sus ajustes para volver a intentarlo.
 Game kit not found. Put the skylanders-kit folder next to Arkeyan Launcher, then press Retry.	No se encontró el kit del juego. Pon la carpeta skylanders-kit junto a Arkeyan Launcher y pulsa Reintentar.
 Game language	Idioma del juego
 Game log	Registro del juego
@@ -392,6 +426,12 @@ Game voices	Voces del juego
 Gamepad	Mando
 Games	Juegos
 Games updated: {} of {}	Juegos actualizados: {} de {}
+Drop an .iso here, or choose the folder with your discs.	Suelta un .iso aquí o elige la carpeta de tus discos.
+Choose your discs	Elegir tus discos
+No game disc in that folder	No hay ningún disco de juego en esa carpeta
+Discs found: {}	Discos encontrados: {}
+All games are installed	Todos los juegos están instalados
+Games installed: {} of {}	Juegos instalados: {} de {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Juegos: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, partes de Xenia. Formato de figuras aprendido de Dolphin y RPCS3.
 Gentle	Suave
 Giants	Giants
@@ -400,14 +440,16 @@ GitHub says: {}	GitHub dice: {}
 Glow in the Dark	Brilla en la oscuridad
 Gold	Oro
 Greek	Griego
-Custom texture packs	Packs de texturas propios
 Use HD textures	Usar texturas HD
 HD textures ready	Texturas HD listas
 HD textures removed	Texturas HD eliminadas
 HD textures stopped	Texturas HD detenidas
 HID portals	Portales HID
 Hat	Sombrero
+Hats	Sombreros
+{}: {}	{}: {}
 Hero points	Puntos de héroe
+Heroic challenges	Desafíos heroicos
 Hidden achievement	Logro oculto
 Hide details	Ocultar detalles
 Higher scales need a dedicated graphics card.	Las escalas altas necesitan una tarjeta gráfica dedicada.
@@ -454,6 +496,10 @@ They are made when the game is installed.	Se crean al instalar el juego.
 It plays on {} without the launcher or the disc image, with the same saves and settings as the installed game. It never updates: to update it, export it again. Up to {}.	Funciona en {} sin el launcher ni la imagen de disco, con las mismas partidas y ajustes que el juego instalado. Nunca se actualiza: para actualizarlo, expórtalo de nuevo. Hasta {}.
 Item or adventure	Objeto
 Its evolved look	Su aspecto evolucionado
+Captured	Capturados
+Captured: it races in Racing	Capturado: corre en el modo Carreras
+Gearbits	Gearbits
+Drive it once in the game to edit its gearbits and upgrades.	Condúcelo una vez en el juego para editar sus gearbits y mejoras.
 Its name	Su nombre
 Jan	ene.
 Japanese	Japonés
@@ -474,8 +520,7 @@ Last played	Última partida
 Last played: {}	Última partida: {}
 Later	Más tarde
 Later games	Juegos futuros
-Launcher	Launcher
-Launcher settings	Ajustes del launcher
+Show all figures	Mostrar todas las figuras
 Left	Izquierda
 Left Alt	Alt izquierda
 Left Ctrl	Ctrl izquierda
@@ -485,7 +530,6 @@ Left click: attack 1. Right click: attack 2. The game keeps the pointer.	Clic iz
 Legendary	Legendario
 Level in {}	Nivel en {}
 Level {}	Nivel {}
-Library	Biblioteca
 Licenses	Licencias
 Life	Vida
 Light	Luz
@@ -506,7 +550,6 @@ Magic item	Objeto
 Making the HD textures	Creando las texturas HD
 Making the HD textures. You can keep using the launcher; the game waits.	Creando las texturas HD. Puedes seguir usando el launcher; el juego espera.
 Manage	Gestionar
-Manage profiles	Gestionar perfiles
 Mar	mar.
 Mark as not in use	Marcar como no usada
 Mark as not in use · {}	Marcar como no usada · {}
@@ -533,10 +576,8 @@ My Team	Mi equipo
 Name	Nombre
 Name (optional)	Nombre (opcional)
 Name this toy	Pon nombre a este juguete
-Name, element, game, level...	Nombre, elemento, juego, nivel...
 Named: shown at the next start	Con nombre: se muestra en el próximo inicio
-Native PC ports	Versiones nativas para PC
-Native PC ports of Skylanders. No game code or art: it comes from your disc.	Versiones nativas para PC de Skylanders. Sin código ni gráficos del juego: salen de tu disco.
+Native ports of Skylanders. No game code or art: it comes from your disc.	Versiones nativas de Skylanders. Sin código ni gráficos del juego: salen de tu disco.
 Needs newer game tools: reinstall the game to get them.	Necesita herramientas del juego más nuevas: reinstala el juego para obtenerlas.
 Needs your disc	Necesita tu disco
 Never	Nunca
@@ -554,8 +595,6 @@ No game this launcher knows	Ningún juego que este launcher conozca
 No gamepad connected.	Ningún mando conectado.
 No hat	Sin sombrero
 No notes were published with this version.	No se publicaron notas con esta versión.
-No other bottom to take.	No hay otra parte inferior que tomar.
-No other top to take.	No hay otra parte superior que tomar.
 No portal found: the game will wait for one.	No se encontró ningún portal: el juego esperará uno.
 No portal found: using the virtual portal.	No se encontró ningún portal: se usa el portal virtual.
 No saves or figures yet.	Aún no hay partidas ni figuras.
@@ -576,8 +615,9 @@ Not enough free space: about 6 GB needed.	No hay espacio libre suficiente: hacen
 Not enough space: {} needed, {} free.	No hay espacio suficiente: hacen falta {}, hay {} libres.
 Not for this game	Otro juego
 Not for {}	No es para {}
+Not on the portal	No está en el portal
+On the portal for	En el portal para
 Not in the catalog. Name one to show it.	No está en el catálogo. Ponle nombre para mostrarlo.
-Not installed yet	Aún no instalado
 Not needed: the game plays from its copied data.	No hace falta: el juego funciona con sus datos copiados.
 Not now	Ahora no
 Not played yet	Aún sin jugar
@@ -595,7 +635,6 @@ Older folders	Carpetas antiguas
 On	En uso
 On its own	Por sí sola
 On the portal	En el portal
-On the portal for	En el portal para
 On the portal in {}: read-only	En el portal en {}: solo lectura
 On the wheel	En la rueda
 On the wheel: {}	En la rueda: {}
@@ -607,23 +646,23 @@ Open logs folder	Abrir carpeta de registros
 Open the Toy Box	Abrir la Toy Box
 Open the folder	Abrir la carpeta
 Opening the disc image	Abriendo la imagen de disco
-Opens a new issue on GitHub	Abre una nueva incidencia en GitHub
 Opens the Toy Box when the game asks for a figure.	Abre la Toy Box cuando el juego pide una figura.
-Or drop your .iso on this window. It stays on this computer.	O suelta tu .iso en esta ventana. Se queda en este ordenador.
+Keep a copy of real toys	Guardar una copia de las figuras reales
+Play each toy later without it, and change its stats in the Toy Box.	Juega después con cada figura sin ella y cambia sus estadísticas en la Toy Box.
+A copy of your real toy. Changes here go to the toy the next time it is placed.	Una copia de tu figura real. Los cambios de aquí pasan a la figura la próxima vez que la pongas.
+Or drop your .iso on this window. It stays on this device.	O suelta tu .iso en esta ventana. Se queda en este dispositivo.
 Original resolution	Resolución original
 Other	Otro
 Other files in the figures folder stay.	Los demás archivos de la carpeta de figuras se quedan.
 Other seat	Otro sitio
 Performance	Rendimiento
 PLAY	JUGAR
-PLAY WITH	JUGAR CON
 Pages	Páginas
 Pause	Pausa
 Pick a figure.	Elige una figura.
 Pick one below	Elige una abajo
 Picture	Imagen
 Play	Jugar
-Play time: {}	Tiempo de juego: {}
 {}/{} achievements	{}/{} logros
 In the launcher	En el launcher
 Discord	Discord
@@ -693,7 +732,6 @@ Repair builds the game again from your disc.	Reparar vuelve a crear el juego des
 Repair downloads the game tools again.	Reparar vuelve a descargar las herramientas del juego.
 Repair needs the disc of {}	Reparar necesita el disco de {}
 Repair the copy	Reparar la copia
-Replaces the game's textures with your pack.	Sustituye las texturas del juego por tu pack.
 Report	Informar
 Report a bug	Informar de un error
 Report a problem	Informar de un problema
@@ -704,6 +742,7 @@ Reset	Restablecer
 Reset to new	Restablecer a nueva
 Reset to new...	Restablecer a nueva...
 Reset {} to new? Level, gold and upgrades are lost.	¿Restablecer {} a nueva? Se pierden nivel, oro y mejoras.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	¿Restablecer {} a nueva? Se pierden creación, nombre, nivel, oro y mejoras: se vuelve a crear en el juego.
 Resolution scale	Escala de resolución
 Restart now	Reiniciar ahora
 Restore	Restaurar
@@ -725,10 +764,7 @@ Same	Igual
 Same as text	Igual que el texto
 Save	Guardar
 Save as...	Guardar como...
-Save backups	Copias de partidas
-Save to Desktop	Guardar en el Escritorio
 Saved	Guardado
-Saved gamepad (not connected)	Mando guardado (no conectado)
 Saves	Partidas
 Saves and data deleted	Partidas y datos borrados
 Saves restored from {}	Partidas restauradas desde {}
@@ -763,6 +799,11 @@ Skylanders, Spyro and Activision are trademarks of Activision Publishing, Inc. T
 Some figures are marked as in use, but their game is not running.	Algunas figuras están marcadas como en uso, pero su juego no está en ejecución.
 Something went wrong while {}.	Algo falló al {}.
 Sort: {}	Orden: {}
+Sort by	Ordenar por
+Show only	Mostrar solo
+Category	Categoría
+Minis	Minis
+Sort and filter	Ordenar y filtrar
 Space	Espacio
 Speakers	Altavoces
 Special Power / Back	Poder especial / Atrás
@@ -776,7 +817,6 @@ Stopping keeps the files already copied.	Al detener se conservan los archivos ya
 Stopping...	Deteniendo...
 Strong	Fuerte
 SuperChargers	SuperChargers
-Support	Ayuda
 Swap Force bottoms	Swap Force (abajo)
 Swap Force tops	Swap Force (arriba)
 Swapper	Swapper
@@ -789,7 +829,6 @@ Test	Probar
 Test the portal	Probar el portal
 Testing...	Probando...
 Texture filtering	Filtrado de texturas
-Custom packs folder	Carpeta de packs propios
 That's a folder: choose the disc image (.iso).	Eso es una carpeta: elige la imagen de disco (.iso).
 The 3D scene at the console's size.	La escena 3D al tamaño de la consola.
 The HD textures stopped before they were made.	Las texturas HD se detuvieron antes de crearse.
@@ -814,10 +853,11 @@ The figure can't be read. Reopen it before saving.	No se puede leer la figura. �
 The figure was kept, but its seat couldn't be restored.	La figura se conservó, pero no se pudo restaurar su sitio.
 The figures on the portal when the game starts	Las figuras en el portal al iniciar el juego
 The file stays where it is.	El archivo se queda donde está.
-The frame rate in a corner of the game (F3 in game).	Los fotogramas por segundo en una esquina del juego (F3 en el juego).
+The frame rate in a corner of the game ({} in game).	Los fotogramas por segundo en una esquina del juego ({} en el juego).
 The game ({}) wasn't found next to Arkeyan Launcher.\n\nPut it in the same folder.	No se encontró el juego ({}) junto a Arkeyan Launcher.\n\nPonlo en la misma carpeta.
 The game didn't finish the portal test.	El juego no terminó la prueba del portal.
 The game in one file: it plays without the launcher or the disc image.	El juego en un solo archivo: funciona sin el launcher ni la imagen de disco.
+The game in one folder: it plays without the launcher or the disc image.	El juego en una sola carpeta: funciona sin el launcher ni la imagen de disco.
 The game is running: quit it first.	El juego está en ejecución: ciérralo primero.
 The game is running: quit it to restore a backup.	El juego está en ejecución: ciérralo para restaurar una copia.
 The game is running: use its Toy Box	El juego está en ejecución: usa su Toy Box
@@ -828,7 +868,7 @@ The game tools are incomplete.	Las herramientas del juego están incompletas.
 The game tools are missing a file: {}	A las herramientas del juego les falta un archivo: {}
 The game tools are repaired	Herramientas del juego reparadas
 The game uses the disc image instead.	El juego usa la imagen de disco en su lugar.
-The game's volume (F3 in game).	El volumen del juego (F3 en el juego).
+The game's volume ({} in game).	El volumen del juego ({} en el juego).
 The install stops and can resume later.	La instalación se detiene y se puede reanudar después.
 The installer couldn't start.	No se pudo iniciar el instalador.
 The installer stopped before the game was built.	El instalador se detuvo antes de crear el juego.
@@ -840,7 +880,11 @@ The portal can't be opened: using the virtual portal.	No se puede abrir el porta
 The portal test took too long and was stopped.	La prueba del portal tardó demasiado y se detuvo.
 The release {} has no {}	La versión {} no tiene {}
 The test failed	Falló la prueba
-The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	Las voces de las trampas: las reproduce un portal de Trampanio; si no, el ordenador (F3 en el juego).
+The traps' voices: a Traptanium portal plays them, else the device ({} in game).	Las voces de las trampas: las reproduce un portal de Trampanio; si no, el dispositivo ({} en el juego).
+Portal sound output	Salida del sonido del portal
+Where the device plays the traps' voices, such as a controller's speaker.	Dónde reproduce el dispositivo las voces de las trampas, como el altavoz de un mando.
+Game sound	Sonido del juego
+{} (not connected)	{} (no conectado)
 The trash is empty.	La papelera está vacía.
 The update failed: {}	Falló la actualización: {}
 The wheel is full: take a figure off it first	La rueda está llena: quita antes una figura
@@ -861,11 +905,12 @@ Tidy the starters	Limpiar las figuras en blanco
 Tidy · {}	Limpiar · {}
 Today {}	Hoy {}
 Top: {} · Bottom: {}	Arriba: {} · Abajo: {}
+Top	Arriba
+Bottom	Abajo
 Total	Total
 Touchpad	Panel táctil
 Toy	Juguete
 Toy Box	Toy Box
-Toy Box keys	Teclas de la Toy Box
 Toy type {}	Tipo de juguete {}
 Translating the game code	Traduciendo el código del juego
 Translating the shaders	Traduciendo los shaders
@@ -884,7 +929,7 @@ Each game's menu theme, on its page.	El tema del menú de cada juego, en su pág
 Type	Tipo
 Ultra Performance	Ultra rendimiento
 Frame generation	Generación de fotogramas
-Doubles the frames shown; a little more input delay (F3 in game).	Duplica los fotogramas mostrados; algo más de retraso de entrada (F3 en el juego).
+Doubles the frames shown; a little more input delay ({} in game).	Duplica los fotogramas mostrados; algo más de retraso de entrada ({} en el juego).
 UPDATE	ACTUALIZAR
 UPDATING THE GAME	ACTUALIZANDO EL JUEGO
 UPDATING...	ACTUALIZANDO...
@@ -907,7 +952,11 @@ Update available: {}	Actualización disponible: {}
 Update failed	Falló la actualización
 Update now	Actualizar ahora
 Updates	Actualizaciones
-Updates {} games, one after the other	Actualiza {} juegos, uno tras otro
+Updates {} games at once	Actualiza {} juegos a la vez
+Updates {} games, two at a time	Actualiza {} juegos, de dos en dos
+Waiting for another game to finish	Esperando a que termine otro juego
+Update every game at once	Actualizar todos los juegos a la vez
+Else two at a time. More at once can slow the device down.	Si no, de dos en dos. Más a la vez puede ralentizar el dispositivo.
 Updating	Actualizando
 Upgrades	Mejoras
 Use / Talk	Usar / Hablar
@@ -932,6 +981,9 @@ Virtual portal	Portal virtual
 Virtual portal chosen.	Portal virtual elegido.
 Volume	Volumen
 Wait for the HD textures to finish	Espera a que terminen las texturas HD
+Wait for the game tools to be repaired	Espera a que se reparen las herramientas del juego
+Wait for Arkeyan Launcher's update to finish	Espera a que termine la actualización de Arkeyan Launcher
+Wait for the game tools to finish downloading	Espera a que terminen de descargarse las herramientas del juego
 Wait for the copy to finish	Espera a que termine la copia
 Wait for the export to finish	Espera a que termine la exportación
 Wait for the game to finish.	Espera a que termine el juego.
@@ -939,7 +991,7 @@ Wait for the installation to finish	Espera a que termine la instalación
 Water	Agua
 Welcome, {}	Te damos la bienvenida, {}
 What goes	Qué se quita
-What it wears in the game	Lo que lleva en el juego
+As {} gives one	Como lo da {}
 What's new	Novedades
 What's new in {}	Novedades de {}
 Wheel down	Rueda abajo
@@ -955,7 +1007,7 @@ Works in {}	Funciona en {}
 Wrong disc	Disco equivocado
 Xbox One / Series	Xbox One / Series
 Xbox portal	Portal de Xbox
-YOUR GAMES	TUS JUEGOS
+Your games	Tus juegos
 Yesterday {}	Ayer {}
 You can set up your portal while you wait.	Puedes configurar tu portal mientras esperas.
 Your disc images are never touched.	Tus imágenes de disco nunca se tocan.
@@ -967,7 +1019,6 @@ about {0} h {1:02} min left	faltan unos {0} h {1:02} min
 about {} min left	faltan unos {} min
 and {} more	y {} más
 another game (title ID {:08X})	otro juego (ID de título {:08X})
-bottom	parte inferior
 choose a folder outside the installed game	elige una carpeta fuera del juego instalado
 couldn't copy the game: {}	no se pudo copiar el juego: {}
 couldn't open the disc image	no se pudo abrir la imagen de disco
@@ -990,6 +1041,8 @@ no hat	sin sombrero
 nothing yet	nada aún
 only what {} reads	solo lo que lee {}
 owned x{}	tienes x{}
+owned	tienes
+not owned	no lo tienes
 plays as {0} in {1}	se juega como {0} en {1}
 plays as {}	se juega como {}
 portal	portal
@@ -998,7 +1051,6 @@ the copy can't be read back: {}	no se puede volver a leer la copia: {}
 the installed game is missing: install it again	falta el juego instalado: instálalo de nuevo
 tidied	limpiado
 today	hoy
-top	parte superior
 yesterday	ayer
 {0} is missing a file: {1}	A {0} le falta un archivo: {1}
 {0} {1} {2}	{0} {1} {2}
@@ -1006,7 +1058,7 @@ yesterday	ayer
 {} GB	{} GB
 {} KB	{} KB
 {} MB	{} MB
-{} XP · {}	{} PX · {}
+{} XP	{} PX
 {} Xbox, PlayStation and Switch pads are compatible.	{} Los mandos de Xbox, PlayStation y Switch son compatibles.
 {} accepts this portal.	{} acepta este portal.
 {} already plays from its copied game data	{} ya funciona con sus datos de juego copiados
@@ -1025,10 +1077,10 @@ yesterday	ayer
 {} figures moved to the trash	{} figuras movidas a la papelera
 {} files	{} archivos
 {} freed.	{} liberados.
-{} gamepads connected.	{} mandos conectados.
+{} gamepads connected: {}.	{} mandos conectados: {}.
 {} gold	{} de oro
 {} h {:02} min	{} h {:02} min
-{} has no {} for this computer	{} no tiene {} para este ordenador
+{} has no {} for this device	{} no tiene {} para este dispositivo
 {} is a disc image: it stays.	{} es una imagen de disco: se queda.
 {} is a link: it stays.	{} es un enlace: se queda.
 {} is busy: try again when it is done	{} está ocupado: inténtalo cuando termine
@@ -1042,26 +1094,24 @@ yesterday	ayer
 {} keep no level or gold.	{}: sin nivel ni oro.
 {} min	{} min
 {} of {}	{} de {}
-{} of {} unlocked · {} of {} G	{} de {} desbloqueados · {} de {} G
 {} points outside its GitHub release, so it wasn't installed	{} apunta fuera de su versión de GitHub, así que no se instaló
 {} rejects this portal: {}.	{} rechaza este portal: {}.
 {} settings	Ajustes de {}
 {} stopped unexpectedly (exit code {}).\n\nPress Report to save a report file with the log and where the game stopped.	{} se detuvo de forma inesperada (código de salida {}).\n\nPulsa Informar para guardar un archivo de informe con el registro y el punto donde se detuvo el juego.
-{} to level {}	{} al nivel {}
+{} XP to level {}	{} PX para el nivel {}
 {} warns about this portal: {}.	{} avisa de este portal: {}.
 {} x {} for the 3D scene	{} x {} para la escena 3D
 {} · Evolved	{} · Evolucionado
 {} · empty	{} · vacío
 {} · type {} · variant {:04X}	{} · tipo {} · variante {:04X}
 {} · {}	{} · {}
-{} · {} played	{} · {} de juego
-{} · {} · {} upgrades	{} · {} · {} mejoras
+last played in {}: {}	última partida en {}: {}
+never played in a game	nunca jugado en un juego
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{}%
 {}'s Toy Box, saves and keys go to the profiles' trash.	La Toy Box, las partidas y las teclas de {} van a la papelera de perfiles.
 {}: game data copied	{}: datos del juego copiados
-{}: pick the new {}	{}: elige la nueva {}
 {}: {} ({} of {})	{}: {} ({} de {})
 {}: {} freed	{}: {} liberados
 {}: {} taken off	{}: se quitó {}
@@ -1074,10 +1124,17 @@ Item	Objeto
 P{}	J{}
 Unreadable	Ilegible
 Ready to create	Listo para crear
-Virtual	Virtual
+Signature	Firma
+factory	de fábrica
+none (a real game would refuse it)	ninguna (un juego real lo rechazaría)
 Shield {}	Escudo {}
 Weapon {}	Arma {}
 Level {} ({})	Nivel {} ({})
+Giant	Giant
+Trap Master	Maestro de Trampas
+SuperCharger	SuperCharger
+Sensei	Sensei
+Mini	Mini
 {} figure	{} figura
 {} figures	{} figuras
 Knight	Caballero
@@ -1105,7 +1162,6 @@ Real figure · on the portal	Figura real · en el portal
 Start a game first	Inicia primero un juego
 The Toy Box in its own window, to keep beside the game	La Toy Box en su propia ventana, junto al juego
 The other seats: in the Toy Box window	Los otros sitios: en la ventana de la Toy Box
-The Toy Box window opens each time you play	La ventana de la Toy Box se abre cada vez que juegas
 The game cannot read this figure there	El juego no puede leer esta figura ahí
 The game did not find this figure	El juego no encontró esta figura
 The game has no virtual portal now	El juego no tiene portal virtual ahora
@@ -1191,9 +1247,6 @@ The disc image of {} is damaged	La imagen de disco de {} está dañada
 Reset to defaults	Restablecer valores
 Hold to reset every key of this game.	Mantén pulsado para restablecer todas las teclas de este juego.
 Hold to reset every button of this game.	Mantén pulsado para restablecer todos los botones de este juego.
-Use the global setting	Usar el ajuste global
-Use the default	Usar el predeterminado
-Dimmed values follow Launcher settings.	Los valores atenuados siguen los Ajustes del launcher.
 Games use these unless their own settings change them.	Los juegos usan estos salvo que sus propios ajustes los cambien.
 Buttons	Botones
 Stats / Info	Estadísticas / Info
@@ -1202,9 +1255,9 @@ Stats / Info	Estadísticas / Info
 Swap wheel	Rueda de cambio
 Game menu	Menú del juego
 Hold to open the swap wheel.	Mantén pulsado para abrir la rueda de cambio.
-Press a button (Escape cancels).	Pulsa un botón (Escape cancela).
-Press two buttons in order (Escape cancels).	Pulsa dos botones en orden (Escape cancela).
-Press the second button (Escape cancels).	Pulsa el segundo botón (Escape cancela).
+Press a button, or wait to cancel.	Pulsa un botón, o espera para cancelar.
+Press two buttons in order, or wait to cancel.	Pulsa dos botones en orden, o espera para cancelar.
+Press the second button, or wait to cancel.	Pulsa el segundo botón, o espera para cancelar.
 This button is used by another action	Otra acción usa este botón
 Hold to reset the controller buttons for all games.	Mantén pulsado para restablecer los botones de todos los juegos.
 Toy Box in the game: {}, or {} on a controller.	Toy Box en el juego: {}, o {} en un mando.
@@ -1250,3 +1303,346 @@ Swap players?	¿Intercambiar jugadores?
 Swap	Intercambiar
 {} goes on {}, and {} on {}.	{} va a {} y {} a {}.
 Players swapped	Jugadores intercambiados
+
+# Online
+Couldn't read your picture; choose it again in your profile.	No se pudo leer tu imagen; vuelve a elegirla en tu perfil.
+Couldn't read your saves; check that their folder is accessible.	No se pudieron leer tus partidas; comprueba el acceso a su carpeta.
+Couldn't restore the session's saves or figures; check the data folder and restart.	No se pudieron recuperar las partidas o figuras de la sesión; revisa la carpeta de datos y reinicia.
+Couldn't start the online game; check your game installation and try again.	No se pudo iniciar la partida en línea; revisa la instalación del juego e inténtalo de nuevo.
+Host	Crear partida
+Join	Unirse
+Leave	Salir
+Online	En línea
+Online room	Sala en línea
+Online with {}	En línea con {}
+Online · {}	En línea · {}
+A player couldn't join: {}	Un jugador no pudo unirse: {}
+Both choose the same game, then try again.	Elegid ambos el mismo juego y volved a intentarlo.
+Both update the launcher in Settings, then try again.	Actualizad ambos el lanzador en Ajustes y volved a intentarlo.
+Change it only if another program uses it.	Cámbialo solo si otro programa lo usa.
+Check that you both have the same game, disc and launcher.	Comprobad que tenéis el mismo juego, disco y lanzador.
+Check that your friend's room is open: they pressed HOST A ROOM.	Comprueba que la sala de tu amigo está abierta: ha pulsado CREAR SALA.
+Choose figures	Elegir figuras
+Choose your figures and press I'm ready. Your friend starts the game.	Elige tus figuras y pulsa "Estoy listo". Tu amigo inicia el juego.
+Connection	Conexión
+{} ms round trip · input delay 1 frame	{} ms de ida y vuelta · retardo de entrada de 1 fotograma
+{} ms round trip · input delay {} frames	{} ms de ida y vuelta · retardo de entrada de {} fotogramas
+Cross-platform sessions	Partidas entre sistemas
+Details for your router	Detalles para tu rúter
+Everyone is ready: press Start.	Todos listos: pulsa Iniciar.
+Everyone is ready: the host starts.	Todos listos: el anfitrión inicia el juego.
+Get ready	Prepararse
+Get ready and start	Prepararse e iniciar
+Go to the game's page	Ir a la página del juego
+Player 1 · Host	Jugador 1 · Anfitrión
+Player 2 · Guest	Jugador 2 · Invitado
+HOST A ROOM	CREAR SALA
+Hide	Ocultar
+How PLAY starts the game	Cómo JUGAR inicia el juego
+How it works	Cómo funciona
+How to fix it	Cómo solucionarlo
+I'm ready	Estoy listo
+Invite your friend	Invita a tu amigo
+JOIN A ROOM	UNIRSE A UNA SALA
+Lets friends outside your home in. Most routers allow it.	Deja entrar a amigos que están fuera de tu casa. La mayoría de los rúteres lo permiten.
+No figures on the portal yet	Aún no hay figuras en el portal
+Not in the same home? Their router may block it: their room shows them how to fix it.	¿No estáis en la misma casa? Puede que su rúter bloquee la conexión: su sala le indica cómo solucionarlo.
+Not ready	No listo
+On the game's page, in place of PLAY.	En la página del juego, en lugar de JUGAR.
+On your portal	En tu portal
+On their portal	En su portal
+Online play needs the same edition of the disc on both devices, for example both USA.	Para jugar en línea, los dos dispositivos necesitan la misma edición del disco, por ejemplo USA en ambos.
+Open my router automatically	Abrir mi rúter automáticamente
+Open my router automatically asks your router with UPnP or NAT-PMP.	"Abrir mi rúter automáticamente" envía una solicitud a tu rúter mediante UPnP o NAT-PMP.
+Open or join a room again to play.	Vuelve a abrir una sala o a unirte a una para jugar.
+Open the Online tab	Abrir la pestaña En línea
+Paste it below	Pégalo abajo
+Play with a friend on another system. Not tested yet: both must turn it on.	Juega con un amigo en otro sistema. Aún sin probar: ambos debéis activarlo.
+Play with a friend over the internet, each on your own device.	Juega con un amigo por internet, cada uno en su dispositivo.
+Playing between systems isn't tested yet. To try it, both turn on Cross-platform sessions in the game's Online tab.	El juego entre sistemas aún no se ha probado. Para probarlo, activad ambos "Partidas entre sistemas" en la pestaña En línea del juego.
+Press HOST A ROOM	Pulsa CREAR SALA
+Press I'm ready when your figures are set.	Pulsa "Estoy listo" cuando tus figuras estén colocadas.
+Press JOIN A ROOM	Pulsa UNIRSE A UNA SALA
+Sending your save to {}...	Enviando tu partida a {}...
+Show	Mostrar
+Solo	Solo
+Someone else is already in it: a room is for two players.	Ya hay alguien más dentro: una sala es para dos jugadores.
+Something needs fixing	Hay algo que solucionar
+The connection failed	La conexión falló
+The connection was lost	Se perdió la conexión
+The one with the older version updates the game on its page, then you try again.	Quien tenga la versión antigua actualiza el juego en su página y después volvéis a intentarlo.
+The room couldn't open	No se pudo abrir la sala
+The room is closed	La sala está cerrada
+This port is already in use	Este puerto ya está en uso
+This room is full	Esta sala está llena
+Try again	Reintentar
+Try again. If it keeps failing, both restart the launcher.	Volved a intentarlo. Si sigue fallando, reiniciad ambos el lanzador.
+Waiting for player 2	Esperando al jugador 2
+Waiting for player 2 to join.	Esperando a que se una el jugador 2.
+Waiting for {} to be ready.	Esperando a que {} esté listo.
+The connection with {} is very slow right now.	La conexión con {} es muy lenta ahora mismo.
+You both choose your figures and press I'm ready. Then you press Start.	Ambos elegís vuestras figuras y pulsáis "Estoy listo". Después tú pulsas Iniciar.
+You both need this game with the same disc edition, and the same launcher version.	Ambos necesitáis este juego con la misma edición del disco y la misma versión del lanzador.
+You chose different games	Habéis elegido juegos distintos
+You play on different systems	Jugáis en sistemas distintos
+You play on this device. To play with a friend over the internet, choose Host to open a room for them, or Join to enter theirs.	Juegas en este dispositivo. Para jugar con un amigo por internet, elige Crear partida para abrirle una sala, o Unirse para entrar en la suya.
+You: {}	Tú: {}
+Your discs aren't the same edition	Vuestros discos son de ediciones distintas
+Your friend joins	Tu amigo se une
+Your friend left the room	Tu amigo salió de la sala
+Your friend stopped answering. Check both internet connections, then try again.	Tu amigo dejó de responder. Comprobad ambas conexiones a internet y volved a intentarlo.
+Your friend's room	La sala de tu amigo
+Your friend's room didn't answer	La sala de tu amigo no respondió
+Your friend: {}	Tu amigo: {}
+Your game versions differ	Vuestras versiones del juego son distintas
+Your games don't match	Vuestros juegos no coinciden
+Your launchers aren't the same version	Vuestros lanzadores tienen versiones distintas
+Your router lets friends in from anywhere.	Tu rúter deja entrar a amigos desde cualquier lugar.
+Slow	Lenta
+Port	Puerto
+Start	Iniciar
+The connection failed; open or join a room again.	La conexión falló; vuelve a abrir una sala o únete de nuevo.
+The other player left; open or join a room again.	El otro jugador se fue; vuelve a abrir una sala o únete de nuevo.
+The other player stopped answering; check your connection and reconnect.	El otro jugador dejó de responder; revisa tu conexión y vuelve a conectarte.
+This port is busy; choose another port.	Este puerto está ocupado; elige otro puerto.
+This room is full; ask the host to open another room.	Esta sala está llena; pide al anfitrión que abra otra.
+You chose different games; choose the same game.	Habéis elegido juegos distintos; elegid el mismo juego.
+Your disc editions differ; use the same disc edition.	Vuestras ediciones del disco son distintas; usad la misma edición.
+Your game versions differ; update both games.	Vuestras versiones del juego son distintas; actualizad ambos juegos.
+Your games don't match; check both games and launchers.	Vuestros juegos no coinciden; revisad ambos juegos y lanzadores.
+Your launcher versions differ; update both launchers.	Vuestras versiones del lanzador son distintas; actualizad ambos lanzadores.
+Your room	Tu sala
+Your rooms aren't compatible; update both launchers.	Vuestras salas no son compatibles; actualizad ambos lanzadores.
+Your saves exceed 64 MB; remove unused saves first.	Tus partidas superan los 64 MB; borra primero las que no uses.
+Your saves hold more than 256 files; remove unused saves first.	Tus partidas tienen más de 256 archivos; borra primero las que no uses.
+Your systems differ; both players must allow cross-platform sessions.	Vuestros sistemas son distintos; ambos debéis permitir partidas entre sistemas.
+Your game: {} FPS	Tu juego: {} FPS
+Your game: {} FPS · text and voices in {}	Tu juego: {} FPS · textos y voces en {}
+Your game: {} FPS · text in {}, voices in {}	Tu juego: {} FPS · textos en {}, voces en {}
+This port isn't valid; choose a number from 1 to 65535.	Este puerto no es válido; elige un número del 1 al 65535.
+The games lost sync; reopen the room and try again	Los juegos perdieron la sincronización; vuelve a abrir la sala e inténtalo de nuevo
+Your frame rates differ; choose the same frame rate	Vuestras tasas de fotogramas difieren; elegid la misma
+The portal figures didn't match; choose your figures again in Collection	Las figuras del portal no coinciden; vuelve a elegir tus figuras en Colección
+The online session ended unexpectedly; reopen the room and try again	La partida en línea terminó de forma inesperada; vuelve a abrir la sala e inténtalo de nuevo
+Another program uses it. Choose another port in the Online tab, for example 47641, and send your friend the new room code.	Otro programa lo usa. Elige otro puerto en la pestaña En línea, por ejemplo 47641, y envía a tu amigo el nuevo código de sala.
+Their room code may have changed: ask them to copy it again.	Puede que el código de sala haya cambiado: pídele que lo copie de nuevo.
+Get the room code	Obtener el código de sala
+Getting your room code...	Obteniendo tu código de sala...
+Paste your friend's room code first.	Pega primero el código de sala de tu amigo.
+Room code	Código de sala
+Paste	Pegar
+New code	Nuevo código
+Room code copied. Paste it in a message to your friend.	Código de sala copiado. Pégalo en un mensaje para tu amigo.
+Send your friend this room code:	Envía a tu amigo este código de sala:
+The host didn't answer; check the room code and ask them to open the room.	El anfitrión no respondió; comprueba el código de sala y pídele que abra la sala.
+They choose Join in this tab, paste your room code, then press JOIN A ROOM.	Elige Unirse en esta pestaña, pega tu código de sala y pulsa UNIRSE A UNA SALA.
+This room code isn't right	Este código de sala no es correcto
+This room code isn't valid; ask your friend to copy it again.	Este código de sala no es válido; pide a tu amigo que lo copie de nuevo.
+Your internet provider shares your address with other homes, so a friend elsewhere can't reach you this way.	Tu proveedor de internet comparte tu dirección con otros hogares, así que un amigo de fuera no puede llegar a ti de esta forma.
+Your router didn't let your friend in by itself, so a friend elsewhere can't join over the internet yet.	Tu rúter no dejó entrar a tu amigo por sí solo, así que un amigo de fuera aún no puede unirse por internet.
+Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 too.	Tu rúter no se abrió, así que este código usa IPv6. Funciona si el internet de tu amigo también tiene IPv6.
+Your router isn't opened automatically: to join over the internet, a friend elsewhere needs the port opened.	Tu rúter no se abre automáticamente: para unirse por internet, un amigo de fuera necesita que el puerto esté abierto.
+{} (you)	{} (tú)
+A room code is needed	Hace falta un código de sala
+An address alone can't open a room any more: ask your friend for the room code.	Una dirección sola ya no abre una sala: pide a tu amigo el código de sala.
+Copy the whole room code from your friend's room: letters and digits in groups of four.	Copia el código completo de la sala de tu amigo: letras y números en grupos de cuatro.
+In the room, copy your room code and send it to them by message.	En la sala, copia tu código y envíaselo a tu amigo por mensaje.
+Paste the whole code in Room code.	Pega el código completo en Código de sala.
+The whole code your friend sent you.	El código completo que te ha enviado tu amigo.
+This room code is wrong or old: ask your friend to copy it again.	Este código de sala es incorrecto o antiguo: pide a tu amigo que lo copie de nuevo.
+Wrong room code	Código de sala incorrecto
+Your friend opens a room and sends you its code.	Tu amigo abre una sala y te envía su código.
+Your game stopped during the session. Play together again from where you saved.	Tu juego se detuvo durante la sesión. Volved a jugar juntos desde donde guardasteis.
+{}'s device played this game at about {} FPS: the session will go at that pace.	El dispositivo de {} jugó a este juego a unos {} FPS: la sesión irá a ese ritmo.
+This connection is very slow: the game will be slow to answer your buttons.	Esta conexión es muy lenta: el juego responderá despacio a tus botones.
+Your device played this game at about {} FPS: the session will go at that pace.	Tu dispositivo jugó a este juego a unos {} FPS: la sesión irá a ese ritmo.
+Perfect	Perfecta
+Playable	Jugable
+Very slow	Muy lenta
+Testing the connection with your friend...	Probando la conexión con tu amigo...
+The round trip varies by {} ms: the input delay grows to absorb it.	El tiempo de ida y vuelta varía {} ms: el retraso de los controles crece para absorberlo.
+
+If your router refuses, open (forward) port {} for UDP to this device in your router's settings.	Si tu rúter lo rechaza, abre (redirige) el puerto {} para UDP hacia este dispositivo en los ajustes de tu rúter.
+Open port {} (UDP) to this device in your router's settings: search the web for your router's name and "port forwarding".	Abre el puerto {} (UDP) hacia este dispositivo en los ajustes de tu rúter: busca en la web el nombre de tu rúter y "redirección de puertos".
+The room uses port {}, for UDP.	La sala usa el puerto {}, para UDP.
+Trying to reach your friend's room...	Intentando conectar con la sala de tu amigo...
+
+from your home	desde tu casa
+over the internet	por internet
+over Radmin VPN	por Radmin VPN
+over Hamachi	por Hamachi
+over Tailscale	por Tailscale
+over ZeroTier	por ZeroTier
+over a virtual network	por una red virtual
+{} or {}	{} o {}
+{}, {}	{}, {}
+Your friend can join {}.	Tu amigo puede unirse {}.
+A shared virtual network is added to your room code automatically.	Una red virtual compartida se añade automáticamente al código de la sala.
+The room code holds your addresses. Share it only with your friend.	El código de la sala contiene tus direcciones. Compártelo solo con tu amigo.
+One room code works at home, over the internet or on your shared virtual network.	Un solo código funciona en casa, por internet o en vuestra red virtual compartida.
+For a virtual network, both of you must join the same one.	Para una red virtual, ambos debéis uniros a la misma.
+The room code changed: copy it again.	El código de la sala ha cambiado: cópialo de nuevo.
+No open port? Both of you can join one virtual network (Radmin VPN, ZeroTier or Tailscale): this code then holds it by itself.	¿Sin puerto abierto? Ambos podéis uniros a una red virtual (Radmin VPN, ZeroTier o Tailscale): este código la incluye automáticamente.
+Tunnel address	Dirección del túnel
+A tunnel such as playit.gg gives an address and a port: enter them here and the room code holds them too.	Un túnel como playit.gg proporciona una dirección y un puerto: introdúcelos aquí y el código de la sala también los incluirá.
+During the session, change figures in the game ({} > Toy Box).	Durante la sesión, cambia las figuras en el juego ({} > Toy Box).
+The room closed: choose your disc image again	La sala se cerró: vuelve a elegir tu imagen de disco
+Your friend left the room.	Tu amigo salió de la sala.
+
+# Persistent room and figure picker.
+Room · {}	Sala · {}
+Starting the session...	Iniciando la sesión…
+Connecting...	Conectando…
+Waiting for a friend	Esperando a un amigo
+Both players are ready	Los dos jugadores están listos
+{} is ready	{} está listo
+{} is here, not ready yet	{} está aquí, aún no está listo
+{} joined the room	{} se ha unido a la sala
+{} left the room	{} ha salido de la sala
+The host started the session	El anfitrión ha iniciado la sesión
+Leave the room?	¿Salir de la sala?
+Your friend will be disconnected.	Tu amigo se desconectará.
+Your room will close.	Tu sala se cerrará.
+Stay	Quedarse
+No figures for this game in your collection.	No hay figuras para este juego en tu colección.
+Couldn't change the portal figures. Try again.	No se han podido cambiar las figuras del portal. Inténtalo de nuevo.
+Couldn't read a figure; choose your figures again in the room.	No se ha podido leer una figura; vuelve a elegir tus figuras en la sala.
+
+# Wii discs
+Choose a Wii disc image (.rvz).	Elija una imagen de disco de Wii (.rvz).
+another game	otro juego
+This disc edition isn't supported yet. Choose another edition.	Esta edición aún no es compatible. Elija otra edición.
+Your own copy, as an .rvz	Su propia copia en formato .rvz
+Wii disc image (.rvz)	Imagen de disco de Wii (.rvz)
+Xbox 360 disc image (.iso)	Imagen de disco de Xbox 360 (.iso)
+Or drop your .rvz on this window. It stays on this device.	O arrastre su .rvz a esta ventana. Se queda en este dispositivo.
+Search {} figure	Buscar en {} figura
+Search {} figures	Buscar en {} figuras
+Back to the common setting	Volver al ajuste común
+A dot marks what was changed for this game.	Un punto indica lo que se ha cambiado para este juego.
+Sound and language	Sonido e idioma
+Repair or uninstall	Reparar o desinstalar
+Get started	Primeros pasos
+Choose a disc	Elegir un disco
+1. Choose a disc   2. Install   3. Play	1. Elegir un disco   2. Instalar   3. Jugar
+Save the report	Guardar el informe
+Open GitHub	Abrir GitHub
+Anonymous: your names are removed.	Anónimo: se quitan tus nombres.
+Attach the saved report to the issue.	Adjunta el informe guardado a la incidencia.
+See what the report contains	Ver qué contiene el informe
+General	General
+Help	Ayuda
+Keys for all games	Teclas para todos los juegos
+Toy Box shortcuts	Atajos de Toy Box
+Manage profiles...	Gestionar perfiles...
+Folder	Carpeta
+Caches	Cachés
+Saves and data	Partidas y datos
+Frees {}.	Libera {}.
+Fits {}	Va en {}
+Use the default	Usar el predeterminado
+That file is not a disc the launcher can use	Ese archivo no es un disco que el launcher pueda usar
+
+# Collection: select mode (several figures reset or deleted at once)
+Pick several figures to reset or delete them	Elegir varias figuras para restablecerlas o borrarlas
+Select: tick · Shift-click: tick a range	Seleccionar: marcar · Mayús-clic: marcar un tramo
+Done	Hecho
+Tick	Marcar
+Picked: {} ({} hidden)	Elegidas: {} ({} ocultas)
+Picked: {}	Elegidas: {}
+Select all	Elegir todas
+Reset {} figures to new? Level, gold and upgrades are lost.	¿Restablecer {} figuras a nuevas? Se pierden nivel, oro y mejoras.
+Move {} figures to the trash? They stay there for 30 days.	¿Mover {} figuras a la papelera? Se quedan allí 30 días.
+One is on the portal for the next start: its spot empties.	Una está en el portal para el próximo inicio: su sitio queda libre.
+{} are on the portal for the next start: their spots empty.	{} están en el portal para el próximo inicio: sus sitios quedan libres.
+Reset to new: {}	Restablecidas a nuevas: {}
+Moved to the trash: {}	Movidas a la papelera: {}
+skipped, in use: {}	omitidas, en uso: {}
+skipped, nothing to reset: {}	omitidas, nada que restablecer: {}
+Couldn't change {} of them: {}	No se pudieron cambiar {}: {}
+Soul Gem	Gema del alma
+Shield	Escudo
+Weapon	Arma
+Remove the key	Quitar la tecla
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Cierra el juego primero
+Couldn't export the saves	No se pudieron exportar las partidas
+No saves to export yet	Aún no hay partidas que exportar
+Couldn't read the file	No se pudo leer el archivo
+This saves file is too big	Este archivo de partidas es demasiado grande
+This isn't a saves file	Esto no es un archivo de partidas
+This file comes from a newer launcher: update Arkeyan Launcher first	Este archivo viene de un launcher más reciente: actualiza Arkeyan Launcher primero
+Couldn't unpack the saves	No se pudieron descomprimir las partidas
+This file has no saves of {}	Este archivo no tiene partidas de {}
+Quit {} before importing saves	Cierra {} antes de importar partidas
+Couldn't import the saves of {}: {}	No se pudieron importar las partidas de {}: {}
+Hold to import; your current saves are kept first.	Mantén pulsado para importar; antes se guardan tus partidas actuales.
+Export...	Exportar...
+Import...	Importar...
+{} saves	Partidas de {}
+Saves file	Archivo de partidas
+Export the saves	Exportar las partidas
+Import saves	Importar partidas
+Saves exported	Partidas exportadas
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Partidas importadas de otro perfil: si un juego no las abre, restaura la última copia
+Saves imported	Partidas importadas
+Saves imported: {}	Partidas importadas: {}
+All saves	Todas las partidas
+Every game's saves of {}.	Las partidas de todos los juegos de {}.
+Touch buttons	Botones táctiles
+To play without a controller. They hide when a controller is used.	Para jugar sin mando. Se ocultan al usar un mando.
+Show on screen	Mostrar en pantalla
+Size	Tamaño
+Opacity	Opacidad
+Stick	Stick
+Floating: it appears where your thumb lands.	Flotante: aparece donde pones el pulgar.
+Floating	Flotante
+Fixed	Fijo
+Choose your .iso.	Elige tu .iso.
+Choose your .iso. It stays on this device.	Elige tu .iso. Se queda en este dispositivo.
+Choose your .rvz. It stays on this device.	Elige tu .rvz. Se queda en este dispositivo.
+No figures yet. Add one to start.	Aún no hay figuras. Añade una para empezar.
+Select: tick	Seleccionar: marcar
+game menu	menú del juego
+# Cheats (the Game tab)
+Cheats	Trucos
+Extras	Extras
+Tweaks	Ajustes
+No cheats for this game yet	Aún no hay trucos para este juego
+Infinite gold	Oro infinito
+Invincible	Invencible
+Every level open	Todos los niveles abiertos
+Every gate open	Todas las puertas abiertas
+Only while it is on. Your save is untouched.	Solo mientras está activado. Tu partida guardada no cambia.
+Blank crystal	Cristal vacío
+Make its creation in Advanced first	Primero crea su creación en Avanzado
+Creation's name	Nombre de la creación
+Up to 31 letters, as the game writes it	Hasta 31 letras, como lo escribe el juego
+Advanced	Avanzado
+Class	Clase
+A real crystal keeps its element	Un cristal real conserva su elemento
+Stats	Estadísticas
+Elemental attack	Ataque elemental
+Primary attack	Ataque principal
+Specialist attack	Ataque de especialista
+Upgrade {}	Mejora {}
+Put a figure on your portal	Pon una figura en tu portal
+It shows here, ready to edit	Aparece aquí, lista para editar
+Can't read this figure	No se puede leer esta figura
+Lift it, then put it back	Quítala y vuelve a ponerla
+Choose which progress to keep	Elige qué progreso conservar
+The figure was lifted off the portal	La figura se ha quitado del portal
+Saved here, but not to the toy: keep it on the portal, then save again	Guardado aquí, pero no en la figura: déjala en el portal y vuelve a guardar
+Saving to the toy...	Guardando en la figura...
+Saved to the toy	Guardado en la figura
+{} was played on the toy and here since they were last together. Which progress do you keep? The other one is backed up first.	{} se ha jugado en la figura y aquí desde la última vez que estuvieron juntos. ¿Qué progreso conservas? El otro se guarda antes como copia de seguridad.
+This figure	Esta figura
+Which progress do you keep?	¿Qué progreso conservas?
+The toy's	El de la figura
+This copy's	El de la copia
+Couldn't update the copy: 	No se pudo actualizar la copia: 
+Save writes to the toy too: keep it on the portal until it says Saved.	Guardar también escribe en la figura: déjala en el portal hasta que diga «Guardado en la figura».
+Check	Revisar
+{} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} se jugó en el juguete y aquí desde la última vez que estuvieron juntos. Elige el progreso de cada mitad; el otro se guarda antes como copia de seguridad.
+Keep	Conservar

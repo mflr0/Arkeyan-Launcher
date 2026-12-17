@@ -8,9 +8,11 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <map>
 #include <ctime>
 #include <fmt/format.h>
 #include <imgui_internal.h> // the key owners, the popup stack
+#include <optional>
 #include <utility>
 
 namespace launcher_ui
@@ -32,16 +34,30 @@ namespace launcher_ui
         return list;
     }
 
+    // A racing trophy's villains (SuperChargers): the ones it can capture, in the order of their bits
+    // (figures::TrophyVillains). Empty for any other toy or a damaged trophy.
+    std::vector<const collection::Toy*> TrophyVillainsOf(const Figure& f)
+    {
+        std::vector<const collection::Toy*> list;
+        if (f.toy == nullptr || f.state == figures::AreaState::Damaged)
+            return list;
+        for (size_t i = 0; i < f.toy->racingVillains.size() && i < size_t(figures::TrophyVillainCount); i++)
+            if (const collection::Toy* villain = collection::Catalogue::Get().Find(f.toy->racingVillains[i]))
+                list.push_back(villain);
+        return list;
+    }
+
     float OverlayBody(float chrome, float least, float most)
     {
         return std::clamp(ImGui::GetIO().DisplaySize.y - 2 * ui::space::XL - chrome - ui::ModalLegendHeight(), least,
             most - ui::ModalLegendHeight());
     }
 
-    ui::ModalResult OverlayActions(const char* cancel, const char* confirm, bool confirmDisabled)
+    ui::ModalResult OverlayActions(const char* cancel, const char* confirm, bool confirmDisabled, ui::Icon confirmIcon)
     {
         ui::ButtonOptions cancelOptions, confirmOptions;
         confirmOptions.kind = ui::ButtonKind::Primary;
+        confirmOptions.icon = confirmIcon;
         confirmOptions.disabled = confirmDisabled;
         const float width = ui::ButtonWidth(cancel, cancelOptions) +
                             (confirm != nullptr ? ui::space::S + ui::ButtonWidth(confirm, confirmOptions) : 0);
@@ -66,17 +82,16 @@ namespace launcher_ui
             m_sheetShown.clear();
             return;
         }
-        // B / Escape go back one step: out of Edit or "Change the bottom", then out of the dialog (which closes itself). A menu
-        // or a question open (a deeper popup), or a field being typed in, answers it first.
+        // B / Escape go back one step: out of Edit or Swap halves, then out of the dialog (which closes itself). A menu or a
+        // question open (a deeper popup), or a field being typed in, answers it first.
         const bool deeper = ImGui::GetCurrentContext()->OpenPopupStack.Size > 1;
-        if (m_overlay == Overlay::Figure && (m_editing || !m_changeKeep.empty()) && !deeper &&
-            !ImGui::IsAnyItemActive() &&
+        if (((m_overlay == Overlay::Figure && m_editing) || m_swap.open) && !deeper && !ImGui::IsAnyItemActive() &&
             (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)))
         {
-            if (m_editing)
-                m_editing = false;
+            if (m_swap.open)
+                m_swap.open = false;
             else
-                m_changeKeep.clear();
+                m_editing = false;
             ImGui::SetKeyOwner(ImGuiKey_Escape, ImGuiKeyOwner_NoOwner, ImGuiInputFlags_LockThisFrame);
             ImGui::SetKeyOwner(ImGuiKey_GamepadFaceRight, ImGuiKeyOwner_NoOwner, ImGuiInputFlags_LockThisFrame);
         }
@@ -86,21 +101,21 @@ namespace launcher_ui
         case Overlay::Figure:
             if (m_editing)
                 title = Tr("Edit");
-            else if (!m_changeKeep.empty())
-            {
-                const Figure* keep = m_model.Find(m_changeKeep);
-                title = keep != nullptr && keep->IsSwapTop() ? Tr("Change the bottom") : Tr("Change the top");
-            }
+            else if (m_swap.open)
+                title = Tr("Swap halves");
             else if (const Figure* figure = m_model.Find(m_figure))
                 title = Name(*figure);
             break;
-        case Overlay::Add: title = Tr("Add a figure"); break;
+        case Overlay::Add: title = m_swap.open ? Tr("Swap halves") : Tr("Add a figure"); break;
         default: title = Tr("Manage"); break;
         }
-        // Each figure, and each of its views (the sheet, Edit, Change the bottom), opens at the top: the dialog and its scrolling
+        // Each figure, and each of its views (the sheet, Edit, Swap halves), opens at the top: the dialog and its scrolling
         // body are the same windows for all of them and would keep the last one's place.
         const std::string sheet =
-            m_overlay == Overlay::Figure ? m_figure + (m_editing ? "|edit|" : "|sheet|") + m_changeKeep : std::string();
+            (m_overlay == Overlay::Figure
+                    ? m_figure + (m_editing ? (m_editBottom ? "|editbottom|" : "|edit|") : "|sheet|")
+                    : std::string()) +
+            (m_swap.open ? "|swap" : "");
         if (sheet != m_sheetShown)
         {
             m_sheetShown = sheet;
@@ -111,18 +126,23 @@ namespace launcher_ui
         if (!ui::BeginModal("##overlay", title.c_str(), &open, ui::ModalSize::Large))
         {
             m_overlay = Overlay::None;
+            m_addSeat = -1;
             m_editing = false;
+            m_swap.open = false;
             m_confirm.clear();
             m_manageFresh = true;
             return;
         }
-        switch (m_overlay)
-        {
-        case Overlay::Figure: DrawFigurePage(); break;
-        case Overlay::Add: DrawAdd(); break;
-        case Overlay::Manage: DrawManage(); break;
-        case Overlay::None: break;
-        }
+        if (m_swap.open)
+            DrawSwap();
+        else
+            switch (m_overlay)
+            {
+            case Overlay::Figure: DrawFigurePage(); break;
+            case Overlay::Add: DrawAdd(); break;
+            case Overlay::Manage: DrawManage(); break;
+            case Overlay::None: break;
+            }
         if (!m_confirm.empty())
         {
             // The question asked over the sheet dims everything under it: the sheet, which the question's own dim leaves out of
@@ -133,11 +153,13 @@ namespace launcher_ui
                 ui::Col(ui::color::Scrim, float(ui::elevation::ScrimAlpha) / 255.0f));
             draw->PopClipRect();
         }
-        ui::EndModal(m_editing || !m_changeKeep.empty() ? Tr("Back") : Tr("Close"));
+        ui::EndModal(m_editing || m_swap.open ? Tr("Back") : Tr("Close"));
         if (!open && m_overlay != Overlay::None) // the cross, B or Escape
         {
             m_overlay = Overlay::None;
+            m_addSeat = -1;
             m_editing = false;
+            m_swap.open = false;
             m_confirm.clear();
         }
     }
@@ -150,17 +172,6 @@ namespace launcher_ui
             constexpr const char* ReleaseHint = N_("Hold if its game has quit.");
         }
 
-        // A hat's name from the first game whose catalogue lists it (Giants' "hats"), else its number.
-        std::string HatText(uint16_t hat)
-        {
-            if (hat == 0)
-                return Tr("no hat");
-            for (const collection::Game& game : collection::Catalogue::Get().Games())
-                if (auto found = game.hats.find(hat); found != game.hats.end())
-                    return found->second;
-            return Tf("hat {}", hat);
-        }
-
         // A backup's file is named for its time ("2026-10-24T101500Z"): when it was made, in the player's language.
         std::string BackupLabel(const std::string& backup)
         {
@@ -171,7 +182,11 @@ namespace launcher_ui
         }
 
         // A two-column table of facts: the name dim, the value as text.
-        void FactRows(const char* id, const std::vector<std::pair<std::string, std::string>>& rows)
+        // `pictures`: for a row whose value has several lines, a small picture before each line (the hats' icons; a null one
+        // leaves the line as it is). `tips`: a row's tooltip on its value.
+        void FactRows(const char* id, const std::vector<std::pair<std::string, std::string>>& rows,
+            const std::map<size_t, std::vector<ImTextureRef>>& pictures = {},
+            const std::map<size_t, std::string>& tips = {})
         {
             ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(ui::space::XS, ui::space::XS));
             ImGui::PushStyleColor(ImGuiCol_TableBorderLight, LauncherTheme::Rgb(ui::color::Hairline));
@@ -179,8 +194,9 @@ namespace launcher_ui
             {
                 ImGui::TableSetupColumn("name", ImGuiTableColumnFlags_WidthFixed, 2 * ui::height::Main);
                 ImGui::TableSetupColumn("value", ImGuiTableColumnFlags_WidthStretch);
-                for (const auto& [name, value] : rows)
+                for (size_t row = 0; row < rows.size(); row++)
                 {
+                    const auto& [name, value] = rows[row];
                     ImGui::TableNextRow();
                     ImGui::TableSetColumnIndex(0);
                     // The name on the value's baseline (the value is Body, the name Caption).
@@ -188,12 +204,64 @@ namespace launcher_ui
                                          ui::Baseline(ui::TextStyle::Caption));
                     ui::Text(ui::TextStyle::Caption, name.c_str(), ui::color::Dim);
                     ImGui::TableSetColumnIndex(1);
-                    ui::Text(ui::TextStyle::Body, value.c_str(), ui::color::Ink);
+                    auto lines = pictures.find(row);
+                    if (lines == pictures.end())
+                    {
+                        ui::Text(ui::TextStyle::Body, value.c_str(), ui::color::Ink);
+                        if (auto tip = tips.find(row); tip != tips.end())
+                            ui::Tooltip(tip->second.c_str());
+                        continue;
+                    }
+                    size_t start = 0;
+                    for (size_t line = 0; start <= value.size(); line++)
+                    {
+                        size_t end = value.find('\n', start);
+                        std::string text =
+                            value.substr(start, end == std::string::npos ? std::string::npos : end - start);
+                        if (line < lines->second.size() && lines->second[line].GetTexID() != ImTextureID_Invalid)
+                        {
+                            const float side = ImGui::GetTextLineHeight();
+                            ImGui::Image(lines->second[line], ImVec2(side, side));
+                            ImGui::SameLine(0, ui::space::XS);
+                        }
+                        ui::Text(ui::TextStyle::Body, text.c_str(), ui::color::Ink);
+                        if (end == std::string::npos)
+                            break;
+                        start = end + 1;
+                    }
                 }
                 ImGui::EndTable();
             }
             ImGui::PopStyleColor();
             ImGui::PopStyleVar();
+        }
+
+        // An upgrade group's title: the game's own word when the disc has one, else ours.
+        std::string UpgradeGroupTitle(const collection::UpgradeTable& table, collection::UpgradePath path)
+        {
+            using collection::UpgradePath;
+            switch (path)
+            {
+            case UpgradePath::First: return table.pathNames[0];
+            case UpgradePath::Second: return table.pathNames[1];
+            case UpgradePath::Shield: return Tr("Shield");
+            case UpgradePath::Weapon: return Tr("Weapon");
+            default: break;
+            }
+            if (const std::string& own = table.groupNames[int(path)]; !own.empty())
+                return own;
+            return path == UpgradePath::Basic     ? std::string(Tr("Basic"))
+                   : path == UpgradePath::SoulGem ? std::string(Tr("Soul Gem"))
+                                                  : std::string("Wow Pow");
+        }
+
+        // An upgrade's name for display: a vehicle's levels are numbered in the launcher's language.
+        std::string UpgradeTitle(
+            const collection::UpgradeTable& table, const collection::Upgrade& upgrade, const std::string& language)
+        {
+            if (table.vehicle)
+                return Tf("Level {}", upgrade.bit % 5 + 1);
+            return collection::UpgradeName(upgrade.name, language);
         }
 
         // A number typed as digits, clamped.
@@ -244,9 +312,14 @@ namespace launcher_ui
         return m_backups[figure] = std::move(rows);
     }
 
-    // The level for the portal's game, the way to the next one, gold and play time, last played.
+    // The level for the portal's game and the way to the next one, then one line: experience, gold, play time, last played.
     void CollectionPage::DrawFigureFacts(const Figure& f)
     {
+        bool lastShown = false; // in the line under the bar, else a row
+        if (f.realCopy && PortalToyOf(f.path) == nullptr)
+            ui::Text(ui::TextStyle::Body,
+                Tr("A copy of your real toy. Changes here go to the toy the next time it is placed."),
+                ui::color::InkSoft);
         if (!collection::HasProgress(f) && f.toy != nullptr)
             ui::Text(ui::TextStyle::Body, Tf("{} keep no level or gold.", CategoryLabel(f.toy->category)).c_str(),
                 ui::color::InkSoft);
@@ -263,24 +336,49 @@ namespace launcher_ui
             uint32_t from = figures::LevelExperience[std::clamp(level - 1, 0, figures::MaxLevelSwapForce - 1)];
             uint32_t to = level >= figures::MaxLevelSwapForce ? from : figures::LevelExperience[level];
             float fraction = to > from ? std::clamp(float(xp - from) / float(to - from), 0.0f, 1.0f) : 1.0f;
+            // The way to the next level at the right of the level, on its baseline.
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            const float width = ImGui::GetContentRegionAvail().x;
             ui::Text(ui::TextStyle::Title, LevelLabel(f, m_model.gameId).c_str(), ui::color::Ink, -1);
+            const std::string next = level >= figures::MaxLevelSwapForce
+                                         ? std::string(Tr("maximum level"))
+                                         : Tf("{} XP to level {}", ui::FormatNumber(to - xp), level + 1);
+            ui::PushText(ui::TextStyle::Caption);
+            const float nextW = ImGui::CalcTextSize(next.c_str()).x;
+            ui::PopText();
+            PutText(ImGui::GetWindowDrawList(),
+                ImVec2(at.x + width - nextW,
+                    at.y + ui::Baseline(ui::TextStyle::Title) - ui::Baseline(ui::TextStyle::Caption)),
+                ui::TextStyle::Caption, false, ui::color::Dim, next, nextW);
             ui::ProgressBar(fraction, -1, false);
-            std::string next = level >= figures::MaxLevelSwapForce
-                                   ? std::string(Tr("maximum level"))
-                                   : Tf("{} to level {}", ui::FormatNumber(to - xp), level + 1);
-            ui::Text(ui::TextStyle::Caption, Tf("{} XP · {}", ui::FormatNumber(xp), next).c_str(), ui::color::Dim);
+            std::string line = Tf("{} XP", ui::FormatNumber(xp));
+            if (collection::HasProgress(f) && f.state == figures::AreaState::Valid)
+                line += " · " + Tf("{} gold", ui::FormatNumber(f.stats.gold)) + " · " +
+                        Tf("{} played", PlayTime(f.stats.playSeconds));
+            line +=
+                " · " + (f.lastGame.empty() ? std::string(Tr("never played in a game"))
+                                            : Tf("last played in {}: {}", FullGameName(f.lastGame), When(f.lastUsed)));
+            ui::Text(ui::TextStyle::Caption, line.c_str(), ui::color::Dim);
+            lastShown = true;
         }
         std::vector<std::pair<std::string, std::string>> rows;
+        if (collection::EditsVehicle(f))
+            rows.push_back({ Tr("Gearbits"), ui::FormatNumber(figures::Gearbits(f.stats)) });
         if (IsTrap(f) && f.stats.villain != 0)
             for (const collection::Villain* villain : VillainsOf(f))
                 if (villain->id == f.stats.villain + figures::VillainResourceBase)
                     rows.push_back(
                         { Tr("Villain"), f.stats.villainEvolved ? Tf("{} · Evolved", villain->name) : villain->name });
-        if (collection::HasProgress(f) && f.state == figures::AreaState::Valid)
-            rows.push_back(
-                { Tr("Gold"), Tf("{} · {} played", ui::FormatNumber(f.stats.gold), PlayTime(f.stats.playSeconds)) });
+        if (const std::vector<const collection::Toy*> villains = TrophyVillainsOf(f); !villains.empty())
+        {
+            std::string captured;
+            for (size_t i = 0; i < villains.size(); i++)
+                if ((figures::TrophyVillains(f.stats) >> i & 1) != 0)
+                    captured += (captured.empty() ? "" : ", ") + villains[i]->name;
+            rows.push_back({ Tr("Captured"), captured.empty() ? std::string(Tr("None yet")) : captured });
+        }
         // A never-played figure already says so above: no "Last played: Never" row for it.
-        if (f.state != figures::AreaState::Blank)
+        if (f.state != figures::AreaState::Blank && !lastShown)
             rows.push_back({ Tr("Last played"),
                 f.lastGame.empty() ? std::string(Tr("Never"))
                                    : fmt::format("{} · {}", FullGameName(f.lastGame), When(f.lastUsed)) });
@@ -308,13 +406,21 @@ namespace launcher_ui
     void CollectionPage::DrawDetails(const Figure& f)
     {
         std::vector<std::pair<std::string, std::string>> rows;
+        std::map<size_t, std::vector<ImTextureRef>> pictures;
         if (collection::HasProgress(f) && f.state == figures::AreaState::Valid)
         {
             std::string nickname = figures::NicknameUtf8(f.stats);
             rows.push_back({ Tr("Nickname"), nickname.empty() ? std::string(Tr("None")) : nickname });
-            rows.push_back({ Tr("Hero points"),
-                Tf("{} · {} · {} upgrades", f.stats.heroPoints, HatText(f.stats.hat),
-                    std::popcount(uint16_t(collection::EditorBits(f.stats.upgrades, f.stats.wowPow) & 0x07FF))) });
+            rows.push_back({ Tr("Hero points"), ui::FormatNumber(f.stats.heroPoints) });
+            if (std::vector<std::pair<uint16_t, std::string>> hats = HatLines(f); !hats.empty())
+            {
+                std::string text;
+                std::vector<ImTextureRef> icons;
+                for (const auto& [hat, line] : hats)
+                    text += (text.empty() ? "" : "\n") + line, icons.push_back(HatPicture(hat));
+                rows.push_back({ Tr("Hats"), text });
+                pictures[rows.size() - 1] = std::move(icons);
+            }
         }
         std::string games;
         int count = 0;
@@ -325,9 +431,14 @@ namespace launcher_ui
                                          : count == int(collection::Catalogue::Get().Games().size())
                                              ? std::string(Tr("every game"))
                                              : games });
-        rows.push_back(
-            { Tr("Toy"), Tf("{} · type {} · variant {:04X}",
-                             f.toy != nullptr ? f.toy->name : std::string(Tr("Unknown")), f.type, f.variant) });
+        // The toy in words; its ids, for a bug report, in the tooltip.
+        std::map<size_t, std::string> tips;
+        rows.push_back({ Tr("Toy"), f.toy != nullptr ? CategoryLabel(f.toy->category) + " · " + KindLabel(f.Kind())
+                                                     : std::string(Tr("Unknown")) });
+        tips[rows.size() - 1] = Tf("{} · type {} · variant {:04X}",
+            f.toy != nullptr ? f.toy->name : std::string(Tr("Unknown")), f.type, f.variant);
+        if (std::string signature = SignatureLabel(f); !signature.empty())
+            rows.push_back({ Tr("Signature"), signature });
         {
             // How the file came to be: the collection stores a word (created, imported, portal), shown in the player's language.
             static const char* const Origins[] = { N_("created"), N_("imported"), N_("portal") };
@@ -339,18 +450,265 @@ namespace launcher_ui
         }
         if (collection::Card card = CardOf(f); card.Swapper())
             rows.push_back({ Tr("Bottom file"), (card.first == &f ? card.second : card.first)->file });
-        size_t backups = Backups(f.path).size();
-        rows.push_back({ Tr("Backups"), backups == 0 ? std::string(Tr("None yet")) : fmt::format("{}", backups) });
-        FactRows("##details", rows);
+        const std::vector<BackupRow>& backups = Backups(f.path); // newest first
+        rows.push_back({ Tr("Backups"), backups.empty() ? std::string(Tr("None yet"))
+                                                        : Tf("{} · last: {}", backups.size(), backups.front().label) });
+        FactRows("##details", rows, pictures, tips);
+        DrawUpgradeList(f);
+    }
+
+    std::string CollectionPage::UpgradeGame(const Figure& f) const
+    {
+        return UpgradeTextGame(
+            m_model.gameId, f.type, [this](std::string_view game) { return m_app.GameInstalled(game); });
+    }
+
+    // The sheet's upgrades: one list per group, each upgrade's name after a box (checked when it is bought; read only)
+    // and its description under it; once a path is chosen, only that path's. No prices: those are Edit's.
+    void CollectionPage::DrawUpgradeList(const Figure& f)
+    {
+        if (f.toy == nullptr || !(collection::HasProgress(f) || collection::EditsVehicle(f)) ||
+            f.state != figures::AreaState::Valid)
+            return;
+        const std::string language = i18n::Current();
+        const collection::UpgradeTable table = collection::Upgrades(*f.toy, UpgradeGame(f), language, f.variant);
+        const uint16_t bits = collection::EditorBits(table, f.stats);
+        const std::vector<SheetUpgradeGroup> groups = SheetUpgrades(table, bits);
+        if (groups.empty())
+            return;
+        ui::SectionHeader(Tr("Upgrades"),
+            Tf("{} of {}", collection::BoughtCount(table, bits), collection::MostUpgrades(table)).c_str());
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        const float indent = ui::icon::Small + ui::space::XS;
+        for (const SheetUpgradeGroup& group : groups)
+        {
+            ui::Text(ui::TextStyle::Caption, UpgradeGroupTitle(table, group.path).c_str(), ui::color::Dim, 0, true);
+            for (const SheetUpgrade& row : group.upgrades)
+            {
+                const collection::Upgrade& upgrade = table.upgrades[row.index];
+                const ImVec2 at = ImGui::GetCursorScreenPos();
+                // Edit's checkbox, drawn smaller and without its hover.
+                const ImVec2 box(at.x, std::round(at.y + (ImGui::GetTextLineHeight() - ui::icon::Small) / 2)),
+                    boxEnd(box.x + ui::icon::Small, box.y + ui::icon::Small);
+                const float r = ui::radius::Control * 0.4f;
+                if (row.bought)
+                {
+                    draw->AddRectFilled(box, boxEnd, ui::Col(ui::color::AccentFill), r);
+                    ui::DrawIcon(draw, ui::Icon::Check,
+                        ImVec2(box.x + ui::icon::Small / 2, box.y + ui::icon::Small / 2), ui::icon::Small * 0.75f,
+                        ui::Col(ui::color::OnAccent));
+                }
+                else
+                {
+                    draw->AddRectFilled(box, boxEnd, ui::Col(ui::color::Inset), r);
+                    draw->AddRect(ImVec2(box.x + 0.5f, box.y + 0.5f), ImVec2(boxEnd.x - 0.5f, boxEnd.y - 0.5f),
+                        ui::Col(ui::color::Edge), r, 0, ui::stroke::Edge);
+                }
+                ImGui::SetCursorScreenPos(ImVec2(at.x + indent, at.y));
+                ImGui::BeginGroup();
+                const float wrap = ImGui::GetContentRegionAvail().x;
+                ui::Text(ui::TextStyle::Body, UpgradeTitle(table, upgrade, language).c_str(),
+                    row.bought ? ui::color::Ink : ui::color::InkSoft, wrap);
+                if (std::string line = collection::UpgradeLine(upgrade.description, language); !line.empty())
+                    ui::Text(ui::TextStyle::Caption, line.c_str(), ui::color::Dim, wrap);
+                ImGui::EndGroup();
+                ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetItemRectMax().y + ui::space::XXS));
+                ImGui::Dummy(ImVec2(0, 0));
+            }
+            ImGui::Dummy(ImVec2(0, ui::space::XXS));
+        }
     }
 
     void CollectionPage::OpenEdit(const Figure& f)
     {
         m_edit = m_editBase = f.stats;
+        m_editBottom = false;
+        m_editOther = m_editOtherBase = {};
+        if (const collection::Card card = CardOf(f); card.Swapper())
+            m_editOther = m_editOtherBase = card.second->stats;
         snprintf(m_nickname, sizeof(m_nickname), "%s", figures::NicknameUtf8(f.stats).c_str());
         snprintf(m_label, sizeof(m_label), "%s", f.label.c_str());
+        m_crystal = m_crystalBase = {};
+        m_crystalType = f.type;
+        m_crystalAdvanced = false;
+        m_crystalParts.clear();
+        if (IsCrystal(f) && collection::ReadCrystal(f.path, m_crystalBase) != figures::AreaState::Damaged)
+        {
+            m_crystal = m_crystalBase;
+            if (!m_crystal.hasRecipe)
+            {
+                figures::DefaultCreation(m_crystal); // written only if Save is chosen on the Advanced tab
+                m_crystalAdvanced = true;
+            }
+        }
+        snprintf(m_crystalName, sizeof(m_crystalName), "%s", m_crystal.name.c_str());
+        m_bankAmount[0] = 0;
         m_editing = true;
         m_confirm.clear();
+    }
+
+    bool CollectionPage::IsCrystal(const Figure& f)
+    {
+        return f.toy != nullptr && f.toy->category == collection::Category::CreationCrystal;
+    }
+
+    // A creation crystal's Stats tab: like a Skylander's (name, level, experience, gold; its upgrades below) once it has
+    // a creation. A blank one is made in the Advanced tab first.
+    void CollectionPage::DrawCrystalStats()
+    {
+        figures::CrystalStats& c = m_crystal;
+        const bool made = m_crystalBase.hasRecipe;
+        ui::TextFieldOptions digits;
+        digits.flags = ImGuiInputTextFlags_CallbackCharFilter;
+        digits.callback = DigitsOnly;
+        if (!made)
+            ui::SettingRow(Tr("Blank crystal"), Tr("Make its creation in Advanced first"));
+        else
+        {
+            ui::SettingRow(Tr("Creation's name"), Tr("Up to 31 letters, as the game writes it"));
+            if (ui::TextField("##crystalname", m_crystalName, sizeof(m_crystalName)))
+            {
+                c.name.clear();
+                for (const char* at = m_crystalName; *at != 0; at++)
+                    c.name += char(std::toupper(static_cast<unsigned char>(*at)));
+            }
+            int level = figures::CrystalLevel(c.experience);
+            ui::SettingRow(Tr("Level"), Tf("1 to {}", figures::MaxCrystalLevel).c_str());
+            if (ui::Slider("##crystallevel", &level, 1, figures::MaxCrystalLevel))
+                c.experience = figures::CrystalLevelExperience(level);
+            ui::SettingRow(Tr("Experience"), Tf("0 to {}", ui::FormatNumber(figures::MaxCrystalExperience)).c_str());
+            char experience[12];
+            snprintf(experience, sizeof experience, "%u", unsigned(c.experience));
+            if (ui::TextField("##crystalxp", experience, sizeof experience, digits))
+                c.experience = uint32_t(NumberFromText(experience, figures::MaxCrystalExperience));
+            ui::SettingRow(Tr("Gold"), Tf("0 to {}", ui::FormatNumber(figures::MaxGold)).c_str());
+            char gold[8];
+            snprintf(gold, sizeof gold, "%u", unsigned(c.gold));
+            if (ui::TextField("##crystalgold", gold, sizeof gold, digits))
+                c.gold = GoldFromText(gold);
+        }
+    }
+
+    // A creation crystal's Advanced tab: the class, the element (a crystal made here only) and the parts.
+    void CollectionPage::DrawCrystalAdvanced(const Figure& f)
+    {
+        figures::CrystalStats& c = m_crystal;
+        const bool french = i18n::Current() == "fr";
+        auto classIcon = [&](int battleClass) {
+            const FigureIconTexture* icon = TypeIcon(nullptr, battleClass);
+            return icon != nullptr && icon->texture != nullptr ? Ref(icon->texture) : ImTextureRef();
+        };
+        ui::SettingRow(Tr("Class"));
+        ui::SelectOptions classOptions;
+        classOptions.picture = classIcon(c.battleClass);
+        if (ui::BeginSelect("##crystalclass", collection::BattleClassText(c.battleClass, french).c_str(), classOptions))
+        {
+            for (int battleClass = 1; battleClass <= 10; battleClass++)
+                if (ui::SelectOption(
+                        fmt::format("{}##class{}", collection::BattleClassText(battleClass, french), battleClass)
+                            .c_str(),
+                        c.battleClass == battleClass, false, classIcon(battleClass)))
+                    figures::SetCrystalClass(c, battleClass);
+            ui::EndSelect();
+        }
+        // A real crystal's element is its toy's; one made here can change it (a new tag of the other element).
+        const bool real = !f.missingSignature;
+        auto elementName = [](uint16_t type) {
+            const collection::Toy* toy = collection::Catalogue::Get().Find(type);
+            return toy != nullptr ? toy->name : std::to_string(type);
+        };
+        ui::SettingRow(Tr("Element"), real ? Tr("A real crystal keeps its element") : nullptr);
+        ui::SelectOptions elementOptions;
+        elementOptions.disabled = real;
+        if (ui::BeginSelect("##crystalelement", elementName(m_crystalType).c_str(), elementOptions))
+        {
+            for (uint16_t type = figures::FirstCrystalType; type <= figures::LastCrystalType; type++)
+                if (ui::SelectOption(
+                        fmt::format("{}##element{}", elementName(type), type).c_str(), m_crystalType == type))
+                    m_crystalType = type;
+            ui::EndSelect();
+        }
+        // A part with names (gear, body, powers, voice...) is a list; a shape or a colour, or a part the disc did not
+        // name, a slider.
+        const int classParam = figures::CrystalParamIndex("Class");
+        for (size_t i = 0; i < figures::CrystalParamCount; i++)
+        {
+            if (int(i) == classParam)
+                continue; // the Class list above
+            const figures::CrystalParam& p = figures::CrystalParams()[i];
+            const figures::CrystalParamRange r = figures::CrystalParamValues(i, c.battleClass);
+            const uint16_t none = uint16_t((1u << p.bits) - 1);
+            const bool isNone = r.none && c.creation[i] == none;
+            std::vector<std::pair<uint16_t, std::string>>* named = nullptr;
+            if (p.kind != figures::CrystalParamKind::Shape && p.kind != figures::CrystalParamKind::Colour)
+            {
+                auto [found, added] = m_crystalParts.try_emplace(i);
+                if (added)
+                    for (int v = 0; v < figures::CrystalParamValues(i, 1).count; v++)
+                        if (std::string name = collection::PartName(m_model.gameId, p.min + v, i18n::Current());
+                            !name.empty())
+                            found->second.emplace_back(uint16_t(v), std::move(name));
+                if (!found->second.empty())
+                    named = &found->second;
+            }
+            if (named == nullptr)
+            {
+                int at = isNone ? r.count : std::clamp(int(c.creation[i]) - r.first, 0, r.count - 1);
+                ui::SettingRow(p.name, isNone ? Tr("None") : nullptr);
+                if (ui::Slider(fmt::format("##crystalpart{}", i).c_str(), &at, 0, r.count - (r.none ? 0 : 1)))
+                    c.creation[i] = uint16_t(at == r.count ? none : r.first + at);
+                continue;
+            }
+            auto nameOf = [&](uint16_t stored) {
+                for (const auto& [value, name] : *named)
+                    if (value == stored)
+                        return name;
+                return std::to_string(p.min + stored);
+            };
+            ui::SettingRow(p.name);
+            if (ui::BeginSelect(
+                    fmt::format("##crystalpart{}", i).c_str(), isNone ? Tr("None") : nameOf(c.creation[i]).c_str()))
+            {
+                if (r.none && ui::SelectOption(fmt::format("{}##none{}", Tr("None"), i).c_str(), isNone))
+                    c.creation[i] = none;
+                for (const auto& [value, name] : *named)
+                    if (value >= r.first && value < r.first + r.count &&
+                        ui::SelectOption(
+                            fmt::format("{}##part{}", name, value).c_str(), !isNone && c.creation[i] == value))
+                        c.creation[i] = value;
+                ui::EndSelect();
+            }
+        }
+    }
+
+    // Writes the crystal's edit when something changed; a blank one gets its first creation only with Advanced open.
+    bool CollectionPage::SaveCrystal(const Figure& f, std::string* error)
+    {
+        const figures::CrystalStats& c = m_crystal;
+        const figures::CrystalStats& base = m_crystalBase;
+        const bool changed = base.hasRecipe
+                                 ? c.name != base.name || c.experience != base.experience || c.gold != base.gold ||
+                                       c.upgrades != base.upgrades || c.battleClass != base.battleClass ||
+                                       c.creation != base.creation || m_crystalType != f.type
+                                 : m_crystalAdvanced;
+        if (!changed)
+            return true;
+        if (m_crystalType != f.type)
+        {
+            const collection::Toy* toy = collection::Catalogue::Get().Find(m_crystalType);
+            const uint16_t shape = toy != nullptr && !toy->variants.empty() ? toy->variants.front().id : 0;
+            return collection::ReplaceDump(f.path, figures::CreateCrystal(m_crystalType, shape, c), error);
+        }
+        return collection::WriteCrystal(f.path, c, error);
+    }
+
+    void CollectionPage::EditBottom(bool bottom)
+    {
+        if (bottom == m_editBottom)
+            return;
+        std::swap(m_edit, m_editOther);
+        std::swap(m_editBase, m_editOtherBase);
+        m_editBottom = bottom;
     }
 
     void CollectionPage::DrawFigurePage()
@@ -364,12 +722,10 @@ namespace launcher_ui
         if (m_editing)
         {
             Figure copy = *found;
-            DrawEditStats(copy);
-            return;
-        }
-        if (!m_changeKeep.empty())
-        {
-            DrawChangeHalf();
+            std::optional<Figure> bottom;
+            if (const collection::Card card = CardOf(*found); card.Swapper() && card.first == found)
+                bottom = *card.second;
+            DrawEditStats(copy, bottom ? &*bottom : nullptr);
             return;
         }
         Figure f = *found; // actions below reload the collection
@@ -397,37 +753,17 @@ namespace launcher_ui
                 draw, card, ImVec2(origin.x + ui::space::XS, origin.y + ui::space::XS), Picture - 2 * ui::space::XS))
         {
             DrawPicture(draw, f.toy, f.Kind(), f.variant, ImVec2(origin.x + ui::space::XS, origin.y + ui::space::XS),
-                Picture - 2 * ui::space::XS);
+                Picture - 2 * ui::space::XS, HeldVillain(f), collection::CreationPicturePath(f));
             if (card.Swapper())
                 DrawBottom(
                     draw, *card.second, ImVec2(origin.x + Picture * 0.66f, origin.y + Picture * 0.66f), Picture * 0.3f);
         }
         ImGui::Dummy(ImVec2(Picture, Picture));
-        float used = 0;
-        auto badge = [&](const std::string& text, unsigned fill) {
-            const float w = ui::BadgeSize(text.c_str()).x;
-            if (used > 0 && used + ui::space::XS + w <= Picture)
-            {
-                ImGui::SameLine(0, ui::space::XS);
-                used += ui::space::XS + w;
-            }
-            else
-                used = w;
-            ui::Badge(text.c_str(), fill);
-        };
-        if (f.Kind() != collection::VariantKind::Base)
-            badge(KindLabel(f.Kind()), collection::VariantKindRgb(f.Kind()));
-        if (f.toy != nullptr && f.toy->element != collection::Element::None)
-            badge(ElementName(f.toy->element), ui::color::Raised);
-        if (card.Swapper())
-            badge(Tr("Swapper"), ui::color::Raised);
-        else if (f.toy != nullptr)
-            badge(CategoryLabel(f.toy->category), ui::color::Raised);
+        DrawSheetBadges(card, Picture);
         if (f.toy != nullptr)
         {
             ui::ButtonOptions picture;
-            picture.size = ui::Size::Small;
-            picture.kind = ui::ButtonKind::Ghost;
+            picture.width = Picture;
             picture.trailing = ui::Icon::ChevronDown;
             if (ui::Button(Tr("Figure picture"), picture) || m_testMenu == 4)
             {
@@ -447,11 +783,21 @@ namespace launcher_ui
                 Tf("Top: {} · Bottom: {}", WithoutHalf(f.variantInfo.name), WithoutHalf(card.second->variantInfo.name));
         if (what != Name(f)) // the line only when it says more (a nickname over the toy's name)
             ui::Text(ui::TextStyle::Body, what.c_str(), ui::color::InkSoft);
+        // Its version and the game it came with, when the catalogue knows them ("Series · Giants").
+        if (const collection::Game* origin =
+                f.toy != nullptr ? collection::Catalogue::Get().Origin(*f.toy, f.variant) : nullptr)
+            ui::Text(ui::TextStyle::Body, (KindLabel(f.Kind()) + " · " + ShortGameName(origin->id)).c_str(),
+                ui::color::InkSoft);
+        const PortalToy* onToy = PortalToyOf(path);
         if (card.Busy())
             ui::StatusPill(ui::Status::Warning, Tf("On the portal in {}: read-only", LiveGame(f)).c_str());
+        else if (onToy != nullptr)
+            ui::StatusPill(ui::Status::Success, Tr("On your portal"));
         else if (int seat = m_model.SeatOf(path); seat >= 0)
             ui::StatusPill(ui::Status::Info,
                 Tf("On {} at the next start of {}", SeatName(size_t(seat)), ShortGameName(m_model.gameId)).c_str());
+        else
+            ui::StatusPill(ui::Status::Neutral, Tr("Not on the portal"));
 
         const collection::Game* game = m_model.Game();
         const int seated = m_model.SeatOf(path);
@@ -459,7 +805,8 @@ namespace launcher_ui
         ui::ButtonOptions put;
         put.trailing = ui::Icon::ChevronDown;
         put.disabled = !m_model.CanEditSeats();
-        if (ui::Button(Tr("Put on the portal"), put) || m_testMenu == 3)
+        // A toy on the real portal is there already.
+        if (onToy == nullptr && (ui::Button(Tr("Put on the portal"), put) || m_testMenu == 3))
         {
             ui::OpenMenu("##puton");
             m_testMenu = 0;
@@ -492,55 +839,59 @@ namespace launcher_ui
             ui::EndMenu();
         }
         // 2. Edit: the name, and the stats of a figure that keeps them.
-        ImGui::SameLine(0, ui::space::S);
+        if (onToy == nullptr)
+            ImGui::SameLine(0, ui::space::S);
         ui::ButtonOptions edit;
         edit.disabled = !writable || f.state == figures::AreaState::Damaged;
         if (ui::Button(Tr("Edit"), edit))
             OpenEdit(f);
-        // 3. Favorite: shown first everywhere.
-        ImGui::SameLine(0, ui::space::S);
-        ui::ButtonOptions favourite;
-        favourite.icon = ui::Icon::Star;
-        if (ui::Button(f.favourite ? Tr("Favorite") : Tr("Add to favorites"), favourite))
+        const bool scratch = onToy != nullptr && !onToy->copy; // no copy kept: no collection figure
+        if (!scratch)
         {
-            collection::SetFavourite(path, !f.favourite);
-            Reload();
+            // 3. Favorite: shown first everywhere.
+            ImGui::SameLine(0, ui::space::S);
+            ui::ButtonOptions favourite;
+            favourite.icon = ui::Icon::Star;
+            if (ui::Button(f.favourite ? Tr("Favorite") : Tr("Add to favorites"), favourite))
+            {
+                collection::SetFavourite(path, !f.favourite);
+                Reload();
+            }
+            // The rest.
+            ImGui::SameLine(0, ui::space::S);
+            ui::IconButtonOptions more;
+            more.kind = ui::ButtonKind::Secondary;
+            if (ui::IconButton("##figuremore", ui::Icon::More, Tr("More actions"), more) || m_testMenu == 2)
+            {
+                ui::OpenMenu("##figuremenu", { .alignRight = true });
+                m_testMenu = 0;
+            }
+            DrawFigureMenu(f, writable);
         }
-        // The rest.
-        ImGui::SameLine(0, ui::space::S);
-        ui::IconButtonOptions more;
-        more.kind = ui::ButtonKind::Secondary;
-        if (ui::IconButton("##figuremore", ui::Icon::More, Tr("More actions"), more) || m_testMenu == 2)
-        {
-            ui::OpenMenu("##figuremenu");
-            m_testMenu = 0;
-        }
-        DrawFigureMenu(f, writable);
-        if (!m_model.CanEditSeats())
+        if (onToy != nullptr)
+            ui::Text(ui::TextStyle::Caption,
+                Tr("Save writes to the toy too: keep it on the portal until it says Saved."), ui::color::Dim);
+        else if (!m_model.CanEditSeats())
             ui::Text(ui::TextStyle::Caption,
                 m_model.RunningGame().empty() ? Tr("Not available for this game yet")
                                               : Tr("The game is running: use its Toy Box"),
                 ui::color::Dim);
-        // A swapper changes one half at a time ("Change the bottom": mixing stays possible); a half on its own looks for its partner.
-        if (f.IsSwapTop() || f.IsSwapBottom())
+        // A swapper, or a half on its own (opened with its matching half picked), mixes its halves in the carousel.
+        if ((f.IsSwapTop() || f.IsSwapBottom()) && onToy == nullptr)
         {
-            ui::ButtonOptions change;
-            change.size = ui::Size::Small;
-            change.disabled = !writable;
-            bool any = false;
-            auto half = [&](const char* label, const std::string& keep) {
-                if (any)
-                    ImGui::SameLine(0, ui::space::XS);
-                any = true;
-                if (ui::Button(label, change))
-                    m_changeKeep = keep;
-            };
-            if (f.IsSwapTop())
-                half(Tr("Change the bottom"), f.path);
-            if (card.Swapper())
-                half(Tr("Change the top"), card.second->path);
-            else if (f.IsSwapBottom())
-                half(Tr("Change the top"), f.path);
+            ui::ButtonOptions swap;
+            swap.size = ui::Size::Small;
+            swap.disabled = !writable || seated >= 0;
+            if (seated >= 0)
+                swap.tooltip = Tr("Take it off the seat first");
+            if (ui::Button(Tr("Swap halves"), swap))
+            {
+                const std::string top = f.IsSwapTop() ? f.path : card.Swapper() ? card.first->path : std::string();
+                const std::string bottom = f.IsSwapBottom() ? f.path
+                                           : card.Swapper() ? card.second->path
+                                                            : std::string();
+                OpenSwap(top, bottom, { top }, { bottom }, false);
+            }
         }
         // A figure held by a game: the lock can be broken when the game is really gone (a crash on another machine...).
         if (card.Busy())
@@ -558,14 +909,14 @@ namespace launcher_ui
         }
         ImGui::Dummy(ImVec2(0, ui::space::XXS));
         DrawFigureFacts(f);
-        ui::ButtonOptions details;
-        details.kind = ui::ButtonKind::Ghost;
-        details.trailing = m_details ? ui::Icon::ChevronUp : ui::Icon::ChevronDown;
-        if (ui::Button(Tr("Details"), details))
-            m_details = !m_details;
-        if (m_details)
+        if (ui::BeginDisclosure("##detailsfold", Tr("Details"), &m_details))
+        {
             DrawDetails(f);
+            ui::EndDisclosure();
+        }
         ImGui::EndGroup();
+        if (m_testScrollSheet)
+            ImGui::SetScrollY(ImGui::GetScrollMaxY()); // the screenshot test: the Details' end, the upgrades
         DrawConfirm(f);
     }
 
@@ -676,8 +1027,7 @@ namespace launcher_ui
             OpenFolder(std::filesystem::path(std::u8string(folder.begin(), folder.end())));
         }
         ui::MenuSeparator();
-        if (collection::HasProgress(f) &&
-            ui::MenuItem(Tr("Reset to new..."), { ui::Icon::None, false, true, !writable }))
+        if (CanReset(f) && ui::MenuItem(Tr("Reset to new..."), { ui::Icon::None, false, true, !writable }))
             m_confirm = "reset";
         if (ui::MenuItem(Tr("Delete..."), { ui::Icon::Trash, false, true, !writable }))
             m_confirm = "delete";
@@ -693,8 +1043,12 @@ namespace launcher_ui
         bool open = true;
         const ui::ModalResult result =
             ui::ConfirmDialog("##confirmfigure", reset ? Tr("Reset to new") : Tr("Move to the trash"),
-                (reset ? Tf("Reset {} to new? Level, gold and upgrades are lost.", Name(f))
-                       : Tf("Move {} to the trash? It stays there for 30 days.", Name(f)))
+                (reset && f.toy != nullptr && f.toy->category == collection::Category::CreationCrystal
+                        ? Tf("Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it "
+                             "again in the game.",
+                              Name(f))
+                    : reset ? Tf("Reset {} to new? Level, gold and upgrades are lost.", Name(f))
+                            : Tf("Move {} to the trash? It stays there for 30 days.", Name(f)))
                     .c_str(),
                 reset ? Tr("Reset") : Tr("Move to the trash"), Tr("Cancel"), &open, ui::ModalKind::Danger);
         if (result == ui::ModalResult::None)
@@ -707,8 +1061,11 @@ namespace launcher_ui
         {
             std::string error;
             const bool done = collection::ResetToNew(path, &error);
-            Toast(done ? Tr("Reset to new") : Tr("Couldn't reset it: ") + error,
-                !done ? ui::ToastKind::Error : ui::ToastKind::Success);
+            if (done && PortalToyOf(path) != nullptr)
+                WriteToToys(CardOf(f)); // a real toy on the portal gets its reset dump, as Save does
+            else
+                Toast(done ? Tr("Reset to new") : Tr("Couldn't reset it: ") + error,
+                    !done ? ui::ToastKind::Error : ui::ToastKind::Success);
             Reload();
         }
         else
@@ -742,191 +1099,159 @@ namespace launcher_ui
         CloseOverlay();
     }
 
-    // "Change the bottom" / "Change the top": the card keeps `keep` and takes `replacement` as its other half. A card on a seat
-    // stays there: the seat is written again, so the next start puts the new half on the portal.
-    void CollectionPage::ChangeHalf(const Figure& keep, const Figure& replacement)
-    {
-        const Figure* oldTop = keep.IsSwapTop() ? &keep : CardOf(keep).first;
-        const int seat = m_model.SeatOf(oldTop->path);
-        const std::string seated = oldTop->path, newTop = keep.IsSwapTop() ? keep.path : replacement.path;
-        // Off the seat while the halves change: the portal file must not keep the old bottom, which would read as a seat of its own.
-        if (seat >= 0)
-            m_model.SetSeat(size_t(seat), "");
-        std::string error;
-        if (!collection::ChangeHalf(keep.path, replacement.path, &error))
-        {
-            if (seat >= 0)
-                m_model.SetSeat(size_t(seat), seated);
-            Toast(Tr("Couldn't change it: ") + error, ui::ToastKind::Error);
-            return;
-        }
-        Reload();
-        if (seat >= 0)
-            m_model.SetSeat(size_t(seat), newTop);
-        if (const Figure* now = m_model.Find(keep.path))
-            m_figure = CardOf(*now).first->path;
-        m_changeKeep.clear();
-        Reload();
-        Toast(Tr("Changed"), ui::ToastKind::Success);
-    }
-
-    // The list of the other halves to take: one row each, the ones in use or on a seat left out; a half that belongs to another
-    // swapper says so (that swapper takes the old half in exchange).
-    void CollectionPage::DrawChangeHalf()
-    {
-        const Figure* keep = m_model.Find(m_changeKeep);
-        if (keep == nullptr || !(keep->IsSwapTop() || keep->IsSwapBottom()))
-        {
-            m_changeKeep.clear();
-            return;
-        }
-        const bool wantBottom = keep->IsSwapTop();
-        collection::Card keepCard = CardOf(*keep);
-        const Figure* current = keepCard.Swapper() ? (wantBottom ? keepCard.second : keepCard.first) : nullptr;
-        ui::Text(ui::TextStyle::Body,
-            Tf("{}: pick the new {}", Name(*keep), wantBottom ? Tr("bottom") : Tr("top")).c_str(), ui::color::InkSoft);
-
-        // The candidates: lone halves first.
-        std::vector<const Figure*> rows;
-        for (const Figure& half : m_model.figures)
-        {
-            if (!(wantBottom ? half.IsSwapBottom() : half.IsSwapTop()) ||
-                (current != nullptr && half.path == current->path))
-                continue;
-            collection::Card card = CardOf(half);
-            if (card.Busy() || m_model.SeatOf(card.first->path) >= 0 || collection::UntouchedStarter(half))
-                continue;
-            rows.push_back(&half);
-        }
-        std::stable_partition(rows.begin(), rows.end(), [&](const Figure* half) { return half->partner.empty(); });
-
-        if (std::exchange(m_sheetTop, false))
-            ImGui::SetNextWindowScroll(ImVec2(0.0f, 0.0f));
-        ui::BeginRoomyChild("##changehalf",
-            ImVec2(0, OverlayBody(3 * ui::height::Main, 2 * ui::height::Main, 6 * ui::height::Main)),
-            ImGuiChildFlags_NavFlattened, ImGuiWindowFlags_NoBackground);
-        ImGui::SetScrollX(0.0f);
-        constexpr float Art = ui::height::Large - 2 * ui::space::XXS;
-        const Figure* chosen = nullptr;
-        for (const Figure* half : rows)
-        {
-            collection::Card card = CardOf(*half);
-            const std::string title = half->label.empty() ? WithoutHalf(half->DisplayName()) : half->label;
-            const std::string note =
-                card.Swapper()
-                    ? Tf("Now with {}", WithoutHalf((half->IsSwapTop() ? card.second : card.first)->DisplayName()))
-                    : std::string(Tr("On its own"));
-            ui::ListRowOptions options;
-            options.subtitle = note.c_str();
-            options.imageWidth = Art;
-            options.image = [&](ImDrawList* draw, ImVec2 at, ImVec2) {
-                DrawIcon(draw, half->toy, half->Kind(), at, Art, false, half->variant);
-            };
-            ImGui::PushID(half->path.c_str());
-            if (ui::ListRow(title.c_str(), options))
-                chosen = half;
-            ImGui::PopID();
-        }
-        if (rows.empty())
-            ui::EmptyState(ui::Icon::Info, wantBottom ? Tr("No other bottom to take.") : Tr("No other top to take."));
-        ui::EndRoomyChild();
-        if (chosen != nullptr)
-        {
-            Figure keepNow = *keep, replacement = *chosen; // the call reloads the collection
-            ChangeHalf(keepNow, replacement);
-            return;
-        }
-        if (OverlayActions(Tr("Cancel")) == ui::ModalResult::Cancel)
-            m_changeKeep.clear();
-    }
-
-    // The toy's upgrades by name (collection::Upgrades): the basic ones, the two paths side by side (the chosen one lit, the
-    // other greyed), the Soul Gem and the Wow Pow under the basic ones; the focused one's description below. Same rules and
-    // order as the Toy Box (collection/upgrades.h).
+    // The toy's upgrades by name (collection::Upgrades), one list per group under its title, each a box with its price
+    // beside it and its description under it; the other path greyed where the game keeps only the chosen one. Same rules
+    // as the Toy Box (collection/upgrades.h).
     void CollectionPage::DrawUpgradeEditor(const Figure& f)
     {
         if (f.toy == nullptr)
             return;
-        std::string language = i18n::Current();
-        collection::UpgradeTable table = collection::Upgrades(*f.toy, m_model.gameId, language);
+        const std::string language = i18n::Current();
+        const collection::UpgradeTable table = collection::Upgrades(*f.toy, UpgradeGame(f), language, f.variant);
         if (table.upgrades.empty())
             return;
-        // The editors' bits: the upgrade field with bit 10 = the Wow Pow, which the figure keeps in its extra area.
-        uint16_t bits = collection::EditorBits(m_edit.upgrades, m_edit.wowPow);
+        // The editors' bits: the upgrade field, then the extra area's Wow Pow and the other path's (collection::EditorBits).
+        uint16_t bits = collection::EditorBits(table, m_edit);
         auto setBits = [&](uint16_t edited) {
             bits = edited;
-            collection::StoreEditorBits(edited, m_edit.upgrades, m_edit.wowPow);
+            collection::StoreEditorBits(table, edited, m_edit);
         };
-        ui::SectionHeader(
-            Tr("Upgrades"), Tf("{} of {}", collection::BoughtCount(bits, table), table.upgrades.size()).c_str());
+        ui::SectionHeader(Tr("Upgrades"),
+            Tf("{} of {}", collection::BoughtCount(table, bits), collection::MostUpgrades(table)).c_str());
         ui::ButtonOptions small;
         small.size = ui::Size::Small;
         if (ui::Button(Tr("All"), small))
-            setBits(collection::AllUpgrades(bits, table));
+            setBits(collection::AllUpgrades(table, bits));
         ImGui::SameLine(0, ui::space::XS);
         if (ui::Button(Tr("None"), small))
-            setBits(collection::NoUpgrades(bits));
-        ImGui::Dummy(ImVec2(0, ui::space::XS));
-        const float columnW = (ImGui::GetContentRegionAvail().x - 2 * ui::space::S) / 3;
-        const ImVec2 origin = ImGui::GetCursorScreenPos();
-        bool chosen = (bits >> collection::UpgradePathChosenBit & 1) != 0,
-             second = (bits >> collection::UpgradePathSecondBit & 1) != 0;
-        const std::string titles[3] = { Tr("Basic"), table.pathNames[0], table.pathNames[1] };
-        ImDrawList* draw = ImGui::GetWindowDrawList();
-        for (int column = 0; column < 3; column++)
+            setBits(collection::NoUpgrades(table, bits));
+        const int chosen = collection::ChosenPath(bits);
+        for (collection::UpgradePath path : collection::UpgradeGroups(table))
         {
-            bool lit = column == 0 || (chosen && second == (column == 2));
-            PutText(draw, ImVec2(origin.x + column * (columnW + ui::space::S), origin.y), ui::TextStyle::Body, true,
-                lit ? ui::color::Info : ui::color::Dim, titles[column], columnW);
-        }
-        int rows[3] = { 0, 0, 0 };
-        float bottom = origin.y;
-        std::string hint;
-        const float header = ui::type::Body + ui::space::XS;
-        for (size_t i = 0; i < table.upgrades.size(); i++)
-        {
-            const collection::Upgrade& upgrade = table.upgrades[i];
             using collection::UpgradePath;
-            int column = upgrade.path == UpgradePath::First ? 1 : upgrade.path == UpgradePath::Second ? 2 : 0;
-            const ImVec2 at(
-                origin.x + column * (columnW + ui::space::S), origin.y + header + rows[column]++ * ui::height::Normal);
-            ImGui::SetCursorScreenPos(at);
-            bool bought = collection::UpgradeBought(bits, upgrade);
-            const bool greyed = collection::UpgradeGreyed(bits, upgrade);
-            const std::string price = Tf("{} gold", ui::FormatNumber(upgrade.price));
-            ui::PushText(ui::TextStyle::Caption);
-            const float priceW = ImGui::CalcTextSize(price.c_str()).x;
-            ui::PopText();
-            ui::PushText(ui::TextStyle::Body);
-            const std::string name = ui::Ellipsize(collection::UpgradeName(upgrade.name, language).c_str(),
-                columnW - ui::height::Mark - 2 * ui::space::S - priceW);
-            ui::PopText();
-            if (greyed)
-                ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ui::DisabledAlpha); // the other path's: it still toggles
-            if (ui::Checkbox((name + "##upgrade" + std::to_string(i)).c_str(), &bought))
-                setBits(collection::ToggleUpgrade(bits, upgrade));
-            if (ImGui::IsItemHovered() || ImGui::IsItemFocused())
-                hint = collection::UpgradeLine(upgrade.description, language);
-            PutText(draw, ImVec2(at.x + columnW - priceW, at.y + (ui::height::Mark - ui::type::Caption) / 2),
-                ui::TextStyle::Caption, false, bought ? ui::color::Info : ui::color::Dim, price, priceW);
-            if (greyed)
-                ImGui::PopStyleVar();
-            bottom = std::max(bottom, at.y + ui::height::Normal);
+            const bool lit = (path != UpgradePath::First && path != UpgradePath::Second) || chosen == 0 ||
+                             chosen == int(path) || table.keepsOtherPath;
+            ImGui::Dummy(ImVec2(0, ui::space::XXS));
+            ui::Text(ui::TextStyle::Body, UpgradeGroupTitle(table, path).c_str(),
+                lit ? ui::color::Info : ui::color::Dim, 0, true);
+            for (size_t i = 0; i < table.upgrades.size(); i++)
+            {
+                const collection::Upgrade& upgrade = table.upgrades[i];
+                if (upgrade.path != path)
+                    continue;
+                // The other path's is greyed: it still toggles.
+                if (UpgradeRow(UpgradeTitle(table, upgrade, language),
+                        collection::UpgradeLine(upgrade.description, language), upgrade.price,
+                        collection::UpgradeBought(table, bits, upgrade),
+                        collection::UpgradeGreyed(table, bits, upgrade), "##upgrade" + std::to_string(i)))
+                    setBits(collection::ToggleUpgrade(table, bits, upgrade));
+            }
         }
-        ImGui::SetCursorScreenPos(ImVec2(origin.x, bottom));
-        ImGui::Dummy(ImVec2(columnW, 0));
-        ui::Text(ui::TextStyle::Caption, hint.empty() ? " " : hint.c_str(), ui::color::InkSoft);
     }
 
-    // Edit: the name the lists show, and for a figure that keeps them, its level, experience, gold, hero points, hat and
-    // the nickname the game shows.
-    void CollectionPage::DrawEditStats(const Figure& f)
+    // One upgrade of an Edit list: its box, its name, its price at the right, its description under it. True: toggled.
+    bool CollectionPage::UpgradeRow(const std::string& title, const std::string& description, int gold, bool bought,
+        bool greyed, const std::string& id)
     {
-        bool stats = collection::HasProgress(f) && f.state != figures::AreaState::Damaged;
-        const bool trap = IsTrap(f) && f.state != figures::AreaState::Damaged && !VillainsOf(f).empty();
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        const std::string price = gold > 0 ? Tf("{} gold", ui::FormatNumber(gold)) : "";
+        ui::PushText(ui::TextStyle::Caption);
+        const float priceW = price.empty() ? 0 : ImGui::CalcTextSize(price.c_str()).x;
+        ui::PopText();
+        const float width = ImGui::GetContentRegionAvail().x;
+        const ImVec2 at = ImGui::GetCursorScreenPos();
+        ui::PushText(ui::TextStyle::Body);
+        const std::string name = ui::Ellipsize(title.c_str(), width - ui::height::Mark - 3 * ui::space::S - priceW);
+        ui::PopText();
+        if (greyed)
+            ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ui::DisabledAlpha);
+        const bool toggled = ui::Checkbox((name + id).c_str(), &bought);
+        const float below = ImGui::GetCursorScreenPos().y;
+        if (!price.empty())
+            PutText(draw, ImVec2(at.x + width - priceW, at.y + (ui::height::Mark - ui::type::Caption) / 2),
+                ui::TextStyle::Caption, false, bought ? ui::color::Info : ui::color::Dim, price, priceW);
+        if (!description.empty())
+        {
+            ImGui::SetCursorScreenPos(ImVec2(at.x + ui::height::Mark + ui::space::S, below - ui::space::XXS));
+            ui::Text(
+                ui::TextStyle::Caption, description.c_str(), ui::color::Dim, width - ui::height::Mark - ui::space::S);
+        }
+        if (greyed)
+            ImGui::PopStyleVar();
+        ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetCursorScreenPos().y));
+        ImGui::Dummy(ImVec2(0, ui::space::XXS));
+        return toggled;
+    }
+
+    // A creation crystal's upgrades, as a Skylander's list: one group per part of its class's tree.
+    void CollectionPage::DrawCrystalUpgrades()
+    {
+        figures::CrystalStats& c = m_crystal;
+        ui::SectionHeader(
+            Tr("Upgrades"), Tf("{} of {}", std::popcount(unsigned(c.upgrades)), figures::CrystalUpgradeCount).c_str());
+        ui::ButtonOptions small;
+        small.size = ui::Size::Small;
+        if (ui::Button(Tr("All"), small))
+            c.upgrades = figures::CrystalUpgradeMask;
+        ImGui::SameLine(0, ui::space::XS);
+        if (ui::Button(Tr("None"), small))
+            c.upgrades = 0;
+        const char* const groups[] = { Tr("Elemental attack"), Tr("Primary attack"), Tr("Specialist attack"),
+            Tr("Soul Gem") };
+        for (size_t g = 0; g < figures::CrystalUpgradeGroups.size(); g++)
+        {
+            const figures::CrystalUpgradeGroup& group = figures::CrystalUpgradeGroups[g];
+            ImGui::Dummy(ImVec2(0, ui::space::XXS));
+            ui::Text(ui::TextStyle::Body, groups[g], ui::color::Info, 0, true);
+            for (int i = 0; i < group.count; i++)
+            {
+                const int bit = group.firstBit + i;
+                const std::string title = group.count > 1 ? Tf("Upgrade {}", i + 1) : std::string(groups[g]);
+                if (UpgradeRow(title, {}, bit == 10 ? 0 : group.price, (c.upgrades >> bit & 1) != 0, false,
+                        "##crystalup" + std::to_string(bit))) // the specialist's fifth has no price
+                    c.upgrades ^= uint16_t(1u << bit);
+            }
+        }
+    }
+
+    // Edit: the name the lists show, and for a figure that keeps them, its level, experience, gold, hero points, Heroic
+    // Challenges, hat and the nickname the game shows.
+    void CollectionPage::DrawEditStats(const Figure& figure, const Figure* bottom)
+    {
+        if (bottom == nullptr)
+            m_editBottom = false;
+        else
+        {
+            const char* const halves[] = { Tr("Top"), Tr("Bottom") };
+            int half = m_editBottom ? 1 : 0;
+            if (ui::Segmented("##edithalf", halves, &half, 0, bottom->state == figures::AreaState::Damaged))
+                EditBottom(half == 1);
+            ImGui::Dummy(ImVec2(0, ui::space::XS));
+        }
+        const bool crystal = IsCrystal(figure) && figure.state != figures::AreaState::Damaged;
+        if (crystal)
+        {
+            const char* const tabs[] = { Tr("Stats"), Tr("Advanced") };
+            int tab = m_crystalAdvanced ? 1 : 0;
+            if (ui::Segmented("##crystaltab", tabs, &tab))
+            {
+                m_crystalAdvanced = tab == 1;
+                m_sheetTop = true; // each tab opens at its top
+            }
+            ImGui::Dummy(ImVec2(0, ui::space::XS));
+        }
+        const Figure& f = m_editBottom ? *bottom : figure;
         ui::Text(ui::TextStyle::Body,
             (f.variantInfo.name != Name(f) ? Name(f) + " · " + f.variantInfo.name : Name(f)).c_str(),
             ui::color::InkSoft);
+        const bool pairedBottom = m_editBottom;
+        // A bottom keeps only its upgrades: the top carries the level, gold, hat, hero points and nickname.
+        const bool progress = collection::HasProgress(f) && f.state != figures::AreaState::Damaged;
+        const bool stats = progress && !f.IsSwapBottom();
+        const bool trap = IsTrap(f) && f.state != figures::AreaState::Damaged && !VillainsOf(f).empty();
+        const std::vector<const collection::Toy*> trophyVillains = TrophyVillainsOf(f);
+        // A vehicle: its gearbits and the garage's upgrades, once the game used it (its first use writes beside them).
+        const bool vehicle = collection::EditsVehicle(f);
         // The fields scroll above the Save row (the upgrades list makes the sheet taller than a small window).
         if (std::exchange(m_sheetTop, false))
             ImGui::SetNextWindowScroll(ImVec2(0.0f, 0.0f));
@@ -934,12 +1259,17 @@ namespace launcher_ui
             ImVec2(0, OverlayBody(4 * ui::height::Main, 3 * ui::height::Main, 8 * ui::height::Main)),
             ImGuiChildFlags_NavFlattened, ImGuiWindowFlags_NoBackground);
         ImGui::SetScrollX(0.0f);
-        if (ui::BeginSettings("##edit"))
+        if (!pairedBottom && ui::BeginSettings("##edit"))
         {
-            ui::SettingRow(Tr("Name"), Tr("Empty: the toy's name"));
-            ui::TextFieldOptions nameOptions;
-            nameOptions.hint = f.variantInfo.name.c_str();
-            ui::TextField("##label", m_label, sizeof(m_label), nameOptions);
+            if (crystal && m_crystalAdvanced)
+                DrawCrystalAdvanced(f);
+            else
+            {
+                ui::SettingRow(Tr("Name in the lists"), Tr("Empty: the toy's name"));
+                ui::TextFieldOptions nameOptions;
+                nameOptions.hint = f.variantInfo.name.c_str();
+                ui::TextField("##label", m_label, sizeof(m_label), nameOptions);
+            }
             if (trap)
             {
                 // One list and one switch: the villain the trap plays, and whether it is evolved. The game reads them
@@ -949,12 +1279,16 @@ namespace launcher_ui
                     return v->id == m_edit.villain + figures::VillainResourceBase;
                 });
                 ui::SettingRow(Tr("Villain"), Tr("The one this trap holds"));
-                if (ui::BeginSelect("##villain", chosen != villains.end() ? (*chosen)->name.c_str() : Tr("None")))
+                ui::SelectOptions villainSelect;
+                if (chosen != villains.end())
+                    villainSelect.picture = VillainPicture(**chosen);
+                if (ui::BeginSelect(
+                        "##villain", chosen != villains.end() ? (*chosen)->name.c_str() : Tr("None"), villainSelect))
                 {
                     for (const collection::Villain* villain : villains)
                         if (const uint16_t stored = uint16_t(villain->id - figures::VillainResourceBase);
                             ui::SelectOption(fmt::format("{}##villain{}", villain->name, villain->id).c_str(),
-                                m_edit.villain == stored) &&
+                                m_edit.villain == stored, false, VillainPicture(*villain)) &&
                             m_edit.villain != stored)
                         {
                             m_edit.villain = stored;
@@ -964,6 +1298,27 @@ namespace launcher_ui
                 }
                 ui::SettingRow(Tr("Evolved"), Tr("Its evolved look"));
                 ui::Toggle("##evolved", &m_edit.villainEvolved, m_edit.villain == 0);
+            }
+            if (vehicle)
+            {
+                ui::SettingRow(Tr("Gearbits"), Tf("0 to {}", ui::FormatNumber(figures::MaxGearbits)).c_str());
+                ui::TextFieldOptions digits;
+                digits.flags = ImGuiInputTextFlags_CallbackCharFilter;
+                digits.callback = DigitsOnly;
+                char gearbits[8];
+                snprintf(gearbits, sizeof gearbits, "%u", unsigned(figures::Gearbits(m_edit)));
+                if (ui::TextField("##gearbits", gearbits, sizeof gearbits, digits))
+                    figures::SetGearbits(m_edit, uint32_t(NumberFromText(gearbits, figures::MaxGearbits)));
+            }
+            // A racing trophy: one switch per villain it can capture. A captured one races in Racing, with its vehicle.
+            for (size_t i = 0; i < trophyVillains.size(); i++)
+            {
+                const uint8_t captured = figures::TrophyVillains(m_edit);
+                bool on = (captured >> i & 1) != 0;
+                ui::SettingRow(trophyVillains[i]->name.c_str(), Tr("Captured: it races in Racing"));
+                if (ui::Toggle(fmt::format("##captured{}", i).c_str(), &on))
+                    figures::SetTrophyVillains(
+                        m_edit, uint8_t(on ? captured | (1u << i) : captured & ~(1u << i) & 0x0F));
             }
             if (stats)
             {
@@ -983,18 +1338,32 @@ namespace launcher_ui
                 snprintf(experience, sizeof experience, "%u", unsigned(figures::ExperienceFor(m_edit, cap)));
                 if (ui::TextField("##xp", experience, sizeof experience, digits))
                     figures::SetExperienceFor(m_edit, cap, uint32_t(NumberFromText(experience, experienceMost)));
-                // Giants and later: the hat picker, by the game's names (the catalogue's "hats").
+                // Giants and later: the hat picker, the game's hats by name (the catalogue's "hats"), given as that game
+                // gives one (figures::SetHatFor: the hat goes to the slot of its year, the slots the game reads cleared).
                 const collection::Game* game = m_model.Game();
                 if (game != nullptr && !game->hats.empty())
                 {
-                    ui::SettingRow(Tr("Hat"), Tr("What it wears in the game"));
-                    if (ui::BeginSelect("##hat", m_edit.hat == 0 ? Tr("No hat") : HatText(m_edit.hat).c_str()))
+                    const uint16_t worn = figures::HatFor(m_edit, m_model.gameId);
+                    ui::SettingRow(Tr("Hat"), Tf("As {} gives one", ShortGameName(m_model.gameId)).c_str());
+                    if (ui::BeginSelect("##hat", worn == 0 ? Tr("No hat") : HatText(worn).c_str()))
                     {
-                        if (ui::SelectOption(Tr("No hat"), m_edit.hat == 0))
-                            m_edit.hat = 0;
+                        if (ui::SelectOption(Tr("No hat"), worn == 0))
+                            figures::SetHatFor(m_edit, m_model.gameId, 0);
+                        // Each hat with its icon when an installed game's disc has it (clipped: only the rows shown
+                        // ask for theirs).
+                        std::vector<uint16_t> numbers;
                         for (const auto& [number, name] : game->hats)
-                            if (ui::SelectOption(fmt::format("{}##hat{}", name, number).c_str(), m_edit.hat == number))
-                                m_edit.hat = number;
+                            numbers.push_back(number);
+                        ImGuiListClipper clipper;
+                        clipper.Begin(int(numbers.size()));
+                        while (clipper.Step())
+                            for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
+                            {
+                                const uint16_t number = numbers[size_t(i)];
+                                if (ui::SelectOption(fmt::format("{}##hat{}", HatText(number), number).c_str(),
+                                        worn == number, false, HatPicture(number)))
+                                    figures::SetHatFor(m_edit, m_model.gameId, number);
+                            }
                         ui::EndSelect();
                     }
                 }
@@ -1003,19 +1372,39 @@ namespace launcher_ui
                 snprintf(gold, sizeof gold, "%u", unsigned(m_edit.gold));
                 if (ui::TextField("##gold", gold, sizeof gold, digits))
                     m_edit.gold = GoldFromText(gold);
+                // The gold bank, in the collection's own folder only (not a room's, not a portal toy without a copy).
+                if (m_model.sourceFolder.empty() && std::any_of(m_model.figures.begin(), m_model.figures.end(),
+                                                        [&](const Figure& own) { return own.path == f.path; }))
+                    DrawGoldBank(f);
                 constexpr int MaxHeroPoints = 100;
                 ui::SettingRow(Tr("Hero points"), Tf("0 to {}", MaxHeroPoints).c_str());
                 char hero[8];
                 snprintf(hero, sizeof hero, "%d", int(m_edit.heroPoints));
                 if (ui::TextField("##hero", hero, sizeof hero, digits))
                     m_edit.heroPoints = uint16_t(NumberFromText(hero, MaxHeroPoints));
-                ui::SettingRow(Tr("Nickname"), Tr("16 characters at most"));
+                if (HasHeroicChallenges(f.type))
+                {
+                    ui::SettingRow(Tr("Heroic challenges"), Tf("0 to {}", 32).c_str());
+                    int heroic = std::popcount(m_edit.heroicChallenges);
+                    if (ui::Slider("##heroic", &heroic, 0, 32))
+                        m_edit.heroicChallenges = HeroicChallengeBits(heroic);
+                }
+                ui::SettingRow(Tr("Nickname"), Tr("The name the game shows, up to 16 characters"));
                 ui::TextField("##nick", m_nickname, sizeof(m_nickname));
             }
+            if (crystal && !m_crystalAdvanced)
+                DrawCrystalStats();
             ui::EndSettings();
         }
-        if (stats)
+        if (crystal && !m_crystalAdvanced && m_crystalBase.hasRecipe)
+            DrawCrystalUpgrades();
+        if (figures::IsVehicleType(f.type) && f.state == figures::AreaState::Blank)
+            ui::Text(ui::TextStyle::Caption, Tr("Drive it once in the game to edit its gearbits and upgrades."),
+                ui::color::Dim);
+        if (progress || vehicle)
             DrawUpgradeEditor(f);
+        if (m_testScrollSheet)
+            ImGui::SetScrollY(ImGui::GetScrollMaxY()); // the screenshot test: the upgrades at the end
         ui::EndRoomyChild();
         ImGui::Dummy(ImVec2(0, ui::space::XXS));
         const ui::ModalResult result = OverlayActions(Tr("Cancel"), Tr("Save"));
@@ -1024,37 +1413,110 @@ namespace launcher_ui
         else if (result == ui::ModalResult::Confirm)
         {
             std::string error;
-            bool saved = true;
-            if (collection::CleanLabel(m_label) != f.label)
-                saved = collection::SetLabel(f.path, m_label);
-            if (saved && stats)
+            if (ApplyEdits(figure, bottom, &error))
             {
-                // The figure as it is now (a game may have played it since the editor opened), with only the fields
-                // changed here.
-                // Only the name changed: no write to the figure (and no backup of it).
-                bool changed = m_edit.experience != m_editBase.experience ||
-                               m_edit.giantsExperience != m_editBase.giantsExperience ||
-                               m_edit.swapForceExperience != m_editBase.swapForceExperience ||
-                               m_edit.gold != m_editBase.gold || m_edit.heroPoints != m_editBase.heroPoints ||
-                               m_edit.hat != m_editBase.hat || m_edit.upgrades != m_editBase.upgrades ||
-                               m_edit.wowPow != m_editBase.wowPow ||
-                               figures::NicknameUtf8(m_editBase) != Trimmed(m_nickname);
-                if (changed)
-                    saved = SaveEditedStats(f.path, m_editBase, m_edit, m_nickname, &error);
-            }
-            if (saved && trap && m_edit.villain != 0 &&
-                (m_edit.villain != m_editBase.villain || m_edit.villainEvolved != m_editBase.villainEvolved))
-                saved = collection::SetTrapVillain(f.path, uint8_t(m_edit.villain), m_edit.villainEvolved, &error);
-            if (saved)
-            {
-                Toast(Tr("Saved"), ui::ToastKind::Success);
+                const collection::Card card = CardOf(figure);
+                const std::vector<const Figure*> halves = card.Halves();
+                const bool toToy = std::any_of(halves.begin(), halves.end(),
+                    [&](const Figure* half) { return PortalToyOf(half->path) != nullptr; });
+                if (toToy)
+                    WriteToToys(card); // its own toast: the toy answers later
+                else
+                    Toast(Tr("Saved"), ui::ToastKind::Success);
                 m_editing = false;
                 Reload();
             }
             else
-                Toast(Tr("Couldn't save it: ") +
-                          (error.empty() ? std::string(Tr("the collection's index can't be written")) : error),
-                    ui::ToastKind::Error);
+                Toast(Tr("Couldn't save it: ") + error, ui::ToastKind::Error);
         }
+    }
+
+    void CollectionPage::DrawGoldBank(const Figure& f)
+    {
+        // Gold on the dump now (m_editBase), not a value typed in the Gold field and not saved yet.
+        const int gold = int(m_editBase.gold);
+        const long long amount = NumberFromText(m_bankAmount, collection::MaxBankGold);
+        ui::SettingRow(Tr("Gold bank"),
+            Tf("{} gold, kept in this collection, not on the toys", ui::FormatNumber(m_model.bankGold)).c_str());
+        ui::TextFieldOptions digits;
+        digits.flags = ImGuiInputTextFlags_CallbackCharFilter;
+        digits.callback = DigitsOnly;
+        digits.hint = Tr("Amount");
+        ui::ButtonOptions deposit, withdraw;
+        digits.width = ImGui::GetContentRegionAvail().x - ui::ButtonWidth(Tr("Deposit"), deposit) -
+                       ui::ButtonWidth(Tr("Withdraw"), withdraw) - 2 * ui::space::S;
+        ui::TextField("##bankamount", m_bankAmount, sizeof m_bankAmount, digits);
+        ImGui::SameLine(0, ui::space::S);
+        deposit.disabled = amount < 1 || amount > gold;
+        withdraw.disabled = amount < 1 || amount > std::min<long long>(m_model.bankGold, figures::MaxGold - gold);
+        const bool in = ui::Button(Tr("Deposit"), deposit);
+        ImGui::SameLine(0, ui::space::S);
+        const bool out = ui::Button(Tr("Withdraw"), withdraw);
+        if (!in && !out)
+            return;
+        std::string error;
+        if (!(in ? collection::DepositGold(f.path, int(amount), &error)
+                 : collection::WithdrawGold(f.path, int(amount), &error)))
+        {
+            Toast(Tr("Couldn't move the gold: ") + error, ui::ToastKind::Error);
+            return;
+        }
+        Figure now;
+        if (collection::Read(f.path, now))
+            m_edit.gold = m_editBase.gold = now.stats.gold;
+        m_bankAmount[0] = 0;
+        const collection::Card card = CardOf(f);
+        const std::vector<const Figure*> halves = card.Halves();
+        if (std::any_of(
+                halves.begin(), halves.end(), [&](const Figure* half) { return PortalToyOf(half->path) != nullptr; }))
+            WriteToToys(card);
+        else
+            Toast(Tr("Saved"), ui::ToastKind::Success);
+        Reload();
+    }
+
+    bool CollectionPage::ApplyEdits(const Figure& figure, const Figure* bottom, std::string* error)
+    {
+        const Figure& f = m_editBottom && bottom != nullptr ? *bottom : figure;
+        const bool trap = IsTrap(f) && f.state != figures::AreaState::Damaged && !VillainsOf(f).empty();
+        const std::vector<const collection::Toy*> trophyVillains = TrophyVillainsOf(f);
+        bool saved = true;
+        if (collection::CleanLabel(m_label) != figure.label)
+            saved = collection::SetLabel(figure.path, m_label);
+        // The figure as it is now (a game may have played it since the editor opened), with only the fields
+        // changed here. Only the name changed: no write to the figure (and no backup of it).
+        auto saveStats = [&](const Figure& half, const figures::FigureStats& base, const figures::FigureStats& edit,
+                             const std::string& nickname) {
+            if (!(collection::HasProgress(half) || collection::EditsVehicle(half)) ||
+                half.state == figures::AreaState::Damaged)
+                return true;
+            const bool changed = edit.experience != base.experience || edit.giantsExperience != base.giantsExperience ||
+                                 edit.swapForceExperience != base.swapForceExperience || edit.gold != base.gold ||
+                                 edit.heroPoints != base.heroPoints || edit.heroicChallenges != base.heroicChallenges ||
+                                 !figures::SameHats(edit, base) || edit.upgrades != base.upgrades ||
+                                 edit.wowPow != base.wowPow || edit.otherPathUpgrades != base.otherPathUpgrades ||
+                                 figures::NicknameUtf8(base) != Trimmed(nickname);
+            return !changed || SaveEditedStats(half.path, base, edit, nickname, error);
+        };
+        const figures::FigureStats& topEdit = m_editBottom ? m_editOther : m_edit;
+        const figures::FigureStats& topBase = m_editBottom ? m_editOtherBase : m_editBase;
+        if (saved)
+            saved = saveStats(figure, topBase, topEdit, m_nickname);
+        if (saved && bottom != nullptr)
+        {
+            const figures::FigureStats& bottomBase = m_editBottom ? m_editBase : m_editOtherBase;
+            saved =
+                saveStats(*bottom, bottomBase, m_editBottom ? m_edit : m_editOther, figures::NicknameUtf8(bottomBase));
+        }
+        if (saved && IsCrystal(figure) && figure.state != figures::AreaState::Damaged)
+            saved = SaveCrystal(figure, error);
+        if (saved && trap && m_edit.villain != 0 &&
+            (m_edit.villain != m_editBase.villain || m_edit.villainEvolved != m_editBase.villainEvolved))
+            saved = collection::SetTrapVillain(f.path, uint8_t(m_edit.villain), m_edit.villainEvolved, error);
+        if (saved && !trophyVillains.empty() && figures::TrophyVillains(m_edit) != figures::TrophyVillains(m_editBase))
+            saved = collection::SetTrophyVillains(f.path, figures::TrophyVillains(m_edit), error);
+        if (!saved && error->empty())
+            *error = Tr("the collection's index can't be written");
+        return saved;
     }
 }

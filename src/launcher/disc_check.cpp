@@ -2,6 +2,7 @@
 #include "launcher/i18n.h"
 #include "launcher/sha256.h"
 #include "shared/collection/game_data.h"
+#include "shared/disc/wii_disc.h"
 #include "shared/vfs.h"
 #include <cstdio>
 #include <algorithm>
@@ -12,9 +13,52 @@
 
 namespace disccheck
 {
+    namespace
+    {
+        Digest WiiDigest(const std::string& path, std::atomic<uint64_t>* done, std::atomic<uint64_t>* total,
+            const std::atomic<bool>* cancel)
+        {
+            constexpr uint64_t SectorSize = 0x8000;
+            Digest digest;
+            disc::WiiDisc disc;
+            std::string error;
+            std::vector<uint8_t> metadata;
+            if (!disc.Open(path.c_str(), error) || !disc.TitleMetadata(metadata))
+                return digest;
+            const disc::WiiDisc::Check check = disc.Verify([&](uint64_t sectors, uint64_t of) {
+                if (total != nullptr)
+                    *total = of * SectorSize;
+                if (done != nullptr)
+                    *done = sectors * SectorSize;
+                return cancel == nullptr || !*cancel;
+            });
+            digest.bytes = check.sectors * SectorSize;
+            if (cancel != nullptr && *cancel)
+            {
+                digest.outcome = Digest::Outcome::Cancelled;
+                return digest;
+            }
+            if (!check.intact)
+            {
+                digest.outcome = Digest::Outcome::Differs;
+                digest.file = check.problem;
+                return digest;
+            }
+            for (const disc::WiiDisc::File& file : disc.Files())
+                digest.files += file.directory ? 0 : 1;
+            Sha256 hash;
+            hash.Update(metadata);
+            digest.sha256 = hash.FinishHex();
+            digest.outcome = Digest::Outcome::Done;
+            return digest;
+        }
+    }
+
     Digest ComputeDigest(const std::string& path, std::atomic<uint64_t>* done, std::atomic<uint64_t>* total,
         const std::atomic<bool>* cancel)
     {
+        if (disc::RvzImage::IsRvz(path.c_str()))
+            return WiiDigest(path, done, total, cancel);
         constexpr uint32_t BlockSize = 1u << 20;
         Digest digest;
         DiscFileSystem disc;
@@ -140,7 +184,14 @@ namespace disccheck
         case Digest::Outcome::Cancelled: result.verdict = Verdict::Cancelled; return result;
         case Digest::Outcome::Unreadable: result.verdict = Verdict::Unreadable; return result;
         case Digest::Outcome::CutShort: result.verdict = Verdict::CutShort; return result;
+        case Digest::Outcome::Differs:
         case Digest::Outcome::Done: break;
+        }
+        if (game.platform == GamePlatform::Wii)
+        {
+            result.edition = game.discId != nullptr ? game.discId : "";
+            result.verdict = digest.outcome == Digest::Outcome::Done ? Verdict::Matches : Verdict::Differs;
+            return result;
         }
         const GameRelease* release = ReleaseOf(game, xexSha256);
         if (release == nullptr || release->contentSha256 == nullptr)
@@ -194,6 +245,7 @@ namespace disccheck
         {
         case Digest::Outcome::Done: return fmt::format("done {} {} {}", digest.files, digest.bytes, digest.sha256);
         case Digest::Outcome::CutShort: return "cut " + digest.file;
+        case Digest::Outcome::Differs: return "differs " + digest.file;
         case Digest::Outcome::Unreadable: return "unreadable";
         case Digest::Outcome::Cancelled: break;
         }
@@ -209,6 +261,12 @@ namespace disccheck
         {
             digest.outcome = Digest::Outcome::CutShort;
             digest.file = std::string(text.substr(4));
+            return digest;
+        }
+        if (text.starts_with("differs "))
+        {
+            digest.outcome = Digest::Outcome::Differs;
+            digest.file = std::string(text.substr(8));
             return digest;
         }
         char sha[65] = {};

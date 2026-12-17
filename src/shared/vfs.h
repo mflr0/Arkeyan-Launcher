@@ -2,33 +2,42 @@
 
 #include "shared/platform/platform.h"
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
-// Read-only view of the game's files: the disc's XDVDFS file system read straight from the ISO, or a folder holding a copy of
-// them ("Copy the game data", host/collection/game_data.h): Open takes either.
+namespace disc
+{
+    class WiiDisc;
+}
+
+// Read-only view of the game's files: the disc's XDVDFS file system read straight from the ISO, a folder holding a copy of
+// them ("Copy the game data", host/collection/game_data.h), or a Wii disc's RVZ image (its game partition, laid out as
+// sys/ and files/: disc/wii_disc.h): Open takes any of them.
 class DiscFileSystem
 {
 public:
     struct Entry
     {
-        uint64_t offset; // byte offset in the ISO
+        uint64_t offset; // byte offset in the ISO (or the Wii game partition's data)
         uint32_t size;
         bool directory;
         std::string name; // as on the disc (paths are looked up in lowercase)
         std::string host; // folder mode: the file's path on the host (opened for each read: no handle is kept)
     };
 
-    DiscFileSystem() = default;
+    DiscFileSystem();
     DiscFileSystem(const DiscFileSystem&) = delete;
     DiscFileSystem& operator=(const DiscFileSystem&) = delete;
     ~DiscFileSystem();
 
-    // `path`: a disc image, or a folder with the disc's files (it needs a default.xex).
+    // `path`: a disc image, or a folder with the disc's files (it needs a default.xex), or a Wii disc's RVZ (it needs a
+    // sys/main.dol).
     bool Open(const char* path);
     bool FromFolder() const { return m_folder; }
+    const disc::WiiDisc* Wii() const { return m_wii.get(); } // the Wii disc, when Open took one
 
     // `path` is relative to the disc root, any case, '\' or '/' separators. Empty means the root.
     const Entry* Find(const std::string& path) const;
@@ -50,8 +59,10 @@ private:
     uint64_t m_imageSize = 0; // the image file's length (0: unknown)
     std::unordered_set<uint32_t> m_directories; // the extents indexed so far, while Open walks
     bool m_folder = false;
+    std::unique_ptr<disc::WiiDisc> m_wii;
 
     bool OpenFolder(const char* path);
+    bool OpenWii(const char* path);
     // A real disc's directories are a few sectors and a few levels deep.
     static constexpr uint32_t MaxDirectorySize = 16u << 20;
     static constexpr int MaxDirectoryDepth = 64;

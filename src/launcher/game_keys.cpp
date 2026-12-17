@@ -118,10 +118,11 @@ namespace
         return value == entry->second.end() || value->second.empty() ? nullptr : &value->second;
     }
 
-    // Names of one key place (SDL's lookup ignores case: a hand-edited "f7" is F7).
+    // Names of one key place (SDL's lookup ignores case: a hand-edited "f7" is F7); NoKey is no place, the same as nothing.
     bool SameKey(const std::string& a, const std::string& b)
     {
-        return SDL_GetScancodeFromName(a.c_str()) == SDL_GetScancodeFromName(b.c_str());
+        const SDL_Scancode place = SDL_GetScancodeFromName(a.c_str());
+        return place != SDL_SCANCODE_UNKNOWN && place == SDL_GetScancodeFromName(b.c_str());
     }
 
     // The game's line, else [input]'s.
@@ -273,6 +274,8 @@ void SetGlobalKey(LauncherConfig& config, const GameKey& key, const std::string&
 
 std::string KeyDisplayName(const std::string& sdlName)
 {
+    if (sdlName == NoKey)
+        return "\xE2\x80\x94";
     std::string shown = sdlName;
     if (SDL_Scancode place = SDL_GetScancodeFromName(sdlName.c_str()); place != SDL_SCANCODE_UNKNOWN)
         if (const char* name = SDL_GetKeyName(SDL_GetKeyFromScancode(place, SDL_KMOD_NONE, false));
@@ -431,8 +434,11 @@ bool MigrateInput(LauncherConfig& config)
 namespace
 {
     // Display order = the runtime's g_padButtons; the 360's names, which the games' rows (GameKey::pad) use.
-    constexpr std::array<const char*, PadButtonTotal> PadNames = { "a", "b", "x", "y", "lb", "rb", "lt", "rt", "start",
-        "back", "ls", "rs", "dpad_up", "dpad_down", "dpad_left", "dpad_right" };
+    constexpr std::array<const char*, PadSourceTotal> PadNames = { "a", "b", "x", "y", "lb", "rb", "lt", "rt", "start",
+        "back", "ls", "rs", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "right_paddle1", "left_paddle1",
+        "right_paddle2", "left_paddle2" };
+    constexpr const char* PaddleLabels[] = { N_("Upper right paddle"), N_("Upper left paddle"),
+        N_("Lower right paddle"), N_("Lower left paddle") };
     constexpr std::array<const char*, PadButtonTotal> PadXbox = { "A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Start",
         "Back", "LS", "RS", N_("D-pad up"), N_("D-pad down"), N_("D-pad left"), N_("D-pad right") };
     constexpr std::array<const char*, 4> Rumble = { "off", "low", "normal", "strong" };
@@ -440,10 +446,14 @@ namespace
     std::string PadLine(int button) { return std::string("pad_") + PadNames[size_t(button)]; }
 }
 
-std::span<const char* const> PadButtons() { return PadNames; }
+std::span<const char* const> PadButtons() { return std::span(PadNames).first<PadButtonTotal>(); }
+
+std::span<const char* const> PadSources() { return PadNames; }
 
 std::string PadButtonLabel(int button, PadFamily family)
 {
+    if (button >= PadButtonTotal && button < PadSourceTotal)
+        return i18n::Tr(PaddleLabels[size_t(button - PadButtonTotal)]);
     return button >= 0 && button < PadButtonTotal ? PadButtonName(PadXbox[size_t(button)], family) : std::string();
 }
 
@@ -459,14 +469,19 @@ std::string PadActionName(std::string_view gameId, int button)
 
 namespace
 {
+    int DefaultPadTarget(int button) { return button < PadButtonTotal ? button : -1; }
+
     int PadValue(const std::string* value, int button)
     {
-        if (value == nullptr)
-            return button;
-        for (int i = 0; i < PadButtonTotal; i++)
-            if (*value == PadNames[size_t(i)])
-                return i;
-        return *value == "none" ? -1 : button;
+        if (value != nullptr)
+        {
+            for (int i = 0; i < PadButtonTotal; i++)
+                if (*value == PadNames[size_t(i)])
+                    return i;
+            if (*value == "none")
+                return -1;
+        }
+        return DefaultPadTarget(button);
     }
 
     const char* RumbleLine(int player) { return player == 0 ? "rumble_p1" : "rumble_p2"; }
@@ -483,7 +498,8 @@ namespace
 bool SharedPadButton(int button)
 {
     const std::string_view name = button >= 0 && button < PadButtonTotal ? PadNames[size_t(button)] : "";
-    return name == "start" || name == "back" || name == "ls" || name == "rs" || name.starts_with("dpad_");
+    return (button >= PadButtonTotal && button < PadSourceTotal) || name == "start" || name == "back" || name == "ls" ||
+           name == "rs" || name.starts_with("dpad_");
 }
 
 int PadTarget(const LauncherConfig& config, std::string_view gameId, int button)
@@ -514,7 +530,7 @@ void SetPadTarget(LauncherConfig& config, std::string_view gameId, int button, i
 
 void SetGlobalPadTarget(LauncherConfig& config, int button, int target)
 {
-    if (target == button)
+    if (target == DefaultPadTarget(button))
         Erase(config, "input", PadLine(button));
     else
         config["input"][PadLine(button)] = target < 0 ? "none" : PadNames[size_t(target)];
@@ -528,7 +544,7 @@ void ResetPadMap(LauncherConfig& config, std::string_view gameId)
     if (gameId.empty())
         for (const ToyboxPad& binding : ToyboxPads())
             section->second.erase(binding.line);
-    for (int i = 0; i < PadButtonTotal; i++)
+    for (int i = 0; i < PadSourceTotal; i++)
         section->second.erase(PadLine(i));
     section->second.erase(RumbleLine(0));
     section->second.erase(RumbleLine(1));
@@ -614,7 +630,8 @@ namespace
     }
 
     constexpr ToyboxKey Toybox[] = { { "key_toybox", N_("Open the Toy Box"), "F6" },
-        { "key_toybox_add", N_("Add a figure"), "F7" }, { "key_toybox_clear", N_("Clear the figures"), "F8" } };
+        { "key_toybox_add", N_("Add a figure"), "F7" }, { "key_toybox_clear", N_("Clear the figures"), "F8" },
+        { "key_toybox_takeoff", N_("Take off your Skylander"), "F9" } };
 }
 
 bool GameMouseOn(const LauncherConfig& config, std::string_view gameId)
@@ -718,8 +735,11 @@ bool ToyboxKeyConflict(const LauncherConfig& config, const ToyboxKey& key)
 
 namespace
 {
-    constexpr ToyboxPad PadShortcuts[] = { { "pad_wheel", N_("Swap wheel"), { 9, -1 } },
-        { "pad_toybox", N_("Open the Toy Box"), { 9, 3 } }, { "pad_menu", N_("Game menu"), { 9, 8 } } };
+    constexpr ToyboxPad PadShortcuts[] = { { "pad_wheel", N_("Swap wheel"), { 9, -1 }, 1 },
+        { "pad_toybox", N_("Open the Toy Box"), { 9, 3 } }, { "pad_menu", N_("Game menu"), { 9, 8 } },
+        { "pad_toybox_add", N_("Add a figure"), { -1, -1 } },
+        { "pad_toybox_clear", N_("Clear the figures"), { -1, -1 } },
+        { "pad_toybox_takeoff", N_("Take off your Skylander"), { -1, -1 } } };
 
     int PhysicalButton(std::string_view name)
     {
@@ -730,7 +750,15 @@ namespace
     }
 }
 
-bool IsPadRemapLine(std::string_view line) { return line.starts_with("pad_") && PhysicalButton(line.substr(4)) >= 0; }
+bool IsPadRemapLine(std::string_view line)
+{
+    if (!line.starts_with("pad_"))
+        return false;
+    for (const char* source : PadSources())
+        if (line.substr(4) == source)
+            return true;
+    return false;
+}
 
 std::span<const ToyboxPad> ToyboxPads() { return PadShortcuts; }
 
@@ -740,11 +768,13 @@ std::array<int, 2> ToyboxPadValue(const LauncherConfig& config, const ToyboxPad&
     if (value == nullptr)
         return binding.fallback;
     const size_t plus = value->find('+');
-    if (binding.fallback[1] < 0)
+    if (binding.buttons == 1)
     {
         const int button = PhysicalButton(*value);
         return button < 0 ? binding.fallback : std::array<int, 2>{ button, -1 };
     }
+    if (*value == "none")
+        return { -1, -1 };
     if (plus == std::string::npos)
         return binding.fallback;
     const int first = PhysicalButton(std::string_view(*value).substr(0, plus));
@@ -755,8 +785,8 @@ std::array<int, 2> ToyboxPadValue(const LauncherConfig& config, const ToyboxPad&
 void SetToyboxPad(LauncherConfig& config, const ToyboxPad& binding, std::array<int, 2> buttons)
 {
     if (buttons[0] < 0 || buttons[0] >= PadButtonTotal ||
-        (binding.fallback[1] < 0 ? buttons[1] != -1
-                                 : buttons[1] < 0 || buttons[1] >= PadButtonTotal || buttons[0] == buttons[1]))
+        (binding.buttons == 1 ? buttons[1] != -1
+                              : buttons[1] < 0 || buttons[1] >= PadButtonTotal || buttons[0] == buttons[1]))
         return;
     std::string value = PadNames[size_t(buttons[0])];
     if (buttons[1] >= 0)
@@ -764,13 +794,33 @@ void SetToyboxPad(LauncherConfig& config, const ToyboxPad& binding, std::array<i
     config["input"][binding.line] = value;
 }
 
+bool ToyboxPadOwn(const LauncherConfig& config, const ToyboxPad& binding)
+{
+    return Find(config, "input", binding.line) != nullptr;
+}
+
+void ResetToyboxPad(LauncherConfig& config, const ToyboxPad& binding) { Erase(config, "input", binding.line); }
+
 std::string ToyboxPadName(const LauncherConfig& config, const ToyboxPad& binding, PadFamily family)
 {
     const auto buttons = ToyboxPadValue(config, binding);
+    if (buttons[0] < 0)
+        return {};
     std::string name = PadButtonLabel(buttons[0], family);
     if (buttons[1] >= 0)
         name += " + " + PadButtonLabel(buttons[1], family);
     return name;
+}
+
+std::string GameMenuShortcut(const LauncherConfig& config, bool controller, PadFamily family)
+{
+    if (!controller)
+        return "F3";
+    for (const ToyboxPad& pad : ToyboxPads())
+        if (std::string_view(pad.line) == "pad_menu")
+            if (std::string name = ToyboxPadName(config, pad, family); !name.empty())
+                return name;
+    return i18n::Tr("game menu");
 }
 
 bool ToyboxPadConflict(const LauncherConfig& config, const ToyboxPad& binding)

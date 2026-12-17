@@ -52,14 +52,14 @@ namespace
             Set("APPDATA", (base / "home" / "AppData" / "Roaming").string());
             Set("XDG_DATA_HOME", (base / "home" / ".local" / "share").string());
             // macOS uses the account's home rather than HOME unless the data root is explicit.
-            Set("SKYLANDERS_DATA", data.string());
-            Set("SKY_LAUNCHER_DATA", data.string());
-            Set("SKY_LAUNCHER_INI", (data / "launcher.ini").string());
-            Set("SKY_COLLECTION", (data / "Collection").string());
-            Set("SKY_SAVE_DIR", (data / "saves").string());
-            Set("SKY_LAUNCHER_DESKTOP", (base / "home" / "Desktop").string());
-            Set("SKY_LAUNCHER_UNINSTALL_SELF", "");
-            Set("SKY_LAUNCHER_UNINSTALL_TRASH", "");
+            Set("ARKEYAN_DATA", data.string());
+            Set("ARKEYAN_LAUNCHER_DATA", data.string());
+            Set("ARKEYAN_LAUNCHER_INI", (data / "launcher.ini").string());
+            Set("ARKEYAN_COLLECTION", (data / "Collection").string());
+            Set("ARKEYAN_SAVE_DIR", (data / "saves").string());
+            Set("ARKEYAN_LAUNCHER_DESKTOP", (base / "home" / "Desktop").string());
+            Set("ARKEYAN_LAUNCHER_UNINSTALL_SELF", "");
+            Set("ARKEYAN_LAUNCHER_UNINSTALL_TRASH", "");
         }
 
         void Set(const char* name, const std::string& value)
@@ -186,6 +186,7 @@ namespace
         // Things a careless delete would reach.
         fs::create_symlink(tree.outside / "precious-folder", tree.root / "Giants" / "linked-folder", error);
         fs::create_symlink(tree.outside / "precious.txt", tree.root / "Collection" / "linked.sky", error);
+        Put(tree.root / "SSA" / "copy-of-my-disc.RVZ", 5000);
         Put(tree.root / "SSA" / "copy-of-my-disc.iso", 5000); // a disc image in a game's folder: kept
         Put(tree.root / "notes.txt", 12); // the player's, in the data folder: kept
 
@@ -248,9 +249,9 @@ namespace
     void LayoutChecks(const fs::path& base)
     {
         SystemDirs dirs{ "/home/p", "/win/AppData/Roaming", {} };
-        UN_EXPECT(DefaultRoot(Os::Windows, dirs) == fs::path("/win/AppData/Roaming") / "Skylanders");
-        UN_EXPECT(DefaultRoot(Os::MacOS, dirs) == fs::path("/home/p/Library/Application Support/Skylanders"));
-        UN_EXPECT(DefaultRoot(Os::Linux, dirs) == fs::path("/home/p/.local/share/Skylanders"));
+        UN_EXPECT(DefaultRoot(Os::Windows, dirs) == fs::path("/win/AppData/Roaming") / "Arkeyan");
+        UN_EXPECT(DefaultRoot(Os::MacOS, dirs) == fs::path("/home/p/Library/Application Support/Arkeyan"));
+        UN_EXPECT(DefaultRoot(Os::Linux, dirs) == fs::path("/home/p/.local/share/Arkeyan"));
 #ifdef _WIN32
         const fs::path xdg =
             "C:/xdg/data"; // absolute here: "/xdg/data" has no drive, so it counts as relative on Windows
@@ -258,9 +259,9 @@ namespace
         const fs::path xdg = "/xdg/data";
 #endif
         dirs.xdgData = xdg;
-        UN_EXPECT(DefaultRoot(Os::Linux, dirs) == xdg / "Skylanders");
+        UN_EXPECT(DefaultRoot(Os::Linux, dirs) == xdg / "Arkeyan");
         dirs.xdgData = "relative/data"; // the specification: a relative XDG_DATA_HOME is ignored
-        UN_EXPECT(DefaultRoot(Os::Linux, dirs) == fs::path("/home/p/.local/share/Skylanders"));
+        UN_EXPECT(DefaultRoot(Os::Linux, dirs) == fs::path("/home/p/.local/share/Arkeyan"));
         UN_EXPECT(DefaultRoot(Os::Windows, {}).empty() && DefaultRoot(Os::MacOS, {}).empty());
 
         UN_EXPECT(ShortcutName(Os::MacOS, "Skylanders: Giants") == "Skylanders Giants.app");
@@ -271,15 +272,24 @@ namespace
         const fs::path layout = base / "layout";
         SystemDirs here{ layout / "home", layout / "home" / "AppData" / "Roaming",
             layout / "home" / ".local" / "share" };
-        fs::path data;
+        fs::path home;
         switch (CurrentOs())
         {
-        case Os::Windows: data = here.appData / "Skylanders"; break;
-        case Os::MacOS: data = here.home / "Library" / "Application Support" / "Skylanders"; break;
-        case Os::Linux: data = here.xdgData / "Skylanders"; break;
+        case Os::Windows: home = here.appData; break;
+        case Os::MacOS: home = here.home / "Library" / "Application Support"; break;
+        case Os::Linux: home = here.xdgData; break;
         }
-        ScratchEnvironment variables(layout, data);
-        UN_EXPECT(DefaultRoot(CurrentOs(), here) == ThisMachine({}).root);
+        {
+            ScratchEnvironment variables(layout, home / "Arkeyan");
+            UN_EXPECT(DefaultRoot(CurrentOs(), here) == ThisMachine({}).root);
+        }
+        // The folder before 0.10.0, while it is there and not yet renamed: still the data folder.
+        std::error_code error;
+        fs::remove_all(home / "Arkeyan", error);
+        fs::create_directories(home / "Skylanders", error);
+        UN_EXPECT(DefaultRoot(CurrentOs(), here) == home / "Skylanders");
+        fs::create_directories(home / "Arkeyan", error);
+        UN_EXPECT(DefaultRoot(CurrentOs(), here) == home / "Arkeyan");
     }
 
     // ---- The plan and the run --------------------------------------------------------------------------------------
@@ -350,6 +360,7 @@ namespace
                   !Has(tree.root / "Collection" / "trash"));
         UN_EXPECT(!Has(tree.root / "Giants" / "figures") && !Has(tree.root / "Giants" / "textures"));
         UN_EXPECT(Has(tree.root / "Collection" / "notes-to-self.txt")); // not a figure: stays, and says so
+        UN_EXPECT(Has(tree.root / "SSA" / "copy-of-my-disc.RVZ"));
         UN_EXPECT(Has(tree.root / "SSA" / "copy-of-my-disc.iso")); // a disc image stays, and so does its folder
         UN_EXPECT(Has(tree.root / "notes.txt") && Has(tree.root)); // the player's file in the data folder
         UN_EXPECT(!Has(tree.root / "Giants" / "linked-folder")); // a link in a game's folder goes as a link...
@@ -546,7 +557,7 @@ namespace
             RunUninstall(plan, moved.env, true);
             UN_EXPECT(Listing(away) == awayBefore);
         }
-        // Saves kept outside the data folder (SKY_SAVE_DIR): not ours to remove.
+        // Saves kept outside the data folder (ARKEYAN_SAVE_DIR): not ours to remove.
         {
             Tree odd = MakeTree(base / "refuse-saves", Os::Linux);
             odd.env.games[0].saves = odd.outside / "my-saves";
@@ -783,18 +794,18 @@ namespace
         UN_EXPECT(ThisMachine({}).launcherSelf.empty());
         const fs::path dummy = base / "machine" / "Skylauncher.app";
         Put(dummy / "Contents" / "MacOS" / "Skylauncher", 10);
-        variables.Set("SKY_LAUNCHER_UNINSTALL_SELF", dummy.string());
+        variables.Set("ARKEYAN_LAUNCHER_UNINSTALL_SELF", dummy.string());
         Environment env = ThisMachine({});
         UN_EXPECT(env.os != Os::MacOS || env.launcherSelf.empty()); // macOS: no Trash named, so no launcher
-        variables.Set("SKY_LAUNCHER_UNINSTALL_TRASH", (base / "machine" / "Trash").string());
+        variables.Set("ARKEYAN_LAUNCHER_UNINSTALL_TRASH", (base / "machine" / "Trash").string());
         env = ThisMachine({});
         UN_EXPECT(env.launcherSelf == dummy && env.trash == base / "machine" / "Trash");
         UN_EXPECT(env.root == data && !env.games.empty());
         // None of its paths is in the real application folders.
         if (!home.empty())
-            for (const char* real :
-                { "/Library/Application Support/Skylanders", "/Library/Application Support/SSARecomp",
-                    "/Library/Application Support/Skylauncher", "/.local/share/Skylanders", "/.Trash" })
+            for (const char* real : { "/Library/Application Support/Arkeyan", "/Library/Application Support/Skylanders",
+                     "/Library/Application Support/SSARecomp", "/Library/Application Support/Skylauncher",
+                     "/.local/share/Arkeyan", "/.local/share/Skylanders", "/.Trash" })
                 for (const fs::path& path : { env.root, env.launcherData, env.settingsFile, env.collection, env.trash })
                     UN_EXPECT(path.string().rfind(home + real, 0) != 0);
         printf("Uninstall on this machine: scratch variables keep the launcher, the Trash and the real folders out of "

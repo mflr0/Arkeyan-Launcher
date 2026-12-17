@@ -253,6 +253,23 @@ int DiscCheckChecks(const fs::path& scratch)
     cancelled.outcome = Digest::Outcome::Cancelled;
     EXPECT(SaveDigest(cancelled).empty());
     EXPECT(!LoadDigest("") && !LoadDigest("done 1 2 xyz") && !LoadDigest("other"));
+    // [Wii] Its own hashes are the reference: an intact disc matches, one whose data and hashes disagree is damaged; its
+    // edition is its disc ID. Kept and read back the same. An image that starts as an RVZ is never read as an Xbox disc.
+    const GameInfo wii{ "wii", "Wii", {}, "Wii", nullptr, GamePlatform::Wii, "SKNP52" };
+    Digest mismatch;
+    mismatch.outcome = Digest::Outcome::Differs;
+    mismatch.file = "partition 0, sectors 64-127";
+    const Result wiiGood = Compare(wii, "rvz-SKNP52", good), wiiBad = Compare(wii, "rvz-SKNP52", mismatch);
+    EXPECT(wiiGood.verdict == Verdict::Matches && wiiGood.edition == "SKNP52");
+    EXPECT(wiiBad.verdict == Verdict::Differs && Damaged(wiiBad.verdict) &&
+           ResultText(wiiBad).find("SKNP52") != std::string::npos);
+    std::optional<Digest> wiiKept = LoadDigest(SaveDigest(mismatch));
+    EXPECT(wiiKept && wiiKept->outcome == Digest::Outcome::Differs && wiiKept->file == mismatch.file);
+    const fs::path notRvz = folder / "header-only.rvz";
+    std::vector<uint8_t> rvzHeader(0x200, 0);
+    memcpy(rvzHeader.data(), "RVZ\x01", 4);
+    std::ofstream(notRvz, std::ios::binary).write(reinterpret_cast<const char*>(rvzHeader.data()), rvzHeader.size());
+    EXPECT(ComputeDigest(notRvz.string()).outcome == Digest::Outcome::Unreadable);
     // The stamp: the same file, the same stamp; another size, another; a copy folder's is its manifest's.
     const std::string stamp = Stamp(plain.string());
     EXPECT(!stamp.empty() && Stamp(plain.string()) == stamp && Stamp(cut.string()) != stamp);

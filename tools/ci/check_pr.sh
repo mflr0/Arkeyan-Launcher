@@ -29,13 +29,13 @@ tree=$root/.scratch/pr-$number
 git worktree remove --force "$tree" 2>/dev/null || rm -rf "${tree:?}"
 git worktree add -q --detach "$tree" "$head"
 trap 'git -C "$root" worktree remove --force "$tree"' EXIT
-git -C "$tree" submodule update -q --init --recursive
+"$root/tools/submodules.sh" "$tree"
 
 jobs=format,pr,linux,sanitizers,windows
 [ $macos -eq 1 ] && jobs+=,macos
 status=0
 # A pull request may add English text without its translations: missing ones are warnings there.
-TITLE=$title BASE=origin/$base HEAD=$head SKY_LAUNCHER_TEST_I18N_MISSING_OK=1 \
+TITLE=$title BASE=origin/$base HEAD=$head ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK=1 \
     "$root/tools/ci/run.sh" --root "$tree" --only "$jobs" || status=$?
 
 summary=$(cat "$tree/.scratch/ci/summary.txt")

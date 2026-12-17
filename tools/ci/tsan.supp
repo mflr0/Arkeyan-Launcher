@@ -1,0 +1,6 @@
+# ThreadSanitizer's known races in the tsan job's tests (tools/ci/job.sh), one entry each with the line above it saying
+# why it is not fixed. Format: race:<function or file>, https://clang.llvm.org/docs/ThreadSanitizer.html.
+
+# SDL's udev state is created by SDL_hid_init on the portal watcher thread while the UI thread pumps events:
+# arkeyan-forge/forge#551 (init on the UI thread first).
+race:SDL_UDEV_Init

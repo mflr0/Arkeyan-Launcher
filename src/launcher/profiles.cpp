@@ -200,22 +200,25 @@ namespace profiles
         if (list.profiles.size() < 2 || list.Find(id) == nullptr)
             return false;
         const Profile gone = *list.Find(id);
+        std::error_code error;
+        const fs::path folder = FolderOf(gone);
+        if (!folder.empty() && fs::exists(folder, error))
+        {
+            if (trash.empty())
+                datadir::RemoveTree(folder, error);
+            else
+            {
+                // Never deleted instead when the move fails (a file held open): the profile stays, whole.
+                fs::create_directories(trash, error);
+                fs::rename(folder, trash / (gone.name.empty() ? gone.id : gone.id + " " + gone.name), error);
+            }
+            if (error)
+                return false;
+        }
         std::erase_if(list.profiles, [&](const Profile& profile) { return profile.id == id; });
         if (list.active == id)
             list.active = list.profiles.front().id;
-        std::error_code error;
-        const fs::path folder = FolderOf(gone);
-        if (folder.empty() || !fs::exists(folder, error))
-            return true;
-        if (!trash.empty())
-        {
-            fs::create_directories(trash, error);
-            fs::rename(folder, trash / (gone.name.empty() ? gone.id : gone.id + " " + gone.name), error);
-            if (!error)
-                return true;
-        }
-        fs::remove_all(folder, error);
-        return !error;
+        return true;
     }
 
     std::string CleanName(const std::string& name)
@@ -285,8 +288,8 @@ namespace profiles
         if (!profile.First())
         {
             const fs::path folder = FolderOf(profile);
-            set.emplace_back("SKY_PROFILE_DIR", datadir::Text(folder));
-            set.emplace_back("SKY_COLLECTION", datadir::Text(folder / "Collection"));
+            set.emplace_back("ARKEYAN_PROFILE_DIR", datadir::Text(folder));
+            set.emplace_back("ARKEYAN_COLLECTION", datadir::Text(folder / "Collection"));
         }
         auto player = [&](const char* prefix, const Profile& who) {
             const std::string name(prefix);
@@ -294,9 +297,9 @@ namespace profiles
             set.emplace_back(name + "_XUID", who.xuid);
             set.emplace_back(name + "_PICTURE", who.hasPicture ? datadir::Text(PictureOf(who)) : std::string());
         };
-        player("SKY_PLAYER", profile);
+        player("ARKEYAN_PLAYER", profile);
         if (player2 != nullptr)
-            player("SKY_PLAYER2", *player2);
+            player("ARKEYAN_PLAYER2", *player2);
         return set;
     }
 
@@ -314,7 +317,8 @@ namespace profiles
             return false;
         if (part == "input" || part == "pad")
             return true;
-        return part.empty() && (key == "language" || key == "voice_language" || key == "nightmare_from_start");
+        return part.empty() && (key == "language" || key == "voice_language" || key == "nightmare_from_start" ||
+                                   key == "cheats" || key == "share_pickups" || key == "four_players");
     }
 
     void Split(const LauncherConfig& config, LauncherConfig& computer, LauncherConfig& personal)

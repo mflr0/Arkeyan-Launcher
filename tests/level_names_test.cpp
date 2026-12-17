@@ -420,8 +420,8 @@ namespace
     void CacheChecks(const std::filesystem::path& root)
     {
         std::filesystem::create_directories(root);
-        const std::string old = getenv("SKYLANDERS_DATA") ? getenv("SKYLANDERS_DATA") : "";
-        TestSetEnv("SKYLANDERS_DATA", root.generic_string().c_str());
+        const std::string old = getenv("ARKEYAN_DATA") ? getenv("ARKEYAN_DATA") : "";
+        TestSetEnv("ARKEYAN_DATA", root.generic_string().c_str());
         const Files empty;
         auto disc = MemoryDisc(empty);
         LEVEL_CHECK(art::Extract("ssa", disc, {}, art::LevelNames).levelNames);
@@ -453,9 +453,9 @@ namespace
         LEVEL_CHECK(read(file)["reader"].AsInt() == art::LevelNamesVersion);
         LEVEL_CHECK(!art::Extract("unknown", disc, {}, art::LevelNames).levelNames);
         if (old.empty())
-            TestUnsetEnv("SKYLANDERS_DATA");
+            TestUnsetEnv("ARKEYAN_DATA");
         else
-            TestSetEnv("SKYLANDERS_DATA", old.c_str());
+            TestSetEnv("ARKEYAN_DATA", old.c_str());
         std::filesystem::remove_all(root);
     }
 }

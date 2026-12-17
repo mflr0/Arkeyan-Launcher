@@ -3,7 +3,7 @@ project(ArkeyanLauncher LANGUAGES C CXX)
 if(WIN32)
     enable_language(RC) # the exe's icon, manifest and version (resources/windows/arkeyan-launcher.rc.in)
 endif()
-set(LAUNCHER_VERSION "0.9.9" CACHE STRING "Version shown in the app bundle")
+set(LAUNCHER_VERSION "0.10.0" CACHE STRING "Version shown in the app bundle")
 # SKYLAUNCHER_VERSION is the name before 0.6.0: still accepted.
 if(SKYLAUNCHER_VERSION)
     set(LAUNCHER_VERSION "${SKYLAUNCHER_VERSION}")
@@ -16,10 +16,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(NOT MSVC)
     add_compile_definitions(_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST _GLIBCXX_ASSERTIONS)
 endif()
-# AddressSanitizer and UndefinedBehaviorSanitizer for the tests (the sanitizers job of tools/ci/run.sh): out-of-bounds
-# reads, use after free, overflows. Never for a release build.
-option(SKY_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
-if(SKY_SANITIZE AND NOT MSVC)
+# Sanitizers for the tests, never for a release build: address (ON too) adds UndefinedBehaviorSanitizer, for
+# out-of-bounds reads, use after free, overflows (the sanitizers job of tools/ci/run.sh); thread finds data races
+# between the install, update and download threads (the tsan job).
+set(ARKEYAN_SANITIZE OFF CACHE STRING "Sanitizer for the tests: address, thread or OFF")
+if(SKY_SANITIZE) # the name before 0.10.0: still accepted
+    set(ARKEYAN_SANITIZE address)
+endif()
+if(ARKEYAN_SANITIZE STREQUAL "thread" AND NOT MSVC)
+    add_compile_options(-fsanitize=thread -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=thread)
+elseif(ARKEYAN_SANITIZE AND NOT MSVC)
     add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined)
     add_link_options(-fsanitize=address,undefined)
     # miniz (lib/, not ours) relies on behaviour UBSan reports by design (unaligned loads for speed, zero-byte copies
@@ -39,7 +46,8 @@ if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>") # no VC++ runtime to install
 endif()
 
-if(NOT EXISTS ${CMAKE_SOURCE_DIR}/lib/SDL/CMakeLists.txt OR NOT EXISTS ${CMAKE_SOURCE_DIR}/lib/XenonRecomp/thirdparty/fmt/CMakeLists.txt)
+if(NOT EXISTS ${CMAKE_SOURCE_DIR}/lib/SDL/CMakeLists.txt OR NOT EXISTS ${CMAKE_SOURCE_DIR}/lib/XenonRecomp/thirdparty/fmt/CMakeLists.txt
+   OR NOT EXISTS ${CMAKE_SOURCE_DIR}/lib/zstd/build/cmake/CMakeLists.txt)
     message(FATAL_ERROR "Submodules missing: run `git submodule update --init --recursive`")
 endif()
 
@@ -62,6 +70,8 @@ set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
 add_subdirectory(lib/SDL EXCLUDE_FROM_ALL)
+# ccache cannot cache a compile that reads a precompiled header (tools/ci); the library is the same without it.
+set_target_properties(SDL3-static PROPERTIES DISABLE_PRECOMPILE_HEADERS ON)
 # SDL drops libdecor silently when its headers are missing, and GNOME then shows the window with no title bar (#121).
 get_directory_property(sdl_wayland DIRECTORY lib/SDL DEFINITION SDL_VIDEO_DRIVER_WAYLAND)
 get_directory_property(sdl_libdecor DIRECTORY lib/SDL DEFINITION HAVE_WAYLAND_LIBDECOR)
@@ -135,31 +145,57 @@ add_library(imgui STATIC ${IMGUI_ROOT}/imgui.cpp ${IMGUI_ROOT}/imgui_draw.cpp ${
 target_include_directories(imgui PUBLIC ${IMGUI_ROOT} ${IMGUI_ROOT}/backends)
 target_link_libraries(imgui PUBLIC SDL3::SDL3-static)
 
+# zstd unpacks the groups of a Wii disc's RVZ image (src/shared/disc/rvz.cpp).
+set(ZSTD_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
+set(ZSTD_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+set(ZSTD_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+add_subdirectory(lib/zstd/build/cmake EXCLUDE_FROM_ALL)
+
 # Everything but the window: disc checks, settings, title metadata. Shared by the app and the test.
 add_library(ArkeyanLauncherCore STATIC
     src/launcher/launcher.cpp
     src/launcher/launcher_games.cpp
+    src/launcher/online/lobby.cpp
+    src/launcher/online/chacha20.cpp
+    src/launcher/online/lobby_protocol.cpp
+    src/launcher/online/net_socket.cpp
+    src/launcher/online/room_code.cpp
+    src/launcher/online/local_addresses.cpp
+    src/launcher/online/room_inputs.cpp
+    src/launcher/online/session_launch.cpp
+    src/launcher/online/udp_stream.cpp
+    src/launcher/online/punch.cpp
+    src/launcher/online/discovery.cpp
+    src/launcher/online/stun.cpp
+    src/shared/portmap.cpp
+    src/shared/secure_random.cpp
     src/launcher/i18n.cpp
     src/launcher/game_install.cpp
     src/launcher/integrity.cpp
     src/launcher/game_progress.cpp
     src/launcher/game_chests.cpp
     src/launcher/game_music.cpp
+    src/launcher/kit_extract.cpp
     src/launcher/ui/launcher_ui.cpp
+    src/launcher/ui/test_scripts.cpp
     src/launcher/ui/collection_page.cpp
     src/launcher/ui/profiles_page.cpp
     src/launcher/ui/chests_page.cpp
     src/launcher/ui/collection_figure.cpp
     src/launcher/ui/collection_add.cpp
+    src/launcher/ui/collection_swap.cpp
+    src/launcher/ui/collection_toys.cpp
     src/launcher/ui/collection_manage.cpp
     src/launcher/ui/collection_model.cpp
     src/launcher/ui/picture_loader.cpp
     src/launcher/ui/game_look.cpp
     src/launcher/ui/pad_walk.cpp
+    src/launcher/ui/pad_input.cpp
     src/launcher/ui/components/core.cpp
     src/launcher/ui/components/buttons.cpp
     src/launcher/ui/components/inputs.cpp
     src/launcher/ui/components/layout.cpp
+    src/launcher/ui/components/cards.cpp
     src/launcher/ui/components/feedback.cpp
     src/launcher/ui/components/format.cpp
     src/launcher/ui/components/navigation_model.cpp
@@ -193,6 +229,11 @@ add_library(ArkeyanLauncherCore STATIC
     src/shared/art/lux_images.cpp
     src/shared/art/stfs.cpp
     src/shared/art/xenos_texture.cpp
+    src/shared/art/pkz.cpp
+    src/shared/wii/gx_texture.cpp
+    src/shared/disc/rvz.cpp
+    src/shared/disc/sha1.cpp
+    src/shared/disc/wii_disc.cpp
     src/shared/stb_impl.cpp
     src/shared/vfs.cpp
     src/shared/platform/platform_file.cpp
@@ -206,10 +247,12 @@ add_library(ArkeyanLauncherCore STATIC
 target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/install_checklist.cpp
     src/launcher/game_run.cpp
+    src/launcher/launcher_log.cpp
     src/launcher/portal_probe_text.cpp
     src/launcher/discord_presence.cpp
     src/launcher/discord_images.cpp
     src/launcher/portal_status.cpp
+    src/launcher/portal_toys_client.cpp
     src/launcher/profiles.cpp
     src/launcher/game_keys.cpp
     src/launcher/game_settings.cpp
@@ -219,6 +262,7 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/games_folder.cpp
     src/launcher/edition_report.cpp
     src/launcher/portable_export.cpp
+    src/launcher/save_transfer.cpp
     src/launcher/shortcut.cpp
     src/launcher/single_instance.cpp
     src/launcher/uninstall.cpp
@@ -231,7 +275,7 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/report.cpp
     src/launcher/problem_report.cpp
     src/launcher/updater.cpp
-    src/shared/mini_json.cpp
+    src/launcher/android_app.cpp
     src/shared/toybox_link.cpp
     src/shared/toybox_socket.cpp
     src/launcher/toybox_link_client.cpp
@@ -242,8 +286,10 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/ui/update_page.cpp
     src/launcher/ui/defender_notice.cpp
     src/launcher/ui/game_stopped.cpp)
-target_include_directories(ArkeyanLauncherCore PUBLIC src PRIVATE lib/stb lib/miniz)
+# src/shared too: the files shared with the forge include each other from its runtime/ root (disc/, wii/).
+target_include_directories(ArkeyanLauncherCore PUBLIC src src/shared PRIVATE lib/stb lib/miniz)
 target_link_libraries(ArkeyanLauncherCore PUBLIC SDL3::SDL3-static fmt::fmt XenonXex imgui)
+target_link_libraries(ArkeyanLauncherCore PRIVATE libzstd_static)
 target_compile_definitions(ArkeyanLauncherCore PRIVATE LAUNCHER_VERSION_STRING="${LAUNCHER_VERSION}" ARKEYAN_SOURCE_FONT_DIR="${CMAKE_SOURCE_DIR}/resources/fonts")
 if(APPLE)
     target_link_libraries(ArkeyanLauncherCore PUBLIC "-framework CoreGraphics" "-framework CoreFoundation" "-framework IOKit")
@@ -251,8 +297,30 @@ endif()
 if(WIN32)
     target_link_libraries(ArkeyanLauncherCore PUBLIC ole32 uuid) # the desktop shortcut (IShellLink)
     target_link_libraries(ArkeyanLauncherCore PUBLIC ws2_32) # the Toy Box window's link to the game (src/shared/toybox_socket.cpp)
+    target_link_libraries(ArkeyanLauncherCore PUBLIC bcrypt) # the online secrets (src/shared/secure_random.cpp)
+    target_link_libraries(ArkeyanLauncherCore PUBLIC iphlpapi) # the router's address for the room (src/shared/portmap.cpp)
     target_link_libraries(ArkeyanLauncherCore PUBLIC cfgmgr32) # the USB device list for the portal chip (src/launcher/portal_status.cpp)
 endif()
+
+# A real portal's toys while no game runs (ArkeyanLauncher --portal-toys, docs/collection_ui.md): the forge's own portal
+# code, from lib/forge (a pinned submodule, initialised without its own submodules). figure_data and toybox_link are
+# src/shared's, the same files.
+set(FORGE_HOST lib/forge/runtime/host)
+add_library(ArkeyanPortalToys STATIC ${FORGE_HOST}/portal_toys_main.cpp ${FORGE_HOST}/portal_toys.cpp
+    ${FORGE_HOST}/portal_async.cpp ${FORGE_HOST}/portal_hid.cpp ${FORGE_HOST}/portal_adpcm.cpp ${FORGE_HOST}/portal_mixed.cpp
+    ${FORGE_HOST}/portal_emulated.cpp ${FORGE_HOST}/portal_identity.cpp ${FORGE_HOST}/portal_usb.cpp)
+target_include_directories(ArkeyanPortalToys PRIVATE lib/forge/runtime ${FORGE_HOST})
+target_compile_definitions(ArkeyanPortalToys PRIVATE ARKEYAN_GAME_ID="launcher") # no game: the default portal model
+target_link_libraries(ArkeyanPortalToys PRIVATE SDL3::SDL3-static)
+if(APPLE)
+    target_sources(ArkeyanPortalToys PRIVATE ${FORGE_HOST}/portal_usb_mac.cpp)
+elseif(WIN32)
+    target_sources(ArkeyanPortalToys PRIVATE ${FORGE_HOST}/portal_usb_win.cpp src/launcher/portal_gip_none.cpp
+        ${FORGE_HOST}/windows_devices.cpp)
+    target_compile_definitions(ArkeyanPortalToys PRIVATE _WIN32_WINNT=0x0A00)
+    target_link_libraries(ArkeyanPortalToys PUBLIC cfgmgr32 setupapi winusb runtimeobject ole32)
+endif()
+target_link_libraries(ArkeyanLauncherCore PUBLIC ArkeyanPortalToys)
 
 # Fonts are data, not game content: Outfit and Bungee (SIL Open Font License, license files next to them).
 set(LAUNCHER_FONTS
@@ -262,7 +330,13 @@ set(LAUNCHER_FONTS
     ${CMAKE_SOURCE_DIR}/resources/fonts/OFL-Outfit.txt
     ${CMAKE_SOURCE_DIR}/resources/fonts/OFL-Bungee.txt)
 
-add_executable(ArkeyanLauncher WIN32 MACOSX_BUNDLE src/main.cpp)
+# Android: SDL's activity loads the launcher as libmain.so and calls its SDL_main (tools/android/build_apk.sh packs it).
+if(ANDROID)
+    add_library(ArkeyanLauncher SHARED src/main.cpp)
+    set_target_properties(ArkeyanLauncher PROPERTIES OUTPUT_NAME main)
+else()
+    add_executable(ArkeyanLauncher WIN32 MACOSX_BUNDLE src/main.cpp)
+endif()
 target_link_libraries(ArkeyanLauncher PRIVATE ArkeyanLauncherCore)
 # Windows: the manifest (per-monitor v2 DPI awareness), the icon and the version information, as resources.
 if(WIN32)
@@ -312,7 +386,7 @@ add_dependencies(ArkeyanLauncherTest FakeArkeyanBuilder ArkeyanLauncher)
 target_compile_definitions(ArkeyanLauncherTest PRIVATE LAUNCHER_FAKE_KIT="${CMAKE_BINARY_DIR}/fake-kit" LAUNCHER_TEST_EXE="$<TARGET_FILE:ArkeyanLauncher>")
 
 # The launcher shell's checks (tests/shell_test.cpp), run by ArkeyanLauncherTest.
-target_sources(ArkeyanLauncherTest PRIVATE tests/shell_test.cpp tests/portal_text_test.cpp tests/settings_test.cpp tests/copy_test.cpp tests/portable_test.cpp tests/i18n_test.cpp tests/uninstall_test.cpp tests/text_fit_test.cpp tests/navigation_test.cpp tests/accent_test.cpp tests/music_test.cpp tests/profiles_test.cpp tests/single_instance_test.cpp tests/toybox_link_test.cpp tests/vfs_test.cpp tests/disc_check_test.cpp tests/lux_images_test.cpp tests/level_names_test.cpp tests/chests_test.cpp)
+target_sources(ArkeyanLauncherTest PRIVATE tests/shell_test.cpp tests/portal_text_test.cpp tests/settings_test.cpp tests/copy_test.cpp tests/portable_test.cpp tests/save_transfer_test.cpp tests/i18n_test.cpp tests/uninstall_test.cpp tests/text_fit_test.cpp tests/seat_rows_test.cpp tests/name_row_test.cpp tests/pad_key_test.cpp tests/navigation_test.cpp tests/pad_input_test.cpp tests/accent_test.cpp tests/music_test.cpp tests/profiles_test.cpp tests/single_instance_test.cpp tests/toybox_link_test.cpp tests/vfs_test.cpp tests/disc_check_test.cpp tests/lux_images_test.cpp tests/level_names_test.cpp tests/chests_test.cpp tests/online_test.cpp tests/udp_stream_test.cpp tests/portmap_test.cpp)
 target_compile_definitions(ArkeyanLauncherTest PRIVATE LAUNCHER_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 target_sources(ArkeyanLauncherTest PRIVATE tests/ui_render_test.cpp)
 target_include_directories(ArkeyanLauncherTest PRIVATE lib/miniz)

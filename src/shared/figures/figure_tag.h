@@ -48,18 +48,23 @@ namespace figures
         uint8_t sequence = 0;          // 0x09, which area is newer
         uint16_t upgrades = 0;         // 0x10, bit field of bought upgrades and the chosen path
         uint8_t platforms = 0;         // 0x13, consoles the figure was used on (2 = Xbox 360)
-        uint16_t ssaHat = 0; // 0x14, the first area's hat: Spyro's Adventure's own (it has hats too); kept as it is
-        // unless a caller changes it
-        uint16_t hat = 0; // the hat Giants shows: extra area +0x05 if set, else ssaHat. Changing it writes the
-        // extra area only, so Spyro's Adventure keeps its own hat
+        // The hat slots, one per year of hats (docs/runtime/host/figures.md, "Hats"): a figure wears one hat, kept in the
+        // slot of its year, and each game reads the slots it knows in its own order. HatFor / SetHatFor do what a game does.
+        uint16_t ssaHat = 0; // 0x14: a hat of 2011 (1-45); SuperChargers' trophies keep their villains here instead
+        uint8_t giantsHat = 0; // extra area +0x05: a hat of 2012 (46-96)
+        uint8_t swapForceHat = 0; // extra area +0x0C: a hat of 2013 or 2014 (97-253)
+        uint8_t superChargersHat = 0; // extra area +0x0E: a hat of 2015 (260-280), minus 256
         uint8_t extraSequence = 0; // the extra area's sequence number (0 without one)
         uint32_t swapForceExperience =
             0; // extra area +0x08 (LE32): Swap Force's part (levels 16-20, up to 101000) [V];
         // never counted by Spyro's Adventure or Giants
         uint16_t villain = 0; // read-only compatibility view of TrapStats::selectedVillain; never a character field
         bool villainEvolved = false; // read-only compatibility view of the selected villain's evolved flag (traps only)
-        uint8_t wowPow = 0; // Giants' Wow Pow bought (Series 2 figures), 0 or 1: extra area +0x06 bit 0, where the
-        // game writes it when Persephone sells it [V] (figures.md, "Upgrades")
+        uint8_t wowPow =
+            0; // the Wow Pow bought (a repose figure's; a Sensei's Sky-Chi), 0 or 1: extra area +0x06 bit 0,
+        // where Giants writes it when Persephone sells it [V] (figures.md, "Upgrades")
+        uint8_t otherPathUpgrades = 0; // extra area +0x06 bits 1-3: the path not chosen's three upgrades, which
+        // SuperChargers and Imaginators keep when the path changes (figures.md, "Upgrades")
         std::array<uint8_t, 8> owner{}; // 0x18, the first owner's id, written by the title
         std::u16string nickname; // 0x20 and 0x40, 16 UTF-16 code units, zero padded
         Date lastPlaced; // 0x50
@@ -102,6 +107,8 @@ namespace figures
     // 20-level table is Swap Force's own [V]. An unknown id gets 20 too (the top of the table, never Giants' 15, which
     // would hide the levels of a newer game).
     int LevelCap(const std::string& game);
+    // Whether a game has Heroic Challenges (Spyro's Adventure, Giants): the later games never read 0x56.
+    bool HasHeroicChallenges(const std::string& game);
 
     // Trap Team's packed progress layout [V: local static research; docs/runtime/host/figures.md].
     struct TrapVillain
@@ -169,12 +176,24 @@ namespace figures
         stats.swapForceExperience = gearbits < MaxGearbits ? gearbits : MaxGearbits;
     }
 
+    // SuperChargers' racing trophies (Sky 3500, Land 3501, Sea 3502) keep the villains they captured in the first area's
+    // 0x14 (FigureStats::ssaHat's low byte), in both copies: bit i, the trophy's i-th racing villain (the catalogue's
+    // racing_villains) [V: runs race1-11 of 2026-11-25, docs/runtime/host/figures.md "SuperChargers' trophies": each bit
+    // unlocks that villain at Racing's driver select, a captured one races]. The Kaos Trophy needs none (Kaos comes with it).
+    constexpr int TrophyVillainCount = 4;
+    inline uint8_t TrophyVillains(const FigureStats& stats) { return uint8_t(stats.ssaHat & 0x0F); }
+    inline void SetTrophyVillains(FigureStats& stats, uint8_t captured)
+    {
+        stats.ssaHat = uint16_t((stats.ssaHat & ~0x0F) | (captured & 0x0F));
+    }
+
     // Imaginators' creation crystals (toy types 680-689, one per element; the variant's low byte is the crystal's shape)
     // [V: the owner's dumps, docs/runtime/host/figures.md "Imaginators' crystals"]. The trap's pair of 21 data blocks
     // (A from block 8, B from 36, packed without trailers), the trap's three checksums except that 0x0A covers 16 blocks
     // (0x40-0x13F): the last packed block (physical 34 and 62) is part of the factory signature with blocks 2 and 4,
     // never written. Packed offsets:
-    //   0x00 experience (24 bits), 0x03 gold, 0x05 play time (s), 0x09 sequence, 0x20-0x3F name (8-bit, zero ended),
+    //   0x00 experience (24 bits), 0x03 gold, 0x05 play time (s), 0x09 sequence, 0x10 (24 bits) the upgrades in bits
+    //   0-13 and the game's own counts above [V: the game's crystal reader and writer], 0x20-0x3F name (8-bit, zero ended),
     //   0x40 last placed, 0x50 created (dates as the first area's), 0x60-0x6F and 0x70 = 0x30 [?, kept],
     //   0x78 the recipe format's hash (LE32 0x458D186A), 0x7C the creation: CrystalParams() in order, each the value
     //   minus its minimum on `bits` bits, least significant bit first, 547 bits [V: the disc's GlobalCYOSParams.igz and
@@ -207,10 +226,24 @@ namespace figures
     // Index of a parameter by its name ("Class", "head", "Head Skin Primary"), -1 if none.
     int CrystalParamIndex(const char* name);
 
+    // A creation's upgrades, one bit each in the order of its class's upgrade tree (the game numbers them from bit 0,
+    // a Skylander's from bit 2) [V: the game's bit assignment; the same tree in the ten classes' data on the disc]: the
+    // elemental attack's four (1000 gold each), the primary attack's two (700), the specialist's four (2000) and a fifth
+    // with no price, the Soul Gem (4000).
+    struct CrystalUpgradeGroup
+    {
+        int firstBit, count, price;
+    };
+    constexpr std::array<CrystalUpgradeGroup, 4> CrystalUpgradeGroups{ { { 0, 4, 1000 }, { 4, 2, 700 }, { 6, 5, 2000 },
+        { 11, 1, 4000 } } }; // the specialist's fifth: price 0
+    constexpr int CrystalUpgradeCount = 12;
+    constexpr uint16_t CrystalUpgradeMask = (1u << CrystalUpgradeCount) - 1;
+
     struct CrystalStats
     {
         uint32_t experience = 0;
         uint16_t gold = 0;
+        uint16_t upgrades = 0; // CrystalUpgradeGroups' bits
         uint32_t playSeconds = 0;
         uint8_t sequence = 0;
         std::string name; // as stored: 8-bit characters, at most 31
@@ -219,6 +252,20 @@ namespace figures
         bool hasRecipe = false; // the recipe format's hash is there: `creation` holds the stored values
         std::array<uint16_t, CrystalParamCount> creation{}; // stored values (id - min), CrystalParams() order
     };
+
+    // A creation's class and the powers the game numbers by class (the made crystals of the dumps: the primary power is
+    // the class's base + 0 or 1, the tertiary its base + 0 to 3) [V]; the powers keep their choice.
+    void SetCrystalClass(CrystalStats& stats, int battleClass);
+    // The stored values a parameter may take: `first` to `first + count - 1`, then "none" (all ones) when `none` (a gear or
+    // body part). The class is 1-10; a class's primary and tertiary powers are its own two and four.
+    struct CrystalParamRange
+    {
+        int first, count;
+        bool none;
+    };
+    CrystalParamRange CrystalParamValues(size_t param, int battleClass);
+    // A blank crystal's first creation: no gear, mid sliders, one colour, a body seen on made crystals, a Knight.
+    void DefaultCreation(CrystalStats& stats);
 
     // "Knight", "Bowslinger", "Quickshot", "Ninja", "Brawler", "Smasher", "Sorcerer", "Swashbuckler", "Sentinel",
     // "Bazooker" for 1-10 [V: 55 made crystals of the dumps, named by class]; empty otherwise.
@@ -260,6 +307,18 @@ namespace figures
     // it as that game would: with cap 10 only the first area's part changes, with cap 15 the first two (Swap Force's stays).
     uint32_t ExperienceFor(const FigureStats& stats, int cap);
     void SetExperienceFor(FigureStats& stats, int cap, uint32_t experience);
+
+    // The hat a game shows (0: none): the first set slot of those it reads, in its order [V]. `game` is a catalogue id
+    // ("ssa" to "imaginators"); another id reads every slot, newest first.
+    uint16_t HatFor(const FigureStats& stats, const std::string& game);
+    // What that game does when its player gives the figure `hat` (0: none): the slots it reads are cleared and the hat goes
+    // into the slot of its year [V: Swap Force's own writes]; the slots it does not know stay as they are.
+    void SetHatFor(FigureStats& stats, const std::string& game, uint16_t hat);
+    inline bool SameHats(const FigureStats& a, const FigureStats& b)
+    {
+        return a.ssaHat == b.ssaHat && a.giantsHat == b.giantsHat && a.swapForceHat == b.swapForceHat &&
+               a.superChargersHat == b.superChargersHat;
+    }
 
     constexpr uint16_t MaxGold = 65000;
 

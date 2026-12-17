@@ -1,9 +1,11 @@
 #pragma once
 
 // "Export a portable copy" (docs/portable.md): the installed game with its disc's files, its keys, its settings, the player's
-// figures and, when chosen, its HD textures, as one file for the system in use: <name>.app on macOS (a bundle: the files in Contents/Resources/game.skypack, the bundle signed
-// again), <name>.exe on Windows and <name>.AppImage on Linux (the pack after the executable, which the system never loads). The
-// pack's format is shared/collection/portable_pack.h; the game reads it. No UI: ArkeyanLauncherTest runs it on scratch folders.
+// figures and, when chosen, its HD textures, for the system in use: <name>.app on macOS (a bundle: the files in
+// Contents/Resources/game.skypack, the bundle signed again), a <name> folder on Windows (<name>.exe as installed and
+// <name>.skypack beside it: Windows refuses to start an executable file over 4 GB) and <name>.AppImage on Linux (the pack
+// after the executable, which the system never loads). The pack's format is shared/collection/portable_pack.h; the game
+// finds and reads it (portable::FindOwnPack). No UI: ArkeyanLauncherTest runs it on scratch folders.
 #include "launcher/launcher.h"
 #include "shared/collection/portable_pack.h"
 #include <atomic>
@@ -13,6 +15,15 @@
 #include <string>
 #include <string_view>
 #include <thread>
+
+enum class PortableLayout
+{
+    Bundle,  // macOS
+    Folder,  // Windows
+    Appended // Linux
+};
+// The layout of the system this launcher runs on.
+PortableLayout SystemPortableLayout();
 
 struct PortableSpec
 {
@@ -28,9 +39,10 @@ struct PortableSpec
     std::string name;                 // its file name without the extension
     bool sign = true;                 // macOS: sign the bundle again (a test's stand-in executable can't be)
     int64_t freeBytes = -1;           // the room to assume; < 0: ask the file system (tests)
+    PortableLayout layout = SystemPortableLayout(); // tests: another system's
 };
 
-// ".app", ".exe" or ".AppImage": the system this launcher runs on.
+// ".app", "" (a folder, Windows) or ".AppImage": the system this launcher runs on.
 const char* PortableExtension();
 // The file name for a game: its full name without the characters a file name can't hold ("Skylanders Spyro's Adventure").
 std::string PortableName(std::string_view gameId);
@@ -57,7 +69,7 @@ struct PortableResult
     } outcome = Outcome::Failed;
     std::string error;                  // Failed: what went wrong
     uint64_t needed = 0, available = 0; // NotEnoughSpace
-    std::filesystem::path path;         // Done: the portable
+    std::filesystem::path path;         // Done: the portable (a folder on Windows)
     uint64_t bytes = 0;                 // Done: its size
 };
 // Writes the portable into a hidden folder beside it, checks its pack, then puts it in place (an older one of the same name is

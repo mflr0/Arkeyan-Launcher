@@ -4,6 +4,7 @@
 // its background art, its title icon, its toy portraits and (Giants, Swap Force) its large toy artworks. One flow for every game; what differs per game (which
 // archive, which picture) is the table in game_art.cpp. Used by the in-game Toy Box and by Arkeyan Launcher (game page,
 // sidebar, collection). Nothing is shipped or downloaded. docs/runtime/host/game_art.md.
+#include "alchemy_archive.h"
 #include "xenos_texture.h"
 #include <atomic>
 #include <cstdint>
@@ -57,12 +58,25 @@ namespace art
     // "logo.png", "background.png", "title_icon.png".
     const char* RoleFile(Role role);
 
-    // <data>/<Game>/launcher-cache/ and <data>/<Game>/portraits/ (SKY_PORTRAITS overrides the second, for tests). Empty
+    // <data>/<Game>/launcher-cache/ and <data>/<Game>/portraits/ (ARKEYAN_PORTRAITS overrides the second, for tests). Empty
     // when the data folder is unknown.
     std::filesystem::path CacheFolder(std::string_view game);
     std::filesystem::path PortraitFolder(std::string_view game);
     // <portraits>/artworks/: the game's large pictures of its toys and variants (Giants' versus screen art).
     std::filesystem::path ArtworkFolder(std::string_view game);
+    // <portraits>/icons/: the cards' element and figure-type icons, <key>.png (the manifest's "icons";
+    // collection::ElementIconPath, TypeIconPath).
+    std::filesystem::path IconFolder(std::string_view game);
+    // <portraits>/hats/: the hats' icons, named after their material as the catalogue's "hat_icons" names them
+    // (collection::HatIconPath).
+    std::filesystem::path HatFolder(std::string_view game);
+
+    // The manifest's icons named by a pack hash instead of a picture name (`"hash"`, `"crop": [x, y, width, height]`:
+    // Trap Team's pictures have no names): the entry's picture whose hash `hashOf` gives (texpack::ContentHash of its
+    // top level as the renderer uploads it, 0 when it cannot say), cut to the crop. Only Arkeyan-Builder hashes
+    // (hd_textures.h); Extract leaves these icons. The number written.
+    using PictureHash = std::function<uint64_t(const alchemy::IgzFile& file, const alchemy::IgzFile::Picture& picture)>;
+    int ExtractHashedIcons(std::string_view game, const Disc& disc, const PictureHash& hashOf);
 
     // The cached picture of `role` for `game`, empty if there is none yet.
     std::string CachedPath(std::string_view game, Role role);
@@ -99,6 +113,9 @@ namespace art
     // Reads the scenes the cache does not have, one by one; stops early (and reads again next time) once `stop` is raised.
     // The number of scene files afterwards.
     int ExtractScenes(std::string_view game, const Disc& disc, const std::atomic<bool>* stop = nullptr);
+    // The scenes as <name>.png in `folder`, not cached (Arkeyan-Builder writes them for a Wii game's launcher pages): the
+    // names written.
+    std::vector<std::string> WriteScenes(std::string_view game, const Disc& disc, const std::filesystem::path& folder);
     // One of `names` at random (`random` picks), never `last` unless it is the only one; empty if `names` is.
     std::string PickScene(const std::vector<std::string>& names, std::string_view last, uint32_t random);
 
@@ -110,7 +127,9 @@ namespace art
         Upgrades = 8, // the toys' upgrade names, descriptions and prices (<data>/<Game>/upgrades.json; game_text.h)
         PartNames = 16, // Imaginators' creation parts' names (<data>/<Game>/parts.json; game_text.h)
         LevelNames = 32, // localized level names (<data>/<Game>/levels.json; game_text.h)
-        All = 63,
+        Icons = 64, // the element and figure-type icons of the cards
+        Hats = 128, // the hats' icons of the games that have them (HatFolder)
+        All = 255,
     };
 
     struct Extraction
@@ -121,6 +140,8 @@ namespace art
         bool upgrades = false; // upgrades.json present afterwards
         bool partNames = false; // parts.json present afterwards
         bool levelNames = false; // current levels.json present afterwards (possibly an empty mapping)
+        int icons = 0; // the manifest's icons present afterwards
+        int hats = 0; // hat icon files in HatFolder afterwards
     };
 
     // Reads `game`'s pictures from the player's disc into its caches; what is already cached (by this version of the

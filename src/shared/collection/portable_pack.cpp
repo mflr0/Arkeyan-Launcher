@@ -168,6 +168,38 @@ namespace portable
         return nullptr;
     }
 
+    fs::path FindOwnPack(const fs::path& program, std::vector<Entry>& entries)
+    {
+        auto isGame = [&](const fs::path& pack) {
+            return ReadIndex(pack, entries) && Find(entries, std::string(GamePrefix) + "default.xex") != nullptr;
+        };
+        const fs::path folder = program.parent_path();
+        if (folder.filename() == "MacOS" && folder.parent_path().filename() == "Contents")
+        {
+            const fs::path pack = folder.parent_path() / "Resources" / PackName;
+            return isGame(pack) ? pack : fs::path();
+        }
+        fs::path sidecar = folder / program.stem();
+        sidecar += SidecarExtension;
+        std::error_code error;
+        if (!fs::is_regular_file(sidecar, error))
+        {
+            sidecar.clear();
+            int count = 0;
+            for (fs::directory_iterator it(folder, error), end; !error && it != end; it.increment(error))
+                if (it->path().extension() == SidecarExtension && it->is_regular_file(error) && count++ == 0)
+                    sidecar = it->path();
+            if (count != 1)
+                sidecar.clear();
+        }
+        if (!sidecar.empty())
+            return isGame(sidecar) ? sidecar : fs::path();
+        if (isGame(program))
+            return program;
+        entries.clear();
+        return {};
+    }
+
     std::vector<uint8_t> ReadEntry(const fs::path& file, const Entry& entry)
     {
         std::vector<uint8_t> data;

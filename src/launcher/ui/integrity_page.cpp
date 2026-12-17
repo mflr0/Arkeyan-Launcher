@@ -104,11 +104,8 @@ namespace launcher_ui
     {
         if (finding.id == "kit")
         {
-            if (AnyInstalling() || m_kitRepair.Running())
-            {
-                Toast(Tr("Wait for the installation to finish"), ui::ToastKind::Error);
+            if (KitInUseFirst() || KitChangingFirst())
                 return;
-            }
             const InstallKit* kit = nullptr;
             for (const InstallKit& checked : m_checkedKits)
                 if (SameFolder(checked.builder.parent_path(), finding.folder))
@@ -168,9 +165,9 @@ namespace launcher_ui
                                  : (missing ? Tf("{0} is missing a file: {1}", name, first.path)
                                             : Tf("A file of {0} was changed: {1}", name, first.path));
         if (finding.problems.size() == 2)
-            what += " " + std::string(Tr("And 1 other file."));
+            what += ". " + std::string(Tr("And 1 other file."));
         else if (finding.problems.size() > 2)
-            what += " " + Tf("And {} other files.", finding.problems.size() - 1);
+            what += ". " + Tf("And {} other files.", finding.problems.size() - 1);
         const std::string how = chosen  ? Tr("These are your own game tools: restore the file, or set them up again.")
                                 : isKit ? Tr("Repair downloads the game tools again.")
                                         : Tr("Repair builds the game again from your disc.");
@@ -179,23 +176,22 @@ namespace launcher_ui
         if (ui::BeginModal("##integrity", Tr("Files missing or changed"), &open, ui::ModalSize::Medium))
         {
             ui::Text(ui::TextStyle::Body, what.c_str(), ui::color::Ink, 0, true);
+            ui::Text(ui::TextStyle::Body, how.c_str(), ui::color::InkSoft);
+#if !defined(__ANDROID__)
             ImGui::Dummy(ImVec2(0, ui::space::XS));
             ui::Text(ui::TextStyle::Body,
                 Tr("An antivirus often does this: it may have put the file in quarantine. Restore it from the "
                    "antivirus's quarantine, or add an exclusion for this folder:"),
                 ui::color::InkSoft);
-            ui::Text(ui::TextStyle::Body, datadir::Text(finding.folder.lexically_normal()).c_str(), ui::color::Ink);
-            ImGui::Dummy(ImVec2(0, ui::space::XS));
-            ui::Text(ui::TextStyle::Body, how.c_str(), ui::color::InkSoft);
+#endif
+            if (ui::BeginSettings("##integrityrows"))
+            {
+                ui::SettingRow(Tr("Folder"), datadir::Text(finding.folder.lexically_normal()).c_str());
+                if (ui::Button(Tr("Open the folder"), { .icon = ui::Icon::External }) && !OpenFolder(finding.folder))
+                    Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
+                ui::EndSettings();
+            }
             const ui::ModalResult result = ui::ModalActions(&open, chosen ? nullptr : Tr("Repair"), Tr("Close"));
-            // The folder at the left of the actions' row.
-            const float actionsY = ImGui::GetItemRectMin().y, afterY = ImGui::GetCursorPosY();
-            ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x + ImGui::GetCursorStartPos().x, actionsY));
-            if (ui::Button(Tr("Open the folder"), { .kind = ui::ButtonKind::Ghost, .icon = ui::Icon::External }) &&
-                !OpenFolder(finding.folder))
-                Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
-            ImGui::SetCursorPosY(afterY);
-            ImGui::Dummy(ImVec2(0, 0));
             ui::EndModal();
             repaired = result == ui::ModalResult::Confirm;
         }
@@ -213,8 +209,8 @@ namespace launcher_ui
 
 namespace launcher_ui
 {
-    // The file check (SKY_LAUNCHER_TEST_KIT=integrity; SKY_LAUNCHER_BASE_PATH holds a kit of the launcher's release whose
-    // files.sha256 lists Arkeyan-Builder, which an antivirus took; SKY_LAUNCHER_UPDATE_URL is a fake release of that tag whose kit,
+    // The file check (ARKEYAN_LAUNCHER_TEST_KIT=integrity; ARKEYAN_LAUNCHER_BASE_PATH holds a kit of the launcher's release whose
+    // files.sha256 lists Arkeyan-Builder, which an antivirus took; ARKEYAN_LAUNCHER_UPDATE_URL is a fake release of that tag whose kit,
     // "kit-repaired", has it): the check at start names the file; INSTALL is blocked with the same dialog; Repair unpacks
     // the release's kit over the damaged one; the install then writes the game's list; a game file changed afterwards is
     // named at the next check, and Repair builds the game again.
@@ -252,7 +248,8 @@ namespace launcher_ui
 #endif
         if (m_testBegan == 0)
             m_testBegan = now;
-        if (now - m_testBegan > 120000)
+        // A hang's bound: the image check reads the whole disc, slowly on a loaded machine.
+        if (now - m_testBegan > 600000)
         {
             expect(false, "timeout");
             m_running = false;
@@ -269,7 +266,8 @@ namespace launcher_ui
                 SelectGame(ssa);
                 return;
             }
-            if (slot.disc == DiscState::Verifying || checking())
+            // INSTALL waits for the image check first (StartInstall), and would not reach the kit's check below.
+            if (slot.disc == DiscState::Verifying || DiscChecking(slot) || checking())
                 return;
             expect(slot.disc == DiscState::Ready, "the disc is ready");
             expect(m_integrityOpen && m_findings.size() == 1 && has("kit", Kind::Missing, builder),
@@ -287,11 +285,20 @@ namespace launcher_ui
             break;
         case 2: // Repair
         {
+            if (m_findings.empty()) // the step before failed: nothing to repair
+            {
+                m_running = false;
+                return;
+            }
             IntegrityFinding finding = m_findings.front();
             m_findings.erase(m_findings.begin());
             m_integrityOpen = false;
             RepairFinding(finding);
             expect(m_kitRepair.Running(), "Repair downloads the kit");
+            StartInstall();
+            expect(!slot.installView && !m_toasts.Items().empty() &&
+                       m_toasts.Items().back().text == Tr("Wait for the game tools to be repaired"),
+                "INSTALL waits for the repair: it rewrites the kit");
             m_testStep++;
             break;
         }
@@ -330,6 +337,11 @@ namespace launcher_ui
         }
         case 6: // Repair: the game is built again
         {
+            if (m_findings.empty()) // the step before failed: nothing to repair
+            {
+                m_running = false;
+                return;
+            }
             IntegrityFinding finding = m_findings.front();
             m_findings.erase(m_findings.begin());
             m_integrityOpen = false;

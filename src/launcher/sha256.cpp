@@ -158,15 +158,6 @@ namespace
 }
 #endif
 
-bool Sha256::Accelerated()
-{
-#ifdef SHA256_ARM
-    return true;
-#else
-    return false;
-#endif
-}
-
 void Sha256::Blocks(const uint8_t* data, size_t count)
 {
 #ifdef SHA256_ARM
@@ -179,6 +170,8 @@ void Sha256::Blocks(const uint8_t* data, size_t count)
 
 void Sha256::Update(std::span<const uint8_t> data)
 {
+    if (data.empty()) // an empty span's data() may be null, which memcpy must not get
+        return;
     m_length += data.size();
     size_t at = 0;
     if (m_pendingSize != 0)
@@ -200,7 +193,7 @@ void Sha256::Update(std::span<const uint8_t> data)
         memcpy(m_pending, &data[at], m_pendingSize);
 }
 
-std::string Sha256::FinishHex()
+std::array<uint8_t, 32> Sha256::Finish()
 {
     // Padding: 0x80, zeros, then the message length in bits (big-endian), filling one or two blocks.
     uint8_t tail[128] = {};
@@ -212,8 +205,16 @@ std::string Sha256::FinishHex()
         tail[tailSize - 1 - i] = uint8_t(bits >> (i * 8));
     Blocks(tail, tailSize / 64);
 
+    std::array<uint8_t, 32> digest{};
+    for (size_t i = 0; i < digest.size(); i++)
+        digest[i] = uint8_t(m_hash[i / 4] >> (24 - 8 * (i % 4)));
+    return digest;
+}
+
+std::string Sha256::FinishHex()
+{
     std::string hex;
-    for (uint32_t word : m_hash)
-        hex += fmt::format("{:08x}", word);
+    for (const uint8_t byte : Finish())
+        hex += fmt::format("{:02x}", byte);
     return hex;
 }

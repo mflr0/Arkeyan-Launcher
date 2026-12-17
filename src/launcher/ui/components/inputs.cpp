@@ -13,20 +13,6 @@ namespace ui
 {
     namespace
     {
-        // A value easing towards `target` (0 or 1) over motion::Fast, kept per item; at once with reduced motion.
-        float Ease(ImGuiID id, float target)
-        {
-            ImGuiStorage* storage = ImGui::GetStateStorage();
-            float* value = storage->GetFloatRef(id, target);
-            if (Ctx().reduceMotion)
-                return *value = target;
-            float step = ImGui::GetIO().DeltaTime * 1000.0f / motion::Fast;
-            *value = *value < target ? std::min(target, *value + step) : std::max(target, *value - step);
-            if (*value != target)
-                Ctx().animating = true;
-            return *value;
-        }
-
         // The frame of a field or a select: height::Normal, the inset grey, its edge; ImGui's own focus cursor off (ours).
         constexpr int FieldVars = 4, FieldColors = 6;
         void PushField(float padLeft = space::M)
@@ -114,10 +100,30 @@ namespace ui
         if (caps)
         {
             ImVec2 cap = DrawKeyCap(
-                draw, ImVec2(start.x, start.y + (rowH - stroke::Selection) / 2), PadButton::LeftBumper, Ctx().glyphs);
+                draw, ImVec2(start.x, start.y + (rowH - stroke::Selection) / 2), PadButton::LeftTrigger, Ctx().glyphs);
             ImGui::SetCursorScreenPos(ImVec2(start.x + cap.x + space::M, start.y));
         }
-        PushText(TextStyle::Label);
+        // A row too long for its room first narrows its gaps, down to M (room for a focus ring), then sets its labels smaller.
+        const float room = ImGui::GetContentRegionAvail().x -
+                           (caps ? space::M + KeyCapWidth(PadButton::RightTrigger, Ctx().glyphs) + stroke::Hairline
+                                 : 0.0f); // the hairline: the cap's smoothed edge
+        float gap = space::XL, size = SizeOf(TextStyle::Label);
+        auto wordsWidth = [&](float at) {
+            ImGui::PushFont(FontOf(TextStyle::Label), at);
+            float words = 0;
+            for (const char* label : labels)
+                words += ImGui::CalcTextSize(label, LabelEnd(label)).x;
+            ImGui::PopFont();
+            return words;
+        };
+        if (count > 1)
+        {
+            float words = wordsWidth(size);
+            while (size > type::Caption && words + float(count - 1) * space::M > room)
+                words = wordsWidth(--size);
+            gap = std::floor(std::clamp((room - words) / float(count - 1), space::M, space::XL));
+        }
+        ImGui::PushFont(FontOf(TextStyle::Label), size);
         for (int i = 0; i < count; i++)
         {
             const char* label = labels[i];
@@ -139,21 +145,21 @@ namespace ui
             DrawText(draw, textAt, Col(ink), label);
             if (active)
                 draw->AddRectFilled(ImVec2(at.x, at.y + rowH - stroke::Selection), ImVec2(at.x + text.x, at.y + rowH),
-                    Col(color::AccentFillPressed));
+                    Col(Ctx().accent));
             else if (state.hovered)
                 draw->AddRectFilled(
                     ImVec2(at.x, at.y + rowH - 1), ImVec2(at.x + text.x, at.y + rowH), Col(color::Hairline));
             if (state.focused) // the label's row with S of air at its sides: the ring is not drawn on the letters
                 FocusRing(
                     ImVec2(at.x - space::S, at.y), ImVec2(at.x + text.x + space::S, at.y + rowH), radius::Control);
-            ImGui::SameLine(0, space::XL);
+            ImGui::SameLine(0, gap);
         }
         PopText();
         if (caps)
         {
             ImVec2 at = ImGui::GetCursorScreenPos();
-            DrawKeyCap(draw, ImVec2(at.x - space::XL + space::M, at.y + (rowH - stroke::Selection) / 2),
-                PadButton::RightBumper, Ctx().glyphs);
+            DrawKeyCap(draw, ImVec2(at.x - gap + space::M, at.y + (rowH - stroke::Selection) / 2),
+                PadButton::RightTrigger, Ctx().glyphs);
         }
         ImGui::NewLine();
         ImGui::PopID();
@@ -179,32 +185,57 @@ namespace ui
         draw->AddRect(ImVec2(min.x + 0.5f, min.y + 0.5f), ImVec2(max.x - 0.5f, max.y - 0.5f), Col(color::Hairline),
             radius::Control);
         bool changed = false;
-        PushText(TextStyle::Body, true);
+        std::vector<State> states(size_t(count), State{});
         for (int i = 0; i < count; i++)
         {
-            ImVec2 a(min.x + inset + segment * float(i), min.y + inset), b(a.x + segment, max.y - inset);
-            ImGui::SetCursorScreenPos(a);
-            if (Hit(labels[i], ImVec2(segment, b.y - a.y)) && *current != i)
+            ImGui::SetCursorScreenPos(ImVec2(min.x + inset + segment * float(i), min.y + inset));
+            if (Hit(labels[i], ImVec2(segment, h - 2 * inset)) && *current != i)
             {
                 *current = i;
                 changed = true;
             }
-            State state = ItemState(disabled);
-            const bool on = *current == i;
-            if (on)
-                draw->AddRectFilled(a, b,
-                    Col(state.pressed   ? color::AccentFillPressed
-                        : state.hovered ? color::AccentFillHover
-                                        : color::AccentFill),
+            states[size_t(i)] = ItemState(disabled);
+            if (*current != i && (states[size_t(i)].hover > 0 || states[size_t(i)].pressed))
+                draw->AddRectFilled(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(),
+                    Col(states[size_t(i)].pressed ? color::InsetActive : color::InsetHover,
+                        std::max(states[size_t(i)].hover, float(states[size_t(i)].pressed))),
                     radius::Control - inset);
-            else if (state.hovered || state.pressed)
-                draw->AddRectFilled(
-                    a, b, Col(state.pressed ? color::InsetActive : color::InsetHover), radius::Control - inset);
+        }
+        // The chosen segment, in the shown game's colour (Context::accent) as a toggle's groove and the tabs' line, slides
+        // from where it was to the new choice.
+        ImGuiStorage* storage = ImGui::GetStateStorage();
+        const ImGuiID toKey = ImGui::GetID("##to"), fromKey = ImGui::GetID("##from"),
+                      slideKey = ImGui::GetID("##slide");
+        // By value: a storage insert (the next key, Ease) can move the pairs and free what a GetFloatRef pointed to.
+        float to = storage->GetFloat(toKey, float(*current));
+        float from = storage->GetFloat(fromKey, float(*current));
+        if (to != float(*current))
+        {
+            from += (to - from) * Smooth(storage->GetFloat(slideKey, 1)); // from where it is drawn
+            to = float(*current);
+            storage->SetFloat(slideKey, 0);
+        }
+        storage->SetFloat(toKey, to);
+        storage->SetFloat(fromKey, from);
+        const float at = from + (to - from) * Ease(slideKey, 1, motion::Normal);
+        const State& chosen = states[size_t(std::clamp(*current, 0, count - 1))];
+        const unsigned fill = Lift(Ctx().accent, chosen.pressed ? -0.15f : 0.12f * chosen.hover);
+        const ImVec2 slideMin(min.x + inset + segment * at, min.y + inset);
+        if (*current >= 0 && *current < count)
+            draw->AddRectFilled(
+                slideMin, ImVec2(slideMin.x + segment, max.y - inset), Col(fill), radius::Control - inset);
+        PushText(TextStyle::Body, true);
+        for (int i = 0; i < count; i++)
+        {
+            ImVec2 a(min.x + inset + segment * float(i), min.y + inset), b(a.x + segment, max.y - inset);
             const std::string shown = Ellipsize(labels[i], segment - 2 * space::XS);
             ImVec2 text = ImGui::CalcTextSize(shown.c_str());
+            // Its label turns to the fill's ink as the highlight covers it.
+            const float covered = std::clamp(1 - std::abs(at - float(i)), 0.0f, 1.0f);
             DrawText(draw, ImVec2(std::round((a.x + b.x - text.x) / 2), std::round((a.y + b.y - text.y) / 2)),
-                Col(on ? color::OnAccent : color::InkSoft), shown.c_str());
-            FocusRingIf(state, radius::Control - inset);
+                Col(Mix(color::InkSoft, BestInk(fill), covered)), shown.c_str());
+            if (states[size_t(i)].focused)
+                FocusRing(a, b, radius::Control - inset);
         }
         PopText();
         ImGui::EndDisabled();
@@ -218,48 +249,70 @@ namespace ui
 
     namespace
     {
-        constexpr int SelectVars = 3, SelectColors = 2; // pushed for the list while it is open
+        constexpr int SelectVars = 2, SelectColors = 1; // pushed for the list while it is open
+        constexpr int SelectRows = 10;                  // seen at once, the others scrolled to
+        constexpr float SelectGap = space::XXS / 2;     // between two rows, as in a menu
+
+        // The list's height: at most SelectRows, and no more than fits on the larger side of the box.
+        float SelectHeight(const ImVec2& min, const ImVec2& max)
+        {
+            const ImGuiViewport* view = ImGui::GetMainViewport();
+            const float safe = ImGui::GetStyle().DisplaySafeAreaPadding.y;
+            const float room = std::max(min.y - (view->Pos.y + safe), view->Pos.y + view->Size.y - safe - max.y);
+            const float rows = SelectRows * height::Normal + (SelectRows - 1) * SelectGap + 2 * space::XS;
+            return std::max(height::Normal + 2 * space::XS, std::min(rows, std::floor(room) - 1));
+        }
     }
 
     float SelectWidth(const char* longest)
     {
-        return std::ceil(TextSize(TextStyle::Body, longest).x + space::M + space::XS + icon::Small + space::S + 1);
+        // A row of the list is what needs most: its margins and the check beside the text.
+        return std::ceil(
+            TextSize(TextStyle::Body, longest).x + 2 * (space::XS + space::S) + space::XS + icon::Small + 1);
     }
 
     bool BeginSelect(const char* id, const char* preview, const SelectOptions& options)
     {
         ImDrawList* draw = ImGui::GetWindowDrawList(); // the box's window, not the list's
-        const float width = options.width < 0 ? ImGui::GetContentRegionAvail().x : options.width;
-        PushField();
+        // ImGui truncates the box's width: the list gets that same width.
+        const float width =
+            std::max(1.0f, std::floor(options.width < 0 ? ImGui::GetContentRegionAvail().x : options.width));
+        PushField(space::XS); // BeginCombo pads the list's sides with the box's padding, so the value is drawn here
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(space::XS, space::XS));
         ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, elevation::Raised.border);
         ImGui::PushStyleColor(
             ImGuiCol_PopupBg, LauncherTheme::Rgb(elevation::Raised.fill, elevation::Raised.fillAlpha));
         const ImVec2 min = ImGui::GetCursorScreenPos(), max(min.x + width, min.y + height::Normal);
-        ImGui::SetNextItemWidth(width);
-        if (options.disabled)
-            ImGui::BeginDisabled();
+        const float mid = std::round((min.y + max.y) / 2);
+        const bool pictured = options.picture.GetTexID() != ImTextureID_Invalid;
+        const float side = std::round(height::Small - 2 * space::XS);
         // The value cut with "..." before the chevron, never under it.
-        const std::string shown =
-            Ellipsize(preview, width - ImGui::GetStyle().FramePadding.x - space::XS - icon::Small - space::S);
-        if (options.inherited)
-            ImGui::PushStyleColor(ImGuiCol_Text, LauncherTheme::Rgb(color::Dim));
-        const bool open =
-            ImGui::BeginCombo(id, shown.c_str(), ImGuiComboFlags_NoArrowButton | ImGuiComboFlags_HeightLarge);
-        if (options.inherited)
-            ImGui::PopStyleColor();
+        const std::string shown = Ellipsize(
+            preview, width - space::M - space::XS - icon::Small - space::S - (pictured ? side + space::XS : 0));
+        ImGui::SetNextItemWidth(width);
+        ImGui::SetNextWindowSizeConstraints(ImVec2(width, 0), ImVec2(width, SelectHeight(min, max)));
+        if (options.disabled) // not BeginDisabled(false): an open list is a window begun inside it
+            ImGui::BeginDisabled();
+        const bool open = ImGui::BeginCombo(id, nullptr, ImGuiComboFlags_NoArrowButton);
         if (options.disabled)
             ImGui::EndDisabled();
+        const State state = open ? State{} : ItemState(options.disabled);
+        if (!open)
+            NavItem(); // open, its list is the stops (ImGui's own moves)
+        ImGui::BeginDisabled(options.disabled);
+        float textX = min.x + space::M;
+        if (pictured)
+        {
+            draw->AddImage(options.picture, ImVec2(textX, std::round(mid - side / 2)),
+                ImVec2(textX + side, std::round(mid + side / 2)));
+            textX += side + space::XS;
+        }
+        DrawText(draw, ImVec2(textX, std::round(mid - CapMiddle(TextStyle::Body))), Col(color::Ink), shown.c_str());
+        DrawIcon(draw, open ? Icon::ChevronUp : Icon::ChevronDown,
+            ImVec2(std::round(max.x - space::S - icon::Small / 2), mid), icon::Small, Col(color::InkSoft));
+        ImGui::EndDisabled();
         if (!open)
         {
-            NavItem(); // open, its list is the stops (ImGui's own moves)
-            State state = ItemState(options.disabled);
-            if (options.disabled)
-                ImGui::BeginDisabled();
-            DrawIcon(draw, Icon::ChevronDown, ImVec2(max.x - space::S - icon::Small / 2, (min.y + max.y) / 2),
-                icon::Small, Col(color::InkSoft));
-            if (options.disabled)
-                ImGui::EndDisabled();
             FocusRingIf(state, radius::Control);
             ImGui::PopStyleColor();
             ImGui::PopStyleVar(2);
@@ -268,48 +321,50 @@ namespace ui
         }
         draw->AddRect(ImVec2(min.x + 0.5f, min.y + 0.5f), ImVec2(max.x - 0.5f, max.y - 0.5f), Col(Ctx().accent),
             radius::Control, 0, stroke::Edge);
-        DrawIcon(draw, Icon::ChevronUp, ImVec2(max.x - space::S - icon::Small / 2, (min.y + max.y) / 2), icon::Small,
-            Col(color::Ink));
-        // The list's rows: height::Small, text centred on them, a little air between them.
-        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, space::XXS / 2));
-        ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign, ImVec2(0, 0.5f));
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, SelectGap));
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(space::S, 0));
-        ImGui::PushStyleColor(ImGuiCol_NavCursor, LauncherTheme::Rgb(Ctx().accent));
         ImGui::PushStyleColor(ImGuiCol_Text, LauncherTheme::Rgb(color::Ink));
         return true;
     }
 
-    bool SelectOption(const char* label, bool selected, bool disabled)
+    bool SelectOption(const char* label, bool selected, bool disabled, ImTextureRef picture)
     {
-        // ImGui's highlight is square: it is left out and drawn rounded under the row's text, with a check on the chosen row.
+        // ImGui's highlight is square and left out: drawn rounded, as a menu's, with a check at the right of the chosen row.
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        draw->ChannelsSplit(2);
-        draw->ChannelsSetCurrent(1);
         ImGui::PushStyleColor(ImGuiCol_Header, 0);
         ImGui::PushStyleColor(ImGuiCol_HeaderHovered, 0);
         ImGui::PushStyleColor(ImGuiCol_HeaderActive, 0);
         const std::string id = std::string("##") + label; // the text is drawn below, inside the highlight's margin
-        const bool pressed = ImGui::Selectable(
-            id.c_str(), selected, disabled ? ImGuiSelectableFlags_Disabled : 0, ImVec2(0, height::Small));
+        // No padding by half the spacing: a row is exactly height::Normal and inside the list's padding.
+        int flags = ImGuiSelectableFlags_NoPadWithHalfSpacing;
+        if (disabled)
+            flags |= ImGuiSelectableFlags_Disabled;
+        const bool pressed = ImGui::Selectable(id.c_str(), selected, flags, ImVec2(0, height::Normal));
         ImGui::PopStyleColor(3);
         if (selected && ImGui::IsWindowAppearing())
             ImGui::SetItemDefaultFocus();
-        State state = ItemState(disabled);
-        ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
+        const State state = ItemState(disabled);
+        const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
+        if (!disabled && (state.hovered || state.pressed || state.focused))
+            draw->AddRectFilled(
+                min, max, Col(state.pressed ? color::RaisedPressed : color::RaisedHover), radius::Control);
         const float mid = std::round((min.y + max.y) / 2);
-        DrawText(draw, ImVec2(min.x + space::S, std::round(mid - CapMiddle(TextStyle::Body))),
-            Col(disabled ? color::Dim : color::Ink), label, LabelEnd(label));
+        float textX = min.x + space::S;
+        if (picture.GetTexID() != ImTextureID_Invalid)
+        {
+            const float side = std::round(height::Small - 2 * space::XS);
+            draw->AddImage(
+                picture, ImVec2(textX, std::round(mid - side / 2)), ImVec2(textX + side, std::round(mid + side / 2)));
+            textX += side + space::XS;
+        }
+        const float room =
+            max.x - textX - space::S - (selected ? icon::Small + space::XS : 0); // the check's, when there is one
+        const std::string text = Ellipsize(std::string(label, LabelEnd(label)).c_str(), room);
+        DrawText(draw, ImVec2(textX, std::round(mid - CapMiddle(TextStyle::Body))),
+            Col(disabled ? color::Dim : color::Ink), text.c_str());
         if (selected)
-            DrawIcon(
-                draw, Icon::Check, ImVec2(max.x - space::S - icon::Small / 2, mid), icon::Small, Col(Ctx().accent));
-        draw->ChannelsSetCurrent(0);
-        if (selected || state.hovered || state.pressed)
-            draw->AddRectFilled(min, max,
-                Col(state.pressed   ? color::RaisedPressed
-                    : state.hovered ? color::RaisedHover
-                                    : color::InsetActive),
-                radius::Control);
-        draw->ChannelsMerge();
+            DrawIcon(draw, Icon::Check, ImVec2(std::round(max.x - space::S - icon::Small / 2), mid), icon::Small,
+                Col(Ctx().accent));
         return pressed;
     }
 
@@ -324,6 +379,34 @@ namespace ui
     }
 
     // ---- Toggle, Checkbox, Radio, Slider ---------------------------------------------------------------------------
+
+    namespace
+    {
+        // The knob of a toggle and a slider: one light piece, flat (an offset under it read as a dark crescent), the same in
+        // both states. Pressed, it widens a little, as squeezed.
+        void Knob(ImDrawList* draw, ImVec2 centre, float side, bool pressed)
+        {
+            const float r = side / 2, grow = pressed ? space::XXS / 2 : 0;
+            const ImVec2 at(std::round(centre.x), std::round(centre.y));
+            draw->AddRectFilled(
+                ImVec2(at.x - r - grow, at.y - r), ImVec2(at.x + r + grow, at.y + r), Col(color::Ink), r);
+        }
+
+        // A toggle's and a slider's groove: no edge; grey, and the shown game's colour (Context::accent, deepened) where
+        // it is on. Lighter under the pointer, both.
+        unsigned Groove(bool on, bool lit)
+        {
+            return on ? OnGroove(Ctx().accent, lit) : Lift(color::RaisedPressed, lit ? 0.12f : 0);
+        }
+    }
+
+    unsigned OnGroove(unsigned accent, bool lit)
+    {
+        unsigned groove = accent;
+        for (float t = 0.05f; Contrast(groove, color::Ink) < 3.5f && t <= 1.0f; t += 0.05f)
+            groove = Lift(accent, -t);
+        return lit ? Lift(groove, 0.08f) : groove;
+    }
 
     bool Toggle(const char* label, bool* value, bool disabled)
     {
@@ -340,16 +423,9 @@ namespace ui
         const float t = Ease(ImGui::GetItemID(), *value ? 1.0f : 0.0f);
         const bool on = *value, lit = state.hovered || state.pressed;
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        draw->AddRectFilled(min, max,
-            Col(on    ? (lit ? color::AccentFillHover : color::AccentFill)
-                : lit ? color::InsetHover
-                      : color::Inset),
-            h / 2);
-        draw->AddRect(ImVec2(min.x + 0.5f, min.y + 0.5f), ImVec2(max.x - 0.5f, max.y - 0.5f),
-            Col(on ? color::AccentFillPressed : color::Edge), h / 2, 0, stroke::Edge);
-        const float knobR = h / 2 - space::XXS - 1, left = min.x + h / 2, right = max.x - h / 2;
-        draw->AddCircleFilled(ImVec2(left + (right - left) * t, min.y + h / 2), knobR * (state.pressed ? 1.12f : 1.0f),
-            Col(on ? color::OnAccent : color::InkSoft), 24);
+        draw->AddRectFilled(min, max, Col(Mix(Groove(false, lit), Groove(true, lit), t)), h / 2); // as the knob slides
+        const float left = min.x + h / 2, right = max.x - h / 2;
+        Knob(draw, ImVec2(left + (right - left) * t, min.y + h / 2), h - 2 * space::XXS, state.pressed);
         if (end != label)
         {
             PushText(TextStyle::Body);
@@ -373,16 +449,19 @@ namespace ui
         const float r = radius::Control * 0.6f;
         const bool lit = item.state.hovered || item.state.pressed;
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        if (*value)
-        {
-            draw->AddRectFilled(a, b, Col(lit ? color::AccentFillHover : color::AccentFill), r);
-            DrawIcon(draw, Icon::Check, ImVec2((a.x + b.x) / 2, (a.y + b.y) / 2), icon::Small, Col(color::OnAccent));
-        }
-        else
+        // Ticked or not, it fades from one to the other.
+        const float on = Ease(ImHashStr("on", 0, ImGui::GetItemID()), *value ? 1.0f : 0.0f);
+        if (on < 1)
         {
             draw->AddRectFilled(a, b, Col(lit ? color::InsetHover : color::Inset), r);
             draw->AddRect(ImVec2(a.x + 0.5f, a.y + 0.5f), ImVec2(b.x - 0.5f, b.y - 0.5f),
                 Col(lit ? color::Ink : color::Edge), r, 0, stroke::Edge);
+        }
+        if (on > 0)
+        {
+            draw->AddRectFilled(a, b, Col(lit ? color::AccentFillHover : color::AccentFill, on), r);
+            DrawIcon(
+                draw, Icon::Check, ImVec2((a.x + b.x) / 2, (a.y + b.y) / 2), icon::Small, Col(color::OnAccent, on));
         }
         ImGui::EndDisabled();
         if (item.state.focused)
@@ -397,6 +476,7 @@ namespace ui
         const float r = height::Mark / 2;
         const ImVec2 centre(item.mark.x + r, item.mark.y + r);
         const bool lit = item.state.hovered || item.state.pressed;
+        const float on = Ease(ImHashStr("on", 0, ImGui::GetItemID()), selected ? 1.0f : 0.0f); // its dot grows in
         ImDrawList* draw = ImGui::GetWindowDrawList();
         draw->AddCircleFilled(centre, r, Col(lit ? color::InsetHover : color::Inset), 24);
         draw->AddCircle(centre, r - 0.75f,
@@ -404,8 +484,8 @@ namespace ui
                 : lit    ? color::Ink
                          : color::Edge),
             24, selected ? 2 * stroke::Edge : stroke::Edge);
-        if (selected)
-            draw->AddCircleFilled(centre, r * 0.45f, Col(lit ? color::AccentFillHover : color::AccentFill), 20);
+        if (on > 0)
+            draw->AddCircleFilled(centre, r * 0.45f * on, Col(lit ? color::AccentFillHover : color::AccentFill), 20);
         ImGui::EndDisabled();
         if (item.state.focused)
             FocusRing(item.mark, ImVec2(item.mark.x + height::Mark, item.mark.y + height::Mark), r);
@@ -449,16 +529,12 @@ namespace ui
         const float t = max > min ? float(*value - min) / float(max - min) : 0.0f, x = left + (right - left) * t,
                     mid = at.y + h / 2;
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        draw->AddRectFilled(
-            ImVec2(at.x, mid - track / 2), ImVec2(at.x + width, mid + track / 2), Col(color::Inset), track / 2);
-        draw->AddRect(
-            ImVec2(at.x, mid - track / 2), ImVec2(at.x + width, mid + track / 2), Col(color::Edge), track / 2);
-        draw->AddRectFilled(
-            ImVec2(at.x, mid - track / 2), ImVec2(x, mid + track / 2), Col(color::AccentFill), track / 2);
         const bool lit = state.hovered || state.pressed;
-        draw->AddCircleFilled(ImVec2(x, mid), knob * (state.pressed ? 1.1f : 1.0f),
-            Col(lit ? color::AccentFillHover : color::AccentFill), 24);
-        draw->AddCircle(ImVec2(x, mid), knob, Col(color::AccentFillPressed), 24, stroke::Hairline);
+        draw->AddRectFilled(
+            ImVec2(at.x, mid - track / 2), ImVec2(at.x + width, mid + track / 2), Col(Groove(false, lit)), track / 2);
+        draw->AddRectFilled(
+            ImVec2(at.x, mid - track / 2), ImVec2(x, mid + track / 2), Col(Groove(true, lit)), track / 2);
+        Knob(draw, ImVec2(x, mid), 2 * knob, state.pressed);
         if (options.showValue)
         {
             const std::string shown = fmt::format("{}", *value);

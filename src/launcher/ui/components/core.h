@@ -38,6 +38,7 @@ namespace ui
         unsigned accent =
             color::Focus;  // the focus ring: the shown game's accent on its pages, the launcher's blue elsewhere
         Glyphs glyphs = Glyphs::Keyboard;
+        std::string gameMenu = "F3"; // what opens the game's menu, as the hints name it (GameMenuShortcut)
         bool reduceMotion = false;
         uint64_t now = 0;                // this frame's time, ms
         launcher_ui::HoldConfirm hold;   // the hold-to-confirm buttons' state (one is held at a time)
@@ -79,12 +80,17 @@ namespace ui
         bool loading = false;
         float holdFill = -1; // the gallery: a hold button this far into its hold
         bool preview = false; // forced by PreviewState (a tooltip then shows at once)
+        float hover = 0, press = 0; // `hovered` and `pressed` eased over motion::Fast, 0 to 1
     };
     // The gallery: the next item a component reads its state from (its first part: the main half of the main action, the
     // first tab) looks as if in `state`, whatever the input does.
     void PreviewState(const State& state);
     // The last item's state, with what PreviewState forces (and then forgets).
     State ItemState(bool disabled = false, bool loading = false);
+    // A value easing towards `target` (0 or 1) over `ms`, kept per `id` in the window; at once with reduced motion. It moves
+    // on a curve (Smooth): slow out of the start, slow into the end.
+    float Ease(ImGuiID id, float target, int ms = motion::Fast);
+    inline float Smooth(float t) { return t * t * (3 - 2 * t); } // smoothstep: 0..1 to 0..1, flat at both ends
 
     // ---- Text styles (tokens.h, "Type"). ----
     ImFont* FontOf(TextStyle style, bool bold = false);
@@ -115,6 +121,7 @@ namespace ui
     float Luminance(unsigned rgb);
     float Contrast(unsigned a, unsigned b);
     unsigned InkOn(unsigned fill, unsigned dark); // white when it gets 3:1 on `fill` (large bold text), else `dark`
+    unsigned BestInk(unsigned fill); // white or color::OnAccent, whichever reads better on `fill`
     // A colour for the draw list, faded with ImGui's style alpha (a disabled control fades with it).
     ImU32 Col(unsigned rgb, float alpha = 1.0f);
     float Snap(float v); // on whole output pixels
@@ -133,10 +140,14 @@ namespace ui
     void FocusRing(ImVec2 min, ImVec2 max, float rounding, ImDrawFlags flags = 0);
     // The ring around the last item when `state.focused`.
     void FocusRingIf(const State& state, float rounding, ImDrawFlags flags = 0);
-    void SoftShadow(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding, float offsetY, float spread, float alpha);
-    // A rounded rectangle filled with a vertical gradient, alpha included (`flags`: which corners are rounded).
-    void GradientRect(
-        ImDrawList* draw, ImVec2 min, ImVec2 max, ImU32 top, ImU32 bottom, float rounding, ImDrawFlags flags = 0);
+    // The ink line (tokens.h, "ink") of a face min..max: InkUnder before the face (its flat offset, `offset` points down),
+    // InkEdge after what the face holds (the line round it, inside the face). A circle: `rounding` half its side.
+    void InkUnder(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding, float offset);
+    void InkEdge(ImDrawList* draw, ImVec2 min, ImVec2 max, float rounding);
+    // A rounded rectangle filled with a vertical gradient, alpha included (`flags`: which corners are rounded); `across`:
+    // from left (`top`) to right (`bottom`).
+    void GradientRect(ImDrawList* draw, ImVec2 min, ImVec2 max, ImU32 top, ImU32 bottom, float rounding,
+        ImDrawFlags flags = 0, bool across = false);
     // A short text in a bubble under min..max (above it when there is no room below), kept inside the window: the tooltip
     // of a control and the hint of a hold button. Drawn this frame only.
     void Bubble(const char* text, ImVec2 min, ImVec2 max);
@@ -170,7 +181,6 @@ namespace ui
         Folder,
         Disc,
         Play,
-        Hold,
         More,
         Star,
         Success,
@@ -188,7 +198,9 @@ namespace ui
         Monitor, // the running game's actions
         Sound,
         Muted, // the speaker, on and crossed
-        Reset // an arrow turning back: a setting back to what it inherits
+        Reset, // an arrow turning back: a setting back to what it inherits
+        Chest, // the collection and the Toy Box (drawn: Lucide has no chest)
+        Globe // online play (drawn: Lucide's globe)
     };
     void DrawIcon(ImDrawList* draw, Icon icon, ImVec2 centre, float size, ImU32 color);
     // The loader icon turning (an indeterminate wait); still when motion is reduced.

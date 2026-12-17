@@ -1,6 +1,6 @@
 /* A stand-in for the player kit's Arkeyan-Builder (docs/install.md): prints its events with delays, so the launcher's install
  * screens can be tried without the real kit. Built as fake-kit/Arkeyan-Builder in the build folder (target FakeArkeyanBuilder);
- * point the launcher at that folder with SKY_LAUNCHER_KIT.
+ * point the launcher at that folder with ARKEYAN_LAUNCHER_KIT.
  * Same steps, titles and order as the real one: toolchain, disc, recompile, shaders, compile, link, movies, then the
  * second shaders/compile/link pass that follows the movie shaders.
  *   FAKE_ARKEYAN_BUILDER_FAIL=<step id>  fail half way through that step (toolchain, disc, recompile, shaders, compile, link,
@@ -10,7 +10,9 @@
  * --hd-textures off|auto: as the real one, a last step "hdtextures" after the build, or alone (no --out) as the only step;
  *   FAKE_ARKEYAN_BUILDER_FAIL=hdtextures fails half way through it, and FAKE_ARKEYAN_BUILDER_HD_MARKER=<file> gets the mode it was asked for.
  * --edition-report <iso>: a fixed report (edition_report).
- * FAKE_ARKEYAN_BUILDER_ENV_MARKER=<file> gets the SKY_GAMES_DIR it was started with (an empty line when unset). */
+ * --capabilities --json: the real one's line; FAKE_ARKEYAN_BUILDER_CAPABILITIES=<line> prints that instead, "old" answers
+ *   as a builder before 0.10.0 (usage, exit 2).
+ * FAKE_ARKEYAN_BUILDER_ENV_MARKER=<file> gets the ARKEYAN_GAMES_DIR it was started with (an empty line when unset). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -123,7 +125,7 @@ static void hd_textures(const char* mode)
 static void games_folder(void)
 {
     const char* marker = getenv("FAKE_ARKEYAN_BUILDER_ENV_MARKER");
-    const char* games = getenv("SKY_GAMES_DIR");
+    const char* games = getenv("ARKEYAN_GAMES_DIR");
     if (marker == NULL)
         return;
     FILE* file = fopen(marker, "wb");
@@ -136,6 +138,19 @@ static void games_folder(void)
 
 int main(int argc, char** argv)
 {
+    if (argc > 1 && strcmp(argv[1], "--capabilities") == 0)
+    {
+        const char* line = getenv("FAKE_ARKEYAN_BUILDER_CAPABILITIES");
+        if (line != NULL && strcmp(line, "old") == 0)
+        {
+            fprintf(stderr, "usage: Arkeyan-Builder --iso <disc image> --out <game dir>\n");
+            return 2;
+        }
+        printf("%s\n", line != NULL ? line
+                                    : "{\"protocol\":1,\"builder\":\"0.0.0\",\"capabilities\":[\"hd_textures\","
+                                      "\"edition_report\",\"games_directory\"]}");
+        return 0;
+    }
     games_folder();
     if (getenv("FAKE_ARKEYAN_BUILDER_CLOSE_OUTPUT") != NULL)
     {
@@ -201,11 +216,22 @@ int main(int argc, char** argv)
     fflush(stdout);
     if (getenv("FAKE_ARKEYAN_BUILDER_HOLD") != NULL)
         SLEEP_MS((int)(atof(getenv("FAKE_ARKEYAN_BUILDER_HOLD")) * 1000));
+    if (getenv("FAKE_ARKEYAN_BUILDER_MOVIES_SHORT") != NULL)
+        printf("@warn movies-incomplete\n");
     printf("@log finished\n");
 
     char path[4096];
     MAKE_DIR(out);
-    snprintf(path, sizeof(path), "%s/%s", out, GAME);
+    const char* built_name = GAME;
+    if (strstr(iso, ".rvz") != NULL)
+    {
+#if defined(_WIN32)
+        built_name = "Skylanders SuperChargers Racing.exe";
+#else
+        built_name = "Skylanders SuperChargers Racing";
+#endif
+    }
+    snprintf(path, sizeof(path), "%s/%s", out, built_name);
     FILE* game = fopen(path, "wb");
     if (game == NULL)
     {

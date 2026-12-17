@@ -66,7 +66,7 @@ void GameCopyJob::Start(const GameInfo& game, const std::string& image, const st
             m_total = total;
             m_bytes = done;
         };
-        if (const char* free = LauncherEnv("SKY_LAUNCHER_COPY_FREE_BYTES")) // tests: the room to assume
+        if (const char* free = LauncherEnv("ARKEYAN_LAUNCHER_COPY_FREE_BYTES")) // tests: the room to assume
             options.freeBytes = std::strtoll(free, nullptr, 10);
         m_result = gamedata::Copy(source, GameFileOf(id, "gamedata"), options);
         m_done = true;

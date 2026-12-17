@@ -31,21 +31,21 @@ def main():
     env = os.environ.copy()
     # Keep every launcher-owned folder inside this checkout, including the macOS home override.
     env.update(SDL_VIDEO_DRIVER="offscreen", HOME=str(scratch / "home"),
-               CFFIXED_USER_HOME=str(scratch / "home"), SKY_LAUNCHER_INI=str(scratch / "home" / "launcher.ini"),
-               SKY_COLLECTION=str(scratch / "collection"), SKYLANDERS_DATA=str(scratch / "data"),
-               SKY_LAUNCHER_DATA=str(scratch / "launcher-data"), SKY_SAVE_DIR="", SKY_SETTINGS="",
-               SKY_LAUNCHER_NO_UPDATE_CHECK="1", SKY_LAUNCHER_FONT_DIR=str(root / "resources" / "fonts"),
-               SKY_LAUNCHER_SHOTS=str(shots), SKY_LAUNCHER_TEST_HERO="1",
-               SKY_LAUNCHER_TEST_SIZE=args.size, SKY_LAUNCHER_LANGUAGE=args.language,
-               SKY_LAUNCHER_TEST_HERO_WINDOW="0" if args.no_show else "1")
+               CFFIXED_USER_HOME=str(scratch / "home"), ARKEYAN_LAUNCHER_INI=str(scratch / "home" / "launcher.ini"),
+               ARKEYAN_COLLECTION=str(scratch / "collection"), ARKEYAN_DATA=str(scratch / "data"),
+               ARKEYAN_LAUNCHER_DATA=str(scratch / "launcher-data"), ARKEYAN_SAVE_DIR="", ARKEYAN_SETTINGS="",
+               ARKEYAN_LAUNCHER_NO_UPDATE_CHECK="1", ARKEYAN_LAUNCHER_FONT_DIR=str(root / "resources" / "fonts"),
+               ARKEYAN_LAUNCHER_SHOTS=str(shots), ARKEYAN_LAUNCHER_TEST_HERO="1",
+               ARKEYAN_LAUNCHER_TEST_SIZE=args.size, ARKEYAN_LAUNCHER_LANGUAGE=args.language,
+               ARKEYAN_LAUNCHER_TEST_HERO_WINDOW="0" if args.no_show else "1")
     if args.disc:
-        env["SKY_LAUNCHER_TEST_DROP"] = str(args.disc.resolve(strict=True))
+        env["ARKEYAN_LAUNCHER_TEST_DROP"] = str(args.disc.resolve(strict=True))
     else:
-        env.pop("SKY_LAUNCHER_TEST_DROP", None)
+        env.pop("ARKEYAN_LAUNCHER_TEST_DROP", None)
     if args.pad:
-        env["SKY_LAUNCHER_TEST_INPUT"] = "pad"
+        env["ARKEYAN_LAUNCHER_TEST_INPUT"] = "pad"
     else:
-        env.pop("SKY_LAUNCHER_TEST_INPUT", None)
+        env.pop("ARKEYAN_LAUNCHER_TEST_INPUT", None)
     binary = root / "build" / "ArkeyanLauncher.app" / "Contents" / "MacOS" / "ArkeyanLauncher"
     if not binary.exists():
         binary = root / "build" / "ArkeyanLauncher"

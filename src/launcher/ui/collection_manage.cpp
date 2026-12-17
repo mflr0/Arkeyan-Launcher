@@ -3,6 +3,7 @@
 #include "launcher/ui/launcher_app.h"
 #include "launcher/env.h"
 #include "launcher/ui/launcher_ui.h"
+#include "shared/collection/datadir.h"
 #include <algorithm>
 #include <atomic>
 #include <fmt/format.h>
@@ -24,29 +25,6 @@ namespace launcher_ui
             constexpr const char* DeleteForGoodHint = N_("Hold to delete it for good.");
         }
 
-        struct DialogResult
-        {
-            std::atomic<bool> done{ false };
-            std::vector<std::string> paths;
-        };
-
-        void Wait(DialogResult& result)
-        {
-            while (!result.done)
-            {
-                SDL_PumpEvents();
-                SDL_Delay(10);
-            }
-        }
-
-        void Collect(void* userdata, const char* const* files, int)
-        {
-            auto* result = static_cast<DialogResult*>(userdata);
-            for (const char* const* file = files; file != nullptr && *file != nullptr; file++)
-                result->paths.emplace_back(*file);
-            result->done = true;
-        }
-
         std::vector<std::string> ChooseFigureFiles(SDL_Window* window)
         {
             static std::string filterName;
@@ -54,56 +32,94 @@ namespace launcher_ui
                 Tr("Figure dumps (.sky, .bin, .dmp)"); // the dialog is asynchronous: the text must outlive this call
             static SDL_DialogFileFilter filters[1];
             filters[0] = { filterName.c_str(), "sky;bin;dmp" };
-            DialogResult result;
-            SDL_PropertiesID properties = SDL_CreateProperties();
-            SDL_SetPointerProperty(
-                properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, const_cast<SDL_DialogFileFilter*>(filters));
-            SDL_SetNumberProperty(properties, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, 1);
-            SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, Tr("Import figures"));
-            SDL_SetBooleanProperty(properties, SDL_PROP_FILE_DIALOG_MANY_BOOLEAN, true);
-            SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
-            SDL_ShowFileDialogWithProperties(SDL_FILEDIALOG_OPENFILE, Collect, &result, properties);
-            SDL_DestroyProperties(properties);
-            Wait(result);
-            return result.paths;
+            return ChooseFiles(window, SDL_FILEDIALOG_OPENFILE, Tr("Import figures"), filters, true);
         }
 
         std::string ChooseFolder(SDL_Window* window, const char* title)
         {
-            DialogResult result;
-            SDL_PropertiesID properties = SDL_CreateProperties();
-            SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, title);
-            SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
-            SDL_ShowFileDialogWithProperties(SDL_FILEDIALOG_OPENFOLDER, Collect, &result, properties);
-            SDL_DestroyProperties(properties);
-            Wait(result);
-            return result.paths.empty() ? std::string() : result.paths.front();
+            const std::vector<std::string> paths = ChooseFiles(window, SDL_FILEDIALOG_OPENFOLDER, title, {}, false);
+            return paths.empty() ? std::string() : paths.front();
         }
+
+        // The figures to a folder the player picks: what to tell, empty when the player cancels.
+        std::string ExportFigures(SDL_Window* window, const std::vector<std::string>& paths)
+        {
+            const std::string folder = ChooseFolder(window, Tr("Export the figures to"));
+            if (folder.empty())
+                return {};
+            const int count = collection::Export(paths, folder);
+            return count == 1 ? Tf("Exported {} figure to {}", count, folder)
+                              : Tf("Exported {} figures to {}", count, folder);
+        }
+    }
+
+    std::vector<std::string> ChooseFiles(SDL_Window* window, SDL_FileDialogType type, const char* title,
+        std::span<const SDL_DialogFileFilter> filters, bool many, const char* location)
+    {
+        struct Result
+        {
+            std::atomic<bool> done{ false };
+            std::vector<std::string> paths;
+        } result;
+        SDL_PropertiesID properties = SDL_CreateProperties();
+        if (!filters.empty())
+        {
+            SDL_SetPointerProperty(
+                properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, const_cast<SDL_DialogFileFilter*>(filters.data()));
+            SDL_SetNumberProperty(properties, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, int(filters.size()));
+        }
+        if (title != nullptr)
+            SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, title);
+        if (location != nullptr)
+            SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_LOCATION_STRING, location);
+        SDL_SetBooleanProperty(properties, SDL_PROP_FILE_DIALOG_MANY_BOOLEAN, many);
+        SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
+        SDL_ShowFileDialogWithProperties(
+            type,
+            [](void* userdata, const char* const* files, int) {
+                auto* chosen = static_cast<Result*>(userdata);
+                for (const char* const* file = files; file != nullptr && *file != nullptr; file++)
+                    chosen->paths.emplace_back(*file);
+                chosen->done = true;
+            },
+            &result, properties);
+        SDL_DestroyProperties(properties);
+        while (!result.done)
+        {
+            SDL_PumpEvents();
+            SDL_Delay(10);
+        }
+        return result.paths;
+    }
+
+    void SDLCALL FolderAnswer::Chosen(void* self, const char* const* folders, int)
+    {
+        auto* answer = static_cast<FolderAnswer*>(self);
+        std::lock_guard lock(answer->mutex);
+        if (folders != nullptr && folders[0] != nullptr)
+            answer->folder = folders[0];
+    }
+
+    std::string FolderAnswer::Take()
+    {
+        std::lock_guard lock(mutex);
+        return std::exchange(folder, std::string());
     }
 
     void CollectionPage::ExportTo(const std::vector<std::string>& paths)
     {
-        std::string folder = ChooseFolder(m_app.m_window, Tr("Export the figures to"));
-        if (folder.empty())
-            return;
-        int count = collection::Export(paths, folder);
-        Toast(
-            count == 1 ? Tf("Exported {} figure to {}", count, folder) : Tf("Exported {} figures to {}", count, folder),
-            ui::ToastKind::Success);
+        if (const std::string told = ExportFigures(m_app.m_window, paths); !told.empty())
+            Toast(told, ui::ToastKind::Success);
     }
 
     // "Export first" before uninstalling: every figure of the collection, to a folder the player picks.
     void App::ExportFiguresFirst()
     {
-        std::string folder = ChooseFolder(m_window, Tr("Export the figures to"));
-        if (folder.empty())
-            return;
         std::vector<std::string> paths;
         for (const Figure& figure : collection::List())
             paths.push_back(figure.path);
-        int count = collection::Export(paths, folder);
-        Toast(count == 1 ? Tf("Exported {} figure to {}", count, folder)
-                         : Tf("Exported {} figures to {}", count, folder));
+        if (const std::string told = ExportFigures(m_window, paths); !told.empty())
+            Toast(told, ui::ToastKind::Success);
     }
 
     void CollectionPage::DrawManage()
@@ -189,13 +205,13 @@ namespace launcher_ui
             const std::vector<BackupRow> backups = Backups(figure.path); // a copy: Restore below reloads them
             if (backups.empty())
                 continue;
-            any = true;
-            const bool open = m_backupsOf == figure.path;
+            bool open = m_backupsOf == figure.path;
             const std::string count =
                 backups.size() == 1 ? Tf("{} backup", backups.size()) : Tf("{} backups", backups.size());
-            ui::ListRowOptions options;
-            options.trailing = count.c_str();
-            options.selected = open;
+            ui::DisclosureOptions options;
+            options.summary = count.c_str();
+            options.divider = any;
+            any = true;
             // An opened figure's copies (and their Restore buttons) are under its row: the row goes to the top, so they show.
             if (open && m_backupsScrolled != figure.path)
             {
@@ -203,12 +219,15 @@ namespace launcher_ui
                 ImGui::SetScrollHereY(0.0f);
             }
             ImGui::PushID(figure.path.c_str());
-            if (ui::ListRow(Name(figure).c_str(), options))
-                m_backupsOf = open ? std::string() : figure.path;
-            ImGui::PopID();
-            if (!open)
+            const bool wasOpen = open;
+            const bool unfolded = ui::BeginDisclosure("##fold", Name(figure).c_str(), &open, options);
+            if (open != wasOpen)
+                m_backupsOf = open ? figure.path : std::string();
+            if (!unfolded)
+            {
+                ImGui::PopID();
                 continue;
-            ImGui::Indent(ui::space::S - ui::space::XXS); // the copies' labels on the rows' titles' edge
+            }
             if (ui::BeginSettings("##backups"))
             {
                 for (const BackupRow& backup : backups)
@@ -220,8 +239,7 @@ namespace launcher_ui
                     restore.hold = true;
                     restore.disabled = !Writable(figure);
                     restore.tooltip = Tr("Hold to put this copy back.");
-                    ui::AlignRight(ui::ButtonWidth(Tr("Restore"), restore) + ui::space::S -
-                                   ui::space::XXS); // the rows' trailing edge
+                    ui::AlignRight(ui::ButtonWidth(Tr("Restore"), restore));
                     if (ui::Button(Tr("Restore"), restore))
                     {
                         std::string error;
@@ -234,7 +252,8 @@ namespace launcher_ui
                 }
                 ui::EndSettings();
             }
-            ImGui::Unindent(ui::space::S - ui::space::XXS);
+            ui::EndDisclosure();
+            ImGui::PopID();
         }
         if (!any)
             ui::EmptyState(ui::Icon::Info, Tr("No backups yet."));
@@ -244,8 +263,10 @@ namespace launcher_ui
 
     void CollectionPage::DrawImportExport()
     {
+#if !defined(__ANDROID__)
         ui::Text(ui::TextStyle::Body, Tr("Drop figure files or a folder on the window."), ui::color::InkSoft);
         ImGui::Dummy(ImVec2(0, ui::space::XS));
+#endif
         ui::ButtonOptions primary;
         primary.kind = ui::ButtonKind::Primary;
         primary.icon = ui::Icon::Download;
@@ -273,12 +294,9 @@ namespace launcher_ui
         {
             SDL_CreateDirectory(collection::Folder().c_str());
             {
-                std::string path = collection::Folder();
-                OpenFolder(std::filesystem::path(std::u8string(path.begin(), path.end())));
+                OpenFolder(datadir::FromText(collection::Folder()));
             }
         }
-        ImGui::Dummy(ImVec2(0, ui::space::XS));
-        ui::Text(ui::TextStyle::Caption, collection::Folder().c_str(), ui::color::Dim);
     }
 
     void CollectionPage::DrawUnknown()
@@ -301,8 +319,10 @@ namespace launcher_ui
                     field.hint = Tr("Its name");
                     ui::TextField("##unknownname", m_unknownName, sizeof(m_unknownName), field);
                     ui::SettingRow(Tr("Type"));
+                    ui::ButtonOptions save;
+                    save.kind = ui::ButtonKind::Primary;
                     ui::SelectOptions type;
-                    type.width = ui::height::SettingControl - ui::ButtonWidth(Tr("Save")) - ui::space::XS;
+                    type.width = ImGui::GetContentRegionAvail().x - ui::ButtonWidth(Tr("Save"), save) - ui::space::XS;
                     if (ui::BeginSelect("##unknowntype",
                             m_unknownCategory < 0 ? Tr("Choose a type")
                                                   : CategoryLabel(collection::Category(m_unknownCategory)).c_str(),
@@ -316,8 +336,6 @@ namespace launcher_ui
                         ui::EndSelect();
                     }
                     ImGui::SameLine(0, ui::space::XS);
-                    ui::ButtonOptions save;
-                    save.kind = ui::ButtonKind::Primary;
                     save.disabled = Trimmed(m_unknownName).empty() || m_unknownCategory < 0;
                     if (ui::Button(Tr("Save"), save))
                     {
@@ -391,30 +409,32 @@ namespace launcher_ui
             "29-add-later-game", "30-manage-trash", "31-manage-backups", "32-live-portal", "33-after-delete",
             "34-giants-portal", "35-giants-figure", "36-giants-edit", "37-add-lightcore", "38-no-match",
             "39-choose-empty", "40-add-search-version", "41-giants-variant-sheet", "42-swapforce-portal",
-            "43-swapper-sheet", "44-change-the-bottom", "45-swapforce-choose-player-1", "46-add-versions",
+            "43-swapper-sheet", "44-swap-halves", "45-swapforce-choose-player-1", "46-add-versions",
             "47-search-element", "48-search-level", "49-search-typo", "50-filters-panel", "51-filters-tags",
             "52-sort-name", "53-all-swappers", "54-mixed-swapper-sheet", "55-add-swapper-versions", "56-add-no-match",
             "57-manage-menu", "58-figure-menu", "59-put-on-menu", "60-focus-card", "61-focus-seat", "62-trap-sheet",
             "63-trap-edit", "collection-bottom", "64-trapteam-greyed", "65-unknown-type", "66-unknown-named",
-            "67-missing-figure", "68-seat-restored", "69-picture-menu" };
+            "67-missing-figure", "68-seat-restored", "69-picture-menu", "70-add-for-trap-seat", "71-select-mode",
+            "72-select-delete", "73-trophy-sheet", "74-trophy-edit", "75-sheet-upgrades", "76-edit-upgrades",
+            "77-swapper-edit-bottom", "78-legendary-sheet", "79-item-sheet", "80-kaos-sheet" };
     }
 
     const char* CollectionPage::TestShotName(int step) { return Shots[std::clamp(step, 0, int(std::size(Shots)) - 1)]; }
 
     bool CollectionPage::TestPad()
     {
-        const char* mode = LauncherEnv("SKY_LAUNCHER_TEST_COLLECTION");
+        const char* mode = LauncherEnv("ARKEYAN_LAUNCHER_TEST_COLLECTION");
         return mode != nullptr && std::string_view(mode) == "pad";
     }
 
     int CollectionPage::TestShotCount() { return int(std::size(Shots)); }
 
-    // Figures in the scratch collection only: SKY_COLLECTION must name it (and SKY_SAVE_DIR the seats' folder).
+    // Figures in the scratch collection only: ARKEYAN_COLLECTION must name it (and ARKEYAN_SAVE_DIR the seats' folder).
     void CollectionPage::Seed()
     {
         if (!m_opened)
             Open();
-        if (skyenv::Get("SKY_COLLECTION") == nullptr || !collection::List().empty())
+        if (arkeyanenv::Get("ARKEYAN_COLLECTION") == nullptr || !collection::List().empty())
             return;
         auto make = [](uint16_t type, uint16_t variant, uint32_t experience, uint16_t gold, const char* nickname) {
             std::string path = collection::Create(type, variant);
@@ -475,9 +495,9 @@ namespace launcher_ui
             }
             collection::Create(1007);
             (void)night;
-            // SKY_LAUNCHER_TEST_SWAPPERS: all 16 swappers matched and a few mixed (a top with another swapper's bottom), to look at
+            // ARKEYAN_LAUNCHER_TEST_SWAPPERS: all 16 swappers matched and a few mixed (a top with another swapper's bottom), to look at
             // their pictures (shots 53 to 55).
-            if (LauncherEnv("SKY_LAUNCHER_TEST_SWAPPERS") != nullptr)
+            if (LauncherEnv("ARKEYAN_LAUNCHER_TEST_SWAPPERS") != nullptr)
             {
                 for (uint16_t i = 0; i < 16; i++)
                     collection::CreateSwapper(2000 + i, 1000 + i);
@@ -489,6 +509,9 @@ namespace launcher_ui
         // A Water Trap holding an evolved villain (shots 62 and 63).
         if (std::string trap = collection::Create(211, 0x3002); !trap.empty())
             collection::SetTrapVillain(trap, 9, true);
+        // A Sky Trophy that captured Chef Pepper Jack and Cap'n Cluck (shots 73 and 74).
+        if (std::string trophy = collection::Create(3500); !trophy.empty())
+            collection::SetTrophyVillains(trophy, 0x05);
         // Level 15 and a hat (Giants' part of the figure): Giants shows 15, Spyro's Adventure 10.
         std::string eruptor = collection::Create(9);
         Figure high;
@@ -496,7 +519,7 @@ namespace launcher_ui
         {
             figures::SetTotalExperience(high.stats, figures::LevelExperience[figures::MaxLevelGiants - 1]);
             high.stats.gold = 40000;
-            high.stats.hat = 6;
+            high.stats.giantsHat = 6;
             high.stats.upgrades = 0x0645;
             collection::WriteStats(eruptor, high.stats);
             collection::Touch(eruptor, "giants");
@@ -519,7 +542,7 @@ namespace launcher_ui
         (void)pack;
         (void)sidekick;
         (void)dark;
-        if (skyenv::Get("SKY_SAVE_DIR") != nullptr)
+        if (arkeyanenv::Get("ARKEYAN_SAVE_DIR") != nullptr)
             if (const collection::Game* game = m_model.Game())
                 WriteSeats(*game, SessionFile(*game), { gill, spyro, item, pack });
         Reload();
@@ -529,15 +552,19 @@ namespace launcher_ui
     {
         m_overlay = Overlay::None;
         m_editing = false;
+        m_swap.open = false;
         m_details = false;
         m_confirm.clear();
         m_choosing = -1;
+        StopSelecting();
+        m_searchChoosing = m_allGames = false;
         m_filter = ShelfFilter{};
         m_search[0] = 0;
         m_addSearch[0] = 0;
         m_closeFilters = true;
         m_testMenu = 0;
         m_testScrollBottom = false;
+        m_testScrollSheet = false;
         auto figureOf = [&](uint16_t type) -> std::string {
             for (const Figure& figure : m_model.figures)
                 if (figure.type == type && !collection::UntouchedStarter(figure) && figure.level > 1)
@@ -602,8 +629,8 @@ namespace launcher_ui
 #ifndef _WIN32
             // A game holds the figures of the seats: a lock of a live process other than this one.
             for (const std::string& seat : m_model.seats)
-                if (!seat.empty() && skyenv::Get("SKY_COLLECTION") != nullptr &&
-                    LauncherEnv("SKY_LAUNCHER_TEST_FAKE_LOCKS") != nullptr)
+                if (!seat.empty() && arkeyanenv::Get("ARKEYAN_COLLECTION") != nullptr &&
+                    LauncherEnv("ARKEYAN_LAUNCHER_TEST_FAKE_LOCKS") != nullptr)
                 {
                     std::ofstream lock(seat + ".lock");
                     lock << fmt::format("{{ \"game\": \"ssa\", \"pid\": {}, \"since\": \"2026-10-24T10:15:00Z\" }}\n",
@@ -615,7 +642,7 @@ namespace launcher_ui
         }
         case 13: // the game quit; deleting a figure from its sheet: back to the shelf, on the next figure
             for (const std::string& seat : m_model.seats)
-                if (!seat.empty() && skyenv::Get("SKY_COLLECTION") != nullptr)
+                if (!seat.empty() && arkeyanenv::Get("ARKEYAN_COLLECTION") != nullptr)
                     collection::BreakLock(seat);
             Reload();
             OpenFigure(figureOf(19));
@@ -628,10 +655,11 @@ namespace launcher_ui
             for (const Figure& figure : m_model.figures)
                 if (figure.type == 9 && figure.level == figures::MaxLevelGiants)
                     eruptor = figure.path;
-            TestSetSeats({ eruptor, figureOf(14), "" }); // the test's two games share SKY_SAVE_DIR, so one session file
+            TestSetSeats(
+                { eruptor, figureOf(14), "" }); // the test's two games share ARKEYAN_SAVE_DIR, so one session file
             break;
         }
-        case 15: // Giants: a figure at level 15 with a hat, its sheet and its Edit (the hat picker)
+        case 15: // Giants: a figure at level 15 with a hat, its sheet (Details open: the Hats row) and its Edit (the hat picker)
         case 16:
         {
             SelectPortalGame("giants");
@@ -640,6 +668,7 @@ namespace launcher_ui
                 if (figure.type == 9 && figure.level == figures::MaxLevelGiants)
                     eruptor = figure.path;
             OpenFigure(eruptor);
+            m_details = step == 15;
             if (const Figure* figure = step == 16 ? m_model.Find(m_figure) : nullptr)
                 OpenEdit(*figure);
             break;
@@ -715,7 +744,7 @@ namespace launcher_ui
         }
         case 22: // Swap Force: a swapper on player 1 (its two halves, one seat) and the shelf's swapper cards
         case 23: // its sheet
-        case 24: // "Change the bottom"
+        case 24: // Swap halves: its bottom spun to Blast Zone's
         case 25: // choosing for player 1: the swapper cards among the figures
         {
             SelectPortalGame("swapforce");
@@ -729,10 +758,16 @@ namespace launcher_ui
                 Choose(0);
             else
             {
-                OpenFigure(doom);
                 if (step == 24)
-                    if (const Figure* top = m_model.Find(doom))
-                        m_changeKeep = top->path;
+                    TestSetSeats({ "", "", "", "" }); // a swapper on a seat can't be swapped
+                OpenFigure(doom);
+                if (const Figure* top = m_model.Find(doom); step == 24 && top != nullptr)
+                {
+                    const collection::Card card = CardOf(*top);
+                    OpenSwap(doom, card.Swapper() ? card.second->path : std::string(), { doom },
+                        { card.Swapper() ? card.second->path : std::string() }, false);
+                    m_swap.pick[1] = SwapDefault(1, 1004);
+                }
             }
             break;
         }
@@ -770,7 +805,7 @@ namespace launcher_ui
             else
                 m_filter.sort = collection::Sort::Name;
             break;
-        case 33: // Swap Force: every swapper's picture (SKY_LAUNCHER_TEST_SWAPPERS seeds them all)
+        case 33: // Swap Force: every swapper's picture (ARKEYAN_LAUNCHER_TEST_SWAPPERS seeds them all)
             SelectPortalGame("swapforce");
             m_filter.category = int(collection::Category::SwapTop);
             break;
@@ -827,6 +862,54 @@ namespace launcher_ui
                 OpenEdit(*figure);
             break;
         }
+        case 54: // SuperChargers: a Sky Trophy's sheet with the villains it captured, then its Edit (one switch each)
+        case 55:
+            SelectPortalGame("superchargers");
+            for (const Figure& figure : m_model.figures)
+                if (figure.type == 3500)
+                    OpenFigure(figure.path);
+            if (const Figure* figure = step == 55 ? m_model.Find(m_figure) : nullptr)
+                OpenEdit(*figure);
+            break;
+        case 56: // Giants: Gill Grunt's sheet at the end of its Details (the upgrades by group), then Edit's upgrades
+        case 57:
+            SelectPortalGame("giants");
+            OpenFigure(figureOf(14));
+            m_details = true;
+            m_testScrollSheet = true;
+            if (const Figure* figure = step == 57 ? m_model.Find(m_figure) : nullptr)
+                OpenEdit(*figure);
+            break;
+        case 58: // Swap Force: a swapper's Edit on Bottom (only the bottom's upgrades)
+        {
+            SelectPortalGame("swapforce");
+            for (const Figure& figure : m_model.figures)
+                if (figure.type == 2003)
+                    OpenFigure(figure.path);
+            if (const Figure* figure = m_model.Find(m_figure))
+            {
+                OpenEdit(*figure);
+                EditBottom(true);
+            }
+            break;
+        }
+        case 59: // the sheet's badges: a version's mark (Legendary Spyro), an item family's mark (Anvil Rain), Kaos'
+        case 60:
+        case 61:
+        {
+            const uint16_t type = step == 59 ? 416 : step == 60 ? 200 : 627;
+            SelectPortalGame(step == 61 ? "imaginators" : "ssa");
+            if (step == 61 && std::none_of(m_model.figures.begin(), m_model.figures.end(),
+                                  [](const Figure& f) { return f.type == 627; }))
+            {
+                collection::Create(627);
+                Reload();
+            }
+            for (const Figure& figure : m_model.figures)
+                if (figure.type == type)
+                    OpenFigure(figure.path);
+            break;
+        }
         case 44: // the shelf scrolled to its very end
             m_testScrollBottom = true;
             break;
@@ -843,6 +926,7 @@ namespace launcher_ui
                     }
             Reload();
             m_filter.sort = collection::Sort::Name;
+            m_allGames = m_shelfTop = true; // Works in > All games: the ones Trap Team can't read show too
             break;
         case 48:
             m_model.seats[1] = collection::PathOf("missing.sky");
@@ -853,6 +937,21 @@ namespace launcher_ui
         case 50: // the sheet's "Figure picture" menu, open
             OpenFigure(figureOf(14));
             m_testMenu = 4;
+            break;
+        case 51: // Trap Team: the Trap seat's + opens Add a figure on traps only, "Fits Trap"
+            for (size_t i = 0; m_model.Game() != nullptr && i < m_model.Game()->seats.size(); i++)
+                if (m_model.Game()->seats[i].id == "trap")
+                    OpenAdd(int(i));
+            break;
+        case 52: // select mode: every card picked, then a filter hides some of them ("Picked: 9 (6 hidden)")
+        case 53: // and the one question for the whole batch
+            Rebuild(); // the shelf of this step's filters
+            StartSelecting("");
+            PickAll();
+            if (step == 52)
+                m_filter.element = int(collection::Element::Water);
+            else
+                m_batchConfirm = "delete";
             break;
         case 46:
         case 47:

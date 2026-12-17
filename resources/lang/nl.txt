@@ -3,6 +3,13 @@
 @code nl
 @name Nederlands
 
+Can't open this file from here. Choose it in your device's storage, not in Recent.	Dit bestand kan hier niet worden geopend. Kies het in de opslag van je apparaat, niet bij Recent.
+Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android vraagt je het spel te installeren: tik op Installeren. Laat het daarna open: het bereidt tot 2 minuten zijn filmpjes voor en sluit vanzelf.
+Android asks you to install the finished game: tap Install.	Android vraagt je het voltooide spel te installeren: tik op Installeren.
+Android didn't install the game. Install it again and allow the install to play.	Android heeft het spel niet geïnstalleerd. Installeer het opnieuw en sta de installatie toe om te spelen.
+Android didn't install the update	Android heeft de update niet geïnstalleerd
+Android didn't install the update: {}	Android heeft de update niet geïnstalleerd: {}
+Android couldn't install the game: {}	Android kon het spel niet installeren: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nGeef toegang in Systeeminstellingen > Privacy en beveiliging > Bestanden en mappen.
 \n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, versie {})
  (replaces {})	 (vervangt {})
@@ -19,29 +26,18 @@
 ,	.
 .	,
 0 to {}	0 tot {}
-0%	0%
-1 gamepad connected.	1 gamepad aangesloten.
+1 gamepad connected: {}.	1 controller verbonden: {}.
 1 to {}	1 tot {}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Open Windows-beveiliging en ga naar Virus- en bedreigingsbeveiliging > Beveiligingsgeschiedenis.
-10%	10%
-100%	100%
-16 characters at most	Maximaal 16 tekens
+The name the game shows, up to 16 characters	De naam die het spel toont, maximaal 16 tekens
 16:9 (with bars)	16:9 (met balken)
 1st Power / Accept	1e kracht / Accepteren
 2. Open the blocked item, then Actions > Allow on device.	2. Open het geblokkeerde item en kies Acties > Toestaan op apparaat.
-20%	20%
 2nd Power	2e kracht
-3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Skylanders\\kit.	3. Kies bij de instellingen voor Virus- en bedreigingsbeveiliging Instellingen beheren > Uitsluitingen > Uitsluitingen toevoegen of verwijderen > Een uitsluiting toevoegen > Map en selecteer %APPDATA%\\Skylanders\\kit.
+3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Arkeyan\\kit.	3. Kies bij de instellingen voor Virus- en bedreigingsbeveiliging Instellingen beheren > Uitsluitingen > Uitsluitingen toevoegen of verwijderen > Een uitsluiting toevoegen > Map en selecteer %APPDATA%\\Arkeyan\\kit.
 30 (original)	30 (origineel)
-30%	30%
 4. Back here, choose Retry.	4. Kom hier terug en kies Opnieuw proberen.
-40%	40%
-50%	50%
 60 (experimental)	60 (experimenteel)
-60%	60%
-70%	70%
-80%	80%
-90%	90%
 A figure is in use: quit the game first.	Een figuur is in gebruik: sluit eerst het spel af.
 A file of the game tools was changed: {}	Een bestand van de spelhulpmiddelen is gewijzigd: {}
 A file of {0} was changed: {1}	Een bestand van {0} is gewijzigd: {1}
@@ -65,7 +61,7 @@ All games are updated	Alle spellen zijn bijgewerkt
 All types	Alle typen
 Also delete my saves and my figures	Ook mijn savegames en figuren verwijderen
 Alternate deco	Alternatieve versie
-AMD upscaling: faster, nearly as sharp (F3 in game).	AMD-opschaling: sneller, bijna even scherp (F3 in het spel).
+AMD upscaling: faster, nearly as sharp ({} in game).	AMD-opschaling: sneller, bijna even scherp ({} in het spel).
 An antivirus often does this: it may have put the file in quarantine. Restore it from the antivirus's quarantine, or add an exclusion for this folder:	Dit komt vaak door een antivirusprogramma: het bestand kan in quarantaine staan. Haal het terug uit de quarantaine van je antivirusprogramma of voeg een uitzondering toe voor deze map:
 And 1 other file.	(en nog 1 bestand)
 And {} other files.	(en nog {} bestanden)
@@ -73,7 +69,6 @@ Anisotropic 16x	Anisotroop 16x
 Anisotropic 2x	Anisotroop 2x
 Anisotropic 4x	Anisotroop 4x
 Anisotropic 8x	Anisotroop 8x
-Anonymous: your names are removed. Save it, then add it to a GitHub issue.	Anoniem: je namen worden verwijderd. Sla het op en voeg het toe aan een GitHub-issue.
 Appears once the game's disc is checked.	Verschijnt zodra de schijf van het spel is gecontroleerd.
 Apr	apr.
 Arkeyan Launcher can't remove itself from here: delete it by hand.	Arkeyan Launcher kan zichzelf hier niet verwijderen: verwijder het handmatig.
@@ -103,6 +98,8 @@ Auto: 5.1 when the device has six channels.	Auto: 5.1 als het apparaat zes kanal
 Automatic	Automatisch
 Automatic detection	Automatische detectie
 Back	Terug
+Latest: {}	Laatste: {}
+Locked	Vergrendeld
 Tabs	Tabbladen
 Back side button	Zijknop achter
 Back up now	Nu back-uppen
@@ -110,18 +107,24 @@ Backed up	Back-up gemaakt
 Backspace	Backspace
 Backup restored	Back-up hersteld
 Backups	Back-ups
+{} · last: {}	{} · laatste: {}
 Balanced	Gebalanceerd
 Basic	Standaard
 Before you beat the game. Your save is untouched.	Voordat je het spel uitspeelt. Je savegame blijft ongewijzigd.
+Shared pickups	Gedeelde buit
+Gold, experience and food go to every player.	Goud, ervaring en eten gaan naar alle spelers.
+Players 3 and 4	Spelers 3 en 4
+Two more players, each with their own controller.	Twee extra spelers, elk met een eigen controller.
 Blank figures from old versions. Tidy trashes them.	Lege figuren van oude versies. Opruimen verplaatst ze naar de prullenbak.
 Bottom file	Onderste bestand
 Brake / Reverse (vehicle)	Remmen / Achteruit (voertuig)
-Builds the game on your PC: about {} min, {} GB, internet needed once.	Bouwt het spel op je pc: ongeveer {} min, {} GB, eenmalig internet nodig.
+Builds the game on your device: about {} min, {} GB, internet needed once.	Bouwt het spel op je apparaat: ongeveer {} min, {} GB, eenmalig internet nodig.
 Built for this disc.	Gemaakt voor deze schijf.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Gebouwd met SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit en Bungee. MIT-licentie.
 Button glyphs	Knopsymbolen
+Separated	Gescheiden
+Automatic: the keyboard and the first gamepad are Player 1. Separated: each keyboard or gamepad is a player of its own, in the order they press a button.	Automatisch: het toetsenbord en de eerste controller zijn Speler 1. Gescheiden: elk toetsenbord of elke controller is een eigen speler, in de volgorde waarin ze een knop indrukken.
 CHECKING...	CONTROLEREN...
-COMING LATER	KOMT LATER
 Caches and logs	Caches en logs
 Caches cleared	Caches gewist
 Can't read the disc	Kan de schijf niet lezen
@@ -133,8 +136,24 @@ Caps Lock	Caps Lock
 Carry on copying	Doorgaan met kopiëren
 Change disc...	Schijf wijzigen...
 Change profile	Profiel wijzigen
-Change the bottom	Onderste deel wijzigen
-Change the top	Bovenste deel wijzigen
+Bounce	Stuiteren
+Climb	Klimmen
+Dig	Graven
+Rocket	Raket
+Sneak	Sluipen
+Speed	Snelheid
+Spin	Draaien
+Teleport	Teleporteren
+Swap halves	Helften wisselen
+Take it off the seat first	Haal hem eerst van het portaal
+In use by {}	In gebruik door {}
+Untouched starter	Onaangeroerde startfiguur
+{} keeps its other half on its own.	{} houdt alleen zijn andere helft.
+Create swapper	Swapper maken
+Confirm	Bevestigen
+Previous	Vorige
+Next	Volgende
+New: {}	Nieuw: {}
 Change...	Wijzigen...
 Changed	Gewijzigd
 Check at startup	Controleren bij opstarten
@@ -151,6 +170,9 @@ Chinese	Chinees
 Choose	Kiezen
 Choose a figure for {}	Kies een figuur voor {}
 Include HD textures	HD-textures meenemen
+{} FPS	{} FPS
+{} of {} G	{} van {} G
+{} of {} unlocked	{} van {} ontgrendeld
 {} with them, {} without.	{} met, {} zonder.
 Settings: {} FPS · Resolution scale {} · {}	Instellingen: {} FPS · Resolutieschaal {} · {}
 Choose a folder...	Kies een map...
@@ -168,17 +190,15 @@ Choose your {} disc image	Kies je schijfimage van {}
 Choose...	Kiezen...
 Chrome	Chroom
 Circle	Cirkel
-Clean up	Opruimen
 Clear all	Alles wissen
 Clear caches	Caches wissen
 Clear search and filters	Zoekopdracht en filters wissen
 Clear the figures	Figuren verwijderen
-Clearing caches frees {}.	Caches wissen maakt {} vrij.
-Clearing caches frees {}; deleting saves and data frees {} more.	Caches wissen maakt {} vrij; savegames en gegevens verwijderen nog {} extra.
+Take off your Skylander	Je Skylander verwijderen
 Click or turn the wheel	Klik of draai het wiel
 Click, then press a mouse button or turn the wheel (Escape cancels).	Klik en druk dan op een muisknop of draai het wiel (Escape annuleert).
-Click: put it on {}	Klik: op {} zetten
-Click: sheet · drag to a seat	Klik: figuurblad · sleep naar een plek
+Select: put it on {}	Selecteren: op {} zetten
+Select: sheet · drag to a seat	Selecteren: figuurblad · sleep naar een plek
 Close	Sluiten
 Code	Code
 Collection	Collectie
@@ -224,6 +244,7 @@ Couldn't open the folder	Map openen is mislukt
 Couldn't put it back	Terugzetten is mislukt
 Couldn't put the kit in place: {}	Kit op zijn plek zetten is mislukt: {}
 Couldn't put the new {} in place: {}	Nieuwe {} op zijn plek zetten is mislukt: {}
+Couldn't put the new {} in place, and the old one is left as {}: {}	Nieuwe {} op zijn plek zetten is mislukt, en de oude staat nu als {}: {}
 Couldn't read the disc image. Check that it's complete.	Kan het schijfimage niet lezen. Controleer of het compleet is.
 Couldn't read this image	Kan dit image niet lezen
 Couldn't remove the copy: {}	Kopie verwijderen is mislukt: {}
@@ -234,6 +255,13 @@ Couldn't restart: start Arkeyan Launcher again	Opnieuw starten is mislukt: start
 Couldn't restore it: 	Herstellen is mislukt: 
 Couldn't restore the backup: {}	Back-up herstellen is mislukt: {}
 Couldn't save it: 	Opslaan is mislukt: 
+Gold bank	Goudbank
+{} gold, kept in this collection, not on the toys	{} goud, bewaard in deze collectie, niet op de figuren
+Amount	Bedrag
+Deposit	Storten
+Withdraw	Opnemen
+Couldn't move the gold: 	Kon het goud niet verplaatsen: 
+ · {} gold in the bank	 · {} goud in de bank
 Couldn't save the download: {}	Download opslaan is mislukt: {}
 Couldn't save the name	Naam opslaan is mislukt
 Couldn't save the report	Rapport opslaan is mislukt
@@ -247,6 +275,11 @@ Couldn't write to the game folder.	Kan niet naar de spelmap schrijven.
 Create	Aanmaken
 Create the profile	Profiel aanmaken
 Create the {} starter pack	Starterpakket van {} aanmaken
+No {} Skylanders yet	Nog geen Skylanders van {}
+Create starter pack	Starterpakket aanmaken
+The starter pack is in your collection	Het starterpakket zit in je collectie
+Already in your collection	Al in je collectie
+Couldn't create the starter pack	Kon het starterpakket niet aanmaken
 Create {}	{} aanmaken
 Created {}	{} aangemaakt
 Creation Crystals	Creation Crystals
@@ -256,6 +289,10 @@ Crystal Clear	Kristalhelder
 D-pad down	D-pad omlaag
 D-pad left	D-pad links
 D-pad right	D-pad rechts
+Upper right paddle	Rechter bovenste achterknop
+Upper left paddle	Linker bovenste achterknop
+Lower right paddle	Rechter onderste achterknop
+Lower left paddle	Linker onderste achterknop
 D-pad up	D-pad omhoog
 Dark	Donker
 Data folder	Gegevensmap
@@ -265,15 +302,13 @@ Delete	Verwijderen
 Delete saves and data	Savegames en gegevens verwijderen
 Delete...	Verwijderen...
 Deleted figures are kept 30 days.	Verwijderde figuren blijven 30 dagen bewaard.
-Deleting saves and data frees {}.	Savegames en gegevens verwijderen maakt {} vrij.
-Designed by dorydev, made by mflr0, UI/UX by Gumelia.	Ontworpen door dorydev, gemaakt door mflr0, UI/UX door Gumelia.
+Designed by dorydev, made by mflr0 with help from Suolumi, UI/UX by Gumelia.	Ontworpen door dorydev, gemaakt door mflr0 met hulp van Suolumi, UI/UX door Gumelia.
 Desktop shortcut	Snelkoppeling op bureaublad
 Desktop shortcuts	Snelkoppelingen op bureaublad
 Details	Details
 Difficulty	Moeilijkheid
 Disc	Schijf
 Disc checked	Schijf gecontroleerd
-Disc image	Schijfimage
 Disc not found	Schijf niet gevonden
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Verdubbelt de texturen van het spel vanaf je schijf. Ongeveer {} schijfruimte, een paar minuten.
 Down	Omlaag
@@ -285,7 +320,6 @@ Drag Arkeyan Launcher to Applications, replacing the old one.	Sleep Arkeyan Laun
 Drift (vehicle)	Driften (voertuig)
 Drop figure files or a folder on the window.	Sleep figuurbestanden of een map naar het venster.
 Drop to 30 FPS when needed	Terugschakelen naar 30 FPS indien nodig
-Dump textures	Texturen dumpen
 Duplicate	Dupliceren
 Duplicated: 	Gedupliceerd: 
 Each has its own Toy Box, saves, keys and achievements.	Elk heeft zijn eigen Toy Box, savegames, toetsen en prestaties.
@@ -298,6 +332,7 @@ Edit profile	Profiel bewerken
 Element	Element
 Empty	Leeg
 Empty: the toy's name	Leeg: de naam van het poppetje
+Name in the lists	Naam in de lijsten
 Eon's Elite	Eon's Elite
 Erase	Wissen
 Escape	Escape
@@ -334,8 +369,7 @@ Finishing	Afronden
 Fire	Vuur
 Flocked	Fluwelen
 Folders	Mappen
-For pack makers: saves the textures as DDS files.	Voor pakketmakers: slaat de texturen op als DDS-bestanden.
-For {}	Voor {}
+Search toys	Poppetjes zoeken
 Forward side button	Zijknop voor
 Found	Gevonden
 Found, not answering	Gevonden, antwoordt niet
@@ -371,7 +405,6 @@ Width	Breedte
 Height	Hoogte
 {} or more	{} of meer
 Game	Spel
-Game art comes from your own disc.	De afbeeldingen van het spel komen van je eigen schijf.
 Game data	Spelgegevens
 Game data copies	Kopieën van spelgegevens
 Game data damaged	Spelgegevens beschadigd
@@ -380,6 +413,7 @@ Game data damaged: using the disc image.	Spelgegevens beschadigd: het schijfimag
 Game data damaged: {}	Spelgegevens beschadigd: {}
 Game files	Spelbestanden
 Game installed: press PLAY	Spel geïnstalleerd: druk op PLAY
+{} is installed, but some movies or loading screens may show black. Reinstall it from its settings to try again.	{} is geïnstalleerd, maar sommige filmpjes of laadschermen kunnen zwart blijven. Installeer het opnieuw via de instellingen om het nog eens te proberen.
 Game kit not found. Put the skylanders-kit folder next to Arkeyan Launcher, then press Retry.	Spelkit niet gevonden. Zet de map skylanders-kit naast Arkeyan Launcher en druk op Opnieuw proberen.
 Game language	Spelstaal
 Game log	Spellog
@@ -392,6 +426,12 @@ Game voices	Spelstemmen
 Gamepad	Gamepad
 Games	Spellen
 Games updated: {} of {}	Spellen bijgewerkt: {} van {}
+Drop an .iso here, or choose the folder with your discs.	Sleep een .iso hierheen of kies de map met je schijven.
+Choose your discs	Je schijven kiezen
+No game disc in that folder	Geen spelschijf in die map
+Discs found: {}	Schijven gevonden: {}
+All games are installed	Alle spellen zijn geïnstalleerd
+Games installed: {} of {}	Spellen geïnstalleerd: {} van {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Spellen: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, delen van Xenia. Figuurformaat geleerd van Dolphin en RPCS3.
 Gentle	Zacht
 Giants	Giants
@@ -400,14 +440,16 @@ GitHub says: {}	GitHub zegt: {}
 Glow in the Dark	Glow in the Dark
 Gold	Goud
 Greek	Grieks
-Custom texture packs	Eigen texturepakketten
 Use HD textures	HD-textures gebruiken
 HD textures ready	HD-textures klaar
 HD textures removed	HD-textures verwijderd
 HD textures stopped	HD-textures gestopt
 HID portals	HID-portals
 Hat	Hoed
+Hats	Hoeden
+{}: {}	{}: {}
 Hero points	Heldenpunten
+Heroic challenges	Heldhaftige uitdagingen
 Hidden achievement	Verborgen prestatie
 Hide details	Details verbergen
 Higher scales need a dedicated graphics card.	Hogere schalen vragen om een aparte videokaart.
@@ -454,6 +496,10 @@ They are made when the game is installed.	Ze worden gemaakt zodra het spel is ge
 It plays on {} without the launcher or the disc image, with the same saves and settings as the installed game. It never updates: to update it, export it again. Up to {}.	Het draait op {} zonder de launcher of het schijfimage, met dezelfde savegames en instellingen als het geïnstalleerde spel. Het wordt nooit bijgewerkt: exporteer het opnieuw om het bij te werken. Maximaal {}.
 Item or adventure	Item
 Its evolved look	Zijn evolved uiterlijk
+Captured	Gevangen
+Captured: it races in Racing	Gevangen: hij racet in de racemodus
+Gearbits	Gearbits
+Drive it once in the game to edit its gearbits and upgrades.	Rijd er één keer mee in het spel om de gearbits en upgrades te wijzigen.
 Its name	Zijn naam
 Jan	jan.
 Japanese	Japans
@@ -474,8 +520,7 @@ Last played	Laatst gespeeld
 Last played: {}	Laatst gespeeld: {}
 Later	Later
 Later games	Latere spellen
-Launcher	Launcher
-Launcher settings	Launcher-instellingen
+Show all figures	Alle figuren tonen
 Left	Links
 Left Alt	Linker Alt
 Left Ctrl	Linker Ctrl
@@ -485,7 +530,6 @@ Left click: attack 1. Right click: attack 2. The game keeps the pointer.	Linkerm
 Legendary	Legendarisch
 Level in {}	Niveau in {}
 Level {}	Niveau {}
-Library	Bibliotheek
 Licenses	Licenties
 Life	Leven
 Light	Licht
@@ -506,7 +550,6 @@ Magic item	Item
 Making the HD textures	HD-textures worden gemaakt
 Making the HD textures. You can keep using the launcher; the game waits.	HD-textures worden gemaakt. Je kunt de launcher blijven gebruiken; het spel wacht.
 Manage	Beheren
-Manage profiles	Profielen beheren
 Mar	mrt.
 Mark as not in use	Markeren als niet in gebruik
 Mark as not in use · {}	Markeren als niet in gebruik · {}
@@ -533,10 +576,8 @@ My Team	Mijn team
 Name	Naam
 Name (optional)	Naam (optioneel)
 Name this toy	Geef dit poppetje een naam
-Name, element, game, level...	Naam, element, spel, niveau...
 Named: shown at the next start	Benoemd: zichtbaar bij de volgende start
-Native PC ports	Native pc-ports
-Native PC ports of Skylanders. No game code or art: it comes from your disc.	Native pc-ports van Skylanders. Geen spelcode of afbeeldingen: die komen van je eigen schijf.
+Native ports of Skylanders. No game code or art: it comes from your disc.	Native ports van Skylanders. Geen spelcode of afbeeldingen: die komen van je eigen schijf.
 Needs newer game tools: reinstall the game to get them.	Heeft nieuwere spelhulpmiddelen nodig: installeer het spel opnieuw om ze te krijgen.
 Needs your disc	Heeft je schijf nodig
 Never	Nooit
@@ -554,8 +595,6 @@ No game this launcher knows	Geen spel dat deze launcher kent
 No gamepad connected.	Geen gamepad aangesloten.
 No hat	Geen hoed
 No notes were published with this version.	Bij deze versie zijn geen notities gepubliceerd.
-No other bottom to take.	Geen ander onderstuk beschikbaar.
-No other top to take.	Geen ander bovenstuk beschikbaar.
 No portal found: the game will wait for one.	Geen portal gevonden: het spel wacht tot je er een aansluit.
 No portal found: using the virtual portal.	Geen portal gevonden: de virtuele portal wordt gebruikt.
 No saves or figures yet.	Nog geen savegames of figuren.
@@ -576,8 +615,9 @@ Not enough free space: about 6 GB needed.	Niet genoeg vrije ruimte: ongeveer 6 G
 Not enough space: {} needed, {} free.	Niet genoeg ruimte: {} nodig, {} vrij.
 Not for this game	Past hier niet
 Not for {}	Niet voor {}
+Not on the portal	Niet op de portal
+On the portal for	Op de portal voor
 Not in the catalog. Name one to show it.	Niet in de catalogus. Geef een naam om het te tonen.
-Not installed yet	Nog niet geïnstalleerd
 Not needed: the game plays from its copied data.	Niet nodig: het spel draait vanaf zijn gekopieerde gegevens.
 Not now	Niet nu
 Not played yet	Nog niet gespeeld
@@ -595,7 +635,6 @@ Older folders	Oudere mappen
 On	Aan
 On its own	Op zichzelf
 On the portal	Op de portal
-On the portal for	Op de portal voor
 On the portal in {}: read-only	Op de portal in {}: alleen-lezen
 On the wheel	Op het wiel
 On the wheel: {}	Op het wiel: {}
@@ -607,23 +646,23 @@ Open logs folder	Logmap openen
 Open the Toy Box	De Toy Box openen
 Open the folder	De map openen
 Opening the disc image	Het schijfimage openen
-Opens a new issue on GitHub	Opent een nieuw issue op GitHub
 Opens the Toy Box when the game asks for a figure.	Opent de Toy Box wanneer het spel om een figuur vraagt.
-Or drop your .iso on this window. It stays on this computer.	Of sleep je .iso naar dit venster. Het blijft op deze computer.
+Keep a copy of real toys	Een kopie van echte figuren bewaren
+Play each toy later without it, and change its stats in the Toy Box.	Speel later met elk figuur zonder het figuur en wijzig de statistieken in de Toy Box.
+A copy of your real toy. Changes here go to the toy the next time it is placed.	Een kopie van je echte figuur. Wijzigingen hier gaan naar het figuur zodra je het weer neerzet.
+Or drop your .iso on this window. It stays on this device.	Of sleep je .iso naar dit venster. Het blijft op dit apparaat.
 Original resolution	Originele resolutie
 Other	Overig
 Other files in the figures folder stay.	Andere bestanden in de figurenmap blijven staan.
 Other seat	Andere plek
 Performance	Prestaties
 PLAY	PLAY
-PLAY WITH	SPELEN MET
 Pages	Pagina's
 Pause	Pauze
 Pick a figure.	Kies een figuur.
 Pick one below	Kies er een
 Picture	Beeld
 Play	Spelen
-Play time: {}	Speeltijd: {}
 {}/{} achievements	{}/{} prestaties
 In the launcher	In de launcher
 Discord	Discord
@@ -693,7 +732,6 @@ Repair builds the game again from your disc.	Herstellen bouwt het spel opnieuw o
 Repair downloads the game tools again.	Herstellen downloadt de spelhulpmiddelen opnieuw.
 Repair needs the disc of {}	Voor herstellen is de schijf van {} nodig
 Repair the copy	De kopie herstellen
-Replaces the game's textures with your pack.	Vervangt de texturen van het spel door je pakket.
 Report	Rapporteren
 Report a bug	Een bug melden
 Report a problem	Een probleem melden
@@ -704,6 +742,7 @@ Reset	Resetten
 Reset to new	Terugzetten naar nieuw
 Reset to new...	Terugzetten naar nieuw...
 Reset {} to new? Level, gold and upgrades are lost.	{} terugzetten naar nieuw? Niveau, goud en upgrades gaan verloren.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	{} terugzetten naar nieuw? Creatie, naam, niveau, goud en upgrades gaan verloren: je maakt hem opnieuw in het spel.
 Resolution scale	Resolutieschaal
 Restart now	Nu opnieuw starten
 Restore	Herstellen
@@ -725,10 +764,7 @@ Same	Gelijk
 Same as text	Zelfde als tekst
 Save	Opslaan
 Save as...	Opslaan als...
-Save backups	Back-ups van savegames
-Save to Desktop	Op bureaublad opslaan
 Saved	Opgeslagen
-Saved gamepad (not connected)	Opgeslagen gamepad (niet aangesloten)
 Saves	Savegames
 Saves and data deleted	Savegames en gegevens verwijderd
 Saves restored from {}	Savegames hersteld uit {}
@@ -763,6 +799,11 @@ Skylanders, Spyro and Activision are trademarks of Activision Publishing, Inc. T
 Some figures are marked as in use, but their game is not running.	Sommige figuren zijn als in gebruik gemarkeerd, maar hun spel draait niet.
 Something went wrong while {}.	Er ging iets mis bij {}.
 Sort: {}	Sorteren: {}
+Sort by	Sorteren op
+Show only	Alleen tonen
+Category	Categorie
+Minis	Mini's
+Sort and filter	Sorteren en filteren
 Space	Spatie
 Speakers	Luidsprekers
 Special Power / Back	Speciale kracht / Terug
@@ -776,7 +817,6 @@ Stopping keeps the files already copied.	Als je stopt, blijven de al gekopieerde
 Stopping...	Stoppen...
 Strong	Sterk
 SuperChargers	SuperChargers
-Support	Ondersteuning
 Swap Force bottoms	Swap Force-onder
 Swap Force tops	Swap Force-boven
 Swapper	Swapper
@@ -789,7 +829,6 @@ Test	Test
 Test the portal	De portal testen
 Testing...	Testen...
 Texture filtering	Texturefiltering
-Custom packs folder	Map met eigen pakketten
 That's a folder: choose the disc image (.iso).	Dat is een map: kies het schijfimage (.iso).
 The 3D scene at the console's size.	De 3D-scène op de grootte van de console.
 The HD textures stopped before they were made.	De HD-textures zijn gestopt voordat ze klaar waren.
@@ -814,10 +853,11 @@ The figure can't be read. Reopen it before saving.	De figuur kan niet worden gel
 The figure was kept, but its seat couldn't be restored.	De figuur is bewaard, maar zijn plek kon niet worden hersteld.
 The figures on the portal when the game starts	De figuren op de portal wanneer het spel start
 The file stays where it is.	Het bestand blijft waar het is.
-The frame rate in a corner of the game (F3 in game).	De framerate in een hoek van het spel (F3 in het spel).
+The frame rate in a corner of the game ({} in game).	De framerate in een hoek van het spel ({} in het spel).
 The game ({}) wasn't found next to Arkeyan Launcher.\n\nPut it in the same folder.	Het spel ({}) is niet gevonden naast Arkeyan Launcher.\n\nZet het in dezelfde map.
 The game didn't finish the portal test.	Het spel heeft de portaltest niet afgerond.
 The game in one file: it plays without the launcher or the disc image.	Het spel in één bestand: het draait zonder de launcher of het schijfimage.
+The game in one folder: it plays without the launcher or the disc image.	Het spel in één map: het draait zonder de launcher of het schijfimage.
 The game is running: quit it first.	Het spel draait: sluit het eerst af.
 The game is running: quit it to restore a backup.	Het spel draait: sluit het af om een back-up te herstellen.
 The game is running: use its Toy Box	Het spel draait: gebruik de Toy Box
@@ -828,7 +868,7 @@ The game tools are incomplete.	De spelhulpmiddelen zijn niet compleet.
 The game tools are missing a file: {}	Bij de spelhulpmiddelen ontbreekt een bestand: {}
 The game tools are repaired	De spelhulpmiddelen zijn hersteld
 The game uses the disc image instead.	Het spel gebruikt in plaats daarvan het schijfimage.
-The game's volume (F3 in game).	Het volume van het spel (F3 in het spel).
+The game's volume ({} in game).	Het volume van het spel ({} in het spel).
 The install stops and can resume later.	De installatie stopt en kan later worden hervat.
 The installer couldn't start.	Het installatieprogramma kon niet starten.
 The installer stopped before the game was built.	Het installatieprogramma is gestopt voordat het spel was gebouwd.
@@ -840,7 +880,11 @@ The portal can't be opened: using the virtual portal.	De portal kan niet worden 
 The portal test took too long and was stopped.	De portaltest duurde te lang en is gestopt.
 The release {} has no {}	De release {} heeft geen {}
 The test failed	De test is mislukt
-The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	De stemmen van de Traps: een Traptanium Portal speelt ze af, anders de computer (F3 in het spel).
+The traps' voices: a Traptanium portal plays them, else the device ({} in game).	De stemmen van de Traps: een Traptanium Portal speelt ze af, anders het apparaat ({} in het spel).
+Portal sound output	Uitvoer van portalgeluid
+Where the device plays the traps' voices, such as a controller's speaker.	Waar het apparaat de stemmen van de Traps afspeelt, zoals de luidspreker van een controller.
+Game sound	Spelgeluid
+{} (not connected)	{} (niet aangesloten)
 The trash is empty.	De prullenbak is leeg.
 The update failed: {}	Bijwerken is mislukt: {}
 The wheel is full: take a figure off it first	Het wiel is vol: haal er eerst een figuur af
@@ -861,11 +905,12 @@ Tidy the starters	De starters opruimen
 Tidy · {}	Opruimen · {}
 Today {}	Vandaag {}
 Top: {} · Bottom: {}	Boven: {} · Onder: {}
+Top	Boven
+Bottom	Onder
 Total	Totaal
 Touchpad	Touchpad
 Toy	Poppetje
 Toy Box	Toy Box
-Toy Box keys	Toy Box-toetsen
 Toy type {}	Type poppetje {}
 Translating the game code	De spelcode vertalen
 Translating the shaders	De shaders vertalen
@@ -884,7 +929,7 @@ Each game's menu theme, on its page.	Het menuthema van elk spel, op zijn pagina.
 Type	Type
 Ultra Performance	Ultraprestaties
 Frame generation	Framegeneratie
-Doubles the frames shown; a little more input delay (F3 in game).	Verdubbelt de getoonde beelden; iets meer invoervertraging (F3 in het spel).
+Doubles the frames shown; a little more input delay ({} in game).	Verdubbelt de getoonde beelden; iets meer invoervertraging ({} in het spel).
 UPDATE	BIJWERKEN
 UPDATING THE GAME	HET SPEL WORDT BIJGEWERKT
 UPDATING...	BIJWERKEN...
@@ -907,7 +952,11 @@ Update available: {}	Update beschikbaar: {}
 Update failed	Bijwerken mislukt
 Update now	Nu bijwerken
 Updates	Updates
-Updates {} games, one after the other	Werkt {} spellen bij, een voor een
+Updates {} games at once	Werkt {} spellen tegelijk bij
+Updates {} games, two at a time	Werkt {} spellen bij, twee tegelijk
+Waiting for another game to finish	Wacht tot een ander spel klaar is
+Update every game at once	Alle spellen tegelijk bijwerken
+Else two at a time. More at once can slow the device down.	Anders twee tegelijk. Meer tegelijk kan het apparaat vertragen.
 Updating	Bijwerken
 Upgrades	Upgrades
 Use / Talk	Gebruiken / Praten
@@ -932,6 +981,9 @@ Virtual portal	Virtuele portal
 Virtual portal chosen.	Virtuele portal gekozen.
 Volume	Volume
 Wait for the HD textures to finish	Wacht tot de HD-textures klaar zijn
+Wait for the game tools to be repaired	Wacht tot de spelhulpmiddelen hersteld zijn
+Wait for Arkeyan Launcher's update to finish	Wacht tot Arkeyan Launcher is bijgewerkt
+Wait for the game tools to finish downloading	Wacht tot de spelhulpmiddelen gedownload zijn
 Wait for the copy to finish	Wacht tot het kopiëren klaar is
 Wait for the export to finish	Wacht tot het exporteren klaar is
 Wait for the game to finish.	Wacht tot het spel klaar is.
@@ -939,7 +991,7 @@ Wait for the installation to finish	Wacht tot de installatie klaar is
 Water	Water
 Welcome, {}	Welkom, {}
 What goes	Wat er verdwijnt
-What it wears in the game	Wat het in het spel draagt
+As {} gives one	Zoals {} er een geeft
 What's new	Wat is er nieuw
 What's new in {}	Wat is er nieuw in {}
 Wheel down	Wiel omlaag
@@ -955,7 +1007,7 @@ Works in {}	Werkt in {}
 Wrong disc	Verkeerde schijf
 Xbox One / Series	Xbox One / Series
 Xbox portal	Xbox-portal
-YOUR GAMES	JOUW SPELLEN
+Your games	Jouw spellen
 Yesterday {}	Gisteren {}
 You can set up your portal while you wait.	Je kunt je portal instellen terwijl je wacht.
 Your disc images are never touched.	Je schijfimages worden nooit aangeraakt.
@@ -967,7 +1019,6 @@ about {0} h {1:02} min left	nog ongeveer {0} u {1:02} min
 about {} min left	nog ongeveer {} min
 and {} more	en nog {}
 another game (title ID {:08X})	een ander spel (titel-ID {:08X})
-bottom	onderste deel
 choose a folder outside the installed game	kies een map buiten het geïnstalleerde spel
 couldn't copy the game: {}	kon het spel niet kopiëren: {}
 couldn't open the disc image	kon het schijfimage niet openen
@@ -990,6 +1041,8 @@ no hat	geen hoed
 nothing yet	nog niets
 only what {} reads	alleen wat {} leest
 owned x{}	in bezit x{}
+owned	in bezit
+not owned	niet in bezit
 plays as {0} in {1}	speelt als {0} in {1}
 plays as {}	speelt als {}
 portal	portal
@@ -998,7 +1051,6 @@ the copy can't be read back: {}	de kopie kan niet worden teruggelezen: {}
 the installed game is missing: install it again	het geïnstalleerde spel ontbreekt: installeer het opnieuw
 tidied	opgeruimd
 today	vandaag
-top	bovenste deel
 yesterday	gisteren
 {0} is missing a file: {1}	{0} mist een bestand: {1}
 {0} {1} {2}	{0} {1} {2}
@@ -1006,7 +1058,7 @@ yesterday	gisteren
 {} GB	{} GB
 {} KB	{} KB
 {} MB	{} MB
-{} XP · {}	{} XP · {}
+{} XP	{} XP
 {} Xbox, PlayStation and Switch pads are compatible.	{} Xbox-, PlayStation- en Switch-controllers zijn compatibel.
 {} accepts this portal.	{} accepteert deze portal.
 {} already plays from its copied game data	{} draait al vanaf zijn gekopieerde spelgegevens
@@ -1025,10 +1077,10 @@ yesterday	gisteren
 {} figures moved to the trash	{} figuren naar de prullenbak verplaatst
 {} files	{} bestanden
 {} freed.	{} vrijgemaakt.
-{} gamepads connected.	{} gamepads aangesloten.
+{} gamepads connected: {}.	{} controllers verbonden: {}.
 {} gold	{} goud
 {} h {:02} min	{} u {:02} min
-{} has no {} for this computer	{} heeft geen {} voor deze computer
+{} has no {} for this device	{} heeft geen {} voor dit apparaat
 {} is a disc image: it stays.	{} is een schijfimage: het blijft staan.
 {} is a link: it stays.	{} is een link: het blijft staan.
 {} is busy: try again when it is done	{} is bezig: probeer het opnieuw als het klaar is
@@ -1042,26 +1094,24 @@ yesterday	gisteren
 {} keep no level or gold.	{} hebben geen niveau of goud.
 {} min	{} min
 {} of {}	{} van {}
-{} of {} unlocked · {} of {} G	{} van {} ontgrendeld · {} van {} G
 {} points outside its GitHub release, so it wasn't installed	{} verwijst buiten zijn GitHub-release en is daarom niet geïnstalleerd
 {} rejects this portal: {}.	{} weigert deze portal: {}.
 {} settings	Instellingen van {}
 {} stopped unexpectedly (exit code {}).\n\nPress Report to save a report file with the log and where the game stopped.	{} is onverwacht gestopt (exitcode {}).\n\nDruk op Rapporteren om een rapportbestand op te slaan met de log en waar het spel stopte.
-{} to level {}	{} naar niveau {}
+{} XP to level {}	{} XP naar niveau {}
 {} warns about this portal: {}.	{} waarschuwt voor deze portal: {}.
 {} x {} for the 3D scene	{} x {} voor de 3D-scène
 {} · Evolved	{} · Evolved
 {} · empty	{} · leeg
 {} · type {} · variant {:04X}	{} · type {} · variant {:04X}
 {} · {}	{} · {}
-{} · {} played	{} · {} gespeeld
-{} · {} · {} upgrades	{} · {} · {} upgrades
+last played in {}: {}	laatst gespeeld in {}: {}
+never played in a game	nog in geen spel gespeeld
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{}%
 {}'s Toy Box, saves and keys go to the profiles' trash.	De Toy Box, savegames en toetsen van {} gaan naar de prullenbak van de profielen.
 {}: game data copied	{}: spelgegevens gekopieerd
-{}: pick the new {}	{}: kies de nieuwe {}
 {}: {} ({} of {})	{}: {} ({} van {})
 {}: {} freed	{}: {} vrijgemaakt
 {}: {} taken off	{}: {} eraf gehaald
@@ -1074,10 +1124,17 @@ Item	Item
 P{}	S{}
 Unreadable	Onleesbaar
 Ready to create	Klaar om te maken
-Virtual	Virtueel
+Signature	Handtekening
+factory	van de fabriek
+none (a real game would refuse it)	geen (een echte game zou het weigeren)
 Shield {}	Schild {}
 Weapon {}	Wapen {}
 Level {} ({})	Niveau {} ({})
+Giant	Giant
+Trap Master	Trap Master
+SuperCharger	SuperCharger
+Sensei	Sensei
+Mini	Mini
 {} figure	{} figuur
 {} figures	{} figuren
 Knight	Ridder
@@ -1105,7 +1162,6 @@ Real figure · on the portal	Echte figuur · op de portal
 Start a game first	Start eerst een spel
 The Toy Box in its own window, to keep beside the game	De Toy Box in een eigen venster, naast het spel
 The other seats: in the Toy Box window	De andere plekken: in het Toy Box-venster
-The Toy Box window opens each time you play	Het Toy Box-venster opent elke keer dat je speelt
 The game cannot read this figure there	Het spel kan deze figuur daar niet lezen
 The game did not find this figure	Het spel vond deze figuur niet
 The game has no virtual portal now	Het spel heeft nu geen virtuele portal
@@ -1191,9 +1247,6 @@ The disc image of {} is damaged	Het schijfimage van {} is beschadigd
 Reset to defaults	Terug naar standaard
 Hold to reset every key of this game.	Houd ingedrukt om alle toetsen van dit spel te resetten.
 Hold to reset every button of this game.	Houd ingedrukt om alle knoppen van dit spel te resetten.
-Use the global setting	Algemene instelling gebruiken
-Use the default	Standaard gebruiken
-Dimmed values follow Launcher settings.	Gedimde waarden volgen de Launcher-instellingen.
 Games use these unless their own settings change them.	De spellen gebruiken deze, tenzij hun eigen instellingen ze wijzigen.
 Buttons	Knoppen
 Stats / Info	Statistieken / Info
@@ -1202,9 +1255,9 @@ Stats / Info	Statistieken / Info
 Swap wheel	Wisselwiel
 Game menu	Spelmenu
 Hold to open the swap wheel.	Houd ingedrukt om het wisselwiel te openen.
-Press a button (Escape cancels).	Druk op een knop (Escape annuleert).
-Press two buttons in order (Escape cancels).	Druk na elkaar op twee knoppen (Escape annuleert).
-Press the second button (Escape cancels).	Druk op de tweede knop (Escape annuleert).
+Press a button, or wait to cancel.	Druk op een knop, of wacht om te annuleren.
+Press two buttons in order, or wait to cancel.	Druk na elkaar op twee knoppen, of wacht om te annuleren.
+Press the second button, or wait to cancel.	Druk op de tweede knop, of wacht om te annuleren.
 This button is used by another action	Een andere actie gebruikt deze knop
 Hold to reset the controller buttons for all games.	Houd ingedrukt om de controllerknoppen voor alle spellen te herstellen.
 Toy Box in the game: {}, or {} on a controller.	Toy Box in het spel: {}, of {} op een controller.
@@ -1250,3 +1303,346 @@ Swap players?	Spelers wisselen?
 Swap	Wisselen
 {} goes on {}, and {} on {}.	{} gaat naar {} en {} naar {}.
 Players swapped	Spelers gewisseld
+
+# Online
+Couldn't read your picture; choose it again in your profile.	Je afbeelding kon niet worden gelezen; kies die opnieuw in je profiel.
+Couldn't read your saves; check that their folder is accessible.	Je opgeslagen spellen konden niet worden gelezen; controleer de toegang tot de map.
+Couldn't restore the session's saves or figures; check the data folder and restart.	De opgeslagen spellen of figuren van de sessie konden niet worden hersteld; controleer de gegevensmap en start opnieuw.
+Couldn't start the online game; check your game installation and try again.	Het onlinespel kon niet starten; controleer de spelinstallatie en probeer het opnieuw.
+Host	Hosten
+Join	Deelnemen
+Leave	Verlaten
+Online	Online
+Online room	Onlinekamer
+Online with {}	Online met {}
+Online · {}	Online · {}
+A player couldn't join: {}	Een speler kon niet deelnemen: {}
+Both choose the same game, then try again.	Kies allebei hetzelfde spel en probeer het opnieuw.
+Both update the launcher in Settings, then try again.	Werk allebei de launcher bij in Instellingen en probeer het opnieuw.
+Change it only if another program uses it.	Wijzig deze alleen als een ander programma de poort gebruikt.
+Check that you both have the same game, disc and launcher.	Controleer of jullie allebei hetzelfde spel, dezelfde schijf en dezelfde launcher hebben.
+Check that your friend's room is open: they pressed HOST A ROOM.	Controleer of de kamer van je vriend open is: je vriend heeft op KAMER HOSTEN gedrukt.
+Choose figures	Figuren kiezen
+Choose your figures and press I'm ready. Your friend starts the game.	Kies je figuren en druk op "Ik ben klaar". Je vriend start het spel.
+Connection	Verbinding
+{} ms round trip · input delay 1 frame	{} ms heen en terug · invoervertraging 1 frame
+{} ms round trip · input delay {} frames	{} ms heen en terug · invoervertraging {} frames
+Cross-platform sessions	Sessies tussen systemen
+Details for your router	Details voor je router
+Everyone is ready: press Start.	Iedereen is klaar: druk op Starten.
+Everyone is ready: the host starts.	Iedereen is klaar: de host start.
+Get ready	Maak je klaar
+Get ready and start	Maak je klaar en start
+Go to the game's page	Naar de spelpagina
+Player 1 · Host	Speler 1 · Host
+Player 2 · Guest	Speler 2 · Gast
+HOST A ROOM	KAMER HOSTEN
+Hide	Verbergen
+How PLAY starts the game	Hoe PLAY het spel start
+How it works	Hoe het werkt
+How to fix it	Zo los je het op
+I'm ready	Ik ben klaar
+Invite your friend	Nodig je vriend uit
+JOIN A ROOM	DEELNEMEN AAN EEN KAMER
+Lets friends outside your home in. Most routers allow it.	Laat vrienden van buiten je huis binnen. De meeste routers staan dit toe.
+No figures on the portal yet	Nog geen figuren op de portal
+Not in the same home? Their router may block it: their room shows them how to fix it.	Niet in hetzelfde huis? De router van je vriend kan de verbinding blokkeren: in de kamer staat hoe je vriend dit kan oplossen.
+Not ready	Niet klaar
+On the game's page, in place of PLAY.	Op de spelpagina, in plaats van PLAY.
+On your portal	Op jouw portal
+On their portal	Op hun portal
+Online play needs the same edition of the disc on both devices, for example both USA.	Voor online spelen is op beide apparaten dezelfde schijfeditie nodig, bijvoorbeeld allebei USA.
+Open my router automatically	Mijn router automatisch openen
+Open my router automatically asks your router with UPnP or NAT-PMP.	"Mijn router automatisch openen" vraagt je router om toegang via UPnP of NAT-PMP.
+Open or join a room again to play.	Open een kamer of neem opnieuw deel om te spelen.
+Open the Online tab	Het tabblad Online openen
+Paste it below	Plak hem hieronder
+Play with a friend on another system. Not tested yet: both must turn it on.	Speel met een vriend op een ander systeem. Nog niet getest: jullie moeten het allebei inschakelen.
+Play with a friend over the internet, each on your own device.	Speel met een vriend via internet, ieder op een eigen apparaat.
+Playing between systems isn't tested yet. To try it, both turn on Cross-platform sessions in the game's Online tab.	Spelen tussen systemen is nog niet getest. Schakel allebei "Sessies tussen systemen" in op het tabblad Online van het spel om het te proberen.
+Press HOST A ROOM	Druk op KAMER HOSTEN
+Press I'm ready when your figures are set.	Druk op "Ik ben klaar" als je figuren klaarstaan.
+Press JOIN A ROOM	Druk op DEELNEMEN AAN EEN KAMER
+Sending your save to {}...	Je opgeslagen spel naar {} sturen...
+Show	Tonen
+Solo	Solo
+Someone else is already in it: a room is for two players.	Er is al iemand anders binnen: een kamer is voor twee spelers.
+Something needs fixing	Er moet iets worden opgelost
+The connection failed	De verbinding is mislukt
+The connection was lost	De verbinding is verbroken
+The one with the older version updates the game on its page, then you try again.	Wie de oudere versie heeft, werkt het spel bij op de spelpagina. Daarna proberen jullie het opnieuw.
+The room couldn't open	De kamer kon niet worden geopend
+The room is closed	De kamer is gesloten
+This port is already in use	Deze poort is al in gebruik
+This room is full	Deze kamer is vol
+Try again	Opnieuw proberen
+Try again. If it keeps failing, both restart the launcher.	Probeer het opnieuw. Als het blijft mislukken, start allebei de launcher opnieuw.
+Waiting for player 2	Wachten op speler 2
+Waiting for player 2 to join.	Wachten tot speler 2 deelneemt.
+Waiting for {} to be ready.	Wachten tot {} klaar is.
+The connection with {} is very slow right now.	De verbinding met {} is nu erg traag.
+You both choose your figures and press I'm ready. Then you press Start.	Jullie kiezen allebei je figuren en drukken op "Ik ben klaar". Daarna druk jij op Starten.
+You both need this game with the same disc edition, and the same launcher version.	Jullie hebben allebei dit spel met dezelfde schijfeditie en dezelfde launcherversie nodig.
+You chose different games	Jullie kozen verschillende spellen
+You play on different systems	Jullie spelen op verschillende systemen
+You play on this device. To play with a friend over the internet, choose Host to open a room for them, or Join to enter theirs.	Je speelt op dit apparaat. Kies Hosten om een kamer voor je vriend te openen of Deelnemen om diens kamer binnen te gaan als je via internet met een vriend wilt spelen.
+You: {}	Jij: {}
+Your discs aren't the same edition	Jullie schijven zijn van verschillende edities
+Your friend joins	Je vriend neemt deel
+Your friend left the room	Je vriend heeft de kamer verlaten
+Your friend stopped answering. Check both internet connections, then try again.	Je vriend antwoordt niet meer. Controleer beide internetverbindingen en probeer het opnieuw.
+Your friend's room	De kamer van je vriend
+Your friend's room didn't answer	De kamer van je vriend heeft niet geantwoord
+Your friend: {}	Je vriend: {}
+Your game versions differ	Jullie spelversies verschillen
+Your games don't match	Jullie spellen komen niet overeen
+Your launchers aren't the same version	Jullie launcherversies verschillen
+Your router lets friends in from anywhere.	Je router laat vrienden van overal binnen.
+Slow	Traag
+Port	Poort
+Start	Starten
+The connection failed; open or join a room again.	De verbinding is mislukt; open een kamer of neem opnieuw deel.
+The other player left; open or join a room again.	De andere speler is vertrokken; open een kamer of neem opnieuw deel.
+The other player stopped answering; check your connection and reconnect.	De andere speler antwoordt niet meer; controleer je verbinding en verbind opnieuw.
+This port is busy; choose another port.	Deze poort is bezet; kies een andere poort.
+This room is full; ask the host to open another room.	Deze kamer is vol; vraag de host een andere te openen.
+You chose different games; choose the same game.	Jullie kozen verschillende spellen; kies hetzelfde spel.
+Your disc editions differ; use the same disc edition.	Jullie schijfedities verschillen; gebruik dezelfde editie.
+Your game versions differ; update both games.	Jullie spelversies verschillen; werk beide spellen bij.
+Your games don't match; check both games and launchers.	Jullie spellen komen niet overeen; controleer beide spellen en launchers.
+Your launcher versions differ; update both launchers.	Jullie launcherversies verschillen; werk beide launchers bij.
+Your room	Jouw kamer
+Your rooms aren't compatible; update both launchers.	Jullie kamers zijn niet compatibel; werk beide launchers bij.
+Your saves exceed 64 MB; remove unused saves first.	Je opgeslagen spellen zijn groter dan 64 MB; verwijder eerst ongebruikte spellen.
+Your saves hold more than 256 files; remove unused saves first.	Je opgeslagen spellen bevatten meer dan 256 bestanden; verwijder eerst ongebruikte spellen.
+Your systems differ; both players must allow cross-platform sessions.	Jullie systemen verschillen; sta allebei sessies tussen systemen toe.
+Your game: {} FPS	Jouw spel: {} FPS
+Your game: {} FPS · text and voices in {}	Jouw spel: {} FPS · tekst en stemmen in {}
+Your game: {} FPS · text in {}, voices in {}	Jouw spel: {} FPS · tekst in {}, stemmen in {}
+This port isn't valid; choose a number from 1 to 65535.	Deze poort is ongeldig; kies een getal van 1 tot 65535.
+The games lost sync; reopen the room and try again	De spellen lopen niet meer gelijk; open de kamer opnieuw en probeer het nog eens
+Your frame rates differ; choose the same frame rate	Jullie beeldsnelheden verschillen; kies dezelfde beeldsnelheid
+The portal figures didn't match; choose your figures again in Collection	De portaalfiguren komen niet overeen; kies je figuren opnieuw in Verzameling
+The online session ended unexpectedly; reopen the room and try again	De onlinesessie is onverwacht gestopt; open de kamer opnieuw en probeer het nog eens
+Another program uses it. Choose another port in the Online tab, for example 47641, and send your friend the new room code.	Een ander programma gebruikt hem. Kies een andere poort op het tabblad Online, bijvoorbeeld 47641, en stuur je vriend de nieuwe kamercode.
+Their room code may have changed: ask them to copy it again.	De kamercode is misschien veranderd: vraag of hij hem opnieuw kopieert.
+Get the room code	De kamercode ophalen
+Getting your room code...	Kamercode ophalen...
+Paste your friend's room code first.	Plak eerst de kamercode van je vriend.
+Room code	Kamercode
+Paste	Plakken
+New code	Nieuwe code
+Room code copied. Paste it in a message to your friend.	Kamercode gekopieerd. Plak hem in een bericht aan je vriend.
+Send your friend this room code:	Stuur je vriend deze kamercode:
+The host didn't answer; check the room code and ask them to open the room.	De host antwoordde niet; controleer de kamercode en vraag hem de kamer te openen.
+They choose Join in this tab, paste your room code, then press JOIN A ROOM.	Hij kiest Deelnemen op dit tabblad, plakt je kamercode en drukt op DEELNEMEN AAN EEN KAMER.
+This room code isn't right	Deze kamercode klopt niet
+This room code isn't valid; ask your friend to copy it again.	Deze kamercode is ongeldig; vraag je vriend hem opnieuw te kopiëren.
+Your internet provider shares your address with other homes, so a friend elsewhere can't reach you this way.	Je internetprovider deelt je adres met andere huishoudens, dus een vriend elders kan je zo niet bereiken.
+Your router didn't let your friend in by itself, so a friend elsewhere can't join over the internet yet.	Je router liet je vriend niet uit zichzelf binnen, dus een vriend elders kan nog niet via internet deelnemen.
+Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 too.	Je router ging niet open, dus deze code gebruikt IPv6. Het werkt als het internet van je vriend ook IPv6 heeft.
+Your router isn't opened automatically: to join over the internet, a friend elsewhere needs the port opened.	Je router wordt niet automatisch geopend: om via internet deel te nemen, moet voor een vriend elders de poort open staan.
+{} (you)	{} (jij)
+A room code is needed	Een kamercode is nodig
+An address alone can't open a room any more: ask your friend for the room code.	Met alleen een adres kun je geen kamer meer openen: vraag je vriend om de kamercode.
+Copy the whole room code from your friend's room: letters and digits in groups of four.	Kopieer de hele kamercode van je vriend: letters en cijfers in groepjes van vier.
+In the room, copy your room code and send it to them by message.	Kopieer in de kamer je kamercode en stuur die in een bericht naar je vriend.
+Paste the whole code in Room code.	Plak de hele code bij Kamercode.
+The whole code your friend sent you.	De hele code die je vriend je heeft gestuurd.
+This room code is wrong or old: ask your friend to copy it again.	Deze kamercode is onjuist of oud: vraag je vriend om hem opnieuw te kopiëren.
+Wrong room code	Onjuiste kamercode
+Your friend opens a room and sends you its code.	Je vriend opent een kamer en stuurt je de code.
+Your game stopped during the session. Play together again from where you saved.	Je spel stopte tijdens de sessie. Speel weer samen vanaf waar jullie hebben opgeslagen.
+{}'s device played this game at about {} FPS: the session will go at that pace.	Het apparaat van {} speelde dit spel op ongeveer {} FPS: de sessie gaat in dat tempo.
+This connection is very slow: the game will be slow to answer your buttons.	Deze verbinding is erg traag: het spel reageert traag op je knoppen.
+Your device played this game at about {} FPS: the session will go at that pace.	Je apparaat speelde dit spel op ongeveer {} FPS: de sessie gaat in dat tempo.
+Perfect	Perfect
+Playable	Speelbaar
+Very slow	Erg traag
+Testing the connection with your friend...	De verbinding met je vriend wordt getest...
+The round trip varies by {} ms: the input delay grows to absorb it.	De reactietijd schommelt {} ms: de invoervertraging groeit om dat op te vangen.
+
+If your router refuses, open (forward) port {} for UDP to this device in your router's settings.	Als je router weigert, open poort {} voor UDP naar dit apparaat in de instellingen van je router (poort doorsturen).
+Open port {} (UDP) to this device in your router's settings: search the web for your router's name and "port forwarding".	Open poort {} (UDP) naar dit apparaat in de instellingen van je router: zoek op internet de naam van je router en "port forwarding".
+The room uses port {}, for UDP.	De kamer gebruikt poort {} voor UDP.
+Trying to reach your friend's room...	Verbinding maken met de kamer van je vriend...
+
+from your home	vanuit je huis
+over the internet	via internet
+over Radmin VPN	via Radmin VPN
+over Hamachi	via Hamachi
+over Tailscale	via Tailscale
+over ZeroTier	via ZeroTier
+over a virtual network	via een virtueel netwerk
+{} or {}	{} of {}
+{}, {}	{}, {}
+Your friend can join {}.	Je vriend kan {} meedoen.
+A shared virtual network is added to your room code automatically.	Een gedeeld virtueel netwerk wordt automatisch aan je kamercode toegevoegd.
+The room code holds your addresses. Share it only with your friend.	De kamercode bevat je adressen. Deel deze alleen met je vriend.
+One room code works at home, over the internet or on your shared virtual network.	Eén kamercode werkt thuis, via internet of op jullie gedeelde virtuele netwerk.
+For a virtual network, both of you must join the same one.	Voor een virtueel netwerk moeten jullie beiden hetzelfde netwerk gebruiken.
+The room code changed: copy it again.	De kamercode is gewijzigd: kopieer deze opnieuw.
+No open port? Both of you can join one virtual network (Radmin VPN, ZeroTier or Tailscale): this code then holds it by itself.	Geen open poort? Jullie kunnen beiden een virtueel netwerk gebruiken (Radmin VPN, ZeroTier of Tailscale): deze code neemt het dan automatisch op.
+Tunnel address	Tunneladres
+A tunnel such as playit.gg gives an address and a port: enter them here and the room code holds them too.	Een tunnel zoals playit.gg geeft een adres en een poort: vul ze hier in om ze aan de kamercode toe te voegen.
+During the session, change figures in the game ({} > Toy Box).	Wissel tijdens de sessie figuren in het spel ({} > Toy Box).
+The room closed: choose your disc image again	De kamer is gesloten: kies je schijfkopie opnieuw
+Your friend left the room.	Je vriend heeft de kamer verlaten.
+
+# Persistent room and figure picker.
+Room · {}	Kamer · {}
+Starting the session...	Sessie starten…
+Connecting...	Verbinden…
+Waiting for a friend	Wachten op een vriend
+Both players are ready	Beide spelers zijn klaar
+{} is ready	{} is klaar
+{} is here, not ready yet	{} is er, nog niet klaar
+{} joined the room	{} is de kamer binnengekomen
+{} left the room	{} heeft de kamer verlaten
+The host started the session	De host heeft de sessie gestart
+Leave the room?	De kamer verlaten?
+Your friend will be disconnected.	De verbinding met je vriend wordt verbroken.
+Your room will close.	Je kamer wordt gesloten.
+Stay	Blijven
+No figures for this game in your collection.	Geen figuren voor dit spel in je collectie.
+Couldn't change the portal figures. Try again.	De portaalfiguren konden niet worden gewijzigd. Probeer het opnieuw.
+Couldn't read a figure; choose your figures again in the room.	Een figuur kon niet worden gelezen; kies je figuren opnieuw in de kamer.
+
+# Wii discs
+Choose a Wii disc image (.rvz).	Kies een Wii-schijfkopie (.rvz).
+another game	een ander spel
+This disc edition isn't supported yet. Choose another edition.	Deze editie wordt nog niet ondersteund. Kies een andere editie.
+Your own copy, as an .rvz	Uw eigen kopie als .rvz
+Wii disc image (.rvz)	Wii-schijfkopie (.rvz)
+Xbox 360 disc image (.iso)	Xbox 360-schijfkopie (.iso)
+Or drop your .rvz on this window. It stays on this device.	Of sleep uw .rvz naar dit venster. Het bestand blijft op dit apparaat.
+Search {} figure	Zoek in {} figuur
+Search {} figures	Zoek in {} figuren
+Back to the common setting	Terug naar de gedeelde instelling
+A dot marks what was changed for this game.	Een stip markeert wat voor dit spel is gewijzigd.
+Sound and language	Geluid en taal
+Repair or uninstall	Repareren of verwijderen
+Get started	Aan de slag
+Choose a disc	Schijf kiezen
+1. Choose a disc   2. Install   3. Play	1. Schijf kiezen   2. Installeren   3. Spelen
+Save the report	Rapport opslaan
+Open GitHub	GitHub openen
+Anonymous: your names are removed.	Anoniem: je namen worden verwijderd.
+Attach the saved report to the issue.	Voeg het opgeslagen rapport toe aan de issue.
+See what the report contains	Bekijk wat het rapport bevat
+General	Algemeen
+Help	Help
+Keys for all games	Toetsen voor alle games
+Toy Box shortcuts	Toy Box-sneltoetsen
+Manage profiles...	Profielen beheren...
+Folder	Map
+Caches	Caches
+Saves and data	Savegames en gegevens
+Frees {}.	Maakt {} vrij.
+Fits {}	Past op {}
+Use the default	Standaard gebruiken
+That file is not a disc the launcher can use	Dit bestand is geen schijf die de launcher kan gebruiken
+
+# Collection: select mode (several figures reset or deleted at once)
+Pick several figures to reset or delete them	Kies meerdere figuren om terug te zetten of te verwijderen
+Select: tick · Shift-click: tick a range	Selecteren: aanvinken · Shift-klik: een reeks aanvinken
+Done	Klaar
+Tick	Aanvinken
+Picked: {} ({} hidden)	Gekozen: {} ({} verborgen)
+Picked: {}	Gekozen: {}
+Select all	Alles kiezen
+Reset {} figures to new? Level, gold and upgrades are lost.	{} figuren terugzetten naar nieuw? Niveau, goud en upgrades gaan verloren.
+Move {} figures to the trash? They stay there for 30 days.	{} figuren naar de prullenbak verplaatsen? Ze blijven daar 30 dagen.
+One is on the portal for the next start: its spot empties.	Eén staat bij de volgende start op het portaal: die plek komt vrij.
+{} are on the portal for the next start: their spots empty.	{} staan bij de volgende start op het portaal: die plekken komen vrij.
+Reset to new: {}	Teruggezet naar nieuw: {}
+Moved to the trash: {}	Naar de prullenbak verplaatst: {}
+skipped, in use: {}	overgeslagen, in gebruik: {}
+skipped, nothing to reset: {}	overgeslagen, niets terug te zetten: {}
+Couldn't change {} of them: {}	{} konden niet worden gewijzigd: {}
+Soul Gem	Zieljuweel
+Shield	Schild
+Weapon	Wapen
+Remove the key	Toets verwijderen
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Sluit eerst het spel af
+Couldn't export the saves	Savegames exporteren is mislukt
+No saves to export yet	Nog geen savegames om te exporteren
+Couldn't read the file	Bestand lezen is mislukt
+This saves file is too big	Dit savegamebestand is te groot
+This isn't a saves file	Dit is geen savegamebestand
+This file comes from a newer launcher: update Arkeyan Launcher first	Dit bestand komt van een nieuwere launcher: werk Arkeyan Launcher eerst bij
+Couldn't unpack the saves	Savegames uitpakken is mislukt
+This file has no saves of {}	Dit bestand bevat geen savegames van {}
+Quit {} before importing saves	Sluit {} af voordat je savegames importeert
+Couldn't import the saves of {}: {}	Savegames van {} importeren is mislukt: {}
+Hold to import; your current saves are kept first.	Houd ingedrukt om te importeren; je huidige savegames worden eerst bewaard.
+Export...	Exporteren...
+Import...	Importeren...
+{} saves	{} savegames
+Saves file	Savegamebestand
+Export the saves	Savegames exporteren
+Import saves	Savegames importeren
+Saves exported	Savegames geëxporteerd
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Savegames geïmporteerd uit een ander profiel: opent een spel ze niet, herstel dan de laatste back-up
+Saves imported	Savegames geïmporteerd
+Saves imported: {}	Savegames geïmporteerd: {}
+All saves	Alle savegames
+Every game's saves of {}.	De savegames van alle spellen van {}.
+Touch buttons	Aanraakknoppen
+To play without a controller. They hide when a controller is used.	Om zonder controller te spelen. Ze verdwijnen zodra een controller wordt gebruikt.
+Show on screen	Op het scherm tonen
+Size	Grootte
+Opacity	Dekking
+Stick	Stick
+Floating: it appears where your thumb lands.	Zwevend: verschijnt waar je duim het scherm raakt.
+Floating	Zwevend
+Fixed	Vast
+Choose your .iso.	Kies je .iso.
+Choose your .iso. It stays on this device.	Kies je .iso. Het blijft op dit apparaat.
+Choose your .rvz. It stays on this device.	Kies je .rvz. Het blijft op dit apparaat.
+No figures yet. Add one to start.	Nog geen figuren. Voeg er een toe om te beginnen.
+Select: tick	Selecteren: aanvinken
+game menu	spelmenu
+# Cheats (the Game tab)
+Cheats	Cheats
+Extras	Extra's
+Tweaks	Aanpassingen
+No cheats for this game yet	Nog geen cheats voor deze game
+Infinite gold	Oneindig goud
+Invincible	Onkwetsbaar
+Every level open	Alle levels open
+Every gate open	Alle poorten open
+Only while it is on. Your save is untouched.	Alleen zolang het aan staat. Je opgeslagen spel blijft ongewijzigd.
+Blank crystal	Leeg kristal
+Make its creation in Advanced first	Maak eerst de creatie onder Geavanceerd
+Creation's name	Naam van de creatie
+Up to 31 letters, as the game writes it	Tot 31 letters, zoals het spel het schrijft
+Advanced	Geavanceerd
+Class	Klasse
+A real crystal keeps its element	Een echt kristal houdt zijn element
+Stats	Statistieken
+Elemental attack	Elementaanval
+Primary attack	Primaire aanval
+Specialist attack	Specialistaanval
+Upgrade {}	Verbetering {}
+Put a figure on your portal	Zet een figuur op je portal
+It shows here, ready to edit	Hij verschijnt hier, klaar om te bewerken
+Can't read this figure	Dit figuur kan niet worden gelezen
+Lift it, then put it back	Haal het eraf en zet het terug
+Choose which progress to keep	Kies welke voortgang je houdt
+The figure was lifted off the portal	Het figuur is van het portal gehaald
+Saved here, but not to the toy: keep it on the portal, then save again	Hier opgeslagen, maar niet op het figuur: laat het op het portal en sla opnieuw op
+Saving to the toy...	Opslaan op het figuur...
+Saved to the toy	Opgeslagen op het figuur
+{} was played on the toy and here since they were last together. Which progress do you keep? The other one is backed up first.	{} is op het figuur en hier gespeeld sinds ze voor het laatst gelijk waren. Welke voortgang houd je? De andere wordt eerst als back-up bewaard.
+This figure	Dit figuur
+Which progress do you keep?	Welke voortgang houd je?
+The toy's	Die van het figuur
+This copy's	Die van de kopie
+Couldn't update the copy: 	De kopie kon niet worden bijgewerkt: 
+Save writes to the toy too: keep it on the portal until it says Saved.	Opslaan schrijft ook naar het figuur: laat het op het portal tot er "Opgeslagen op het figuur" staat.
+Check	Controleer
+{} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} is op het speelgoed en hier gespeeld sinds ze voor het laatst samen waren. Kies de voortgang van elke helft; de andere wordt eerst bewaard als back-up.
+Keep	Behouden

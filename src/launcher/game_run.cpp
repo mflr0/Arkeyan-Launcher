@@ -1,6 +1,8 @@
 #include "launcher/game_run.h"
+#include "launcher/report.h"
 #include "shared/runtime_names.h"
 #include "shared/collection/datadir.h"
+#include "shared/collection/save_backup.h"
 #include "launcher/env.h"
 #include "launcher/i18n.h"
 #include "launcher/game_install.h"
@@ -11,6 +13,7 @@
 #include "launcher/launcher.h"
 #include "launcher/updater.h"
 #include <SDL3/SDL.h>
+#include <future>
 #include <algorithm>
 #include <cstring>
 #include <fmt/format.h>
@@ -212,14 +215,14 @@ namespace
 
 std::filesystem::path GameLogFolder()
 {
-    if (const char* override = LauncherEnv("SKY_LAUNCHER_LOG_DIR"); override != nullptr && *override != 0) // tests
+    if (const char* override = LauncherEnv("ARKEYAN_LAUNCHER_LOG_DIR"); override != nullptr && *override != 0) // tests
         return Path(override);
     return LauncherDataFolder() / "logs";
 }
 
 std::filesystem::path RuntimeLogFolder()
 {
-    if (const char* override = LauncherEnv("SKY_LAUNCHER_LOG_DIR"); override != nullptr && *override != 0) // tests
+    if (const char* override = LauncherEnv("ARKEYAN_LAUNCHER_LOG_DIR"); override != nullptr && *override != 0) // tests
         return Path(override);
     return GameDataFolder(ActiveGame());
 }
@@ -228,11 +231,12 @@ GameRunResult RunGame(
     const std::string& runtime, const std::string& iso, const std::vector<std::string>& extraArguments)
 {
     GameRunResult result;
+    WaitGameLogs();
     std::filesystem::path folder = GameLogFolder();
     std::error_code error;
     std::filesystem::create_directories(folder, error);
     std::filesystem::path capture = folder / CaptureLogName;
-    std::filesystem::rename(capture, folder / "skylauncher-game.prev.log", error);
+    std::filesystem::rename(capture, folder / CapturePreviousLogName, error);
 
     // On Linux SDL forks before it finds out that the program is missing: the child then only exits.
     if (!std::filesystem::exists(Path(runtime), error))
@@ -240,7 +244,9 @@ GameRunResult RunGame(
         result.error = Tr("Couldn't start the game: the file is missing");
         return result;
     }
-    std::vector<std::string> arguments{ runtime, iso };
+    std::vector<std::string> arguments{ runtime };
+    if (!iso.empty())
+        arguments.push_back(iso);
     arguments.insert(arguments.end(), extraArguments.begin(), extraArguments.end());
     SDL_Process* process = Spawn(arguments, result.error);
     if (process == nullptr)
@@ -264,10 +270,10 @@ GameRunResult RunGame(
 }
 
 std::string GameLanguageToPass(
-    std::string saved, const std::vector<std::string>& held, bool firstHeld, std::string_view launcherLanguage)
+    std::string saved, const std::vector<std::string>& held, bool firstHeld, std::string_view unsaved)
 {
-    if (saved.empty() && std::find(held.begin(), held.end(), launcherLanguage) != held.end())
-        saved = std::string(launcherLanguage);
+    if (saved.empty() && std::find(held.begin(), held.end(), unsaved) != held.end())
+        saved = std::string(unsaved);
     if (saved.empty() || held.empty() || std::find(held.begin(), held.end(), saved) != held.end())
         return saved;
     return firstHeld ? held.front() : std::string();
@@ -288,8 +294,11 @@ GameLaunch PrepareGameLaunch(
     }
     // The video settings of this game are what the runtime reads from [video] (game_settings.h); its keys it reads from
     // [input] and the game's own [<game>.input] (game_keys.h).
-    ApplyGameVideo(config, game.id);
-    MigrateInput(config);
+    if (game.platform == GamePlatform::Xbox360)
+    {
+        ApplyGameVideo(config, game.id);
+        MigrateInput(config);
+    }
     if (!SaveLauncherConfig(configPath, config))
     {
         launch.runtime.clear();
@@ -308,37 +317,38 @@ GameLaunch PrepareGameLaunch(
         if (std::string value = setting(section, key); !value.empty())
             launch.variables.emplace_back(variable, value);
     };
-    pass("SKY_PORTAL", "portal", "mode");
+    if (game.platform == GamePlatform::Wii)
+        launch.variables.emplace_back("ARKEYAN_SETTINGS", configPath);
+    pass("ARKEYAN_PORTAL", "portal", "mode");
     // [portal] place is the older list of figures to start on the portal; once the seats moved to the session file
     // ([collection] moved) a left-over one would put its figures back over the seats the player chose.
     if (setting("collection", "moved") != "1")
-        pass("SKY_PORTAL_PLACE", "portal", "place");
+        pass("ARKEYAN_PORTAL_PLACE", "portal", "place");
     // A language the disc does not hold is not passed as is: the text takes the disc's first language and the voices
     // follow the text, which is what the Language tab shows then. Nothing known about the disc: passed as saved.
-    // Nothing chosen: the launcher's own language when the disc holds it (the Language tab shows that too), else the game's.
+    // Nothing chosen: the launcher's own language when the disc holds it (the Language tab shows that too), else the game's;
+    // for the voices ("Same as text"), the text's.
     const art::DiscLanguages onDisc = StoredDiscLanguages(config, game.id);
-    auto passLanguage = [&](const char* variable, const char* key, const std::vector<std::string>& held,
-                            bool firstHeld) {
-        if (std::string value = GameLanguageToPass(setting(game.id, key), held, firstHeld, i18n::Current());
-            !value.empty())
-            launch.variables.emplace_back(variable, value);
-    };
-    passLanguage("SKY_LANGUAGE", "language", onDisc.text, true);
-    passLanguage("SKY_VOICE_LANGUAGE", "voice_language", onDisc.voice, false);
+    const std::string text = GameLanguageToPass(setting(game.id, "language"), onDisc.text, true, i18n::Current());
+    const std::string voice = GameLanguageToPass(setting(game.id, "voice_language"), onDisc.voice, false, text);
+    if (!text.empty())
+        launch.variables.emplace_back("ARKEYAN_LANGUAGE", text);
+    if (!voice.empty())
+        launch.variables.emplace_back("ARKEYAN_VOICE_LANGUAGE", voice);
     // A game built before the one data folder would look for its saves and settings in the older folders, which the
     // migration emptied: point it at the new ones until "Update the game" rebuilds it (docs/install.md, "Older builds").
     // The games folder: the game reads its textures-hd and gamedata there (datadir::GameFiles); a game built before it
     // ignores it and keeps reading them in its data folder, where a move leaves them.
     if (const std::filesystem::path games = GamesFolder(); !games.empty())
-        launch.variables.emplace_back("SKY_GAMES_DIR", Utf8(games));
+        launch.variables.emplace_back("ARKEYAN_GAMES_DIR", Utf8(games));
     const std::filesystem::path gameFolder = GameDataFolder(game.id);
     if (IsOlderLayoutBuild(Path(launch.runtime), GameFilesFolder(game.id), gameFolder) ||
         IsOlderLayoutBuild(Path(launch.runtime), gameFolder))
     {
-        launch.variables.emplace_back("SKY_LAUNCHER_INI", configPath);
-        launch.variables.emplace_back("SKY_SAVE_DIR", Utf8(gameFolder / "saves"));
-        launch.variables.emplace_back("SKY_LOG", Utf8(gameFolder / RuntimeLogName));
-        launch.variables.emplace_back("SKY_PORTRAITS", Utf8(gameFolder / "portraits"));
+        launch.variables.emplace_back("ARKEYAN_LAUNCHER_INI", configPath);
+        launch.variables.emplace_back("ARKEYAN_SAVE_DIR", Utf8(gameFolder / "saves"));
+        launch.variables.emplace_back("ARKEYAN_LOG", Utf8(gameFolder / RuntimeLogName));
+        launch.variables.emplace_back("ARKEYAN_PORTRAITS", Utf8(gameFolder / "portraits"));
     }
     return launch;
 }
@@ -398,18 +408,69 @@ bool GameSession::Start(const std::string& game, const GameLaunch& launch, const
     m_iso = iso;
     m_restarted = false;
     // The game exits with GameRestartExitCode instead of starting a new copy of itself: this launcher starts it again.
-    m_launch.variables.emplace_back("SKY_LAUNCHER_RESTARTS", "1");
+    m_launch.variables.emplace_back("ARKEYAN_LAUNCHER_RESTARTS", "1");
     return Spawn(game, m_launch, iso, error);
 }
 
 bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const std::string& iso, std::string& error)
 {
     std::error_code ignored;
+#if defined(__ANDROID__)
+    // The runtime is the game's APK: its package is installed (Android's prompt) when the APK is newer, then started with
+    // the disc and the variables as its intent's extras. Its output is not captured: it writes its own Arkeyan.log.
+    const std::filesystem::path folder = GameLogFolder();
+    std::filesystem::create_directories(folder, ignored);
+    m_start = {};
+    m_start.apk = launch.runtime;
+    m_start.package = "org.arkeyan.game." + game;
+    if (const GameInfo* info = FindGame(game); info == nullptr || info->platform == GamePlatform::Xbox360)
+        m_start.arguments.push_back(iso);
+    m_start.exitFile = Utf8(folder / (game + ".exited"));
+    m_pressFile = Utf8(folder / (game + ".presses.txt"));
+    std::filesystem::remove(Path(m_start.exitFile), ignored);
+    std::ofstream(Path(m_pressFile), std::ios::binary | std::ios::trunc);
+    if (SDL_Environment* environment = CreateGameEnvironment(launch.variables); environment != nullptr)
+    {
+        char** variables = SDL_GetEnvironmentVariables(environment);
+        for (char** variable = variables; variable != nullptr && *variable != nullptr; ++variable)
+            if (std::string_view text = *variable; text.starts_with("ARKEYAN_") || text.starts_with("SDL_"))
+                m_start.environment.emplace_back(text);
+        SDL_free(variables);
+        SDL_DestroyEnvironment(environment);
+    }
+    m_start.environment.push_back("ARKEYAN_PRESS_FILE=" + m_pressFile);
+    const int64_t installed = androidapp::InstalledVersion(m_start.package);
+    m_installing = installed < 0 || androidapp::ApkVersion(m_start.apk) > installed;
+    if (m_installing)
+        m_installSession = androidapp::CreateInstallSession();
+    if (m_installing ? m_installSession < 0 || !androidapp::BeginInstall(m_installSession, m_start.apk)
+                     : !androidapp::StartGame(m_start))
+    {
+        std::string message;
+        if (m_installing)
+        {
+            androidapp::InstallStatus(m_installSession, message);
+            if (m_installSession >= 0)
+                androidapp::ForgetInstall(m_installSession);
+        }
+        error = m_installing ? Tf("Android couldn't install the game: {}", message)
+                             : Tf("Couldn't start the game: {}", m_start.package);
+        m_installing = false;
+        return false;
+    }
+    m_app = true;
+    m_game = game;
+    m_stopping = false;
+    m_forceAt = 0;
+    fprintf(stderr, "launcher: %s %s\n", game.c_str(), m_installing ? "installing" : "started");
+    return true;
+#else
+    WaitGameLogs(); // the capture is renamed below
     // The output goes straight into the file (the previous run's kept as .prev): nothing of the launcher stands between the
     // game and its log, and a launcher that is closed leaves the game running.
     const std::filesystem::path folder = GameLogFolder(), capture = folder / CaptureLogName;
     std::filesystem::create_directories(folder, ignored);
-    std::filesystem::rename(capture, folder / "skylauncher-game.prev.log", ignored);
+    std::filesystem::rename(capture, folder / CapturePreviousLogName, ignored);
     SDL_IOStream* log = SDL_IOFromFile(Utf8(capture).c_str(), "ab");
     if (log != nullptr)
     {
@@ -418,7 +479,10 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
         SDL_WriteIO(log, head.data(), head.size());
         SDL_FlushIO(log);
     }
-    std::vector<const char*> argv{ launch.runtime.c_str(), iso.c_str(), nullptr };
+    std::vector<const char*> argv{ launch.runtime.c_str() };
+    if (const GameInfo* info = FindGame(game); info == nullptr || info->platform == GamePlatform::Xbox360)
+        argv.push_back(iso.c_str());
+    argv.push_back(nullptr);
     SDL_PropertiesID properties = SDL_CreateProperties();
     SDL_SetPointerProperty(properties, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, argv.data());
     SDL_SetNumberProperty(properties, SDL_PROP_PROCESS_CREATE_STDIN_NUMBER, SDL_PROCESS_STDIO_NULL);
@@ -460,6 +524,7 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
     fprintf(stderr, "launcher: %s started (process %lld)\n", game.c_str(),
         (long long)SDL_GetNumberProperty(SDL_GetProcessProperties(process), SDL_PROP_PROCESS_PID_NUMBER, 0));
     return true;
+#endif
 }
 
 uint32_t GameSession::Pid() const
@@ -471,6 +536,23 @@ uint32_t GameSession::Pid() const
 
 bool GameSession::Stop(uint64_t nowMs)
 {
+#if defined(__ANDROID__)
+    if (m_app)
+    {
+        // No signal reaches another app: the game reads "quit" from its press file, and only in front (SDL holds its
+        // loop while the app is in the background), so it is brought there first. One that does not answer (gone
+        // without its exit file) counts as ended after the timeout.
+        if (!m_stopping)
+        {
+            std::ofstream(Path(m_pressFile), std::ios::binary | std::ios::app) << "quit\n";
+            if (!m_installing)
+                androidapp::StartGame(m_start); // the same intent only brings its task to the front
+            m_stopping = true;
+            m_forceAt = nowMs + StopTimeoutMs;
+        }
+        return true;
+    }
+#endif
     if (!Ours() || Pid() == 0)
         return false;
     if (m_stopping)
@@ -484,12 +566,65 @@ bool GameSession::Stop(uint64_t nowMs)
     return true;
 }
 
-bool GameSession::CanShow() const { return Ours() && Pid() != 0 && !m_stopping && m_windows.available(Pid()); }
+bool GameSession::CanShow() const
+{
+#if defined(__ANDROID__)
+    if (m_app)
+        return !m_installing && !m_stopping;
+#endif
+    return Ours() && Pid() != 0 && !m_stopping && m_windows.available(Pid());
+}
 
-bool GameSession::Show() { return CanShow() && m_windows.show(Pid()); }
+bool GameSession::Show()
+{
+#if defined(__ANDROID__)
+    if (m_app) // its task comes to the front: the same intent starts nothing new
+        return CanShow() && androidapp::StartGame(m_start);
+#endif
+    return CanShow() && m_windows.show(Pid());
+}
 
 std::optional<GameSession::Ended> GameSession::Poll(uint64_t nowMs)
 {
+#if defined(__ANDROID__)
+    if (m_app)
+    {
+        std::string error;
+        if (m_installing)
+        {
+            std::string message;
+            const auto result = androidapp::InstallStatus(m_installSession, message);
+            if (result != androidapp::Install::Waiting)
+                androidapp::ForgetInstall(m_installSession);
+            switch (result)
+            {
+            case androidapp::Install::Waiting: return std::nullopt;
+            case androidapp::Install::Installed:
+                m_installing = false;
+                if (!androidapp::StartGame(m_start))
+                    error = Tf("Couldn't start the game: {}", m_start.package);
+                break;
+            case androidapp::Install::Interrupted:
+            case androidapp::Install::Refused:
+                error = Tr("Android didn't install the game. Install it again and allow the install to play.");
+                break;
+            case androidapp::Install::Failed: error = Tf("Android couldn't install the game: {}", message); break;
+            }
+            if (error.empty())
+                return std::nullopt;
+        }
+        else
+        {
+            std::error_code ignored;
+            if (!std::filesystem::exists(Path(m_start.exitFile), ignored) && !(m_stopping && nowMs >= m_forceAt))
+                return std::nullopt;
+        }
+        m_app = m_installing = false;
+        m_nextLook = 0;
+        fprintf(stderr, "launcher: %s stopped\n", m_game.c_str());
+        return Ended{ std::exchange(m_game, std::string()), true, 0, std::exchange(m_stopping, false), false, error };
+    }
+#endif
     if (m_process != nullptr)
     {
         int exitCode = -1;
@@ -502,6 +637,7 @@ std::optional<GameSession::Ended> GameSession::Poll(uint64_t nowMs)
             }
             return std::nullopt;
         }
+        const uint32_t pid = Pid(); // read before the process is destroyed: the game's marker holds it
 #if defined(_WIN32)
         if (m_handle != nullptr)
         {
@@ -528,12 +664,15 @@ std::optional<GameSession::Ended> GameSession::Poll(uint64_t nowMs)
         {
             m_restarted = true;
             GameLaunch vulkan = m_launch;
-            vulkan.variables.emplace_back("SKY_GPU_BACKEND", "vulkan");
+            vulkan.variables.emplace_back("ARKEYAN_GPU_BACKEND", "vulkan");
             std::string error;
             if (Spawn(m_game, vulkan, m_iso, error))
                 return Ended{ m_game, true, exitCode, false, true };
             fprintf(stderr, "launcher: %s not started again: %s\n", m_game.c_str(), error.c_str());
         }
+        // A crash leaves the game's marker behind, and Windows may give its process number to another program.
+        if (const std::filesystem::path saves = FoldersOf(m_game).saves; !saves.empty())
+            savebackup::ClearGameRunning(long(pid), saves);
         return Ended{ std::exchange(m_game, std::string()), true, exitCode, std::exchange(m_stopping, false) };
     }
     if (nowMs < m_nextLook)
@@ -564,6 +703,24 @@ std::string ReadLogTail(const std::filesystem::path& file, size_t maxBytes)
     return text;
 }
 
+std::string ValidUtf8(const std::string& text)
+{
+    std::string out;
+    out.reserve(text.size());
+    const char* at = text.data();
+    for (size_t left = text.size(); left > 0;)
+    {
+        const char* from = at;
+        if (SDL_StepUTF8(&at, &left) == SDL_INVALID_UNICODE_CODEPOINT)
+            out += "\xEF\xBF\xBD";
+        else if (at == from) // NUL: SDL does not step over it
+            at++, left--;
+        else
+            out.append(from, at);
+    }
+    return out;
+}
+
 namespace
 {
     std::time_t WrittenAt(const std::filesystem::path& file)
@@ -586,6 +743,12 @@ namespace
     }
 }
 
+std::filesystem::path CaptureLog(const std::filesystem::path& folder)
+{
+    const std::filesystem::path current = folder / CaptureLogName, older = folder / LegacyCaptureLogName;
+    return WrittenAt(older) > WrittenAt(current) ? older : current;
+}
+
 GameLog NewestGameLog(
     const std::filesystem::path& capture, const std::vector<std::pair<std::string, std::filesystem::path>>& own)
 {
@@ -603,16 +766,67 @@ GameLog NewestGameLog(
     return newest;
 }
 
+namespace
+{
+    std::future<void> g_cleaning;
+}
+
+void WaitGameLogs()
+{
+    if (g_cleaning.valid())
+        g_cleaning.get();
+}
+
+void CleanGameLogsInBackground(const std::filesystem::path& settingsFile)
+{
+    WaitGameLogs();
+    g_cleaning = std::async(std::launch::async, [settingsFile] {
+        try
+        {
+            CleanGameLogs(settingsFile);
+        }
+        catch (...) // a log that can't be rewritten stays as it is
+        {}
+    });
+}
+
+void CleanGameLogs(const std::filesystem::path& settingsFile)
+{
+    launcher_report::Identity identity = launcher_report::CurrentIdentity("");
+    launcher_report::AddSettingsFolders(identity, settingsFile);
+    auto clean = [&](const std::filesystem::path& folder) {
+        launcher_report::AnonymiseFile(runtime_names::ReadLog(folder), identity);
+        launcher_report::AnonymiseFile(runtime_names::ReadLog(folder, true), identity);
+    };
+    bool running = false;
+    const char* override = LauncherEnv("ARKEYAN_LAUNCHER_LOG_DIR");
+    for (const GameNames& names : g_gameNames)
+    {
+        if (GameIsRunning(FoldersOf(names.id)))
+            running = true;
+        else if (override == nullptr || *override == 0)
+            clean(LauncherDataFolder() / datadir::GameFolderName(names.id));
+    }
+    if (running)
+        return; // the capture is that game's
+    if (override != nullptr && *override != 0) // tests
+        clean(Path(override));
+    const std::filesystem::path folder = GameLogFolder();
+    for (const char* name :
+        { CaptureLogName, CapturePreviousLogName, LegacyCaptureLogName, LegacyCapturePreviousLogName })
+        launcher_report::AnonymiseFile(folder / name, identity);
+}
+
 GameLog LastGameLog()
 {
     std::vector<std::pair<std::string, std::filesystem::path>> own;
-    if (const char* override = LauncherEnv("SKY_LAUNCHER_LOG_DIR"); override != nullptr && *override != 0) // tests
+    if (const char* override = LauncherEnv("ARKEYAN_LAUNCHER_LOG_DIR"); override != nullptr && *override != 0) // tests
         own.emplace_back(std::string(ActiveGame()), runtime_names::ReadLog(Path(override)));
     else
         for (const GameNames& names : g_gameNames)
             own.emplace_back(
                 names.id, runtime_names::ReadLog(LauncherDataFolder() / datadir::GameFolderName(names.id)));
-    return NewestGameLog(GameLogFolder() / CaptureLogName, own);
+    return NewestGameLog(CaptureLog(GameLogFolder()), own);
 }
 
 std::string GameLogHeading(const GameLog& log)
@@ -633,11 +847,17 @@ std::string GameLogHeading(const GameLog& log)
 
 std::string GameLogText(size_t maxBytes)
 {
+    WaitGameLogs();
     const GameLog log = LastGameLog();
     std::string part = log.file.empty() ? std::string() : ReadLogTail(log.file, maxBytes);
     if (part.empty())
         return {};
-    return fmt::format("===== Game log: {} =====\n{}\n", GameLogHeading(log), part);
+    return fmt::format("===== Game log: {} =====\n{}\n", GameLogHeading(log), ValidUtf8(part));
+}
+
+bool ParseJsonLine(const std::string& line, std::vector<std::pair<std::string, std::string>>& fields)
+{
+    return ParseFlatObject(line, fields);
 }
 
 PortalProbeResult ParsePortalProbe(const std::string& output)

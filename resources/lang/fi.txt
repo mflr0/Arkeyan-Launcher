@@ -4,6 +4,13 @@
 @code fi
 @name Suomi
 
+Can't open this file from here. Choose it in your device's storage, not in Recent.	Tiedostoa ei voi avata täältä. Valitse se laitteen tallennustilasta, ei Viimeisimmistä.
+Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android pyytää asentamaan pelin: napauta Asenna. Jätä peli sitten auki: se valmistelee videoitaan enintään 2 minuuttia ja sulkeutuu itsestään.
+Android asks you to install the finished game: tap Install.	Android pyytää asentamaan valmiin pelin: napauta Asenna.
+Android didn't install the game. Install it again and allow the install to play.	Android ei asentanut peliä. Asenna se uudelleen ja salli asennus pelataksesi.
+Android didn't install the update	Android ei asentanut päivitystä
+Android didn't install the update: {}	Android ei asentanut päivitystä: {}
+Android couldn't install the game: {}	Android ei voinut asentaa peliä: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nSalli pääsy kohdassa Järjestelmäasetukset > Tietosuoja ja turvallisuus > Tiedostot ja kansiot.
 \n- {} (media ID {:08X}, version {})	\n- {} (media ID {:08X}, versio {})
  (replaces {})	 (korvaa: {})
@@ -20,29 +27,18 @@
 ,	 
 .	,
 0 to {}	0–{}
-0%	0 %
-1 gamepad connected.	1 peliohjain kytkettynä.
+1 gamepad connected: {}.	1 peliohjain yhdistetty: {}.
 1 to {}	1–{}
 1. Open Windows Security, then Virus & threat protection > Protection history.	1. Avaa Windows-suojaus ja sitten Virus- ja uhkien torjunta > Suojaushistoria.
-10%	10 %
-100%	100 %
-16 characters at most	Enintään 16 merkkiä
+The name the game shows, up to 16 characters	Pelin näyttämä nimi, enintään 16 merkkiä
 16:9 (with bars)	16:9 (palkeilla)
 1st Power / Accept	Voima 1 / Hyväksy
 2. Open the blocked item, then Actions > Allow on device.	2. Avaa estetty kohde ja valitse Toiminnot > Salli laitteella.
-20%	20 %
 2nd Power	Voima 2
-3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Skylanders\\kit.	3. Valitse Virus- ja uhkien torjunnan asetuksissa Hallitse asetuksia > Poissulkemiset > Lisää tai poista poissulkemisia > Lisää poissulkeminen > Kansio ja valitse %APPDATA%\\Skylanders\\kit.
+3. In Virus & threat protection settings, choose Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and pick %APPDATA%\\Arkeyan\\kit.	3. Valitse Virus- ja uhkien torjunnan asetuksissa Hallitse asetuksia > Poissulkemiset > Lisää tai poista poissulkemisia > Lisää poissulkeminen > Kansio ja valitse %APPDATA%\\Arkeyan\\kit.
 30 (original)	30 (alkuperäinen)
-30%	30 %
 4. Back here, choose Retry.	4. Palaa tänne ja valitse Yritä uudelleen.
-40%	40 %
-50%	50 %
 60 (experimental)	60 (kokeellinen)
-60%	60 %
-70%	70 %
-80%	80 %
-90%	90 %
 A figure is in use: quit the game first.	Hahmo on käytössä: sulje peli ensin.
 A file of the game tools was changed: {}	Pelityökalujen tiedostoa muutettiin: {}
 A file of {0} was changed: {1}	Pelin {0} tiedosto muuttui: {1}
@@ -66,7 +62,7 @@ All games are updated	Kaikki pelit on päivitetty
 All types	Kaikki tyypit
 Also delete my saves and my figures	Poista myös tallennukseni ja hahmoni
 Alternate deco	Toinen väritys
-AMD upscaling: faster, nearly as sharp (F3 in game).	AMD-skaalaus: nopeampi, lähes yhtä terävä (F3 pelissä).
+AMD upscaling: faster, nearly as sharp ({} in game).	AMD-skaalaus: nopeampi, lähes yhtä terävä ({} pelissä).
 An antivirus often does this: it may have put the file in quarantine. Restore it from the antivirus's quarantine, or add an exclusion for this folder:	Virustorjunta tekee tämän usein: se on voinut siirtää tiedoston karanteeniin. Palauta tiedosto virustorjunnan karanteenista tai lisää tämä kansio poissulkemisiin:
 And 1 other file.	Lisäksi 1 muu tiedosto.
 And {} other files.	Lisäksi {} muuta tiedostoa.
@@ -74,7 +70,6 @@ Anisotropic 16x	Anisotrooppinen 16x
 Anisotropic 2x	Anisotrooppinen 2x
 Anisotropic 4x	Anisotrooppinen 4x
 Anisotropic 8x	Anisotrooppinen 8x
-Anonymous: your names are removed. Save it, then add it to a GitHub issue.	Anonyymi: nimesi poistetaan. Tallenna raportti ja liitä se GitHub-issueen.
 Appears once the game's disc is checked.	Näkyy, kun pelin levy on tarkistettu.
 Apr	huhti
 Arkeyan Launcher can't remove itself from here: delete it by hand.	Arkeyan Launcher ei voi poistaa itseään täältä: poista se käsin.
@@ -104,6 +99,8 @@ Auto: 5.1 when the device has six channels.	Auto: 5.1, kun laitteessa on kuusi k
 Automatic	Automaattinen
 Automatic detection	Automaattinen tunnistus
 Back	Takaisin
+Latest: {}	Uusin: {}
+Locked	Lukittu
 Tabs	Välilehdet
 Back side button	Takasivupainike
 Back up now	Varmuuskopioi nyt
@@ -111,18 +108,24 @@ Backed up	Varmuuskopioitu
 Backspace	Askelpalautin
 Backup restored	Varmuuskopio palautettu
 Backups	Varmuuskopiot
+{} · last: {}	{} · viimeisin: {}
 Balanced	Tasapainotettu
 Basic	Perus
 Before you beat the game. Your save is untouched.	Ennen pelin läpäisyä. Tallennuksesi säilyy koskemattomana.
+Shared pickups	Jaettu saalis
+Gold, experience and food go to every player.	Kulta, kokemus ja ruoka menevät kaikille pelaajille.
+Players 3 and 4	Pelaajat 3 ja 4
+Two more players, each with their own controller.	Kaksi pelaajaa lisää, kullakin oma ohjain.
 Blank figures from old versions. Tidy trashes them.	Vanhojen versioiden tyhjiä hahmoja. Siivous siirtää ne roskakoriin.
 Bottom file	Alaosan tiedosto
 Brake / Reverse (vehicle)	Jarruta / Peruuta (ajoneuvo)
-Builds the game on your PC: about {} min, {} GB, internet needed once.	Rakentaa pelin koneellesi: noin {} min, {} Gt, verkkoyhteys tarvitaan kerran.
+Builds the game on your device: about {} min, {} GB, internet needed once.	Rakentaa pelin laitteellesi: noin {} min, {} Gt, verkkoyhteys tarvitaan kerran.
 Built for this disc.	Tehty tälle levylle.
 Built with SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit and Bungee. MIT licensed.	Tehty näillä: SDL 3, Dear ImGui, {fmt}, stb, miniz, XenonRecomp, Outfit ja Bungee. MIT-lisenssi.
 Button glyphs	Painikekuvakkeet
+Separated	Erillinen
+Automatic: the keyboard and the first gamepad are Player 1. Separated: each keyboard or gamepad is a player of its own, in the order they press a button.	Automaattinen: näppäimistö ja ensimmäinen peliohjain ovat Pelaaja 1. Erillinen: jokainen näppäimistö tai peliohjain on oma pelaajansa, siinä järjestyksessä kuin niiden painiketta painetaan.
 CHECKING...	TARKISTETAAN...
-COMING LATER	TULOSSA MYÖHEMMIN
 Caches and logs	Välimuistit ja lokit
 Caches cleared	Välimuistit tyhjennetty
 Can't read the disc	Levyä ei voi lukea
@@ -134,8 +137,24 @@ Caps Lock	Caps Lock
 Carry on copying	Jatka kopiointia
 Change disc...	Vaihda levy...
 Change profile	Vaihda profiilia
-Change the bottom	Vaihda alaosa
-Change the top	Vaihda yläosa
+Bounce	Pomppu
+Climb	Kiipeily
+Dig	Kaivuu
+Rocket	Raketti
+Sneak	Hiipiminen
+Speed	Vauhti
+Spin	Pyörre
+Teleport	Teleportti
+Swap halves	Vaihda puoliskot
+Take it off the seat first	Ota se ensin pois portaalilta
+In use by {}	Käytössä: {}
+Untouched starter	Koskematon aloitushahmo
+{} keeps its other half on its own.	{}: toinen puolisko jää yksin.
+Create swapper	Luo swapper
+Confirm	Vahvista
+Previous	Edellinen
+Next	Seuraava
+New: {}	Uusi: {}
 Change...	Vaihda...
 Changed	Muutettu
 Check at startup	Tarkista käynnistyksessä
@@ -152,6 +171,9 @@ Chinese	kiina
 Choose	Valitse
 Choose a figure for {}	Valitse hahmo kohteelle {}
 Include HD textures	Sisällytä HD-tekstuurit
+{} FPS	{} FPS
+{} of {} G	{} / {} G
+{} of {} unlocked	{} / {} avattu
 {} with them, {} without.	{} niiden kanssa, {} ilman.
 Settings: {} FPS · Resolution scale {} · {}	Asetukset: {} FPS · Resoluution skaala {} · {}
 Choose a folder...	Valitse kansio...
@@ -169,17 +191,15 @@ Choose your {} disc image	Valitse pelin {} levykuva
 Choose...	Valitse...
 Chrome	Chrome
 Circle	Ympyrä
-Clean up	Siivoa
 Clear all	Tyhjennä kaikki
 Clear caches	Tyhjennä välimuistit
 Clear search and filters	Tyhjennä haku ja suodattimet
 Clear the figures	Poista hahmot
-Clearing caches frees {}.	Välimuistien tyhjennys vapauttaa {}.
-Clearing caches frees {}; deleting saves and data frees {} more.	Välimuistien tyhjennys vapauttaa {}; tallennusten ja tietojen poisto vapauttaa {} lisää.
+Take off your Skylander	Poista oma Skylanderisi
 Click or turn the wheel	Klikkaa tai pyöritä rullaa
 Click, then press a mouse button or turn the wheel (Escape cancels).	Klikkaa ja paina hiiren painiketta tai pyöritä rullaa (Escape peruu).
-Click: put it on {}	Klikkaa: aseta paikalle {}
-Click: sheet · drag to a seat	Klikkaa: kortti · vedä paikkaan
+Select: put it on {}	Valitse: aseta paikalle {}
+Select: sheet · drag to a seat	Valitse: kortti · vedä paikkaan
 Close	Sulje
 Code	Koodi
 Collection	Kokoelma
@@ -225,6 +245,7 @@ Couldn't open the folder	Kansiota ei voitu avata
 Couldn't put it back	Palautus ei onnistunut
 Couldn't put the kit in place: {}	Kitin asettaminen paikalleen ei onnistunut: {}
 Couldn't put the new {} in place: {}	Uuden kohteen ({}) asettaminen paikalleen ei onnistunut: {}
+Couldn't put the new {} in place, and the old one is left as {}: {}	Uuden kohteen ({}) asettaminen paikalleen ei onnistunut, ja vanha on nyt nimellä {}: {}
 Couldn't read the disc image. Check that it's complete.	Levykuvaa ei voitu lukea. Tarkista, että se on kokonainen.
 Couldn't read this image	Tätä kuvaa ei voitu lukea
 Couldn't remove the copy: {}	Kopion poisto ei onnistunut: {}
@@ -235,6 +256,13 @@ Couldn't restart: start Arkeyan Launcher again	Uudelleenkäynnistys ei onnistunu
 Couldn't restore it: 	Palautus ei onnistunut: 
 Couldn't restore the backup: {}	Varmuuskopion palautus ei onnistunut: {}
 Couldn't save it: 	Tallennus ei onnistunut: 
+Gold bank	Kultapankki
+{} gold, kept in this collection, not on the toys	{} kultaa, tässä kokoelmassa, ei leluissa
+Amount	Määrä
+Deposit	Talleta
+Withdraw	Nosta
+Couldn't move the gold: 	Kullan siirto epäonnistui: 
+ · {} gold in the bank	 · {} kultaa pankissa
 Couldn't save the download: {}	Latauksen tallennus ei onnistunut: {}
 Couldn't save the name	Nimen tallennus ei onnistunut
 Couldn't save the report	Raportin tallennus ei onnistunut
@@ -248,6 +276,11 @@ Couldn't write to the game folder.	Pelikansioon ei voitu kirjoittaa.
 Create	Luo
 Create the profile	Luo profiili
 Create the {} starter pack	Luo pelin {} aloituspaketti
+No {} Skylanders yet	Ei vielä Skylandereita pelistä {}
+Create starter pack	Luo aloituspaketti
+The starter pack is in your collection	Aloituspaketti on kokoelmassasi
+Already in your collection	Jo kokoelmassasi
+Couldn't create the starter pack	Aloituspakettia ei voitu luoda
 Create {}	Luo: {}
 Created {}	Luotu: {}
 Creation Crystals	Luomiskristallit
@@ -257,6 +290,10 @@ Crystal Clear	Crystal Clear
 D-pad down	D-pad alas
 D-pad left	D-pad vasemmalle
 D-pad right	D-pad oikealle
+Upper right paddle	Ylempi oikea takapainike
+Upper left paddle	Ylempi vasen takapainike
+Lower right paddle	Alempi oikea takapainike
+Lower left paddle	Alempi vasen takapainike
 D-pad up	D-pad ylös
 Dark	Pimeys
 Data folder	Tietokansio
@@ -266,15 +303,13 @@ Delete	Poista
 Delete saves and data	Poista tallennukset ja tiedot
 Delete...	Poista...
 Deleted figures are kept 30 days.	Poistetut hahmot säilyvät 30 päivää.
-Deleting saves and data frees {}.	Tallennusten ja tietojen poisto vapauttaa {}.
-Designed by dorydev, made by mflr0, UI/UX by Gumelia.	Suunnittelu: dorydev, toteutus: mflr0, UI/UX: Gumelia.
+Designed by dorydev, made by mflr0 with help from Suolumi, UI/UX by Gumelia.	Suunnittelu: dorydev, toteutus: mflr0 Suolumin avulla, UI/UX: Gumelia.
 Desktop shortcut	Työpöydän pikakuvake
 Desktop shortcuts	Työpöydän pikakuvakkeet
 Details	Tiedot
 Difficulty	Vaikeustaso
 Disc	Levy
 Disc checked	Levy tarkistettu
-Disc image	Levykuva
 Disc not found	Levyä ei löytynyt
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Kaksinkertaistaa pelin tekstuurit levyltäsi. Noin {} levytilaa, muutama minuutti.
 Down	Alas
@@ -286,7 +321,6 @@ Drag Arkeyan Launcher to Applications, replacing the old one.	Vedä Arkeyan Laun
 Drift (vehicle)	Drift (ajoneuvo)
 Drop figure files or a folder on the window.	Pudota hahmotiedostot tai kansio ikkunaan.
 Drop to 30 FPS when needed	Laske 30 FPS:ään tarvittaessa
-Dump textures	Vie tekstuurit
 Duplicate	Monista
 Duplicated: 	Monistettu: 
 Each has its own Toy Box, saves, keys and achievements.	Jokaisella on oma Toy Box, tallennukset, näppäimet ja saavutukset.
@@ -299,6 +333,7 @@ Edit profile	Muokkaa profiilia
 Element	Elementti
 Empty	Tyhjä
 Empty: the toy's name	Tyhjä: lelun nimi
+Name in the lists	Nimi listoissa
 Eon's Elite	Eonin eliitti
 Erase	Pyyhi
 Escape	Escape
@@ -335,8 +370,7 @@ Finishing	Viimeistellään
 Fire	Tuli
 Flocked	Samettinen
 Folders	Kansiot
-For pack makers: saves the textures as DDS files.	Pakettien tekijöille: tallentaa tekstuurit DDS-tiedostoina.
-For {}	Pelille {}
+Search toys	Hae leluja
 Forward side button	Etusivupainike
 Found	Löytyi
 Found, not answering	Löytyi, ei vastaa
@@ -372,7 +406,6 @@ Width	Leveys
 Height	Korkeus
 {} or more	{} tai enemmän
 Game	Peli
-Game art comes from your own disc.	Pelin grafiikka tulee omalta levyltäsi.
 Game data	Pelin tiedot
 Game data copies	Pelitietojen kopiot
 Game data damaged	Pelin tiedot vioittuneet
@@ -381,6 +414,7 @@ Game data damaged: using the disc image.	Pelin tiedot vioittuneet: käytetään 
 Game data damaged: {}	Pelin tiedot vioittuneet: {}
 Game files	Pelitiedostot
 Game installed: press PLAY	Peli asennettu: paina PELAA
+{} is installed, but some movies or loading screens may show black. Reinstall it from its settings to try again.	{} on asennettu, mutta jotkin videot tai latausruudut voivat näkyä mustina. Asenna se uudelleen sen asetuksista yrittääksesi uudelleen.
 Game kit not found. Put the skylanders-kit folder next to Arkeyan Launcher, then press Retry.	Pelikittiä ei löytynyt. Laita skylanders-kit-kansio samaan kansioon kuin Arkeyan Launcher ja paina Yritä uudelleen.
 Game language	Pelin kieli
 Game log	Pelin loki
@@ -393,6 +427,12 @@ Game voices	Pelin äänet
 Gamepad	Peliohjain
 Games	Pelit
 Games updated: {} of {}	Pelejä päivitetty: {} / {}
+Drop an .iso here, or choose the folder with your discs.	Pudota .iso tähän tai valitse levyjesi kansio.
+Choose your discs	Valitse levysi
+No game disc in that folder	Kansiossa ei ole pelilevyä
+Discs found: {}	Levyjä löytyi: {}
+All games are installed	Kaikki pelit on asennettu
+Games installed: {} of {}	Pelejä asennettu: {} / {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Pelit: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, osia Xenia-projektista. Hahmomuoto opittu Dolphin- ja RPCS3-projekteista.
 Gentle	Lempeä
 Giants	Giants
@@ -401,14 +441,16 @@ GitHub says: {}	GitHub sanoo: {}
 Glow in the Dark	Glow in the Dark
 Gold	Kulta
 Greek	kreikka
-Custom texture packs	Omat tekstuuripaketit
 Use HD textures	Käytä HD-tekstuureja
 HD textures ready	HD-tekstuurit valmiit
 HD textures removed	HD-tekstuurit poistettu
 HD textures stopped	HD-tekstuurit pysähtyivät
 HID portals	HID-portaalit
 Hat	Hattu
+Hats	Hatut
+{}: {}	{}: {}
 Hero points	Sankaripisteet
+Heroic challenges	Sankarihaasteet
 Hidden achievement	Piilotettu saavutus
 Hide details	Piilota tiedot
 Higher scales need a dedicated graphics card.	Suuremmat skaalat vaativat erillisen näytönohjaimen.
@@ -455,6 +497,10 @@ They are made when the game is installed.	Ne tehdään, kun peli asennetaan.
 It plays on {} without the launcher or the disc image, with the same saves and settings as the installed game. It never updates: to update it, export it again. Up to {}.	Se toimii ilman käynnistintä tai levykuvaa (alusta: {}), samoilla tallennuksilla ja asetuksilla kuin asennettu peli. Se ei päivity: päivitä viemällä se uudelleen. Enintään: {}.
 Item or adventure	Esine
 Its evolved look	Sen kehittynyt ulkoasu
+Captured	Vangitut
+Captured: it races in Racing	Vangittu: se kilpailee kilpa-ajotilassa
+Gearbits	Gearbits
+Drive it once in the game to edit its gearbits and upgrades.	Aja sillä kerran pelissä, niin voit muokata sen gearbitsejä ja päivityksiä.
 Its name	Sen nimi
 Jan	tammi
 Japanese	japani
@@ -475,8 +521,7 @@ Last played	Viimeksi pelattu
 Last played: {}	Viimeksi pelattu: {}
 Later	Myöhemmin
 Later games	Myöhemmät pelit
-Launcher	Launcher
-Launcher settings	Launcher-asetukset
+Show all figures	Näytä kaikki hahmot
 Left	Vasen
 Left Alt	Vasen Alt
 Left Ctrl	Vasen Ctrl
@@ -486,7 +531,6 @@ Left click: attack 1. Right click: attack 2. The game keeps the pointer.	Vasen k
 Legendary	Legendaarinen
 Level in {}	Taso pelissä {}
 Level {}	Taso {}
-Library	Kirjasto
 Licenses	Lisenssit
 Life	Elo
 Light	Valo
@@ -507,7 +551,6 @@ Magic item	Esine
 Making the HD textures	Tehdään HD-tekstuureja
 Making the HD textures. You can keep using the launcher; the game waits.	Tehdään HD-tekstuureja. Voit jatkaa käynnistimen käyttöä; peli odottaa.
 Manage	Hallitse
-Manage profiles	Hallitse profiileja
 Mar	maalis
 Mark as not in use	Merkitse vapaaksi
 Mark as not in use · {}	Merkitse vapaaksi · {}
@@ -534,10 +577,8 @@ My Team	Oma tiimi
 Name	Nimi
 Name (optional)	Nimi (valinnainen)
 Name this toy	Nimeä tämä lelu
-Name, element, game, level...	Nimi, elementti, peli, taso...
 Named: shown at the next start	Nimetty: näkyy seuraavassa käynnistyksessä
-Native PC ports	Natiivit PC-portit
-Native PC ports of Skylanders. No game code or art: it comes from your disc.	Skylandersin natiivit PC-portit. Ei pelikoodia eikä grafiikkaa: ne tulevat levyltäsi.
+Native ports of Skylanders. No game code or art: it comes from your disc.	Skylandersin natiivit portit. Ei pelikoodia eikä grafiikkaa: ne tulevat levyltäsi.
 Needs newer game tools: reinstall the game to get them.	Tarvitsee uudemmat pelityökalut: asenna peli uudelleen, niin saat ne.
 Needs your disc	Tarvitsee levysi
 Never	Ei koskaan
@@ -555,8 +596,6 @@ No game this launcher knows	Ei peliä, jonka tämä käynnistin tuntee
 No gamepad connected.	Ei peliohjainta kytkettynä.
 No hat	Ei hattua
 No notes were published with this version.	Tälle versiolle ei julkaistu muistiinpanoja.
-No other bottom to take.	Ei muuta alaosaa valittavissa.
-No other top to take.	Ei muuta yläosaa valittavissa.
 No portal found: the game will wait for one.	Portaalia ei löytynyt: peli odottaa sellaista.
 No portal found: using the virtual portal.	Portaalia ei löytynyt: käytetään virtuaaliportaalia.
 No saves or figures yet.	Ei vielä tallennuksia tai hahmoja.
@@ -577,8 +616,9 @@ Not enough free space: about 6 GB needed.	Vapaata tilaa ei ole tarpeeksi: tarvit
 Not enough space: {} needed, {} free.	Tilaa ei ole tarpeeksi: tarvitaan {}, vapaana {}.
 Not for this game	Ei tälle pelille
 Not for {}	Ei pelille {}
+Not on the portal	Ei portaalissa
+On the portal for	Portaalissa pelille
 Not in the catalog. Name one to show it.	Ei luettelossa. Nimeä se, niin se näkyy.
-Not installed yet	Ei vielä asennettu
 Not needed: the game plays from its copied data.	Ei tarvita: peli toimii kopioiduilla tiedoillaan.
 Not now	Ei nyt
 Not played yet	Ei vielä pelattu
@@ -596,7 +636,6 @@ Older folders	Vanhemmat kansiot
 On	Päällä
 On its own	Omillaan
 On the portal	Portaalissa
-On the portal for	Portaalissa pelille
 On the portal in {}: read-only	Portaalissa pelissä {}: vain luku
 On the wheel	Pyörässä
 On the wheel: {}	Pyörässä: {}
@@ -608,23 +647,23 @@ Open logs folder	Avaa lokikansio
 Open the Toy Box	Avaa Toy Box
 Open the folder	Avaa kansio
 Opening the disc image	Avataan levykuvaa
-Opens a new issue on GitHub	Avaa uuden issuen GitHubissa
 Opens the Toy Box when the game asks for a figure.	Avaa Toy Boxin, kun peli pyytää hahmoa.
-Or drop your .iso on this window. It stays on this computer.	Tai pudota .iso-tiedostosi tähän ikkunaan. Se pysyy tällä tietokoneella.
+Keep a copy of real toys	Säilytä kopio oikeista hahmoista
+Play each toy later without it, and change its stats in the Toy Box.	Pelaa jokaisella hahmolla myöhemmin ilman sitä ja muuta sen tilastoja Toy Boxissa.
+A copy of your real toy. Changes here go to the toy the next time it is placed.	Kopio oikeasta hahmostasi. Täällä tehdyt muutokset siirtyvät hahmoon, kun asetat sen seuraavan kerran.
+Or drop your .iso on this window. It stays on this device.	Tai pudota .iso-tiedostosi tähän ikkunaan. Se pysyy tällä laitteella.
 Original resolution	Alkuperäinen resoluutio
 Other	Muu
 Other files in the figures folder stay.	Hahmokansion muut tiedostot säilyvät.
 Other seat	Toinen paikka
 Performance	Suorituskyky
 PLAY	PELAA
-PLAY WITH	PELAA KÄYTTÄEN
 Pages	Sivut
 Pause	Tauko
 Pick a figure.	Valitse hahmo.
 Pick one below	Valitse alta
 Picture	Kuva
 Play	Pelaa
-Play time: {}	Peliaika: {}
 {}/{} achievements	{}/{} saavutusta
 In the launcher	Käynnistimessä
 Discord	Discord
@@ -694,7 +733,6 @@ Repair builds the game again from your disc.	Korjaus rakentaa pelin uudelleen le
 Repair downloads the game tools again.	Korjaus lataa pelityökalut uudelleen.
 Repair needs the disc of {}	Korjaus tarvitsee pelin {} levyn
 Repair the copy	Korjaa kopio
-Replaces the game's textures with your pack.	Korvaa pelin tekstuurit omalla paketillasi.
 Report	Raportoi
 Report a bug	Ilmoita virheestä
 Report a problem	Ilmoita ongelmasta
@@ -705,6 +743,7 @@ Reset	Nollaa
 Reset to new	Nollaa uudeksi
 Reset to new...	Nollaa uudeksi...
 Reset {} to new? Level, gold and upgrades are lost.	Nollataanko {} uudeksi? Taso, kulta ja päivitykset menetetään.
+Reset {} to new? Its creation, name, level, gold and upgrades are lost: you create it again in the game.	Nollataanko {} uudeksi? Luomus, nimi, taso, kulta ja päivitykset menetetään: se luodaan uudelleen pelissä.
 Resolution scale	Resoluution skaala
 Restart now	Käynnistä uudelleen
 Restore	Palauta
@@ -726,10 +765,7 @@ Same	Sama
 Same as text	Sama kuin teksti
 Save	Tallenna
 Save as...	Tallenna nimellä...
-Save backups	Tallennuskopiot
-Save to Desktop	Tallenna työpöydälle
 Saved	Tallennettu
-Saved gamepad (not connected)	Tallennettu peliohjain (ei kytketty)
 Saves	Tallennukset
 Saves and data deleted	Tallennukset ja tiedot poistettu
 Saves restored from {}	Tallennukset palautettu: {}
@@ -764,6 +800,11 @@ Skylanders, Spyro and Activision are trademarks of Activision Publishing, Inc. T
 Some figures are marked as in use, but their game is not running.	Joitakin hahmoja on merkitty käytössä oleviksi, mutta niiden peli ei ole käynnissä.
 Something went wrong while {}.	Jokin meni pieleen vaiheessa: {}.
 Sort: {}	Lajittelu: {}
+Sort by	Lajitteluperuste
+Show only	Näytä vain
+Category	Luokka
+Minis	Minit
+Sort and filter	Lajittele ja suodata
 Space	Välilyönti
 Speakers	Kaiuttimet
 Special Power / Back	Erikoisvoima / Takaisin
@@ -777,7 +818,6 @@ Stopping keeps the files already copied.	Pysäyttäminen säilyttää jo kopioid
 Stopping...	Pysäytetään...
 Strong	Voimakas
 SuperChargers	SuperChargers
-Support	Tuki
 Swap Force bottoms	Swap Force -alaosat
 Swap Force tops	Swap Force -yläosat
 Swapper	Swapper
@@ -790,7 +830,6 @@ Test	Testaa
 Test the portal	Testaa portaali
 Testing...	Testataan...
 Texture filtering	Tekstuurien suodatus
-Custom packs folder	Omien pakettien kansio
 That's a folder: choose the disc image (.iso).	Tämä on kansio: valitse levykuva (.iso).
 The 3D scene at the console's size.	3D-kuva konsolin koossa.
 The HD textures stopped before they were made.	HD-tekstuurit pysähtyivät ennen valmistumista.
@@ -815,10 +854,11 @@ The figure can't be read. Reopen it before saving.	Hahmoa ei voi lukea. Avaa se 
 The figure was kept, but its seat couldn't be restored.	Hahmo säilytettiin, mutta sen paikkaa ei voitu palauttaa.
 The figures on the portal when the game starts	Portaalissa pelin alkaessa olevat hahmot
 The file stays where it is.	Tiedosto pysyy paikallaan.
-The frame rate in a corner of the game (F3 in game).	Kuvataajuus pelin nurkassa (F3 pelissä).
+The frame rate in a corner of the game ({} in game).	Kuvataajuus pelin nurkassa ({} pelissä).
 The game ({}) wasn't found next to Arkeyan Launcher.\n\nPut it in the same folder.	Peliä ({}) ei löytynyt samasta kansiosta kuin Arkeyan Launcher.\n\nLaita se samaan kansioon.
 The game didn't finish the portal test.	Peli ei suorittanut portaalitestiä loppuun.
 The game in one file: it plays without the launcher or the disc image.	Peli yhdessä tiedostossa: se toimii ilman käynnistintä tai levykuvaa.
+The game in one folder: it plays without the launcher or the disc image.	Peli yhdessä kansiossa: se toimii ilman käynnistintä tai levykuvaa.
 The game is running: quit it first.	Peli on käynnissä: sulje se ensin.
 The game is running: quit it to restore a backup.	Peli on käynnissä: sulje se palauttaaksesi varmuuskopion.
 The game is running: use its Toy Box	Peli on käynnissä: käytä sen Toy Boxia
@@ -829,7 +869,7 @@ The game tools are incomplete.	Pelityökalut ovat vajaat.
 The game tools are missing a file: {}	Pelityökaluista puuttuu tiedosto: {}
 The game tools are repaired	Pelityökalut korjattu
 The game uses the disc image instead.	Peli käyttää sen sijaan levykuvaa.
-The game's volume (F3 in game).	Pelin äänenvoimakkuus (F3 pelissä).
+The game's volume ({} in game).	Pelin äänenvoimakkuus ({} pelissä).
 The install stops and can resume later.	Asennus pysähtyy, ja sitä voi jatkaa myöhemmin.
 The installer couldn't start.	Asennusohjelma ei käynnistynyt.
 The installer stopped before the game was built.	Asennusohjelma pysähtyi ennen kuin peli oli rakennettu.
@@ -841,7 +881,11 @@ The portal can't be opened: using the virtual portal.	Portaalia ei voi avata: k�
 The portal test took too long and was stopped.	Portaalitesti kesti liian kauan ja se pysäytettiin.
 The release {} has no {}	Julkaisussa {} ei ole kohdetta {}
 The test failed	Testi epäonnistui
-The traps' voices: a Traptanium portal plays them, else the computer (F3 in game).	Ansojen äänet: Traptanium-portaali toistaa ne, muuten tietokone (F3 pelissä).
+The traps' voices: a Traptanium portal plays them, else the device ({} in game).	Ansojen äänet: Traptanium-portaali toistaa ne, muuten laite ({} pelissä).
+Portal sound output	Portaalin äänen ulostulo
+Where the device plays the traps' voices, such as a controller's speaker.	Missä laite toistaa ansojen äänet, esimerkiksi ohjaimen kaiuttimessa.
+Game sound	Pelin ääni
+{} (not connected)	{} (ei kytketty)
 The trash is empty.	Roskakori on tyhjä.
 The update failed: {}	Päivitys epäonnistui: {}
 The wheel is full: take a figure off it first	Pyörä on täynnä: ota ensin hahmo pois
@@ -862,11 +906,12 @@ Tidy the starters	Siivoa aloitushahmot
 Tidy · {}	Siivous · {}
 Today {}	Tänään {}
 Top: {} · Bottom: {}	Yläosa: {} · Alaosa: {}
+Top	Yläosa
+Bottom	Alaosa
 Total	Yhteensä
 Touchpad	Kosketuslevy
 Toy	Lelu
 Toy Box	Toy Box
-Toy Box keys	Toy Boxin näppäimet
 Toy type {}	Lelun tyyppi {}
 Translating the game code	Käännetään pelikoodia
 Translating the shaders	Käännetään varjostimia
@@ -885,7 +930,7 @@ Each game's menu theme, on its page.	Kunkin pelin valikkoteema sen sivulla.
 Type	Tyyppi
 Ultra Performance	Ultrasuorituskyky
 Frame generation	Kehysten luonti
-Doubles the frames shown; a little more input delay (F3 in game).	Kaksinkertaistaa näytetyt kuvat; hieman enemmän viivettä (F3 pelissä).
+Doubles the frames shown; a little more input delay ({} in game).	Kaksinkertaistaa näytetyt kuvat; hieman enemmän viivettä ({} pelissä).
 UPDATE	PÄIVITÄ
 UPDATING THE GAME	PÄIVITETÄÄN PELIÄ
 UPDATING...	PÄIVITETÄÄN...
@@ -908,7 +953,11 @@ Update available: {}	Päivitys saatavilla: {}
 Update failed	Päivitys epäonnistui
 Update now	Päivitä nyt
 Updates	Päivitykset
-Updates {} games, one after the other	Päivittää {} peliä peräkkäin
+Updates {} games at once	Päivittää {} peliä kerralla
+Updates {} games, two at a time	Päivittää {} peliä, kaksi kerrallaan
+Waiting for another game to finish	Odottaa, että toinen peli valmistuu
+Update every game at once	Päivitä kaikki pelit kerralla
+Else two at a time. More at once can slow the device down.	Muuten kaksi kerrallaan. Useampi kerralla voi hidastaa laitetta.
 Updating	Päivitetään
 Upgrades	Päivitykset
 Use / Talk	Käytä / Puhu
@@ -933,6 +982,9 @@ Virtual portal	Virtuaaliportaali
 Virtual portal chosen.	Virtuaaliportaali valittu.
 Volume	Äänitaso
 Wait for the HD textures to finish	Odota HD-tekstuurien valmistumista
+Wait for the game tools to be repaired	Odota pelityökalujen korjauksen valmistumista
+Wait for Arkeyan Launcher's update to finish	Odota Arkeyan Launcherin päivityksen valmistumista
+Wait for the game tools to finish downloading	Odota pelityökalujen latauksen valmistumista
 Wait for the copy to finish	Odota kopioinnin valmistumista
 Wait for the export to finish	Odota viennin valmistumista
 Wait for the game to finish.	Odota pelin päättymistä.
@@ -940,7 +992,7 @@ Wait for the installation to finish	Odota asennuksen valmistumista
 Water	Vesi
 Welcome, {}	Tervetuloa, {}
 What goes	Mitä poistuu
-What it wears in the game	Mitä sillä on päällä pelissä
+As {} gives one	Kuten {} sen antaa
 What's new	Uutta
 What's new in {}	Uutta versiossa {}
 Wheel down	Rulla alas
@@ -956,7 +1008,7 @@ Works in {}	Toimii pelissä {}
 Wrong disc	Väärä levy
 Xbox One / Series	Xbox One / Series
 Xbox portal	Xbox-portaali
-YOUR GAMES	PELISI
+Your games	Pelisi
 Yesterday {}	Eilen {}
 You can set up your portal while you wait.	Voit määrittää portaalisi odottaessasi.
 Your disc images are never touched.	Levykuviasi ei koskaan muokata.
@@ -968,7 +1020,6 @@ about {0} h {1:02} min left	noin {0} h {1:02} min jäljellä
 about {} min left	noin {} min jäljellä
 and {} more	ja {} muuta
 another game (title ID {:08X})	toinen peli (title ID {:08X})
-bottom	alaosa
 choose a folder outside the installed game	valitse kansio asennetun pelin ulkopuolelta
 couldn't copy the game: {}	pelin kopiointi ei onnistunut: {}
 couldn't open the disc image	levykuvaa ei voitu avata
@@ -991,6 +1042,8 @@ no hat	ei hattua
 nothing yet	ei vielä mitään
 only what {} reads	vain se, mitä {} lukee
 owned x{}	omistettu x{}
+owned	omistettu
+not owned	ei omistettu
 plays as {0} in {1}	nimellä {0} pelissä {1}
 plays as {}	pelataan nimellä {}
 portal	portaali
@@ -999,7 +1052,6 @@ the copy can't be read back: {}	kopiota ei voi lukea takaisin: {}
 the installed game is missing: install it again	asennettu peli puuttuu: asenna se uudelleen
 tidied	siivottu
 today	tänään
-top	yläosa
 yesterday	eilen
 {0} is missing a file: {1}	Pelistä {0} puuttuu tiedosto: {1}
 {0} {1} {2}	{0} {1} {2}
@@ -1007,7 +1059,7 @@ yesterday	eilen
 {} GB	{} Gt
 {} KB	{} kt
 {} MB	{} Mt
-{} XP · {}	{} KP · {}
+{} XP	{} KP
 {} Xbox, PlayStation and Switch pads are compatible.	{} Xbox-, PlayStation- ja Switch-ohjaimet ovat yhteensopivia.
 {} accepts this portal.	{} hyväksyy tämän portaalin.
 {} already plays from its copied game data	{} pelaa jo kopioiduista pelitiedoistaan
@@ -1026,10 +1078,10 @@ yesterday	eilen
 {} figures moved to the trash	{} hahmoa siirretty roskakoriin
 {} files	{} tiedostoa
 {} freed.	{} vapautui.
-{} gamepads connected.	{} peliohjainta kytkettynä.
+{} gamepads connected: {}.	{} peliohjainta yhdistetty: {}.
 {} gold	{} kultaa
 {} h {:02} min	{} h {:02} min
-{} has no {} for this computer	{}: ei ole {} tälle tietokoneelle
+{} has no {} for this device	{}: ei ole {} tälle laitteelle
 {} is a disc image: it stays.	{} on levykuva: se pysyy.
 {} is a link: it stays.	{} on linkki: se pysyy.
 {} is busy: try again when it is done	{} on varattu: yritä uudelleen, kun se on valmis
@@ -1043,26 +1095,24 @@ yesterday	eilen
 {} keep no level or gold.	{} ei säilytä tasoa eikä kultaa.
 {} min	{} min
 {} of {}	{} / {}
-{} of {} unlocked · {} of {} G	{} / {} avattu · {} / {} G
 {} points outside its GitHub release, so it wasn't installed	{} osoittaa GitHub-julkaisun ulkopuolelle, joten sitä ei asennettu
 {} rejects this portal: {}.	{} hylkää tämän portaalin: {}.
 {} settings	Asetukset: {}
 {} stopped unexpectedly (exit code {}).\n\nPress Report to save a report file with the log and where the game stopped.	{} pysähtyi odottamatta (poistumiskoodi {}).\n\nTallenna raporttitiedosto lokeineen ja pysähtymiskohtineen painamalla Raportoi.
-{} to level {}	{} tasolle {}
+{} XP to level {}	{} KP tasolle {}
 {} warns about this portal: {}.	{} varoittaa tästä portaalista: {}.
 {} x {} for the 3D scene	{} x {} 3D-kuvalle
 {} · Evolved	{} · Kehittynyt
 {} · empty	{} · tyhjä
 {} · type {} · variant {:04X}	{} · tyyppi {} · variantti {:04X}
 {} · {}	{} · {}
-{} · {} played	{} · pelattu {}
-{} · {} · {} upgrades	{} · {} · päivityksiä {}
+last played in {}: {}	viimeksi pelattu pelissä {}: {}
+never played in a game	ei vielä pelattu missään pelissä
 {} · {} · ~{} min	{} · {} · ~{} min
 {} · ~{} min	{} · ~{} min
 {}%	{} %
 {}'s Toy Box, saves and keys go to the profiles' trash.	Profiilin {} Toy Box, tallennukset ja näppäimet siirtyvät profiilien roskakoriin.
 {}: game data copied	{}: pelitiedot kopioitu
-{}: pick the new {}	{}: valitse uusi {}
 {}: {} ({} of {})	{}: {} ({} / {})
 {}: {} freed	{}: {} vapautui
 {}: {} taken off	{}: {} otettu pois
@@ -1075,10 +1125,17 @@ Item	Esine
 P{}	P{}
 Unreadable	Ei luettavissa
 Ready to create	Valmis luotavaksi
-Virtual	Virtuaali
+Signature	Allekirjoitus
+factory	tehtaan
+none (a real game would refuse it)	ei ole (oikea peli hylkäisi sen)
 Shield {}	Kilpi {}
 Weapon {}	Ase {}
 Level {} ({})	Taso {} ({})
+Giant	Giant
+Trap Master	Ansamestari
+SuperCharger	SuperCharger
+Sensei	Sensei
+Mini	Mini
 {} figure	{} hahmo
 {} figures	{} hahmoa
 Knight	Ritari
@@ -1106,7 +1163,6 @@ Real figure · on the portal	Oikea hahmo · portaalissa
 Start a game first	Käynnistä ensin peli
 The Toy Box in its own window, to keep beside the game	Toy Box omassa ikkunassaan, pelin vieressä
 The other seats: in the Toy Box window	Muut paikat: Toy Box -ikkunassa
-The Toy Box window opens each time you play	Toy Box -ikkuna avautuu aina kun pelaat
 The game cannot read this figure there	Peli ei voi lukea tätä hahmoa siinä
 The game did not find this figure	Peli ei löytänyt tätä hahmoa
 The game has no virtual portal now	Pelillä ei ole nyt virtuaaliportaalia
@@ -1192,9 +1248,6 @@ The disc image of {} is damaged	Pelin {} levykuva on vioittunut
 Reset to defaults	Palauta oletukset
 Hold to reset every key of this game.	Pidä pohjassa nollataksesi tämän pelin kaikki näppäimet.
 Hold to reset every button of this game.	Pidä pohjassa nollataksesi tämän pelin kaikki painikkeet.
-Use the global setting	Käytä yleistä asetusta
-Use the default	Käytä oletusta
-Dimmed values follow Launcher settings.	Himmennetyt arvot seuraavat Launcher-asetuksia.
 Games use these unless their own settings change them.	Pelit käyttävät näitä, elleivät niiden omat asetukset muuta niitä.
 Buttons	Painikkeet
 Stats / Info	Tilastot / Tiedot
@@ -1203,9 +1256,9 @@ Stats / Info	Tilastot / Tiedot
 Swap wheel	Vaihtopyörä
 Game menu	Pelivalikko
 Hold to open the swap wheel.	Avaa vaihtopyörä pitämällä painettuna.
-Press a button (Escape cancels).	Paina painiketta (Escape peruu).
-Press two buttons in order (Escape cancels).	Paina kahta painiketta järjestyksessä (Escape peruu).
-Press the second button (Escape cancels).	Paina toista painiketta (Escape peruu).
+Press a button, or wait to cancel.	Paina painiketta tai peru odottamalla.
+Press two buttons in order, or wait to cancel.	Paina kahta painiketta järjestyksessä tai peru odottamalla.
+Press the second button, or wait to cancel.	Paina toista painiketta tai peru odottamalla.
 This button is used by another action	Toinen toiminto käyttää tätä painiketta
 Hold to reset the controller buttons for all games.	Palauta kaikkien pelien ohjainpainikkeet pitämällä painettuna.
 Toy Box in the game: {}, or {} on a controller.	Toy Box pelissä: {} tai {} ohjaimella.
@@ -1251,3 +1304,346 @@ Swap players?	Vaihdetaanko pelaajat?
 Swap	Vaihda
 {} goes on {}, and {} on {}.	{} menee paikalle {} ja {} paikalle {}.
 Players swapped	Pelaajat vaihdettu
+
+# Online
+Couldn't read your picture; choose it again in your profile.	Kuvaasi ei voitu lukea; valitse se uudelleen profiilissasi.
+Couldn't read your saves; check that their folder is accessible.	Tallennuksiasi ei voitu lukea; tarkista, että niiden kansioon on pääsy.
+Couldn't restore the session's saves or figures; check the data folder and restart.	Pelin tallennuksia tai hahmoja ei voitu palauttaa; tarkista datakansio ja käynnistä uudelleen.
+Couldn't start the online game; check your game installation and try again.	Verkkopeliä ei voitu käynnistää; tarkista pelin asennus ja yritä uudelleen.
+Host	Isännöi
+Join	Liity
+Leave	Poistu
+Online	Verkossa
+Online room	Verkkohuone
+Online with {}	Verkossa pelaajan {} kanssa
+Online · {}	Verkossa · {}
+A player couldn't join: {}	Pelaaja ei voinut liittyä: {}
+Both choose the same game, then try again.	Valitkaa molemmat sama peli ja yrittäkää uudelleen.
+Both update the launcher in Settings, then try again.	Päivittäkää molemmat käynnistysohjelma Asetuksissa ja yrittäkää uudelleen.
+Change it only if another program uses it.	Vaihda se vain, jos toinen ohjelma käyttää sitä.
+Check that you both have the same game, disc and launcher.	Tarkistakaa, että teillä molemmilla on sama peli, levy ja käynnistysohjelma.
+Check that your friend's room is open: they pressed HOST A ROOM.	Tarkista, että ystäväsi huone on auki: hän on painanut ISÄNNÖI HUONETTA.
+Choose figures	Valitse hahmot
+Choose your figures and press I'm ready. Your friend starts the game.	Valitse hahmosi ja paina "Olen valmis". Ystäväsi aloittaa pelin.
+Connection	Yhteys
+{} ms round trip · input delay 1 frame	{} ms edestakainen viive · syöteviive 1 ruutu
+{} ms round trip · input delay {} frames	{} ms edestakainen viive · syöteviive {} ruutua
+Cross-platform sessions	Pelit eri järjestelmien välillä
+Details for your router	Reitittimen tiedot
+Everyone is ready: press Start.	Kaikki ovat valmiita: paina Aloita.
+Everyone is ready: the host starts.	Kaikki ovat valmiita: isäntä aloittaa.
+Get ready	Valmistaudu
+Get ready and start	Valmistaudu ja aloita
+Go to the game's page	Siirry pelin sivulle
+Player 1 · Host	Pelaaja 1 · Isäntä
+Player 2 · Guest	Pelaaja 2 · Vieras
+HOST A ROOM	ISÄNNÖI HUONETTA
+Hide	Piilota
+How PLAY starts the game	Miten PELAA aloittaa pelin
+How it works	Näin se toimii
+How to fix it	Näin korjaat ongelman
+I'm ready	Olen valmis
+Invite your friend	Kutsu ystäväsi
+JOIN A ROOM	LIITY HUONEESEEN
+Lets friends outside your home in. Most routers allow it.	Päästää kodin ulkopuolella olevat ystävät sisään. Useimmat reitittimet sallivat sen.
+No figures on the portal yet	Portaalissa ei ole vielä hahmoja
+Not in the same home? Their router may block it: their room shows them how to fix it.	Ette ole samassa kodissa? Ystäväsi reititin voi estää yhteyden: hänen huoneensa kertoo, miten ongelman voi korjata.
+Not ready	Ei valmis
+On the game's page, in place of PLAY.	Pelin sivulla PELAA-painikkeen tilalla.
+On your portal	Portaalissasi
+On their portal	Toisen portaalissa
+Online play needs the same edition of the disc on both devices, for example both USA.	Verkkopeli vaatii saman levyversion molemmilla laitteilla, esimerkiksi molemmilla USA.
+Open my router automatically	Avaa reitittimeni automaattisesti
+Open my router automatically asks your router with UPnP or NAT-PMP.	"Avaa reitittimeni automaattisesti" lähettää reitittimellesi pyynnön UPnP- tai NAT-PMP-protokollalla.
+Open or join a room again to play.	Avaa huone tai liity huoneeseen uudelleen pelataksesi.
+Open the Online tab	Avaa Verkossa-välilehti
+Paste it below	Liitä se alle
+Play with a friend on another system. Not tested yet: both must turn it on.	Pelaa ystävän kanssa eri järjestelmällä. Ei vielä testattu: molempien on otettava tämä käyttöön.
+Play with a friend over the internet, each on your own device.	Pelaa ystävän kanssa internetin kautta, kumpikin omalla laitteellaan.
+Playing between systems isn't tested yet. To try it, both turn on Cross-platform sessions in the game's Online tab.	Pelejä eri järjestelmien välillä ei ole vielä testattu. Kokeillaksenne ottakaa molemmat "Pelit eri järjestelmien välillä" käyttöön pelin Verkossa-välilehdellä.
+Press HOST A ROOM	Paina ISÄNNÖI HUONETTA
+Press I'm ready when your figures are set.	Paina "Olen valmis", kun hahmosi ovat paikoillaan.
+Press JOIN A ROOM	Paina LIITY HUONEESEEN
+Sending your save to {}...	Lähetetään tallennustasi pelaajalle {}...
+Show	Näytä
+Solo	Yksin
+Someone else is already in it: a room is for two players.	Huoneessa on jo joku muu: huone on kahdelle pelaajalle.
+Something needs fixing	Jokin on korjattava
+The connection failed	Yhteys epäonnistui
+The connection was lost	Yhteys katkesi
+The one with the older version updates the game on its page, then you try again.	Vanhemman version käyttäjä päivittää pelin sen sivulla, sitten yritätte uudelleen.
+The room couldn't open	Huonetta ei voitu avata
+The room is closed	Huone on suljettu
+This port is already in use	Tämä portti on jo käytössä
+This room is full	Tämä huone on täynnä
+Try again	Yritä uudelleen
+Try again. If it keeps failing, both restart the launcher.	Yrittäkää uudelleen. Jos se ei vieläkään onnistu, käynnistäkää molemmat käynnistysohjelma uudelleen.
+Waiting for player 2	Odotetaan pelaajaa 2
+Waiting for player 2 to join.	Odotetaan pelaajan 2 liittymistä.
+Waiting for {} to be ready.	Odotetaan, että {} on valmis.
+The connection with {} is very slow right now.	Yhteys pelaajaan {} on juuri nyt hyvin hidas.
+You both choose your figures and press I'm ready. Then you press Start.	Valitsette molemmat hahmonne ja painatte "Olen valmis". Sitten sinä painat Aloita.
+You both need this game with the same disc edition, and the same launcher version.	Molemmilla on oltava tämä peli samalla levyversiolla ja sama käynnistysohjelman versio.
+You chose different games	Valitsitte eri pelit
+You play on different systems	Pelaatte eri järjestelmillä
+You play on this device. To play with a friend over the internet, choose Host to open a room for them, or Join to enter theirs.	Pelaat tällä laitteella. Jos haluat pelata ystäväsi kanssa internetin kautta, valitse Isännöi avataksesi hänelle huoneen tai Liity mennäksesi hänen huoneeseensa.
+You: {}	Sinä: {}
+Your discs aren't the same edition	Levynne eivät ole samaa versiota
+Your friend joins	Ystäväsi liittyy
+Your friend left the room	Ystäväsi poistui huoneesta
+Your friend stopped answering. Check both internet connections, then try again.	Ystäväsi lakkasi vastaamasta. Tarkistakaa molemmat internetyhteydet ja yrittäkää uudelleen.
+Your friend's room	Ystäväsi huone
+Your friend's room didn't answer	Ystäväsi huone ei vastannut
+Your friend: {}	Ystäväsi: {}
+Your game versions differ	Peliversionne eroavat
+Your games don't match	Pelinne eivät täsmää
+Your launchers aren't the same version	Käynnistysohjelmienne versiot eroavat
+Your router lets friends in from anywhere.	Reitittimesi päästää ystävät sisään mistä tahansa.
+Slow	Hidas
+Port	Portti
+Start	Aloita
+The connection failed; open or join a room again.	Yhteys epäonnistui; avaa huone tai liity uudelleen.
+The other player left; open or join a room again.	Toinen pelaaja poistui; avaa huone tai liity uudelleen.
+The other player stopped answering; check your connection and reconnect.	Toinen pelaaja ei enää vastaa; tarkista yhteys ja yhdistä uudelleen.
+This port is busy; choose another port.	Portti on käytössä; valitse toinen portti.
+This room is full; ask the host to open another room.	Huone on täynnä; pyydä isäntää avaamaan toinen huone.
+You chose different games; choose the same game.	Valitsitte eri pelit; valitkaa sama peli.
+Your disc editions differ; use the same disc edition.	Levyjenne versiot eroavat; käyttäkää samaa levyversiota.
+Your game versions differ; update both games.	Peliversionne eroavat; päivittäkää molemmat pelit.
+Your games don't match; check both games and launchers.	Pelinne eivät täsmää; tarkistakaa molemmat pelit ja käynnistysohjelmat.
+Your launcher versions differ; update both launchers.	Käynnistysohjelmienne versiot eroavat; päivittäkää molemmat.
+Your room	Huoneesi
+Your rooms aren't compatible; update both launchers.	Huoneenne eivät ole yhteensopivia; päivittäkää molemmat käynnistysohjelmat.
+Your saves exceed 64 MB; remove unused saves first.	Tallennuksesi ylittävät 64 Mt; poista ensin tarpeettomat tallennukset.
+Your saves hold more than 256 files; remove unused saves first.	Tallennuksissasi on yli 256 tiedostoa; poista ensin tarpeettomat tallennukset.
+Your systems differ; both players must allow cross-platform sessions.	Järjestelmänne eroavat; molempien on sallittava pelit eri järjestelmien välillä.
+Your game: {} FPS	Pelisi: {} FPS
+Your game: {} FPS · text and voices in {}	Pelisi: {} FPS · tekstit ja äänet: {}
+Your game: {} FPS · text in {}, voices in {}	Pelisi: {} FPS · tekstit: {}, äänet: {}
+This port isn't valid; choose a number from 1 to 65535.	Portti ei kelpaa; valitse luku väliltä 1–65535.
+The games lost sync; reopen the room and try again	Pelit eivät enää ole samassa tahdissa; avaa huone uudelleen ja yritä taas
+Your frame rates differ; choose the same frame rate	Kuvataajuutenne eroavat; valitkaa sama kuvataajuus
+The portal figures didn't match; choose your figures again in Collection	Portaalin hahmot eivät täsmää; valitse hahmosi uudelleen Kokoelmasta
+The online session ended unexpectedly; reopen the room and try again	Verkkopeli päättyi odottamatta; avaa huone uudelleen ja yritä taas
+Another program uses it. Choose another port in the Online tab, for example 47641, and send your friend the new room code.	Toinen ohjelma käyttää sitä. Valitse Online-välilehdeltä toinen portti, esimerkiksi 47641, ja lähetä ystävällesi uusi huonekoodi.
+Their room code may have changed: ask them to copy it again.	Huonekoodi on ehkä vaihtunut: pyydä ystävääsi kopioimaan se uudelleen.
+Get the room code	Hae huonekoodi
+Getting your room code...	Haetaan huonekoodia...
+Paste your friend's room code first.	Liitä ensin ystäväsi huonekoodi.
+Room code	Huonekoodi
+Paste	Liitä
+New code	Uusi koodi
+Room code copied. Paste it in a message to your friend.	Huonekoodi kopioitu. Liitä se viestiin ystävällesi.
+Send your friend this room code:	Lähetä ystävällesi tämä huonekoodi:
+The host didn't answer; check the room code and ask them to open the room.	Isäntä ei vastannut; tarkista huonekoodi ja pyydä häntä avaamaan huone.
+They choose Join in this tab, paste your room code, then press JOIN A ROOM.	Hän valitsee tällä välilehdellä Liity, liittää huonekoodisi ja painaa LIITY HUONEESEEN.
+This room code isn't right	Huonekoodi ei ole oikein
+This room code isn't valid; ask your friend to copy it again.	Huonekoodi ei kelpaa; pyydä ystävääsi kopioimaan se uudelleen.
+Your internet provider shares your address with other homes, so a friend elsewhere can't reach you this way.	Internetliittymäsi tarjoaja jakaa osoitteesi muiden kotien kanssa, joten muualla oleva ystävä ei tavoita sinua näin.
+Your router didn't let your friend in by itself, so a friend elsewhere can't join over the internet yet.	Reititin ei päästänyt ystävääsi sisään itsestään, joten muualla oleva ystävä ei voi vielä liittyä internetin kautta.
+Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 too.	Reititin ei auennut, joten tämä koodi käyttää IPv6:ta. Se toimii, jos myös ystäväsi internetissä on IPv6.
+Your router isn't opened automatically: to join over the internet, a friend elsewhere needs the port opened.	Reititintä ei avata automaattisesti: muualla oleva ystävä tarvitsee avatun portin liittyäkseen internetin kautta.
+{} (you)	{} (sinä)
+A room code is needed	Tarvitset huonekoodin
+An address alone can't open a room any more: ask your friend for the room code.	Pelkkä osoite ei enää avaa huonetta: pyydä ystävältäsi huonekoodi.
+Copy the whole room code from your friend's room: letters and digits in groups of four.	Kopioi ystäväsi huoneen koko koodi: kirjaimia ja numeroita neljän ryhmissä.
+In the room, copy your room code and send it to them by message.	Kopioi huonekoodi huoneessa ja lähetä se ystävällesi viestillä.
+Paste the whole code in Room code.	Liitä koko koodi Huonekoodi-kenttään.
+The whole code your friend sent you.	Ystäväsi lähettämä koko koodi.
+This room code is wrong or old: ask your friend to copy it again.	Tämä huonekoodi on väärä tai vanha: pyydä ystävääsi kopioimaan se uudelleen.
+Wrong room code	Väärä huonekoodi
+Your friend opens a room and sends you its code.	Ystäväsi avaa huoneen ja lähettää sinulle sen koodin.
+Your game stopped during the session. Play together again from where you saved.	Pelisi pysähtyi istunnon aikana. Pelatkaa taas yhdessä viimeisimmästä tallennuksesta.
+{}'s device played this game at about {} FPS: the session will go at that pace.	Pelaajan {} laite pyöritti peliä noin {} FPS:n nopeudella: istunto etenee sillä tahdilla.
+This connection is very slow: the game will be slow to answer your buttons.	Tämä yhteys on hyvin hidas: peli vastaa painikkeisiisi hitaasti.
+Your device played this game at about {} FPS: the session will go at that pace.	Laitteesi pyöritti peliä noin {} FPS:n nopeudella: istunto etenee sillä tahdilla.
+Perfect	Täydellinen
+Playable	Pelattava
+Very slow	Hyvin hidas
+Testing the connection with your friend...	Testataan yhteyttä ystävääsi...
+The round trip varies by {} ms: the input delay grows to absorb it.	Vasteaika vaihtelee {} ms: ohjausviive kasvaa tasoittaakseen sen.
+
+If your router refuses, open (forward) port {} for UDP to this device in your router's settings.	Jos reititin kieltäytyy, avaa (ohjaa) portti {} UDP-liikenteelle tähän laitteeseen reitittimen asetuksissa.
+Open port {} (UDP) to this device in your router's settings: search the web for your router's name and "port forwarding".	Avaa portti {} (UDP) tähän laitteeseen reitittimen asetuksista: hae verkosta reitittimesi nimeä ja "port forwarding".
+The room uses port {}, for UDP.	Huone käyttää porttia {} UDP-liikenteelle.
+Trying to reach your friend's room...	Yritetään yhdistää ystäväsi huoneeseen...
+
+from your home	kodistasi
+over the internet	internetin kautta
+over Radmin VPN	Radmin VPNin kautta
+over Hamachi	Hamachin kautta
+over Tailscale	Tailscalen kautta
+over ZeroTier	ZeroTierin kautta
+over a virtual network	virtuaaliverkon kautta
+{} or {}	{} tai {}
+{}, {}	{}, {}
+Your friend can join {}.	Ystäväsi voi liittyä {}.
+A shared virtual network is added to your room code automatically.	Yhteinen virtuaaliverkko lisätään huonekoodiin automaattisesti.
+The room code holds your addresses. Share it only with your friend.	Huonekoodi sisältää osoitteesi. Jaa se vain ystäväsi kanssa.
+One room code works at home, over the internet or on your shared virtual network.	Yksi huonekoodi toimii kotona, internetissä tai yhteisessä virtuaaliverkossanne.
+For a virtual network, both of you must join the same one.	Virtuaaliverkkoa varten teidän molempien on liityttävä samaan verkkoon.
+The room code changed: copy it again.	Huonekoodi muuttui: kopioi se uudelleen.
+No open port? Both of you can join one virtual network (Radmin VPN, ZeroTier or Tailscale): this code then holds it by itself.	Ei avointa porttia? Voitte molemmat liittyä samaan virtuaaliverkkoon (Radmin VPN, ZeroTier tai Tailscale): koodi sisältää sen sitten automaattisesti.
+Tunnel address	Tunnelin osoite
+A tunnel such as playit.gg gives an address and a port: enter them here and the room code holds them too.	Tunneli, kuten playit.gg, antaa osoitteen ja portin: syötä ne tähän, niin huonekoodi sisältää nekin.
+During the session, change figures in the game ({} > Toy Box).	Vaihda hahmoja istunnon aikana pelissä ({} > Toy Box).
+The room closed: choose your disc image again	Huone suljettiin: valitse levykuvasi uudelleen
+Your friend left the room.	Ystäväsi poistui huoneesta.
+
+# Persistent room and figure picker.
+Room · {}	Huone · {}
+Starting the session...	Aloitetaan istuntoa…
+Connecting...	Yhdistetään…
+Waiting for a friend	Odotetaan ystävää
+Both players are ready	Molemmat pelaajat ovat valmiina
+{} is ready	{} on valmis
+{} is here, not ready yet	{} on täällä, ei vielä valmis
+{} joined the room	{} liittyi huoneeseen
+{} left the room	{} poistui huoneesta
+The host started the session	Isäntä aloitti istunnon
+Leave the room?	Poistutaanko huoneesta?
+Your friend will be disconnected.	Ystäväsi yhteys katkaistaan.
+Your room will close.	Huoneesi suljetaan.
+Stay	Jää
+No figures for this game in your collection.	Kokoelmassasi ei ole hahmoja tähän peliin.
+Couldn't change the portal figures. Try again.	Portaalin hahmoja ei voitu vaihtaa. Yritä uudelleen.
+Couldn't read a figure; choose your figures again in the room.	Hahmoa ei voitu lukea; valitse hahmosi uudelleen huoneessa.
+
+# Wii discs
+Choose a Wii disc image (.rvz).	Valitse Wii-levykuva (.rvz).
+another game	toinen peli
+This disc edition isn't supported yet. Choose another edition.	Tätä versiota ei vielä tueta. Valitse toinen versio.
+Your own copy, as an .rvz	Oma kopiosi .rvz-muodossa
+Wii disc image (.rvz)	Wii-levykuva (.rvz)
+Xbox 360 disc image (.iso)	Xbox 360 -levykuva (.iso)
+Or drop your .rvz on this window. It stays on this device.	Tai pudota .rvz tähän ikkunaan. Se pysyy tällä laitteella.
+Search {} figure	Hae {} hahmosta
+Search {} figures	Hae {} hahmosta
+Back to the common setting	Palaa yhteiseen asetukseen
+A dot marks what was changed for this game.	Piste merkitsee tätä peliä varten muutetut asetukset.
+Sound and language	Ääni ja kieli
+Repair or uninstall	Korjaa tai poista asennus
+Get started	Aloita
+Choose a disc	Valitse levy
+1. Choose a disc   2. Install   3. Play	1. Valitse levy   2. Asenna   3. Pelaa
+Save the report	Tallenna raportti
+Open GitHub	Avaa GitHub
+Anonymous: your names are removed.	Nimetön: nimesi poistetaan.
+Attach the saved report to the issue.	Liitä tallennettu raportti issueen.
+See what the report contains	Katso, mitä raportti sisältää
+General	Yleiset
+Help	Ohje
+Keys for all games	Kaikkien pelien näppäimet
+Toy Box shortcuts	Toy Boxin pikanäppäimet
+Manage profiles...	Hallitse profiileja...
+Folder	Kansio
+Caches	Välimuistit
+Saves and data	Tallennukset ja tiedot
+Frees {}.	Vapauttaa {}.
+Fits {}	Sopii paikalle: {}
+Use the default	Käytä oletusta
+That file is not a disc the launcher can use	Tiedosto ei ole levy, jota launcher voi käyttää
+
+# Collection: select mode (several figures reset or deleted at once)
+Pick several figures to reset or delete them	Valitse useita hahmoja nollattavaksi tai poistettavaksi
+Select: tick · Shift-click: tick a range	Valitse: merkitse · Vaihto-klikkaa: merkitse väli
+Done	Valmis
+Tick	Merkitse
+Picked: {} ({} hidden)	Valittu: {} ({} piilossa)
+Picked: {}	Valittu: {}
+Select all	Valitse kaikki
+Reset {} figures to new? Level, gold and upgrades are lost.	Nollataanko {} hahmoa uudeksi? Taso, kulta ja päivitykset menetetään.
+Move {} figures to the trash? They stay there for 30 days.	Siirretäänkö {} hahmoa roskakoriin? Ne säilyvät siellä 30 päivää.
+One is on the portal for the next start: its spot empties.	Yksi on portaalilla seuraavassa käynnistyksessä: sen paikka tyhjenee.
+{} are on the portal for the next start: their spots empty.	{} on portaalilla seuraavassa käynnistyksessä: niiden paikat tyhjenevät.
+Reset to new: {}	Nollattu uudeksi: {}
+Moved to the trash: {}	Siirretty roskakoriin: {}
+skipped, in use: {}	ohitettu, käytössä: {}
+skipped, nothing to reset: {}	ohitettu, ei nollattavaa: {}
+Couldn't change {} of them: {}	{} ei voitu muuttaa: {}
+Soul Gem	Sielukivi
+Shield	Kilpi
+Weapon	Ase
+Remove the key	Poista näppäin
+
+# Saves: export and import (a game's Saves section, the Profiles dialog)
+Quit the game first	Sulje peli ensin
+Couldn't export the saves	Tallennuksia ei voitu viedä
+No saves to export yet	Ei vielä vietäviä tallennuksia
+Couldn't read the file	Tiedostoa ei voitu lukea
+This saves file is too big	Tämä tallennustiedosto on liian suuri
+This isn't a saves file	Tämä ei ole tallennustiedosto
+This file comes from a newer launcher: update Arkeyan Launcher first	Tämä tiedosto on uudemmasta launcherista: päivitä ensin Arkeyan Launcher
+Couldn't unpack the saves	Tallennuksia ei voitu purkaa
+This file has no saves of {}	Tiedostossa ei ole pelin {} tallennuksia
+Quit {} before importing saves	Sulje {} ennen tallennusten tuontia
+Couldn't import the saves of {}: {}	Pelin {} tallennuksia ei voitu tuoda: {}
+Hold to import; your current saves are kept first.	Pidä pohjassa tuodaksesi; nykyiset tallennuksesi säilytetään ensin.
+Export...	Vie...
+Import...	Tuo...
+{} saves	{} tallennukset
+Saves file	Tallennustiedosto
+Export the saves	Vie tallennukset
+Import saves	Tuo tallennuksia
+Saves exported	Tallennukset viety
+Saves imported from another profile: if a game doesn't open them, restore the latest backup	Tallennukset tuotu toisesta profiilista: jos peli ei avaa niitä, palauta uusin varmuuskopio
+Saves imported	Tallennukset tuotu
+Saves imported: {}	Tallennukset tuotu: {}
+All saves	Kaikki tallennukset
+Every game's saves of {}.	Kaikkien pelien tallennukset: {}.
+Touch buttons	Kosketuspainikkeet
+To play without a controller. They hide when a controller is used.	Pelaamiseen ilman ohjainta. Ne piiloutuvat, kun ohjainta käytetään.
+Show on screen	Näytä ruudulla
+Size	Koko
+Opacity	Peittävyys
+Stick	Sauva
+Floating: it appears where your thumb lands.	Kelluva: ilmestyy siihen, mihin peukalo osuu.
+Floating	Kelluva
+Fixed	Kiinteä
+Choose your .iso.	Valitse .iso-tiedostosi.
+Choose your .iso. It stays on this device.	Valitse .iso-tiedostosi. Se pysyy tällä laitteella.
+Choose your .rvz. It stays on this device.	Valitse .rvz-tiedostosi. Se pysyy tällä laitteella.
+No figures yet. Add one to start.	Ei vielä hahmoja. Lisää yksi aloittaaksesi.
+Select: tick	Valitse: merkitse
+game menu	pelivalikko
+# Cheats (the Game tab)
+Cheats	Huijaukset
+Extras	Lisät
+Tweaks	Säädöt
+No cheats for this game yet	Tähän peliin ei ole vielä huijauksia
+Infinite gold	Loputon kulta
+Invincible	Haavoittumaton
+Every level open	Kaikki tasot auki
+Every gate open	Kaikki portit auki
+Only while it is on. Your save is untouched.	Vain kun se on päällä. Tallennuksesi ei muutu.
+Blank crystal	Tyhjä kristalli
+Make its creation in Advanced first	Tee ensin sen luomus kohdassa Lisäasetukset
+Creation's name	Luomuksen nimi
+Up to 31 letters, as the game writes it	Enintään 31 kirjainta, kuten peli sen kirjoittaa
+Advanced	Lisäasetukset
+Class	Luokka
+A real crystal keeps its element	Oikea kristalli pitää elementtinsä
+Stats	Tilastot
+Elemental attack	Elementtihyökkäys
+Primary attack	Päähyökkäys
+Specialist attack	Erikoishyökkäys
+Upgrade {}	Päivitys {}
+Put a figure on your portal	Aseta hahmo portaalillesi
+It shows here, ready to edit	Se näkyy tässä valmiina muokattavaksi
+Can't read this figure	Tätä hahmoa ei voi lukea
+Lift it, then put it back	Nosta se pois ja aseta takaisin
+Choose which progress to keep	Valitse, mikä edistyminen säilytetään
+The figure was lifted off the portal	Hahmo nostettiin pois portaalilta
+Saved here, but not to the toy: keep it on the portal, then save again	Tallennettu tänne, mutta ei hahmoon: pidä se portaalilla ja tallenna uudelleen
+Saving to the toy...	Tallennetaan hahmoon...
+Saved to the toy	Tallennettu hahmoon
+{} was played on the toy and here since they were last together. Which progress do you keep? The other one is backed up first.	Hahmolla {} on pelattu sekä hahmossa että täällä viime synkronoinnin jälkeen. Kumman edistymisen säilytät? Toisesta tehdään ensin varmuuskopio.
+This figure	Tämä hahmo
+Which progress do you keep?	Kumman edistymisen säilytät?
+The toy's	Hahmon
+This copy's	Kopion
+Couldn't update the copy: 	Kopiota ei voitu päivittää: 
+Save writes to the toy too: keep it on the portal until it says Saved.	Tallennus kirjoittaa myös hahmoon: pidä se portaalilla, kunnes näkyy "Tallennettu hahmoon".
+Check	Tarkista
+{} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	Hahmoa {} on pelattu lelulla ja täällä sen jälkeen, kun ne olivat viimeksi yhdessä. Valitse kummankin puolikkaan edistyminen; toisesta tehdään ensin varmuuskopio.
+Keep	Säilytä

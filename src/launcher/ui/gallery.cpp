@@ -1,5 +1,5 @@
-// The component gallery (SKY_LAUNCHER_TEST_GALLERY=1 with SKY_LAUNCHER_SHOTS): every component of components/ in every
-// state, one page per family, at 1x and 2x, in the language of the run (SKY_LAUNCHER_LANGUAGE). It is the components'
+// The component gallery (ARKEYAN_LAUNCHER_TEST_GALLERY=1 with ARKEYAN_LAUNCHER_SHOTS): every component of components/ in every
+// state, one page per family, at 1x and 2x, in the language of the run (ARKEYAN_LAUNCHER_LANGUAGE). It is the components'
 // visual test and the designer's review sheet (docs/launcher_ui.md, "Gallery"). The sample labels are the launcher's own
 // translated strings; the captions naming components and states are for developers and stay in English.
 #include "launcher/ui/launcher_app.h"
@@ -28,6 +28,7 @@ namespace launcher_ui
             { "modal-danger", "Modal: danger" },
             { "menu-tooltip", "Menu, tooltip" },
             { "select-open", "Select, open" },
+            { "disclosure", "Disclosure, beside select and menu" },
             { "game-stopped", "The game stopped unexpectedly" },
         };
         constexpr int PageCount = int(std::size(Pages));
@@ -103,8 +104,7 @@ namespace launcher_ui
     void App::DrawGallery()
     {
         const ImVec2 size = ImGui::GetIO().DisplaySize;
-        ImGui::GetBackgroundDrawList()->AddRectFilledMultiColor(
-            ImVec2(0, 0), size, Rgb(PageTop), Rgb(PageTop), Rgb(PageBottom), Rgb(PageBottom));
+        ImGui::GetBackgroundDrawList()->AddRectFilled(ImVec2(0, 0), size, Rgb(PageFill));
         ImGui::SetNextWindowPos(ImVec2(0, 0));
         ImGui::SetNextWindowSize(size);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(ui::space::XL, ui::space::L));
@@ -266,17 +266,37 @@ namespace launcher_ui
                     options.progress = c.progress;
                     options.indeterminate = c.indeterminate;
                     options.style = &StyleOf(Games[g]);
-                    options.separated = true;
                     options.icon = std::string_view(c.label) == "INSTALL"  ? ui::Icon::Download
                                    : std::string_view(c.label) == "UPDATE" ? ui::Icon::Update
                                                                            : ui::Icon::Play; // the game page's
                     const unsigned accent = ui::Ctx().accent;
-                    ui::Ctx().accent = StyleOf(Games[g]).glow; // the focus ring in the game's colour, as on its page
+                    ui::Ctx().accent = StyleOf(Games[g]).fill; // the focus ring in the game's colour, as on its page
                     ui::PreviewState(c.state);
                     ui::MainAction(options);
                     ui::Ctx().accent = accent;
                     ImGui::PopID();
                 }
+            if (page == 2)
+            {
+                // Over a game's painting (here its night sky), at its top right: its music and its achievements, the
+                // music's menu open, as the game page has them.
+                const ImVec2 sky(origin.x, origin.y + rowH * 3),
+                    skyEnd(sky.x + 2 * cellW - ui::space::XL, sky.y + 4 * ui::height::Large);
+                ImGui::GetWindowDrawList()->AddRectFilledMultiColor(
+                    sky, skyEnd, Rgb(SkyTop), Rgb(SkyTop), Rgb(SkyBottom), Rgb(SkyBottom));
+                const float top = sky.y + ui::space::L, right = skyEnd.x - ui::space::L;
+                const ui::ButtonOptions progress = { .icon = ui::Icon::Trophy, .overArt = true };
+                const char* count = "12 / 40##galleryprogress";
+                const float countW = ui::ButtonWidth(count, progress);
+                ImGui::SetCursorScreenPos(ImVec2(right - countW, top));
+                ui::Button(count, progress);
+                ImGui::SetCursorScreenPos(ImVec2(right - countW - ui::space::XS - ui::height::Normal, top));
+                ui::IconButton("##gallerymusic", ui::Icon::Sound, Tr("Game music"),
+                    { .kind = ui::ButtonKind::Secondary, .overArt = true, .square = true });
+                if (!ImGui::IsPopupOpen("##gallerymusicmenu"))
+                    ui::OpenMenu("##gallerymusicmenu", { .alignRight = true });
+                DrawGameMusicMenu("##gallerymusicmenu");
+            }
             ImGui::SetCursorScreenPos(ImVec2(origin.x, origin.y + rowH * 4));
             ImGui::Dummy(ImVec2(0, 0));
             break;
@@ -415,13 +435,15 @@ namespace launcher_ui
             grid.End(2);
 
             // Cards side by side: a tile, a page's panel, an inset area; list rows and a section header inside.
-            const float cardW = (ImGui::GetContentRegionAvail().x - 2 * ui::space::L) / 3, cardH = 360;
+            const float cardW = (ImGui::GetContentRegionAvail().x - 2 * ui::space::L) / 3, cardH = 420;
             ImVec2 row = ImGui::GetCursorScreenPos();
             ui::CardOptions tile;
             ui::BeginCard("##tile", ImVec2(cardW, cardH), tile);
             Caption("Card (tile): ListRow states");
             ui::ListRowOptions plain;
+            plain.dot = ui::color::Success;
             ui::ListRow(Tr("Language"), plain);
+            plain.dot = 0;
             ui::PreviewState({ .hovered = true });
             ui::ListRow(Tr("Video"), plain);
             ui::PreviewState({ .focused = true });
@@ -458,6 +480,18 @@ namespace launcher_ui
                     ImVec2(at.x + size.x / 2, at.y + size.y / 2), size.y / 2, ui::Col(ui::color::AccentFill));
             };
             ui::ListRow(GameName("giants", GameNameForm::Short), picture);
+            // `progress`: an install running, as a game's row in the sidebar shows it.
+            ui::ListRowOptions installing;
+            const std::string updating = std::string(Tr("Updating")) + " " + ui::FormatPercent(0.92f);
+            installing.subtitle = updating.c_str();
+            installing.selected = true;
+            installing.progress = 0.92f;
+            installing.progressColor = StyleOf("trapteam").fill;
+            installing.imageWidth = GameLogoW; // the logo's place
+            installing.image = [](ImDrawList* draw, ImVec2 at, ImVec2 size) {
+                draw->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), ui::Col(ui::color::Dim), ui::radius::Control);
+            };
+            ui::ListRow(GameName("trapteam", GameNameForm::Short), installing);
             ui::SectionHeader(Tr("Language"), Tr("Looks for updates at each start."));
             ui::EndCard();
             ImGui::SetCursorScreenPos(ImVec2(row.x + 2 * (cardW + ui::space::L), row.y));
@@ -471,7 +505,7 @@ namespace launcher_ui
         }
         case 6: // Badges, chips, status, progress
         {
-            Caption("Badge: element colours, a rare tag, a seat, Dark");
+            Caption("Badge: element colours, a rare tag, a seat, Dark; Tag: a game coming later");
             for (unsigned element : Elements)
             {
                 ui::Badge(Tr("Water"), element);
@@ -483,6 +517,21 @@ namespace launcher_ui
             ui::Badge(seat.c_str(), Accent);
             ImGui::SameLine(0, ui::space::XS);
             ui::Badge(Tr("Dark"), 0x1A1A22);
+            ImGui::SameLine(0, ui::space::L);
+            const ImVec2 tagAt = ImGui::GetCursorScreenPos(); // centred on the badges' line
+            ImGui::SetCursorScreenPos(
+                ImVec2(tagAt.x, std::round(tagAt.y - (ui::height::Small - ui::BadgeSize(Tr("Dark")).y) / 2)));
+            ui::Tag(GameName("cloudpatrol", GameNameForm::Short), 0x7FD4FF);
+            ImGui::Dummy(ImVec2(0, ui::space::XS));
+            Caption("MarkBadge: a mark then its word on its colour's tint; two colours cut diagonally; on grey");
+            const ui::BadgeMark dot = [](ImDrawList* draw, ImVec2 at, float size, unsigned ink) {
+                draw->AddCircleFilled(ImVec2(at.x + size / 2, at.y + size / 2), size / 3, ui::Col(ink));
+            };
+            ui::MarkBadge(Tr("Legendary"), dot, { 0xF2B21B, {} });
+            ImGui::SameLine(0, ui::space::XS);
+            ui::MarkBadge(Tr("Water"), dot, { Elements[0], Elements[1] });
+            ImGui::SameLine(0, ui::space::XS);
+            ui::MarkBadge(Tr("Swapper"), dot);
             ImGui::Dummy(ImVec2(0, ui::space::XS));
 
             Caption(
@@ -622,7 +671,7 @@ namespace launcher_ui
                 if (ui::BeginModal("##gallerymodal", Tr("Report a bug"), &modal, ui::ModalSize::Medium))
                 {
                     ui::Text(ui::TextStyle::Body,
-                        Tr("Native PC ports of Skylanders. No game code or art: it comes from your disc."),
+                        Tr("Native ports of Skylanders. No game code or art: it comes from your disc."),
                         ui::color::InkSoft);
                     static bool tick = true;
                     ui::Checkbox(Tr("Fullscreen"), &tick);
@@ -682,7 +731,79 @@ namespace launcher_ui
             }
             break;
         }
-        case 12: // The crash dialog (game_stopped.cpp), as a game started here that stopped would show it
+        case 12: // Disclosure: the one fold, in each state, and the two controls that drop down instead
+        {
+            if (!ImGui::BeginTable("##folds", 2, ImGuiTableFlags_SizingStretchSame))
+                break;
+            ImGui::TableNextColumn();
+            for (int c = 0; c < 5; c++)
+            {
+                Caption(fmt::format("Closed: {}", States[c].name).c_str());
+                ImGui::PushID(c);
+                bool open = false;
+                ui::DisclosureOptions options;
+                options.disabled = States[c].disabled;
+                Preview(States[c]);
+                if (ui::BeginDisclosure("##fold", Tr("Saves"), &open, options))
+                    ui::EndDisclosure();
+                ImGui::PopID();
+            }
+            Caption("Open");
+            static bool unfolded = true, startup = true;
+            if (ui::BeginDisclosure("##open", Tr("Saves"), &unfolded))
+            {
+                ui::Toggle(Tr("Check at startup"), &startup);
+                ui::EndDisclosure();
+            }
+
+            ImGui::TableNextColumn();
+            struct FoldCase
+            {
+                const char* name;
+                bool open, summary, action, disabled;
+            };
+            const FoldCase folds[] = {
+                { "Summary", false, true, false, false },
+                { "Action", false, false, true, false },
+                { "Summary and action", false, true, true, false },
+                { "Open, summary and action", true, true, true, false },
+                { "Disabled, summary and action", false, true, true, true },
+            };
+            for (const FoldCase& fold : folds)
+            {
+                Caption(fold.name);
+                ImGui::PushID(fold.name);
+                bool open = fold.open;
+                ui::DisclosureOptions options;
+                options.summary = fold.summary ? Tr("System default") : nullptr;
+                options.action = fold.action ? Tr("Change...") : nullptr;
+                options.disabled = fold.disabled;
+                if (ui::BeginDisclosure("##fold", Tr("Disc"), &open, options))
+                {
+                    ui::Toggle(Tr("Fullscreen"), &startup);
+                    ui::EndDisclosure();
+                }
+                ImGui::PopID();
+            }
+            Caption("Not folds: a select picks one value, a menu runs a command");
+            ui::SelectOptions select;
+            select.width = 240;
+            if (ui::BeginSelect("##beside", Tr("Automatic"), select))
+                ui::EndSelect();
+            ImGui::SameLine(0, ui::space::S);
+            ui::PillOptions more;
+            more.icon = ui::Icon::More;
+            if (ui::Pill(Tr("Edit"), more))
+                ui::OpenMenu("##besidemenu");
+            if (ui::BeginMenu("##besidemenu"))
+            {
+                ui::MenuItem(Tr("Show in folder"), { ui::Icon::Folder });
+                ui::EndMenu();
+            }
+            ImGui::EndTable();
+            break;
+        }
+        case 13: // The crash dialog (game_stopped.cpp), as a game started here that stopped would show it
         {
             Caption("The game stopped unexpectedly: Report, Copy log, Close");
             if (!m_gameStopped)
@@ -691,7 +812,7 @@ namespace launcher_ui
         }
         }
         ImGui::End();
-        if (page == 12)
+        if (page == 13)
             DrawGameStopped();
         else
             m_gameStopped.reset();

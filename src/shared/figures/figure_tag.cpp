@@ -275,6 +275,8 @@ namespace figures
         return game == "ssa" ? MaxLevel : game == "giants" ? MaxLevelGiants : MaxLevelSwapForce;
     }
 
+    bool HasHeroicChallenges(const std::string& game) { return game == "ssa" || game == "giants"; }
+
     uint32_t TotalExperience(const FigureStats& stats)
     {
         return stats.experience + stats.giantsExperience + stats.swapForceExperience;
@@ -300,6 +302,73 @@ namespace figures
         }
         else
             SetTotalExperience(stats, experience);
+    }
+
+    namespace
+    {
+        // The hat slots by year: 0 the first area's (2011), 1 Giants' (2012), 2 Swap Force's (2013 and 2014), 3
+        // SuperChargers' (2015, stored minus 256).
+        constexpr uint16_t SuperChargersHatOffset = 256;
+
+        uint16_t HatInSlot(const FigureStats& stats, int slot)
+        {
+            switch (slot)
+            {
+            case 0: return stats.ssaHat;
+            case 1: return stats.giantsHat;
+            case 2: return stats.swapForceHat;
+            default: return stats.superChargersHat != 0 ? uint16_t(stats.superChargersHat + SuperChargersHatOffset) : 0;
+            }
+        }
+
+        void PutHatInSlot(FigureStats& stats, int slot, uint16_t hat)
+        {
+            switch (slot)
+            {
+            case 0: stats.ssaHat = hat; break;
+            case 1: stats.giantsHat = uint8_t(hat); break;
+            case 2: stats.swapForceHat = uint8_t(hat); break;
+            default: stats.superChargersHat = hat >= SuperChargersHatOffset ? uint8_t(hat - SuperChargersHatOffset) : 0;
+            }
+        }
+
+        int HatYearSlot(uint16_t hat) { return hat <= 45 ? 0 : hat <= 96 ? 1 : hat <= 0xFF ? 2 : 3; }
+
+        // The slots each game reads, first to last [V: runs with a figure holding a different hat in each slot,
+        // docs/runtime/host/figures.md "Hats"]. -1 ends a list.
+        const int* HatReadOrder(const std::string& game)
+        {
+            static constexpr int Ssa[] = { 0, -1 };
+            static constexpr int Giants[] = { 0, 1, -1 };
+            static constexpr int SwapForce[] = { 2, 1, 0, -1 };
+            static constexpr int TrapTeam[] = { 0, 2, 1, -1 };
+            static constexpr int Newest[] = { 3, 2, 1, 0, -1 };
+            if (game == "ssa")
+                return Ssa;
+            if (game == "giants")
+                return Giants;
+            if (game == "swapforce")
+                return SwapForce;
+            if (game == "trapteam")
+                return TrapTeam;
+            return Newest;
+        }
+    }
+
+    uint16_t HatFor(const FigureStats& stats, const std::string& game)
+    {
+        for (const int* slot = HatReadOrder(game); *slot >= 0; slot++)
+            if (uint16_t hat = HatInSlot(stats, *slot))
+                return hat;
+        return 0;
+    }
+
+    void SetHatFor(FigureStats& stats, const std::string& game, uint16_t hat)
+    {
+        for (const int* slot = HatReadOrder(game); *slot >= 0; slot++)
+            PutHatInSlot(stats, *slot, 0);
+        if (hat != 0)
+            PutHatInSlot(stats, HatYearSlot(hat), hat);
     }
 
     void SetTotalExperience(FigureStats& stats, uint32_t total)
@@ -564,7 +633,6 @@ namespace figures
         stats.upgrades = Le16(a + 0x10);
         stats.platforms = a[0x13];
         stats.ssaHat = Le16(a + 0x14);
-        stats.hat = stats.ssaHat;
         memcpy(stats.owner.data(), a + 0x18, stats.owner.size());
         for (size_t i = 0; i < 16; i++)
         {
@@ -585,10 +653,12 @@ namespace figures
             stats.extraSequence = extra[2];
             if (a[0x16] & 1)
                 stats.giantsExperience = Le16(extra + 3);
-            if (extra[5] != 0)
-                stats.hat = extra[5];
+            stats.giantsHat = extra[5];
+            stats.swapForceHat = extra[0x0C];
+            stats.superChargersHat = extra[0x0E];
             stats.swapForceExperience = Le32(extra + 8);
             stats.wowPow = extra[6] & 1;
+            stats.otherPathUpgrades = extra[6] >> 1 & 7;
         }
         return AreaState::Valid;
     }
@@ -663,10 +733,11 @@ namespace figures
         uint8_t extraA[ExtraSize], extraB[ExtraSize];
         PackExtra(plain, ExtraBlocks[0], extraA);
         PackExtra(plain, ExtraBlocks[1], extraB);
-        // A hat only Giants shows (not the first area's own) needs the extra area too.
+        // A hat of 2012 or later lives in the extra area too.
         bool writeExtra = newestExtra >= 0 || !ExtraBlank(extraA) || !ExtraBlank(extraB) ||
-                          stats.giantsExperience != 0 || (stats.hat != 0 && stats.hat != stats.ssaHat) ||
-                          stats.swapForceExperience != 0 || stats.wowPow != 0;
+                          stats.giantsExperience != 0 || stats.giantsHat != 0 || stats.swapForceHat != 0 ||
+                          stats.superChargersHat != 0 || stats.swapForceExperience != 0 || stats.wowPow != 0 ||
+                          stats.otherPathUpgrades != 0;
 
         uint8_t* a = area;
         a[0] = uint8_t(stats.experience);
@@ -717,11 +788,11 @@ namespace figures
         if (writeExtra)
         {
             Put16(extra + 3, stats.giantsExperience);
-            // The extra area's hat changes only when Giants would show another one (0 there means the first area's).
-            if (stats.hat != (extra[5] != 0 ? extra[5] : stats.ssaHat))
-                extra[5] = uint8_t(std::min<uint16_t>(stats.hat, 0xFF));
+            extra[5] = stats.giantsHat;
+            extra[0x0C] = stats.swapForceHat;
+            extra[0x0E] = stats.superChargersHat;
             Put32(extra + 8, stats.swapForceExperience);
-            extra[6] = uint8_t((extra[6] & 0xFE) | (stats.wowPow & 1));
+            extra[6] = uint8_t((extra[6] & 0xF0) | (stats.wowPow & 1) | (stats.otherPathUpgrades & 7) << 1);
             uint8_t sequence = newestExtra >= 0 ? extra[2] : stats.extraSequence;
             for (int i = 0; i < 2; i++)
             {
@@ -914,6 +985,8 @@ namespace figures
             area[1] = uint8_t(experience >> 8);
             area[2] = uint8_t(experience >> 16);
             Put16(&area[0x03], std::min(stats.gold, MaxGold));
+            area[0x10] = uint8_t(stats.upgrades & CrystalUpgradeMask);
+            area[0x11] = uint8_t((area[0x11] & 0xF0) | ((stats.upgrades & CrystalUpgradeMask) >> 8));
             Put32(&area[0x05], stats.playSeconds);
             memset(&area[0x20], 0, CrystalNameSize);
             for (size_t i = 0, n = 0; i < stats.name.size() && n < CrystalNameSize - 1; i++)
@@ -926,6 +999,56 @@ namespace figures
             if (stats.hasRecipe)
                 WriteRecipe(area, stats);
         }
+    }
+
+    static constexpr int PrimaryBase[11] = { 0, 350, 0, 300, 400, 150, 50, 450, 250, 200, 100 };
+    static constexpr int TertiaryBase[11] = { 0, 0, 24, 20, 44, 8, 40, 32, 4, 12, 28 };
+
+    CrystalParamRange CrystalParamValues(size_t param, int battleClass)
+    {
+        const CrystalParam& p = CrystalParams()[param];
+        const int none = int((1u << p.bits) - 1), cls = std::clamp(battleClass, 1, 10);
+        if (int(param) == CrystalParamIndex("Class"))
+            return { 1, 10, false };
+        if (int(param) == CrystalParamIndex("PrimaryPower"))
+            return { PrimaryBase[cls], 2, false };
+        if (int(param) == CrystalParamIndex("TertiaryPower"))
+            return { TertiaryBase[cls], 4, false };
+        const bool part = p.kind == CrystalParamKind::Gear || p.kind == CrystalParamKind::Body;
+        return { 0, std::min(p.max - p.min + 1, none), part };
+    }
+
+    void SetCrystalClass(CrystalStats& c, int battleClass)
+    {
+        battleClass = std::clamp(battleClass, 1, 10);
+        int old = c.battleClass >= 1 && c.battleClass <= 10 ? c.battleClass : 1;
+        size_t primary = size_t(CrystalParamIndex("PrimaryPower")),
+               tertiary = size_t(CrystalParamIndex("TertiaryPower"));
+        int primaryChoice = std::clamp(int(c.creation[primary]) - PrimaryBase[old], 0, 1);
+        int tertiaryChoice = std::clamp(int(c.creation[tertiary]) - TertiaryBase[old], 0, 3);
+        c.battleClass = uint8_t(battleClass);
+        c.creation[size_t(CrystalParamIndex("Class"))] = uint16_t(battleClass);
+        c.creation[primary] = uint16_t(PrimaryBase[battleClass] + primaryChoice);
+        c.creation[tertiary] = uint16_t(TertiaryBase[battleClass] + tertiaryChoice);
+    }
+
+    void DefaultCreation(CrystalStats& c)
+    {
+        // Stored values: head 18, no torso, arms 3, legs 30, tail 42.
+        c.hasRecipe = true;
+        for (size_t i = 0; i < CrystalParamCount; i++)
+        {
+            const CrystalParam& p = CrystalParams()[i];
+            uint16_t none = uint16_t((1u << p.bits) - 1);
+            c.creation[i] = p.kind == CrystalParamKind::Gear     ? none
+                            : p.kind == CrystalParamKind::Shape  ? 4
+                            : p.kind == CrystalParamKind::Colour ? 8
+                                                                 : 0;
+        }
+        for (auto [part, value] :
+            { std::pair{ "head", 18 }, { "torso", 1023 }, { "arms", 3 }, { "legs", 30 }, { "tail", 42 } })
+            c.creation[size_t(CrystalParamIndex(part))] = uint16_t(value);
+        SetCrystalClass(c, 1);
     }
 
     AreaState ReadCrystalStats(const FigureData& tag, CrystalStats& stats)
@@ -947,6 +1070,7 @@ namespace figures
         stats.gold = Le16(&area[0x03]);
         stats.playSeconds = Le32(&area[0x05]);
         stats.sequence = area[0x09];
+        stats.upgrades = uint16_t(Le16(&area[0x10]) & CrystalUpgradeMask);
         for (size_t i = 0; i < CrystalNameSize && area[0x20 + i] != 0; i++)
             stats.name += char(area[0x20 + i]);
         stats.lastPlaced = ReadDate(&area[0x40]);

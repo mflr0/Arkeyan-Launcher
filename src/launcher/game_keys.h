@@ -35,19 +35,24 @@ std::string GameInputSection(std::string_view gameId); // "giants.input"
 // The actions every game has (the moves, Back, Pause): their keys are Settings > Controls' "All games" rows.
 bool SharedAction(std::string_view action);
 
+// The stored value of an action with no key (key_<action>=none, key_toybox*=none): the game reads it as no key at all.
+inline constexpr const char* NoKey = "none";
+
 // The key's name now: the game's line, else [input]'s, else its default.
 std::string GameKeyName(const LauncherConfig& config, std::string_view gameId, const GameKey& key);
 // What a game without its own line gets: [input]'s, else the default.
 std::string GlobalKeyName(const LauncherConfig& config, const GameKey& key);
 // True when the game has its own line (shown in normal text with a reset arrow; else dimmed).
 bool GameKeyOwn(const LauncherConfig& config, std::string_view gameId, const GameKey& key);
-// The game's own key; the global one removes its line (it inherits again).
+// The game's own key (NoKey: none); the global one removes its line (it inherits again). A game's NoKey stays its own line
+// even when [input] has NoKey too, so a new global key does not come back to it.
 void SetGameKey(LauncherConfig& config, std::string_view gameId, const GameKey& key, const std::string& sdlName);
 void ClearGameKey(LauncherConfig& config, std::string_view gameId, const GameKey& key);
 // The global layout's key, in [input].
 void SetGlobalKey(LauncherConfig& config, const GameKey& key, const std::string& sdlName);
 // A stored key as the player reads it: the letter its place has on the player's keyboard layout (W's place is "Z" on
-// AZERTY), the named keys in the player's language ("Espace"). The stored value stays SDL's English scancode name.
+// AZERTY), the named keys in the player's language ("Espace"), a dash for NoKey. The stored value stays SDL's English
+// scancode name.
 std::string KeyDisplayName(const std::string& sdlName);
 // What a captured key stores: its place's SDL name (SDL_GetScancodeName), whatever the layout prints on it.
 std::string CapturedKeyName(SDL_Scancode scancode);
@@ -70,7 +75,7 @@ PadFamily PadFamilyFor(std::string_view glyphs, PadFamily seen);
 std::string PadButtonName(const GameKey& key, PadFamily family);
 std::string PadButtonName(
     std::string_view xbox360Name, PadFamily family); // the same, from the 360's name ("RB", "D-pad up")
-// True when another row of the same game, or a Toy Box key, has the same key.
+// True when another row of the same game, or a Toy Box key, has the same key (NoKey is never a conflict).
 bool GameKeyConflict(const LauncherConfig& config, std::string_view gameId, const GameKey& key);
 // An "All games" row: true when a game that inherits it has the same key on another row, or a Toy Box key has it.
 bool GlobalKeyConflict(const LauncherConfig& config, const GameKey& key);
@@ -86,27 +91,29 @@ void ResetGameKeys(LauncherConfig& config, std::string_view gameId);
 bool MigrateInput(LauncherConfig& config);
 
 // ---- The Controller tab: what each pad button does, and the rumble (docs/settings.md, "Per-game controller") -----------------
-// pad_<button>=<button>|none (absent: the button's own job) and rumble_p1 / rumble_p2=off|low|normal|strong (absent:
+// pad_<button>=<button>|none (absent: the button's own job, or no job for paddles) and rumble_p1 / rumble_p2=off|low|normal|strong (absent:
 // normal), in [input] for every game and in [<game>.input] for one. The runtime reads both; nothing is copied at PLAY.
 constexpr int PadButtonTotal = 16;
+constexpr int PadSourceTotal = PadButtonTotal + 4;
 // The runtime's names of the pad's buttons, in display order: a b x y lb rb lt rt start back ls rs dpad_up .. dpad_right.
 std::span<const char* const> PadButtons();
-// Only the sixteen remap lines, excluding the global physical shortcuts below.
+std::span<const char* const> PadSources();
+// Remap lines for buttons and paddles, excluding the global physical shortcuts below.
 bool IsPadRemapLine(std::string_view line);
 // The button as the pad in use prints it ("RB", "R1", "R", "D-pad up"), words in the player's language.
 std::string PadButtonLabel(int button, PadFamily family);
 // What the game calls the button's job ("Attack 2"), empty when the game gives it none (the sticks' clicks, the D-pad).
 std::string PadActionName(std::string_view gameId, int button);
-// The buttons whose job every game has, or none names (Start, Back, the sticks' clicks, the D-pad): Settings > Controls'
+// The buttons whose job every game has, or none names (Start, Back, the sticks' clicks, the D-pad, rear paddles): Settings > Controls'
 // "All games" rows, in [input]; the others are set on each game's Controller tab, in [<game>.input].
 bool SharedPadButton(int button);
-// The button whose job `button` does now: the game's line, else [input]'s, else its own; -1 for "none" (turned off).
+// The button whose job `button` does now: the game's line, else [input]'s, else its default; -1 for no action.
 int PadTarget(const LauncherConfig& config, std::string_view gameId, int button);
-int GlobalPadTarget(const LauncherConfig& config, int button); // [input]'s, else its own
+int GlobalPadTarget(const LauncherConfig& config, int button); // [input]'s, else the default
 bool PadOwn(const LauncherConfig& config, std::string_view gameId, int button); // the game has its own line
 // Stores the game's line (the global layout's job removes it).
 void SetPadTarget(LauncherConfig& config, std::string_view gameId, int button, int target);
-void SetGlobalPadTarget(LauncherConfig& config, int button, int target); // [input] (the button's own job: no line)
+void SetGlobalPadTarget(LauncherConfig& config, int button, int target); // [input] (a default target removes the line)
 // A game's remaps and rumble go; an empty game resets [input], including the physical shortcuts.
 void ResetPadMap(LauncherConfig& config, std::string_view gameId);
 // The rumble choices, in order, and the player's now (player 0 or 1): the game's, else [input]'s, else normal.
@@ -139,11 +146,11 @@ std::string MouseDisplayName(const std::string& name);
 std::string CapturedMouseName(int sdlButton);
 std::string CapturedWheelName(float y);
 
-// ---- The Toy Box keys: [input] key_toybox, key_toybox_add, key_toybox_clear, shared by the games ----------------------------
+// ---- The Toy Box keys: [input] key_toybox, key_toybox_add, key_toybox_clear, key_toybox_takeoff, shared by the games ----------------------------
 struct ToyboxKey
 {
-    const char* line;     // "key_toybox"
-    const char* label;    // English (translated where it is shown)
+    const char* line; // "key_toybox"
+    const char* label; // English (translated where it is shown)
     const char* fallback; // SDL's key name: F6, F7, F8 (Tab also opens the Toy Box while key_toybox is not set)
 };
 std::span<const ToyboxKey> ToyboxKeys();
@@ -151,15 +158,23 @@ std::string ToyboxKeyName(const LauncherConfig& config, const ToyboxKey& key);
 // True when another Toy Box key, or a key of any game, has the same key.
 bool ToyboxKeyConflict(const LauncherConfig& config, const ToyboxKey& key);
 
-// Physical controller shortcuts in [input] only; a negative second button means one held button.
+// Physical controller shortcuts in [input] only: one held button (the wheel) or two in order. A two-button shortcut
+// can be "none", { -1, -1 } (Add and Clear by default).
 struct ToyboxPad
 {
     const char* line;
     const char* label;
     std::array<int, 2> fallback;
+    int buttons = 2;
 };
 std::span<const ToyboxPad> ToyboxPads();
 std::array<int, 2> ToyboxPadValue(const LauncherConfig& config, const ToyboxPad& binding);
 void SetToyboxPad(LauncherConfig& config, const ToyboxPad& binding, std::array<int, 2> buttons);
+// The shortcut has its own line; resetting removes it, back to the default.
+bool ToyboxPadOwn(const LauncherConfig& config, const ToyboxPad& binding);
+void ResetToyboxPad(LauncherConfig& config, const ToyboxPad& binding);
+// Empty when not bound.
 std::string ToyboxPadName(const LauncherConfig& config, const ToyboxPad& binding, PadFamily family);
 bool ToyboxPadConflict(const LauncherConfig& config, const ToyboxPad& binding);
+// What opens the game's menu, as the player names it: F3, else with a controller its pad_menu buttons.
+std::string GameMenuShortcut(const LauncherConfig& config, bool controller, PadFamily family);

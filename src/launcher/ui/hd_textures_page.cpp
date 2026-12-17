@@ -36,7 +36,8 @@ namespace launcher_ui
 
     bool App::HdTexturesWanted(const GameSlot& slot) const
     {
-        return ParseBool(SettingGet(m_config, slot.game.id, "hd_textures", "0"));
+        return slot.game.platform == GamePlatform::Xbox360 &&
+               ParseBool(SettingGet(m_config, slot.game.id, "hd_textures", "0"));
     }
 
     std::filesystem::path App::HdTexturesFolder() const
@@ -104,7 +105,9 @@ namespace launcher_ui
             else
                 ui::IndeterminateBar();
             ImGui::Dummy(ImVec2(0, ui::space::XXS));
-            if (ui::Button(Tr("Stop"), { .icon = ui::Icon::Stop }))
+            const ui::ButtonOptions stop{ .icon = ui::Icon::Stop };
+            ui::AlignRight(ui::ButtonWidth(Tr("Stop"), stop));
+            if (ui::Button(Tr("Stop"), stop))
                 m_s->hdJob.Cancel();
             return;
         }
@@ -123,6 +126,12 @@ namespace launcher_ui
 
     void App::StartHdTextures(bool on)
     {
+        if (KitChangingFirst())
+        {
+            if (on)
+                Set(m_s->game.id, "hd_textures", "0");
+            return;
+        }
         m_s->kit = FindInstallKit(m_config, m_s->game.id);
         if (m_s->hdJob.StartHdTextures(m_s->kit, m_s->discPath, GameDataFolder(m_s->game.id), on,
                 !GamesFolder().empty() && !BuildKnowsGamesFolder(m_config, m_s->check.xexSha256)))
@@ -155,7 +164,7 @@ namespace launcher_ui
         {
             Set(m_s->game.id, "hd_textures", "0");
             std::error_code error;
-            std::filesystem::remove_all(HdTexturesFolder(), error);
+            datadir::RemoveTree(HdTexturesFolder(), error);
         }
         if (progress.state == State::Cancelled)
         {
@@ -166,14 +175,14 @@ namespace launcher_ui
         Toast(m_s->hdMessage, ui::ToastKind::Error);
     }
 
-    // SKY_LAUNCHER_TEST_HDTEX=<game> (scratch data, SKY_LAUNCHER_TEST_DROP the game's disc, SKY_LAUNCHER_KIT a kit that knows the
-    // option; SKY_LAUNCHER_TEST_HDTEX_CANCEL=1 stops the work half way): the game recorded as built, its Video tab, the switch
+    // ARKEYAN_LAUNCHER_TEST_HDTEX=<game> (scratch data, ARKEYAN_LAUNCHER_TEST_DROP the game's disc, ARKEYAN_LAUNCHER_KIT a kit that knows the
+    // option; ARKEYAN_LAUNCHER_TEST_HDTEX_CANCEL=1 stops the work half way): the game recorded as built, its Video tab, the switch
     // flipped as a click would, the work in progress, and how it ended, one shot each. Checks go to stderr as "FAIL ...".
     void App::TestHdTexturesScript(uint64_t now)
     {
         static int stage = 0;
-        const std::string id = LauncherEnv("SKY_LAUNCHER_TEST_HDTEX");
-        const bool cancel = LauncherEnv("SKY_LAUNCHER_TEST_HDTEX_CANCEL") != nullptr;
+        const std::string id = LauncherEnv("ARKEYAN_LAUNCHER_TEST_HDTEX");
+        const bool cancel = LauncherEnv("ARKEYAN_LAUNCHER_TEST_HDTEX_CANCEL") != nullptr;
         auto shoot = [&](const char* name, uint64_t settle = 600) {
             m_testShot = fmt::format("hdtex-{}-{}", id, name);
             m_testAt = now + settle;
@@ -190,7 +199,7 @@ namespace launcher_ui
             SelectGame(*FindGame(id.c_str()));
             m_page = Page::Play;
             if (m_s->disc == DiscState::None)
-                StartVerify(LauncherEnv("SKY_LAUNCHER_TEST_DROP"));
+                StartVerify(LauncherEnv("ARKEYAN_LAUNCHER_TEST_DROP"));
             stage++;
             return;
         case 1: // the disc is checked: the game is recorded as built, with a stand-in executable
@@ -205,7 +214,7 @@ namespace launcher_ui
             RecordInstalledGame(m_config, m_s->check.xexSha256, datadir::Text(runtime), "0.9.1", "0.1.0");
             RefreshInstall();
             m_page = Page::GameSettings;
-            m_gameTab = GameTab::Video;
+            ShowGameTab(GameTab::Picture);
             expect(!HdTexturesWanted(*m_s), "off by default");
             shoot("1-off");
             return;

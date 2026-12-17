@@ -4,6 +4,7 @@
 #include "shared/collection/datadir.h"
 #include "shared/dir_list.h"
 #include <algorithm>
+#include <chrono>
 #include <fstream>
 #include <memory>
 #if defined(_WIN32)
@@ -347,12 +348,22 @@ namespace gamesfolder
         };
         std::vector<Done> staged;
         uint64_t moved = 0;
+        auto rename = [](const fs::path& from, const fs::path& to, std::error_code& error) {
+            for (int attempt = 0; attempt < 5; ++attempt) // a scanner can hold a file for a moment
+            {
+                if (attempt > 0)
+                    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+                fs::rename(from, to, error);
+                if (!error)
+                    return;
+            }
+        };
         // Everything back as it was: what was renamed returns, the copies made so far go.
         auto undo = [&] {
             std::error_code error;
             for (auto it = staged.rbegin(); it != staged.rend(); ++it)
                 if (it->renamed)
-                    fs::rename(it->staged, it->entry->from, error);
+                    rename(it->staged, it->entry->from, error);
                 else
                     fs::remove_all(it->staged, error);
             for (const Entry& entry : plan.entries) // the game folders made for the move, still empty
@@ -401,26 +412,40 @@ namespace gamesfolder
             return result;
         }
 
-        // Every entry is at its new place under its staging name: each takes its own name, then its old copy goes,
-        // only once the new one is in place (a failed rename keeps both).
-        for (const Done& done : staged)
+        // Every entry is at its new place under its staging name: each takes its own name. The old copies go only once
+        // all have; if one can't, the ones placed go back to their staging names and everything returns (undo).
+        size_t placed = 0;
+        for (; placed < staged.size(); ++placed)
         {
+            const Done& done = staged[placed];
             std::error_code error;
             if (fs::exists(fs::symlink_status(done.entry->to, error)))
                 fs::remove_all(done.entry->to, error); // an older copy left there: the one coming is the game's
-            fs::rename(done.staged, done.entry->to, error);
+            if (int(placed) == options.failPlacing)
+                error = std::make_error_code(std::errc::permission_denied);
+            else
+                rename(done.staged, done.entry->to, error);
             if (error)
             {
-                if (result.error.empty())
+                result.state = Result::State::Failed;
+                result.error = error.message();
+                // shortcut: an entry that can't go back either stays at the new place under its own name (nothing is
+                // deleted, the message is wrong for it); a double failure: give it its own message if players meet it.
+                while (placed-- > 0)
                 {
-                    result.state = Result::State::Failed;
-                    result.error = error.message();
+                    std::error_code ignored;
+                    rename(staged[placed].entry->to, staged[placed].staged, ignored);
                 }
-                continue;
+                undo();
+                return result;
             }
-            if (!done.renamed)
-                fs::remove_all(done.entry->from, error);
         }
+        for (const Done& done : staged)
+            if (!done.renamed)
+            {
+                std::error_code error;
+                fs::remove_all(done.entry->from, error);
+            }
         // A game's folder in the old games folder goes once it is empty; the games folder itself stays.
         if (!plan.from.empty())
             for (const Entry& entry : plan.entries)
