@@ -968,6 +968,8 @@ Games installed: {} of {}	Jeux installés : {} sur {}
 Difficulty	Difficulté
 Nightmare from the start	Cauchemar dès le début
 Before you beat the game. Your save is untouched.	Avant d'avoir fini le jeu. Votre sauvegarde n'est pas modifiée.
+Shared pickups	Butin partagé
+Gold, experience and food go to every player.	L'or, l'expérience et la nourriture vont à tous les joueurs.
 
 # One game at a time (the game page, the sidebar)
 Running	En cours

@@ -111,6 +111,8 @@ Backups	Cópias
 Balanced	Equilibrado
 Basic	Básico
 Before you beat the game. Your save is untouched.	Antes de acabares o jogo. A tua gravação não é alterada.
+Shared pickups	Itens partilhados
+Gold, experience and food go to every player.	O ouro, a experiência e a comida vão para todos os jogadores.
 Blank figures from old versions. Tidy trashes them.	Figuras em branco de versões antigas. Arrumar envia-as para o lixo.
 Bottom file	Ficheiro inferior
 Brake / Reverse (vehicle)	Travar / Marcha atrás (veículo)

@@ -29,6 +29,10 @@ bool FrameGenerationOffered(std::string_view gameId);
 // until the story is beaten (Swap Force, Trap Team, Imaginators). SuperChargers offers it at once; Spyro's Adventure and Giants
 // have none.
 bool NightmareFromStartOffered(std::string_view gameId);
+
+// Whether the Game tab offers "Shared pickups" ([<game>] share_pickups, on by default): Spyro's Adventure, whose gold,
+// experience and food go to the player who picks them up only; the later games share them.
+bool SharePickupsOffered(std::string_view gameId);
 // The cheats the Game tab offers for a game ([<game>] cheats, shared/cheats.h bits): those its hooks know (the game's
 // adapter, game::Adapter::cheats in the forge). The game ignores any other.
 uint32_t CheatsOffered(std::string_view gameId);

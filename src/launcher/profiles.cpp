@@ -317,8 +317,8 @@ namespace profiles
             return false;
         if (part == "input" || part == "pad")
             return true;
-        return part.empty() &&
-               (key == "language" || key == "voice_language" || key == "nightmare_from_start" || key == "cheats");
+        return part.empty() && (key == "language" || key == "voice_language" || key == "nightmare_from_start" ||
+                                   key == "cheats" || key == "share_pickups");
     }
 
     void Split(const LauncherConfig& config, LauncherConfig& computer, LauncherConfig& personal)
