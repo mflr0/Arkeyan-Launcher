@@ -1035,6 +1035,13 @@ namespace launcher_ui
         ui::SectionHeader(Tr("Tweaks"), nullptr, false);
         if (ui::BeginSettings("##qol"))
         {
+            if (FourPlayersOffered(m_s->game.id))
+            {
+                ui::SettingRow(Tr("Players 3 and 4"), Tr("Two more players, each with their own controller."));
+                bool four = ParseBool(SettingGet(m_config, m_s->game.id, "four_players", "0"));
+                if (ui::Toggle("##fourplayers", &four))
+                    Set(m_s->game.id, "four_players", four ? "1" : "0");
+            }
             const std::string video = GameVideoSection(m_s->game.id);
             ui::SettingRow(Tr("Skip intro movies"), nullptr);
             bool skip = ParseBool(SettingGet(m_config, video, "skip_intro_movies", "0"));

@@ -33,6 +33,9 @@ bool NightmareFromStartOffered(std::string_view gameId);
 // Whether the Game tab offers "Shared pickups" ([<game>] share_pickups, on by default): Spyro's Adventure, whose gold,
 // experience and food go to the player who picks them up only; the later games share them.
 bool SharePickupsOffered(std::string_view gameId);
+// Whether the Extras tab offers "Players 3 and 4" ([<game>] four_players, off by default): Spyro's Adventure, whose
+// game has two players; the game adds two more.
+bool FourPlayersOffered(std::string_view gameId);
 // The cheats the Game tab offers for a game ([<game>] cheats, shared/cheats.h bits): those its hooks know (the game's
 // adapter, game::Adapter::cheats in the forge). The game ignores any other.
 uint32_t CheatsOffered(std::string_view gameId);

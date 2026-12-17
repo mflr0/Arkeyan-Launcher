@@ -113,6 +113,8 @@ Basic	Standaard
 Before you beat the game. Your save is untouched.	Voordat je het spel uitspeelt. Je savegame blijft ongewijzigd.
 Shared pickups	Gedeelde buit
 Gold, experience and food go to every player.	Goud, ervaring en eten gaan naar alle spelers.
+Players 3 and 4	Spelers 3 en 4
+Two more players, each with their own controller.	Twee extra spelers, elk met een eigen controller.
 Blank figures from old versions. Tidy trashes them.	Lege figuren van oude versies. Opruimen verplaatst ze naar de prullenbak.
 Bottom file	Onderste bestand
 Brake / Reverse (vehicle)	Remmen / Achteruit (voertuig)

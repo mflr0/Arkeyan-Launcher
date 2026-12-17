@@ -113,6 +113,8 @@ Basic	Básico
 Before you beat the game. Your save is untouched.	Antes de pasarte el juego. Tu partida no se toca.
 Shared pickups	Botín compartido
 Gold, experience and food go to every player.	El oro, la experiencia y la comida van a todos los jugadores.
+Players 3 and 4	Jugadores 3 y 4
+Two more players, each with their own controller.	Dos jugadores más, cada uno con su propio mando.
 Blank figures from old versions. Tidy trashes them.	Figuras en blanco de versiones antiguas. Limpiar las envía a la papelera.
 Bottom file	Archivo inferior
 Brake / Reverse (vehicle)	Frenar / Marcha atrás (vehículo)
