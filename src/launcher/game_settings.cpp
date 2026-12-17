@@ -247,6 +247,8 @@ bool NightmareFromStartOffered(std::string_view gameId)
     return gameId == "swapforce" || gameId == "trapteam" || gameId == "imaginators";
 }
 
+bool SharePickupsOffered(std::string_view gameId) { return gameId == "ssa"; }
+
 uint32_t CheatsOffered(std::string_view gameId)
 {
     if (gameId == "ssa")

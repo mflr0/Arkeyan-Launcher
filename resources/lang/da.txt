@@ -111,6 +111,8 @@ Backups	Backups
 Balanced	Balanceret
 Basic	Grundlæggende
 Before you beat the game. Your save is untouched.	Før du gennemfører spillet. Dit gemte spil er urørt.
+Shared pickups	Delt bytte
+Gold, experience and food go to every player.	Guld, erfaring og mad går til alle spillere.
 Blank figures from old versions. Tidy trashes them.	Tomme figurer fra gamle versioner. Ryd op lægger dem i papirkurven.
 Bottom file	Nederste fil
 Brake / Reverse (vehicle)	Bremse / Bak (køretøj)

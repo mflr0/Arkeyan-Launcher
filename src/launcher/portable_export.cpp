@@ -96,6 +96,8 @@ std::string PortableSettings(const LauncherConfig& config, std::string_view game
         game["nightmare_from_start"] = nightmare;
     if (std::string cheats = get("cheats"); !cheats.empty())
         game["cheats"] = cheats;
+    if (std::string share = get("share_pickups"); !share.empty())
+        game["share_pickups"] = share;
     if (!resolved["input"].empty())
         out["input"] = resolved["input"];
     std::string text;

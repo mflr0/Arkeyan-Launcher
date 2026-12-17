@@ -470,6 +470,11 @@ namespace
         for (std::string_view id : { "ssa", "giants", "superchargers", "" })
             SETTINGS_EXPECT(!NightmareFromStartOffered(id));
 
+        // "Shared pickups" on Spyro's Adventure only: the later games share gold, experience and food themselves.
+        SETTINGS_EXPECT(SharePickupsOffered("ssa"));
+        for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "" })
+            SETTINGS_EXPECT(!SharePickupsOffered(id));
+
         // Through the settings file, sections with a dot included.
         fs::path scratch = root / "video.ini";
         SETTINGS_EXPECT(SaveLauncherConfig(scratch.string(), config));

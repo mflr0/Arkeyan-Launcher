@@ -1065,6 +1065,15 @@ namespace launcher_ui
                     Set(m_s->game.id, "nightmare_from_start", value ? "1" : "0");
             });
 
+        // Gold, experience and food for every player, as the later games give them ([<game>] share_pickups).
+        if (SharePickupsOffered(m_s->game.id))
+            settings("##sharepickups", [&] {
+                ui::SettingRow(Tr("Shared pickups"), Tr("Gold, experience and food go to every player."));
+                bool value = ParseBool(SettingGet(m_config, m_s->game.id, "share_pickups", "1"));
+                if (ui::Toggle("##sharepickups", &value))
+                    Set(m_s->game.id, "share_pickups", value ? "1" : "0");
+            });
+
         // The cheats the game's hooks know ([<game>] cheats): they change what the game reads while on, never the save.
         if (const uint32_t offered = CheatsOffered(m_s->game.id); offered != 0)
             settings("##cheats", [&] {
