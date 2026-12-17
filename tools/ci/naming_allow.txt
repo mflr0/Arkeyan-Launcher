@@ -14,6 +14,7 @@ README.md Formerly Skylauncher
 src/shared/collection/datadir* .
 tests/migration_checks.h .
 src/launcher/uninstall.cpp old\.(ssarecomp|skylauncher)
+src/launcher/updater.cpp mflr0/skylauncher
 * skylauncher-game(\.prev)?\.log|\.skylauncher-update|SSARecomp(\.prev)?\.log|ssabuild-work|ssabuild-ready\.txt
 * <SSARecomp prefs>|<roaming>/SSARecomp/|nested `SSARecomp/`|`Skylauncher/`|LOCALAPPDATA%\\(SSARecomp|Skylauncher)|SSARecomp/(figures|\.\.\.)
 * Application Support/(SSARecomp|Skylauncher)
