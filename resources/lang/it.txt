@@ -111,6 +111,8 @@ Backups	Backup
 Balanced	Bilanciato
 Basic	Base
 Before you beat the game. Your save is untouched.	Prima di finire il gioco. Il tuo salvataggio non viene toccato.
+Shared pickups	Bottino condiviso
+Gold, experience and food go to every player.	Oro, esperienza e cibo vanno a tutti i giocatori.
 Blank figures from old versions. Tidy trashes them.	Figure vuote di vecchie versioni. Riordina le sposta nel cestino.
 Bottom file	File inferiore
 Brake / Reverse (vehicle)	Freno / Retromarcia (mezzo)

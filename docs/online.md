@@ -235,14 +235,17 @@ doubles that segment's timeout, capped at two seconds. An idle stream sends a ke
 15 seconds without a valid datagram. Queues and receive windows are bounded; sequence exhaustion closes the stream.
 The existing lobby frames, their encryption and their tags are unchanged inside this stream.
 
-`punch.{h,cpp}` first establishes the datagram peer. At Join, the guest tries all addresses and ports in the code at once,
-sending authenticated probes every 100 ms for up to ten seconds. The host answers incoming probes; the guest's
+`punch.{h,cpp}` first establishes the datagram peer. At Join, the guest tries all addresses and ports in the code at
+once, sending authenticated probes every 100 ms for up to ten seconds. The host answers incoming probes; the guest's
 confirmation selects the endpoint on the host. Replies echo fresh random nonces, and confirmations repeat so a lost
 final packet does not strand one peer. Host and guest roles, both fresh nonces and the room key derive distinct
 directional stream tag keys. A full room refuses another authenticated guest with RoomFull and preserves its existing
-stream. The guest gives every endpoint from the code to `Punch::Add` and probes all of them at once. The first authenticated
-answer wins (`Punch::Peer`); later answers cannot change that choice. `Status::endpoint` and `Status::peer` keep the
-chosen path, and session preparation passes that endpoint and the same local UDP port to the game.
+stream, but only once its guest has answered since that knock: the first knock gets no reply, and a guest silent for
+`StalledMs` (3 s) after it is dropped so the knocking one gets in. A guest gone without its goodbye (a lost Bye, a
+crashed launcher) does not hold the room for the stream's 15-second silence timeout: joining again at once works. The
+guest gives every endpoint from the code to `Punch::Add` and probes all of them at once. The first authenticated answer
+wins (`Punch::Peer`); later answers cannot change that choice. `Status::endpoint` and `Status::peer` keep the chosen
+path, and session preparation passes that endpoint and the same local UDP port to the game.
 
 The connecting view says **Trying to reach your friend's room...**. After ten seconds without an answer, its help card
 says the friend's router may block it and that the host's room shows how to fix it (the router, or a virtual network).

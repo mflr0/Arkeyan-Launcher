@@ -1046,6 +1046,21 @@ namespace
             ONLINE_EXPECT(room.host.Get().lastRefusal.error == Error::None);
         }
         {
+            // The guest vanished without its goodbye (a lost Bye, a crashed launcher) and joins again at once: it
+            // gets in, not "the room is full" until the host's link to its old address times out.
+            Room room;
+            ONLINE_EXPECT(room.Open());
+            Lobby gone([&room] { return room.now; }, room.io);
+            room.Join(gone);
+            ONLINE_EXPECT(
+                room.Until([&] { return gone.Get().state == State::InRoom && room.host.Get().haveRemote; }, &gone));
+            const uint64_t start = room.now;
+            room.Join(room.guest); // `gone` is never polled again
+            ONLINE_EXPECT(room.Until([&] { return room.guest.Get().state != State::Connecting; }));
+            ONLINE_EXPECT(room.guest.Get().error == Error::None && room.now - start < UdpStream::SilenceMs / 2);
+            ONLINE_EXPECT(room.Until([&] { return room.guest.Get().state == State::InRoom; }));
+        }
+        {
             Room room;
             ONLINE_EXPECT(room.Open());
             room.Join(room.guest);

@@ -200,6 +200,7 @@ namespace online
         void Discover(uint64_t now);
         void Connected(uint64_t now);
         bool m_connected = false;
+        uint64_t m_knockAt = 0; // host: when someone else with the code knocked while a guest is in
         FrameReader m_reader;
         std::vector<uint8_t> m_out;
         size_t m_outStart = 0;

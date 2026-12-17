@@ -3,6 +3,7 @@
 #include "launcher/online/net_socket.h"
 #include "launcher/online/lobby_protocol.h"
 #include <functional>
+#include <utility>
 
 namespace online
 {
@@ -23,6 +24,8 @@ namespace online
         bool Connected() const { return !m_peer.ip.empty(); }
         bool Expired(uint64_t now) const { return !m_host && !Connected() && now - m_started >= TimeoutMs; }
         ByeReason Refused() const { return m_refused; } // Full, or Code (the host's code has another secret)
+        // Someone else with the code probed while a guest is in; cleared by the call.
+        bool TakeKnock() { return std::exchange(m_knock, false); }
         // The host: the RoomId of each code shown for this room; the guest: its code's. A host answers a guest whose
         // code has another secret only for these, so another launcher at the same LAN address never says the code is
         // wrong.
@@ -50,5 +53,6 @@ namespace online
         ByeReason m_refused = ByeReason(0);
         std::vector<uint64_t> m_rooms;
         int m_wrongCodes = 0;
+        bool m_knock = false;
     };
 }

@@ -112,6 +112,8 @@ Backups	Säkerhetskopior
 Balanced	Balanserad
 Basic	Grundläggande
 Before you beat the game. Your save is untouched.	Innan du klarade spelet. Din sparfil är orörd.
+Shared pickups	Delat byte
+Gold, experience and food go to every player.	Guld, erfarenhet och mat går till alla spelare.
 Blank figures from old versions. Tidy trashes them.	Tomma figurer från gamla versioner. Städa kastar dem i papperskorgen.
 Bottom file	Underdelsfil
 Brake / Reverse (vehicle)	Broms / Backa (fordon)

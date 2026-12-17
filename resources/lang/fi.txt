@@ -112,6 +112,8 @@ Backups	Varmuuskopiot
 Balanced	Tasapainotettu
 Basic	Perus
 Before you beat the game. Your save is untouched.	Ennen pelin läpäisyä. Tallennuksesi säilyy koskemattomana.
+Shared pickups	Jaettu saalis
+Gold, experience and food go to every player.	Kulta, kokemus ja ruoka menevät kaikille pelaajille.
 Blank figures from old versions. Tidy trashes them.	Vanhojen versioiden tyhjiä hahmoja. Siivous siirtää ne roskakoriin.
 Bottom file	Alaosan tiedosto
 Brake / Reverse (vehicle)	Jarruta / Peruuta (ajoneuvo)

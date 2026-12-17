@@ -109,6 +109,8 @@ Backups	Sicherungen
 Balanced	Ausgewogen
 Basic	Einfach
 Before you beat the game. Your save is untouched.	Bevor du das Spiel besiegst. Dein Spielstand bleibt unberührt.
+Shared pickups	Geteilte Beute
+Gold, experience and food go to every player.	Gold, Erfahrung und Essen gehen an alle Spieler.
 Blank figures from old versions. Tidy trashes them.	Leere Figuren aus alten Versionen. „Aufräumen“ wirft sie in den Papierkorb.
 Bottom file	Unterteil-Datei
 Brake / Reverse (vehicle)	Bremsen / Rückwärts (Fahrzeug)

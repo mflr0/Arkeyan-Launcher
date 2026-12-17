@@ -154,6 +154,7 @@ namespace online
         m_step = Step::AwaitHello;
         m_startQueued = false;
         m_guestStartAt = 0;
+        m_knockAt = 0;
         m_failure.reset();
     }
 
@@ -715,7 +716,8 @@ namespace online
             if (stunAnswer)
                 continue;
             const bool other = m_connected && from != m_status.endpoint;
-            const ByeReason refuse = m_status.host && other ? ByeReason::Full : ByeReason(0);
+            const bool full = m_status.host && other && m_knockAt && m_stream && m_stream->LastHeard() >= m_knockAt;
+            const ByeReason refuse = full ? ByeReason::Full : ByeReason(0);
             if (m_punch->Receive(from, packet, now, refuse))
             {
                 if (!m_connected && m_punch->Connected())
@@ -729,6 +731,22 @@ namespace online
         {
             End(refused == ByeReason::Full ? Error::RoomFull : Error::WrongCode);
             return;
+        }
+        // Someone else with the code knocks while a guest is in: the room is full only if that guest still answers.
+        // One gone without its goodbye (a lost Bye, a crashed launcher) would hold it until its silence timeout.
+        if (m_punch->TakeKnock() && m_status.host && m_connected && !m_knockAt)
+            m_knockAt = now;
+        if (m_knockAt && m_stream)
+        {
+            const bool answered = m_stream->LastHeard() >= m_knockAt;
+            if (!answered && now - m_knockAt >= StalledMs)
+            {
+                SDL_Log("[online] the guest stopped answering and another one knocks: the room opens again");
+                Fail(Error::Timeout);
+                return;
+            }
+            if (answered && now - m_knockAt >= Punch::TimeoutMs) // the next knock is checked again
+                m_knockAt = 0;
         }
         if (!m_stream)
         {
