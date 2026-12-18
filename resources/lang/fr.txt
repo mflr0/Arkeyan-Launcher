@@ -1651,6 +1651,7 @@ Creation's name	Nom de la création
 Up to 31 letters, as the game writes it	Jusqu'à 31 lettres, comme le jeu l'écrit
 Advanced	Avancé
 Class	Classe
+Sizes look different in each class	Les tailles changent selon la classe
 A real crystal keeps its element	Un vrai cristal garde son élément
 Stats	Stats
 Elemental attack	Attaque élémentaire

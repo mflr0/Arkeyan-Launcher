@@ -1619,6 +1619,7 @@ Creation's name	Name der Kreation
 Up to 31 letters, as the game writes it	Bis zu 31 Buchstaben, wie das Spiel ihn schreibt
 Advanced	Erweitert
 Class	Klasse
+Sizes look different in each class	Größen sehen in jeder Klasse anders aus
 A real crystal keeps its element	Ein echter Kristall behält sein Element
 Stats	Werte
 Elemental attack	Elementangriff

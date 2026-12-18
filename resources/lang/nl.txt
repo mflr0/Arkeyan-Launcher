@@ -1621,6 +1621,7 @@ Creation's name	Naam van de creatie
 Up to 31 letters, as the game writes it	Tot 31 letters, zoals het spel het schrijft
 Advanced	Geavanceerd
 Class	Klasse
+Sizes look different in each class	Maten zien er per klasse anders uit
 A real crystal keeps its element	Een echt kristal houdt zijn element
 Stats	Statistieken
 Elemental attack	Elementaanval

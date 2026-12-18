@@ -1622,6 +1622,7 @@ Creation's name	Skapelsens namn
 Up to 31 letters, as the game writes it	Upp till 31 bokstäver, som spelet skriver det
 Advanced	Avancerat
 Class	Klass
+Sizes look different in each class	Storlekar ser olika ut i varje klass
 A real crystal keeps its element	En äkta kristall behåller sitt element
 Stats	Statistik
 Elemental attack	Elementattack
