@@ -1608,7 +1608,7 @@ game menu	spelmenu
 # Cheats (the Game tab)
 Cheats	Cheats
 Extras	Extra's
-Tweaks	Aanpassingen
+Mods	Mods
 No cheats for this game yet	Nog geen cheats voor deze game
 Infinite gold	Oneindig goud
 Invincible	Onkwetsbaar

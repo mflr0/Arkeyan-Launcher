@@ -1608,7 +1608,7 @@ game menu	menu di gioco
 # Cheats (the Game tab)
 Cheats	Trucchi
 Extras	Extra
-Tweaks	Ritocchi
+Mods	Mod
 No cheats for this game yet	Ancora nessun trucco per questo gioco
 Infinite gold	Oro infinito
 Invincible	Invincibile

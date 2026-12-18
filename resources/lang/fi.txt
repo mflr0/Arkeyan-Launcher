@@ -1609,7 +1609,7 @@ game menu	pelivalikko
 # Cheats (the Game tab)
 Cheats	Huijaukset
 Extras	Lisät
-Tweaks	Säädöt
+Mods	Mods
 No cheats for this game yet	Tähän peliin ei ole vielä huijauksia
 Infinite gold	Loputon kulta
 Invincible	Haavoittumaton
