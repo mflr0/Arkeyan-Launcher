@@ -1609,7 +1609,7 @@ game menu	spelmeny
 # Cheats (the Game tab)
 Cheats	Fusk
 Extras	Extra
-Tweaks	Justeringar
+Mods	Mods
 No cheats for this game yet	Inga fusk för det här spelet än
 Infinite gold	Oändligt guld
 Invincible	Odödlig

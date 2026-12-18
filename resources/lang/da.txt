@@ -1608,7 +1608,7 @@ game menu	spilmenu
 # Cheats (the Game tab)
 Cheats	Snyd
 Extras	Ekstra
-Tweaks	Justeringer
+Mods	Mods
 No cheats for this game yet	Ingen snydekoder til dette spil endnu
 Infinite gold	Uendeligt guld
 Invincible	Usårlig

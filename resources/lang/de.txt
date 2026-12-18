@@ -1606,7 +1606,7 @@ game menu	Spielmenü
 # Cheats (the Game tab)
 Cheats	Cheats
 Extras	Extras
-Tweaks	Anpassungen
+Mods	Mods
 No cheats for this game yet	Noch keine Cheats für dieses Spiel
 Infinite gold	Unendlich Gold
 Invincible	Unbesiegbar

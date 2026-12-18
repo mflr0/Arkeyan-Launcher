@@ -1609,7 +1609,7 @@ game menu	spillmeny
 # Cheats (the Game tab)
 Cheats	Juks
 Extras	Ekstra
-Tweaks	Justeringer
+Mods	Mods
 No cheats for this game yet	Ingen juks for dette spillet ennå
 Infinite gold	Uendelig gull
 Invincible	Usårbar
