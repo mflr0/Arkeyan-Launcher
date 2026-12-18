@@ -506,6 +506,8 @@ namespace launcher_ui
         // Game settings > Video > Use HD textures (docs/tools/hd_textures.md): the kit's texture step alone, and how the last one ended.
         GameInstaller hdJob;
         bool hdWatch = false; // hdJob was started and its end is not handled yet
+        bool hdWaiting =
+            false; // turned on while other builds hold every place (BuildMayStart): FinishHdTextures starts it
         bool hdOn = false; // it makes the pack (else it removes it)
         std::string hdMessage; // why the last one failed, in the launcher's language
         KitDownloader kitDownload; // the first step of an install when there is no kit yet
@@ -927,7 +929,7 @@ namespace launcher_ui
         // The same queue installs the games whose disc was given during the first launch (docs/install.md).
         void QueueInstall(const std::string& id);
         bool UpdatingAll() const { return !m_updateAll.queue.empty() || !m_updateAll.current.empty(); }
-        int BuildsRunning() const; // Arkeyan-Builder runs of every game (not the HD textures alone)
+        int BuildsRunning() const; // Arkeyan-Builder runs of every game, the HD textures alone included
         bool BuildsAllAtOnce() const; // Settings > General: no limit on builds at once
         struct InstallAction
         {
