@@ -963,9 +963,12 @@ namespace art
         // as <icon>.png in lower case, and the creation crystals' ("crystal_classes", "crystal_elements"). The material
         // file is an entry of the archive named after it ("archives/zook_abilityupgrades.pak"), else of the one named after
         // the longest start of its name cut at a '_' ("CYOS_PrimaryPowersUpgrade_Pistol_PrimaryMarksmanUpgrade" in
-        // "archives/cyos_primarypowersupgrade.pak"); its texture another entry of the same archive. Read once by each UpgradesVersion: a "read" file marks the folder done, the
-        // pictures the disc does not have included.
-        int AlchemyUpgradeIcons(std::string_view game, const Disc& disc, const std::filesystem::path& folder)
+        // "archives/cyos_primarypowersupgrade.pak"); its texture another entry of the same archive. Giants and Trap Team
+        // (no "reader"): "<archive>.<texture>", the texture an entry of character/<archive>.arc. Spyro's Adventure
+        // ("picture_stream"): "<stream>.<texture>", a texture of that Lux stream. Read once by each UpgradesVersion: a
+        // "read" file marks the folder done, the pictures the disc does not have included.
+        int UpgradeIconsOf(std::string_view game, const collection::Json& manifest, const Disc& disc,
+            const std::filesystem::path& folder)
         {
             const std::filesystem::path done = folder / "read";
             if (ReadVersion(done) == UpgradesVersion)
@@ -987,8 +990,40 @@ namespace art
                     for (const collection::Json& icon : icons.Items())
                         want(icon);
             std::map<std::string, std::optional<alchemy::IgaArchive>> archives;
+            const std::string stream = manifest["picture_stream"].AsString();
             for (const auto& [file, materials] : byFile)
             {
+                if (!stream.empty())
+                {
+                    std::string path = stream;
+                    if (size_t at = path.find("{name}"); at != std::string::npos)
+                        path.replace(at, 6, file);
+                    std::vector<uint8_t> unpacked;
+                    // A character stream nests its records: found by their package, as a level's.
+                    if (lux::UnpackStream(ReadAll(disc, path), unpacked))
+                        lux::ForEachPackage(unpacked, [&](const lux::Package& package) {
+                            Image image;
+                            if (materials.contains(Lower(package.name)) &&
+                                DecodeTexture(package.data, package.size, package.texture, image))
+                                SavePng(image, folder / (file + "." + Lower(package.name) + ".png"));
+                        });
+                    continue;
+                }
+                if (!manifest["reader"].IsString())
+                {
+                    std::optional<alchemy::IgaArchive> arc = OpenArchive(disc, "character/" + file + ".arc");
+                    for (const std::string& texture : materials)
+                    {
+                        std::optional<alchemy::IgzFile> scene =
+                            arc ? OpenScene(*arc, "/" + texture + ".") : std::nullopt;
+                        std::vector<alchemy::IgzFile::Picture> pictures =
+                            scene ? scene->Pictures() : std::vector<alchemy::IgzFile::Picture>{};
+                        Image image;
+                        if (!pictures.empty() && alchemy::DecodePicture(*scene, pictures[0], image))
+                            SavePng(image, folder / (file + "." + texture + ".png"));
+                    }
+                    continue;
+                }
                 // Its own archive, else a shared one named after the start of its name (the longest that is one).
                 std::optional<alchemy::IgaArchive>* archive = nullptr;
                 for (size_t cut = file.size(); archive == nullptr && cut != std::string::npos && cut > 0;
@@ -1716,11 +1751,11 @@ namespace art
             }
             result.upgrades = std::filesystem::is_regular_file(file, exists);
         }
-        if ((parts & UpgradeIcons) && where != nullptr && where->upgrades["reader"].IsString() && !portraits.empty())
+        if ((parts & UpgradeIcons) && where != nullptr && where->upgrades.IsObject() && !portraits.empty())
         {
             std::filesystem::path icons = UpgradeIconFolder(game);
             std::filesystem::create_directories(icons, error);
-            result.upgradeIcons = AlchemyUpgradeIcons(game, disc, icons);
+            result.upgradeIcons = UpgradeIconsOf(game, where->upgrades, disc, icons);
         }
         if ((parts & PartNames) && where != nullptr && where->parts.IsObject())
         {
