@@ -145,6 +145,8 @@ Speed	Velocidad
 Spin	Giro
 Teleport	Teletransporte
 Swap halves	Intercambiar mitades
+Original bottom	Parte inferior original
+The bottom that goes with this top	La parte inferior que va con esta parte superior
 Take it off the seat first	Quítala antes del portal
 In use by {}	En uso por {}
 Untouched starter	Figura inicial sin tocar

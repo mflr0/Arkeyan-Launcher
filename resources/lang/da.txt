@@ -145,6 +145,8 @@ Speed	Fart
 Spin	Spin
 Teleport	Teleport
 Swap halves	Byt halvdele
+Original bottom	Original underdel
+The bottom that goes with this top	Underdelen, der hører til denne overdel
 Take it off the seat first	Tag den af portalen først
 In use by {}	Bruges af {}
 Untouched starter	Urørt startfigur

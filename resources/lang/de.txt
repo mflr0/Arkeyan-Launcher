@@ -143,6 +143,8 @@ Speed	Tempo
 Spin	Wirbeln
 Teleport	Teleport
 Swap halves	Hälften tauschen
+Original bottom	Originales Unterteil
+The bottom that goes with this top	Das Unterteil, das zu diesem Oberteil gehört
 Take it off the seat first	Erst vom Portal nehmen
 In use by {}	Verwendet von {}
 Untouched starter	Unberührte Startfigur

@@ -146,6 +146,8 @@ Speed	Vauhti
 Spin	Pyörre
 Teleport	Teleportti
 Swap halves	Vaihda puoliskot
+Original bottom	Alkuperäinen alaosa
+The bottom that goes with this top	Tähän yläosaan kuuluva alaosa
 Take it off the seat first	Ota se ensin pois portaalilta
 In use by {}	Käytössä: {}
 Untouched starter	Koskematon aloitushahmo
