@@ -1629,7 +1629,12 @@ Stats	Estadísticas
 Elemental attack	Ataque elemental
 Primary attack	Ataque principal
 Specialist attack	Ataque de especialista
-Upgrade {}	Mejora {}
+Attack {}	Ataque {}
+Mastered	Dominado
+Performance mods	Mods de rendimiento
+Specialty mods	Mods especiales
+Horns	Bocinas
+Unlocked	Desbloqueado
 Put a figure on your portal	Pon una figura en tu portal
 It shows here, ready to edit	Aparece aquí, lista para editar
 Can't read this figure	No se puede leer esta figura

@@ -67,6 +67,7 @@ namespace figures
         // SuperChargers and Imaginators keep when the path changes (figures.md, "Upgrades")
         std::array<uint8_t, 8> owner{}; // 0x18, the first owner's id, written by the title
         std::u16string nickname; // 0x20 and 0x40, 16 UTF-16 code units, zero padded
+        uint16_t vehicleMods = 0; // 0x4E: a vehicle's fitted mods (VehicleModFitted); a character's last nickname unit
         Date lastPlaced; // 0x50
         uint32_t heroicChallenges = 0; // 0x56, one bit per challenge
         uint16_t heroPoints = 0; // 0x5A
@@ -159,7 +160,7 @@ namespace figures
     // figures.md "SuperChargers' vehicles"]. On first use the game writes the first pair (owner, dates, platform, 0x14 = 1,
     // 0x16 bit 0) and the extra pair with +0x03 = 9 and +0x06 = 9 [?], then adds the gearbits the vehicle collects to the
     // extra area's +0x08 (where FigureStats::swapForceExperience sits for a character). 0x4E of the first area is the
-    // vehicle's own byte [?]; its mods are not mapped [?]. WriteStats keeps all of them. The upgrade field (0x10) holds the
+    // vehicle's fitted mods (VehicleModFitted). WriteStats keeps all of them. The upgrade field (0x10) holds the
     // garage's upgrades [V: 0x0023 written by our tools shows shield 2 and weapon 1 in the pause menu, run scL2]: bits 0-4 the
     // shield's five, bits 5-9 the weapon's five.
     inline bool IsVehicleType(uint16_t toyType) { return toyType >= 3200 && toyType <= 3299; }
@@ -168,6 +169,40 @@ namespace figures
     inline int VehicleWeaponLevel(const FigureStats& stats)
     {
         return std::popcount(unsigned(stats.upgrades >> 5 & 0x1F));
+    }
+    // A vehicle's mods [V: a real Hot Streak and Sea Shadow, edited and read back by the game, 2026-12-18]: four of each
+    // kind (0 Performance, 1 Specialty, 2 Horn). Owned: a bit per mod in the extra area's +0x03 (giantsExperience's low
+    // half), +0x06's low half (wowPow, otherPathUpgrades) and the first area's 0x14 (ssaHat's low half). Fitted: the mod's
+    // index in 0x4E's low half, its high half, and 0x4F. The game puts back mod 0 when the fitted one is not owned.
+    constexpr int VehicleModKinds = 3, VehicleModsPerKind = 4;
+    inline uint8_t VehicleModsOwned(const FigureStats& stats, int kind)
+    {
+        return uint8_t((kind == 0      ? stats.giantsExperience
+                           : kind == 1 ? (stats.wowPow & 1u) | unsigned(stats.otherPathUpgrades) << 1
+                                       : stats.ssaHat) &
+                       0x0F);
+    }
+    inline void SetVehicleModsOwned(FigureStats& stats, int kind, uint8_t owned)
+    {
+        owned &= 0x0F;
+        if (kind == 0)
+            stats.giantsExperience = (stats.giantsExperience & ~0x0Fu) | owned;
+        else if (kind == 1)
+        {
+            stats.wowPow = owned & 1;
+            stats.otherPathUpgrades = uint8_t(owned >> 1);
+        }
+        else
+            stats.ssaHat = uint16_t((stats.ssaHat & ~0x0Fu) | owned);
+    }
+    inline int VehicleModFitted(const FigureStats& stats, int kind)
+    {
+        return kind == 2 ? stats.vehicleMods >> 8 : stats.vehicleMods >> (kind * 4) & 0x0F;
+    }
+    inline void SetVehicleModFitted(FigureStats& stats, int kind, int index)
+    {
+        const unsigned shift = kind == 2 ? 8 : unsigned(kind) * 4, mask = kind == 2 ? 0xFF : 0x0F;
+        stats.vehicleMods = uint16_t((stats.vehicleMods & ~(mask << shift)) | (unsigned(index) & mask) << shift);
     }
     constexpr uint32_t MaxGearbits = 65535; // the field's room as the game was seen to use it [?]
     inline uint32_t Gearbits(const FigureStats& stats) { return stats.swapForceExperience; }

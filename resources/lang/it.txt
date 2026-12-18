@@ -1629,7 +1629,12 @@ Stats	Statistiche
 Elemental attack	Attacco elementale
 Primary attack	Attacco principale
 Specialist attack	Attacco da specialista
-Upgrade {}	Potenziamento {}
+Attack {}	Attacco {}
+Mastered	Padroneggiato
+Performance mods	Mod prestazioni
+Specialty mods	Mod speciali
+Horns	Clacson
+Unlocked	Sbloccato
 Put a figure on your portal	Metti una statuina sul tuo portale
 It shows here, ready to edit	Appare qui, pronta da modificare
 Can't read this figure	Impossibile leggere questa statuina

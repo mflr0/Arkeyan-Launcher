@@ -1630,7 +1630,12 @@ Stats	Statistik
 Elemental attack	Elementattack
 Primary attack	Primärattack
 Specialist attack	Specialistattack
-Upgrade {}	Uppgradering {}
+Attack {}	Attack {}
+Mastered	Bemästrad
+Performance mods	Prestandamoddar
+Specialty mods	Specialmoddar
+Horns	Signalhorn
+Unlocked	Upplåst
 Put a figure on your portal	Ställ en figur på din portal
 It shows here, ready to edit	Den visas här, redo att redigeras
 Can't read this figure	Den här figuren kan inte läsas

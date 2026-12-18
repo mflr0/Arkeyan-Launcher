@@ -1630,7 +1630,12 @@ Stats	Statistikk
 Elemental attack	Elementangrep
 Primary attack	Primærangrep
 Specialist attack	Spesialistangrep
-Upgrade {}	Oppgradering {}
+Attack {}	Angrep {}
+Mastered	Mestret
+Performance mods	Ytelsesmods
+Specialty mods	Spesialmods
+Horns	Horn
+Unlocked	Låst opp
 Put a figure on your portal	Sett en figur på portalen din
 It shows here, ready to edit	Den vises her, klar til å redigeres
 Can't read this figure	Kan ikke lese denne figuren

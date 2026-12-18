@@ -983,8 +983,12 @@ namespace art
                     byFile[icon.substr(0, icon.find('.'))].insert(icon.substr(icon.find('.') + 1));
             };
             for (const auto& [type, toy] : upgrades["toys"].Members())
+            {
                 for (const collection::Json& upgrade : toy["upgrades"].Items())
                     want(upgrade["icon"]);
+                for (const collection::Json& mod : toy["mods"].Items())
+                    want(mod["icon"]);
+            }
             for (const char* crystals : { "crystal_classes", "crystal_elements" })
                 for (const auto& [key, icons] : upgrades[crystals].Members())
                     for (const collection::Json& icon : icons.Items())

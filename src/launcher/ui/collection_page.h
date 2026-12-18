@@ -256,6 +256,7 @@ namespace launcher_ui
         std::string SwapRefusal(const collection::Figure& half) const; // why the carousel can't take it; empty: it can
         void ConfirmSwap();
         void DrawUpgradeEditor(const collection::Figure& figure);
+        void DrawVehicleMods(const collection::Figure& f, const collection::UpgradeTable& table);
         void DrawUpgradeList(const collection::Figure& figure);
         std::string UpgradeGame(const collection::Figure& figure) const; // UpgradeTextGame for this figure
         void OpenEdit(const collection::Figure& figure);
@@ -266,8 +267,8 @@ namespace launcher_ui
         void DrawCrystalStats();
         void DrawCrystalAdvanced(const collection::Figure& f);
         void DrawCrystalUpgrades();
-        bool UpgradeRow(const std::string& title, const std::string& description, int gold, bool bought, bool greyed,
-            const std::string& id, const std::string& picture = {});
+        bool UpgradeTile(const std::string& title, const std::string& description, int gold, bool bought, bool greyed,
+            const std::string& id, const std::string& picture, float width, std::optional<bool> chosen = {});
         // An upgrade's picture (collection::UpgradeIconPath, `path`) in its box at `at`; the width the row gives it, 0
         // for no picture. The box: a list row's image height (as an achievement's), as wide as the games' previews.
         float DrawUpgradePicture(ImDrawList* draw, const std::string& path, ImVec2 at);

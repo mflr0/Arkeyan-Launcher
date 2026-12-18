@@ -61,6 +61,9 @@ namespace collection
         bool keepsOtherPath =
             false; // SuperChargers and Imaginators: the path not chosen keeps its upgrades (bits 11-13)
         bool vehicle = false; // the shield's and the weapon's levels
+        // A vehicle's mods from SuperChargers' disc: four Performance, four Specialty, four Horns (figures::VehicleModsOwned's
+        // kinds), name and icon only. Empty without the disc.
+        std::vector<Upgrade> mods;
     };
 
     // The upgrades of `toy` in `game`, in `language` (any code the disc has; else English, else the disc's first
@@ -94,6 +97,8 @@ namespace collection
     // The Edit sheets' working bits from a figure, and back. Bits 10-15 of the upgrade field are not upgrades (Giants'
     // collection count at 10-11) and stay as they were; so do the extra area's other bits.
     uint16_t EditorBits(const UpgradeTable& table, const figures::FigureStats& stats);
+    // A vehicle's gauge (0 shield, 1 weapon) at `level` 0-5 in the upgrade bits: one bit a level, from its first.
+    uint16_t VehicleLevelBits(uint16_t bits, int gauge, int level);
     void StoreEditorBits(const UpgradeTable& table, uint16_t bits, figures::FigureStats& stats);
 
     // A name or description for display: the game's button marks become "the button" / "le bouton", line breaks and
@@ -107,6 +112,18 @@ namespace collection
     // 0-11 of figures::CrystalUpgradeGroups, the elemental attack's by the crystal's element, the others by its battle
     // class. Upgrade::icon's form (UpgradeIconPath, game "imaginators"); empty when none was read.
     std::string CrystalUpgradeIcon(int battleClass, Element element, int bit);
+    // The creation crystal's class upgrade name from the disc, with English fallback.
+    std::string CrystalUpgradeName(int battleClass, int bit, const std::string& language);
+
+    // A creation crystal's attacks, by kind (the first three figures::CrystalUpgradeGroups: 0 elemental, 1 primary, 2
+    // specialist): the creation holds the one chosen per kind, each attack its own mastered bit.
+    int CrystalAttackPart(const figures::CrystalStats& c, int kind, Element element, int attack); // its part id
+    int CrystalAttack(const figures::CrystalStats& c, int kind, Element element); // the chosen one
+    void SetCrystalAttack(figures::CrystalStats& c, int kind, Element element, int attack);
+    // The upgrade bit mastering `attack`: its place in the class's tree, which orders the specialist attacks its own way.
+    int CrystalMasteredBit(int battleClass, int kind, int attack);
+    // Masters `attack` or not; a specialist one also sets the specialist unlock (bit 10), never cleared here.
+    void SetCrystalMastered(figures::CrystalStats& c, int kind, int attack, bool mastered);
 
     // <data>/<Game>/upgrades.json (ARKEYAN_DATA moves the data root for tests).
     std::filesystem::path UpgradeFile(std::string_view game);
