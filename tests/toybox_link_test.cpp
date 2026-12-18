@@ -118,6 +118,7 @@ int ToyboxLinkChecks(const fs::path& scratch)
         real.kind = toyboxlink::Seat::Kind::Real;
         real.type = 30;
         real.known = true;
+        real.serial = "0a1b2c3d"; // a made creation's picture is found by it
         game.Send(toyboxlink::SeatMessage(0, spyro));
         game.Send(toyboxlink::SeatMessage(1, real));
         game.Send(toyboxlink::SeatMessage(2, {}));

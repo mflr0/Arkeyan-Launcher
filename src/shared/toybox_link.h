@@ -10,7 +10,7 @@
 //   put <seat> <path>                       refused version <its version> | token | busy   (then it closes)
 //   off <seat>                              seat <i> empty
 //   swap                                    seat <i> virtual <path> <bottom path> <taken 0|1>
-//   clear                                   seat <i> real <toy type> <variant> <known 0|1>
+//   clear                                   seat <i> real <toy type> <variant> <known 0|1> [<serial>]
 //                                           sync <seat count>        (the seats sent since the last sync are the portal now)
 //                                           done <verb> <seat> ok | <refusal>
 //                                           bye                      (the game is closing)
@@ -68,6 +68,7 @@ namespace toyboxlink
         bool taken = false;      // Virtual: the game has read it since it was put on
         uint16_t type = 0, variant = 0; // Real: what the game read from the toy
         bool known = false;             // Real: the toy's type was read
+        std::string serial;             // Real: the tag's serial, 8 hex digits (empty: not read yet)
         // Virtual: a real swapper half the game plays with this lone virtual half (a mixed portal); type 0 none.
         uint16_t realHalfType = 0, realHalfVariant = 0;
         bool operator==(const Seat&) const = default;
