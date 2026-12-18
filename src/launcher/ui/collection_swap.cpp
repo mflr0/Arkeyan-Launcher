@@ -141,7 +141,8 @@ namespace launcher_ui
         // Beside it, what Confirm gives: the swapper's name, its elements and its type, as its sheet's badges.
         ImGui::BeginGroup();
         const ImVec2 start = ImGui::GetCursorScreenPos();
-        const float art = std::clamp(bodyH - 2 * (ui::height::Large + ui::space::S), ui::height::Main, leftW / 2);
+        const float art = std::clamp(bodyH - 2 * (ui::height::Large + ui::space::S) - ui::height::Small - ui::space::S,
+            ui::height::Main, leftW / 2);
         const ImVec2 at(start.x + (leftW / 2 - art) / 2, start.y);
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const Figure top = half(m_swap.pick[0]), bottom = half(m_swap.pick[1]);
@@ -172,6 +173,15 @@ namespace launcher_ui
         ImGui::Dummy(ImVec2(leftW, art + ui::space::S));
         DrawSwapRow(0, leftW);
         DrawSwapRow(1, leftW);
+        // The bottom of the top's character, by the same rule as a spin.
+        const uint16_t matching = collection::MatchingHalf(top.type);
+        ui::ButtonOptions original;
+        original.kind = ui::ButtonKind::Secondary;
+        original.size = ui::Size::Small;
+        original.disabled = matching == 0 || bottom.type == matching;
+        original.tooltip = Tr("The bottom that goes with this top");
+        if (ui::Button(Tr("Original bottom"), original))
+            m_swap.pick[1] = SwapDefault(1, matching);
         ImGui::EndGroup();
 
         // The exact halves to take, both sides: the player's copies, then a new one in each version.

@@ -804,6 +804,8 @@ Speed	Vitesse
 Spin	Tourbillon
 Teleport	Téléportation
 Swap halves	Changer les moitiés
+Original bottom	Bas d'origine
+The bottom that goes with this top	Le bas qui va avec ce haut
 Take it off the seat first	Retirez-la d'abord du portail
 In use by {}	Utilisée par {}
 Untouched starter	Figurine de départ intacte

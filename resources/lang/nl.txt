@@ -145,6 +145,8 @@ Speed	Snelheid
 Spin	Draaien
 Teleport	Teleporteren
 Swap halves	Helften wisselen
+Original bottom	Originele onderkant
+The bottom that goes with this top	De onderkant die bij deze bovenkant hoort
 Take it off the seat first	Haal hem eerst van het portaal
 In use by {}	In gebruik door {}
 Untouched starter	Onaangeroerde startfiguur

@@ -408,6 +408,22 @@ namespace launcher_ui
                 app.Frame(); // The rest of the sheet still draws this swapper's bottom after the reload.
                 const auto* figure = page.m_model.Find(swapper.top);
                 expect(figure != nullptr && figure->favourite, "favorite action completed");
+                // Swap halves opens the carousel; Original bottom puts the top's own bottom back.
+                items.clear();
+                app.Frame();
+                const uint32_t swapHalves = item("Swap halves");
+                expect(swapHalves != 0, "Swap halves button submitted");
+                ImGui::ActivateItemByID(swapHalves);
+                app.Frame();
+                expect(page.m_swap.open, "the carousel opens");
+                page.m_swap.pick[1] = { {}, 1005, 0 };
+                items.clear();
+                app.Frame();
+                const uint32_t original = item("Original bottom");
+                expect(original != 0, "Original bottom button submitted");
+                ImGui::ActivateItemByID(original);
+                app.Frame();
+                expect(page.m_swap.pick[1].path == swapper.bottom, "Original bottom picks the swapper's own bottom");
             }
             else if (mode == "drag")
             {

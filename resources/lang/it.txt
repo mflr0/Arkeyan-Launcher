@@ -145,6 +145,8 @@ Speed	Velocità
 Spin	Vortice
 Teleport	Teletrasporto
 Swap halves	Scambia metà
+Original bottom	Parte inferiore originale
+The bottom that goes with this top	La parte inferiore che va con questa parte superiore
 Take it off the seat first	Toglila prima dal portale
 In use by {}	In uso da {}
 Untouched starter	Figura iniziale intatta

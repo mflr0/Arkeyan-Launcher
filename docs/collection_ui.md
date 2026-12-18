@@ -94,7 +94,8 @@ A Swap Force swapper is two toys, a top and a bottom, each its own dump. The lib
   both changed, the button reads **Create swapper** and makes a new swapper, the old one whole; a swapper a half is taken
   from without getting one back keeps its other half on its own, said in a warning over the buttons. A half that has to be
   made is made then, and goes to the trash if the link is refused. A card on a seat can't be swapped ("Take it off the
-  seat first"). A half on its own opens with its matching half picked.
+  seat first"). A half on its own opens with its matching half picked. **Original bottom**, under the bottom's row, puts
+  back the bottom of the top's character by the same rule as a spin; greyed when it is already the one picked.
   Reset, Back up and the favorite act on the top. Edit has a **Top / Bottom** choice (#338): Top edits the name, level,
   gold, hat, hero points, nickname and the top's upgrades; Bottom only the bottom's upgrades (the top carries the rest; a
   half on its own that is a bottom shows only its upgrades too). Each half keeps its changes while switching, and Save
