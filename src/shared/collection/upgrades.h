@@ -47,6 +47,7 @@ namespace collection
         std::string name; // as the game writes it; its button marks are kept (UpgradeLabel makes them words)
         std::string description;
         int year = -1; // a Wow Pow: the year code of the figures that have it (1 Giants, 2 Swap Force, 3 Trap Team)
+        std::string icon = {}; // its picture on the disc, "<file>.<material>" (Swap Force and later); UpgradeIconPath
     };
 
     struct UpgradeTable
@@ -101,6 +102,11 @@ namespace collection
     std::string UpgradeName(
         const std::string& name, const std::string& language); // UpgradeLabel without a final full stop
     std::string UpgradeLine(const std::string& description, const std::string& language);
+
+    // A creation crystal's upgrade picture (Imaginators' upgrades.json, "crystal_classes" and "crystal_elements"): bit
+    // 0-11 of figures::CrystalUpgradeGroups, the elemental attack's by the crystal's element, the others by its battle
+    // class. Upgrade::icon's form (UpgradeIconPath, game "imaginators"); empty when none was read.
+    std::string CrystalUpgradeIcon(int battleClass, Element element, int bit);
 
     // <data>/<Game>/upgrades.json (ARKEYAN_DATA moves the data root for tests).
     std::filesystem::path UpgradeFile(std::string_view game);

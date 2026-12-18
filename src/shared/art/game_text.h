@@ -15,6 +15,8 @@
 namespace art
 {
     constexpr int LevelNamesVersion = 1;
+    // upgrades.json's "version": an older file is read again (2: the upgrades' pictures, "icon").
+    constexpr int UpgradesVersion = 2;
 
     // Runtime level id -> { language code: display name }. Reads only; unresolved names have no entry.
     collection::Json ReadLevelNamesFrom(const collection::Json& manifest, const Disc& disc);

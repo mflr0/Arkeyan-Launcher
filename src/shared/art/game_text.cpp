@@ -6,6 +6,7 @@
 #include "../collection/catalogue.h"
 #include "../collection/datadir.h"
 #include "../collection/upgrades.h"
+#include "../figures/figure_tag.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cctype>
@@ -94,8 +95,8 @@ namespace art
             return out;
         }
 
-        collection::Json Item(
-            int bit, int path, int price, collection::Json name, collection::Json description, int year = -1)
+        collection::Json Item(int bit, int path, int price, collection::Json name, collection::Json description,
+            int year = -1, const std::string& icon = {})
         {
             collection::Json item = collection::Json::Object();
             item.Set("bit", bit);
@@ -105,6 +106,8 @@ namespace art
             item.Set("description", std::move(description));
             if (year >= 0)
                 item.Set("year", year);
+            if (!icon.empty())
+                item.Set("icon", icon);
             return item;
         }
 
@@ -556,12 +559,14 @@ namespace art
         // CSkillsUpgradeComponentData) [V: every hero's data on the three discs]: a list of groups (CSkillsUpgradePath:
         // the basic upgrades, the two paths, the Soul Gem, then one per Wow Pow, a CSkillUpgradeWowpow with its year
         // code), each a list of skills (CSkillUpgrade) with their price. Objects are named; the texts are keyed by
-        // (object name, field) in each language's file.
+        // (object name, field) in each language's file. A skill's picture (its _previewImage) is a material of another
+        // file, kept as "<file>.<material>" (collection::Upgrade::icon).
         struct Skill
         {
             std::string name;
             int price = 0, year = -1;
             bool wowPow = false;
+            std::string icon = {};
         };
         struct Group
         {
@@ -617,7 +622,8 @@ namespace art
                         (g >= 4 && !skill.wowPow))
                         continue;
                     list.Push(Item(bit, path, skill.price, text(skill.name, "CSkillUpgrade::_skillName"),
-                        text(skill.name, "CSkillUpgrade::_upgradeDescription"), skill.wowPow ? skill.year : -1));
+                        text(skill.name, "CSkillUpgrade::_upgradeDescription"), skill.wowPow ? skill.year : -1,
+                        skill.icon));
                 }
             }
             entry.Set("paths", std::move(paths));
@@ -632,6 +638,7 @@ namespace art
         {
             std::string type;
             std::map<std::string, std::string> vars;
+            std::map<std::string, std::string> refs; // the references as written ("File.Name")
             std::vector<std::string> items;
         };
 
@@ -698,9 +705,10 @@ namespace art
                     current = nullptr;
                 else if (current != nullptr && tag.starts_with("<var "))
                 {
-                    std::string value = IgxAttribute(tag, "value");
-                    current->vars[IgxAttribute(tag, "name")] =
-                        value.empty() ? IgxReference(IgxAttribute(tag, "ref")) : value;
+                    std::string value = IgxAttribute(tag, "value"), ref = IgxAttribute(tag, "ref");
+                    current->vars[IgxAttribute(tag, "name")] = value.empty() ? IgxReference(ref) : value;
+                    if (!ref.empty())
+                        current->refs[IgxAttribute(tag, "name")] = ref;
                 }
                 else if (current != nullptr && tag.starts_with("<listitem "))
                     current->items.push_back(IgxReference(IgxAttribute(tag, "ref")));
@@ -764,9 +772,12 @@ namespace art
                         for (const std::string& skillName : skills->items)
                         {
                             const IgxObject* skill = at(skillName);
-                            std::string year = var(skill, "_yearCode");
+                            std::string year = var(skill, "_yearCode"), icon;
+                            if (skill != nullptr)
+                                if (auto ref = skill->refs.find("_previewImage"); ref != skill->refs.end())
+                                    icon = ref->second;
                             group.skills.push_back({ skillName, Number(var(skill, "_cost"), 0), Number(year, -1),
-                                skill != nullptr && skill->type == "CSkillUpgradeWowpow" });
+                                skill != nullptr && skill->type == "CSkillUpgradeWowpow", icon });
                         }
                     groups.push_back(std::move(group));
                 }
@@ -776,8 +787,9 @@ namespace art
         }
 
         // SuperChargers' and Imaginators' character data: the same objects in binary IGZ. A skill's price is its word 4,
-        // a Wow Pow's year code its word 13 [V: every hero's data on both discs].
-        std::optional<collection::Json> LaterTree(const Archive& archive)
+        // a Wow Pow's year code its word 13, its picture its word 9: 0x80000000 | an index among the EXNM pairs { file,
+        // name } whose file word has the top bit [V: every hero's data on both discs].
+        std::optional<collection::Json> LaterTree(const Archive& archive, std::vector<Group>* read = nullptr)
         {
             std::vector<size_t> data = archive.Ending("_characterdata.igz");
             if (data.size() != 1)
@@ -821,6 +833,22 @@ namespace art
                         out.push_back(*member);
                 return out;
             };
+            const std::vector<std::string>& strings = z.StringTable();
+            std::vector<std::string> handles;
+            std::vector<uint32_t> pairs = z.RecordWords("EXNM");
+            for (size_t i = 0; i + 1 < pairs.size(); i += 2)
+                if (pairs[i] & 0x80000000)
+                {
+                    uint32_t file = pairs[i] & 0x7FFFFFFF, name = pairs[i + 1] & 0x7FFFFFFF;
+                    handles.push_back(file < strings.size() && name < strings.size()
+                                          ? strings[file] + "." + strings[name]
+                                          : std::string());
+                }
+            auto icon = [&](uint64_t skill) {
+                uint32_t handle = z.Word(skill, 9);
+                return handle & 0x80000000 && (handle & 0x7FFFFFFF) < handles.size() ? handles[handle & 0x7FFFFFFF]
+                                                                                     : std::string();
+            };
             for (uint64_t object : z.ObjectOffsets())
             {
                 if (z.TypeName(object) != "CSkillsUpgradeComponentData")
@@ -836,14 +864,60 @@ namespace art
                         for (uint64_t skill : members(*skills))
                         {
                             bool wowPow = z.TypeName(skill) == "CSkillUpgradeWowpow";
-                            group.skills.push_back(
-                                { names[skill], int(z.Word(skill, 4)), wowPow ? int(z.Word(skill, 13)) : -1, wowPow });
+                            group.skills.push_back({ names[skill], int(z.Word(skill, 4)),
+                                wowPow ? int(z.Word(skill, 13)) : -1, wowPow, icon(skill) });
                         }
                     groups.push_back(std::move(group));
                 }
+                if (read != nullptr)
+                    *read = groups;
                 return TreeEntry(groups, texts);
             }
             return std::nullopt;
+        }
+
+        // Imaginators' creation crystals (the manifest's "crystals"): each class's tree (its archive in "classes", by
+        // battle class 1-10) lists the elemental attack's 4 upgrades, the primary's 2, the specialist's 5 and the Soul Gem,
+        // in the order of the crystal's upgrade bits (figures::CrystalUpgradeGroups) [V: the ten class archives; each
+        // group's own order taken as the bits' [?]]. The elemental ones have no picture there: the element's own are
+        // "elements" with {element} (the disc's name: "Fire") and {n} (0-3). Writes "crystal_classes" (class -> 12 icons
+        // by bit, empty where none) and "crystal_elements" (element id -> 4).
+        void CrystalIcons(const collection::Json& crystals, const Disc& disc, collection::Json& file)
+        {
+            collection::Json classes = collection::Json::Object(), elements = collection::Json::Object();
+            for (const auto& [battleClass, path] : crystals["classes"].Members())
+            {
+                Archive archive;
+                std::vector<Group> groups;
+                if (!archive.Open(disc, path.AsString()) || !LaterTree(archive, &groups) ||
+                    groups.size() != figures::CrystalUpgradeGroups.size())
+                    continue;
+                collection::Json icons = collection::Json::Array();
+                for (size_t g = 0; g < groups.size(); g++)
+                    for (int i = 0; i < figures::CrystalUpgradeGroups[g].count; i++)
+                        icons.Push(
+                            size_t(i) < groups[g].skills.size() ? groups[g].skills[size_t(i)].icon : std::string());
+                classes.Set(battleClass, std::move(icons));
+            }
+            const std::string pattern = crystals["elements"].AsString();
+            for (const collection::Json& name : crystals["element_names"].Items())
+            {
+                collection::Json icons = collection::Json::Array();
+                for (int n = 0; n < figures::CrystalUpgradeGroups[0].count; n++)
+                {
+                    std::string icon = pattern;
+                    for (size_t at; (at = icon.find("{element}")) != std::string::npos;)
+                        icon.replace(at, 9, name.AsString());
+                    for (size_t at; (at = icon.find("{n}")) != std::string::npos;)
+                        icon.replace(at, 3, std::to_string(n));
+                    icons.Push(icon);
+                }
+                std::string id = name.AsString();
+                std::transform(id.begin(), id.end(), id.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+                elements.Set(id, std::move(icons));
+            }
+            file.Set("crystal_classes", std::move(classes));
+            file.Set("crystal_elements", std::move(elements));
         }
 
         // Swap Force, SuperChargers, Imaginators: each toy's archive (the manifest's "archives") holds its character data.
@@ -1341,12 +1415,15 @@ namespace art
             return 0;
         collection::Json file = collection::Json::Object();
         file.Set("format", 1);
+        file.Set("version", UpgradesVersion);
         file.Set("game", std::string(game));
         file.Set("about",
             "Read from the player's own disc (docs/runtime/host/figures.md, \"Upgrades\"). Game text: never share it.");
         if (manifest["keeps_other_path"].AsBool())
             file.Set("keeps_other_path", true);
         file.Set("toys", std::move(toys));
+        if (manifest["crystals"].IsObject())
+            CrystalIcons(manifest["crystals"], disc, file);
         return WriteFile(file, out) ? count : 0;
     }
 }

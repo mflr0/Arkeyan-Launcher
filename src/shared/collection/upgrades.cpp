@@ -185,6 +185,17 @@ namespace collection
         return data.empty() ? data : data / "parts.json";
     }
 
+    std::string CrystalUpgradeIcon(int battleClass, Element element, int bit)
+    {
+        std::shared_ptr<const Json> file = Load(UpgradeFile("imaginators"));
+        if (file == nullptr || bit < 0)
+            return {};
+        const bool elemental = bit < figures::CrystalUpgradeGroups[0].count;
+        const std::vector<Json>& icons = elemental ? (*file)["crystal_elements"][ElementId(element)].Items()
+                                                   : (*file)["crystal_classes"][std::to_string(battleClass)].Items();
+        return size_t(bit) < icons.size() ? icons[size_t(bit)].AsString() : std::string();
+    }
+
     std::string PartName(const std::string& game, int id, std::string_view language)
     {
         std::shared_ptr<const Json> file = Load(PartFile(game));
@@ -219,7 +230,7 @@ namespace collection
         {
             Upgrade upgrade{ int(item["bit"].AsInt()), UpgradePath(item["path"].AsInt()), int(item["price"].AsInt()),
                 Text(item["name"], language), Text(item["description"], language),
-                item.Has("year") ? int(item["year"].AsInt()) : -1 };
+                item.Has("year") ? int(item["year"].AsInt()) : -1, item["icon"].AsString() };
             if (upgrade.path == UpgradePath::WowPow && variant >= 0 &&
                 (!repose || (upgrade.year >= 0 && upgrade.year != (variant >> 12 & 0xF))))
                 continue;

@@ -2,6 +2,7 @@
 #include "collection.h"
 #include "datadir.h"
 #include "json.h"
+#include "upgrades.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <atomic>
@@ -875,6 +876,12 @@ namespace collection
         return {};
     }
 
+    std::string UpgradeIconPath(const std::string& gameId, const std::string& icon)
+    {
+        const Game* game = Catalogue::Get().FindGame(gameId);
+        return game == nullptr || icon.empty() ? std::string() : FirstCached(*game, { "upgrades/" + icon });
+    }
+
     namespace
     {
         enum class PictureKind
@@ -1014,6 +1021,25 @@ namespace collection
     std::string HalfPicturePath(const Toy& toy, uint16_t variant)
     {
         return PicturePath(toy, variant, PictureKind::Half, true);
+    }
+
+    std::vector<std::string> UpgradePicturePaths(const Toy& toy, uint16_t variant, const UpgradeTable& table)
+    {
+        const PictureOrder order = OrderFor(toy, variant);
+        std::vector<const Game*> games = order.games;
+        if (order.chosen != nullptr)
+            games.insert(games.begin(), order.chosen);
+        std::vector<std::string> paths(table.upgrades.size());
+        for (const Game* game : games)
+        {
+            const UpgradeTable other = Upgrades(toy, game->id);
+            for (size_t i = 0; i < paths.size(); i++)
+                for (const Upgrade& same : other.upgrades)
+                    if (paths[i].empty() && !same.icon.empty() && same.path == table.upgrades[i].path &&
+                        same.bit == table.upgrades[i].bit && same.year == table.upgrades[i].year)
+                        paths[i] = UpgradeIconPath(game->id, same.icon);
+        }
+        return paths;
     }
 
     std::vector<std::string> PictureGames(const Toy& toy, uint16_t variant)

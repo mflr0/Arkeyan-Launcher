@@ -70,6 +70,25 @@ namespace art
             return saved;
         }
 
+        int ReadVersion(const std::filesystem::path& manifest)
+        {
+            std::ifstream in(manifest);
+            std::string line;
+            while (std::getline(in, line))
+                if (line.starts_with("version="))
+                    return atoi(line.c_str() + 8);
+            return 0;
+        }
+
+        // The JSON file at `path`; null when it is missing or does not parse.
+        collection::Json ReadJson(const std::filesystem::path& path)
+        {
+            std::ifstream in(path, std::ios::binary);
+            std::string text(std::istreambuf_iterator<char>(in), {}), error;
+            collection::Json json;
+            return collection::Json::Parse(text, json, error) ? json : collection::Json();
+        }
+
         bool SaveBytes(const std::vector<uint8_t>& bytes, const std::filesystem::path& path)
         {
             std::string target = Text(path), temporary = target + ".part";
@@ -856,6 +875,152 @@ namespace art
             return complete ? CountPngs(folder) : AlchemyMaterials(m.hatMaterials, disc, folder);
         }
 
+        // The engine's name hash (external ids): FNV-1a of the name in lower case.
+        uint32_t NameHash(std::string_view name)
+        {
+            uint32_t hash = 0x811C9DC5;
+            for (unsigned char c : name)
+                hash = (hash ^ uint32_t(std::tolower(c))) * 0x01000193;
+            return hash;
+        }
+
+        // [Alchemy] A material file's materials, by name in lower case: the texture each draws, as its dependency's name
+        // ("JuiceStandard_Eruptor_Up1_10.igz"). The root list (ROOT) and the name list (ONAM) hold the materials in the
+        // same order; a material's texture object follows it in the file [V: Swap Force, SuperChargers, Imaginators]. v7:
+        // an igTextureAttr2 whose word 15 indexes the EXID pairs { namespace, NameHash of the dependency's name }; the
+        // name list keeps string indices. v9: an igGraphicsTexture whose word 4 is 0x80000000 | an index among the EXNM
+        // pairs { name, namespace } whose first word has the top bit; the name list keeps pointers.
+        std::map<std::string, std::string> MaterialTextures(const alchemy::IgzFile& z)
+        {
+            std::map<std::string, std::string> out;
+            std::vector<uint32_t> root = z.RecordWords("ROOT"), onam = z.RecordWords("ONAM");
+            std::optional<uint64_t> rootList = root.empty() ? std::nullopt : z.Pointer(root[0]);
+            std::optional<uint64_t> nameList = onam.empty() ? std::nullopt : z.Pointer(onam[0]);
+            if (!rootList || !nameList)
+                return out;
+            const bool v7 = z.Version() == 7;
+            const std::vector<std::string>& strings = z.StringTable();
+            std::vector<std::string> textures; // the dependencies' names, "textures:/" dropped
+            for (const std::string& dependency : z.Dependencies())
+                if (dependency.starts_with("textures:/"))
+                    textures.push_back(dependency.substr(10));
+            std::vector<uint32_t> ids = z.RecordWords(v7 ? "EXID" : "EXNM"), handles;
+            for (size_t i = 0; !v7 && i + 1 < ids.size(); i += 2)
+                if (ids[i] & 0x80000000)
+                    handles.push_back(ids[i] & 0x7FFFFFFF);
+            auto texture = [&](uint64_t object) -> std::string {
+                const std::string type = z.TypeName(object);
+                if (v7 && type == "igTextureAttr2")
+                {
+                    const size_t id = z.Word(object, 15);
+                    for (const std::string& name : textures)
+                        if (2 * id + 1 < ids.size() && NameHash(name.substr(0, name.size() - 4)) == ids[2 * id + 1])
+                            return name;
+                }
+                else if (!v7 && type == "igGraphicsTexture")
+                {
+                    const size_t handle = z.Word(object, 4) & 0x7FFFFFFF;
+                    if (handle < handles.size() && handles[handle] < strings.size())
+                        return strings[handles[handle]] + ".igz";
+                }
+                return {};
+            };
+            auto items = [&](uint64_t list, uint32_t stride) {
+                std::vector<uint32_t> words;
+                std::optional<uint64_t> data = z.Pointer(z.Word(list, 5));
+                for (uint32_t i = 0; data && i < z.Word(list, 2) && i < 0x10000; i++)
+                    words.push_back(z.Be32(*data + uint64_t(stride) * i));
+                return words;
+            };
+            std::vector<uint32_t> materials = items(*rootList, 4), names = items(*nameList, 8);
+            std::vector<uint64_t> objects = z.ObjectOffsets(), starts;
+            for (uint32_t material : materials)
+                if (std::optional<uint64_t> at = z.Pointer(material))
+                    starts.push_back(*at);
+            std::sort(starts.begin(), starts.end());
+            for (size_t i = 0; i < materials.size() && i < names.size(); i++)
+            {
+                std::optional<uint64_t> start = z.Pointer(materials[i]);
+                std::optional<uint64_t> name = v7 ? std::nullopt : z.Pointer(names[i]);
+                std::string key = v7 ? (names[i] < strings.size() ? strings[names[i]] : std::string())
+                                     : (name ? z.String(*name) : std::string());
+                if (!start || key.empty())
+                    continue;
+                auto next = std::upper_bound(starts.begin(), starts.end(), *start);
+                const uint64_t end = next == starts.end() ? UINT64_MAX : *next;
+                for (auto object = std::lower_bound(objects.begin(), objects.end(), *start);
+                    object != objects.end() && *object < end; ++object)
+                    if (std::string found = texture(*object); !found.empty())
+                    {
+                        out[Lower(key)] = found;
+                        break;
+                    }
+            }
+            return out;
+        }
+
+        // [Alchemy] The upgrades' pictures upgrades.json names (Swap Force and later: "<file>.<material>"), each written
+        // as <icon>.png in lower case, and the creation crystals' ("crystal_classes", "crystal_elements"). The material
+        // file is an entry of the archive named after it ("archives/zook_abilityupgrades.pak"), else of the one named after
+        // the longest start of its name cut at a '_' ("CYOS_PrimaryPowersUpgrade_Pistol_PrimaryMarksmanUpgrade" in
+        // "archives/cyos_primarypowersupgrade.pak"); its texture another entry of the same archive. Read once by each UpgradesVersion: a "read" file marks the folder done, the
+        // pictures the disc does not have included.
+        int AlchemyUpgradeIcons(std::string_view game, const Disc& disc, const std::filesystem::path& folder)
+        {
+            const std::filesystem::path done = folder / "read";
+            if (ReadVersion(done) == UpgradesVersion)
+                return CountPngs(folder);
+            const collection::Json upgrades = ReadJson(collection::UpgradeFile(game));
+            if (!upgrades.IsObject())
+                return CountPngs(folder);
+            std::map<std::string, std::set<std::string>> byFile; // file -> materials, lower case
+            auto want = [&](const collection::Json& ref) {
+                if (std::string icon = Lower(ref.AsString());
+                    icon.find('.') != std::string::npos && !Exists(folder / (icon + ".png")))
+                    byFile[icon.substr(0, icon.find('.'))].insert(icon.substr(icon.find('.') + 1));
+            };
+            for (const auto& [type, toy] : upgrades["toys"].Members())
+                for (const collection::Json& upgrade : toy["upgrades"].Items())
+                    want(upgrade["icon"]);
+            for (const char* crystals : { "crystal_classes", "crystal_elements" })
+                for (const auto& [key, icons] : upgrades[crystals].Members())
+                    for (const collection::Json& icon : icons.Items())
+                        want(icon);
+            std::map<std::string, std::optional<alchemy::IgaArchive>> archives;
+            for (const auto& [file, materials] : byFile)
+            {
+                // Its own archive, else a shared one named after the start of its name (the longest that is one).
+                std::optional<alchemy::IgaArchive>* archive = nullptr;
+                for (size_t cut = file.size(); archive == nullptr && cut != std::string::npos && cut > 0;
+                    cut = file.rfind('_', cut - 1))
+                {
+                    const std::string path = "archives/" + file.substr(0, cut) + ".pak";
+                    auto found = archives.find(path);
+                    if (found == archives.end())
+                        found = archives.emplace(path, OpenArchive(disc, path)).first;
+                    if (found->second)
+                        archive = &found->second;
+                }
+                std::optional<alchemy::IgzFile> material =
+                    archive ? OpenScene(**archive, "/" + file + ".igz") : std::nullopt;
+                if (!material)
+                    continue;
+                for (const auto& [name, texture] : MaterialTextures(*material))
+                {
+                    if (!materials.contains(name))
+                        continue;
+                    std::optional<alchemy::IgzFile> scene = OpenScene(**archive, "textures/" + texture);
+                    std::vector<alchemy::IgzFile::Picture> pictures =
+                        scene ? scene->Pictures() : std::vector<alchemy::IgzFile::Picture>{};
+                    Image image;
+                    if (!pictures.empty() && alchemy::DecodePicture(*scene, pictures[0], image))
+                        SavePng(image, folder / (file + "." + name + ".png"));
+                }
+            }
+            std::ofstream(done, std::ios::trunc) << "version=" << UpgradesVersion << "\n";
+            return CountPngs(folder);
+        }
+
         // [Wii] The pictures the catalogue's "portraits" names, textures of the manifest's package, named as on the disc
         // ("ICON_Portrait_Zook_S1_Large_DA.png").
         int WiiPortraits(const Manifest& m, const Disc& disc, const std::filesystem::path& folder)
@@ -1005,15 +1170,6 @@ namespace art
             return present;
         }
 
-        int ReadVersion(const std::filesystem::path& manifest)
-        {
-            std::ifstream in(manifest);
-            std::string line;
-            while (std::getline(in, line))
-                if (line.starts_with("version="))
-                    return atoi(line.c_str() + 8);
-            return 0;
-        }
     }
 
     const char* RoleFile(Role role)
@@ -1121,6 +1277,12 @@ namespace art
     {
         std::filesystem::path portraits = PortraitFolder(game);
         return portraits.empty() ? portraits : portraits / "hats";
+    }
+
+    std::filesystem::path UpgradeIconFolder(std::string_view game)
+    {
+        std::filesystem::path portraits = PortraitFolder(game);
+        return portraits.empty() ? portraits : portraits / "upgrades";
     }
 
     std::string CachedPath(std::string_view game, Role role)
@@ -1544,15 +1706,21 @@ namespace art
         }
         if ((parts & Upgrades) && where != nullptr && where->upgrades.IsObject())
         {
-            // Read once: a later Extract keeps the file (delete it to read the disc again).
+            // Read once by each UpgradesVersion: a later Extract keeps the file (delete it to read the disc again).
             std::filesystem::path file = collection::UpgradeFile(game);
             std::error_code exists;
-            if (!file.empty() && !std::filesystem::is_regular_file(file, exists))
+            if (!file.empty() && ReadJson(file)["version"].AsInt() != UpgradesVersion)
             {
                 std::filesystem::create_directories(file.parent_path(), error);
                 ExtractUpgrades(game, where->upgrades, disc, file);
             }
             result.upgrades = std::filesystem::is_regular_file(file, exists);
+        }
+        if ((parts & UpgradeIcons) && where != nullptr && where->upgrades["reader"].IsString() && !portraits.empty())
+        {
+            std::filesystem::path icons = UpgradeIconFolder(game);
+            std::filesystem::create_directories(icons, error);
+            result.upgradeIcons = AlchemyUpgradeIcons(game, disc, icons);
         }
         if ((parts & PartNames) && where != nullptr && where->parts.IsObject())
         {

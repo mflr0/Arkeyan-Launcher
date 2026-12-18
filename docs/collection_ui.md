@@ -41,6 +41,11 @@ and words, a sheet with three main actions. The look is dorydev's: the colours, 
   from the player's disc when it is checked (`<data>/<Game>/upgrades.json`, part `art::Upgrades`), else a plain list
   ("Upgrade 1"...). Which game's texts: `UpgradeTextGame`, the one in the selector when it reads the figure, else the
   newest installed game that does. ArkeyanRuntime's `docs/runtime/host/figures.md` ("Upgrades") has the bit layout.
+  Swap Force, SuperChargers and Imaginators also give each upgrade the game's own picture (`Upgrade::icon`, read with the
+  texts: part `art::UpgradeIcons`, `<data>/<Game>/portraits/upgrades/`) (#756). Which game's: the toys' picture rule
+  (`collection::UpgradePicturePaths`: the chosen game, the default, the original game, then the others; Eruptor shows
+  Swap Force's), looked up by `CollectionPage::UpgradePictures` every 2 s and when a picture choice changes. A creation
+  crystal's rows (`DrawCrystalUpgrades`) show its class's and its element's (`collection::CrystalUpgradeIcon`).
 - **Level names for presence.** The same disc check reads all six games' localized level names into
   `<data>/<Game>/levels.json` (`art::LevelNames`, included in `art::All`). The file maps complete runtime identifiers
   to names by text language and has its own reader version stamp. Unknown or empty names are omitted, preserving
@@ -300,8 +305,8 @@ Save, writes to the collection's dump and then to the toy.
   ("Skylanders · Series"; its name, type and variant ids in the tooltip), an Imaginators toy's **Signature** ("factory", or
   "none (a real game would refuse it)" for one made here; `SignatureLabel`), file and origin, backups ("3 · last: Today
   09:12"); then **Upgrades** (`DrawUpgradeList`, `SheetUpgrades`): one list per group under its title (the game's word
-  when the disc has one), each upgrade's name after a read-only box, checked when it is bought, and its description
-  under it, only the chosen path's once a path is chosen, no prices.
+  when the disc has one), each upgrade's picture when the disc has one (`DrawUpgradePicture`), its name after a read-only
+  box, checked when it is bought, and its description under it, only the chosen path's once a path is chosen, no prices.
   A swapper or a half on its own adds "Swap halves"; a figure held by a game, the Danger hold button "Mark as not in use".
 - **Edit** (a view of the same Modal, titled "Edit", Cancel and Save bottom right; B goes back to the sheet): one column of
   settings rows (`ui::BeginSettings`: label and hint left, the control right), the name in the lists ("Name in the lists"; empty: the toy's name) and, for a figure that keeps them, the level in
@@ -370,7 +375,9 @@ Save, writes to the collection's dump and then to the toy.
   portal, Manage, Filters) and the Selects' own.
 - **Upgrades in Edit** (2026-10-26; one list per group 2026-11-29): `DrawUpgradeEditor`: the toy's upgrades by name
   (`collection::Upgrades`), the same groups, rules and words as the Toy Box (`collection::ToggleUpgrade`...): one list
-  per group under its title, each a box with its price beside it and its description under it, the other path greyed
+  per group under its title, each its picture when the disc has one (#756: a box as high as a list row's image, 1.5 times
+  as wide, the picture fitted in it, `radius::Control`; an Inset box until it is read; no picture: the row as before), a
+  box with its price beside it and its description under it, the other path greyed (its picture too)
   (not in SuperChargers and Imaginators, which keep both), All / None; the Edit fields scroll above the Save row. The
   count ("3 of 8", `collection::MostUpgrades`) is out of what can be bought at once: one path's, both where the game keeps
   them. Without the disc's texts the plain list keeps the toy's layout: a Skylander's 4 basic, 3 per path and the Soul

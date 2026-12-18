@@ -67,6 +67,14 @@ namespace collection
     // folder that has it; empty when no installed game's has (Swap Force's disc has the hats up to 154, SuperChargers'
     // all of them).
     std::string HatIconPath(uint16_t hat);
+    // An upgrade's picture (Upgrade::icon, read from the disc: art::UpgradeIconFolder), empty when it has none or the
+    // game's disc has not been read.
+    std::string UpgradeIconPath(const std::string& gameId, const std::string& icon);
+    // The pictures of `table`'s upgrades (one per upgrade, empty where none), by the shared picture rule (PortraitPath):
+    // each from the first game in the card's order whose upgrades of `toy` have one in the same place (group, bit, Wow
+    // Pow year), whichever game `table`'s texts come from.
+    struct UpgradeTable;
+    std::vector<std::string> UpgradePicturePaths(const Toy& toy, uint16_t variant, const UpgradeTable& table);
 
     // --- Which game's pictures (the player's choice; docs/runtime/host/figures.md, "Which picture") ----------------------
 
