@@ -26,7 +26,8 @@ shows the same seats.
   game and the launcher are different versions of the link, the window says which to update ("The game is newer: update
   the launcher", "The game is older: update it"); it never changes the seats then.
 - The seats: a virtual figure (its card, its level), or a **real figure** when a real portal is plugged in ("Real figure · on
-  the portal", read only: lift it off the portal to change it), or nothing.
+  the portal", read only: lift it off the portal to change it; a made Imaginators crystal shows its creation's picture, found
+  by the tag's serial), or nothing.
 - Put a figure on a seat as on the Collection page: drop its card on the seat, or click the seat and pick a card, or the
   sheet's **Put on the portal**. A figure on the other player's seat swaps the players. Take it off with the seat's X, its
   menu, Delete, or by dragging it to the shelf; drag it onto another seat to move it there (two players: "Swap

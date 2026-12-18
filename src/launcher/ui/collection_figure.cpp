@@ -849,6 +849,15 @@ namespace launcher_ui
         if (ui::Button(Tr("Edit"), edit))
             OpenEdit(f);
         const bool scratch = onToy != nullptr && !onToy->copy; // no copy kept: no collection figure
+        if (scratch && CanReset(f))
+        {
+            // No menu here, so Reset stands alone: a crystal is made again only from blank.
+            ImGui::SameLine(0, ui::space::S);
+            ui::ButtonOptions reset;
+            reset.disabled = !writable;
+            if (ui::Button(Tr("Reset to new..."), reset))
+                m_confirm = "reset";
+        }
         if (!scratch)
         {
             // 3. Favorite: shown first everywhere.
@@ -1064,6 +1073,12 @@ namespace launcher_ui
         {
             std::string error;
             const bool done = collection::ResetToNew(path, &error);
+            if (const std::string picture = done ? collection::CreationPicturePath(f) : std::string(); !picture.empty())
+            {
+                std::error_code removed; // the creation is gone: its portrait with it
+                fs::remove(datadir::FromText(picture), removed);
+                collection::ForgetPictureFolders();
+            }
             if (done && PortalToyOf(path) != nullptr)
                 WriteToToys(CardOf(f)); // a real toy on the portal gets its reset dump, as Save does
             else

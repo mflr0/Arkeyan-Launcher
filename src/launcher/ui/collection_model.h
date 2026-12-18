@@ -159,7 +159,8 @@ namespace launcher_ui
         bool Live() const { return live != nullptr; }
         bool RealSeat(size_t seat) const
         {
-            return seat < liveSeats.size() && liveSeats[seat].kind == toyboxlink::Seat::Kind::Real;
+            // liveSeats outlive the link: the game's last seats until it runs again.
+            return Live() && seat < liveSeats.size() && liveSeats[seat].kind == toyboxlink::Seat::Kind::Real;
         }
 
         const collection::Game* Game() const;

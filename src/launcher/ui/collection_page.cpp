@@ -1910,7 +1910,11 @@ namespace launcher_ui
         if (toy != nullptr)
         {
             const collection::VariantInfo info = collection::Catalogue::Get().Describe(toy, real.variant);
-            DrawIcon(draw, toy, info.kind, layout.picture, SeatPicture, false, real.variant);
+            Figure crystal; // a made creation's own picture is found by the tag's serial
+            crystal.toy = toy;
+            crystal.serial = real.serial;
+            DrawIcon(draw, toy, info.kind, layout.picture, SeatPicture, false, real.variant, 0,
+                collection::CreationPicturePath(crystal));
             name = info.name.empty() ? toy->name : info.name;
         }
         else

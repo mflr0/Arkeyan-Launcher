@@ -216,8 +216,8 @@ Save, writes to the collection's dump and then to the toy.
   closing it keeps the toy's; the side replaced is backed up first). Each block written is reported with
   `RealCopyWritten`, so one the toy did not confirm is sent again at the next placement.
 - **Off:** the toy's image goes to a scratch dump, `<launcher data>/portal-toys/slot-<n>.sky`, deleted when it is lifted
-  (`CollectionModel::portalToys`: `Find`'s, never the shelf's). Its sheet has Edit only (no Put on the portal, Favorite or
-  menu). Saving backs the dump up first, as every edit does.
+  (`CollectionModel::portalToys`: `Find`'s, never the shelf's). Its sheet has Edit, and Reset to new for a toy with
+  progress or a crystal (a made crystal is made again only from blank; its portrait goes with the reset), and no Put on the portal, Favorite or menu. Saving backs the dump up first, as every edit does.
 - **Save:** the sheet says "Save writes to the toy too: keep it on the portal until it says Saved." The toast says
   "Saving to the toy...", then "Saved to the toy", or "Saved here, but not to the toy: keep it on the portal, then save
   again" when a block was refused, never confirmed, or the toy was lifted. A toy lifted while its sheet is open closes the

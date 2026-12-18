@@ -747,6 +747,13 @@ namespace
         model.Load();
         EXPECT(model.figures.size() == 5 && model.SeatOf(spyro) == 0 && model.OnPortal().size() == 2);
         EXPECT(model.CanEditSeats() && model.SetSeat(1, gill) && model.SeatOf(gill) == 1);
+        {
+            // The link's last seats outlive the game: a real toy it had on Player 1 is not on the seat once it quits.
+            launcher_ui::CollectionModel ended;
+            ended.liveSeats.resize(1);
+            ended.liveSeats[0].kind = toyboxlink::Seat::Kind::Real;
+            EXPECT(!ended.RealSeat(0));
+        }
         EXPECT(launcher_ui::ReadSeats(ssa, session)[1] == gill);
         EXPECT(model.SetSeat(1, "") && model.seats[1].empty());
         // Every kind of seat can be emptied, the others stay (issue #9): player, magic item, adventure pack.
