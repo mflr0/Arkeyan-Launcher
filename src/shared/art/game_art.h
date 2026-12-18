@@ -70,6 +70,9 @@ namespace art
     // <portraits>/hats/: the hats' icons, named after their material as the catalogue's "hat_icons" names them
     // (collection::HatIconPath).
     std::filesystem::path HatFolder(std::string_view game);
+    // <portraits>/upgrades/: the upgrades' pictures, <icon>.png in lower case (collection::Upgrade::icon,
+    // collection::UpgradeIconPath).
+    std::filesystem::path UpgradeIconFolder(std::string_view game);
 
     // The manifest's icons named by a pack hash instead of a picture name (`"hash"`, `"crop": [x, y, width, height]`:
     // Trap Team's pictures have no names): the entry's picture whose hash `hashOf` gives (texpack::ContentHash of its
@@ -129,7 +132,8 @@ namespace art
         LevelNames = 32, // localized level names (<data>/<Game>/levels.json; game_text.h)
         Icons = 64, // the element and figure-type icons of the cards
         Hats = 128, // the hats' icons of the games that have them (HatFolder)
-        All = 255,
+        UpgradeIcons = 256, // the upgrades' pictures named in upgrades.json (UpgradeIconFolder), after Upgrades
+        All = 511,
     };
 
     struct Extraction
@@ -142,6 +146,7 @@ namespace art
         bool levelNames = false; // current levels.json present afterwards (possibly an empty mapping)
         int icons = 0; // the manifest's icons present afterwards
         int hats = 0; // hat icon files in HatFolder afterwards
+        int upgradeIcons = 0; // picture files in UpgradeIconFolder afterwards
     };
 
     // Reads `game`'s pictures from the player's disc into its caches; what is already cached (by this version of the

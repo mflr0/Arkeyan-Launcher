@@ -573,6 +573,31 @@ namespace launcher_ui
         return found->second.texture != nullptr ? Ref(found->second.texture) : ImTextureRef();
     }
 
+    float CollectionPage::DrawUpgradePicture(ImDrawList* draw, const std::string& path, ImVec2 at)
+    {
+        if (path.empty())
+            return 0;
+        auto [found, added] = m_icons->textures.try_emplace(FigurePictureKey + std::string("upgrade ") + path);
+        if (added)
+            m_app.m_pictures.Request(found->first, [path] { return FromImage(collection::LoadPng(path)); });
+        const ImVec2 end(at.x + UpgradePicture.x, at.y + UpgradePicture.y);
+        const FigureIconTexture& picture = found->second;
+        if (picture.texture != nullptr && picture.width > 0 && picture.height > 0)
+        {
+            // Fitted in the box (the games' previews are about 1.4:1), centred.
+            const float scale = std::min(UpgradePicture.x / picture.width, UpgradePicture.y / picture.height),
+                        w = std::round(picture.width * scale), h = std::round(picture.height * scale);
+            const ImVec2 corner(
+                std::round(at.x + (UpgradePicture.x - w) / 2), std::round(at.y + (UpgradePicture.y - h) / 2));
+            draw->AddImageRounded(Ref(picture.texture), corner, ImVec2(corner.x + w, corner.y + h), ImVec2(0, 0),
+                ImVec2(1, 1), ui::Col(0xFFFFFF, FadeIn(picture.readyAt) * ImGui::GetStyle().Alpha),
+                ui::radius::Control);
+        }
+        else
+            draw->AddRectFilled(at, end, ui::Col(ui::color::Inset), ui::radius::Control);
+        return UpgradePicture.x + ui::space::S;
+    }
+
     ImTextureRef CollectionPage::VillainPicture(const collection::Villain& villain)
     {
         std::string key = fmt::format("{}villain {}", FigurePictureKey, villain.id);

@@ -487,8 +487,9 @@ namespace launcher_ui
             {
                 const collection::Upgrade& upgrade = table.upgrades[row.index];
                 const ImVec2 at = ImGui::GetCursorScreenPos();
+                const float picture = DrawUpgradePicture(draw, UpgradePictures(&f, &table)[row.index], at);
                 // Edit's checkbox, drawn smaller and without its hover.
-                const ImVec2 box(at.x, std::round(at.y + (ImGui::GetTextLineHeight() - ui::icon::Small) / 2)),
+                const ImVec2 box(at.x + picture, std::round(at.y + (ImGui::GetTextLineHeight() - ui::icon::Small) / 2)),
                     boxEnd(box.x + ui::icon::Small, box.y + ui::icon::Small);
                 const float r = ui::radius::Control * 0.4f;
                 if (row.bought)
@@ -504,7 +505,7 @@ namespace launcher_ui
                     draw->AddRect(ImVec2(box.x + 0.5f, box.y + 0.5f), ImVec2(boxEnd.x - 0.5f, boxEnd.y - 0.5f),
                         ui::Col(ui::color::Edge), r, 0, ui::stroke::Edge);
                 }
-                ImGui::SetCursorScreenPos(ImVec2(at.x + indent, at.y));
+                ImGui::SetCursorScreenPos(ImVec2(at.x + picture + indent, at.y));
                 ImGui::BeginGroup();
                 const float wrap = ImGui::GetContentRegionAvail().x;
                 ui::Text(ui::TextStyle::Body, UpgradeTitle(table, upgrade, language).c_str(),
@@ -512,7 +513,8 @@ namespace launcher_ui
                 if (std::string line = collection::UpgradeLine(upgrade.description, language); !line.empty())
                     ui::Text(ui::TextStyle::Caption, line.c_str(), ui::color::Dim, wrap);
                 ImGui::EndGroup();
-                ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetItemRectMax().y + ui::space::XXS));
+                const float bottom = std::max(ImGui::GetItemRectMax().y, at.y + (picture > 0 ? UpgradePicture.y : 0));
+                ImGui::SetCursorScreenPos(ImVec2(at.x, bottom + ui::space::XXS));
                 ImGui::Dummy(ImVec2(0, 0));
             }
             ImGui::Dummy(ImVec2(0, ui::space::XXS));
@@ -1143,21 +1145,30 @@ namespace launcher_ui
                 if (UpgradeRow(UpgradeTitle(table, upgrade, language),
                         collection::UpgradeLine(upgrade.description, language), upgrade.price,
                         collection::UpgradeBought(table, bits, upgrade),
-                        collection::UpgradeGreyed(table, bits, upgrade), "##upgrade" + std::to_string(i)))
+                        collection::UpgradeGreyed(table, bits, upgrade), "##upgrade" + std::to_string(i),
+                        UpgradePictures(&f, &table)[i]))
                     setBits(collection::ToggleUpgrade(table, bits, upgrade));
             }
         }
     }
 
-    // One upgrade of an Edit list: its box, its name, its price at the right, its description under it. True: toggled.
+    // One upgrade of an Edit list: its picture when the disc has one, its box, its name, its price at the right, its
+    // description under it. True: toggled.
     bool CollectionPage::UpgradeRow(const std::string& title, const std::string& description, int gold, bool bought,
-        bool greyed, const std::string& id)
+        bool greyed, const std::string& id, const std::string& picturePath)
     {
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const std::string price = gold > 0 ? Tf("{} gold", ui::FormatNumber(gold)) : "";
         ui::PushText(ui::TextStyle::Caption);
         const float priceW = price.empty() ? 0 : ImGui::CalcTextSize(price.c_str()).x;
         ui::PopText();
+        const ImVec2 row = ImGui::GetCursorScreenPos();
+        if (greyed)
+            ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ui::DisabledAlpha);
+        const float picture = DrawUpgradePicture(draw, picturePath, row);
+        if (greyed)
+            ImGui::PopStyleVar();
+        ImGui::SetCursorScreenPos(ImVec2(row.x + picture, row.y));
         const float width = ImGui::GetContentRegionAvail().x;
         const ImVec2 at = ImGui::GetCursorScreenPos();
         ui::PushText(ui::TextStyle::Body);
@@ -1178,9 +1189,40 @@ namespace launcher_ui
         }
         if (greyed)
             ImGui::PopStyleVar();
-        ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetCursorScreenPos().y));
+        const float bottom =
+            std::max(ImGui::GetCursorScreenPos().y, row.y + (picture > 0 ? UpgradePicture.y + ui::space::XXS : 0));
+        ImGui::SetCursorScreenPos(ImVec2(row.x, bottom));
         ImGui::Dummy(ImVec2(0, ui::space::XXS));
         return toggled;
+    }
+
+    const std::vector<std::string>& CollectionPage::UpgradePictures(
+        const collection::Figure* f, const collection::UpgradeTable* table)
+    {
+        const bool crystal = f == nullptr || table == nullptr;
+        const collection::Toy* toy = crystal ? collection::Catalogue::Get().Find(m_crystalType) : f->toy;
+        const std::string key =
+            !crystal ? fmt::format("{}:{}:{}:{}", f->type, f->variant, UpgradeGame(*f), table->upgrades.size())
+                     : fmt::format("crystal:{}:{}", m_crystal.battleClass, m_crystalType);
+        const std::string stamp =
+            fmt::format("{}:{}", collection::PictureGeneration(), SDL_GetTicks() / 2000); // new discs read, choices
+        if (m_upgradePictures.size() > 16)
+            m_upgradePictures.clear();
+        std::vector<std::string>& paths = m_upgradePictures[key];
+        std::vector<std::string>& seen = m_upgradePictures[key + "#stamp"];
+        if (seen.empty() || seen[0] != stamp)
+        {
+            seen = { stamp };
+            paths.clear();
+            if (toy != nullptr && !crystal)
+                paths = collection::UpgradePicturePaths(*toy, f->variant, *table);
+            else if (toy != nullptr)
+                for (int bit = 0; bit < figures::CrystalUpgradeCount; bit++)
+                    paths.push_back(collection::UpgradeIconPath(
+                        "imaginators", collection::CrystalUpgradeIcon(m_crystal.battleClass, toy->element, bit)));
+            paths.resize(crystal ? size_t(figures::CrystalUpgradeCount) : table->upgrades.size());
+        }
+        return paths;
     }
 
     // A creation crystal's upgrades, as a Skylander's list: one group per part of its class's tree.
@@ -1208,7 +1250,8 @@ namespace launcher_ui
                 const int bit = group.firstBit + i;
                 const std::string title = group.count > 1 ? Tf("Upgrade {}", i + 1) : std::string(groups[g]);
                 if (UpgradeRow(title, {}, bit == 10 ? 0 : group.price, (c.upgrades >> bit & 1) != 0, false,
-                        "##crystalup" + std::to_string(bit))) // the specialist's fifth has no price
+                        "##crystalup" + std::to_string(bit),
+                        UpgradePictures()[size_t(bit)])) // the specialist's fifth has no price
                     c.upgrades ^= uint16_t(1u << bit);
             }
         }
