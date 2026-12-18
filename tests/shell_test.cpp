@@ -374,6 +374,15 @@ namespace
         SHELL_EXPECT(portaltoys::Apply("{\"lifted\":3}", state) && state.toys.size() == 1);
         portaltoys::State old;
         SHELL_EXPECT(portaltoys::Apply("{\"error\":\"no portal transport\"}", old) && old.failed);
+        SHELL_EXPECT(!old.statusSeen && portaltoys::Apply("{\"status\":true}", old) && old.statusSeen);
+        SHELL_EXPECT(portaltoys::Apply("{\"status\":false}", old) && !old.statusSeen);
+        // The watchdog: a helper whose portal never answers is started again, at most MaxRestarts times.
+        using portaltoys::Watch;
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1000 + portaltoys::StatusWaitMs - 1, false, 0) == Watch::Keep);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1000 + portaltoys::StatusWaitMs, false, 0) == Watch::Restart);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, true, 0) == Watch::Keep);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, false, portaltoys::MaxRestarts - 1) == Watch::Restart);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, false, portaltoys::MaxRestarts) == Watch::GiveUp);
         FigureData image{};
         image[5] = 0xAB;
         const std::string command = portaltoys::WriteCommand(7, image);
@@ -417,6 +426,7 @@ namespace
         SHELL_EXPECT(client.Start(runtime.string()));
         SHELL_EXPECT(wait([&] { return client.Current().toys.size() == 1; }));
         SHELL_EXPECT(client.Current().toys.size() == 1 && client.Current().toys[0].data == spyro);
+        SHELL_EXPECT(client.Current().statusSeen);
         client.Stop();
         TestUnsetEnv("ARKEYAN_PORTAL");
         TestUnsetEnv("ARKEYAN_PORTAL_FAKE_REAL");

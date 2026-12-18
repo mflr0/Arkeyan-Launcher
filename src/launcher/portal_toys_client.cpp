@@ -69,6 +69,8 @@ namespace portaltoys
                 if (toy.slot == slot && written.known)
                     toy.data = written.data;
         }
+        else if (key == "status")
+            state.statusSeen = fields.front().second == "true";
         else if (key != "connected" && key != "error")
             return false;
         return true;
@@ -81,6 +83,13 @@ namespace portaltoys
         for (uint8_t byte : image)
             line += { digits[byte >> 4], digits[byte & 15] };
         return line + "\n";
+    }
+
+    Watch CheckStatus(uint64_t startedMs, uint64_t nowMs, bool statusSeen, int restarts)
+    {
+        if (statusSeen || nowMs - startedMs < StatusWaitMs)
+            return Watch::Keep;
+        return restarts < MaxRestarts ? Watch::Restart : Watch::GiveUp;
     }
 
     bool Client::Start(const std::string& runtime)
@@ -116,13 +125,15 @@ namespace portaltoys
             return false;
         }
         m_reader = std::thread([this] { Read(); });
+        SDL_Log("portal toys: started");
         return true;
     }
 
-    void Client::Stop()
+    void Client::Stop(const char* why)
     {
         if (m_process == nullptr)
             return;
+        SDL_Log("portal toys: stopped (%s)", why);
         // Closing its input ends it too (an older runtime that never read it is killed below).
         if (SDL_IOStream* input = SDL_GetProcessInput(m_process))
         {

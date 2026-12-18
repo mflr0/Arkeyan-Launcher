@@ -1115,7 +1115,10 @@ namespace launcher_ui
         // or the portal test opens the portal.
         portaltoys::Client m_portalToys;
         std::string m_portalToysRefused; // a runtime that ended without serving them (too old): not started again
-        void UpdatePortalToys();
+        uint64_t m_portalToysStartMs = 0, m_portalToysAfterMs = 0; // not started before After (a game just quit)
+        int m_portalToysRestarts = 0; // by the watchdog, since the last game or portal test
+        bool m_portalToysAnswered = false, m_portalToysGaveUp = false;
+        void UpdatePortalToys(uint64_t nowMs);
         bool m_reportOpen = false; // "Report a problem" shown (support_page.cpp)
         std::string m_reportText;
         std::string m_reportGame; // the game picked in the dialog

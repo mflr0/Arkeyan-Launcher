@@ -1371,7 +1371,7 @@ namespace launcher_ui
             if (launch.runtime.empty())
                 Toast(launch.error.empty() ? Tr("Couldn't start the game: the file is missing") : launch.error,
                     ui::ToastKind::Error);
-            else if (m_portalToys.Stop(); !m_session.Start(m_s->game.id, launch, m_s->discPath, error))
+            else if (m_portalToys.Stop("game started"); !m_session.Start(m_s->game.id, launch, m_s->discPath, error))
                 Toast(error, ui::ToastKind::Error);
             else
             {
@@ -1397,8 +1397,15 @@ namespace launcher_ui
         const std::optional<GameSession::Ended> ended = m_session.Poll(now);
         if (!m_session.Running().empty() && m_session.Running() != previous)
             m_sessionStart = now;
+        if (!previous.empty() && m_session.Running().empty())
+        {
+            // The portal the game just freed can need a moment before a new session gets its reports.
+            m_portalToysAfterMs = now + 1000;
+            m_portalToysRestarts = 0;
+            m_portalToysGaveUp = false;
+        }
         WatchPortal(now);
-        UpdatePortalToys();
+        UpdatePortalToys(now);
         UpdatePresence(now);
         if (!ended)
             return;
@@ -1596,7 +1603,7 @@ namespace launcher_ui
         m_presence.Set(activity);
     }
 
-    void App::UpdatePortalToys()
+    void App::UpdatePortalToys(uint64_t nowMs)
     {
         // The launcher itself, run with --portal-toys (src/main.cpp): no game needs to be installed.
         static const std::string runtime = datadir::Text(SelfExecutable());
@@ -1606,17 +1613,46 @@ namespace launcher_ui
         const bool fake = mode != nullptr && std::string(mode) == "fake-real";
         const bool plugged = fake || (m_portal.Current().connected && m_shots.empty());
         const bool wanted = plugged && !runtime.empty() && m_session.Running().empty() && !m_online.launched &&
-                            !OnlineSessionRunning() && m_probe.done;
-        if (m_portalToys.Running() && m_portalToys.Current().failed)
+                            !OnlineSessionRunning() && m_probe.done && nowMs >= m_portalToysAfterMs;
+        const portaltoys::State state = m_portalToys.Current();
+        if (m_portalToys.Running() && state.statusSeen && !m_portalToysAnswered)
+        {
+            SDL_Log("portal toys: first status after %llu ms", (unsigned long long)(nowMs - m_portalToysStartMs));
+            m_portalToysAnswered = true;
+        }
+        if (m_portalToys.Running() && wanted && !m_portalToysGaveUp)
+        {
+            const portaltoys::Watch watch =
+                portaltoys::CheckStatus(m_portalToysStartMs, nowMs, state.statusSeen, m_portalToysRestarts);
+            if (watch == portaltoys::Watch::Restart)
+            {
+                m_portalToysRestarts++;
+                SDL_Log("portal toys: no status after %llu s, restarting (%d/%d)",
+                    (unsigned long long)(portaltoys::StatusWaitMs / 1000), m_portalToysRestarts,
+                    portaltoys::MaxRestarts);
+                m_portalToys.Stop("no status");
+            }
+            else if (watch == portaltoys::Watch::GiveUp)
+            {
+                SDL_Log("portal toys: still no status after %d restarts; not restarted again", portaltoys::MaxRestarts);
+                m_portalToysGaveUp = true;
+            }
+        }
+        if (m_portalToys.Running() && state.failed)
         {
             SDL_Log("portal toys: %s ended; not started again", m_portalToys.Runtime().c_str());
             m_portalToysRefused = m_portalToys.Runtime();
             m_portalToys.Stop();
         }
         if (m_portalToys.Running() && (!wanted || m_portalToys.Runtime() != runtime))
-            m_portalToys.Stop();
-        if (wanted && !m_portalToys.Running() && runtime != m_portalToysRefused && !m_portalToys.Start(runtime))
-            m_portalToysRefused = runtime;
+            m_portalToys.Stop(!plugged ? "portal unplugged" : "portal needed elsewhere");
+        if (wanted && !m_portalToys.Running() && runtime != m_portalToysRefused)
+        {
+            m_portalToysStartMs = nowMs;
+            m_portalToysAnswered = false;
+            if (!m_portalToys.Start(runtime))
+                m_portalToysRefused = runtime;
+        }
     }
 
     void App::WatchPortal(uint64_t nowMs)

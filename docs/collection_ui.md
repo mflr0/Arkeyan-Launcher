@@ -198,7 +198,10 @@ Save, writes to the collection's dump and then to the toy.
   and writes the blocks that changed, each read back. `src/launcher/portal_toys_client.{h,cpp}` starts it and reads its
   lines (`App::UpdatePortalToys`): only while a portal is detected, no game or online session runs and the portal test
   is not running, and it is stopped before a game starts. One that ends without serving is not started again until the
-  launcher restarts; the seats stay then. The screenshot and test scripts (`ARKEYAN_LAUNCHER_SHOTS`) never open a real
+  launcher restarts; the seats stay then. After a game quits it starts 1 s later. One whose portal sends no status
+  (`{"status":true}`) within 3 s is started again, at most 3 times until the next game or portal test
+  (`portaltoys::CheckStatus`); `launcher.log` gets its `portal toys:` lines (started, first status, restarting, stopped
+  and why). The screenshot and test scripts (`ARKEYAN_LAUNCHER_SHOTS`) never open a real
   portal, only the fake one (`ARKEYAN_PORTAL=fake-real`). A portal fix in the forge reaches the launcher by moving the
   `lib/forge` pin.
 - **Keep a copy of real toys on** (Settings > Controls > Portal of Power): the toy is synced with its copy
