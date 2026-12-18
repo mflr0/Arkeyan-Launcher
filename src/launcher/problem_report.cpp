@@ -86,8 +86,9 @@ launcher_report::Sources CurrentReportSources(
 SavedReport SaveProblemReportText(const std::string& text, bool show)
 {
     SavedReport saved;
-    saved.file =
-        launcher_report::SaveToFirstFolder(text, launcher_report::FileName(), { DesktopFolder(), GameLogFolder() });
+    saved.file = launcher_report::SaveToFirstFolder(text, launcher_report::FileName(),
+        ManagedByRecompLauncher() ? std::vector<std::filesystem::path>{ GameLogFolder() }
+                                  : std::vector<std::filesystem::path>{ DesktopFolder(), GameLogFolder() });
     if (saved.file.empty())
         saved.error = "no folder could be written";
     else if (show)

@@ -1649,3 +1649,11 @@ Save writes to the toy too: keep it on the portal until it says Saved.	Guardar t
 Check	Revisar
 {} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} se jugó en el juguete y aquí desde la última vez que estuvieron juntos. Elige el progreso de cada mitad; el otro se guarda antes como copia de seguridad.
 Keep	Conservar
+
+# RecompLauncher (docs/recomplauncher.md): its setup step and the Updates row
+Arkeyan Launcher is open. Close it, then set up again.	Arkeyan Launcher está abierto. Ciérralo y vuelve a configurarlo.
+The game tools beside Arkeyan Launcher can't build {}. Install Arkeyan Launcher again.	Las herramientas de juego junto a Arkeyan Launcher no pueden compilar {}. Instala Arkeyan Launcher de nuevo.
+RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher mantiene Arkeyan Launcher y sus juegos al día.
+Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Repara Arkeyan Launcher desde RecompLauncher para recuperar las herramientas de juego.
+RecompLauncher makes the shortcuts.	RecompLauncher crea los accesos directos.
+The build downloads a compiler once. Tick "Download the compiler" and set up again.	La compilación descarga un compilador una vez. Marca "Download the compiler" y vuelve a configurarlo.

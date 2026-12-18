@@ -1649,3 +1649,11 @@ Save writes to the toy too: keep it on the portal until it says Saved.	Opslaan s
 Check	Controleer
 {} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} is op het speelgoed en hier gespeeld sinds ze voor het laatst samen waren. Kies de voortgang van elke helft; de andere wordt eerst bewaard als back-up.
 Keep	Behouden
+
+# RecompLauncher (docs/recomplauncher.md): its setup step and the Updates row
+Arkeyan Launcher is open. Close it, then set up again.	Arkeyan Launcher is open. Sluit hem en stel het opnieuw in.
+The game tools beside Arkeyan Launcher can't build {}. Install Arkeyan Launcher again.	De speltools naast Arkeyan Launcher kunnen {} niet bouwen. Installeer Arkeyan Launcher opnieuw.
+RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher houdt Arkeyan Launcher en zijn games up-to-date.
+Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Herstel Arkeyan Launcher vanuit RecompLauncher om de speltools terug te krijgen.
+RecompLauncher makes the shortcuts.	RecompLauncher maakt de snelkoppelingen.
+The build downloads a compiler once. Tick "Download the compiler" and set up again.	De build downloadt één keer een compiler. Vink "Download the compiler" aan en stel het opnieuw in.

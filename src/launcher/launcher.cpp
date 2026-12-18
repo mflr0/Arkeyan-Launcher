@@ -501,10 +501,23 @@ LauncherArguments ParseLauncherArguments(int argc, const char* const* argv)
             arguments.toybox = argv[++i];
         else if (argument == "--disc-digest" && i + 1 < argc)
             arguments.discDigest = argv[++i];
+        else if (argument == "--prepare")
+            arguments.prepare = true;
+        else if (argument == "--download-compiler")
+            arguments.downloadCompiler = true;
+        else if (size_t equals = argument.find('=');
+            argument.starts_with("--disc-") && equals != std::string_view::npos)
+            arguments.discs.emplace_back(argument.substr(7, equals - 7), argument.substr(equals + 1));
         else
             arguments.unknown.emplace_back(argument);
     }
     return arguments;
+}
+
+bool ManagedByRecompLauncher()
+{
+    const char* value = SDL_getenv("RECOMPLAUNCHER");
+    return value != nullptr && std::string_view(value) == "1";
 }
 
 const char* LauncherUsage()
@@ -515,6 +528,10 @@ const char* LauncherUsage()
            "               superchargers (SuperChargers), racing (SuperChargers Racing) or imaginators (Imaginators)\n"
            "  --play       start the game as soon as its disc is checked (what a desktop shortcut runs)\n"
            "  --toybox <id> the Toy Box window of that game while it runs (the launcher opens it)\n"
+           "  --prepare --disc-<id>=<disc>  build those games from their discs with no window, then exit "
+           "(RecompLauncher's "
+           "setup step)\n"
+           "  --download-compiler  let that build download its compiler (Windows and Linux, once)\n"
            "  --help       show this";
 }
 

@@ -145,9 +145,16 @@ struct LauncherArguments
     // --disc-digest <image>: prints the fingerprint of that disc's files (disc_check.h) and exits, for a release's
     // GameRelease::contentSha256. Not in --help.
     std::string discDigest;
+    // --prepare --disc-<game>=<disc>: builds those games with no window, for RecompLauncher (prepare.h).
+    bool prepare = false;
+    bool downloadCompiler =
+        false; // --download-compiler: the player allowed the build's compiler download (Windows, Linux)
+    std::vector<std::pair<std::string, std::string>> discs;
     std::vector<std::string> unknown;
 };
 LauncherArguments ParseLauncherArguments(int argc, const char* const* argv);
+// Started by RecompLauncher (RECOMPLAUNCHER=1, docs/recomplauncher.md): it installs our releases, so nothing updates here.
+bool ManagedByRecompLauncher();
 const char* LauncherUsage();
 
 // The languages the game's disc holds, kept in the game's section after each disc check ("disc_text_languages",

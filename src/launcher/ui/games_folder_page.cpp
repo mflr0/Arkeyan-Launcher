@@ -13,7 +13,10 @@ namespace launcher_ui
     {
         FolderAnswer g_gamesFolder; // the games' new folder
 
-        bool Portable() { return !datadir::PortableRoot(datadir::ProgramFolder()).empty(); }
+        bool Portable()
+        {
+            return !datadir::PortableRoot(datadir::ProgramFolder()).empty() || ManagedByRecompLauncher();
+        }
     }
 
     bool App::GamesBusy() const
