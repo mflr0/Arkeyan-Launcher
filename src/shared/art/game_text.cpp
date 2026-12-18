@@ -111,9 +111,10 @@ namespace art
             return item;
         }
 
-        collection::Json Entry(int index, int price, collection::Json name, collection::Json description)
+        collection::Json Entry(
+            int index, int price, collection::Json name, collection::Json description, const std::string& icon = {})
         {
-            return Item(Slots[index].bit, Slots[index].path, price, std::move(name), std::move(description));
+            return Item(Slots[index].bit, Slots[index].path, price, std::move(name), std::move(description), -1, icon);
         }
 
         // Writes `file` to `out` (a temporary file renamed over).
@@ -256,6 +257,9 @@ namespace art
         // Trap Team's "upgrade 1, 2, 3, 4a, 5a, 4b, 5b, soul gem"), and its paths' names and descriptions. An upgrade
         // with no name in any language is one the game does not have (Trap Team leaves some Wow Pows empty). The
         // prices: global.bld's Minion_UpgradeCosts (Giants); Trap Team's table is not found, so its prices are Giants' [?].
+        // The pictures: "unlock images", sprites in the same order, each pointing to the texture it draws (an
+        // AnimatableTextureDataInfo named by its source path, "Models/.../AirDragon_Up1.png"), an entry of the .arc next
+        // to the .bld; kept as "<archive>.<texture>" ("000_airdragon.airdragon_up1") [V: every toy of both discs].
         int MinionUpgrades(const collection::Json& manifest, const Disc& disc, collection::Json& toys)
         {
             // The prices: global.bld's ScriptSet of ValueInfo (value at word 8).
@@ -324,7 +328,25 @@ namespace art
                 if (!params.contains("unlock names") || !params.contains("unlock descriptions"))
                     continue;
                 std::vector<uint64_t> names = script.Items(params["unlock names"]),
-                                      descriptions = script.Items(params["unlock descriptions"]);
+                                      descriptions = script.Items(params["unlock descriptions"]),
+                                      images = params.contains("unlock images") ? script.Items(params["unlock images"])
+                                                                                : std::vector<uint64_t>{};
+                const std::string stem = std::filesystem::path(path.AsString()).stem().string();
+                auto icon = [&](size_t i) {
+                    for (int word = 3; i < images.size() && word < 64; word++)
+                        if (std::optional<uint64_t> data = script.At(z->Word(images[i], word));
+                            data && z->TypeName(*data) == "AnimatableTextureDataInfo")
+                        {
+                            std::string texture = std::filesystem::path(script.Text(z->Word(*data, 2))).stem().string();
+                            if (texture.empty())
+                                return texture;
+                            texture = stem + "." + texture;
+                            std::transform(texture.begin(), texture.end(), texture.begin(),
+                                [](unsigned char c) { return char(std::tolower(c)); });
+                            return texture;
+                        }
+                    return std::string();
+                };
                 const bool half = names.size() == std::size(HalfSlots);
                 const Slot* slots = half ? HalfSlots : Slots;
                 const size_t slotCount = half ? std::size(HalfSlots) : std::size(Slots);
@@ -336,7 +358,8 @@ namespace art
                     int price = half ? HalfPrices[slot.price] : prices[size_t(slot.price)];
                     collection::Json name = text(names[i]);
                     if (!name.Members().empty())
-                        list.Push(Item(slot.bit, slot.path, price, std::move(name), text(descriptions[i])));
+                        list.Push(
+                            Item(slot.bit, slot.path, price, std::move(name), text(descriptions[i]), -1, icon(i)));
                 }
                 for (int k = 1; k <= 2; k++)
                 {
@@ -434,9 +457,20 @@ namespace art
                 order.push_back(soul[0]);
                 collection::Json entry = collection::Json::Object(), list = collection::Json::Array(),
                                  pathList = collection::Json::Array();
+                // The pictures: textures "<prefix>_up1" ... of the toy's character stream, as the manifest's "pictures"
+                // names it ("<stream>" or "<stream>:<prefix>"), in Slots' order [V: every toy of the disc].
+                std::string picture = manifest["pictures"][std::to_string(toy->second)].AsString();
+                const size_t colon = picture.find(':');
+                const std::string prefix =
+                    picture.empty()
+                        ? picture
+                        : picture.substr(0, colon) + "." + picture.substr(colon == std::string::npos ? 0 : colon + 1);
+                static const char* const Suffixes[] = { "up1", "up2", "up3", "up4", "up5a", "up6a", "up7a", "up5b",
+                    "up6b", "up7b", "up8" };
                 for (size_t i = 0; i < order.size(); i++)
                     list.Push(Entry(int(i), int(Be32(stream, order[i] + 12)), text(Be32(stream, order[i] + 4)),
-                        text(Be32(stream, order[i] + 8))));
+                        text(Be32(stream, order[i] + 8)),
+                        prefix.empty() || i >= std::size(Suffixes) ? std::string() : prefix + "_" + Suffixes[i]));
                 for (size_t k = 0; k < 2; k++)
                 {
                     collection::Json one = collection::Json::Object();

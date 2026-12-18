@@ -41,8 +41,9 @@ and words, a sheet with three main actions. The look is dorydev's: the colours, 
   from the player's disc when it is checked (`<data>/<Game>/upgrades.json`, part `art::Upgrades`), else a plain list
   ("Upgrade 1"...). Which game's texts: `UpgradeTextGame`, the one in the selector when it reads the figure, else the
   newest installed game that does. ArkeyanRuntime's `docs/runtime/host/figures.md` ("Upgrades") has the bit layout.
-  Swap Force, SuperChargers and Imaginators also give each upgrade the game's own picture (`Upgrade::icon`, read with the
-  texts: part `art::UpgradeIcons`, `<data>/<Game>/portraits/upgrades/`) (#756). Which game's: the toys' picture rule
+  Every game also gives each upgrade the game's own picture (`Upgrade::icon`, read with the texts: part
+  `art::UpgradeIcons`, `<data>/<Game>/portraits/upgrades/`): Swap Force and later their previews (#756), SSA, Giants and
+  Trap Team their poses (#757). Which game's: the toys' picture rule
   (`collection::UpgradePicturePaths`: the chosen game, the default, the original game, then the others; Eruptor shows
   Swap Force's), looked up by `CollectionPage::UpgradePictures` every 2 s and when a picture choice changes. A creation
   crystal's rows (`DrawCrystalUpgrades`) show its class's and its element's (`collection::CrystalUpgradeIcon`).
