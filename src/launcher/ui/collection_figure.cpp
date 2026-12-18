@@ -600,7 +600,8 @@ namespace launcher_ui
             const FigureIconTexture* icon = TypeIcon(nullptr, battleClass);
             return icon != nullptr && icon->texture != nullptr ? Ref(icon->texture) : ImTextureRef();
         };
-        ui::SettingRow(Tr("Class"));
+        // Each class has its own size animations: the same sliders give another shape.
+        ui::SettingRow(Tr("Class"), Tr("Sizes look different in each class"));
         ui::SelectOptions classOptions;
         classOptions.picture = classIcon(c.battleClass);
         if (ui::BeginSelect("##crystalclass", collection::BattleClassText(c.battleClass, french).c_str(), classOptions))

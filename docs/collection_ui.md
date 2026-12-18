@@ -324,7 +324,8 @@ Save, writes to the collection's dump and then to the toy.
   `figures::CrystalUpgradeGroups`, each upgrade a checkbox with its price). Advanced has the class, the element (a crystal
   made here only: Save writes a new tag of that element, `collection::ReplaceDump`) and the 74 parts by the game's names:
   a list of the disc's names (`collection::PartName`) for a named part, a slider for a shape or a colour; the class has its
-  icons, and the powers are the class's own (`figures::CrystalParamValues`). Each tab opens at its top.
+  icons and the help line "Sizes look different in each class" (the game scales each class with its own animations,
+  so the same six size sliders give another shape), and the powers are the class's own (`figures::CrystalParamValues`). Each tab opens at its top.
   A blank crystal opens on Advanced ("Make its creation in Advanced first" on Stats); Save on the Advanced tab writes its
   first creation, else nothing. Save writes only when a crystal field changed (`collection::WriteCrystal`).
 - **A racing trophy's villains** (#256, SuperChargers' Sky, Land and Sea Trophies): the sheet's "Captured" row names the

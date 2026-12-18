@@ -1622,6 +1622,7 @@ Creation's name	Luomuksen nimi
 Up to 31 letters, as the game writes it	Enintään 31 kirjainta, kuten peli sen kirjoittaa
 Advanced	Lisäasetukset
 Class	Luokka
+Sizes look different in each class	Koot näyttävät erilaisilta joka luokassa
 A real crystal keeps its element	Oikea kristalli pitää elementtinsä
 Stats	Tilastot
 Elemental attack	Elementtihyökkäys
