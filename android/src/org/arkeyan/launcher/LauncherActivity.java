@@ -42,6 +42,9 @@ public class LauncherActivity extends SDLActivity {
         File kit = StartActivity.kitFolder(this);
         if (kit.isDirectory())
             set("ARKEYAN_LAUNCHER_KIT", kit.getAbsolutePath());
+        String managed = getIntent().getStringExtra("RECOMPLAUNCHER");
+        if (managed != null)
+            set("RECOMPLAUNCHER", managed);
         set("SDL_ORIENTATIONS", "LandscapeLeft LandscapeRight"); // SDL sets it, over the manifest's
         super.onCreate(state);
     }

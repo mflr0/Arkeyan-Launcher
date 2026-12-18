@@ -8,7 +8,8 @@ No telemetry: the only request is `GET https://api.github.com/repos/<repo>/relea
 
 1. **Check**: at **every** start (the launcher's release and the games' versions, one request each, `[update] last_check` keeps
    the time), unless `[update] auto_check=0`; and on demand in Settings > Launcher > Check now. `ARKEYAN_LAUNCHER_NO_UPDATE_CHECK`
-   turns the start-up check off. **Offline, or any failure, is silent**: nothing is shown and nothing is asked again until the
+   turns the start-up check off, and so does `RECOMPLAUNCHER=1`: RecompLauncher installs the releases itself
+   ([recomplauncher.md](recomplauncher.md)). **Offline, or any failure, is silent**: nothing is shown and nothing is asked again until the
    next start.
 2. The tag (`vX.Y.Z`) is compared, as semver, with the built version (`LAUNCHER_VERSION`, the CMake cache variable the
    release build sets from the tag, shown in About). Tags that aren't versions are never offered; test builds only with

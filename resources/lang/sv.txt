@@ -1647,3 +1647,11 @@ Save writes to the toy too: keep it on the portal until it says Saved.	Spara skr
 Check	Kolla
 {} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} har spelats på leksaken och här sedan de senast var tillsammans. Välj varje halvas framsteg; den andra säkerhetskopieras först.
 Keep	Behåll
+
+# RecompLauncher (docs/recomplauncher.md): its setup step and the Updates row
+Arkeyan Launcher is open. Close it, then set up again.	Arkeyan Launcher är öppen. Stäng den och gör inställningen igen.
+The game tools beside Arkeyan Launcher can't build {}. Install Arkeyan Launcher again.	Spelverktygen bredvid Arkeyan Launcher kan inte bygga {}. Installera Arkeyan Launcher igen.
+RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher håller Arkeyan Launcher och dess spel uppdaterade.
+Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Reparera Arkeyan Launcher från RecompLauncher för att få tillbaka spelverktygen.
+RecompLauncher makes the shortcuts.	RecompLauncher skapar genvägarna.
+The build downloads a compiler once. Tick "Download the compiler" and set up again.	Bygget laddar ner en kompilator en gång. Kryssa i "Download the compiler" och gör inställningen igen.

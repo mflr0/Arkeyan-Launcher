@@ -8,6 +8,7 @@
 #include "launcher/launcher.h"
 #include "launcher/launcher_log.h"
 #include "launcher/portal_toys_client.h"
+#include "launcher/prepare.h"
 #include "launcher/problem_report.h"
 #include "launcher/shortcut.h"
 #include "launcher/single_instance.h"
@@ -48,6 +49,8 @@ int main(int argc, char** argv)
             (unsigned long long)digest.bytes);
         return 0;
     }
+    if (arguments.prepare)
+        return RunPrepare(arguments.discs, arguments.downloadCompiler);
     datadir::ApplyPortable(); // portable.txt beside the launcher: its data folder, the games' too
     // The Toy Box window: the launcher started again by itself for the game running, beside the one launcher (it holds no
     // lock, starts no game and checks no update; docs/toybox_window.md).
@@ -97,7 +100,9 @@ int main(int argc, char** argv)
     MigrateFrameRates(config);
     ApplyGamesFolder(config); // [launcher] games=: the builder and the games find their files there too
 
-    // Shortcuts made by a launcher called Skylauncher start this one and carry its name.
+    // Shortcuts made by a launcher called Skylauncher start this one and carry its name. Under RecompLauncher nothing is
+    // written outside its folders, and shortcuts go through it.
+    if (!ManagedByRecompLauncher())
     {
         std::vector<std::pair<std::string, std::string>> shortcutGames;
         for (const GameInfo& info : g_games)

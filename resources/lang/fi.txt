@@ -1647,3 +1647,11 @@ Save writes to the toy too: keep it on the portal until it says Saved.	Tallennus
 Check	Tarkista
 {} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	Hahmoa {} on pelattu lelulla ja täällä sen jälkeen, kun ne olivat viimeksi yhdessä. Valitse kummankin puolikkaan edistyminen; toisesta tehdään ensin varmuuskopio.
 Keep	Säilytä
+
+# RecompLauncher (docs/recomplauncher.md): its setup step and the Updates row
+Arkeyan Launcher is open. Close it, then set up again.	Arkeyan Launcher on auki. Sulje se ja tee asennus uudelleen.
+The game tools beside Arkeyan Launcher can't build {}. Install Arkeyan Launcher again.	Arkeyan Launcherin vieressä olevat pelityökalut eivät voi rakentaa peliä {}. Asenna Arkeyan Launcher uudelleen.
+RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher pitää Arkeyan Launcherin ja sen pelit ajan tasalla.
+Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Korjaa Arkeyan Launcher RecompLauncherista saadaksesi pelityökalut takaisin.
+RecompLauncher makes the shortcuts.	RecompLauncher tekee pikakuvakkeet.
+The build downloads a compiler once. Tick "Download the compiler" and set up again.	Rakennus lataa kääntäjän kerran. Valitse "Download the compiler" ja tee asennus uudelleen.

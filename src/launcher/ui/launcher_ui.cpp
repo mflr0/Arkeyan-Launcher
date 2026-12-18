@@ -603,6 +603,7 @@ namespace launcher_ui
         m_s = &SlotFor(FindEnabledGame(game.id, config) != nullptr ? game : *FindGame("ssa"));
         SetActiveGame(m_s->game.id);
         m_autoPlay = options.play;
+        m_quitAfterPlay = options.play && ManagedByRecompLauncher();
         m_startGames = options.startGames;
         m_requests = options.requests;
         m_toybox = options.toybox;
@@ -1446,6 +1447,11 @@ namespace launcher_ui
             if (m_s->game.id != game->id)
                 SelectGame(*game);
             OpenOnlineTab();
+            return;
+        }
+        if (m_quitAfterPlay && !fromRoom && (ended->exitCode == 0 || ended->stopped)) // a crash keeps its dialog
+        {
+            m_running = false;
             return;
         }
         if (game != nullptr) // a hang the player ended exits 0 or is stopped here: the movie lines are what tells

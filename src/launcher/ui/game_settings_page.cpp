@@ -1177,9 +1177,12 @@ namespace launcher_ui
         settings("##manageactions", [&] {
 #if !defined(__ANDROID__)
             const bool disc = m_s->disc == DiscState::Ready;
-            ui::SettingRow(Tr("Desktop shortcut"), disc ? nullptr : Tr("Choose the disc image first."));
+            // RecompLauncher makes the shortcuts for the games it installs.
+            ui::SettingRow(Tr("Desktop shortcut"), ManagedByRecompLauncher() ? Tr("RecompLauncher makes the shortcuts.")
+                                                   : disc                    ? nullptr
+                                                                             : Tr("Choose the disc image first."));
             ui::ButtonOptions shortcut;
-            shortcut.disabled = !disc;
+            shortcut.disabled = !disc || ManagedByRecompLauncher();
             if (ui::Button(Tr("Create"), shortcut))
                 CreateShortcut();
 

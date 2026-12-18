@@ -350,6 +350,12 @@ GameLaunch PrepareGameLaunch(
         launch.variables.emplace_back("ARKEYAN_LOG", Utf8(gameFolder / RuntimeLogName));
         launch.variables.emplace_back("ARKEYAN_PORTRAITS", Utf8(gameFolder / "portraits"));
     }
+    // Played from RecompLauncher's Big Picture (a controller, the couch): fullscreen for this run, the setting unchanged.
+    // Not Racing: the Wii runtime takes no settings on its command line.
+    if (ManagedByRecompLauncher() && game.platform == GamePlatform::Xbox360)
+        if (const char* mode = SDL_getenv("RECOMPLAUNCHER_MODE");
+            mode != nullptr && std::string_view(mode) == "bigpicture")
+            launch.arguments.emplace_back("--fullscreen");
     return launch;
 }
 
@@ -482,6 +488,8 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
     std::vector<const char*> argv{ launch.runtime.c_str() };
     if (const GameInfo* info = FindGame(game); info == nullptr || info->platform == GamePlatform::Xbox360)
         argv.push_back(iso.c_str());
+    for (const std::string& argument : launch.arguments)
+        argv.push_back(argument.c_str());
     argv.push_back(nullptr);
     SDL_PropertiesID properties = SDL_CreateProperties();
     SDL_SetPointerProperty(properties, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, argv.data());

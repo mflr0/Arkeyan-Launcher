@@ -1072,6 +1072,7 @@ namespace launcher_ui
         std::string m_windowSizeShown;
         char m_windowSizeText[2][6] = {};
         bool m_autoPlay = false; // --play: start the game as soon as it is ready (a desktop shortcut)
+        bool m_quitAfterPlay = false; // --play from RecompLauncher: it counts the game as running until we quit
         bool m_startGames = false; // PLAY starts the game and the window stays (LauncherOptions)
         bool m_requests = false; // LauncherOptions::requests
         uint64_t m_requestAt = 0; // when the request file was last looked for
