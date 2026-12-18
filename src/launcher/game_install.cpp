@@ -687,9 +687,9 @@ bool GameInstaller::Start(const std::optional<InstallKit>& kit, const std::strin
 }
 
 bool GameInstaller::StartHdTextures(const std::optional<InstallKit>& kit, const std::string& iso,
-    const std::filesystem::path& logFolder, bool on, bool olderBuild)
+    const std::filesystem::path& logFolder, bool on, bool olderBuild, bool shared)
 {
-    return Launch(kit, iso, logFolder, on ? "auto" : "off", true, logFolder, olderBuild, false);
+    return Launch(kit, iso, logFolder, on ? "auto" : "off", true, logFolder, olderBuild, shared);
 }
 
 // `hdTextures`: the --hd-textures mode to pass, else none. `hdOnly`: that step alone, `out` being the game's data folder.

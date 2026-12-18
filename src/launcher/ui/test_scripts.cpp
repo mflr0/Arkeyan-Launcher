@@ -398,7 +398,30 @@ namespace launcher_ui
                 "cancelled: nothing more starts, both still old");
             shoot("home-cancelled");
             break;
-        case 17: m_running = false; break;
+        case 17: // the HD textures alone are a build (MaxBuildsAtOnce): beside one they get half the compilers
+            SelectGame(ssa);
+            StartInstall();
+            expect(a.installer.Running(), "Spyro's Adventure builds");
+            SelectGame(giants);
+            expect(g.kit && g.kit->hdTextures, "the kit makes HD textures");
+            SetHdTextures(true);
+            expect(g.hdJob.Running() && !g.hdWaiting && BuildsRunning() == 2, "Giants' HD textures start beside it");
+            expect(g.hdJob.Snapshot().jobs == SharedBuildJobs(a.installer.Snapshot().jobs) ||
+                       LauncherEnv("ARKEYAN_LAUNCHER_BUILD_JOBS") != nullptr,
+                "and get half the compilers");
+            SelectGame(ssa);
+            SetHdTextures(true);
+            expect(a.hdWaiting && !a.hdJob.Running(), "a third job waits for a place");
+            m_testStep++;
+            break;
+        case 18:
+            if (a.installer.Running() || g.hdJob.Running() || g.hdWatch)
+                return;
+            expect(!a.hdWaiting && !a.hdJob.Running(), "the build of that game made its pack: nothing is left waiting");
+            expect(g.hdMessage.empty() && HdTexturesWanted(g), "Giants' HD textures are done");
+            m_testStep++;
+            break;
+        case 19: m_running = false; break;
         case 20: // offline
             StartUpdateCheck(false);
             m_testStep++;

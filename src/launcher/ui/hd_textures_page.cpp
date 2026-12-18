@@ -49,7 +49,8 @@ namespace launcher_ui
 
     bool App::AnyHdTextures() const
     {
-        return std::any_of(m_slots.begin(), m_slots.end(), [](const auto& slot) { return slot->hdJob.Running(); });
+        return std::any_of(
+            m_slots.begin(), m_slots.end(), [](const auto& slot) { return slot->hdJob.Running() || slot->hdWaiting; });
     }
 
     // The switch's row, in the Video tab's list.
@@ -66,7 +67,7 @@ namespace launcher_ui
             hint = Tr("Needs newer game tools: reinstall the game to get them.");
             disabled = true;
         }
-        else if (m_s->hdJob.Running() || Installing())
+        else if (m_s->hdJob.Running() || m_s->hdWaiting || Installing())
             disabled = true;
         else if (built && (GameIsRunning(FoldersOf(m_s->game.id)) || m_session.Running() == m_s->game.id))
         {
@@ -111,6 +112,18 @@ namespace launcher_ui
                 m_s->hdJob.Cancel();
             return;
         }
+        if (m_s->hdWaiting)
+        {
+            note(Tr("Waiting for another game to finish"));
+            const ui::ButtonOptions stop{ .icon = ui::Icon::Stop };
+            ui::AlignRight(ui::ButtonWidth(Tr("Stop"), stop));
+            if (ui::Button(Tr("Stop"), stop))
+            {
+                m_s->hdWaiting = false;
+                Set(m_s->game.id, "hd_textures", "0");
+            }
+            return;
+        }
         if (!m_s->hdMessage.empty())
             note(m_s->hdMessage, ui::color::Danger);
     }
@@ -124,17 +137,25 @@ namespace launcher_ui
             StartHdTextures(on);
     }
 
+    // Making the pack is a build (MaxBuildsAtOnce): while others hold every place it waits. Removing it is quick.
     void App::StartHdTextures(bool on)
     {
+        m_s->hdWaiting = false;
         if (KitChangingFirst())
         {
             if (on)
                 Set(m_s->game.id, "hd_textures", "0");
             return;
         }
+        if (on && !BuildMayStart(BuildsRunning(), BuildsAllAtOnce()))
+        {
+            m_s->hdWaiting = true;
+            return;
+        }
         m_s->kit = FindInstallKit(m_config, m_s->game.id);
         if (m_s->hdJob.StartHdTextures(m_s->kit, m_s->discPath, GameDataFolder(m_s->game.id), on,
-                !GamesFolder().empty() && !BuildKnowsGamesFolder(m_config, m_s->check.xexSha256)))
+                !GamesFolder().empty() && !BuildKnowsGamesFolder(m_config, m_s->check.xexSha256),
+                !BuildsAllAtOnce() && BuildsRunning() > 0))
         {
             m_s->hdWatch = true;
             m_s->hdOn = on;
@@ -149,6 +170,14 @@ namespace launcher_ui
     // The work ended (polled for every game): say how, and keep the switch true to what is on disk.
     void App::FinishHdTextures()
     {
+        if (m_s->hdWaiting)
+        {
+            if (Installing())
+                m_s->hdWaiting = false; // the game's own build makes the pack at its end
+            else if (BuildMayStart(BuildsRunning(), BuildsAllAtOnce()) && m_session.Running() != m_s->game.id)
+                StartHdTextures(true);
+            return;
+        }
         if (!m_s->hdWatch || m_s->hdJob.Running())
             return;
         m_s->hdWatch = false;

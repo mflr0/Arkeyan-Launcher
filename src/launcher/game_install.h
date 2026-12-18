@@ -206,9 +206,9 @@ public:
         bool hdTextures = false, const std::filesystem::path& logFolder = {}, bool shared = false);
     // The HD texture step alone, for a game already built (no --out): `on` makes the pack, else removes it. Its log is
     // logFolder/hd-textures.log (the game's data folder), never the install's. Fails to start with a reason when the kit is
-    // too old for it. `olderBuild`: a game built before the games folder, whose pack stays in the data folder.
+    // too old for it. `olderBuild`: a game built before the games folder, whose pack stays in the data folder. `shared`: as Start's.
     bool StartHdTextures(const std::optional<InstallKit>& kit, const std::string& iso,
-        const std::filesystem::path& logFolder, bool on, bool olderBuild = false);
+        const std::filesystem::path& logFolder, bool on, bool olderBuild = false, bool shared = false);
     // Stops Arkeyan-Builder, the process this installer started, and on Windows the processes it started in turn. Returns at
     // once; the state becomes Cancelled when Arkeyan-Builder has exited.
     void Cancel();

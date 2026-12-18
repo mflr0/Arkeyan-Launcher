@@ -80,7 +80,11 @@ Each Arkeyan-Builder run takes most of the machine, so at most **two** run toget
 a first install, an update or a reinstall started while two build waits on its page ("Waiting for another game to
 finish", the checklist's `wait` row) and starts by itself when one ends (`App::StartInstaller`, `PollInstall`); Cancel
 takes it off. A build started beside another gets half the compilers (`SharedBuildJobs`, passed as `--jobs`, unless
-`ARKEYAN_LAUNCHER_BUILD_JOBS` says). The HD textures alone and the tools downloads (one at a time already) do not count.
+`ARKEYAN_LAUNCHER_BUILD_JOBS` says). Making the HD textures alone counts too (0.10.1, `BuildsRunning`): turned on while
+two builds run, it waits under the switch ("Waiting for another game to finish", with Stop, `hdWaiting`) and starts when
+one ends (`FinishHdTextures`), or is dropped when that game's own build starts, which makes the pack at its end; beside
+another build it gets half the compilers. Removing the pack and the tools downloads (one at a time already) do not count.
+[V] `ARKEYAN_LAUNCHER_TEST_KIT=updates` steps 17-18.
 Settings > General > **Update every game at once** (`[update] all_at_once=1`, off by default) lifts the limit: every
 build starts at once with all its compilers. "Update all" follows the same limit (docs/updates.md).
 

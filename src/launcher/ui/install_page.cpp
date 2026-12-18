@@ -369,7 +369,7 @@ namespace launcher_ui
     {
         int count = 0;
         for (const auto& slot : m_slots)
-            count += slot->installer.Running() ? 1 : 0;
+            count += (slot->installer.Running() ? 1 : 0) + (slot->hdJob.Running() ? 1 : 0);
         return count;
     }
 
