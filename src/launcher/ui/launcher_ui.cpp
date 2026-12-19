@@ -1618,7 +1618,9 @@ namespace launcher_ui
         const char* mode = SDL_getenv("ARKEYAN_PORTAL");
         const bool fake = mode != nullptr && std::string(mode) == "fake-real";
         const bool plugged = fake || (m_portal.Current().connected && m_shots.empty());
-        const bool wanted = plugged && !runtime.empty() && m_session.Running().empty() && !m_online.launched &&
+        // An active portal keeps streaming (a wireless one's battery): only for the Collection page, or a save to end.
+        const bool used = m_page == Page::Collection || m_s->collection->WritingToys();
+        const bool wanted = plugged && used && !runtime.empty() && m_session.Running().empty() && !m_online.launched &&
                             !OnlineSessionRunning() && m_probe.done && nowMs >= m_portalToysAfterMs;
         const portaltoys::State state = m_portalToys.Current();
         if (m_portalToys.Running() && state.statusSeen && !m_portalToysAnswered)
@@ -1651,7 +1653,9 @@ namespace launcher_ui
             m_portalToys.Stop();
         }
         if (m_portalToys.Running() && (!wanted || m_portalToys.Runtime() != runtime))
-            m_portalToys.Stop(!plugged ? "portal unplugged" : "portal needed elsewhere");
+            m_portalToys.Stop(!plugged ? "portal unplugged"
+                              : !used  ? "not on the Collection page"
+                                       : "portal needed elsewhere");
         if (wanted && !m_portalToys.Running() && runtime != m_portalToysRefused)
         {
             m_portalToysStartMs = nowMs;

@@ -129,6 +129,8 @@ namespace launcher_ui
         const std::string& GameId() const { return m_model.gameId; }
         // A real toy waits for the player in Collection (which progress to keep, or not read): the sidebar's red badge.
         bool PortalNeedsYou();
+        // A save sent to a real toy has not ended yet.
+        bool WritingToys() const { return !m_toyWrites.empty(); }
         // The Toy Box window (docs/toybox_window.md): this page shows `game`'s portal live, over the link to it.
         void SetLive(const std::string& game, toyboxlinkclient::Client* link)
         {

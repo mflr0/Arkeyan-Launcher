@@ -209,8 +209,10 @@ Save, writes to the collection's dump and then to the toy.
   installed. That loop is the forge's own portal code (`lib/forge`, a pinned submodule; the contract is the forge's
   `docs/runtime/host/portal_toys.md`, built as `ArkeyanPortalToys` in `CMakeLists.txt`): it reads each toy put on whole,
   and writes the blocks that changed, each read back. `src/launcher/portal_toys_client.{h,cpp}` starts it and reads its
-  lines (`App::UpdatePortalToys`): only while a portal is detected, no game or online session runs and the portal test
-  is not running, and it is stopped before a game starts. One that ends without serving is not started again until the
+  lines (`App::UpdatePortalToys`): only while the Collection page is shown (or a save it was sent has not ended), a
+  portal is detected, no game or online session runs and the portal test is not running, and it is stopped before a
+  game starts. Leaving the page stops it: it keeps the portal active, and an active wireless portal runs its battery
+  down (#799); the loop deactivates the portal (`A 00`) as it ends. One that ends without serving is not started again until the
   launcher restarts; the seats stay then. After a game quits it starts 1 s later. One whose portal sends no status
   (`{"status":true}`) within 3 s is started again, at most 3 times until the next game or portal test
   (`portaltoys::CheckStatus`); `launcher.log` gets its `portal toys:` lines (started, first status, restarting, stopped
