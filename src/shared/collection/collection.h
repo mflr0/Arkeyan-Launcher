@@ -413,23 +413,29 @@ namespace collection
     View GetView(const std::string& game, const std::string& app);
     bool SetView(const std::string& game, const std::string& app, const View& view);
 
-    // The quick swap wheel's eight places of a player's seat: a file name or empty; pinned places stay until changed,
-    // the others were filled from recents and are kept until a pin replaces them.
+    // The quick swap wheel's eight places of a player's seat, on one of its pages: a file name or empty; pinned places
+    // stay until changed, the others (page 0 only) were filled from recents and are kept until a pin replaces them.
     struct WheelPlace
     {
         std::string file;
         bool pinned = false;
     };
-    std::vector<WheelPlace> GetWheel(const std::string& game, const std::string& seat);
-    bool SetWheel(const std::string& game, const std::string& seat, const std::vector<WheelPlace>& places);
+    constexpr int WheelPages = 3;
+    std::vector<WheelPlace> GetWheel(const std::string& game, const std::string& seat, int page = 0);
+    bool SetWheel(
+        const std::string& game, const std::string& seat, const std::vector<WheelPlace>& places, int page = 0);
+    // The page a seat's wheel was last left on (0 to WheelPages - 1).
+    int GetWheelPage(const std::string& game, const std::string& seat);
+    bool SetWheelPage(const std::string& game, const std::string& seat, int page);
     // The figures the player took off a seat's wheel: the recents do not bring them back.
     std::vector<std::string> GetWheelSkipped(const std::string& game, const std::string& seat);
     bool SetWheelSkipped(const std::string& game, const std::string& seat, const std::vector<std::string>& files);
 
     // "On the wheel" (the player's own wheel, docs/runtime/host/toybox_ux.md section 5): a figure pinned on a place of the
     // wheel of every player seat of `game` that reads it (the Toy Box and Arkeyan Launcher's sheet toggle it). Adding takes the
-    // first empty place, else the first place the recents filled (a pinned place stays); false when the game does not read
-    // the figure, or all eight places are pinned. Removing empties its places and keeps the recents from bringing it back.
+    // first empty place of any page, else the first place the recents filled (a pinned place stays); false when the game
+    // does not read the figure, or every place is pinned. Removing empties its places on every page and keeps the recents
+    // from bringing it back.
     bool OnWheel(const std::string& game, const std::string& file);
     bool SetOnWheel(const std::string& game, const std::string& file, bool on);
 
