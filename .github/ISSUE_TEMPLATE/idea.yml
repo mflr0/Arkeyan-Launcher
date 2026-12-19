@@ -26,6 +26,9 @@ body:
         - SuperChargers
         - SuperChargers Racing
         - Imaginators
+        - Cloud Patrol
+        - Lost Islands
+        - Battlegrounds
         - The launcher itself
     validations:
       required: false

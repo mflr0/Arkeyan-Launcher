@@ -19,6 +19,7 @@ body:
         - Linux (desktop)
         - Steam Deck (Desktop Mode)
         - Steam Deck (Game Mode)
+        - Android
         - Other (say which below)
     validations:
       required: true
@@ -49,6 +50,9 @@ body:
         - SuperChargers
         - SuperChargers Racing
         - Imaginators
+        - Cloud Patrol
+        - Lost Islands
+        - Battlegrounds
         - The launcher itself
     validations:
       required: true
