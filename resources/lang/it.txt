@@ -171,7 +171,6 @@ Checking the Xbox 360 executable	Verifica dell'eseguibile Xbox 360
 Checking your disc	Verifica del disco
 Checking...	Verifica...
 Chinese	Cinese
-Choose	Scegli
 Choose a figure for {}	Scegli una figura per {}
 Include HD textures	Includi le texture HD
 {} FPS	{} FPS
@@ -664,7 +663,6 @@ PLAY	GIOCA
 Pages	Pagine
 Pause	Pausa
 Pick a figure.	Scegli una figura.
-Pick one below	Scegli qui sotto
 Picture	Immagine
 Play	Gioca
 {}/{} achievements	{}/{} obiettivi

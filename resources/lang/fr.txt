@@ -560,7 +560,6 @@ Backed up	Sauvegardé
 Backup restored	Copie restaurée
 Backups	Copies de secours
 {} · last: {}	{} · dernière : {}
-Choose	Choisir
 Choose a figure for {}	Choisir une figurine pour {}
 Pick a figure.	Choisissez une figurine.
 plays as {0} in {1}	joue comme {0} dans {1}
@@ -690,7 +689,6 @@ On the portal in {}: read-only	Sur le portail dans {} : lecture seule
 On {} at the next start of {}	Sur {} au prochain lancement de {}
 Open its sheet	Ouvrir sa fiche
 Other	Autre
-Pick one below	Voir ci-dessous
 Player {}	Joueur {}
 Playing now	En jeu
 Playing now · {} this session	En jeu · {} cette session

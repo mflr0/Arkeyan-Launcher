@@ -39,20 +39,19 @@ namespace ui
             Col(lit ? color::AccentFill : color::Dim));
     }
 
-    // Where a seat's picture and its three lines (the seat, the figure, its detail) go.
+    // Where a seat's picture and its two lines (the seat, the figure) go.
     struct SeatLayout
     {
         ImVec2 picture;
         float textX, room;
-        float first, second, third;
+        float first, second;
 
         SeatLayout(ImVec2 min, ImVec2 max, float padding, float pictureSize, float height)
             : picture(min.x + padding, min.y + padding),
-              textX(picture.x + pictureSize + space::S),
+              textX(picture.x + pictureSize + space::XS),
               room(max.x - textX - padding),
-              first(min.y + std::round((height - (2 * type::Caption + type::Body + 2 * space::XXS)) / 2)),
-              second(first + type::Caption + space::XXS),
-              third(second + type::Body + space::XXS)
+              first(min.y + std::round((height - (type::Caption + type::Body + space::XXS)) / 2)),
+              second(first + type::Caption + space::XXS)
         {}
     };
 }

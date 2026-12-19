@@ -573,29 +573,28 @@ namespace launcher_ui
         return found->second.texture != nullptr ? Ref(found->second.texture) : ImTextureRef();
     }
 
-    float CollectionPage::DrawUpgradePicture(ImDrawList* draw, const std::string& path, ImVec2 at)
+    float CollectionPage::DrawUpgradePicture(ImDrawList* draw, const std::string& path, ImVec2 at, ImVec2 box)
     {
         if (path.empty())
             return 0;
         auto [found, added] = m_icons->textures.try_emplace(FigurePictureKey + std::string("upgrade ") + path);
         if (added)
             m_app.m_pictures.Request(found->first, [path] { return FromImage(collection::LoadPng(path)); });
-        const ImVec2 end(at.x + UpgradePicture.x, at.y + UpgradePicture.y);
+        const ImVec2 end(at.x + box.x, at.y + box.y);
         const FigureIconTexture& picture = found->second;
         if (picture.texture != nullptr && picture.width > 0 && picture.height > 0)
         {
             // Fitted in the box (the games' previews are about 1.4:1), centred.
-            const float scale = std::min(UpgradePicture.x / picture.width, UpgradePicture.y / picture.height),
+            const float scale = std::min(box.x / picture.width, box.y / picture.height),
                         w = std::round(picture.width * scale), h = std::round(picture.height * scale);
-            const ImVec2 corner(
-                std::round(at.x + (UpgradePicture.x - w) / 2), std::round(at.y + (UpgradePicture.y - h) / 2));
+            const ImVec2 corner(std::round(at.x + (box.x - w) / 2), std::round(at.y + (box.y - h) / 2));
             draw->AddImageRounded(Ref(picture.texture), corner, ImVec2(corner.x + w, corner.y + h), ImVec2(0, 0),
                 ImVec2(1, 1), ui::Col(0xFFFFFF, FadeIn(picture.readyAt) * ImGui::GetStyle().Alpha),
                 ui::radius::Control);
         }
         else
             draw->AddRectFilled(at, end, ui::Col(ui::color::Inset), ui::radius::Control);
-        return UpgradePicture.x + ui::space::S;
+        return box.x + ui::space::S;
     }
 
     ImTextureRef CollectionPage::VillainPicture(const collection::Villain& villain)
@@ -1238,10 +1237,12 @@ namespace launcher_ui
     {
         // The page's own parts, sized from the tokens.
         constexpr float PageMax = 1180; // the widest the page's column gets
-        constexpr float SeatPicture = ui::height::Normal;
-        constexpr float SeatPad = ui::space::M; // inside a seat, round its picture and its lines
+        // Compact seats, so the shelf starts high (#796): two lines beside a small picture.
+        constexpr float SeatPicture = ui::height::Small;
+        constexpr float SeatPad = ui::space::XS; // inside a seat, round its picture and its lines
         constexpr float SeatHeight = SeatPicture + 2 * SeatPad;
-        constexpr float SeatGap = ui::space::M; // between the seats
+        constexpr float SeatGap = ui::space::XS; // between the seats
+        constexpr float SeatCross = 20; // the X on an occupied seat's picture corner
         constexpr float SeatLabelLeast = ui::height::Main; // a seat label's least room before its row splits
         constexpr float ShelfCell = 2 * ui::height::Main; // the narrowest a figure's card gets
         constexpr float ShelfGap = ui::space::XS;
@@ -1304,7 +1305,7 @@ namespace launcher_ui
         ImGui::BeginDisabled(session);
         DrawHeader(width);
         DrawSeats(width);
-        if (RealPortalShown())
+        if (RealPortalShown() && !ShownPortalToys().empty())
         {
             // A real portal while no game runs: its toys under the seats, each edited from its tile.
             ui::Text(ui::TextStyle::Body, Tr("On your portal"), ui::color::InkSoft, -1);
@@ -1921,8 +1922,6 @@ namespace launcher_ui
             ui::DrawFigurePlaceholder(draw, layout.picture, SeatPicture, ui::Icon::Circle, false, false);
         PutText(
             draw, ImVec2(layout.textX, layout.second), ui::TextStyle::Body, true, ui::color::Ink, name, layout.room);
-        PutText(draw, ImVec2(layout.textX, layout.third), ui::TextStyle::Caption, false, ui::color::Success,
-            Tr("Real figure · on the portal"), layout.room);
     }
 
     void CollectionPage::DrawSeatPicture(ImDrawList* draw, const Figure& figure, ImVec2 at, float size, bool asCard)
@@ -1971,7 +1970,7 @@ namespace launcher_ui
         }
         ui::PopText();
         // The label's room: the seat less its padding, picture and gap, and the X of an occupied seat.
-        auto labelRoom = [](float w) { return w - 2 * SeatPad - SeatPicture - ui::space::S - ui::space::L; };
+        auto labelRoom = [](float w) { return w - 2 * SeatPad - SeatPicture - ui::space::XS; };
         // A narrow window (640 wide) splits the rows again until a label keeps at least a main button's height of room.
         const std::vector<std::vector<size_t>> rows =
             SeatRows(playerSeat, width, SeatGap, widest, SeatLabelLeast, labelRoom);
@@ -2019,7 +2018,7 @@ namespace launcher_ui
                 m_focusSeat = -1;
             }
             const ui::State state = ui::ItemState();
-            const bool hovered = state.hovered, nav = ImGui::IsItemFocused();
+            const bool hovered = state.hovered, nav = ImGui::IsItemFocused(), wantsTip = ui::WantsTooltip(state);
             ui::FocusRingIf(state, ui::radius::Card);
             const bool refuses = dragged != nullptr && draggedFrom != int(i) && !Refusal(i, *dragged).empty();
             // Dropping a card on a seat puts the figure there; a seat's figure moves (MoveSeat).
@@ -2068,18 +2067,31 @@ namespace launcher_ui
             ui::DrawFigureFrame(draw, at, end,
                 { .raised = ringed || hovered || nav, .accent = ringed, .edged = hovered, .thick = ringed });
             const int seatVertices = draw->VtxBuffer.Size;
-            // Three lines beside the picture: the seat (leaving room for the X at the corner), the figure's name, its level.
+            // Two lines beside the picture: the seat (green when the figure is on the real portal or in use), the
+            // figure's name; the rest is the seat's hover text.
             const ui::SeatLayout layout(at, end, SeatPad, SeatPicture, SeatHeight);
             const ImVec2 picture = layout.picture;
             const float tx = layout.textX, room = layout.room;
             const bool cross = occupied && editable && !(figure != nullptr && SeatBusy(*figure));
-            const float crossRoom = room - (cross ? ui::space::L : 0);
-            const float second = layout.second, third = layout.third;
+            const float second = layout.second;
+            const std::optional<Figure> half =
+                occupied && figure != nullptr && !m_model.RealSeat(i) ? JoinedHalf(i) : std::nullopt;
+            std::string tip;
+            if (m_model.RealSeat(i))
+                tip = Tr("Real figure · on the portal");
+            else if (half)
+                tip = Tr("On your portal");
+            else if (occupied && figure != nullptr)
+                tip = Detail(*figure);
+            const bool green = m_model.RealSeat(i) || half || (occupied && figure != nullptr && Busy(*figure));
             PutText(draw, ImVec2(tx, layout.first), ui::TextStyle::Caption, false,
-                choosing ? ui::color::Info : ui::color::Dim, SeatName(i), crossRoom);
+                choosing ? ui::color::Info
+                : green  ? ui::color::Success
+                         : ui::color::Dim,
+                SeatName(i), room);
             if (m_model.RealSeat(i))
                 DrawRealSeat(draw, i, at, end);
-            else if (const std::optional<Figure> half = occupied && figure != nullptr ? JoinedHalf(i) : std::nullopt)
+            else if (half)
             {
                 // A virtual half the game plays with a real half on the portal: one swapper.
                 const collection::Card card = JoinedCard(*figure, *half);
@@ -2087,16 +2099,11 @@ namespace launcher_ui
                     DrawSeatPicture(draw, *figure, picture, SeatPicture, false);
                 PutText(draw, ImVec2(tx, second), ui::TextStyle::Body, true, ui::color::Ink, collection::CardName(card),
                     room);
-                PutText(draw, ImVec2(tx, third), ui::TextStyle::Caption, false, ui::color::Success,
-                    Tr("On your portal"), room);
             }
             else if (occupied && figure != nullptr)
             {
                 DrawSeatPicture(draw, *figure, picture, SeatPicture);
                 PutText(draw, ImVec2(tx, second), ui::TextStyle::Body, true, ui::color::Ink, Name(*figure), room);
-                if (std::string detail = Detail(*figure); !detail.empty())
-                    PutText(draw, ImVec2(tx, third), ui::TextStyle::Caption, false,
-                        Busy(*figure) ? ui::color::Success : ui::color::Dim, detail, room);
             }
             else
             {
@@ -2120,25 +2127,29 @@ namespace launcher_ui
                 PutText(draw, ImVec2(tx, second), ui::TextStyle::Body, true,
                     occupied ? ui::color::Danger : ui::color::InkSoft, occupied ? Tr("Missing figure") : Tr("Empty"),
                     room);
-                PutText(draw, ImVec2(tx, third), ui::TextStyle::Caption, false, ui::color::Dim,
-                    choosing   ? Tr("Pick one below")
-                    : editable ? Tr("Choose")
-                               : "",
-                    room);
             }
             if (refuses)
                 FadeVertices(draw, seatVertices, RefusedAlpha);
+            if (wantsTip && !tip.empty())
+                ui::Bubble(tip.c_str(), at, end);
             if (cross)
             {
-                ImGui::SetCursorScreenPos(ImVec2(end.x - ui::height::Small, at.y));
+                // A small X on the picture's corner, so the names keep the seat's width.
+                const ImVec2 centre(picture.x + SeatPicture - ui::space::XXS, picture.y + ui::space::XXS);
+                ImGui::SetCursorScreenPos(ImVec2(centre.x - SeatCross / 2, centre.y - SeatCross / 2));
                 ImGui::PushID(int(i) + 100);
                 ImGui::PushItemFlag(ImGuiItemFlags_NoNav,
                     true); // the pointer's: the pad and the keyboard take it off with X and Delete on the seat
-                const bool off = ui::IconButton(
-                    "##off", ui::Icon::Cross, Tr("Take it off"), { ui::ButtonKind::Ghost, ui::Size::Small });
+                const bool off = ui::Hit("##off", ImVec2(SeatCross, SeatCross));
+                const bool over = ImGui::IsItemHovered();
+                ui::Tooltip(Tr("Take it off"));
                 ImGui::PopItemFlag();
-                const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
-                m_crossAt[i] = ImVec2((a.x + b.x) / 2, (a.y + b.y) / 2);
+                draw->AddCircleFilled(
+                    centre, SeatCross / 2, ui::Col(over ? ui::color::RaisedHover : ui::color::Raised));
+                draw->AddCircle(centre, SeatCross / 2, ui::Col(ui::color::Edge));
+                ui::DrawIcon(draw, ui::Icon::Cross, centre, ui::icon::Small * 0.75f,
+                    ui::Col(over ? ui::color::Ink : ui::color::InkSoft));
+                m_crossAt[i] = centre;
                 ImGui::PopID();
                 if (off)
                     TakeOff(i);
@@ -2206,14 +2217,14 @@ namespace launcher_ui
                     detail = Tr("Choose which progress to keep");
                 }
             }
-            // The empty tile has two lines: centred where the three lines go.
-            const float shift = toy != nullptr ? 0 : (layout.second - layout.first) / 2;
-            if (toy != nullptr)
-                PutText(draw, ImVec2(tx, layout.first), ui::TextStyle::Caption, false, ui::color::Success,
-                    Tr("On your portal"), room);
-            PutText(draw, ImVec2(tx, layout.second - shift), ui::TextStyle::Body, true,
+            // Two lines: what to do (or "On your portal" for a known figure, its detail the hover text), the name.
+            const bool known = figure != nullptr;
+            PutText(draw, ImVec2(tx, layout.first), ui::TextStyle::Caption, false,
+                known ? ui::color::Success : detailColor, known ? Tr("On your portal") : detail, room);
+            PutText(draw, ImVec2(tx, layout.second), ui::TextStyle::Body, true,
                 toy != nullptr ? ui::color::Ink : ui::color::InkSoft, name, room);
-            PutText(draw, ImVec2(tx, layout.third - shift), ui::TextStyle::Caption, false, detailColor, detail, room);
+            if (known && !detail.empty() && ui::WantsTooltip(state))
+                ui::Bubble(detail.c_str(), at, end);
         }
         ImGui::SetCursorScreenPos(ImVec2(row.x, row.y + float(rows) * (SeatHeight + SeatGap) - SeatGap + ui::space::M));
     }

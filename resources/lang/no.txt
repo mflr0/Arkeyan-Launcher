@@ -172,7 +172,6 @@ Checking the Xbox 360 executable	Kontrollerer Xbox 360-programfilen
 Checking your disc	Kontrollerer platen din
 Checking...	Kontrollerer...
 Chinese	Kinesisk
-Choose	Velg
 Choose a figure for {}	Velg en figur: {}
 Include HD textures	Ta med HD-teksturer
 {} FPS	{} FPS
@@ -665,7 +664,6 @@ PLAY	SPILL
 Pages	Sider
 Pause	Pause
 Pick a figure.	Velg en figur.
-Pick one below	Velg nedenfor
 Picture	Bilde
 Play	Spill
 {}/{} achievements	{}/{} prestasjoner

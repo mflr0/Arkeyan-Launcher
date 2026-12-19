@@ -166,6 +166,18 @@ namespace launcher_ui
 
     namespace
     {
+        // An upgrade group's heading, centred over its tiles when fewer than 4 share a line.
+        void UpgradeGroupHeading(const char* text, unsigned rgb, int columns)
+        {
+            if (columns < 4)
+                ImGui::SetCursorPosX(
+                    ImGui::GetCursorPosX() +
+                    std::max(0.0f, std::floor((ImGui::GetContentRegionAvail().x -
+                                                  ui::TextSize(ui::TextStyle::Body, text, nullptr, true).x) /
+                                              2)));
+            ui::Text(ui::TextStyle::Body, text, rgb, 0, true);
+        }
+
         namespace strings
         {
             constexpr const char* Release = N_("Mark as not in use");
@@ -1170,13 +1182,13 @@ namespace launcher_ui
             const int chosen = collection::ChosenPath(bits);
             const bool lit = (path != UpgradePath::First && path != UpgradePath::Second) || chosen == 0 ||
                              chosen == int(path) || table.keepsOtherPath;
-            ui::Text(ui::TextStyle::Body, UpgradeGroupTitle(table, path).c_str(),
-                lit ? ui::color::Info : ui::color::Dim, 0, true);
             int count = 0;
             for (const auto& upgrade : table.upgrades)
                 count += upgrade.path == path;
             const int columns =
                 vertical ? 1 : std::max(1, std::min(count, int(ImGui::GetContentRegionAvail().x / 110)));
+            UpgradeGroupHeading(
+                UpgradeGroupTitle(table, path).c_str(), lit ? ui::color::Info : ui::color::Dim, columns);
             ImGui::PushID(int(path));
             if (ImGui::BeginTable("##tiles", columns, ImGuiTableFlags_SizingStretchSame))
             {
@@ -1242,8 +1254,8 @@ namespace launcher_ui
         for (int kind = 0; kind < figures::VehicleModKinds; kind++)
         {
             ImGui::Dummy(ImVec2(0, ui::space::XXS));
-            ui::Text(ui::TextStyle::Body, kinds[kind], ui::color::Info, 0, true);
             const int columns = std::max(1, std::min(perKind, int(ImGui::GetContentRegionAvail().x / 110)));
+            UpgradeGroupHeading(kinds[kind], ui::color::Info, columns);
             ImGui::PushID(kind);
             if (ImGui::BeginTable("##modtiles", columns, ImGuiTableFlags_SizingStretchSame))
             {
@@ -1278,40 +1290,48 @@ namespace launcher_ui
     bool CollectionPage::UpgradeTile(const std::string& title, const std::string& description, int gold, bool bought,
         bool greyed, const std::string& id, const std::string& picturePath, float width, std::optional<bool> chosen)
     {
-        width = std::max(1.0f, width - 2 * ui::focus::Reach);
-        const float pad = ui::space::XS, inner = std::max(1.0f, width - 2 * pad);
-        const ImVec2 titleSize = ui::TextSize(ui::TextStyle::Caption, title.c_str(), nullptr, false, inner);
-        const float pictureHeight = picturePath.empty() ? 0 : UpgradePicture.y + pad;
-        const float height = 2 * pad + pictureHeight + titleSize.y + ui::space::XXS + ui::type::Caption;
+        // Capped so a path's single column (half the page) does not blow the pictures up; centred in the column.
+        const float column = width - 2 * ui::focus::Reach;
+        width = std::clamp(column, 1.0f, 180.0f);
+        // The card is the picture (3:2), the title and price under it.
+        const float pad = ui::space::XS, cardHeight = std::round(width / 1.5f);
+        const ImVec2 titleSize = ui::TextSize(ui::TextStyle::Caption, title.c_str(), nullptr, false, width);
+        const std::string price = gold > 0 ? Tf("{} gold", ui::FormatNumber(gold)) : "";
+        const float height =
+            cardHeight + ui::space::XXS + titleSize.y + (price.empty() ? 0 : ui::space::XXS + ui::type::Caption);
         if (greyed)
             ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ui::DisabledAlpha);
-        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ui::focus::Reach);
+        ImGui::SetCursorPosX(
+            ImGui::GetCursorPosX() + ui::focus::Reach + std::max(0.0f, std::floor((column - width) / 2)));
         ImGui::SetCursorPosY(ImGui::GetCursorPosY() + ui::focus::Reach);
         const bool pressed = ui::Hit((title + id).c_str(), ImVec2(width, height));
-        const ImVec2 at = ImGui::GetItemRectMin(), end = ImGui::GetItemRectMax();
+        const ImVec2 at = ImGui::GetItemRectMin(), end(at.x + width, at.y + cardHeight);
         const ui::State state = ui::ItemState();
         ImDrawList* draw = ImGui::GetWindowDrawList();
         draw->AddRectFilled(at, end, ui::Col(state.hovered || state.focused ? ui::color::InsetHover : ui::color::Inset),
             ui::radius::Control);
+        if (!picturePath.empty())
+            DrawUpgradePicture(draw, picturePath, at, ImVec2(width, cardHeight));
         draw->AddRect(at, end,
             ui::Col(chosen.value_or(bought) ? ui::color::AccentFill
                     : state.hovered         ? ui::color::Edge
                                             : ui::color::Hairline),
             ui::radius::Control);
-        if (!picturePath.empty())
-            DrawUpgradePicture(draw, picturePath, ImVec2(at.x + pad, at.y + pad));
-        ui::PushText(ui::TextStyle::Caption);
-        draw->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(at.x + pad, at.y + pad + pictureHeight),
-            ui::Col(ui::color::Ink), title.c_str(), nullptr, inner);
-        const std::string price = gold > 0 ? Tf("{} gold", ui::FormatNumber(gold)) : "";
-        draw->AddText(ImVec2(at.x + pad, end.y - pad - ui::type::Caption), ui::Col(ui::color::Dim), price.c_str());
-        ui::PopText();
-        const ImVec2 mark(end.x - pad - ui::icon::Small, end.y - pad - ui::icon::Small);
-        draw->AddRect(mark, ImVec2(mark.x + ui::icon::Small, mark.y + ui::icon::Small),
-            ui::Col(bought ? ui::color::AccentFill : ui::color::Edge), ui::radius::Control);
+        // The bought mark on a backing, so it reads on any picture.
+        const ImVec2 mark(end.x - pad - ui::icon::Small, end.y - pad - ui::icon::Small),
+            markEnd(mark.x + ui::icon::Small, mark.y + ui::icon::Small);
+        draw->AddRectFilled(mark, markEnd, ui::Col(ui::color::Surface), ui::radius::Control);
+        draw->AddRect(mark, markEnd, ui::Col(bought ? ui::color::AccentFill : ui::color::Edge), ui::radius::Control);
         if (bought)
             ui::DrawIcon(draw, ui::Icon::Check, ImVec2(mark.x + ui::icon::Small / 2, mark.y + ui::icon::Small / 2),
                 ui::icon::Small, ui::Col(ui::color::AccentFill));
+        ui::PushText(ui::TextStyle::Caption);
+        const float titleY = end.y + ui::space::XXS;
+        draw->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(at.x, titleY), ui::Col(ui::color::Ink),
+            title.c_str(), nullptr, width);
+        if (!price.empty())
+            draw->AddText(ImVec2(at.x, titleY + titleSize.y + ui::space::XXS), ui::Col(ui::color::Dim), price.c_str());
+        ui::PopText();
         if (state.focused)
             ui::FocusRing(at, end, ui::radius::Control);
         if (!description.empty())
@@ -1378,8 +1398,8 @@ namespace launcher_ui
             const int count = soulGem ? 1 : std::min(group.count, 4);
             const int chosen = soulGem ? 0 : collection::CrystalAttack(c, g, element);
             ImGui::Dummy(ImVec2(0, ui::space::XXS));
-            ui::Text(ui::TextStyle::Body, groups[g], ui::color::Info, 0, true);
             const int columns = std::max(1, std::min(count, int(ImGui::GetContentRegionAvail().x / 110)));
+            UpgradeGroupHeading(groups[g], ui::color::Info, columns);
             ImGui::PushID(g);
             if (ImGui::BeginTable("##crystaltiles", columns, ImGuiTableFlags_SizingStretchSame))
             {

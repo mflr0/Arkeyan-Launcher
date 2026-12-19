@@ -169,7 +169,6 @@ Checking the Xbox 360 executable	Xbox-360-Programmdatei wird geprüft
 Checking your disc	Deine Disc wird geprüft
 Checking...	Prüfung...
 Chinese	Chinesisch
-Choose	Wählen
 Choose a figure for {}	Figur für {} wählen
 Include HD textures	HD-Texturen mitnehmen
 {} FPS	{} FPS
@@ -662,7 +661,6 @@ PLAY	SPIELEN
 Pages	Seiten
 Pause	Pause
 Pick a figure.	Wähle eine Figur.
-Pick one below	Unten wählen
 Picture	Bild
 Play	Spielen
 {}/{} achievements	{}/{} Erfolge
