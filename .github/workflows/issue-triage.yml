@@ -37,11 +37,18 @@ jobs:
             if (/macOS/.test(system)) labels.add('macos');
             if (/Steam Deck/.test(system)) labels.add('steam-deck');
             if (/Linux/.test(system)) labels.add('linux');
+            if (/Android/.test(system)) labels.add('android');
             const games = answer('Game');
             const gameLabels = { "Spyro's Adventure": 'game:ssa', 'Giants': 'game:giants', 'Swap Force': 'game:swap-force',
               'Trap Team': 'game:trap-team', 'SuperChargers': 'game:superchargers', 'Imaginators': 'game:imaginators',
+              'Cloud Patrol': 'game:cloud-patrol', 'Lost Islands': 'game:lost-islands', 'Battlegrounds': 'game:battlegrounds',
               'The launcher itself': 'launcher' };
             for (const [name, label] of Object.entries(gameLabels)) if (games.includes(name)) labels.add(label);
+            // "SuperChargers Racing" contains "SuperChargers": label SuperChargers only when picked on its own line.
+            if (games.includes('SuperChargers Racing')) {
+              labels.add('game:racing');
+              if (!/^SuperChargers$/m.test(games.replace(/, /g, '\n'))) labels.delete('game:superchargers');
+            }
             const area = answer("What it's about");
             const areaLabels = { 'Graphics': 'graphics', 'Sound': 'audio', 'Install': 'install', 'Portal of Power': 'portal',
               'Figures and the Toy Box': 'collection', 'Controller, keyboard or mouse': 'controls', "The launcher's screens": 'launcher' };
