@@ -1577,11 +1577,11 @@ namespace
         SHELL_EXPECT(found && found->folder == kitDir);
         std::filesystem::remove_all(DownloadedKitsFolder() / "v99.0.0.old");
         // A newer downloaded kit wins, whatever the folder dates are.
-        WriteBytes(DownloadedKitsFolder() / "v0.10.0" / "SSABuild", "newer");
-        WriteBytes(DownloadedKitsFolder() / "v0.10.0" / "SSABuild.exe", "newer");
+        WriteBytes(DownloadedKitsFolder() / "v99.0.0" / "SSABuild", "newer");
+        WriteBytes(DownloadedKitsFolder() / "v99.0.0" / "SSABuild.exe", "newer");
         found = FindInstallKit({});
-        SHELL_EXPECT(found && found->folder == DownloadedKitsFolder() / "v0.10.0");
-        std::filesystem::remove_all(DownloadedKitsFolder() / "v0.10.0");
+        SHELL_EXPECT(found && found->folder == DownloadedKitsFolder() / "v99.0.0");
+        std::filesystem::remove_all(DownloadedKitsFolder() / "v99.0.0");
         // No release of that tag: the latest.
         std::string latestZip = MakeZip(
             updates / "dl-latest" / KitAssetName(), { { "SSABuild", "latest kit" }, { "SSABuild.exe", "latest kit" } });
