@@ -823,7 +823,8 @@ namespace art
         // SuperChargers' and Imaginators' character data: the same objects in binary IGZ. A skill's price is its word 4,
         // a Wow Pow's year code its word 13, its picture its word 9: 0x80000000 | an index among the EXNM pairs { file,
         // name } whose file word has the top bit [V: every hero's data on both discs].
-        std::optional<collection::Json> LaterTree(const Archive& archive, std::vector<Group>* read = nullptr)
+        std::optional<collection::Json> LaterTree(
+            const Archive& archive, std::vector<Group>* read = nullptr, Localized* readTexts = nullptr)
         {
             std::vector<size_t> data = archive.Ending("_characterdata.igz");
             if (data.size() != 1)
@@ -905,7 +906,45 @@ namespace art
                 }
                 if (read != nullptr)
                     *read = groups;
+                if (readTexts != nullptr)
+                    *readTexts = texts;
                 return TreeEntry(groups, texts);
+            }
+            // A SuperChargers vehicle: the garage's shield path then its weapon path, five levels each (bits 0-4, 5-9),
+            // named and described in the vehicle's texts; no pictures [V: the vehicles' data on the disc].
+            for (uint64_t object : z.ObjectOffsets())
+            {
+                if (z.TypeName(object) != "CVehicleUpgradeComponentData")
+                    continue;
+                auto text = [&](const std::string& name, const char* field) {
+                    auto found = texts.find({ name, field });
+                    return found != texts.end() ? Texts(found->second) : collection::Json::Object();
+                };
+                collection::Json entry = collection::Json::Object(), list = collection::Json::Array(),
+                                 groupNames = collection::Json::Object();
+                int gauge = 0;
+                for (int i = 2; i <= 8 && gauge < 2; i++)
+                {
+                    std::optional<uint64_t> path = z.Pointer(z.Word(object, i));
+                    if (!path || z.TypeName(*path) != "CVehicleUpgradePath")
+                        continue;
+                    groupNames.Set(std::to_string(5 + gauge), text(names[*path], "igNamedObject::_name"));
+                    if (std::optional<uint64_t> levels = pointee(*path, 2, 8, "CVehicleUpgradeList"))
+                    {
+                        int level = 0;
+                        for (uint64_t upgrade : members(*levels))
+                            if (level < figures::VehicleUpgradeSteps)
+                                list.Push(Item(gauge * figures::VehicleUpgradeSteps + level++, 5 + gauge, 0,
+                                    text(names[upgrade], "CVehicleUpgrade::_upgradeName"),
+                                    text(names[upgrade], "CUpgrade::_upgradeDescription")));
+                    }
+                    gauge++;
+                }
+                if (gauge != 2 || list.Items().size() != size_t(2 * figures::VehicleUpgradeSteps))
+                    return std::nullopt;
+                entry.Set("upgrades", std::move(list));
+                entry.Set("groups", std::move(groupNames));
+                return entry;
             }
             return std::nullopt;
         }
@@ -918,20 +957,29 @@ namespace art
         // by bit, empty where none) and "crystal_elements" (element id -> 4).
         void CrystalIcons(const collection::Json& crystals, const Disc& disc, collection::Json& file)
         {
-            collection::Json classes = collection::Json::Object(), elements = collection::Json::Object();
+            collection::Json classes = collection::Json::Object(), elements = collection::Json::Object(),
+                             names = collection::Json::Object();
             for (const auto& [battleClass, path] : crystals["classes"].Members())
             {
                 Archive archive;
                 std::vector<Group> groups;
-                if (!archive.Open(disc, path.AsString()) || !LaterTree(archive, &groups) ||
+                Localized texts;
+                if (!archive.Open(disc, path.AsString()) || !LaterTree(archive, &groups, &texts) ||
                     groups.size() != figures::CrystalUpgradeGroups.size())
                     continue;
-                collection::Json icons = collection::Json::Array();
+                collection::Json icons = collection::Json::Array(), labels = collection::Json::Array();
                 for (size_t g = 0; g < groups.size(); g++)
                     for (int i = 0; i < figures::CrystalUpgradeGroups[g].count; i++)
-                        icons.Push(
-                            size_t(i) < groups[g].skills.size() ? groups[g].skills[size_t(i)].icon : std::string());
+                    {
+                        const Skill* skill =
+                            size_t(i) < groups[g].skills.size() ? &groups[g].skills[size_t(i)] : nullptr;
+                        icons.Push(skill != nullptr ? skill->icon : std::string());
+                        auto found =
+                            skill != nullptr ? texts.find({ skill->name, "CSkillUpgrade::_skillName" }) : texts.end();
+                        labels.Push(found != texts.end() ? Texts(found->second) : collection::Json::Object());
+                    }
                 classes.Set(battleClass, std::move(icons));
+                names.Set(battleClass, std::move(labels));
             }
             const std::string pattern = crystals["elements"].AsString();
             for (const collection::Json& name : crystals["element_names"].Items())
@@ -950,6 +998,7 @@ namespace art
                 std::transform(id.begin(), id.end(), id.begin(), [](unsigned char c) { return char(std::tolower(c)); });
                 elements.Set(id, std::move(icons));
             }
+            file.Set("crystal_names", std::move(names));
             file.Set("crystal_classes", std::move(classes));
             file.Set("crystal_elements", std::move(elements));
         }
@@ -978,6 +1027,80 @@ namespace art
                 }
             }
             return count;
+        }
+
+        // SuperChargers' vehicle mods (docs/collection_ui.md): four Performance, four Specialty, four Horns. Their names are
+        // the trackers' titles (CollectibleTrackers_<code>.lng of the manifest's "mods" "archive"), keyed
+        // "VehicleMod_<name>_Primary01..." or "..._VehicleMods_<name>_Horn1...", <name> the trackers' own for the vehicle
+        // ("mods" "vehicles", by toy type); their pictures are materials of the vehicle's "<archive>_blueprints" file.
+        void VehicleMods(const collection::Json& manifest, const Disc& disc, collection::Json& toys)
+        {
+            const collection::Json& mods = manifest["mods"];
+            Archive archive;
+            if (!archive.Open(disc, mods["archive"].AsString()))
+                return;
+            static constexpr std::string_view kinds[] = { "Primary", "Secondary", "Horn" };
+            const std::string prefix = mods["texts"].AsString();
+            std::map<std::string, std::array<std::map<std::string, std::string>, 12>> texts; // name -> slot -> language
+            for (size_t entry = 0; archive.iga && entry < archive.iga->Count(); entry++)
+            {
+                std::string path = archive.iga->Name(entry);
+                std::replace(path.begin(), path.end(), '\\', '/');
+                size_t at = path.find(prefix);
+                if (at == std::string::npos || path.size() < at + prefix.size() + 4 ||
+                    path.compare(path.size() - 4, 4, ".lng") != 0)
+                    continue;
+                const std::string language = path.substr(at + prefix.size(), path.size() - 4 - at - prefix.size());
+                std::optional<alchemy::IgzFile> lng = alchemy::IgzFile::Parse(archive.iga->Read(entry));
+                if (!lng)
+                    continue;
+                for (const auto& [key, text] : LngTexts(*lng))
+                {
+                    std::string_view name = key.first;
+                    if (key.second != "CModCollectibleTracker::_title")
+                        continue;
+                    for (std::string_view start : { "CollectibleTrackerData_collectibles_VehicleMods_", "VehicleMod_" })
+                        if (name.starts_with(start))
+                            name.remove_prefix(start.size());
+                    const size_t cut = name.find('_');
+                    if (cut == std::string_view::npos)
+                        continue;
+                    std::string_view rest = name.substr(cut + 1);
+                    for (int kind = 0; kind < 3; kind++)
+                    {
+                        if (!rest.starts_with(kinds[kind]))
+                            continue;
+                        std::string_view number = rest.substr(kinds[kind].size());
+                        if (number.starts_with('0'))
+                            number.remove_prefix(1);
+                        if (!number.empty() && number[0] >= '1' && number[0] <= '4')
+                            texts[std::string(name.substr(0, cut))][size_t(kind * 4 + number[0] - '1')][language] =
+                                text;
+                    }
+                }
+            }
+            for (const auto& [type, name] : mods["vehicles"].Members())
+            {
+                auto found = texts.find(name.AsString());
+                std::string base = manifest["archives"][type].AsString();
+                if (found == texts.end() || !toys[type].IsObject() || !base.ends_with(".pak"))
+                    continue;
+                base = base.substr(base.rfind('/') + 1, base.size() - base.rfind('/') - 5);
+                collection::Json list = collection::Json::Array();
+                for (size_t slot = 0; slot < 12; slot++)
+                {
+                    collection::Json item = collection::Json::Object();
+                    item.Set("name", Texts(found->second[slot]));
+                    std::string material(kinds[slot / 4]);
+                    std::transform(material.begin(), material.end(), material.begin(),
+                        [](unsigned char c) { return char(std::tolower(c)); });
+                    item.Set("icon", base + "_blueprints." + material + std::to_string(slot % 4 + 1) + "_unlocked");
+                    list.Push(std::move(item));
+                }
+                collection::Json toy = toys[type];
+                toy.Set("mods", std::move(list));
+                toys.Set(type, std::move(toy));
+            }
         }
 
         // --- Level display names -------------------------------------------------------------------------------------
@@ -1447,6 +1570,8 @@ namespace art
                                                        : 0;
         if (count == 0)
             return 0;
+        if (manifest["mods"].IsObject())
+            VehicleMods(manifest, disc, toys);
         collection::Json file = collection::Json::Object();
         file.Set("format", 1);
         file.Set("version", UpgradesVersion);

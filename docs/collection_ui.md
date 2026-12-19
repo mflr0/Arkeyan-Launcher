@@ -46,7 +46,8 @@ and words, a sheet with three main actions. The look is dorydev's: the colours, 
   Trap Team their poses (#757). Which game's: the toys' picture rule
   (`collection::UpgradePicturePaths`: the chosen game, the default, the original game, then the others; Eruptor shows
   Swap Force's), looked up by `CollectionPage::UpgradePictures` every 2 s and when a picture choice changes. A creation
-  crystal's rows (`DrawCrystalUpgrades`) show its class's and its element's (`collection::CrystalUpgradeIcon`).
+  crystal's tiles (`DrawCrystalUpgrades`) show its class's and its element's pictures (`collection::CrystalUpgradeIcon`);
+  its class's localized mastered-upgrade names (`collection::CrystalUpgradeName`) are the tiles' hover text.
 - **Level names for presence.** The same disc check reads all six games' localized level names into
   `<data>/<Game>/levels.json` (`art::LevelNames`, included in `art::All`). The file maps complete runtime identifiers
   to names by text language and has its own reader version stamp. Unknown or empty names are omitted, preserving
@@ -324,9 +325,14 @@ Save, writes to the collection's dump and then to the toy.
 - **A creation crystal** (#711, Imaginators): its Edit has two tabs, **Stats** and **Advanced** (`ui::Segmented`, as a
   swapper's Top / Bottom). Stats is a Skylander's Edit (`CollectionPage::DrawCrystalStats`): the name in the lists, the
   creation's name (31 letters, in capitals as the game writes them), the level (1 to 80, the game's table), experience,
-  gold, then the Upgrades list as a Skylander's (`DrawCrystalUpgrades`, the rows of `UpgradeRow`: its count, All and None,
-  one group per part of the class's tree, elemental attack, primary attack, specialist attack, Soul Gem:
-  `figures::CrystalUpgradeGroups`, each upgrade a checkbox with its price). Advanced has the class, the element (a crystal
+  gold, then the Upgrades (`DrawCrystalUpgrades`: its count, All and None, then elemental attack, primary attack,
+  specialist attack and Soul Gem, `figures::CrystalUpgradeGroups`). Each kind of attack shows its attacks by the disc's
+  names (`collection::CrystalAttackPart`, `PartName`): the tile picked is the creation's attack of that kind (the same
+  power as in Advanced, `collection::SetCrystalAttack`), and **Mastered** under the row buys its mastered upgrade
+  (`collection::SetCrystalMastered`). Each attack keeps its own mastered bit, at its place in the class's tree
+  (`collection::CrystalMasteredBit`: the specialist attacks are ordered their own way in each class); a mastered attack
+  not picked keeps its check mark. The specialist unlock (bit 10, no price or picture) is not shown: mastering a
+  specialist attack sets it, and nothing here clears it. Advanced has the class, the element (a crystal
   made here only: Save writes a new tag of that element, `collection::ReplaceDump`) and the 74 parts by the game's names:
   a list of the disc's names (`collection::PartName`) for a named part, a slider for a shape or a colour; the class has its
   icons and the help line "Sizes look different in each class" (the game scales each class with its own animations,
@@ -379,12 +385,17 @@ Save, writes to the collection's dump and then to the toy.
   keep the round portraits. Shot `41-giants-variant-sheet` shows a Series 2 Eruptor.
 - **Chevrons** are drawn, never typed: a Button's `trailing` icon (`ui::Icon::ChevronDown` / `ChevronUp`: Details, Put on the
   portal, Manage, Filters) and the Selects' own.
-- **Upgrades in Edit** (2026-10-26; one list per group 2026-11-29): `DrawUpgradeEditor`: the toy's upgrades by name
-  (`collection::Upgrades`), the same groups, rules and words as the Toy Box (`collection::ToggleUpgrade`...): one list
-  per group under its title, each its picture when the disc has one (#756: a box as high as a list row's image, 1.5 times
-  as wide, the picture fitted in it, `radius::Control`; an Inset box until it is read; no picture: the row as before), a
-  box with its price beside it and its description under it, the other path greyed (its picture too)
-  (not in SuperChargers and Imaginators, which keep both), All / None; the Edit fields scroll above the Save row. The
+- **Upgrades in Edit**: `DrawUpgradeEditor` shows tiles grouped as a basic row, two path columns, Soul Gem and Wow Pow.
+  Each tile shows the upgrade's picture when available, name, price and bought state; its description appears on focus
+  or hover. The other path is dimmed where the game keeps only one, but can still be selected. Creation crystals group
+  their tiles by attack; a vehicle has two sliders, shield and weapon, each 0 to 5 (one bit a level), titled
+  and hinted with the level's text from SuperChargers' disc (each vehicle's archive in the manifest's `"archives"`),
+  then its Mods (`DrawVehicleMods`): four Performance, four Specialty and four Horns, with the disc's names (the
+  manifest's `"mods"`: the collectible trackers' titles) and pictures (each vehicle's `<archive>_blueprints` file). A
+  tile's click fits the mod, its Unlocked checkbox owns it (always on for the fitted one); All unlocks all twelve, None
+  keeps only the fitted ones (`figures::VehicleModsOwned`,
+  `VehicleModFitted`: 0x14, 0x4E-0x4F and the extra area's +0x03 and +0x06).
+  All / None and the editing rules remain the same as the Toy Box (`collection::ToggleUpgrade`); the Edit fields scroll above the Save row. The
   count ("3 of 8", `collection::MostUpgrades`) is out of what can be bought at once: one path's, both where the game keeps
   them. Without the disc's texts the plain list keeps the toy's layout: a Skylander's 4 basic, 3 per path and the Soul
   Gem; a swapper half's 3 basic, 2 per path and the Soul Gem (#338). Save

@@ -1039,6 +1039,8 @@ namespace collection
                         same.bit == table.upgrades[i].bit && same.year == table.upgrades[i].year)
                         paths[i] = UpgradeIconPath(game->id, same.icon);
         }
+        for (const Upgrade& mod : table.mods)
+            paths.push_back(UpgradeIconPath("superchargers", mod.icon));
         return paths;
     }
 

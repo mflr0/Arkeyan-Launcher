@@ -628,19 +628,16 @@ namespace launcher_ui
                     return true;
                 };
                 expect(edit(), "the vehicle is on the shelf");
-                expect(item("Level 1##upgrade0") == 0, "never driven: no gauges");
+                expect(item("##gauge0") == 0, "never driven: no gauges");
                 page.m_editing = false;
                 figures::FigureStats used;
                 used.platforms = 2;
                 used.giantsExperience = 9;
                 expect(collection::WriteStats(car, used), "the game's first use");
                 expect(edit(), "the vehicle is on the shelf");
-                const uint32_t shield = item("Level 3##upgrade2"), weapon = item("Level 2##upgrade6");
-                expect(shield != 0 && weapon != 0, "driven: both gauges");
-                ImGui::ActivateItemByID(shield);
-                app.Frame();
-                ImGui::ActivateItemByID(weapon);
-                app.Frame();
+                expect(item("##gauge0") != 0 && item("##gauge1") != 0, "driven: both gauges");
+                page.m_edit.upgrades = collection::VehicleLevelBits(
+                    collection::VehicleLevelBits(page.m_edit.upgrades, 0, 3), 1, 2); // what the two sliders write
                 figures::SetGearbits(page.m_edit, 500);
                 items.clear();
                 app.Frame();

@@ -1630,7 +1630,12 @@ Stats	Tilastot
 Elemental attack	Elementtihyökkäys
 Primary attack	Päähyökkäys
 Specialist attack	Erikoishyökkäys
-Upgrade {}	Päivitys {}
+Attack {}	Hyökkäys {}
+Mastered	Hallittu
+Performance mods	Suorituskykymodit
+Specialty mods	Erikoismodit
+Horns	Äänitorvet
+Unlocked	Avattu
 Put a figure on your portal	Aseta hahmo portaalillesi
 It shows here, ready to edit	Se näkyy tässä valmiina muokattavaksi
 Can't read this figure	Tätä hahmoa ei voi lukea

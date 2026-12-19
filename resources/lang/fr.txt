@@ -1659,7 +1659,12 @@ Stats	Stats
 Elemental attack	Attaque élémentaire
 Primary attack	Attaque principale
 Specialist attack	Attaque de spécialiste
-Upgrade {}	Amélioration {}
+Attack {}	Attaque {}
+Mastered	Maîtrisé
+Performance mods	Mods de performance
+Specialty mods	Mods de spécialité
+Horns	Klaxons
+Unlocked	Débloqué
 Put a figure on your portal	Posez une figurine sur votre portail
 It shows here, ready to edit	Elle s’affiche ici, prête à modifier
 Can't read this figure	Impossible de lire cette figurine

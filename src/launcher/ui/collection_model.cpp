@@ -953,6 +953,26 @@ namespace launcher_ui
         return newest != nullptr ? newest->id : selected;
     }
 
+    std::vector<std::vector<collection::UpgradePath>> UpgradeEditorGroups(const collection::UpgradeTable& table)
+    {
+        using collection::UpgradePath;
+        const auto present = collection::UpgradeGroups(table);
+        auto has = [&](UpgradePath path) { return std::find(present.begin(), present.end(), path) != present.end(); };
+        std::vector<std::vector<UpgradePath>> rows;
+        if (has(UpgradePath::Basic))
+            rows.push_back({ UpgradePath::Basic });
+        std::vector<UpgradePath> paths;
+        for (UpgradePath path : { UpgradePath::First, UpgradePath::Second })
+            if (has(path))
+                paths.push_back(path);
+        if (!paths.empty())
+            rows.push_back(std::move(paths));
+        for (UpgradePath path : { UpgradePath::SoulGem, UpgradePath::WowPow, UpgradePath::Shield, UpgradePath::Weapon })
+            if (has(path))
+                rows.push_back({ path });
+        return rows;
+    }
+
     std::vector<SheetUpgradeGroup> SheetUpgrades(const collection::UpgradeTable& table, uint16_t bits)
     {
         std::vector<SheetUpgradeGroup> groups;

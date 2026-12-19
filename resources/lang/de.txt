@@ -1627,7 +1627,12 @@ Stats	Werte
 Elemental attack	Elementangriff
 Primary attack	Primärangriff
 Specialist attack	Spezialistenangriff
-Upgrade {}	Verbesserung {}
+Attack {}	Angriff {}
+Mastered	Gemeistert
+Performance mods	Leistungs-Mods
+Specialty mods	Spezial-Mods
+Horns	Hupen
+Unlocked	Freigeschaltet
 Put a figure on your portal	Stell eine Figur auf dein Portal
 It shows here, ready to edit	Sie erscheint hier, bereit zum Bearbeiten
 Can't read this figure	Diese Figur kann nicht gelesen werden

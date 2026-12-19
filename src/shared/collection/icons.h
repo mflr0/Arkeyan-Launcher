@@ -72,7 +72,7 @@ namespace collection
     std::string UpgradeIconPath(const std::string& gameId, const std::string& icon);
     // The pictures of `table`'s upgrades (one per upgrade, empty where none), by the shared picture rule (PortraitPath):
     // each from the first game in the card's order whose upgrades of `toy` have one in the same place (group, bit, Wow
-    // Pow year), whichever game `table`'s texts come from.
+    // Pow year), whichever game `table`'s texts come from. Then a vehicle's mods' (UpgradeTable::mods).
     struct UpgradeTable;
     std::vector<std::string> UpgradePicturePaths(const Toy& toy, uint16_t variant, const UpgradeTable& table);
 

@@ -185,6 +185,96 @@ namespace collection
         return data.empty() ? data : data / "parts.json";
     }
 
+    std::string CrystalUpgradeName(int battleClass, int bit, const std::string& language)
+    {
+        const auto file = Load(UpgradeFile("imaginators"));
+        if (file == nullptr || bit < 0)
+            return {};
+        const auto& names = (*file)["crystal_names"][std::to_string(battleClass)].Items();
+        return size_t(bit) < names.size() ? Text(names[size_t(bit)], language) : std::string();
+    }
+
+    namespace
+    {
+        constexpr const char* AttackParams[3] = { "SecondaryPower", "PrimaryPower", "TertiaryPower" };
+
+        // The first of the element's eight secondary powers (four attacks, then their mastered forms) [V: the parts'
+        // names on the disc].
+        int ElementalFirst(Element element)
+        {
+            switch (element)
+            {
+            case Element::Water: return 50;
+            case Element::Earth: return 100;
+            case Element::Air: return 150;
+            case Element::Tech: return 200;
+            case Element::Life: return 250;
+            case Element::Undead: return 300;
+            case Element::Magic: return 350;
+            case Element::Light: return 400;
+            case Element::Dark: return 450;
+            default: return 0; // Fire
+            }
+        }
+
+        int AttackFirst(const figures::CrystalStats& c, int kind, Element element)
+        {
+            return kind == 0 ? ElementalFirst(element)
+                             : figures::CrystalParamValues(
+                                   size_t(figures::CrystalParamIndex(AttackParams[kind])), c.battleClass)
+                                   .first;
+        }
+    }
+
+    uint16_t VehicleLevelBits(uint16_t bits, int gauge, int level)
+    {
+        const int shift = gauge * figures::VehicleUpgradeSteps;
+        level = std::clamp(level, 0, figures::VehicleUpgradeSteps);
+        return uint16_t((bits & ~(0x1Fu << shift)) | (((1u << level) - 1) << shift));
+    }
+
+    int CrystalAttackPart(const figures::CrystalStats& c, int kind, Element element, int attack)
+    {
+        return figures::CrystalParams()[size_t(figures::CrystalParamIndex(AttackParams[kind]))].min +
+               AttackFirst(c, kind, element) + attack;
+    }
+
+    int CrystalAttack(const figures::CrystalStats& c, int kind, Element element)
+    {
+        const int at = int(c.creation[size_t(figures::CrystalParamIndex(AttackParams[kind]))]) -
+                       AttackFirst(c, kind, element),
+                  count = figures::CrystalUpgradeGroups[size_t(kind)].count;
+        return at >= 0 && at < 2 * count ? at % count : 0; // an elemental one's mastered form counts as itself
+    }
+
+    void SetCrystalAttack(figures::CrystalStats& c, int kind, Element element, int attack)
+    {
+        uint16_t& stored = c.creation[size_t(figures::CrystalParamIndex(AttackParams[kind]))];
+        const int first = AttackFirst(c, kind, element), count = figures::CrystalUpgradeGroups[size_t(kind)].count;
+        const int form = int(stored) - first >= count && int(stored) - first < 2 * count ? count : 0;
+        stored = uint16_t(first + form + std::clamp(attack, 0, count - 1));
+    }
+
+    int CrystalMasteredBit(int battleClass, int kind, int attack)
+    {
+        // A specialist attack's place in its class's tree, by attack (TertiaryPower - the class's first) [V: the ten
+        // class trees on the disc, matched by the upgrades' names].
+        static constexpr int SpecialistSlot[11][4] = { { 0, 1, 2, 3 }, { 1, 0, 2, 3 }, { 1, 2, 3, 0 }, { 2, 1, 0, 3 },
+            { 3, 0, 1, 2 }, { 3, 0, 1, 2 }, { 2, 3, 1, 0 }, { 0, 2, 1, 3 }, { 3, 2, 0, 1 }, { 0, 1, 3, 2 },
+            { 2, 0, 3, 1 } };
+        const figures::CrystalUpgradeGroup& group = figures::CrystalUpgradeGroups[size_t(kind)];
+        attack = std::clamp(attack, 0, std::min(group.count, 4) - 1);
+        return group.firstBit + (kind == 2 ? SpecialistSlot[std::clamp(battleClass, 0, 10)][attack] : attack);
+    }
+
+    void SetCrystalMastered(figures::CrystalStats& c, int kind, int attack, bool mastered)
+    {
+        const uint16_t bit = uint16_t(1u << CrystalMasteredBit(c.battleClass, kind, attack));
+        c.upgrades = mastered ? c.upgrades | bit : c.upgrades & ~bit;
+        if (mastered && kind == 2)
+            c.upgrades |= 1u << 10;
+    }
+
     std::string CrystalUpgradeIcon(int battleClass, Element element, int bit)
     {
         std::shared_ptr<const Json> file = Load(UpgradeFile("imaginators"));
@@ -212,18 +302,20 @@ namespace collection
 
     UpgradeTable Upgrades(const Toy& toy, const std::string& game, const std::string& language, int variant)
     {
-        if (figures::IsVehicleType(toy.type))
-            return Vehicle(language);
-        std::shared_ptr<const Json> file = Load(UpgradeFile(game));
+        const bool vehicle = figures::IsVehicleType(toy.type);
+        // A vehicle's names are SuperChargers' (a vehicle has its garage only there).
+        std::shared_ptr<const Json> file = Load(UpgradeFile(vehicle ? std::string_view("superchargers") : game));
         const Json* entry = nullptr;
         if (file != nullptr)
             for (uint16_t type : { toy.type, BaseToy(toy.type) })
                 if (const Json& found = (*file)["toys"][std::to_string(type)]; found.IsObject() && entry == nullptr)
                     entry = &found;
         if (entry == nullptr)
-            return Plain(language, toy.category == Category::SwapTop || toy.category == Category::SwapBottom);
+            return vehicle ? Vehicle(language)
+                           : Plain(language, toy.category == Category::SwapTop || toy.category == Category::SwapBottom);
         UpgradeTable table;
         table.fromDisc = true;
+        table.vehicle = vehicle;
         table.keepsOtherPath = (*file)["keeps_other_path"].AsBool();
         const bool repose = variant >= 0 && (variant >> 11 & 1) != 0;
         for (const Json& item : (*entry)["upgrades"].Items())
@@ -248,6 +340,14 @@ namespace collection
             std::from_chars(group.data(), group.data() + group.size(), index);
             if (index >= 0 && index < UpgradeGroupCount)
                 table.groupNames[index] = GroupName(Text(names, language));
+        }
+        for (const Json& item : (*entry)["mods"].Items())
+        {
+            Upgrade mod;
+            mod.bit = int(table.mods.size());
+            mod.name = Text(item["name"], language);
+            mod.icon = item["icon"].AsString();
+            table.mods.push_back(std::move(mod));
         }
         return table;
     }

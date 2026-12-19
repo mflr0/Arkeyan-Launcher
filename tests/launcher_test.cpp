@@ -3261,6 +3261,94 @@ void UpgradeSheetChecks(const std::filesystem::path& scratch)
     collection::UpgradeTable table =
         collection::Upgrades(*collection::Catalogue::Get().Find(14), "giants", "en", 0x1801);
     EXPECT(table.fromDisc && table.upgrades.size() == 7);
+    using collection::UpgradePath;
+    const std::vector<std::vector<UpgradePath>> editGroups = launcher_ui::UpgradeEditorGroups(table);
+    EXPECT(editGroups ==
+           std::vector<std::vector<UpgradePath>>({ { UpgradePath::Basic }, { UpgradePath::First, UpgradePath::Second },
+               { UpgradePath::SoulGem }, { UpgradePath::WowPow } }));
+    collection::UpgradeTable vehicle;
+    vehicle.upgrades = { { .path = UpgradePath::Shield }, { .path = UpgradePath::Weapon } };
+    EXPECT(launcher_ui::UpgradeEditorGroups(vehicle) ==
+           std::vector<std::vector<UpgradePath>>({ { UpgradePath::Shield }, { UpgradePath::Weapon } }));
+    {
+        // A vehicle's levels: SuperChargers' disc names when read, else numbered.
+        const collection::Toy& hotStreak = *collection::Catalogue::Get().Find(3224);
+        EXPECT(collection::Upgrades(hotStreak, "imaginators", "en", 0).upgrades.size() == 10);
+        const auto vehicleFile = collection::UpgradeFile("superchargers");
+        std::filesystem::create_directories(vehicleFile.parent_path());
+        std::string levels;
+        for (int bit = 0; bit < 10; bit++)
+            levels += fmt::format(R"({}{{"bit":{},"path":{},"price":0,"name":{{"en":"{} {}"}},"description":{{}}}})",
+                bit == 0 ? "" : ",", bit, bit < 5 ? 5 : 6, bit < 5 ? "Shield" : "Weapon", bit % 5 + 1);
+        std::string mods;
+        for (int slot = 0; slot < 12; slot++)
+            mods += fmt::format(R"({}{{"name":{{"en":"Mod {}"}},"icon":"firecar_blueprints.horn{}_unlocked"}})",
+                slot == 0 ? "" : ",", slot, slot % 4 + 1);
+        std::ofstream(vehicleFile) << R"({"format":1,"toys":{"3224":{"groups":{"5":{"en":"Armor"}},"upgrades":[)"
+                                   << levels << "],\"mods\":[" << mods << "]}}}";
+        const collection::UpgradeTable named = collection::Upgrades(hotStreak, "imaginators", "en", 0);
+        EXPECT(named.vehicle && named.fromDisc && named.upgrades.size() == 10 && named.upgrades[6].name == "Weapon 2" &&
+               named.upgrades[6].path == UpgradePath::Weapon && named.groupNames[5] == "Armor");
+        EXPECT(named.mods.size() == 12 && named.mods[10].name == "Mod 10" &&
+               named.mods[10].icon == "firecar_blueprints.horn3_unlocked");
+        std::filesystem::remove(vehicleFile);
+    }
+    const auto crystalFile = collection::UpgradeFile("imaginators");
+    std::filesystem::create_directories(crystalFile.parent_path());
+    std::ofstream(crystalFile)
+        << R"json({"format":1,"crystal_names":{"1":[{"en":"First power","fr":"Premier pouvoir"}]}})json";
+    EXPECT(collection::CrystalUpgradeName(1, 0, "fr") == "Premier pouvoir");
+    EXPECT(collection::CrystalUpgradeName(1, 0, "de") == "First power");
+    EXPECT(collection::CrystalUpgradeName(1, 1, "en").empty());
+    EXPECT(
+        collection::VehicleLevelBits(0x03E1, 0, 3) == 0x03E7 && collection::VehicleLevelBits(0x03E7, 1, 0) == 0x0007);
+    {
+        // A vehicle's mods come back as written (0x4E-0x4F, 0x14, the extra area); a character's 0x4E stays its nickname.
+        FigureData tag = figures::CreateFigure(3237);
+        figures::FigureStats stats, back;
+        figures::ReadStats(tag, stats);
+        figures::SetVehicleModsOwned(stats, 0, 0x09);
+        figures::SetVehicleModsOwned(stats, 1, 0x0B);
+        figures::SetVehicleModsOwned(stats, 2, 0x0F);
+        figures::SetVehicleModFitted(stats, 0, 3);
+        figures::SetVehicleModFitted(stats, 1, 1);
+        figures::SetVehicleModFitted(stats, 2, 2);
+        figures::WriteStats(tag, stats);
+        EXPECT(figures::ReadStats(tag, back) == figures::AreaState::Valid && back.vehicleMods == 0x0213 &&
+               figures::VehicleModsOwned(back, 0) == 0x09 && figures::VehicleModsOwned(back, 1) == 0x0B &&
+               figures::VehicleModsOwned(back, 2) == 0x0F && figures::VehicleModFitted(back, 2) == 2);
+        FigureData gill = figures::CreateFigure(14);
+        figures::ReadStats(gill, stats);
+        stats.nickname = u"ABCDEFGHIJKLMNOP";
+        stats.vehicleMods = 0;
+        figures::WriteStats(gill, stats);
+        EXPECT(figures::ReadStats(gill, back) == figures::AreaState::Valid && back.nickname == u"ABCDEFGHIJKLMNOP");
+    }
+    {
+        // One attack per kind, from the creation; mastery by tree place; the specialist unlock is set, never cleared.
+        figures::CrystalStats c;
+        figures::DefaultCreation(c);
+        figures::SetCrystalClass(c, 2);
+        collection::SetCrystalAttack(c, 2, collection::Element::Water, 3);
+        EXPECT(collection::CrystalAttack(c, 2, collection::Element::Water) == 3 &&
+               collection::CrystalAttackPart(c, 2, collection::Element::Water, 3) == 21027);
+        collection::SetCrystalAttack(c, 0, collection::Element::Water, 2);
+        EXPECT(collection::CrystalAttack(c, 0, collection::Element::Water) == 2 &&
+               collection::CrystalAttackPart(c, 0, collection::Element::Water, 2) == 20052);
+        EXPECT(collection::CrystalMasteredBit(2, 2, 3) == 6 && collection::CrystalMasteredBit(2, 2, 0) == 7 &&
+               collection::CrystalMasteredBit(2, 0, 2) == 2 && collection::CrystalMasteredBit(2, 1, 1) == 5);
+        collection::SetCrystalMastered(c, 2, 3, true);
+        EXPECT(c.upgrades == ((1u << 6) | (1u << 10)));
+        collection::SetCrystalMastered(c, 2, 3, false);
+        EXPECT(c.upgrades == (1u << 10));
+        for (int battleClass = 1; battleClass <= 10; battleClass++)
+        {
+            int slots = 0;
+            for (int attack = 0; attack < 4; attack++)
+                slots |= 1 << collection::CrystalMasteredBit(battleClass, 2, attack);
+            EXPECT(slots == 0x3C0);
+        }
+    }
     // No path chosen: both paths listed, only Alpha bought.
     std::vector<launcher_ui::SheetUpgradeGroup> groups = launcher_ui::SheetUpgrades(table, 0x0004);
     EXPECT(groups.size() == 5 && groups[0].upgrades.size() == 2 && groups[0].upgrades[0].bought &&
@@ -4113,6 +4201,11 @@ static int RunChecks(int argc, char** argv)
                 ? arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_GIANTS_ISO")
                 : "");
         printf("%d failures\n", g_failures);
+        return g_failures == 0 ? 0 : 1;
+    }
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_UPGRADE_EDITOR_ONLY") != nullptr)
+    {
+        UpgradeSheetChecks(scratch);
         return g_failures == 0 ? 0 : 1;
     }
     SourceFailureChecks(scratch);

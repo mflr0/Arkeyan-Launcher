@@ -94,6 +94,7 @@ namespace launcher_ui
         std::vector<SheetUpgrade> upgrades;
     };
     std::vector<SheetUpgradeGroup> SheetUpgrades(const collection::UpgradeTable& table, uint16_t bits);
+    std::vector<std::vector<collection::UpgradePath>> UpgradeEditorGroups(const collection::UpgradeTable& table);
 
     // Re-read immediately before saving; an unreadable or damaged figure is never rebuilt from the editor's old copy.
     bool SaveEditedStats(const std::string& path, const figures::FigureStats& base, const figures::FigureStats& edited,
