@@ -2884,6 +2884,7 @@ static void PrepareChecks(const std::filesystem::path& scratch, const std::strin
     unset("ARKEYAN_LAUNCHER_BASE_PATH");
     unset("ARKEYAN_LAUNCHER_DATA");
 
+#if !defined(_WIN32)
     // The step itself, as RecompLauncher starts it: stdout read back, the exit code kept.
     auto prepare = [&](const std::string& name, const std::string& discs) {
         const fs::path out = root / (name + ".txt");
@@ -2914,6 +2915,11 @@ static void PrepareChecks(const std::filesystem::path& scratch, const std::strin
     EXPECT(builtOk && builtLast.starts_with("progress 1"));
     auto [againOk, againLast] = prepare("again", "'--disc-ssa=" + iso + "'");
     EXPECT(againOk && againLast == "progress 1 Already built");
+#else
+    (void)iso;
+    printf("Prepare step: not run on Windows (its child launcher is started through a POSIX shell); macOS and Linux "
+           "run it\n");
+#endif
 }
 
 // The X on every seat of the collection page, in the offscreen window (App::TestSeatXScript): players, item and adventure seats,
