@@ -18,7 +18,6 @@ body:
         - macOS (Apple Silicon)
         - Linux (desktop)
         - Steam Deck
-        - Android
         - Other (say which below)
     validations:
       required: true
