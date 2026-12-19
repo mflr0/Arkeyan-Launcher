@@ -48,6 +48,8 @@ and words, a sheet with three main actions. The look is dorydev's: the colours, 
   Swap Force's), looked up by `CollectionPage::UpgradePictures` every 2 s and when a picture choice changes. A creation
   crystal's tiles (`DrawCrystalUpgrades`) show its class's and its element's pictures (`collection::CrystalUpgradeIcon`);
   its class's localized mastered-upgrade names (`collection::CrystalUpgradeName`) are the tiles' hover text.
+  In the Edit sheet each tile is its picture (#796): a 3:2 card as wide as its column, at most 180 points, centred, the
+  bought mark on its corner, the title and price under it; a group's heading is centred over fewer than 4 tiles a line.
 - **Level names for presence.** The same disc check reads all six games' localized level names into
   `<data>/<Game>/levels.json` (`art::LevelNames`, included in `art::All`). The file maps complete runtime identifiers
   to names by text language and has its own reader version stamp. Unknown or empty names are omitted, preserving
@@ -149,8 +151,11 @@ At the first visit to the page (`CollectionPage::Open`):
   those the launcher has a runtime for (`SessionFile` not empty): Spyro's Adventure, Giants (Player 1, Player 2, Item or
   adventure) and Swap Force (Player 1, Player 2, Magic item, Adventure). The page opens on the game chosen in the sidebar
   when it is one of them.
-- **One row of seats, or two** (#190): the seats share the page's width on one row while every seat's name fits beside
-  its picture, with room for the X (measured in the launcher's language, at the window's width); else two rows, the
+- **One row of seats, or two** (#190): compact seats (#796: a small picture, the seat's name and the figure's; the
+  figure's detail, or "Real figure · on the portal", is the hover text; the seat's name turns green when the figure is on
+  the real portal or in use; the X is a small badge on the picture's corner; the real portal's row under them shows only while a toy is on it).
+  They share the page's width on one row
+  while every seat's name fits beside its picture (measured in the launcher's language, at the window's width); else two rows, the
   players' seats first (players and vehicles), then the shared ones (item, adventure, trap), each row sharing the width
   (`launcher/ui/seat_rows.h`). Imaginators' seven seats take two; Spyro's Adventure's four take two in a narrow
   window. Only the drawing order changes: a seat keeps its index (the session file, dragging, LT / RT).

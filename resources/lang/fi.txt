@@ -172,7 +172,6 @@ Checking the Xbox 360 executable	Tarkistetaan Xbox 360 -ohjelmatiedostoa
 Checking your disc	Tarkistetaan levyä
 Checking...	Tarkistetaan...
 Chinese	kiina
-Choose	Valitse
 Choose a figure for {}	Valitse hahmo kohteelle {}
 Include HD textures	Sisällytä HD-tekstuurit
 {} FPS	{} FPS
@@ -665,7 +664,6 @@ PLAY	PELAA
 Pages	Sivut
 Pause	Tauko
 Pick a figure.	Valitse hahmo.
-Pick one below	Valitse alta
 Picture	Kuva
 Play	Pelaa
 {}/{} achievements	{}/{} saavutusta

@@ -171,7 +171,6 @@ Checking the Xbox 360 executable	Het Xbox 360-uitvoerbare bestand controleren
 Checking your disc	Je schijf controleren
 Checking...	Controleren...
 Chinese	Chinees
-Choose	Kiezen
 Choose a figure for {}	Kies een figuur voor {}
 Include HD textures	HD-textures meenemen
 {} FPS	{} FPS
@@ -664,7 +663,6 @@ PLAY	PLAY
 Pages	Pagina's
 Pause	Pauze
 Pick a figure.	Kies een figuur.
-Pick one below	Kies er een
 Picture	Beeld
 Play	Spelen
 {}/{} achievements	{}/{} prestaties

@@ -171,7 +171,6 @@ Checking the Xbox 360 executable	A verificar o executável da Xbox 360
 Checking your disc	A verificar o teu disco
 Checking...	A verificar...
 Chinese	Chinês
-Choose	Escolher
 Choose a figure for {}	Escolhe uma figura para {}
 Include HD textures	Incluir texturas HD
 {} FPS	{} FPS
@@ -664,7 +663,6 @@ PLAY	JOGAR
 Pages	Páginas
 Pause	Pausa
 Pick a figure.	Escolhe uma figura.
-Pick one below	Escolhe abaixo
 Picture	Imagem
 Play	Jogar
 {}/{} achievements	{}/{} conquistas

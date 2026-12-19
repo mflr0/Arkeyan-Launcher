@@ -172,7 +172,6 @@ Checking the Xbox 360 executable	Kontrollerar Xbox 360-programfilen
 Checking your disc	Kontrollerar din skiva
 Checking...	Kontrollerar...
 Chinese	Kinesiska
-Choose	Välj
 Choose a figure for {}	Välj en figur för {}
 Include HD textures	Ta med HD-texturer
 {} FPS	{} FPS
@@ -665,7 +664,6 @@ PLAY	SPELA
 Pages	Sidor
 Pause	Paus
 Pick a figure.	Välj en figur.
-Pick one below	Välj en nedan
 Picture	Bild
 Play	Spela
 {}/{} achievements	{}/{} prestationer

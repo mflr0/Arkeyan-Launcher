@@ -269,9 +269,10 @@ namespace launcher_ui
         void DrawCrystalUpgrades();
         bool UpgradeTile(const std::string& title, const std::string& description, int gold, bool bought, bool greyed,
             const std::string& id, const std::string& picture, float width, std::optional<bool> chosen = {});
-        // An upgrade's picture (collection::UpgradeIconPath, `path`) in its box at `at`; the width the row gives it, 0
-        // for no picture. The box: a list row's image height (as an achievement's), as wide as the games' previews.
-        float DrawUpgradePicture(ImDrawList* draw, const std::string& path, ImVec2 at);
+        // An upgrade's picture (collection::UpgradeIconPath, `path`) fitted in `box` at `at`; the width the row gives
+        // it, 0 for no picture. The default box: a list row's image height (as an achievement's), as wide as the
+        // games' previews.
+        float DrawUpgradePicture(ImDrawList* draw, const std::string& path, ImVec2 at, ImVec2 box = UpgradePicture);
         // The pictures of `table`'s upgrades by the picture rule (collection::UpgradePicturePaths), or of a creation
         // crystal's 12 being edited (no figure or table: collection::CrystalUpgradeIcon); looked up again every 2 s and
         // when a picture choice changes.
