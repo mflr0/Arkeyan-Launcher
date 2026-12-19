@@ -31,10 +31,11 @@ body:
   - type: dropdown
     id: system
     attributes:
-      label: Your computer
+      label: Your system
       options:
         - macOS
         - Windows
         - Linux
+        - Android
     validations:
       required: true
