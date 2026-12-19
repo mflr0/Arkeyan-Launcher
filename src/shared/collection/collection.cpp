@@ -2500,20 +2500,27 @@ namespace collection
         });
     }
 
-    std::vector<WheelPlace> GetWheel(const std::string& game, const std::string& seat)
+    namespace
+    {
+        // Page 0 keeps the key older builds read; the others are "wheel_2", "wheel_3".
+        std::string WheelKey(int page) { return page == 0 ? "wheel" : "wheel_" + std::to_string(page + 1); }
+    }
+
+    std::vector<WheelPlace> GetWheel(const std::string& game, const std::string& seat, int page)
     {
         Json index = LoadJson(PathOf(IndexName));
-        const Json& saved = index["views"][game]["wheel"][seat];
+        const Json& saved = index["views"][game][WheelKey(page)][seat];
         std::vector<WheelPlace> places(8);
         for (size_t i = 0; i < places.size() && i < saved.Items().size(); i++)
             places[i] = { saved.Items()[i]["file"].AsString(), saved.Items()[i]["pinned"].AsBool() };
         return places;
     }
 
-    bool SetWheel(const std::string& game, const std::string& seat, const std::vector<WheelPlace>& places)
+    bool SetWheel(const std::string& game, const std::string& seat, const std::vector<WheelPlace>& places, int page)
     {
+        const std::string key = WheelKey(page);
         return UpdateViews(game, [&](Json& forGame) {
-            Json wheel = forGame["wheel"].IsObject() ? forGame["wheel"] : Json::Object();
+            Json wheel = forGame[key].IsObject() ? forGame[key] : Json::Object();
             Json list = Json::Array();
             for (const WheelPlace& place : places)
             {
@@ -2524,7 +2531,22 @@ namespace collection
                 list.Push(std::move(item));
             }
             wheel.Set(seat, std::move(list));
-            forGame.Set("wheel", std::move(wheel));
+            forGame.Set(key, std::move(wheel));
+        });
+    }
+
+    int GetWheelPage(const std::string& game, const std::string& seat)
+    {
+        Json index = LoadJson(PathOf(IndexName));
+        return std::clamp(int(index["views"][game]["wheel_page"][seat].AsInt()), 0, WheelPages - 1);
+    }
+
+    bool SetWheelPage(const std::string& game, const std::string& seat, int page)
+    {
+        return UpdateViews(game, [&](Json& forGame) {
+            Json pages = forGame["wheel_page"].IsObject() ? forGame["wheel_page"] : Json::Object();
+            pages.Set(seat, page);
+            forGame.Set("wheel_page", std::move(pages));
         });
     }
 
@@ -2576,10 +2598,13 @@ namespace collection
             return OnWheel(game, figure.partner);
         for (const std::string& seat : WheelSeats(game, figure))
         {
-            for (const WheelPlace& place : GetWheel(game, seat))
+            for (int page = 0; page < WheelPages; page++)
             {
-                if (place.pinned && place.file == file)
-                    return true;
+                for (const WheelPlace& place : GetWheel(game, seat, page))
+                {
+                    if (place.pinned && place.file == file)
+                        return true;
+                }
             }
         }
         return false;
@@ -2597,19 +2622,28 @@ namespace collection
         bool done = !seats.empty();
         for (const std::string& seat : seats)
         {
-            std::vector<WheelPlace> places = GetWheel(game, seat);
+            std::vector<std::vector<WheelPlace>> pages;
+            for (int page = 0; page < WheelPages; page++)
+                pages.push_back(GetWheel(game, seat, page));
             std::vector<std::string> skipped = GetWheelSkipped(game, seat);
             std::erase(skipped, file);
             if (on)
             {
-                auto here =
-                    std::find_if(places.begin(), places.end(), [&](const WheelPlace& p) { return p.file == file; });
-                if (here == places.end())
-                    here =
-                        std::find_if(places.begin(), places.end(), [](const WheelPlace& p) { return p.file.empty(); });
-                if (here == places.end())
-                    here = std::find_if(places.begin(), places.end(), [](const WheelPlace& p) { return !p.pinned; });
-                if (here == places.end())
+                // Already there, else the first empty place of any page, else a place the recents filled.
+                auto first = [&](auto match) -> WheelPlace* {
+                    for (std::vector<WheelPlace>& places : pages)
+                    {
+                        if (auto found = std::find_if(places.begin(), places.end(), match); found != places.end())
+                            return &*found;
+                    }
+                    return nullptr;
+                };
+                WheelPlace* here = first([&](const WheelPlace& p) { return p.file == file; });
+                if (here == nullptr)
+                    here = first([](const WheelPlace& p) { return p.file.empty(); });
+                if (here == nullptr)
+                    here = first([](const WheelPlace& p) { return !p.pinned; });
+                if (here == nullptr)
                 {
                     done = false;
                     continue;
@@ -2618,14 +2652,19 @@ namespace collection
             }
             else
             {
-                for (WheelPlace& place : places)
+                for (std::vector<WheelPlace>& places : pages)
                 {
-                    if (place.file == file)
-                        place = {};
+                    for (WheelPlace& place : places)
+                    {
+                        if (place.file == file)
+                            place = {};
+                    }
                 }
                 skipped.push_back(file);
             }
-            done = SetWheel(game, seat, places) && SetWheelSkipped(game, seat, skipped) && done;
+            for (int page = 0; page < WheelPages; page++)
+                done = SetWheel(game, seat, pages[size_t(page)], page) && done;
+            done = SetWheelSkipped(game, seat, skipped) && done;
         }
         return done;
     }
