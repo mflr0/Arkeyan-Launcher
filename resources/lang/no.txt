@@ -116,6 +116,8 @@ Shared pickups	Delt bytte
 Gold, experience and food go to every player.	Gull, erfaring og mat går til alle spillere.
 Players 3 and 4	Spiller 3 og 4
 Two more players, each with their own controller.	To spillere til, hver med sin egen kontroller.
+HUD position	HUD-plassering
+Moves the players' panels toward the corners of the screen.	Flytter spillernes paneler mot skjermens hjørner.
 Blank figures from old versions. Tidy trashes them.	Tomme figurer fra gamle versjoner. Rydd flytter dem til papirkurven.
 Bottom file	Fil for underdel
 Brake / Reverse (vehicle)	Brems / Rygg (kjøretøy)

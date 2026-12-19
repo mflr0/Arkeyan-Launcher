@@ -36,6 +36,9 @@ bool SharePickupsOffered(std::string_view gameId);
 // Whether the Extras tab offers "Players 3 and 4" ([<game>] four_players, off by default): Spyro's Adventure, whose
 // game has two players; the game adds two more.
 bool FourPlayersOffered(std::string_view gameId);
+// Whether the Extras tab offers "HUD position" ([<game>] hud_edge, 0-100, 0 by default): Spyro's Adventure, whose players'
+// panels the game moves toward the screen's corners.
+bool HudEdgeOffered(std::string_view gameId);
 // The cheats the Game tab offers for a game ([<game>] cheats, shared/cheats.h bits): those its hooks know (the game's
 // adapter, game::Adapter::cheats in the forge). The game ignores any other.
 uint32_t CheatsOffered(std::string_view gameId);

@@ -100,6 +100,8 @@ std::string PortableSettings(const LauncherConfig& config, std::string_view game
         game["share_pickups"] = share;
     if (std::string four = get("four_players"); !four.empty())
         game["four_players"] = four;
+    if (std::string edge = get("hud_edge"); !edge.empty())
+        game["hud_edge"] = edge;
     if (!resolved["input"].empty())
         out["input"] = resolved["input"];
     std::string text;

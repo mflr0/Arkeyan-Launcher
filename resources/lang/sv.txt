@@ -116,6 +116,8 @@ Shared pickups	Delat byte
 Gold, experience and food go to every player.	Guld, erfarenhet och mat går till alla spelare.
 Players 3 and 4	Spelare 3 och 4
 Two more players, each with their own controller.	Två spelare till, var och en med sin egen handkontroll.
+HUD position	HUD-placering
+Moves the players' panels toward the corners of the screen.	Flyttar spelarnas paneler mot skärmens hörn.
 Blank figures from old versions. Tidy trashes them.	Tomma figurer från gamla versioner. Städa kastar dem i papperskorgen.
 Bottom file	Underdelsfil
 Brake / Reverse (vehicle)	Broms / Backa (fordon)

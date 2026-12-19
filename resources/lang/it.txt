@@ -115,6 +115,8 @@ Shared pickups	Bottino condiviso
 Gold, experience and food go to every player.	Oro, esperienza e cibo vanno a tutti i giocatori.
 Players 3 and 4	Giocatori 3 e 4
 Two more players, each with their own controller.	Altri due giocatori, ognuno con il proprio controller.
+HUD position	Posizione dell'HUD
+Moves the players' panels toward the corners of the screen.	Sposta i riquadri dei giocatori verso gli angoli dello schermo.
 Blank figures from old versions. Tidy trashes them.	Figure vuote di vecchie versioni. Riordina le sposta nel cestino.
 Bottom file	File inferiore
 Brake / Reverse (vehicle)	Freno / Retromarcia (mezzo)
