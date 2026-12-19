@@ -244,22 +244,22 @@ namespace launcher_ui
             {
             case UpgradePath::First: return table.pathNames[0];
             case UpgradePath::Second: return table.pathNames[1];
-            case UpgradePath::Shield: return Tr("Shield");
-            case UpgradePath::Weapon: return Tr("Weapon");
             default: break;
             }
             if (const std::string& own = table.groupNames[int(path)]; !own.empty())
                 return own;
+            if (path == UpgradePath::Shield || path == UpgradePath::Weapon)
+                return path == UpgradePath::Shield ? Tr("Shield") : Tr("Weapon");
             return path == UpgradePath::Basic     ? std::string(Tr("Basic"))
                    : path == UpgradePath::SoulGem ? std::string(Tr("Soul Gem"))
                                                   : std::string("Wow Pow");
         }
 
-        // An upgrade's name for display: a vehicle's levels are numbered in the launcher's language.
+        // An upgrade's name for display: a vehicle's levels the disc did not name are numbered in the launcher's language.
         std::string UpgradeTitle(
             const collection::UpgradeTable& table, const collection::Upgrade& upgrade, const std::string& language)
         {
-            if (table.vehicle)
+            if (table.vehicle && upgrade.name.empty())
                 return Tf("Level {}", upgrade.bit % 5 + 1);
             return collection::UpgradeName(upgrade.name, language);
         }
@@ -487,8 +487,9 @@ namespace launcher_ui
             {
                 const collection::Upgrade& upgrade = table.upgrades[row.index];
                 const ImVec2 at = ImGui::GetCursorScreenPos();
+                const float picture = DrawUpgradePicture(draw, UpgradePictures(&f, &table)[row.index], at);
                 // Edit's checkbox, drawn smaller and without its hover.
-                const ImVec2 box(at.x, std::round(at.y + (ImGui::GetTextLineHeight() - ui::icon::Small) / 2)),
+                const ImVec2 box(at.x + picture, std::round(at.y + (ImGui::GetTextLineHeight() - ui::icon::Small) / 2)),
                     boxEnd(box.x + ui::icon::Small, box.y + ui::icon::Small);
                 const float r = ui::radius::Control * 0.4f;
                 if (row.bought)
@@ -504,7 +505,7 @@ namespace launcher_ui
                     draw->AddRect(ImVec2(box.x + 0.5f, box.y + 0.5f), ImVec2(boxEnd.x - 0.5f, boxEnd.y - 0.5f),
                         ui::Col(ui::color::Edge), r, 0, ui::stroke::Edge);
                 }
-                ImGui::SetCursorScreenPos(ImVec2(at.x + indent, at.y));
+                ImGui::SetCursorScreenPos(ImVec2(at.x + picture + indent, at.y));
                 ImGui::BeginGroup();
                 const float wrap = ImGui::GetContentRegionAvail().x;
                 ui::Text(ui::TextStyle::Body, UpgradeTitle(table, upgrade, language).c_str(),
@@ -512,7 +513,8 @@ namespace launcher_ui
                 if (std::string line = collection::UpgradeLine(upgrade.description, language); !line.empty())
                     ui::Text(ui::TextStyle::Caption, line.c_str(), ui::color::Dim, wrap);
                 ImGui::EndGroup();
-                ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetItemRectMax().y + ui::space::XXS));
+                const float bottom = std::max(ImGui::GetItemRectMax().y, at.y + (picture > 0 ? UpgradePicture.y : 0));
+                ImGui::SetCursorScreenPos(ImVec2(at.x, bottom + ui::space::XXS));
                 ImGui::Dummy(ImVec2(0, 0));
             }
             ImGui::Dummy(ImVec2(0, ui::space::XXS));
@@ -598,7 +600,8 @@ namespace launcher_ui
             const FigureIconTexture* icon = TypeIcon(nullptr, battleClass);
             return icon != nullptr && icon->texture != nullptr ? Ref(icon->texture) : ImTextureRef();
         };
-        ui::SettingRow(Tr("Class"));
+        // Each class has its own size animations: the same sliders give another shape.
+        ui::SettingRow(Tr("Class"), Tr("Sizes look different in each class"));
         ui::SelectOptions classOptions;
         classOptions.picture = classIcon(c.battleClass);
         if (ui::BeginSelect("##crystalclass", collection::BattleClassText(c.battleClass, french).c_str(), classOptions))
@@ -846,6 +849,15 @@ namespace launcher_ui
         if (ui::Button(Tr("Edit"), edit))
             OpenEdit(f);
         const bool scratch = onToy != nullptr && !onToy->copy; // no copy kept: no collection figure
+        if (scratch && CanReset(f))
+        {
+            // No menu here, so Reset stands alone: a crystal is made again only from blank.
+            ImGui::SameLine(0, ui::space::S);
+            ui::ButtonOptions reset;
+            reset.disabled = !writable;
+            if (ui::Button(Tr("Reset to new..."), reset))
+                m_confirm = "reset";
+        }
         if (!scratch)
         {
             // 3. Favorite: shown first everywhere.
@@ -1061,6 +1073,12 @@ namespace launcher_ui
         {
             std::string error;
             const bool done = collection::ResetToNew(path, &error);
+            if (const std::string picture = done ? collection::CreationPicturePath(f) : std::string(); !picture.empty())
+            {
+                std::error_code removed; // the creation is gone: its portrait with it
+                fs::remove(datadir::FromText(picture), removed);
+                collection::ForgetPictureFolders();
+            }
             if (done && PortalToyOf(path) != nullptr)
                 WriteToToys(CardOf(f)); // a real toy on the portal gets its reset dump, as Save does
             else
@@ -1099,9 +1117,6 @@ namespace launcher_ui
         CloseOverlay();
     }
 
-    // The toy's upgrades by name (collection::Upgrades), one list per group under its title, each a box with its price
-    // beside it and its description under it; the other path greyed where the game keeps only the chosen one. Same rules
-    // as the Toy Box (collection/upgrades.h).
     void CollectionPage::DrawUpgradeEditor(const Figure& f)
     {
         if (f.toy == nullptr)
@@ -1125,92 +1140,282 @@ namespace launcher_ui
         ImGui::SameLine(0, ui::space::XS);
         if (ui::Button(Tr("None"), small))
             setBits(collection::NoUpgrades(table, bits));
-        const int chosen = collection::ChosenPath(bits);
-        for (collection::UpgradePath path : collection::UpgradeGroups(table))
+        // A vehicle: its two gauges as levels 0-5 (one bit a level, from the gauge's first), the level's text as hint.
+        if (table.vehicle)
         {
+            if (!ui::BeginSettings("##vehiclegauges"))
+                return;
+            for (int gauge = 0; gauge < 2; gauge++)
+            {
+                const int shift = gauge * figures::VehicleUpgradeSteps;
+                int level = std::popcount(unsigned(bits >> shift & 0x1F));
+                std::string hint;
+                for (const auto& upgrade : table.upgrades)
+                    if (level > 0 && upgrade.bit == shift + level - 1)
+                        hint = collection::UpgradeLine(upgrade.description, language);
+                ui::SettingRow(UpgradeGroupTitle(table,
+                                   gauge == 0 ? collection::UpgradePath::Shield : collection::UpgradePath::Weapon)
+                                   .c_str(),
+                    hint.empty() ? nullptr : hint.c_str());
+                if (ui::Slider(fmt::format("##gauge{}", gauge).c_str(), &level, 0, figures::VehicleUpgradeSteps))
+                    setBits(collection::VehicleLevelBits(bits, gauge, level));
+            }
+            ui::EndSettings();
+            DrawVehicleMods(f, table);
+            return;
+        }
+        const auto& pictures = UpgradePictures(&f, &table);
+        auto group = [&](collection::UpgradePath path, bool vertical) {
             using collection::UpgradePath;
+            const int chosen = collection::ChosenPath(bits);
             const bool lit = (path != UpgradePath::First && path != UpgradePath::Second) || chosen == 0 ||
                              chosen == int(path) || table.keepsOtherPath;
-            ImGui::Dummy(ImVec2(0, ui::space::XXS));
             ui::Text(ui::TextStyle::Body, UpgradeGroupTitle(table, path).c_str(),
                 lit ? ui::color::Info : ui::color::Dim, 0, true);
-            for (size_t i = 0; i < table.upgrades.size(); i++)
+            int count = 0;
+            for (const auto& upgrade : table.upgrades)
+                count += upgrade.path == path;
+            const int columns =
+                vertical ? 1 : std::max(1, std::min(count, int(ImGui::GetContentRegionAvail().x / 110)));
+            ImGui::PushID(int(path));
+            if (ImGui::BeginTable("##tiles", columns, ImGuiTableFlags_SizingStretchSame))
             {
-                const collection::Upgrade& upgrade = table.upgrades[i];
-                if (upgrade.path != path)
-                    continue;
-                // The other path's is greyed: it still toggles.
-                if (UpgradeRow(UpgradeTitle(table, upgrade, language),
-                        collection::UpgradeLine(upgrade.description, language), upgrade.price,
-                        collection::UpgradeBought(table, bits, upgrade),
-                        collection::UpgradeGreyed(table, bits, upgrade), "##upgrade" + std::to_string(i)))
-                    setBits(collection::ToggleUpgrade(table, bits, upgrade));
+                for (size_t i = 0; i < table.upgrades.size(); i++)
+                {
+                    const collection::Upgrade& upgrade = table.upgrades[i];
+                    if (upgrade.path != path)
+                        continue;
+                    ImGui::TableNextColumn();
+                    if (UpgradeTile(UpgradeTitle(table, upgrade, language),
+                            collection::UpgradeLine(upgrade.description, language), upgrade.price,
+                            collection::UpgradeBought(table, bits, upgrade),
+                            collection::UpgradeGreyed(table, bits, upgrade), "##upgrade" + std::to_string(i),
+                            pictures[i], ImGui::GetContentRegionAvail().x))
+                        setBits(collection::ToggleUpgrade(table, bits, upgrade));
+                }
+                ImGui::EndTable();
             }
+            ImGui::PopID();
+        };
+        for (const auto& row : UpgradeEditorGroups(table))
+        {
+            ImGui::Dummy(ImVec2(0, ui::space::XS));
+            const bool paths = row[0] == collection::UpgradePath::First || row[0] == collection::UpgradePath::Second;
+            if (paths && ImGui::BeginTable("##paths", 2, ImGuiTableFlags_SizingStretchSame))
+            {
+                ImGui::TableNextRow();
+                for (collection::UpgradePath path : row)
+                {
+                    ImGui::TableSetColumnIndex(path == collection::UpgradePath::First ? 0 : 1);
+                    group(path, true);
+                }
+                ImGui::EndTable();
+            }
+            else if (!paths)
+                group(row[0], false);
         }
     }
 
-    // One upgrade of an Edit list: its box, its name, its price at the right, its description under it. True: toggled.
-    bool CollectionPage::UpgradeRow(const std::string& title, const std::string& description, int gold, bool bought,
-        bool greyed, const std::string& id)
+    // A vehicle's mods (figures::VehicleModsOwned): per kind its four, the fitted one picked by its tile, each unlocked by
+    // its checkbox (the fitted one always); All unlocks every one, None only the fitted ones.
+    void CollectionPage::DrawVehicleMods(const Figure& f, const collection::UpgradeTable& table)
     {
-        ImDrawList* draw = ImGui::GetWindowDrawList();
-        const std::string price = gold > 0 ? Tf("{} gold", ui::FormatNumber(gold)) : "";
-        ui::PushText(ui::TextStyle::Caption);
-        const float priceW = price.empty() ? 0 : ImGui::CalcTextSize(price.c_str()).x;
-        ui::PopText();
-        const float width = ImGui::GetContentRegionAvail().x;
-        const ImVec2 at = ImGui::GetCursorScreenPos();
-        ui::PushText(ui::TextStyle::Body);
-        const std::string name = ui::Ellipsize(title.c_str(), width - ui::height::Mark - 3 * ui::space::S - priceW);
-        ui::PopText();
+        constexpr int perKind = figures::VehicleModsPerKind;
+        if (table.mods.size() != size_t(figures::VehicleModKinds * perKind))
+            return;
+        int owned = 0;
+        for (int kind = 0; kind < figures::VehicleModKinds; kind++)
+            owned += std::popcount(unsigned(figures::VehicleModsOwned(m_edit, kind)));
+        ImGui::PushID("##mods");
+        ui::SectionHeader(Tr("Mods"), Tf("{} of {}", owned, table.mods.size()).c_str());
+        ui::ButtonOptions small;
+        small.size = ui::Size::Small;
+        const bool all = ui::Button(Tr("All"), small);
+        ImGui::SameLine(0, ui::space::XS);
+        const bool none = ui::Button(Tr("None"), small);
+        for (int kind = 0; kind < figures::VehicleModKinds; kind++)
+            if (all || none)
+                figures::SetVehicleModsOwned(
+                    m_edit, kind, all ? 0x0F : uint8_t(1u << figures::VehicleModFitted(m_edit, kind)));
+        const auto& pictures = UpgradePictures(&f, &table);
+        const char* const kinds[] = { Tr("Performance mods"), Tr("Specialty mods"), Tr("Horns") };
+        for (int kind = 0; kind < figures::VehicleModKinds; kind++)
+        {
+            ImGui::Dummy(ImVec2(0, ui::space::XXS));
+            ui::Text(ui::TextStyle::Body, kinds[kind], ui::color::Info, 0, true);
+            const int columns = std::max(1, std::min(perKind, int(ImGui::GetContentRegionAvail().x / 110)));
+            ImGui::PushID(kind);
+            if (ImGui::BeginTable("##modtiles", columns, ImGuiTableFlags_SizingStretchSame))
+            {
+                const uint8_t bits = figures::VehicleModsOwned(m_edit, kind);
+                for (int i = 0; i < perKind; i++)
+                {
+                    const size_t slot = size_t(kind * perKind + i);
+                    ImGui::TableNextColumn();
+                    if (UpgradeTile(table.mods[slot].name, std::string(), 0, (bits >> i & 1) != 0, false,
+                            "##mod" + std::to_string(slot), pictures[table.upgrades.size() + slot],
+                            ImGui::GetContentRegionAvail().x, i == figures::VehicleModFitted(m_edit, kind)))
+                    {
+                        figures::SetVehicleModsOwned(m_edit, kind, uint8_t(bits | 1u << i));
+                        figures::SetVehicleModFitted(m_edit, kind, i);
+                    }
+                    // The fitted one stays unlocked: the game puts mod 0 back otherwise.
+                    const bool fitted = i == figures::VehicleModFitted(m_edit, kind);
+                    bool unlocked = (figures::VehicleModsOwned(m_edit, kind) >> i & 1) != 0;
+                    ImGui::BeginDisabled(fitted);
+                    if (ui::Checkbox(fmt::format("{}##unlocked{}", Tr("Unlocked"), slot).c_str(), &unlocked))
+                        figures::SetVehicleModsOwned(
+                            m_edit, kind, uint8_t(unlocked ? bits | 1u << i : bits & ~(1u << i)));
+                    ImGui::EndDisabled();
+                }
+                ImGui::EndTable();
+            }
+            ImGui::PopID();
+        }
+        ImGui::PopID();
+    }
+
+    bool CollectionPage::UpgradeTile(const std::string& title, const std::string& description, int gold, bool bought,
+        bool greyed, const std::string& id, const std::string& picturePath, float width, std::optional<bool> chosen)
+    {
+        width = std::max(1.0f, width - 2 * ui::focus::Reach);
+        const float pad = ui::space::XS, inner = std::max(1.0f, width - 2 * pad);
+        const ImVec2 titleSize = ui::TextSize(ui::TextStyle::Caption, title.c_str(), nullptr, false, inner);
+        const float pictureHeight = picturePath.empty() ? 0 : UpgradePicture.y + pad;
+        const float height = 2 * pad + pictureHeight + titleSize.y + ui::space::XXS + ui::type::Caption;
         if (greyed)
             ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ui::DisabledAlpha);
-        const bool toggled = ui::Checkbox((name + id).c_str(), &bought);
-        const float below = ImGui::GetCursorScreenPos().y;
-        if (!price.empty())
-            PutText(draw, ImVec2(at.x + width - priceW, at.y + (ui::height::Mark - ui::type::Caption) / 2),
-                ui::TextStyle::Caption, false, bought ? ui::color::Info : ui::color::Dim, price, priceW);
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ui::focus::Reach);
+        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + ui::focus::Reach);
+        const bool pressed = ui::Hit((title + id).c_str(), ImVec2(width, height));
+        const ImVec2 at = ImGui::GetItemRectMin(), end = ImGui::GetItemRectMax();
+        const ui::State state = ui::ItemState();
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        draw->AddRectFilled(at, end, ui::Col(state.hovered || state.focused ? ui::color::InsetHover : ui::color::Inset),
+            ui::radius::Control);
+        draw->AddRect(at, end,
+            ui::Col(chosen.value_or(bought) ? ui::color::AccentFill
+                    : state.hovered         ? ui::color::Edge
+                                            : ui::color::Hairline),
+            ui::radius::Control);
+        if (!picturePath.empty())
+            DrawUpgradePicture(draw, picturePath, ImVec2(at.x + pad, at.y + pad));
+        ui::PushText(ui::TextStyle::Caption);
+        draw->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(at.x + pad, at.y + pad + pictureHeight),
+            ui::Col(ui::color::Ink), title.c_str(), nullptr, inner);
+        const std::string price = gold > 0 ? Tf("{} gold", ui::FormatNumber(gold)) : "";
+        draw->AddText(ImVec2(at.x + pad, end.y - pad - ui::type::Caption), ui::Col(ui::color::Dim), price.c_str());
+        ui::PopText();
+        const ImVec2 mark(end.x - pad - ui::icon::Small, end.y - pad - ui::icon::Small);
+        draw->AddRect(mark, ImVec2(mark.x + ui::icon::Small, mark.y + ui::icon::Small),
+            ui::Col(bought ? ui::color::AccentFill : ui::color::Edge), ui::radius::Control);
+        if (bought)
+            ui::DrawIcon(draw, ui::Icon::Check, ImVec2(mark.x + ui::icon::Small / 2, mark.y + ui::icon::Small / 2),
+                ui::icon::Small, ui::Col(ui::color::AccentFill));
+        if (state.focused)
+            ui::FocusRing(at, end, ui::radius::Control);
         if (!description.empty())
-        {
-            ImGui::SetCursorScreenPos(ImVec2(at.x + ui::height::Mark + ui::space::S, below - ui::space::XXS));
-            ui::Text(
-                ui::TextStyle::Caption, description.c_str(), ui::color::Dim, width - ui::height::Mark - ui::space::S);
-        }
+            ui::Tooltip(description.c_str());
         if (greyed)
             ImGui::PopStyleVar();
-        ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetCursorScreenPos().y));
-        ImGui::Dummy(ImVec2(0, ui::space::XXS));
-        return toggled;
+        ImGui::Dummy(ImVec2(0, ui::focus::Reach));
+        return pressed;
     }
 
-    // A creation crystal's upgrades, as a Skylander's list: one group per part of its class's tree.
+    const std::vector<std::string>& CollectionPage::UpgradePictures(
+        const collection::Figure* f, const collection::UpgradeTable* table)
+    {
+        const bool crystal = f == nullptr || table == nullptr;
+        const collection::Toy* toy = crystal ? collection::Catalogue::Get().Find(m_crystalType) : f->toy;
+        const std::string key =
+            !crystal ? fmt::format("{}:{}:{}:{}", f->type, f->variant, UpgradeGame(*f), table->upgrades.size())
+                     : fmt::format("crystal:{}:{}", m_crystal.battleClass, m_crystalType);
+        const std::string stamp =
+            fmt::format("{}:{}", collection::PictureGeneration(), SDL_GetTicks() / 2000); // new discs read, choices
+        if (m_upgradePictures.size() > 16)
+            m_upgradePictures.clear();
+        std::vector<std::string>& paths = m_upgradePictures[key];
+        std::vector<std::string>& seen = m_upgradePictures[key + "#stamp"];
+        if (seen.empty() || seen[0] != stamp)
+        {
+            seen = { stamp };
+            paths.clear();
+            if (toy != nullptr && !crystal)
+                paths = collection::UpgradePicturePaths(*toy, f->variant, *table);
+            else if (toy != nullptr)
+                for (int bit = 0; bit < figures::CrystalUpgradeCount; bit++)
+                    paths.push_back(collection::UpgradeIconPath(
+                        "imaginators", collection::CrystalUpgradeIcon(m_crystal.battleClass, toy->element, bit)));
+            paths.resize(crystal ? size_t(figures::CrystalUpgradeCount) : table->upgrades.size() + table->mods.size());
+        }
+        return paths;
+    }
+
+    // A creation crystal's upgrades: per kind of attack its attacks, the chosen one picked here and mastered or not; then
+    // the Soul Gem. The specialist unlock (bit 10) is not shown: mastering a specialist attack sets it.
     void CollectionPage::DrawCrystalUpgrades()
     {
         figures::CrystalStats& c = m_crystal;
-        ui::SectionHeader(
-            Tr("Upgrades"), Tf("{} of {}", std::popcount(unsigned(c.upgrades)), figures::CrystalUpgradeCount).c_str());
+        constexpr uint16_t unlock = 1u << 10;
+        ui::SectionHeader(Tr("Upgrades"),
+            Tf("{} of {}", std::popcount(unsigned(c.upgrades & ~unlock)), figures::CrystalUpgradeCount - 1).c_str());
         ui::ButtonOptions small;
         small.size = ui::Size::Small;
         if (ui::Button(Tr("All"), small))
             c.upgrades = figures::CrystalUpgradeMask;
         ImGui::SameLine(0, ui::space::XS);
         if (ui::Button(Tr("None"), small))
-            c.upgrades = 0;
+            c.upgrades &= unlock;
+        const collection::Toy* toy = collection::Catalogue::Get().Find(m_crystalType);
+        const collection::Element element = toy != nullptr ? toy->element : collection::Element::Fire;
+        const std::string language = i18n::Current();
         const char* const groups[] = { Tr("Elemental attack"), Tr("Primary attack"), Tr("Specialist attack"),
             Tr("Soul Gem") };
-        for (size_t g = 0; g < figures::CrystalUpgradeGroups.size(); g++)
+        for (int g = 0; g < int(figures::CrystalUpgradeGroups.size()); g++)
         {
-            const figures::CrystalUpgradeGroup& group = figures::CrystalUpgradeGroups[g];
+            const figures::CrystalUpgradeGroup& group = figures::CrystalUpgradeGroups[size_t(g)];
+            const bool soulGem = g == 3;
+            const int count = soulGem ? 1 : std::min(group.count, 4);
+            const int chosen = soulGem ? 0 : collection::CrystalAttack(c, g, element);
             ImGui::Dummy(ImVec2(0, ui::space::XXS));
             ui::Text(ui::TextStyle::Body, groups[g], ui::color::Info, 0, true);
-            for (int i = 0; i < group.count; i++)
+            const int columns = std::max(1, std::min(count, int(ImGui::GetContentRegionAvail().x / 110)));
+            ImGui::PushID(g);
+            if (ImGui::BeginTable("##crystaltiles", columns, ImGuiTableFlags_SizingStretchSame))
             {
-                const int bit = group.firstBit + i;
-                const std::string title = group.count > 1 ? Tf("Upgrade {}", i + 1) : std::string(groups[g]);
-                if (UpgradeRow(title, {}, bit == 10 ? 0 : group.price, (c.upgrades >> bit & 1) != 0, false,
-                        "##crystalup" + std::to_string(bit))) // the specialist's fifth has no price
-                    c.upgrades ^= uint16_t(1u << bit);
+                for (int i = 0; i < count; i++)
+                {
+                    const int bit = soulGem ? group.firstBit : collection::CrystalMasteredBit(c.battleClass, g, i);
+                    const std::string mastered = collection::CrystalUpgradeName(c.battleClass, bit, language);
+                    std::string title = soulGem ? mastered
+                                                : collection::PartName(m_model.gameId,
+                                                      collection::CrystalAttackPart(c, g, element, i), language);
+                    if (title.empty())
+                        title = soulGem ? std::string(groups[g]) : Tf("Attack {}", i + 1);
+                    ImGui::TableNextColumn();
+                    const bool bought = (c.upgrades >> bit & 1) != 0;
+                    if (UpgradeTile(title, soulGem ? std::string() : mastered, soulGem ? group.price : 0, bought, false,
+                            "##crystalup" + std::to_string(bit), UpgradePictures()[size_t(bit)],
+                            ImGui::GetContentRegionAvail().x, soulGem ? std::optional<bool>() : i == chosen))
+                    {
+                        if (soulGem)
+                            c.upgrades ^= uint16_t(1u << bit);
+                        else
+                            collection::SetCrystalAttack(c, g, element, i);
+                    }
+                }
+                ImGui::EndTable();
             }
+            if (!soulGem)
+            {
+                bool mastered = (c.upgrades >> collection::CrystalMasteredBit(c.battleClass, g, chosen) & 1) != 0;
+                if (ui::Checkbox(
+                        fmt::format("{} ({})##mastered", Tr("Mastered"), Tf("{} gold", ui::FormatNumber(group.price)))
+                            .c_str(),
+                        &mastered))
+                    collection::SetCrystalMastered(c, g, chosen, mastered);
+            }
+            ImGui::PopID();
         }
     }
 

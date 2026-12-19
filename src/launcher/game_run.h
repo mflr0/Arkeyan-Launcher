@@ -57,6 +57,7 @@ struct GameLaunch
 {
     std::string runtime;
     std::vector<std::pair<std::string, std::string>> variables;
+    std::vector<std::string> arguments; // after the disc image: --fullscreen in RecompLauncher's Big Picture
     std::string error; // no runtime: what to tell the player
 };
 // Puts the game's own video settings and keys into [video] and [input] and saves the settings file, then finds the runtime

@@ -408,6 +408,22 @@ namespace launcher_ui
                 app.Frame(); // The rest of the sheet still draws this swapper's bottom after the reload.
                 const auto* figure = page.m_model.Find(swapper.top);
                 expect(figure != nullptr && figure->favourite, "favorite action completed");
+                // Swap halves opens the carousel; Original bottom puts the top's own bottom back.
+                items.clear();
+                app.Frame();
+                const uint32_t swapHalves = item("Swap halves");
+                expect(swapHalves != 0, "Swap halves button submitted");
+                ImGui::ActivateItemByID(swapHalves);
+                app.Frame();
+                expect(page.m_swap.open, "the carousel opens");
+                page.m_swap.pick[1] = { {}, 1005, 0 };
+                items.clear();
+                app.Frame();
+                const uint32_t original = item("Original bottom");
+                expect(original != 0, "Original bottom button submitted");
+                ImGui::ActivateItemByID(original);
+                app.Frame();
+                expect(page.m_swap.pick[1].path == swapper.bottom, "Original bottom picks the swapper's own bottom");
             }
             else if (mode == "drag")
             {
@@ -612,19 +628,16 @@ namespace launcher_ui
                     return true;
                 };
                 expect(edit(), "the vehicle is on the shelf");
-                expect(item("Level 1##upgrade0") == 0, "never driven: no gauges");
+                expect(item("##gauge0") == 0, "never driven: no gauges");
                 page.m_editing = false;
                 figures::FigureStats used;
                 used.platforms = 2;
                 used.giantsExperience = 9;
                 expect(collection::WriteStats(car, used), "the game's first use");
                 expect(edit(), "the vehicle is on the shelf");
-                const uint32_t shield = item("Level 3##upgrade2"), weapon = item("Level 2##upgrade6");
-                expect(shield != 0 && weapon != 0, "driven: both gauges");
-                ImGui::ActivateItemByID(shield);
-                app.Frame();
-                ImGui::ActivateItemByID(weapon);
-                app.Frame();
+                expect(item("##gauge0") != 0 && item("##gauge1") != 0, "driven: both gauges");
+                page.m_edit.upgrades = collection::VehicleLevelBits(
+                    collection::VehicleLevelBits(page.m_edit.upgrades, 0, 3), 1, 2); // what the two sliders write
                 figures::SetGearbits(page.m_edit, 500);
                 items.clear();
                 app.Frame();

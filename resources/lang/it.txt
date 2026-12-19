@@ -145,6 +145,8 @@ Speed	Velocità
 Spin	Vortice
 Teleport	Teletrasporto
 Swap halves	Scambia metà
+Original bottom	Parte inferiore originale
+The bottom that goes with this top	La parte inferiore che va con questa parte superiore
 Take it off the seat first	Toglila prima dal portale
 In use by {}	In uso da {}
 Untouched starter	Figura iniziale intatta
@@ -1608,7 +1610,7 @@ game menu	menu di gioco
 # Cheats (the Game tab)
 Cheats	Trucchi
 Extras	Extra
-Tweaks	Ritocchi
+Mods	Mod
 No cheats for this game yet	Ancora nessun trucco per questo gioco
 Infinite gold	Oro infinito
 Invincible	Invincibile
@@ -1621,12 +1623,18 @@ Creation's name	Nome della creazione
 Up to 31 letters, as the game writes it	Fino a 31 lettere, come lo scrive il gioco
 Advanced	Avanzate
 Class	Classe
+Sizes look different in each class	Le dimensioni cambiano con la classe
 A real crystal keeps its element	Un cristallo vero mantiene il suo elemento
 Stats	Statistiche
 Elemental attack	Attacco elementale
 Primary attack	Attacco principale
 Specialist attack	Attacco da specialista
-Upgrade {}	Potenziamento {}
+Attack {}	Attacco {}
+Mastered	Padroneggiato
+Performance mods	Mod prestazioni
+Specialty mods	Mod speciali
+Horns	Clacson
+Unlocked	Sbloccato
 Put a figure on your portal	Metti una statuina sul tuo portale
 It shows here, ready to edit	Appare qui, pronta da modificare
 Can't read this figure	Impossibile leggere questa statuina
@@ -1646,3 +1654,11 @@ Save writes to the toy too: keep it on the portal until it says Saved.	Salva scr
 Check	Controlla
 {} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} è stato usato sul giocattolo e qui dall'ultima volta che erano insieme. Scegli i progressi di ogni metà; gli altri vengono prima salvati.
 Keep	Mantieni
+
+# RecompLauncher (docs/recomplauncher.md): its setup step and the Updates row
+Arkeyan Launcher is open. Close it, then set up again.	Arkeyan Launcher è aperto. Chiudilo, poi ripeti la configurazione.
+The game tools beside Arkeyan Launcher can't build {}. Install Arkeyan Launcher again.	Gli strumenti di gioco accanto ad Arkeyan Launcher non possono compilare {}. Installa di nuovo Arkeyan Launcher.
+RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher mantiene aggiornati Arkeyan Launcher e i suoi giochi.
+Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Ripara Arkeyan Launcher da RecompLauncher per riavere gli strumenti di gioco.
+RecompLauncher makes the shortcuts.	RecompLauncher crea i collegamenti.
+The build downloads a compiler once. Tick "Download the compiler" and set up again.	La compilazione scarica un compilatore una volta. Spunta "Download the compiler" e ripeti la configurazione.

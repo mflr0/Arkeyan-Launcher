@@ -641,6 +641,7 @@ namespace figures
                 break;
             stats.nickname += unit;
         }
+        stats.vehicleMods = Le16(a + 0x4E);
         stats.lastPlaced = ReadDate(a + 0x50);
         stats.heroicChallenges = Le32(a + 0x56);
         stats.heroPoints = Le16(a + 0x5A);
@@ -765,6 +766,8 @@ namespace figures
             for (size_t i = 0; i < stats.nickname.size() && i < 16; i++)
                 Put16(a + (i < 8 ? 0x20 + i * 2 : 0x40 + (i - 8) * 2), stats.nickname[i]);
         }
+        if (IsVehicleType(ToyType(tag)))
+            Put16(a + 0x4E, stats.vehicleMods);
         WriteDate(a + 0x50, stats.lastPlaced);
         Put32(a + 0x56, stats.heroicChallenges);
         Put16(a + 0x5A, stats.heroPoints);

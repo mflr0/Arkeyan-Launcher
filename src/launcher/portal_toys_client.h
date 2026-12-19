@@ -36,6 +36,7 @@ namespace portaltoys
     {
         std::string portal; // the transport's name once the runtime opened it
         bool failed = false; // it ended or never spoke: an older game without --portal-toys, no transport
+        bool statusSeen = false; // the portal answered since it was reset (an empty portal answers too)
         std::vector<Toy> toys;
         std::vector<Written> written;
         uint64_t changes = 0; // counts every change of `toys`
@@ -45,18 +46,30 @@ namespace portaltoys
     // The command line that writes `image` to the toy in `slot`.
     std::string WriteCommand(int slot, const FigureData& image);
 
+    // A runtime started at `startedMs` whose portal never answered can be stuck (after a game freed the portal): it is
+    // started again after StatusWaitMs, `restarts` times so far, at most MaxRestarts.
+    enum class Watch
+    {
+        Keep,
+        Restart,
+        GiveUp
+    };
+    constexpr uint64_t StatusWaitMs = 3000;
+    constexpr int MaxRestarts = 3;
+    Watch CheckStatus(uint64_t startedMs, uint64_t nowMs, bool statusSeen, int restarts);
+
     class Client
     {
     public:
         Client() = default;
-        ~Client() { Stop(); }
+        ~Client() { Stop("launcher closed"); }
         Client(const Client&) = delete;
         Client& operator=(const Client&) = delete;
 
         // Starts `runtime --portal-toys`; false when it cannot start.
         bool Start(const std::string& runtime);
-        // Asks it to quit and waits for it (killed after 2 s): the portal is free when this returns.
-        void Stop();
+        // Asks it to quit and waits for it (killed after 2 s): the portal is free when this returns. `why` goes to the log.
+        void Stop(const char* why = "closed");
         bool Running() const { return m_process != nullptr; }
         const std::string& Runtime() const { return m_runtime; }
         // A copy of what it said so far, without the ended writes; TakeWritten() takes those.

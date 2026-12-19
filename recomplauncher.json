@@ -1,0 +1,318 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Arkeyan Launcher",
+  "repo": "mflr0/Arkeyan-Launcher",
+  "inputs": [
+    {
+      "id": "ssa",
+      "label": "Your Skylanders Spyro's Adventure disc image (.iso or .xiso), copied from your Xbox 360 disc.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "iso",
+            "xiso"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "415608AB"
+        ]
+      }
+    },
+    {
+      "id": "giants",
+      "label": "Your Skylanders Giants disc image (.iso or .xiso), copied from your Xbox 360 disc.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "iso",
+            "xiso"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "415608DA"
+        ]
+      }
+    },
+    {
+      "id": "swapforce",
+      "label": "Your Skylanders Swap Force disc image (.iso or .xiso), copied from your Xbox 360 disc.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "iso",
+            "xiso"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "415608E9"
+        ]
+      }
+    },
+    {
+      "id": "trapteam",
+      "label": "Your Skylanders Trap Team disc image (.iso or .xiso), copied from your Xbox 360 disc.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "iso",
+            "xiso"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "41560911"
+        ]
+      }
+    },
+    {
+      "id": "superchargers",
+      "label": "Your Skylanders SuperChargers disc image (.iso or .xiso), copied from your Xbox 360 disc.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "iso",
+            "xiso"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "4156091F"
+        ]
+      }
+    },
+    {
+      "id": "imaginators",
+      "label": "Your Skylanders Imaginators disc image (.iso or .xiso), copied from your Xbox 360 disc.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "iso",
+            "xiso"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "41560930"
+        ]
+      }
+    },
+    {
+      "id": "racing",
+      "label": "Your Skylanders SuperChargers Racing disc image (.rvz), copied from your Wii disc.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "rvz"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "SKN"
+        ]
+      }
+    }
+  ],
+  "start": {
+    "program": [
+      "ArkeyanLauncher.exe",
+      "Arkeyan Launcher.app",
+      "ArkeyanLauncher-x86_64.AppImage"
+    ],
+    "env": {
+      "ARKEYAN_DATA": "{data}"
+    }
+  },
+  "prepare": {
+    "program": [
+      "ArkeyanLauncher.exe",
+      "Arkeyan Launcher.app",
+      "ArkeyanLauncher-x86_64.AppImage"
+    ],
+    "args": [
+      "--prepare",
+      "--disc-ssa={input:ssa}",
+      "--disc-giants={input:giants}",
+      "--disc-swapforce={input:swapforce}",
+      "--disc-trapteam={input:trapteam}",
+      "--disc-superchargers={input:superchargers}",
+      "--disc-imaginators={input:imaginators}",
+      "--disc-racing={input:racing}"
+    ],
+    "label": "Building the game from your disc",
+    "env": {
+      "ARKEYAN_DATA": "{data}"
+    },
+    "options": [
+      {
+        "id": "compiler",
+        "label": "Download the compiler for the build",
+        "note": "Your PC downloads the free compiler that builds the game from your disc, once.",
+        "os": [
+          "windows",
+          "linux"
+        ],
+        "args": [
+          "--download-compiler"
+        ],
+        "required": true
+      }
+    ]
+  },
+  "saves": [
+    "{data}/Collection",
+    "{data}/profiles"
+  ],
+  "folders": {
+    "logs": [
+      {
+        "path": "{data}/logs"
+      }
+    ]
+  },
+  "games": [
+    {
+      "id": "ssa",
+      "name": "Skylanders Spyro's Adventure",
+      "args": [
+        "--game=ssa",
+        "--play"
+      ],
+      "title_id": "415608AB",
+      "inputs": [
+        "ssa"
+      ],
+      "saves": [
+        "{data}/SSA/saves",
+        "{data}/SSA/portal.txt",
+        "{data}/SSA/achievements.txt",
+        "{data}/SSA/playtime.txt"
+      ]
+    },
+    {
+      "id": "giants",
+      "name": "Skylanders Giants",
+      "args": [
+        "--game=giants",
+        "--play"
+      ],
+      "title_id": "415608DA",
+      "inputs": [
+        "giants"
+      ],
+      "saves": [
+        "{data}/Giants/saves",
+        "{data}/Giants/portal.txt",
+        "{data}/Giants/achievements.txt",
+        "{data}/Giants/playtime.txt"
+      ]
+    },
+    {
+      "id": "swapforce",
+      "name": "Skylanders Swap Force",
+      "args": [
+        "--game=swapforce",
+        "--play"
+      ],
+      "title_id": "415608E9",
+      "inputs": [
+        "swapforce"
+      ],
+      "saves": [
+        "{data}/SwapForce/saves",
+        "{data}/SwapForce/portal.txt",
+        "{data}/SwapForce/achievements.txt",
+        "{data}/SwapForce/playtime.txt"
+      ]
+    },
+    {
+      "id": "trapteam",
+      "name": "Skylanders Trap Team",
+      "args": [
+        "--game=trapteam",
+        "--play"
+      ],
+      "title_id": "41560911",
+      "inputs": [
+        "trapteam"
+      ],
+      "saves": [
+        "{data}/TrapTeam/saves",
+        "{data}/TrapTeam/portal.txt",
+        "{data}/TrapTeam/achievements.txt",
+        "{data}/TrapTeam/playtime.txt"
+      ]
+    },
+    {
+      "id": "superchargers",
+      "name": "Skylanders SuperChargers",
+      "args": [
+        "--game=superchargers",
+        "--play"
+      ],
+      "title_id": "4156091F",
+      "inputs": [
+        "superchargers"
+      ],
+      "saves": [
+        "{data}/SuperChargers/saves",
+        "{data}/SuperChargers/portal.txt",
+        "{data}/SuperChargers/achievements.txt",
+        "{data}/SuperChargers/playtime.txt"
+      ]
+    },
+    {
+      "id": "imaginators",
+      "name": "Skylanders Imaginators",
+      "args": [
+        "--game=imaginators",
+        "--play"
+      ],
+      "title_id": "41560930",
+      "inputs": [
+        "imaginators"
+      ],
+      "saves": [
+        "{data}/Imaginators/saves",
+        "{data}/Imaginators/portal.txt",
+        "{data}/Imaginators/achievements.txt",
+        "{data}/Imaginators/playtime.txt"
+      ]
+    },
+    {
+      "id": "racing",
+      "name": "Skylanders SuperChargers Racing",
+      "args": [
+        "--game=racing",
+        "--play"
+      ],
+      "inputs": [
+        "racing"
+      ],
+      "saves": [
+        "{data}/Racing/saves",
+        "{data}/Racing/portal.txt",
+        "{data}/Racing/achievements.txt",
+        "{data}/Racing/playtime.txt"
+      ],
+      "console": "wii"
+    }
+  ]
+}

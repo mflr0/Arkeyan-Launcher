@@ -8,7 +8,8 @@
 # holds this Mac's home folder, and the draft: a pre-release when the tag is not vX.Y.Z, the notes from
 # docs/releases/<tag>.md. --kits then builds the game kits in that checkout and adds them to the draft
 # (tools/ci/kits_local.sh there), then the Android APK with that checkout's Android kit, signed with the release key
-# (ARKEYAN_ANDROID_KEYSTORE, ARKEYAN_ANDROID_KEY_PASS; docs/android.md). Publishing the draft stays a separate, manual step.
+# (ARKEYAN_ANDROID_KEYSTORE, ARKEYAN_ANDROID_KEY_PASS; docs/android.md), then RecompLauncher's files
+# (tools/recomplauncher_assets.sh). Publishing the draft stays a separate, manual step.
 set -euo pipefail
 
 tag=${1:?usage: tools/release_local.sh vX.Y.Z [--kits <checkout>]}
@@ -77,5 +78,15 @@ if [ -n "$kits" ]; then
     printf '\nAndroid APK signing certificate SHA-256: `%s`\n' "$fingerprint" >> notes.md
     gh release upload "$tag" "$apk" SHA256SUMS --repo "$repo" --clobber
     gh release edit "$tag" --repo "$repo" --notes-file notes.md
+    # RecompLauncher's files (docs/recomplauncher.md), uploaded last: it picks the last of the files that score the same,
+    # and a kit zip scores as much as these.
+    read -r -a store < <("$root/tools/recomplauncher_assets.sh" "$dist" "$kits/dist" "$tag" | tail -n 1)
+    for asset in "${store[@]}"; do
+        if LC_ALL=C grep -aqF "$HOME" "$asset"; then echo "error: $asset holds the home folder's path" >&2; exit 1; fi
+    done
+    { grep -v -F -f <(printf '  %s\n' "${store[@]}") SHA256SUMS || true; shasum -a 256 "${store[@]}"; } > SHA256SUMS.new
+    mv SHA256SUMS.new SHA256SUMS
+    gh release upload "$tag" "${store[@]}" --repo "$repo" --clobber
+    gh release upload "$tag" SHA256SUMS --repo "$repo" --clobber
 fi
 echo "draft $tag ready: gh release view $tag --repo $repo --web"

@@ -13,6 +13,7 @@
 #include "launcher/shortcut.h"
 #include "launcher/game_progress.h"
 #include "launcher/launcher.h"
+#include "launcher/prepare.h"
 #include "shared/art/stfs.h"
 #include "shared/collection/datadir.h"
 #include "launcher/updater.h"
@@ -746,6 +747,13 @@ namespace
         model.Load();
         EXPECT(model.figures.size() == 5 && model.SeatOf(spyro) == 0 && model.OnPortal().size() == 2);
         EXPECT(model.CanEditSeats() && model.SetSeat(1, gill) && model.SeatOf(gill) == 1);
+        {
+            // The link's last seats outlive the game: a real toy it had on Player 1 is not on the seat once it quits.
+            launcher_ui::CollectionModel ended;
+            ended.liveSeats.resize(1);
+            ended.liveSeats[0].kind = toyboxlink::Seat::Kind::Real;
+            EXPECT(!ended.RealSeat(0));
+        }
         EXPECT(launcher_ui::ReadSeats(ssa, session)[1] == gill);
         EXPECT(model.SetSeat(1, "") && model.seats[1].empty());
         // Every kind of seat can be emptied, the others stay (issue #9): player, magic item, adventure pack.
@@ -2810,6 +2818,110 @@ static constexpr char ClearedTestEnv[] = "env -u ARKEYAN_MIGRATE_FROM -u ARKEYAN
                                          "SKY_MIGRATE_FROM -u SKY_FIGURES -u SKY_SETTINGS "
                                          "-u SSA_MIGRATE_FROM -u SSA_FIGURES -u SSA_SETTINGS ";
 
+// RecompLauncher's setup step (docs/recomplauncher.md): the arguments, its progress lines, when a game counts as built, the
+// kit it finds, and the step itself run as a child launcher on a file that is no disc (and, with a disc, a build with the fake
+// kit, then a second run that finds it built). Scratch folders only.
+static void PrepareChecks(const std::filesystem::path& scratch, const std::string& iso)
+{
+    namespace fs = std::filesystem;
+    printf("RecompLauncher setup step:\n");
+    const char* argv[] = { "ArkeyanLauncher", "--prepare", "--disc-ssa=/discs/my disc.iso", "--disc-racing=r.rvz",
+        "--disc-digest", "x.iso", "--disc-giants", nullptr };
+    const LauncherArguments arguments = ParseLauncherArguments(7, argv);
+    EXPECT(arguments.prepare && arguments.discs.size() == 2 && arguments.discs[0].first == "ssa" &&
+           arguments.discs[0].second == "/discs/my disc.iso" && arguments.discs[1].first == "racing");
+    EXPECT(arguments.discDigest == "x.iso" && arguments.unknown.size() == 1); // "--disc-giants" with no '='
+    const char* consent[] = { "ArkeyanLauncher", "--prepare", "--download-compiler", nullptr };
+    EXPECT(ParseLauncherArguments(3, consent).downloadCompiler && !arguments.downloadCompiler);
+#if defined(__APPLE__)
+    EXPECT(!PrepareNeedsCompilerConsent()); // the build below runs without the flag
+#endif
+    EXPECT(PrepareProgressLine(0.5f, "Compiling\nthe game") == "progress 0.500 Compiling the game");
+    EXPECT(PrepareProgressLine(1.5f, "x") == "progress 1.000 x" && PrepareProgressLine(-1, "x") == "progress 0.000 x");
+
+    InstallKit kit;
+    kit.version = "build-2";
+    InstalledGame built{ "/games/SSA/Arkeyan", "build-1", "0.9.0" };
+    EXPECT(!PrepareAlreadyBuilt(built, kit, "ssa")); // a kit with no game versions: another kit is another build
+    kit.gameVersions["ssa"] = "0.9.0";
+    EXPECT(PrepareAlreadyBuilt(built, kit, "ssa")); // the same game version, from a newer kit
+    kit.gameVersions["ssa"] = "0.9.1";
+    EXPECT(!PrepareAlreadyBuilt(built, kit, "ssa"));
+    built.runtime.clear();
+    kit.gameVersions["ssa"] = "0.9.0";
+    EXPECT(!PrepareAlreadyBuilt(built, kit, "ssa")); // nothing built
+
+    // The kit beside the launcher: under RecompLauncher it is the player's own (never downloaded over), and an unpacked
+    // AppImage's sits in APPDIR, above usr/bin.
+    const fs::path root = scratch / "prepare";
+    fs::create_directories(root / "install" / "usr" / "bin");
+    fs::create_directories(root / "empty");
+    fs::copy(LAUNCHER_FAKE_KIT, root / "install" / "skylanders-kit-linux-x64", fs::copy_options::recursive);
+    auto set = [](const char* name, const std::string& value) {
+        SDL_SetEnvironmentVariable(SDL_GetEnvironment(), name, value.c_str(), true);
+    };
+    auto unset = [](const char* name) { SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), name); };
+    set("ARKEYAN_LAUNCHER_DATA", (root / "empty").string());
+    set("ARKEYAN_LAUNCHER_BASE_PATH", (root / "install").string());
+    EXPECT(!ManagedByRecompLauncher());
+    std::optional<InstallKit> found = FindInstallKit({}, "ssa");
+    EXPECT(found && !found->chosen);
+    set("RECOMPLAUNCHER", "1");
+    EXPECT(ManagedByRecompLauncher());
+    found = FindInstallKit({}, "ssa");
+    EXPECT(found && found->chosen);
+    set("ARKEYAN_LAUNCHER_BASE_PATH", (root / "install" / "usr" / "bin").string());
+    EXPECT(!FindInstallKit({}, "ssa"));
+    set("APPDIR", (root / "install").string());
+    found = FindInstallKit({}, "ssa");
+    EXPECT(found && found->chosen);
+    unset("APPDIR");
+    LauncherConfig gamesElsewhere;
+    gamesElsewhere["launcher"]["games"] = (root / "elsewhere").string();
+    EXPECT(ChosenGamesFolder(gamesElsewhere).empty()); // the games stay in RecompLauncher's data folder
+    unset("RECOMPLAUNCHER");
+    EXPECT(!ChosenGamesFolder(gamesElsewhere).empty());
+    unset("ARKEYAN_LAUNCHER_BASE_PATH");
+    unset("ARKEYAN_LAUNCHER_DATA");
+
+#if !defined(_WIN32)
+    // The step itself, as RecompLauncher starts it: stdout read back, the exit code kept.
+    auto prepare = [&](const std::string& name, const std::string& discs) {
+        const fs::path out = root / (name + ".txt");
+        const std::string command =
+            std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy RECOMPLAUNCHER=1 HOME='" +
+            (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() + "' ARKEYAN_LAUNCHER_DATA='" +
+            (root / "data").string() + "' ARKEYAN_COLLECTION='" + (root / "collection").string() +
+            "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() + "' ARKEYAN_LAUNCHER_INI='" +
+            (root / "prepare.ini").string() + "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_KIT='" +
+            LAUNCHER_FAKE_KIT + "' FAKE_ARKEYAN_BUILDER_DELAY=0 '" + LAUNCHER_TEST_EXE + "' --prepare " + discs +
+            " > '" + out.string() + "' 2>/dev/null";
+        const bool ok = TestRunShell(command);
+        std::ifstream in(out);
+        std::string line, last;
+        while (std::getline(in, line))
+            last = line;
+        return std::make_pair(ok, last);
+    };
+    fs::create_directories(root / "home");
+    std::ofstream(root / "junk.iso") << "not a disc";
+    auto [junkOk, junkLast] = prepare("junk", "'--disc-ssa=" + (root / "junk.iso").string() + "'");
+    EXPECT(!junkOk && junkLast.starts_with("wrong-input ssa "));
+    auto [noneOk, noneLast] = prepare("none", "");
+    EXPECT(!noneOk && !noneLast.empty());
+    if (iso.empty() || CheckGameSource(iso, *FindGame("ssa")).status != GameSourceStatus::Ok)
+        return; // the build needs Spyro's Adventure's disc
+    auto [builtOk, builtLast] = prepare("build", "'--disc-ssa=" + iso + "'");
+    EXPECT(builtOk && builtLast.starts_with("progress 1"));
+    auto [againOk, againLast] = prepare("again", "'--disc-ssa=" + iso + "'");
+    EXPECT(againOk && againLast == "progress 1 Already built");
+#else
+    (void)iso;
+    printf("Prepare step: not run on Windows (its child launcher is started through a POSIX shell); macOS and Linux "
+           "run it\n");
+#endif
+}
+
 // The X on every seat of the collection page, in the offscreen window (App::TestSeatXScript): players, item and adventure seats,
 // each emptied by the mouse on the X, by Delete and by the pad's X. It runs the launcher itself as a child process, because the
 // collection's folder is fixed for a process by its first use, and the checks above have used theirs. Scratch folders only.
@@ -3155,6 +3267,94 @@ void UpgradeSheetChecks(const std::filesystem::path& scratch)
     collection::UpgradeTable table =
         collection::Upgrades(*collection::Catalogue::Get().Find(14), "giants", "en", 0x1801);
     EXPECT(table.fromDisc && table.upgrades.size() == 7);
+    using collection::UpgradePath;
+    const std::vector<std::vector<UpgradePath>> editGroups = launcher_ui::UpgradeEditorGroups(table);
+    EXPECT(editGroups ==
+           std::vector<std::vector<UpgradePath>>({ { UpgradePath::Basic }, { UpgradePath::First, UpgradePath::Second },
+               { UpgradePath::SoulGem }, { UpgradePath::WowPow } }));
+    collection::UpgradeTable vehicle;
+    vehicle.upgrades = { { .path = UpgradePath::Shield }, { .path = UpgradePath::Weapon } };
+    EXPECT(launcher_ui::UpgradeEditorGroups(vehicle) ==
+           std::vector<std::vector<UpgradePath>>({ { UpgradePath::Shield }, { UpgradePath::Weapon } }));
+    {
+        // A vehicle's levels: SuperChargers' disc names when read, else numbered.
+        const collection::Toy& hotStreak = *collection::Catalogue::Get().Find(3224);
+        EXPECT(collection::Upgrades(hotStreak, "imaginators", "en", 0).upgrades.size() == 10);
+        const auto vehicleFile = collection::UpgradeFile("superchargers");
+        std::filesystem::create_directories(vehicleFile.parent_path());
+        std::string levels;
+        for (int bit = 0; bit < 10; bit++)
+            levels += fmt::format(R"({}{{"bit":{},"path":{},"price":0,"name":{{"en":"{} {}"}},"description":{{}}}})",
+                bit == 0 ? "" : ",", bit, bit < 5 ? 5 : 6, bit < 5 ? "Shield" : "Weapon", bit % 5 + 1);
+        std::string mods;
+        for (int slot = 0; slot < 12; slot++)
+            mods += fmt::format(R"({}{{"name":{{"en":"Mod {}"}},"icon":"firecar_blueprints.horn{}_unlocked"}})",
+                slot == 0 ? "" : ",", slot, slot % 4 + 1);
+        std::ofstream(vehicleFile) << R"({"format":1,"toys":{"3224":{"groups":{"5":{"en":"Armor"}},"upgrades":[)"
+                                   << levels << "],\"mods\":[" << mods << "]}}}";
+        const collection::UpgradeTable named = collection::Upgrades(hotStreak, "imaginators", "en", 0);
+        EXPECT(named.vehicle && named.fromDisc && named.upgrades.size() == 10 && named.upgrades[6].name == "Weapon 2" &&
+               named.upgrades[6].path == UpgradePath::Weapon && named.groupNames[5] == "Armor");
+        EXPECT(named.mods.size() == 12 && named.mods[10].name == "Mod 10" &&
+               named.mods[10].icon == "firecar_blueprints.horn3_unlocked");
+        std::filesystem::remove(vehicleFile);
+    }
+    const auto crystalFile = collection::UpgradeFile("imaginators");
+    std::filesystem::create_directories(crystalFile.parent_path());
+    std::ofstream(crystalFile)
+        << R"json({"format":1,"crystal_names":{"1":[{"en":"First power","fr":"Premier pouvoir"}]}})json";
+    EXPECT(collection::CrystalUpgradeName(1, 0, "fr") == "Premier pouvoir");
+    EXPECT(collection::CrystalUpgradeName(1, 0, "de") == "First power");
+    EXPECT(collection::CrystalUpgradeName(1, 1, "en").empty());
+    EXPECT(
+        collection::VehicleLevelBits(0x03E1, 0, 3) == 0x03E7 && collection::VehicleLevelBits(0x03E7, 1, 0) == 0x0007);
+    {
+        // A vehicle's mods come back as written (0x4E-0x4F, 0x14, the extra area); a character's 0x4E stays its nickname.
+        FigureData tag = figures::CreateFigure(3237);
+        figures::FigureStats stats, back;
+        figures::ReadStats(tag, stats);
+        figures::SetVehicleModsOwned(stats, 0, 0x09);
+        figures::SetVehicleModsOwned(stats, 1, 0x0B);
+        figures::SetVehicleModsOwned(stats, 2, 0x0F);
+        figures::SetVehicleModFitted(stats, 0, 3);
+        figures::SetVehicleModFitted(stats, 1, 1);
+        figures::SetVehicleModFitted(stats, 2, 2);
+        figures::WriteStats(tag, stats);
+        EXPECT(figures::ReadStats(tag, back) == figures::AreaState::Valid && back.vehicleMods == 0x0213 &&
+               figures::VehicleModsOwned(back, 0) == 0x09 && figures::VehicleModsOwned(back, 1) == 0x0B &&
+               figures::VehicleModsOwned(back, 2) == 0x0F && figures::VehicleModFitted(back, 2) == 2);
+        FigureData gill = figures::CreateFigure(14);
+        figures::ReadStats(gill, stats);
+        stats.nickname = u"ABCDEFGHIJKLMNOP";
+        stats.vehicleMods = 0;
+        figures::WriteStats(gill, stats);
+        EXPECT(figures::ReadStats(gill, back) == figures::AreaState::Valid && back.nickname == u"ABCDEFGHIJKLMNOP");
+    }
+    {
+        // One attack per kind, from the creation; mastery by tree place; the specialist unlock is set, never cleared.
+        figures::CrystalStats c;
+        figures::DefaultCreation(c);
+        figures::SetCrystalClass(c, 2);
+        collection::SetCrystalAttack(c, 2, collection::Element::Water, 3);
+        EXPECT(collection::CrystalAttack(c, 2, collection::Element::Water) == 3 &&
+               collection::CrystalAttackPart(c, 2, collection::Element::Water, 3) == 21027);
+        collection::SetCrystalAttack(c, 0, collection::Element::Water, 2);
+        EXPECT(collection::CrystalAttack(c, 0, collection::Element::Water) == 2 &&
+               collection::CrystalAttackPart(c, 0, collection::Element::Water, 2) == 20052);
+        EXPECT(collection::CrystalMasteredBit(2, 2, 3) == 6 && collection::CrystalMasteredBit(2, 2, 0) == 7 &&
+               collection::CrystalMasteredBit(2, 0, 2) == 2 && collection::CrystalMasteredBit(2, 1, 1) == 5);
+        collection::SetCrystalMastered(c, 2, 3, true);
+        EXPECT(c.upgrades == ((1u << 6) | (1u << 10)));
+        collection::SetCrystalMastered(c, 2, 3, false);
+        EXPECT(c.upgrades == (1u << 10));
+        for (int battleClass = 1; battleClass <= 10; battleClass++)
+        {
+            int slots = 0;
+            for (int attack = 0; attack < 4; attack++)
+                slots |= 1 << collection::CrystalMasteredBit(battleClass, 2, attack);
+            EXPECT(slots == 0x3C0);
+        }
+    }
     // No path chosen: both paths listed, only Alpha bought.
     std::vector<launcher_ui::SheetUpgradeGroup> groups = launcher_ui::SheetUpgrades(table, 0x0004);
     EXPECT(groups.size() == 5 && groups[0].upgrades.size() == 2 && groups[0].upgrades[0].bought &&
@@ -4009,6 +4209,11 @@ static int RunChecks(int argc, char** argv)
         printf("%d failures\n", g_failures);
         return g_failures == 0 ? 0 : 1;
     }
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_UPGRADE_EDITOR_ONLY") != nullptr)
+    {
+        UpgradeSheetChecks(scratch);
+        return g_failures == 0 ? 0 : 1;
+    }
     SourceFailureChecks(scratch);
     InstallLifecycleChecks(scratch);
     HdTexturesChecks(scratch);
@@ -4034,6 +4239,7 @@ static int RunChecks(int argc, char** argv)
     PortalChecks(scratch);
     RacingChecks(scratch, std::filesystem::absolute(argv[0]).string());
     InstallChecks(scratch, noDisc ? "synthetic.iso" : iso.string());
+    PrepareChecks(scratch, noDisc ? std::string() : iso.string());
     g_failures += ShellChecks(scratch);
     {
         // A fresh process keeps the collection's fixed location and every data override inside its own scratch folder.

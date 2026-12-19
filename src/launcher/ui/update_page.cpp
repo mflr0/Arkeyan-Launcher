@@ -48,7 +48,7 @@ namespace launcher_ui
 
     void App::StartUpdateCheck(bool manual)
     {
-        if (m_updates.Busy() || m_downgradeOpen)
+        if (m_updates.Busy() || m_downgradeOpen || ManagedByRecompLauncher())
             return;
         m_updateManual = manual;
         if (manual)
@@ -536,6 +536,12 @@ namespace launcher_ui
         const bool checking = state.phase == UpdateManager::Phase::Checking;
         if (!ui::BeginSettings("##updates"))
             return;
+        if (ManagedByRecompLauncher())
+        {
+            ui::SettingRow(Tr("Updates"), Tr("RecompLauncher keeps Arkeyan Launcher and its games up to date."));
+            ui::EndSettings();
+            return;
+        }
         ui::SettingRow(Tr("Check at startup"), Tr("Looks for updates at each start."));
         bool automatic = ParseBool(SettingGet(m_config, "update", "auto_check", "1"));
         if (ui::Toggle("##autocheck", &automatic))

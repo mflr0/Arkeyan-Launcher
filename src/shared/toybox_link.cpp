@@ -137,6 +137,8 @@ namespace toyboxlink
         case Seat::Kind::Real:
             message.fields.insert(message.fields.end(),
                 { "real", std::to_string(seat.type), std::to_string(seat.variant), seat.known ? "1" : "0" });
+            if (!seat.serial.empty())
+                message.fields.push_back(seat.serial);
             break;
         }
         return message;
@@ -173,11 +175,13 @@ namespace toyboxlink
         {
             long long type = 0, variant = 0;
             seat.kind = Seat::Kind::Real;
-            if (f.size() != 5 || !ToInt(f[2], type) || !ToInt(f[3], variant) || type < 0 || type > 0xFFFF ||
-                variant < 0 || variant > 0xFFFF || !ToFlag(f[4], seat.known))
+            if ((f.size() != 5 && f.size() != 6) || !ToInt(f[2], type) || !ToInt(f[3], variant) || type < 0 ||
+                type > 0xFFFF || variant < 0 || variant > 0xFFFF || !ToFlag(f[4], seat.known))
                 return false;
             seat.type = uint16_t(type);
             seat.variant = uint16_t(variant);
+            if (f.size() == 6)
+                seat.serial = f[5];
             return true;
         }
         return false;

@@ -302,6 +302,9 @@ std::optional<InstallKit> FindInstallKit(
         // An AppImage's base path is its temporary mount: the kit sits beside the AppImage file itself.
         if (const char* image = SDL_getenv("APPIMAGE"); image != nullptr && *image != 0)
             folders.push_back(Path(image).parent_path());
+        // An AppImage RecompLauncher unpacked runs from <install>/usr/bin, with APPDIR the install folder holding the kit.
+        if (const char* appdir = SDL_getenv("APPDIR"); appdir != nullptr && *appdir != 0)
+            folders.push_back(Path(appdir));
         // A macOS app's base path is ArkeyanLauncher.app/Contents/Resources: the kit sits next to the app.
         std::filesystem::path bundle = folders[0].parent_path();
         if (bundle.filename().empty())
@@ -324,6 +327,9 @@ std::optional<InstallKit> FindInstallKit(
         return {};
     };
     std::optional<InstallKit> beside = nextToLauncher();
+    // RecompLauncher installs the kit with each release: it is never downloaded or replaced here.
+    if (beside && ManagedByRecompLauncher())
+        return chosen(beside);
     if (!beside || !best)
         return beside ? beside : best;
     bool downloadedWins = best->tag == releaseTag || IsNewer(best->tag, beside->release) || beside->release.empty() ||
@@ -416,8 +422,9 @@ std::string_view ActiveGame() { return g_activeGame; }
 
 std::filesystem::path ChosenGamesFolder(const LauncherConfig& config)
 {
-    if (!datadir::PortableRoot(datadir::ProgramFolder()).empty())
-        return {}; // a portable launcher keeps everything beside it
+    // A portable launcher keeps everything beside it; under RecompLauncher, everything stays in its {data}.
+    if (!datadir::PortableRoot(datadir::ProgramFolder()).empty() || ManagedByRecompLauncher())
+        return {};
     return Path(Setting(config, "launcher", "games"));
 }
 
@@ -687,9 +694,9 @@ bool GameInstaller::Start(const std::optional<InstallKit>& kit, const std::strin
 }
 
 bool GameInstaller::StartHdTextures(const std::optional<InstallKit>& kit, const std::string& iso,
-    const std::filesystem::path& logFolder, bool on, bool olderBuild)
+    const std::filesystem::path& logFolder, bool on, bool olderBuild, bool shared)
 {
-    return Launch(kit, iso, logFolder, on ? "auto" : "off", true, logFolder, olderBuild, false);
+    return Launch(kit, iso, logFolder, on ? "auto" : "off", true, logFolder, olderBuild, shared);
 }
 
 // `hdTextures`: the --hd-textures mode to pass, else none. `hdOnly`: that step alone, `out` being the game's data folder.

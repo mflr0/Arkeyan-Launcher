@@ -15,6 +15,9 @@
 namespace art
 {
     constexpr int LevelNamesVersion = 1;
+    // upgrades.json's "version": an older file is read again (2: the upgrades' pictures, "icon"; 3: SSA's, Giants' and
+    // Trap Team's too; 4: creation crystal upgrade names; 5: SuperChargers vehicles' level names; 6: their mods).
+    constexpr int UpgradesVersion = 6;
 
     // Runtime level id -> { language code: display name }. Reads only; unresolved names have no entry.
     collection::Json ReadLevelNamesFrom(const collection::Json& manifest, const Disc& disc);

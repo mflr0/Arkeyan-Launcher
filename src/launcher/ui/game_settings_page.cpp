@@ -1029,10 +1029,10 @@ namespace launcher_ui
         }
     }
 
-    // Tweaks (save time, gives nothing) apart from the cheats (change what the game gives or its rules).
+    // Mods (change how the game plays, give nothing) apart from the cheats (change what the game gives or its rules).
     void App::DrawGameExtras()
     {
-        ui::SectionHeader(Tr("Tweaks"), nullptr, false);
+        ui::SectionHeader(Tr("Mods"), nullptr, false);
         if (ui::BeginSettings("##qol"))
         {
             if (FourPlayersOffered(m_s->game.id))
@@ -1041,6 +1041,14 @@ namespace launcher_ui
                 bool four = ParseBool(SettingGet(m_config, m_s->game.id, "four_players", "0"));
                 if (ui::Toggle("##fourplayers", &four))
                     Set(m_s->game.id, "four_players", four ? "1" : "0");
+            }
+            // Gold, experience and food for every player, as the later games give them.
+            if (SharePickupsOffered(m_s->game.id))
+            {
+                ui::SettingRow(Tr("Shared pickups"), Tr("Gold, experience and food go to every player."));
+                bool share = ParseBool(SettingGet(m_config, m_s->game.id, "share_pickups", "1"));
+                if (ui::Toggle("##sharepickups", &share))
+                    Set(m_s->game.id, "share_pickups", share ? "1" : "0");
             }
             const std::string video = GameVideoSection(m_s->game.id);
             ui::SettingRow(Tr("Skip intro movies"), nullptr);
@@ -1123,15 +1131,6 @@ namespace launcher_ui
                 settings("##cheats", [&] { DrawCheatRows(offered); });
         }
 
-        // Gold, experience and food for every player, as the later games give them ([<game>] share_pickups).
-        if (SharePickupsOffered(m_s->game.id))
-            settings("##sharepickups", [&] {
-                ui::SettingRow(Tr("Shared pickups"), Tr("Gold, experience and food go to every player."));
-                bool value = ParseBool(SettingGet(m_config, m_s->game.id, "share_pickups", "1"));
-                if (ui::Toggle("##sharepickups", &value))
-                    Set(m_s->game.id, "share_pickups", value ? "1" : "0");
-            });
-
         {
             std::string state;
             switch (m_s->disc)
@@ -1178,9 +1177,12 @@ namespace launcher_ui
         settings("##manageactions", [&] {
 #if !defined(__ANDROID__)
             const bool disc = m_s->disc == DiscState::Ready;
-            ui::SettingRow(Tr("Desktop shortcut"), disc ? nullptr : Tr("Choose the disc image first."));
+            // RecompLauncher makes the shortcuts for the games it installs.
+            ui::SettingRow(Tr("Desktop shortcut"), ManagedByRecompLauncher() ? Tr("RecompLauncher makes the shortcuts.")
+                                                   : disc                    ? nullptr
+                                                                             : Tr("Choose the disc image first."));
             ui::ButtonOptions shortcut;
-            shortcut.disabled = !disc;
+            shortcut.disabled = !disc || ManagedByRecompLauncher();
             if (ui::Button(Tr("Create"), shortcut))
                 CreateShortcut();
 

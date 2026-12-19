@@ -106,6 +106,12 @@ namespace launcher_ui
         {
             if (KitInUseFirst() || KitChangingFirst())
                 return;
+            if (ManagedByRecompLauncher()) // its files come with RecompLauncher's install, never from here
+            {
+                Toast(Tr("Repair Arkeyan Launcher from RecompLauncher to get the game tools back."),
+                    ui::ToastKind::Error);
+                return;
+            }
             const InstallKit* kit = nullptr;
             for (const InstallKit& checked : m_checkedKits)
                 if (SameFolder(checked.builder.parent_path(), finding.folder))

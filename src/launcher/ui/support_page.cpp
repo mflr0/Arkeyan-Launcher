@@ -197,7 +197,9 @@ namespace launcher_ui
         options.disabled = runtime.empty();
         if (ui::Button(testing ? Tr("Testing...") : Tr("Test the portal"), options) && !testing)
         {
-            m_portalToys.Stop(); // the test opens the portal itself
+            m_portalToys.Stop("portal test"); // the test opens the portal itself
+            m_portalToysRestarts = 0;
+            m_portalToysGaveUp = false;
             m_probe.Start(runtime);
         }
     }

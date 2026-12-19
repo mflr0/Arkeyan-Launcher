@@ -145,6 +145,8 @@ Speed	Snelheid
 Spin	Draaien
 Teleport	Teleporteren
 Swap halves	Helften wisselen
+Original bottom	Originele onderkant
+The bottom that goes with this top	De onderkant die bij deze bovenkant hoort
 Take it off the seat first	Haal hem eerst van het portaal
 In use by {}	In gebruik door {}
 Untouched starter	Onaangeroerde startfiguur
@@ -1608,7 +1610,7 @@ game menu	spelmenu
 # Cheats (the Game tab)
 Cheats	Cheats
 Extras	Extra's
-Tweaks	Aanpassingen
+Mods	Mods
 No cheats for this game yet	Nog geen cheats voor deze game
 Infinite gold	Oneindig goud
 Invincible	Onkwetsbaar
@@ -1621,12 +1623,18 @@ Creation's name	Naam van de creatie
 Up to 31 letters, as the game writes it	Tot 31 letters, zoals het spel het schrijft
 Advanced	Geavanceerd
 Class	Klasse
+Sizes look different in each class	Maten zien er per klasse anders uit
 A real crystal keeps its element	Een echt kristal houdt zijn element
 Stats	Statistieken
 Elemental attack	Elementaanval
 Primary attack	Primaire aanval
 Specialist attack	Specialistaanval
-Upgrade {}	Verbetering {}
+Attack {}	Aanval {}
+Mastered	Onder de knie
+Performance mods	Prestatiemods
+Specialty mods	Speciale mods
+Horns	Toeters
+Unlocked	Ontgrendeld
 Put a figure on your portal	Zet een figuur op je portal
 It shows here, ready to edit	Hij verschijnt hier, klaar om te bewerken
 Can't read this figure	Dit figuur kan niet worden gelezen
@@ -1646,3 +1654,11 @@ Save writes to the toy too: keep it on the portal until it says Saved.	Opslaan s
 Check	Controleer
 {} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} is op het speelgoed en hier gespeeld sinds ze voor het laatst samen waren. Kies de voortgang van elke helft; de andere wordt eerst bewaard als back-up.
 Keep	Behouden
+
+# RecompLauncher (docs/recomplauncher.md): its setup step and the Updates row
+Arkeyan Launcher is open. Close it, then set up again.	Arkeyan Launcher is open. Sluit hem en stel het opnieuw in.
+The game tools beside Arkeyan Launcher can't build {}. Install Arkeyan Launcher again.	De speltools naast Arkeyan Launcher kunnen {} niet bouwen. Installeer Arkeyan Launcher opnieuw.
+RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher houdt Arkeyan Launcher en zijn games up-to-date.
+Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Herstel Arkeyan Launcher vanuit RecompLauncher om de speltools terug te krijgen.
+RecompLauncher makes the shortcuts.	RecompLauncher maakt de snelkoppelingen.
+The build downloads a compiler once. Tick "Download the compiler" and set up again.	De build downloadt één keer een compiler. Vink "Download the compiler" aan en stel het opnieuw in.

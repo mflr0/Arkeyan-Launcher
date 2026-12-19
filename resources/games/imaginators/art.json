@@ -93,7 +93,15 @@
               "4526": "archives/cyos_class_fist.pak", "4527": "archives/cyos_class_club.pak",
               "4528": "archives/cyos_class_doubler.pak", "4529": "archives/cyos_class_thrown.pak",
               "4530": "archives/cyos_class_blades.pak", "4531": "archives/cyos_class_bazooka.pak",
-              "4533": "archives/cyos_class_sword.pak", "4534": "archives/cyos_class_archer.pak" } },
+              "4533": "archives/cyos_class_sword.pak", "4534": "archives/cyos_class_archer.pak" },
+    "crystals": {
+      "classes": { "1": "archives/cyos_class_sword.pak", "2": "archives/cyos_class_archer.pak",
+                   "3": "archives/cyos_class_pistol.pak", "4": "archives/cyos_class_thrown.pak",
+                   "5": "archives/cyos_class_fist.pak", "6": "archives/cyos_class_club.pak",
+                   "7": "archives/cyos_class_mage.pak", "8": "archives/cyos_class_blades.pak",
+                   "9": "archives/cyos_class_doubler.pak", "10": "archives/cyos_class_bazooka.pak" },
+      "elements": "CYOS_ElementalPowersUpgrade_{element}_0{n}Upgrade.{element}_0{n}Upgrade",
+      "element_names": [ "Air", "Earth", "Fire", "Water", "Magic", "Tech", "Life", "Undead", "Light", "Dark" ] } },
   "icons": {
     "element_air": { "archive": "archives/juicedomain_permanent.pak", "entry": "MenuComponents!ElementIcon_Air`" },
     "element_earth": { "archive": "archives/juicedomain_permanent.pak", "entry": "MenuComponents!ElementIcon_Earth`" },

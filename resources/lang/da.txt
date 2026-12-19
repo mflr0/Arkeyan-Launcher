@@ -145,6 +145,8 @@ Speed	Fart
 Spin	Spin
 Teleport	Teleport
 Swap halves	Byt halvdele
+Original bottom	Original underdel
+The bottom that goes with this top	Underdelen, der hører til denne overdel
 Take it off the seat first	Tag den af portalen først
 In use by {}	Bruges af {}
 Untouched starter	Urørt startfigur
@@ -1608,7 +1610,7 @@ game menu	spilmenu
 # Cheats (the Game tab)
 Cheats	Snyd
 Extras	Ekstra
-Tweaks	Justeringer
+Mods	Mods
 No cheats for this game yet	Ingen snydekoder til dette spil endnu
 Infinite gold	Uendeligt guld
 Invincible	Usårlig
@@ -1621,12 +1623,18 @@ Creation's name	Skabelsens navn
 Up to 31 letters, as the game writes it	Op til 31 bogstaver, som spillet skriver det
 Advanced	Avanceret
 Class	Klasse
+Sizes look different in each class	Størrelser ser anderledes ud i hver klasse
 A real crystal keeps its element	Et ægte krystal beholder sit element
 Stats	Statistik
 Elemental attack	Elementangreb
 Primary attack	Primært angreb
 Specialist attack	Specialistangreb
-Upgrade {}	Opgradering {}
+Attack {}	Angreb {}
+Mastered	Mestret
+Performance mods	Ydelsesmods
+Specialty mods	Specialmods
+Horns	Horn
+Unlocked	Låst op
 Put a figure on your portal	Sæt en figur på din portal
 It shows here, ready to edit	Den vises her, klar til at redigere
 Can't read this figure	Figuren kan ikke læses
@@ -1646,3 +1654,11 @@ Save writes to the toy too: keep it on the portal until it says Saved.	Gem skriv
 Check	Tjek
 {} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	{} er blevet spillet på legetøjet og her, siden de sidst var sammen. Vælg hver halvdels fremskridt; det andet sikkerhedskopieres først.
 Keep	Behold
+
+# RecompLauncher (docs/recomplauncher.md): its setup step and the Updates row
+Arkeyan Launcher is open. Close it, then set up again.	Arkeyan Launcher er åben. Luk den, og konfigurér igen.
+The game tools beside Arkeyan Launcher can't build {}. Install Arkeyan Launcher again.	Spilværktøjerne ved siden af Arkeyan Launcher kan ikke bygge {}. Installér Arkeyan Launcher igen.
+RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher holder Arkeyan Launcher og dens spil opdateret.
+Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Reparér Arkeyan Launcher fra RecompLauncher for at få spilværktøjerne tilbage.
+RecompLauncher makes the shortcuts.	RecompLauncher laver genvejene.
+The build downloads a compiler once. Tick "Download the compiler" and set up again.	Bygningen henter en compiler én gang. Sæt flueben ved "Download the compiler", og konfigurér igen.

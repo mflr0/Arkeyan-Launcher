@@ -506,6 +506,8 @@ namespace launcher_ui
         // Game settings > Video > Use HD textures (docs/tools/hd_textures.md): the kit's texture step alone, and how the last one ended.
         GameInstaller hdJob;
         bool hdWatch = false; // hdJob was started and its end is not handled yet
+        bool hdWaiting =
+            false; // turned on while other builds hold every place (BuildMayStart): FinishHdTextures starts it
         bool hdOn = false; // it makes the pack (else it removes it)
         std::string hdMessage; // why the last one failed, in the launcher's language
         KitDownloader kitDownload; // the first step of an install when there is no kit yet
@@ -927,7 +929,7 @@ namespace launcher_ui
         // The same queue installs the games whose disc was given during the first launch (docs/install.md).
         void QueueInstall(const std::string& id);
         bool UpdatingAll() const { return !m_updateAll.queue.empty() || !m_updateAll.current.empty(); }
-        int BuildsRunning() const; // Arkeyan-Builder runs of every game (not the HD textures alone)
+        int BuildsRunning() const; // Arkeyan-Builder runs of every game, the HD textures alone included
         bool BuildsAllAtOnce() const; // Settings > General: no limit on builds at once
         struct InstallAction
         {
@@ -1072,6 +1074,7 @@ namespace launcher_ui
         std::string m_windowSizeShown;
         char m_windowSizeText[2][6] = {};
         bool m_autoPlay = false; // --play: start the game as soon as it is ready (a desktop shortcut)
+        bool m_quitAfterPlay = false; // --play from RecompLauncher: it counts the game as running until we quit
         bool m_startGames = false; // PLAY starts the game and the window stays (LauncherOptions)
         bool m_requests = false; // LauncherOptions::requests
         uint64_t m_requestAt = 0; // when the request file was last looked for
@@ -1113,7 +1116,10 @@ namespace launcher_ui
         // or the portal test opens the portal.
         portaltoys::Client m_portalToys;
         std::string m_portalToysRefused; // a runtime that ended without serving them (too old): not started again
-        void UpdatePortalToys();
+        uint64_t m_portalToysStartMs = 0, m_portalToysAfterMs = 0; // not started before After (a game just quit)
+        int m_portalToysRestarts = 0; // by the watchdog, since the last game or portal test
+        bool m_portalToysAnswered = false, m_portalToysGaveUp = false;
+        void UpdatePortalToys(uint64_t nowMs);
         bool m_reportOpen = false; // "Report a problem" shown (support_page.cpp)
         std::string m_reportText;
         std::string m_reportGame; // the game picked in the dialog

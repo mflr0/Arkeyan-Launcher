@@ -41,6 +41,13 @@ and words, a sheet with three main actions. The look is dorydev's: the colours, 
   from the player's disc when it is checked (`<data>/<Game>/upgrades.json`, part `art::Upgrades`), else a plain list
   ("Upgrade 1"...). Which game's texts: `UpgradeTextGame`, the one in the selector when it reads the figure, else the
   newest installed game that does. ArkeyanRuntime's `docs/runtime/host/figures.md` ("Upgrades") has the bit layout.
+  Every game also gives each upgrade the game's own picture (`Upgrade::icon`, read with the texts: part
+  `art::UpgradeIcons`, `<data>/<Game>/portraits/upgrades/`): Swap Force and later their previews (#756), SSA, Giants and
+  Trap Team their poses (#757). Which game's: the toys' picture rule
+  (`collection::UpgradePicturePaths`: the chosen game, the default, the original game, then the others; Eruptor shows
+  Swap Force's), looked up by `CollectionPage::UpgradePictures` every 2 s and when a picture choice changes. A creation
+  crystal's tiles (`DrawCrystalUpgrades`) show its class's and its element's pictures (`collection::CrystalUpgradeIcon`);
+  its class's localized mastered-upgrade names (`collection::CrystalUpgradeName`) are the tiles' hover text.
 - **Level names for presence.** The same disc check reads all six games' localized level names into
   `<data>/<Game>/levels.json` (`art::LevelNames`, included in `art::All`). The file maps complete runtime identifiers
   to names by text language and has its own reader version stamp. Unknown or empty names are omitted, preserving
@@ -89,7 +96,8 @@ A Swap Force swapper is two toys, a top and a bottom, each its own dump. The lib
   both changed, the button reads **Create swapper** and makes a new swapper, the old one whole; a swapper a half is taken
   from without getting one back keeps its other half on its own, said in a warning over the buttons. A half that has to be
   made is made then, and goes to the trash if the link is refused. A card on a seat can't be swapped ("Take it off the
-  seat first"). A half on its own opens with its matching half picked.
+  seat first"). A half on its own opens with its matching half picked. **Original bottom**, under the bottom's row, puts
+  back the bottom of the top's character by the same rule as a spin; greyed when it is already the one picked.
   Reset, Back up and the favorite act on the top. Edit has a **Top / Bottom** choice (#338): Top edits the name, level,
   gold, hat, hero points, nickname and the top's upgrades; Bottom only the bottom's upgrades (the top carries the rest; a
   half on its own that is a bottom shows only its upgrades too). Each half keeps its changes while switching, and Save
@@ -198,7 +206,10 @@ Save, writes to the collection's dump and then to the toy.
   and writes the blocks that changed, each read back. `src/launcher/portal_toys_client.{h,cpp}` starts it and reads its
   lines (`App::UpdatePortalToys`): only while a portal is detected, no game or online session runs and the portal test
   is not running, and it is stopped before a game starts. One that ends without serving is not started again until the
-  launcher restarts; the seats stay then. The screenshot and test scripts (`ARKEYAN_LAUNCHER_SHOTS`) never open a real
+  launcher restarts; the seats stay then. After a game quits it starts 1 s later. One whose portal sends no status
+  (`{"status":true}`) within 3 s is started again, at most 3 times until the next game or portal test
+  (`portaltoys::CheckStatus`); `launcher.log` gets its `portal toys:` lines (started, first status, restarting, stopped
+  and why). The screenshot and test scripts (`ARKEYAN_LAUNCHER_SHOTS`) never open a real
   portal, only the fake one (`ARKEYAN_PORTAL=fake-real`). A portal fix in the forge reaches the launcher by moving the
   `lib/forge` pin.
 - **Keep a copy of real toys on** (Settings > Controls > Portal of Power): the toy is synced with its copy
@@ -207,8 +218,8 @@ Save, writes to the collection's dump and then to the toy.
   closing it keeps the toy's; the side replaced is backed up first). Each block written is reported with
   `RealCopyWritten`, so one the toy did not confirm is sent again at the next placement.
 - **Off:** the toy's image goes to a scratch dump, `<launcher data>/portal-toys/slot-<n>.sky`, deleted when it is lifted
-  (`CollectionModel::portalToys`: `Find`'s, never the shelf's). Its sheet has Edit only (no Put on the portal, Favorite or
-  menu). Saving backs the dump up first, as every edit does.
+  (`CollectionModel::portalToys`: `Find`'s, never the shelf's). Its sheet has Edit, and Reset to new for a toy with
+  progress or a crystal (a made crystal is made again only from blank; its portrait goes with the reset), and no Put on the portal, Favorite or menu. Saving backs the dump up first, as every edit does.
 - **Save:** the sheet says "Save writes to the toy too: keep it on the portal until it says Saved." The toast says
   "Saving to the toy...", then "Saved to the toy", or "Saved here, but not to the toy: keep it on the portal, then save
   again" when a block was refused, never confirmed, or the toy was lifted. A toy lifted while its sheet is open closes the
@@ -300,8 +311,8 @@ Save, writes to the collection's dump and then to the toy.
   ("Skylanders · Series"; its name, type and variant ids in the tooltip), an Imaginators toy's **Signature** ("factory", or
   "none (a real game would refuse it)" for one made here; `SignatureLabel`), file and origin, backups ("3 · last: Today
   09:12"); then **Upgrades** (`DrawUpgradeList`, `SheetUpgrades`): one list per group under its title (the game's word
-  when the disc has one), each upgrade's name after a read-only box, checked when it is bought, and its description
-  under it, only the chosen path's once a path is chosen, no prices.
+  when the disc has one), each upgrade's picture when the disc has one (`DrawUpgradePicture`), its name after a read-only
+  box, checked when it is bought, and its description under it, only the chosen path's once a path is chosen, no prices.
   A swapper or a half on its own adds "Swap halves"; a figure held by a game, the Danger hold button "Mark as not in use".
 - **Edit** (a view of the same Modal, titled "Edit", Cancel and Save bottom right; B goes back to the sheet): one column of
   settings rows (`ui::BeginSettings`: label and hint left, the control right), the name in the lists ("Name in the lists"; empty: the toy's name) and, for a figure that keeps them, the level in
@@ -314,12 +325,18 @@ Save, writes to the collection's dump and then to the toy.
 - **A creation crystal** (#711, Imaginators): its Edit has two tabs, **Stats** and **Advanced** (`ui::Segmented`, as a
   swapper's Top / Bottom). Stats is a Skylander's Edit (`CollectionPage::DrawCrystalStats`): the name in the lists, the
   creation's name (31 letters, in capitals as the game writes them), the level (1 to 80, the game's table), experience,
-  gold, then the Upgrades list as a Skylander's (`DrawCrystalUpgrades`, the rows of `UpgradeRow`: its count, All and None,
-  one group per part of the class's tree, elemental attack, primary attack, specialist attack, Soul Gem:
-  `figures::CrystalUpgradeGroups`, each upgrade a checkbox with its price). Advanced has the class, the element (a crystal
+  gold, then the Upgrades (`DrawCrystalUpgrades`: its count, All and None, then elemental attack, primary attack,
+  specialist attack and Soul Gem, `figures::CrystalUpgradeGroups`). Each kind of attack shows its attacks by the disc's
+  names (`collection::CrystalAttackPart`, `PartName`): the tile picked is the creation's attack of that kind (the same
+  power as in Advanced, `collection::SetCrystalAttack`), and **Mastered** under the row buys its mastered upgrade
+  (`collection::SetCrystalMastered`). Each attack keeps its own mastered bit, at its place in the class's tree
+  (`collection::CrystalMasteredBit`: the specialist attacks are ordered their own way in each class); a mastered attack
+  not picked keeps its check mark. The specialist unlock (bit 10, no price or picture) is not shown: mastering a
+  specialist attack sets it, and nothing here clears it. Advanced has the class, the element (a crystal
   made here only: Save writes a new tag of that element, `collection::ReplaceDump`) and the 74 parts by the game's names:
   a list of the disc's names (`collection::PartName`) for a named part, a slider for a shape or a colour; the class has its
-  icons, and the powers are the class's own (`figures::CrystalParamValues`). Each tab opens at its top.
+  icons and the help line "Sizes look different in each class" (the game scales each class with its own animations,
+  so the same six size sliders give another shape), and the powers are the class's own (`figures::CrystalParamValues`). Each tab opens at its top.
   A blank crystal opens on Advanced ("Make its creation in Advanced first" on Stats); Save on the Advanced tab writes its
   first creation, else nothing. Save writes only when a crystal field changed (`collection::WriteCrystal`).
 - **A racing trophy's villains** (#256, SuperChargers' Sky, Land and Sea Trophies): the sheet's "Captured" row names the
@@ -368,10 +385,17 @@ Save, writes to the collection's dump and then to the toy.
   keep the round portraits. Shot `41-giants-variant-sheet` shows a Series 2 Eruptor.
 - **Chevrons** are drawn, never typed: a Button's `trailing` icon (`ui::Icon::ChevronDown` / `ChevronUp`: Details, Put on the
   portal, Manage, Filters) and the Selects' own.
-- **Upgrades in Edit** (2026-10-26; one list per group 2026-11-29): `DrawUpgradeEditor`: the toy's upgrades by name
-  (`collection::Upgrades`), the same groups, rules and words as the Toy Box (`collection::ToggleUpgrade`...): one list
-  per group under its title, each a box with its price beside it and its description under it, the other path greyed
-  (not in SuperChargers and Imaginators, which keep both), All / None; the Edit fields scroll above the Save row. The
+- **Upgrades in Edit**: `DrawUpgradeEditor` shows tiles grouped as a basic row, two path columns, Soul Gem and Wow Pow.
+  Each tile shows the upgrade's picture when available, name, price and bought state; its description appears on focus
+  or hover. The other path is dimmed where the game keeps only one, but can still be selected. Creation crystals group
+  their tiles by attack; a vehicle has two sliders, shield and weapon, each 0 to 5 (one bit a level), titled
+  and hinted with the level's text from SuperChargers' disc (each vehicle's archive in the manifest's `"archives"`),
+  then its Mods (`DrawVehicleMods`): four Performance, four Specialty and four Horns, with the disc's names (the
+  manifest's `"mods"`: the collectible trackers' titles) and pictures (each vehicle's `<archive>_blueprints` file). A
+  tile's click fits the mod, its Unlocked checkbox owns it (always on for the fitted one); All unlocks all twelve, None
+  keeps only the fitted ones (`figures::VehicleModsOwned`,
+  `VehicleModFitted`: 0x14, 0x4E-0x4F and the extra area's +0x03 and +0x06).
+  All / None and the editing rules remain the same as the Toy Box (`collection::ToggleUpgrade`); the Edit fields scroll above the Save row. The
   count ("3 of 8", `collection::MostUpgrades`) is out of what can be bought at once: one path's, both where the game keeps
   them. Without the disc's texts the plain list keeps the toy's layout: a Skylander's 4 basic, 3 per path and the Soul
   Gem; a swapper half's 3 basic, 2 per path and the Soul Gem (#338). Save

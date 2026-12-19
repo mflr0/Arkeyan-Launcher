@@ -3,7 +3,7 @@ project(ArkeyanLauncher LANGUAGES C CXX)
 if(WIN32)
     enable_language(RC) # the exe's icon, manifest and version (resources/windows/arkeyan-launcher.rc.in)
 endif()
-set(LAUNCHER_VERSION "0.10.0" CACHE STRING "Version shown in the app bundle")
+set(LAUNCHER_VERSION "0.10.1" CACHE STRING "Version shown in the app bundle")
 # SKYLAUNCHER_VERSION is the name before 0.6.0: still accepted.
 if(SKYLAUNCHER_VERSION)
     set(LAUNCHER_VERSION "${SKYLAUNCHER_VERSION}")
@@ -265,6 +265,7 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/save_transfer.cpp
     src/launcher/shortcut.cpp
     src/launcher/single_instance.cpp
+    src/launcher/prepare.cpp
     src/launcher/uninstall.cpp
     src/launcher/ui/uninstall_page.cpp
     src/launcher/ui/game_settings_page.cpp

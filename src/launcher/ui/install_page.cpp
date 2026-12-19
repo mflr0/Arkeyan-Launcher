@@ -184,6 +184,8 @@ namespace launcher_ui
 
     bool App::KitNeedsFetch(const GameSlot& slot) const
     {
+        if (ManagedByRecompLauncher()) // RecompLauncher installs the kit with the launcher: nothing is downloaded
+            return false;
         if (!slot.kit)
             return true;
         if (slot.kit->chosen)
@@ -369,7 +371,7 @@ namespace launcher_ui
     {
         int count = 0;
         for (const auto& slot : m_slots)
-            count += slot->installer.Running() ? 1 : 0;
+            count += (slot->installer.Running() ? 1 : 0) + (slot->hdJob.Running() ? 1 : 0);
         return count;
     }
 

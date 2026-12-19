@@ -146,6 +146,8 @@ Speed	Vauhti
 Spin	Pyörre
 Teleport	Teleportti
 Swap halves	Vaihda puoliskot
+Original bottom	Alkuperäinen alaosa
+The bottom that goes with this top	Tähän yläosaan kuuluva alaosa
 Take it off the seat first	Ota se ensin pois portaalilta
 In use by {}	Käytössä: {}
 Untouched starter	Koskematon aloitushahmo
@@ -1609,7 +1611,7 @@ game menu	pelivalikko
 # Cheats (the Game tab)
 Cheats	Huijaukset
 Extras	Lisät
-Tweaks	Säädöt
+Mods	Mods
 No cheats for this game yet	Tähän peliin ei ole vielä huijauksia
 Infinite gold	Loputon kulta
 Invincible	Haavoittumaton
@@ -1622,12 +1624,18 @@ Creation's name	Luomuksen nimi
 Up to 31 letters, as the game writes it	Enintään 31 kirjainta, kuten peli sen kirjoittaa
 Advanced	Lisäasetukset
 Class	Luokka
+Sizes look different in each class	Koot näyttävät erilaisilta joka luokassa
 A real crystal keeps its element	Oikea kristalli pitää elementtinsä
 Stats	Tilastot
 Elemental attack	Elementtihyökkäys
 Primary attack	Päähyökkäys
 Specialist attack	Erikoishyökkäys
-Upgrade {}	Päivitys {}
+Attack {}	Hyökkäys {}
+Mastered	Hallittu
+Performance mods	Suorituskykymodit
+Specialty mods	Erikoismodit
+Horns	Äänitorvet
+Unlocked	Avattu
 Put a figure on your portal	Aseta hahmo portaalillesi
 It shows here, ready to edit	Se näkyy tässä valmiina muokattavaksi
 Can't read this figure	Tätä hahmoa ei voi lukea
@@ -1647,3 +1655,11 @@ Save writes to the toy too: keep it on the portal until it says Saved.	Tallennus
 Check	Tarkista
 {} was played on the toy and here since they were last together. Choose each half's progress; the other one is backed up first.	Hahmoa {} on pelattu lelulla ja täällä sen jälkeen, kun ne olivat viimeksi yhdessä. Valitse kummankin puolikkaan edistyminen; toisesta tehdään ensin varmuuskopio.
 Keep	Säilytä
+
+# RecompLauncher (docs/recomplauncher.md): its setup step and the Updates row
+Arkeyan Launcher is open. Close it, then set up again.	Arkeyan Launcher on auki. Sulje se ja tee asennus uudelleen.
+The game tools beside Arkeyan Launcher can't build {}. Install Arkeyan Launcher again.	Arkeyan Launcherin vieressä olevat pelityökalut eivät voi rakentaa peliä {}. Asenna Arkeyan Launcher uudelleen.
+RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher pitää Arkeyan Launcherin ja sen pelit ajan tasalla.
+Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Korjaa Arkeyan Launcher RecompLauncherista saadaksesi pelityökalut takaisin.
+RecompLauncher makes the shortcuts.	RecompLauncher tekee pikakuvakkeet.
+The build downloads a compiler once. Tick "Download the compiler" and set up again.	Rakennus lataa kääntäjän kerran. Valitse "Download the compiler" ja tee asennus uudelleen.
