@@ -2841,7 +2841,7 @@ static void PrepareChecks(const std::filesystem::path& scratch, const std::strin
 
     InstallKit kit;
     kit.version = "build-2";
-    InstalledGame built{ "/games/SSA/SSARecomp", "build-1", "0.9.0" };
+    InstalledGame built{ "/games/SSA/Arkeyan", "build-1", "0.9.0" };
     EXPECT(!PrepareAlreadyBuilt(built, kit, "ssa")); // a kit with no game versions: another kit is another build
     kit.gameVersions["ssa"] = "0.9.0";
     EXPECT(PrepareAlreadyBuilt(built, kit, "ssa")); // the same game version, from a newer kit
