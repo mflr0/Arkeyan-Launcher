@@ -116,6 +116,8 @@ Shared pickups	Jaettu saalis
 Gold, experience and food go to every player.	Kulta, kokemus ja ruoka menevät kaikille pelaajille.
 Players 3 and 4	Pelaajat 3 ja 4
 Two more players, each with their own controller.	Kaksi pelaajaa lisää, kullakin oma ohjain.
+HUD position	HUD:n sijainti
+Moves the players' panels toward the corners of the screen.	Siirtää pelaajien paneelit kohti ruudun kulmia.
 Blank figures from old versions. Tidy trashes them.	Vanhojen versioiden tyhjiä hahmoja. Siivous siirtää ne roskakoriin.
 Bottom file	Alaosan tiedosto
 Brake / Reverse (vehicle)	Jarruta / Peruuta (ajoneuvo)

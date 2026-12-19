@@ -113,6 +113,8 @@ Shared pickups	Geteilte Beute
 Gold, experience and food go to every player.	Gold, Erfahrung und Essen gehen an alle Spieler.
 Players 3 and 4	Spieler 3 und 4
 Two more players, each with their own controller.	Zwei weitere Spieler, jeder mit eigenem Controller.
+HUD position	HUD-Position
+Moves the players' panels toward the corners of the screen.	Rückt die Spielerfelder in die Ecken des Bildschirms.
 Blank figures from old versions. Tidy trashes them.	Leere Figuren aus alten Versionen. „Aufräumen“ wirft sie in den Papierkorb.
 Bottom file	Unterteil-Datei
 Brake / Reverse (vehicle)	Bremsen / Rückwärts (Fahrzeug)

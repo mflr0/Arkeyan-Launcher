@@ -115,6 +115,8 @@ Shared pickups	Itens partilhados
 Gold, experience and food go to every player.	O ouro, a experiência e a comida vão para todos os jogadores.
 Players 3 and 4	Jogadores 3 e 4
 Two more players, each with their own controller.	Mais dois jogadores, cada um com o seu próprio comando.
+HUD position	Posição do HUD
+Moves the players' panels toward the corners of the screen.	Aproxima os painéis dos jogadores dos cantos do ecrã.
 Blank figures from old versions. Tidy trashes them.	Figuras em branco de versões antigas. Arrumar envia-as para o lixo.
 Bottom file	Ficheiro inferior
 Brake / Reverse (vehicle)	Travar / Marcha atrás (veículo)

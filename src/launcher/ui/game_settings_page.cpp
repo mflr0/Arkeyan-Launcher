@@ -22,6 +22,27 @@ namespace launcher_ui
 {
     namespace
     {
+        // "HUD position"'s picture: a 16:9 frame and the four players' panels, from their own place (0) to the corners
+        // (100). The panels' sizes and margins are the game's, as shares of its 16:9 frame.
+        void DrawHudEdgePreview(int edge)
+        {
+            constexpr float Width = 112, Height = 63, PanelW = 0.23f, PanelH = 0.21f, MarginX = 0.11f, MarginY = 0.09f;
+            ui::SettingControl(Width);
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            ImGui::Dummy(ImVec2(Width, Height));
+            ImDrawList* draw = ImGui::GetWindowDrawList();
+            draw->AddRect(
+                at, ImVec2(at.x + Width, at.y + Height), ui::Col(ui::color::InkSoft), 2.0f, ImDrawFlags_None, 1.0f);
+            const float keep = 1 - float(edge) / 100, mx = MarginX * Width * keep, my = MarginY * Height * keep;
+            const float pw = PanelW * Width, ph = PanelH * Height;
+            for (int panel = 0; panel < 4; panel++)
+            {
+                const float x = panel % 2 == 0 ? at.x + mx : at.x + Width - mx - pw;
+                const float y = panel < 2 ? at.y + Height - my - ph : at.y + my;
+                draw->AddRectFilled(ImVec2(x, y), ImVec2(x + pw, y + ph), ui::Col(ui::color::AccentFill), 1.5f);
+            }
+        }
+
         namespace strings
         {
             constexpr const char* GameText = N_("Game text");
@@ -1041,6 +1062,14 @@ namespace launcher_ui
                 bool four = ParseBool(SettingGet(m_config, m_s->game.id, "four_players", "0"));
                 if (ui::Toggle("##fourplayers", &four))
                     Set(m_s->game.id, "four_players", four ? "1" : "0");
+            }
+            if (HudEdgeOffered(m_s->game.id))
+            {
+                ui::SettingRow(Tr("HUD position"), Tr("Moves the players' panels toward the corners of the screen."));
+                int edge = std::clamp(int(SettingInt(m_config, m_s->game.id, "hud_edge", 0)), 0, 100);
+                if (ui::Slider("##hudedge", &edge, 0, 100, { .step = 10 }))
+                    Set(m_s->game.id, "hud_edge", std::to_string(edge));
+                DrawHudEdgePreview(edge);
             }
             // Gold, experience and food for every player, as the later games give them.
             if (SharePickupsOffered(m_s->game.id))

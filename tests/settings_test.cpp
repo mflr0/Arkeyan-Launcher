@@ -477,6 +477,9 @@ namespace
         SETTINGS_EXPECT(FourPlayersOffered("ssa"));
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!FourPlayersOffered(id));
+        SETTINGS_EXPECT(HudEdgeOffered("ssa"));
+        for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
+            SETTINGS_EXPECT(!HudEdgeOffered(id));
 
         // Through the settings file, sections with a dot included.
         fs::path scratch = root / "video.ini";
