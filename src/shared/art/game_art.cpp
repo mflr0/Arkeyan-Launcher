@@ -1005,12 +1005,13 @@ namespace art
                     std::vector<uint8_t> unpacked;
                     // A character stream nests its records: found by their package, as a level's.
                     if (lux::UnpackStream(ReadAll(disc, path), unpacked))
-                        lux::ForEachPackage(unpacked, [&](const lux::Package& package) {
-                            Image image;
-                            if (materials.contains(Lower(package.name)) &&
-                                DecodeTexture(package.data, package.size, package.texture, image))
-                                SavePng(image, folder / (file + "." + Lower(package.name) + ".png"));
-                        });
+                        lux::ForEachPackage(
+                            unpacked, [&, &file = file, &materials = materials](const lux::Package& package) {
+                                Image image;
+                                if (materials.contains(Lower(package.name)) &&
+                                    DecodeTexture(package.data, package.size, package.texture, image))
+                                    SavePng(image, folder / (file + "." + Lower(package.name) + ".png"));
+                            });
                     continue;
                 }
                 if (!manifest["reader"].IsString())
