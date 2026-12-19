@@ -181,7 +181,6 @@ namespace online
         }
 
         Set(launch, "ARKEYAN_SAVE_DIR", datadir::Text(saves));
-        Set(launch, "ARKEYAN_PORTAL", "emulated");
         std::erase_if(launch.variables, [](const auto& entry) { return entry.first == "ARKEYAN_PORTAL_PLACE"; });
         auto player = [&](const std::string& prefix, const Player& who, const char* picture) {
             Set(launch, prefix + "_NAME", who.pseudo);

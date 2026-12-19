@@ -1175,11 +1175,14 @@ namespace
         plan.localFigureFiles = { datadir::Text(collectionDir / "Spyro.sky") };
         plan.crossPlatform = true;
         GameLaunch launch;
-        launch.variables = { { "ARKEYAN_SAVE_DIR", "/elsewhere" }, { "ARKEYAN_PORTAL_PLACE", "x" },
-            { "ARKEYAN_VOICE_LANGUAGE", "de" }, { "ARKEYAN_NETPLAY_CROSS_PLATFORM", "0" } };
+        launch.variables = { { "ARKEYAN_SAVE_DIR", "/elsewhere" }, { "ARKEYAN_PORTAL", "hid" },
+            { "ARKEYAN_PORTAL_PLACE", "x" }, { "ARKEYAN_VOICE_LANGUAGE", "de" },
+            { "ARKEYAN_NETPLAY_CROSS_PLATFORM", "0" } };
         std::string error;
         ONLINE_EXPECT(PrepareSession(*game, plan, root, launch, error));
         ONLINE_EXPECT(Variable(launch, "ARKEYAN_SAVE_DIR") == datadir::Text(root / "saves"));
+        // The player's own choice: the game reads a real portal beside the session's emulated one.
+        ONLINE_EXPECT(Variable(launch, "ARKEYAN_PORTAL") == "hid");
         ONLINE_EXPECT(Variable(launch, "ARKEYAN_PORTAL_PLACE") == "<unset>" &&
                       Variable(launch, "ARKEYAN_VOICE_LANGUAGE") == "<unset>");
         ONLINE_EXPECT(Variable(launch, "ARKEYAN_PLAYER_NAME") == "Host" &&

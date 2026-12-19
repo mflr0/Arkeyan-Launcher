@@ -141,7 +141,7 @@ launch may replace a session pending recovery. A game's session save marker is c
 | Variable | What the game receives |
 |---|---|
 | `ARKEYAN_SAVE_DIR` | Session's saves folder |
-| `ARKEYAN_PORTAL` | `emulated`; the previous `ARKEYAN_PORTAL_PLACE` is removed |
+| `ARKEYAN_PORTAL` | This player's own portal choice, as offline: their real toys play on their seats; `ARKEYAN_PORTAL_PLACE` is removed |
 | `ARKEYAN_PLAYER_NAME`, `ARKEYAN_PLAYER_XUID`, `ARKEYAN_PLAYER_PICTURE` | Host's identity and session picture |
 | `ARKEYAN_PLAYER2_NAME`, `ARKEYAN_PLAYER2_XUID`, `ARKEYAN_PLAYER2_PICTURE` | Guest's identity and session picture |
 | `ARKEYAN_NETPLAY_FPS` | Host's frame rate |
