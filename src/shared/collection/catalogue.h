@@ -104,7 +104,7 @@ namespace collection
     // A place on the portal as the game's menus show it (docs/runtime/host/toybox_ux.md section 4): Player 1, Magic item...
     struct Seat
     {
-        std::string id; // "p1", "p2", "item", "adventure", "trap", "vehicle1"
+        std::string id; // "p1", "p2", "partner" (player 1's second Skylander), "item", "adventure", "trap", "vehicle1"
         int player = 0; // 1, 2 for a player's seats; 0 for shared ones
         std::vector<Category> accepts; // the toy families that go there
 

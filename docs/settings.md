@@ -353,7 +353,8 @@ With `<game>` = `battlegrounds` or `lostislands`: `[<game>] iso=` remembers the 
 file passed as `ARKEYAN_SETTINGS`: `[<game>.video] fullscreen` (F11 or Alt+Enter changes it for the run),
 `[lostislands.video] fps_limit` (`30`, the default, or `60`; Battlegrounds has no such row),
 `[<game>.audio] volume` and `[<game>] language` (`en`, `fr`, `de`, `es`, `it`).
-Saves live in the game's folder, `saves/device/`. See [install.md](install.md#battlegrounds-and-lost-islands-android).
+Saves live in the game's folder, `saves/device/`. Battlegrounds reads figures, from a real portal or the virtual one
+(`saves/portal.txt`). See [install.md](install.md#battlegrounds-and-lost-islands-android).
 
 ## SuperChargers Racing (Wii)
 

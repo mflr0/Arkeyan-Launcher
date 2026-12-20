@@ -167,6 +167,8 @@ namespace launcher_ui
     {
         if (seat.id.size() == 2 && seat.id[0] == 'p')
             return Tf("P{}", seat.id.substr(1));
+        if (seat.id == "partner")
+            return Tf("P{}", "1");
         if (seat.id == "item")
             return Tr("Item");
         if (seat.id == "adventure")
@@ -912,6 +914,8 @@ namespace launcher_ui
         const std::string& id = game->seats[seat].id;
         if (id == "p1" || id == "p2")
             return Tf("Player {}", id.substr(1));
+        if (id == "partner")
+            return Tr("2nd Skylander");
         if (id == "item")
         {
             // Giants has one seat for a magic item or an adventure pack.

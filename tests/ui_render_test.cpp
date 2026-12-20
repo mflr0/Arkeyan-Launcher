@@ -171,8 +171,9 @@ int UiRenderChecks(const std::filesystem::path& scratch)
                     expect(
                         ImGui::CalcTextSize(label.c_str()).x <= room, "the full translated requirement fits the card");
                 }
-                // A game that only reads other games' toys (SuperChargers Racing) has none of its own.
-                expect(found || !game.acceptsGames.empty(), "each catalogue game has figures checked");
+                // A game that only reads other games' toys (SuperChargers Racing, Battlegrounds) has none of its own.
+                expect(found || !game.acceptsGames.empty() || !game.accepts.empty(),
+                    "each catalogue game has figures checked");
             }
             ui::PopText();
         }

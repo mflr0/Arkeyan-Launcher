@@ -550,6 +550,7 @@ Low	Matala
 Made for 30 FPS; 60 is experimental.	Tehty 30 FPS:lle; 60 on kokeellinen.
 Magic	Taikuus
 Magic Items	Taikaesineet
+2nd Skylander	2. Skylander
 Magic item	Esine
 Making the HD textures	Tehdään HD-tekstuureja
 Making the HD textures. You can keep using the launcher; the game waits.	Tehdään HD-tekstuureja. Voit jatkaa käynnistimen käyttöä; peli odottaa.
