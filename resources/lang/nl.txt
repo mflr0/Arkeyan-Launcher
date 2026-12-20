@@ -1662,3 +1662,41 @@ RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher h
 Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Herstel Arkeyan Launcher vanuit RecompLauncher om de speltools terug te krijgen.
 RecompLauncher makes the shortcuts.	RecompLauncher maakt de snelkoppelingen.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	De build downloadt één keer een compiler. Vink "Download the compiler" aan en stel het opnieuw in.
+
+# A phone game, given as a file (.xapk)
+Android game (.xapk, .apk)	Android-spel (.xapk, .apk)
+Built from this file.	Gebouwd met dit bestand.
+Can't read the file	Kan het bestand niet lezen
+Can't read the file. Check that it's on this device.	Kan het bestand niet lezen. Controleer of het op dit apparaat staat.
+Change file...	Ander bestand...
+Checking the file	Het bestand controleren
+Checking your file	Je bestand controleren
+Choose file	Kies bestand
+Choose the game's .xapk or .apk.	Kies de .xapk of .apk van het spel.
+Choose the game's file first	Kies eerst het bestand van het spel
+Choose the game's file first.	Kies eerst het bestand van het spel.
+Choose your .xapk. It stays on this device.	Kies je .xapk. Het blijft op dit apparaat.
+Choose your file	Kies je bestand
+Choose your {} file	Kies je bestand van {}
+Copy or download the file again, then choose it.	Kopieer of download het bestand opnieuw en kies het dan.
+F11 in the game too.	Ook met F11 in het spel.
+File checked	Bestand gecontroleerd
+File damaged	Bestand beschadigd
+File not found	Bestand niet gevonden
+Game file	Spelbestand
+Needs your file	Heeft je bestand nodig
+Not a game file	Geen spelbestand
+Or drop your .xapk on this window. It stays on this device.	Of sleep je .xapk naar dit venster. Het blijft op dit apparaat.
+Reading the file	Het bestand lezen
+The file isn't there. Choose it again.	Het bestand is er niet meer. Kies het opnieuw.
+The file of {} is damaged	Het bestand van {} is beschadigd
+The game's data is missing. Put {} beside this file, or choose the .xapk.	De gegevens van het spel ontbreken. Zet {} naast dit bestand of kies de .xapk.
+The original version {}, complete.	De originele versie {}, compleet.
+This file is damaged.	Dit bestand is beschadigd.
+This file is incomplete. Copy or download it again.	Dit bestand is niet compleet. Kopieer of download het opnieuw.
+This file is {}, not {}.	Dit bestand is {}, niet {}.
+This isn't a Skylanders game the launcher knows.	Dit is geen Skylanders-spel dat de launcher kent.
+This isn't the original version {} of {}: another version, or a modified one.	Dit is niet de originele versie {} van {}: het is een andere of een aangepaste versie.
+With the mouse, as with a finger	Met de muis, zoals met een vinger
+Wrong file	Verkeerd bestand
+Your own copy, as an .xapk	Je eigen kopie, als .xapk

@@ -976,7 +976,7 @@ namespace launcher_ui
         }
         else if (failed)
         {
-            const std::string headline = InstallFailureHeadline(list, progress);
+            const std::string headline = InstallFailureHeadline(list, progress, m_s->game.id);
             ui::Text(ui::TextStyle::Label, headline.c_str(), ui::color::Ink, 0, true);
             if (MissingMetalToolchain(progress))
             {

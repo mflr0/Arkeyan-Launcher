@@ -432,7 +432,7 @@ bool IsDiscImage(const fs::path& path, const std::vector<fs::path>& images)
     std::string extension = datadir::Text(path.extension());
     for (char& c : extension)
         c = char(std::tolower(static_cast<unsigned char>(c)));
-    if (extension == ".iso" || extension == ".xiso" || extension == ".rvz")
+    if (extension == ".iso" || extension == ".xiso" || extension == ".rvz" || extension == ".xapk")
         return true;
     std::error_code error;
     for (const fs::path& image : images)

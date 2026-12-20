@@ -316,7 +316,9 @@ namespace launcher_ui
         if (!SaveConfig())
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
         if (DiscDamaged(*m_s))
-            Toast(Tf("The disc image of {} is damaged", m_s->game.name), ui::ToastKind::Error);
+            Toast(m_s->game.platform == GamePlatform::Android ? Tf("The file of {} is damaged", m_s->game.name)
+                                                              : Tf("The disc image of {} is damaged", m_s->game.name),
+                ui::ToastKind::Error);
         if (m_s->installAfterCheck)
             ContinueAfterCheck();
     }
@@ -327,7 +329,8 @@ namespace launcher_ui
         m_s->checkStep.endedAt = SDL_GetTicks();
         if (DiscDamaged(*m_s))
         {
-            m_s->checkError = Tr("Copy the disc again, then choose the new image.");
+            m_s->checkError = SourceText(m_s->game, N_("Copy the disc again, then choose the new image."),
+                N_("Copy or download the file again, then choose it."));
             return; // the card shows the failure
         }
         ContinueInstall();
@@ -356,7 +359,8 @@ namespace launcher_ui
             ui::StatusPill(ui::Status::Error, Tr("Damaged copy"));
         std::string text = disccheck::ResultText(result);
         if (disccheck::Damaged(result.verdict))
-            text += std::string(" ") + Tr("Copy the disc again, then choose the new image.");
+            text += std::string(" ") + SourceText(m_s->game, N_("Copy the disc again, then choose the new image."),
+                                           N_("Copy or download the file again, then choose it."));
         ui::Text(ui::TextStyle::Body, text.c_str(), ui::color::InkSoft);
     }
 
@@ -364,7 +368,7 @@ namespace launcher_ui
     // (issue #64). Not when this disc matches a good copy.
     void App::OfferDiscCheck(const GameInfo& game)
     {
-        if (game.platform == GamePlatform::Wii)
+        if (game.platform != GamePlatform::Xbox360)
             return;
         const GameLog log = LastGameLog();
         if (log.file.empty() || log.game != game.id)

@@ -1,4 +1,5 @@
 #include "launcher/game_names.h"
+#include "launcher/i18n.h"
 #include "launcher/launcher.h"
 
 // Hashes identify the player's own default.xex, its loaded image (decrypted, decompressed) and its files (contentSha256);
@@ -65,6 +66,12 @@ namespace
             "4f793c38af18299cc2dd71a062dcd5ab5e9c4fb8b42769b791bd947a32859d02" },
     };
 
+    // SHA-256 of the two files of the player's own copy.
+    const AndroidRelease BattlegroundsRelease = { "1.3.3", "com.activision.skylanders.battlegrounds",
+        "2df49d6056957f7d5c46219f0321045f81b3bc597bf19b3682566d7c98610a5d",
+        "main.29.com.activision.skylanders.battlegrounds.obb",
+        "61546c15ef97d9e2118c64315c7faac0b56a35d643e9c99a2386d34e71d85960" };
+
     // `runtime` is the executable the player kit builds for the game (its config/<id>/game.txt).
     const GameInfo Games[] = {
         { "ssa", GameName("ssa"), SpyrosAdventureReleases, "Skylanders Spyro's Adventure", "SSARecomp" },
@@ -74,6 +81,8 @@ namespace
         { "superchargers", GameName("superchargers"), SuperChargersReleases, "Skylanders SuperChargers" },
         { "racing", GameName("racing"), {}, "Skylanders SuperChargers Racing", nullptr, GamePlatform::Wii, "SKNP52" },
         { "imaginators", GameName("imaginators"), ImaginatorsReleases, "Skylanders Imaginators" },
+        { "battlegrounds", GameName("battlegrounds"), {}, "Skylanders Battlegrounds", nullptr, GamePlatform::Android,
+            nullptr, &BattlegroundsRelease },
     };
 }
 
@@ -90,8 +99,19 @@ const GameInfo* FindGame(std::string_view id)
     return nullptr;
 }
 
+const char* SourceText(const GameInfo& game, const char* disc, const char* file)
+{
+    return Tr(game.platform == GamePlatform::Android ? file : disc);
+}
+
 const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& config)
 {
     (void)config; // every game in the table is shown; an old [launcher] experimental_superchargers line is ignored
-    return FindGame(id);
+    const GameInfo* game = FindGame(id);
+#if defined(__ANDROID__)
+    // The Android kit builds no phone game yet: the catalogue lists them as coming later.
+    if (game != nullptr && game->platform == GamePlatform::Android)
+        return nullptr;
+#endif
+    return game;
 }

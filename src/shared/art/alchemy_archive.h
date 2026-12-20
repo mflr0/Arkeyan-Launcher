@@ -50,6 +50,8 @@ namespace art::alchemy
         // The entry's bytes: stored, or chunked LZMA/DEFLATE (0x8000 bytes of output per chunk). `size` limits how many are
         // decoded (0: all). Empty if a chunk is corrupt.
         std::vector<uint8_t> Read(size_t index, size_t size = 0) const;
+        // Where an entry stored as it is starts in the archive (an archive inside the archive); nullopt: compressed.
+        std::optional<uint64_t> StoredAt(size_t index) const;
         // The first entry whose name contains `part` (any case), if any.
         std::optional<size_t> Find(const std::string& part) const;
 
@@ -67,7 +69,7 @@ namespace art::alchemy
         std::vector<Entry> m_entries;
     };
 
-    // An IGZ file (big-endian, a version IgzVersions() lists), parsed far enough to list and decode its pictures
+    // An IGZ file (big-endian, or Battlegrounds' little-endian; a version IgzVersions() lists), parsed far enough to list and decode its pictures
     // (igImage2 objects).
     class IgzFile
     {
@@ -99,7 +101,7 @@ namespace art::alchemy
         std::vector<uint64_t> ObjectOffsets() const;
         // The class name of the object at a file offset ("ScriptSet", "StringInfo"...); empty if unknown.
         std::string TypeName(uint64_t object) const;
-        // Word `index` (big-endian u32) of the object at a file offset.
+        // Word `index` (a u32 in the file's byte order) of the object at a file offset.
         uint32_t Word(uint64_t object, int index) const { return Be32(object + 4 * uint64_t(index)); }
         uint32_t Be32(uint64_t at) const;
         // A serialized pointer to a file offset; nullopt when it points nowhere.
@@ -119,6 +121,7 @@ namespace art::alchemy
         };
         const Fixup* FindFixup(uint32_t type) const;
 
+        bool m_littleEndian = false;
         size_t m_layout = 0; // the version's row in the .cpp's table
         std::vector<uint8_t> m_bytes;
         std::vector<uint64_t> m_pools; // file offsets of sections 1.. (a pointer's pool n is section n + 1)

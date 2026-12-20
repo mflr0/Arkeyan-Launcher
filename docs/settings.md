@@ -347,6 +347,13 @@ to `[<game>.video] gpu_backend` (`d3d12`, `vulkan`). The game starts that one fi
 Video tab: on Windows it writes `vulkan` through the row and checks the file; elsewhere the row is hidden and nothing is
 written. The page is captured as `shots/gpu-backend-<game>.png`.
 
+## Battlegrounds (Android)
+
+`[battlegrounds] iso=` remembers the original `.xapk` or `.apk`. The game starts without arguments and reads from the settings
+file passed as `ARKEYAN_SETTINGS`: `[battlegrounds.video] fullscreen` (F11 or Alt+Enter changes it for the run),
+`[battlegrounds.audio] volume` and `[battlegrounds] language` (`en`, `fr`, `de`, `es`, `it`).
+Saves live in `Battlegrounds/saves/device/`. See [install.md](install.md#battlegrounds-android).
+
 ## SuperChargers Racing (Wii)
 
 `[racing] iso=` remembers the original `.rvz` image. Racing's app starts without arguments and reads that section from

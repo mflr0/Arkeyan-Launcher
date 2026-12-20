@@ -1,3 +1,4 @@
+#include "launcher/android_package.h"
 #include "launcher/launcher.h"
 #include "launcher/atomic_file.h"
 #include "launcher/env.h"
@@ -225,18 +226,24 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
             progress(fraction, step);
     };
 
-    report(0.03f, Tr("Looking for the disc image"));
+    const bool phone = game.platform == GamePlatform::Android;
+    report(0.03f, phone ? Tr("Checking the file") : Tr("Looking for the disc image"));
     SDL_PathInfo info;
     if (!SDL_GetPathInfo(path.c_str(), &info))
-        return { NotFound, Tr("The disc image isn't there. Choose it again.") };
+        return { NotFound,
+            phone ? Tr("The file isn't there. Choose it again.") : Tr("The disc image isn't there. Choose it again.") };
     // A folder is only the copy of the game data (shared/collection/game_data.h); the disc reader reads it like an image.
     const bool copy = info.type == SDL_PATHTYPE_DIRECTORY;
-    if (copy && (game.platform == GamePlatform::Wii ||
+    if (copy && (game.platform != GamePlatform::Xbox360 ||
                     !std::filesystem::exists(datadir::FromText(path) / gamedata::ManifestName)))
-        return { Folder, game.platform == GamePlatform::Wii ? Tr("Choose a Wii disc image (.rvz).")
-                                                            : Tr("That's a folder: choose the disc image (.iso).") };
+        return { Folder, phone                                ? Tr("Choose the game's .xapk or .apk.")
+                         : game.platform == GamePlatform::Wii ? Tr("Choose a Wii disc image (.rvz).")
+                                                              : Tr("That's a folder: choose the disc image (.iso).") };
+    if (!copy && androidpackage::IsPackageName(path))
+        return androidpackage::Check(path, game, progress);
 
-    report(0.10f, Tr("Opening the disc image"));
+    if (!phone)
+        report(0.10f, Tr("Opening the disc image"));
     if (!copy)
     {
         SDL_IOStream* file = SDL_IOFromFile(path.c_str(), "rb");
@@ -271,10 +278,12 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
         }
     }
 
-    report(0.25f, Tr("Reading the Xbox 360 disc layout"));
+    if (!phone)
+        report(0.25f, Tr("Reading the Xbox 360 disc layout"));
     DiscFileSystem disc;
     if (!disc.Open(path.c_str()))
-        return { NotXboxDisc, game.platform == GamePlatform::Wii
+        return { NotXboxDisc, phone ? Tr("Choose the game's .xapk or .apk.")
+                              : game.platform == GamePlatform::Wii
                                   ? Tr("Choose a Wii disc image (.rvz).")
                                   : Tr("Not an Xbox 360 disc image, or the file is incomplete.") };
 
@@ -419,12 +428,13 @@ std::vector<FoundDisc> FindDiscs(const std::string& folder)
         std::string extension = datadir::Text(entry.path().extension());
         std::transform(extension.begin(), extension.end(), extension.begin(),
             [](unsigned char c) { return char(std::tolower(c)); });
-        if ((extension == ".iso" || extension == ".rvz") && !entry.is_symlink(error) && entry.is_regular_file(error))
+        if ((extension == ".iso" || extension == ".rvz" || androidpackage::IsPackageName(extension)) &&
+            !entry.is_symlink(error) && entry.is_regular_file(error))
             images.push_back(entry.path());
     }
     std::sort(images.begin(), images.end());
     std::vector<FoundDisc> found;
-    // Checked as the Wii game: an Xbox 360 disc then always names its game (WrongGame), whatever its edition or state.
+    // Checked as the Wii game: another game's file then always names it (WrongGame), whatever its edition or state.
     const auto wii = std::find_if(
         g_games.begin(), g_games.end(), [](const GameInfo& game) { return game.platform == GamePlatform::Wii; });
     if (wii == g_games.end())
@@ -525,7 +535,8 @@ const char* LauncherUsage()
     return "Arkeyan Launcher [--game <id>] [--play]\n\n"
            "  --game <id>  open on that game's page: ssa (Spyro's Adventure), giants (Giants), swapforce (Swap Force), "
            "trapteam (Trap Team),\n"
-           "               superchargers (SuperChargers), racing (SuperChargers Racing) or imaginators (Imaginators)\n"
+           "               superchargers (SuperChargers), racing (SuperChargers Racing), imaginators (Imaginators) or "
+           "battlegrounds (Battlegrounds)\n"
            "  --play       start the game as soon as its disc is checked (what a desktop shortcut runs)\n"
            "  --toybox <id> the Toy Box window of that game while it runs (the launcher opens it)\n"
            "  --prepare --disc-<id>=<disc>  build those games from their discs with no window, then exit "
@@ -809,6 +820,8 @@ art::DiscLanguages StoredDiscLanguages(const LauncherConfig& config, std::string
     art::DiscLanguages languages;
     if (game == "racing") // the languages of its disc a Wii console has: the game starts in the console's
         languages.text = { "en", "fr", "de", "es", "it", "nl" };
+    if (game == "battlegrounds") // the languages its data holds
+        languages.text = { "en", "fr", "de", "es", "it" };
     auto section = config.find(std::string(game));
     if (section == config.end())
         return languages;

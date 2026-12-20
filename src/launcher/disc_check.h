@@ -20,6 +20,7 @@ namespace disccheck
     // file gives another. Files are read in 1 MB blocks, several at once (one per core but one, eight at most).
     // [Wii] An RVZ is checked against the disc's own hashes instead (disc/wii_disc.h, Verify), so it needs no good copy:
     // its fingerprint is then its title metadata's SHA-256, which holds the hash of every sector.
+    // [Android] The fingerprint of an .xapk or .apk is its data file's SHA-256 (android_package.h).
     struct Digest
     {
         enum class Outcome
@@ -59,8 +60,9 @@ namespace disccheck
     struct Result
     {
         Verdict verdict = Verdict::Unreadable;
-        std::string edition; // the release's label (Matches, Differs)
+        std::string edition; // the release's label, an Android game's version (Matches, Differs)
         std::string digest;  // what was computed, when it was
+        bool disc = true;    // false: an Android game's file, worded so
     };
     // NoReference: every file was read, with nothing to compare it to. A Wii disc is its own reference: Matches or
     // Differs, its edition its disc ID.

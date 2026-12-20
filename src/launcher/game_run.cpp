@@ -317,7 +317,7 @@ GameLaunch PrepareGameLaunch(
         if (std::string value = setting(section, key); !value.empty())
             launch.variables.emplace_back(variable, value);
     };
-    if (game.platform == GamePlatform::Wii)
+    if (game.platform != GamePlatform::Xbox360)
         launch.variables.emplace_back("ARKEYAN_SETTINGS", configPath);
     pass("ARKEYAN_PORTAL", "portal", "mode");
     // [portal] place is the older list of figures to start on the portal; once the seats moved to the session file
@@ -351,7 +351,7 @@ GameLaunch PrepareGameLaunch(
         launch.variables.emplace_back("ARKEYAN_PORTRAITS", Utf8(gameFolder / "portraits"));
     }
     // Played from RecompLauncher's Big Picture (a controller, the couch): fullscreen for this run, the setting unchanged.
-    // Not Racing: the Wii runtime takes no settings on its command line.
+    // Not the others: their runtimes take no settings on the command line.
     if (ManagedByRecompLauncher() && game.platform == GamePlatform::Xbox360)
         if (const char* mode = SDL_getenv("RECOMPLAUNCHER_MODE");
             mode != nullptr && std::string_view(mode) == "bigpicture")

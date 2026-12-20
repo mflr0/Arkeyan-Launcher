@@ -1,4 +1,5 @@
 #include "launcher/disc_check.h"
+#include "launcher/android_package.h"
 #include "launcher/i18n.h"
 #include "launcher/sha256.h"
 #include "shared/collection/game_data.h"
@@ -59,6 +60,8 @@ namespace disccheck
     {
         if (disc::RvzImage::IsRvz(path.c_str()))
             return WiiDigest(path, done, total, cancel);
+        if (androidpackage::IsPackageName(path))
+            return androidpackage::DataDigest(path, done, total, cancel);
         constexpr uint32_t BlockSize = 1u << 20;
         Digest digest;
         DiscFileSystem disc;
@@ -179,6 +182,7 @@ namespace disccheck
     {
         Result result;
         result.digest = digest.sha256;
+        result.disc = game.platform != GamePlatform::Android;
         switch (digest.outcome)
         {
         case Digest::Outcome::Cancelled: result.verdict = Verdict::Cancelled; return result;
@@ -191,6 +195,12 @@ namespace disccheck
         {
             result.edition = game.discId != nullptr ? game.discId : "";
             result.verdict = digest.outcome == Digest::Outcome::Done ? Verdict::Matches : Verdict::Differs;
+            return result;
+        }
+        if (game.platform == GamePlatform::Android)
+        {
+            result.edition = game.android->version;
+            result.verdict = digest.sha256 == game.android->dataSha256 ? Verdict::Matches : Verdict::Differs;
             return result;
         }
         const GameRelease* release = ReleaseOf(game, xexSha256);
@@ -211,6 +221,10 @@ namespace disccheck
 
     std::string ResultText(const Result& result)
     {
+        if (!result.disc && result.verdict == Verdict::Matches)
+            return Tf("The original version {}, complete.", result.edition);
+        if (!result.disc && Damaged(result.verdict))
+            return Tr("This file is damaged.");
         switch (result.verdict)
         {
         case Verdict::Matches: return Tf("Every file matches a good copy of this disc ({}).", result.edition);

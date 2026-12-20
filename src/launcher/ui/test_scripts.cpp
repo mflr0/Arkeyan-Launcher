@@ -1572,7 +1572,7 @@ namespace launcher_ui
                         SDL_SetWindowSize(m_window, w, h);
                 }
             const GameInfo* game = FindGame(m_testGameTabs.c_str());
-            const int first = game != nullptr && game->platform == GamePlatform::Wii ? 5 : 0; // Manage's shots only
+            const int first = game != nullptr && game->platform != GamePlatform::Xbox360 ? 5 : 0; // Manage's shots only
             if (game == nullptr || m_testStep >= int(std::size(Tabs)) - first)
             {
                 m_running = false;

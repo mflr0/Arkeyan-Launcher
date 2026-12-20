@@ -1,6 +1,7 @@
 // The launcher window (Dear ImGui on SDL_Renderer): a sidebar of games, then the Home, Play and Settings pages and the
 // launcher's widgets. The collection's pages are in collection_page.cpp; the class is declared in launcher_app.h.
 // Every choice is written to launcher.ini, which the game runtime reads (docs/settings.md lists the keys).
+#include "launcher/android_package.h"
 #include "launcher/ui/launcher_ui.h"
 #include "launcher/shortcut.h"
 #include "launcher/android_app.h"
@@ -63,6 +64,7 @@ namespace launcher_ui
         namespace strings
         {
             constexpr const char* ChooseDisc = N_("Choose disc");
+            constexpr const char* ChooseFile = N_("Choose file");
             constexpr const char* DiscGone = N_("The disc image isn't there. Choose it again.");
             constexpr const char* LauncherLanguageHint = N_("\"System default\" follows your system.");
             constexpr const char* DataFolderHint = N_("Settings, saves, figures and builds.");
@@ -178,7 +180,9 @@ namespace launcher_ui
 #else
         const SDL_DialogFileFilter filters[] = {
             game.platform == GamePlatform::Wii ? SDL_DialogFileFilter{ Tr("Wii disc image (.rvz)"), "rvz" }
-                                               : SDL_DialogFileFilter{ Tr("Xbox 360 disc image (.iso)"), "iso" }
+            : game.platform == GamePlatform::Android
+                ? SDL_DialogFileFilter{ Tr("Android game (.xapk, .apk)"), "xapk;apk" }
+                : SDL_DialogFileFilter{ Tr("Xbox 360 disc image (.iso)"), "iso" }
         };
 #endif
         struct Result
@@ -191,7 +195,9 @@ namespace launcher_ui
         SDL_SetPointerProperty(
             properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, const_cast<SDL_DialogFileFilter*>(filters));
         SDL_SetNumberProperty(properties, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, 1);
-        std::string title = prompt != nullptr ? prompt : Tf("Choose your {} disc image", game.name);
+        std::string title = prompt != nullptr                        ? prompt
+                            : game.platform == GamePlatform::Android ? Tf("Choose your {} file", game.name)
+                                                                     : Tf("Choose your {} disc image", game.name);
         SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, title.c_str());
         SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
         if (!previous.empty())
@@ -315,7 +321,7 @@ namespace launcher_ui
         progress = 0;
         {
             std::lock_guard lock(mutex);
-            stage = Tr("Opening the disc image");
+            stage = SourceText(game, N_("Opening the disc image"), N_("Checking the file"));
             check = {};
             meta = {};
             assets = {};
@@ -360,6 +366,12 @@ namespace launcher_ui
                 art.Init(game.id);
                 if (disc.Open(image.c_str()))
                     art.ExtractFromDisc(disc, metadata);
+            }
+            if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Android)
+            {
+                report(0.98f, Tr("Reading the game's pictures"));
+                art.Init(game.id);
+                art.ExtractFrom(androidpackage::ReadData(image));
             }
             {
                 std::lock_guard lock(mutex);
@@ -1320,7 +1332,7 @@ namespace launcher_ui
             return true;
         m_s->disc = DiscState::Failed;
         m_s->check.status = GameSourceStatus::NotFound;
-        m_s->check.message = Tr(strings::DiscGone);
+        m_s->check.message = SourceText(m_s->game, strings::DiscGone, N_("The file isn't there. Choose it again."));
         m_s->installView = m_s->kitUsed = false;
         CloseOnlineForDisc();
         GoTo(Page::Play);
@@ -1723,7 +1735,7 @@ namespace launcher_ui
         else if (m_s->portableJob.Running())
             why = Tr("Wait for the export to finish");
         else if (m_s->disc != DiscState::Ready)
-            why = Tr("Choose the disc image first");
+            why = SourceText(m_s->game, N_("Choose the disc image first"), N_("Choose the game's file first"));
         else if (NeedsInstall())
             why = Tr("Press INSTALL first");
         if (why.empty())
@@ -2044,6 +2056,8 @@ namespace launcher_ui
         using S = SlotState;
         auto line = [](S state, const char* text, unsigned dot, const char* button, bool enabled = true,
                         float progress = -1) { return SlotLine{ text, dot, progress, state, button, enabled }; };
+        auto say = [slot](const char* disc, const char* file) { return SourceText(slot->game, disc, file); };
+        const char* const choose = say(strings::ChooseDisc, strings::ChooseFile);
         const bool built = !slot->installed.runtime.empty();
         if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck || slot->kitWaiting ||
             slot->buildWaiting)
@@ -2063,29 +2077,30 @@ namespace launcher_ui
             return result;
         }
         if (slot->disc == DiscState::Verifying || (!slot->started && slot->discQueued))
-            return line(S::Checking, Tr("Checking your disc"), Accent, Tr("CHECKING..."), false, -1);
+            return line(S::Checking, say(N_("Checking your disc"), N_("Checking your file")), Accent, Tr("CHECKING..."),
+                false, -1);
         if (slot->disc == DiscState::None)
         {
             if (slot->copy.state == gamedata::State::Damaged)
-                return line(S::DataDamaged, Tr("Game data damaged"), Danger, Tr(strings::ChooseDisc));
-            return line(S::NoDisc, Tr("Needs your disc"), Accent, Tr(strings::ChooseDisc));
+                return line(S::DataDamaged, Tr("Game data damaged"), Danger, choose);
+            return line(S::NoDisc, say(N_("Needs your disc"), N_("Needs your file")), Accent, choose);
         }
         if (slot->disc == DiscState::Failed)
         {
             if (slot->copy.state == gamedata::State::Damaged &&
                 slot->discPath == datadir::Text(GameFileOf(slot->game.id, "gamedata")))
-                return line(S::DataDamaged, Tr("Game data damaged"), Danger, Tr(strings::ChooseDisc));
+                return line(S::DataDamaged, Tr("Game data damaged"), Danger, choose);
             switch (slot->check.status)
             {
             case GameSourceStatus::NotFound:
-                return line(S::DiscGone, Tr("Disc not found"), Danger, Tr(strings::ChooseDisc));
+                return line(S::DiscGone, say(N_("Disc not found"), N_("File not found")), Danger, choose);
             case GameSourceStatus::Unreadable:
-                return line(S::DiscUnreadable, Tr("Can't read the disc"), Danger, Tr(strings::ChooseDisc));
+                return line(
+                    S::DiscUnreadable, say(N_("Can't read the disc"), N_("Can't read the file")), Danger, choose);
             case GameSourceStatus::WrongGame:
-                return line(S::DiscWrong, Tr("Wrong disc"), Danger, Tr(strings::ChooseDisc));
-            case GameSourceStatus::WrongVersion:
-                return line(S::DiscUnknown, Tr("Unknown release"), Danger, Tr(strings::ChooseDisc));
-            default: return line(S::DiscNotGame, Tr("Not a game disc"), Danger, Tr(strings::ChooseDisc));
+                return line(S::DiscWrong, say(N_("Wrong disc"), N_("Wrong file")), Danger, choose);
+            case GameSourceStatus::WrongVersion: return line(S::DiscUnknown, Tr("Unknown release"), Danger, choose);
+            default: return line(S::DiscNotGame, say(N_("Not a game disc"), N_("Not a game file")), Danger, choose);
             }
         }
         // A verified disc. The page's button is INSTALL until the game is built, PLAY after.
@@ -2100,9 +2115,11 @@ namespace launcher_ui
         }
         // The image check: a damaged image is never installed; a built game still plays, with the warning.
         if (DiscDamaged(*slot))
-            return line(S::DiscDamaged, Tr("Disc image damaged"), Danger, button, !NeedsInstall(*slot));
+            return line(S::DiscDamaged, say(N_("Disc image damaged"), N_("File damaged")), Danger, button,
+                !NeedsInstall(*slot));
         if (NeedsInstall(*slot))
-            return line(S::ReadyToInstall, DiscChecking(*slot) ? Tr("Checking the disc") : Tr("Ready to install"),
+            return line(S::ReadyToInstall,
+                DiscChecking(*slot) ? say(N_("Checking the disc"), N_("Checking the file")) : Tr("Ready to install"),
                 Accent, button);
         if (UpdateAvailable(*slot))
             return line(S::UpdateAvailable, Tr("Update available"), Accent, button);
@@ -2266,8 +2283,8 @@ namespace launcher_ui
         // In the smallest window the games' rows give up a few points each, so Coming later is never half under the edge.
         const size_t rowCount = shown.size() + (later.empty() ? 0 : 1);
         const float rowsH = listH - (later.empty() ? 0.0f : ui::height::Normal) - float(rowCount) * ui::space::XXS;
-        const float gameRowH = std::clamp(std::floor(rowsH / float(std::max<size_t>(shown.size(), 1))),
-            ui::height::Normal + ui::space::XXS, ui::height::Large);
+        const float gameRowH = std::clamp(
+            std::floor(rowsH / float(std::max<size_t>(shown.size(), 1))), ui::height::Small, ui::height::Large);
         for (const LauncherGameEntry* game : shown)
         {
             const LauncherGameEntry& entry = *game;
@@ -3020,7 +3037,7 @@ namespace launcher_ui
         const float left = at.x, pillY = at.y;
         if (m_testHero || m_testRunning)
             m_drawn["hero-pickers"] = running ? "hidden" : "shown";
-        if (!running)
+        if (!running && m_s->game.platform != GamePlatform::Android) // played with the mouse only, for now
         {
             // These are the same device choices as in Settings.
             const std::string device = CurrentDevice();
@@ -3087,9 +3104,9 @@ namespace launcher_ui
                 Toast(Tr("Disc details copied"), ui::ToastKind::Success);
             }
             // The kit reads the disc further: whether its game code is a supported release's (a report to paste).
-            // shortcut: the kit's builder reports Xbox 360 discs only, so a Wii disc gets the details alone; offer
-            // it once a kit can report a Wii disc.
-            if (m_s->game.platform != GamePlatform::Wii)
+            // shortcut: the kit's builder reports Xbox 360 discs only, so another game's file gets the details alone;
+            // offer it once a kit can report them.
+            if (m_s->game.platform == GamePlatform::Xbox360)
             {
                 ImGui::SameLine(0, ui::space::XS);
                 const bool finding = m_s->editionJob.Running() || (m_s->editionAfterKit && m_s->kitDownload.Running());
@@ -3118,14 +3135,20 @@ namespace launcher_ui
         if (play.noDisc)
             ui::Text(ui::TextStyle::Body,
 #if defined(__ANDROID__)
-                m_s->game.platform == GamePlatform::Wii ? Tr("Choose your .rvz. It stays on this device.")
-                                                        : Tr("Choose your .iso. It stays on this device."),
+                m_s->game.platform == GamePlatform::Wii       ? Tr("Choose your .rvz. It stays on this device.")
+                : m_s->game.platform == GamePlatform::Android ? Tr("Choose your .xapk. It stays on this device.")
+                                                              : Tr("Choose your .iso. It stays on this device."),
 #else
                 m_s->game.platform == GamePlatform::Wii
                     ? Tr("Or drop your .rvz on this window. It stays on this device.")
+                : m_s->game.platform == GamePlatform::Android
+                    ? Tr("Or drop your .xapk on this window. It stays on this device.")
                     : Tr("Or drop your .iso on this window. It stays on this device."),
 #endif
                 ui::color::InkSoft, leftW);
+        // Without a portal yet, a phone game has nothing to say while it installs or runs.
+        else if ((play.installing || play.running) && m_s->game.platform == GamePlatform::Android)
+            ImGui::Dummy(ImVec2(leftW, 0));
         else if (play.installing)
             ui::Text(ui::TextStyle::Body, Tr("You can set up your portal while you wait."), ui::color::InkSoft, leftW);
         else if (play.running)
@@ -3179,6 +3202,8 @@ namespace launcher_ui
                     m_s->installView = false;
             }
         }
+        else // nothing to say: the cursor moved above still needs an item after it, and a phone game has no portal card
+            ImGui::Dummy(ImVec2(leftW, 0));
     }
 
     void App::DrawPlayDiscActions(const PlayState& play, ImVec2 at, float leftW, float pillY)
@@ -3189,8 +3214,8 @@ namespace launcher_ui
         if (otherDisc)
         {
             ImGui::SetCursorScreenPos(ImVec2(left, at.y));
-            if (ui::Button(
-                    Tr("Change disc..."), { .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small, .overArt = true }))
+            if (ui::Button(SourceText(m_s->game, N_("Change disc..."), N_("Change file...")),
+                    { .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small, .overArt = true }))
                 Browse();
             ui::Tooltip(m_s->discPath.c_str());
         }
@@ -3198,12 +3223,14 @@ namespace launcher_ui
         {
             ImGui::SetCursorScreenPos(ImVec2(left, pillY + PickerH + ui::space::M));
             if (DiscDamaged(*m_s))
-                ui::Text(ui::TextStyle::Caption, Tr("Copy the disc again, then choose the new image."),
+                ui::Text(ui::TextStyle::Caption,
+                    SourceText(m_s->game, N_("Copy the disc again, then choose the new image."),
+                        N_("Copy or download the file again, then choose it.")),
                     ui::color::Danger, leftW);
             else
                 ui::Text(ui::TextStyle::Caption,
                     Tf("Builds the game on your device: about {} min, {} GB, internet needed once.",
-                        InstallMinutesFor(m_s->game.id), InstallGigabytes)
+                        InstallMinutesFor(m_s->game.id), InstallGigabytesFor(m_s->game.id))
                         .c_str(),
                     ui::color::InkSoft, leftW);
         }
@@ -3246,8 +3273,8 @@ namespace launcher_ui
             if (ui::Button(count.c_str(), progress))
                 GoTo(Page::Achievements);
         }
-        // Once installed, as the music; a Wii game has no online play yet.
-        if (m_s->game.platform != GamePlatform::Wii && GameInstalled(m_s->game.id))
+        // Once installed, as the music; a Wii or phone game has no online play yet.
+        if (m_s->game.platform == GamePlatform::Xbox360 && GameInstalled(m_s->game.id))
         {
             const online::Mode mode = online::ReadGameOnline(m_config, m_s->game.id).mode;
             const std::string label = (mode == online::Mode::Solo      ? std::string(Tr("Online"))
@@ -4170,10 +4197,17 @@ std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& con
             true },
         { "racing", GameName("racing", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill, true },
         { "imaginators", GameName("imaginators", GameNameForm::Short), LauncherTheme::ImaginatorsStyle.fill, true },
+#if defined(__ANDROID__)
+        { "battlegrounds", GameName("battlegrounds", GameNameForm::Short), LauncherTheme::BattlegroundsStyle.fill,
+            false },
+#else
+        { "battlegrounds", GameName("battlegrounds", GameNameForm::Short), LauncherTheme::BattlegroundsStyle.fill,
+            true },
+#endif
         { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), 0x7FD4FF, false },
         { "lostislands", GameName("lostislands", GameNameForm::Short), 0x7BD88F, false },
     };
-    (void)config; // every console game is shown, then the phone games, coming later; an old
+    (void)config; // every console game is shown, then the phone games; an old
     // experimental_superchargers line is ignored
     return catalog;
 }

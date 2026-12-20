@@ -7,9 +7,10 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
 ## The flow
 
 1. The player drops their disc image; the launcher verifies it (`CheckGameSource`). Xbox 360 uses the SHA-256 of
-   `default.xex`; SuperChargers Racing uses the Wii disc ID from the RVZ header.
+   `default.xex`; SuperChargers Racing uses the Wii disc ID from the RVZ header;
+   Battlegrounds uses the SHA-256 of its `.apk`.
    Before any game is installed, Home's **Choose your discs** (desktop; Android keeps **Choose a disc**) takes a folder
-   instead: `FindDiscs` reads, on a worker, each `.iso` and `.rvz` directly in it (no subfolder, no link), and keeps the
+   instead: `FindDiscs` reads, on a worker, each `.iso`, `.rvz`, `.xapk` and `.apk` directly in it (no subfolder, no link), and keeps the
    first by name for each game. Each game found without a disc or a build gets the image as its remembered disc
    (`[<game>] iso=`), checked one after the other like the discs at start-up. A toast says how many were found, or "No
    game disc in that folder".
@@ -90,8 +91,30 @@ build starts at once with all its compilers. "Update all" follows the same limit
 
 ## Games
 
-The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers Racing and Imaginators,
-in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz` image.
+The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers Racing, Imaginators and
+Battlegrounds, in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz` image; Battlegrounds uses
+its Android package.
+
+### Battlegrounds (Android)
+
+- Game ID and settings section: `battlegrounds`; built executable: `Skylanders Battlegrounds` (plus `.app` or `.exe`).
+- The player gives an `.xapk`, a zip of the game's `.apk` and its data file (`.obb`), or the `.apk` with the `.obb` beside it.
+  Only the original version 1.3.3 is accepted: `AndroidRelease` in `src/launcher/launcher_games.cpp` holds the SHA-256 of
+  both files. A phone game is a row of that table: `src/launcher/android_package.{h,cpp}` names none.
+- `CheckGameSource` hashes the `.apk` (install identity `apk-<SHA-256>`) and looks for the data file. Another release, known
+  by the package name in its files' names, is `WrongVersion`; a phone game offered to another game's page is `WrongGame`.
+  The image check then hashes the data file: the version's number when it is the original, "This file is damaged." when not.
+- INSTALL is the same as the other games', with `--iso <file>`. Its checklist has no shader and no movie step. The built
+  game holds a copy of its data; the original file is still asked for at each start, as a disc image is.
+- It starts **without arguments**, with `ARKEYAN_SETTINGS` and `ARKEYAN_LANGUAGE`. It offers Fullscreen, Volume, Language
+  (English, French, German, Spanish, Italian), its file, Saves and Repair. No online play, portable export, copied game data,
+  figures or controller choice: it is played with the mouse.
+- Its logo and its title screen's sky are read from the data file at the check (`resources/games/battlegrounds/art.json`,
+  `androidpackage::ReadData`); a data file compressed inside its `.xapk` gives none.
+- The Android launcher lists it as coming later: the Android kit does not build it yet.
+- Tests: `AndroidPackageChecks` (`tests/android_package_checks.h`, invented packages), alone with
+  `ArkeyanLauncherTest --android-packages <scratch folder>`; `ARKEYAN_LAUNCHER_TEST_GAMETABS=battlegrounds` captures its
+  settings.
 
 ### SuperChargers Racing (Wii)
 
@@ -342,7 +365,7 @@ a **plan** that only measures, then the run), the window is `ui/uninstall_page.c
 | Arkeyan Launcher | the `.app` (macOS), the `.exe` (Windows), the AppImage (Linux), and the `.old` an update left beside it |
 | **Only with the box "Also delete my saves and my figures"** | the saves (`saves/`, `saves-backup/`, `portal.txt`), the games' `figures/` and `textures/`, and the collection: the figures (`.sky`, `.bin`, `.dmp`), `.lock`, `collection.json`, `backups/` and `trash/` |
 
-**What is never removed**: the disc images (a path `[<game>] iso=` remembers, and any `.iso` / `.xiso` / `.rvz` file, wherever it is, even in a game's folder:
+**What is never removed**: the disc images (a path `[<game>] iso=` remembers, and any `.iso` / `.xiso` / `.rvz` / `.xapk` file, wherever it is, even in a game's folder:
 the folder stays around it and the result says so); a game the player moved out of its folder (the settings' `[install.*] runtime=` is outside the games'
 folders: said, not touched); other files in the data folder or in the figure folder (said as "Other files in the figures folder stay"); the
 older-layout folders of before 0.3.1, which the first start moved (`datadir::MigrateOnce`); the data folder itself unless it is empty at the end;
@@ -453,6 +476,7 @@ installed.
   hash tree, up to its title metadata (`disc::WiiDisc::Verify`, `src/shared/disc/wii_disc.h`), so a good copy matches
   ("Good copy", its edition its disc ID) and a changed byte anywhere differs. Its kept fingerprint is its title
   metadata's SHA-256; a mismatch is kept as `differs <where>`.
+- **A phone game's file** has its data file's SHA-256 as its fingerprint, compared with `AndroidRelease::dataSha256`.
 - **When it runs**: by itself once the disc is verified (its image, or its copy when the game plays from it), one game at a
   time (an install waiting for it first, then the game shown), never while a game runs (a running check stops when a game
   starts and runs again after). The fingerprint is kept in the game's section of the settings (`disc_check`, with

@@ -106,9 +106,10 @@ namespace launcher_ui
 
         static const char* const Tabs[] = { N_("Picture"), N_("Controls"), N_("Sound and language"), N_("Manage"),
             N_("Extras"), N_("Online") };
-        const bool wii = m_s->game.platform == GamePlatform::Wii;
-        if (wii)
-            m_gameTab = GameTab::Manage; // a Wii game has no picture, controls or online settings yet: no tabs
+        // A Wii or phone game has few settings: one page, no tabs.
+        const bool single = m_s->game.platform != GamePlatform::Xbox360;
+        if (single)
+            m_gameTab = GameTab::Manage;
         else
         {
             int tab = int(m_gameTab);
@@ -127,9 +128,23 @@ namespace launcher_ui
             DrawGameLanguage();
             break;
         case GameTab::Manage:
-            if (wii) // its settings: the volume and the console's language
+            if (single)
             {
-                ui::SectionHeader(Tr("Sound"), nullptr, false);
+                const bool phone = m_s->game.platform == GamePlatform::Android;
+                if (phone)
+                {
+                    ui::SectionHeader(Tr("Display"), nullptr, false);
+                    if (ui::BeginSettings("##display"))
+                    {
+                        const std::string video = GameVideoSection(m_s->game.id);
+                        bool full = ParseBool(SettingGet(m_config, video.c_str(), "fullscreen", "0"));
+                        ui::SettingRow(Tr("Fullscreen"), Tr("F11 in the game too."));
+                        if (ui::Toggle("##fullscreen", &full))
+                            Set(video.c_str(), "fullscreen", full ? "1" : "0");
+                        ui::EndSettings();
+                    }
+                }
+                ui::SectionHeader(Tr("Sound"), nullptr, phone);
                 DrawGameSound();
                 ui::SectionHeader(Tr("Language"));
                 DrawGameLanguage();
@@ -466,14 +481,14 @@ namespace launcher_ui
         if (!ui::BeginSettings("##sound"))
             return;
         const std::string audioSection = std::string(m_s->game.id) + ".audio";
-        const bool wii = m_s->game.platform == GamePlatform::Wii;
-        // The Wii host has no F3 menu.
+        const bool single = m_s->game.platform != GamePlatform::Xbox360;
+        // Their hosts have no F3 menu.
         const std::string volumeHint = Tf("The game's volume ({} in game).", ui::Ctx().gameMenu);
-        ui::SettingRow(Tr("Volume"), wii ? nullptr : volumeHint.c_str());
+        ui::SettingRow(Tr("Volume"), single ? nullptr : volumeHint.c_str());
         int volume = std::clamp(int(SettingInt(m_config, audioSection.c_str(), "volume", 100)), 0, 100);
         if (ui::Slider("##volume", &volume, 0, 100, { .step = 10 }))
             Set(audioSection.c_str(), "volume", std::to_string(volume));
-        if (wii) // its sound is stereo: no speakers to choose
+        if (single) // its sound is stereo: no speakers to choose
         {
             ui::EndSettings();
             return;
@@ -521,9 +536,10 @@ namespace launcher_ui
     {
         if (!ui::BeginSettings("##language"))
             return;
-        // Trap Team's voices come with the text (its language packs hold both), a Wii game's with the console's language:
+        // Trap Team's voices come with the text (its language packs hold both), a Wii game's with the console's, a phone game's with its:
         // one choice for the two.
-        const bool together = m_s->game.id == std::string_view("trapteam") || m_s->game.platform == GamePlatform::Wii;
+        const bool together =
+            m_s->game.id == std::string_view("trapteam") || m_s->game.platform != GamePlatform::Xbox360;
         ui::SettingRow(Tr(together ? strings::GameLanguage : strings::GameText),
             Tr(together ? strings::GameLanguageHint : strings::GameTextHint));
         // Nothing chosen: the launcher's own language when the disc holds it, as the game is then started in it (game_run.cpp).
@@ -830,7 +846,7 @@ namespace launcher_ui
     // written in the background.
     void App::DrawPortableExport()
     {
-        if (m_s->game.platform == GamePlatform::Wii)
+        if (m_s->game.platform != GamePlatform::Xbox360)
             return;
         if (const std::string folder = g_portableFolder.Take(); !folder.empty())
             StartPortableExport(datadir::FromText(folder));
@@ -1107,7 +1123,9 @@ namespace launcher_ui
         folder.icon = ui::Icon::Folder;
         const char* const files = Tr("Game files");
         const char* const figures = Tr(strings::OpenFigures);
-        const float foldersWidth = ui::ButtonWidth(files, folder) + ui::space::S + ui::ButtonWidth(figures, folder);
+        const bool hasFigures = m_s->game.platform != GamePlatform::Android; // a phone game has no portal yet
+        const float foldersWidth =
+            ui::ButtonWidth(files, folder) + (hasFigures ? ui::space::S + ui::ButtonWidth(figures, folder) : 0);
         const float column = std::max(float(ui::height::SettingControl), foldersWidth);
 
         // The rows share their edges: a disclosure's title and the hairlines start where a settings row's label does.
@@ -1186,7 +1204,8 @@ namespace launcher_ui
                 disc.actionOptions.disabled =
                     Installing() || m_s->disc == DiscState::Verifying || m_s->copyJob.Running();
             }
-            disclosure("##disc", Tr("Disc"), GameSection::Disc, disc, [&] { DrawGameDisc(); });
+            disclosure("##disc", SourceText(m_s->game, N_("Disc"), N_("Game file")), GameSection::Disc, disc,
+                [&] { DrawGameDisc(); });
             if (change)
                 Browse();
         }
@@ -1208,8 +1227,9 @@ namespace launcher_ui
             const bool disc = m_s->disc == DiscState::Ready;
             // RecompLauncher makes the shortcuts for the games it installs.
             ui::SettingRow(Tr("Desktop shortcut"), ManagedByRecompLauncher() ? Tr("RecompLauncher makes the shortcuts.")
-                                                   : disc                    ? nullptr
-                                                                             : Tr("Choose the disc image first."));
+                                                   : disc ? nullptr
+                                                          : SourceText(m_s->game, N_("Choose the disc image first."),
+                                                                N_("Choose the game's file first.")));
             ui::ButtonOptions shortcut;
             shortcut.disabled = !disc || ManagedByRecompLauncher();
             if (ui::Button(Tr("Create"), shortcut))
@@ -1227,8 +1247,9 @@ namespace launcher_ui
                 if (!OpenFolder(folders.game))
                     Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
-            ImGui::SameLine(0, ui::space::S);
-            if (ui::Button(figures, folder))
+            if (hasFigures)
+                ImGui::SameLine(0, ui::space::S);
+            if (hasFigures && ui::Button(figures, folder))
             {
                 SDL_CreateDirectory(m_s->collection->Folder().c_str());
                 OpenFolder(datadir::FromText(m_s->collection->Folder()));
@@ -1279,7 +1300,9 @@ namespace launcher_ui
             ui::AlignRight(width);
             return ui::Button(label, options);
         };
-        ui::SettingRow(Tr("Game"), built ? Tr("Built for this disc.") : Tr("Not built yet."));
+        ui::SettingRow(Tr("Game"), built
+                                       ? SourceText(m_s->game, N_("Built for this disc."), N_("Built from this file."))
+                                       : Tr("Not built yet."));
         if (action(Tr(strings::Reinstall), ui::ButtonKind::Secondary, Tr(strings::ReinstallHint),
                 busy || running || !built) &&
             !Installing())

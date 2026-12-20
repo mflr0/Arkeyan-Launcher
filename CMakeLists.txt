@@ -224,6 +224,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/shared/collection/upgrades.cpp
     src/shared/art/alchemy_archive.cpp
     src/shared/art/disc_languages.cpp
+    src/shared/art/etc1.cpp
     src/shared/art/game_art.cpp
     src/shared/art/game_text.cpp
     src/shared/art/lux_images.cpp
@@ -258,6 +259,7 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/game_settings.cpp
     src/launcher/game_copy.cpp
     src/launcher/disc_check.cpp
+    src/launcher/android_package.cpp
     src/launcher/sha256.cpp
     src/launcher/games_folder.cpp
     src/launcher/edition_report.cpp

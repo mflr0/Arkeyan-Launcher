@@ -1,6 +1,7 @@
 #pragma once
 
 #include "launcher/launcher.h"
+#include "shared/art/game_art.h"
 #include "shared/vfs.h"
 #include <string>
 
@@ -31,6 +32,7 @@ namespace LauncherAssets
         void Init(const std::string& gameId);
         // Reads the game's pictures and its toys' portraits from the disc (what is cached already is kept).
         void ExtractFromDisc(DiscFileSystem& disc, const TitleMetadata& meta);
+        void ExtractFrom(const art::Disc& files); // a phone game's data file (launcher/android_package.h)
         Asset Get(Role role) const;
     };
 

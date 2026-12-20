@@ -3165,6 +3165,13 @@ static void SceneChecks(const std::filesystem::path& scratch)
         EXPECT(art::LightOnBlack(art::Image{ 2, 1, { 0xFF000000, 0xFF000000 } }).rgba.empty());
     }
     {
+        // Battlegrounds' logo: the glow painted around it goes, its opaque texels stay, cropped to them.
+        const art::Image cut =
+            art::WithoutGlow({ 4, 2, { 0x10FFFFFF, 0xFF592803, 0x60FFFFFF, 0xFFFFFFFF, 0, 0x60FFFFFF, 0, 0 } });
+        EXPECT(cut.width == 3 && cut.height == 1 && (cut.rgba == std::vector<uint32_t>{ 0xFF592803, 0, 0xFFFFFFFF }));
+        EXPECT(art::WithoutGlow({ 1, 1, { 0x60FFFFFF } }).rgba.empty());
+    }
+    {
         // The title screen's logo: a 200x100 picture, black, a white plate around a dark blue 40x20 title, a 2-pixel ray from
         // the plate to the left edge; the cut-out keeps the title opaque in its own colour inside its light, without the ray,
         // and the far black transparent.
@@ -3616,6 +3623,7 @@ static void SourceFailureChecks(const std::filesystem::path& scratch)
 #include "copy_checks.h"
 
 #include "launcher_review_checks.h"
+#include "android_package_checks.h"
 
 static void RacingChecks(const std::filesystem::path& scratch, const std::string& self)
 {
@@ -3899,6 +3907,11 @@ static int RunChecks(int argc, char** argv)
         }
         return 0;
     }
+    if (argc == 3 && std::string_view(argv[1]) == "--android-packages")
+    {
+        AndroidPackageChecks(std::filesystem::absolute(argv[2]));
+        return g_failures == 0 ? 0 : 1;
+    }
     if (argc == 3 && std::string_view(argv[1]) == "--ui-render")
         return UiRenderChecks(argv[2]) == 0 ? 0 : 1;
     if (argc == 4 && std::string_view(argv[1]) == "--review-ui")
@@ -3908,8 +3921,9 @@ static int RunChecks(int argc, char** argv)
         std::filesystem::create_directories(argv[2]);
         return ShellChecks(std::filesystem::absolute(argv[2])) == 0 ? 0 : 1;
     }
-    if (argc == 3 && std::string_view(argv[1]) == "--racing-pages")
+    if (argc == 4 && std::string_view(argv[1]) == "--game-pages")
     {
+        const std::string id = argv[3];
         const std::filesystem::path root = std::filesystem::absolute(argv[2]);
         std::filesystem::create_directories(root);
         auto set = [&](const char* key, const std::string& value) { TestSetEnv(key, value.c_str()); };
@@ -3921,18 +3935,17 @@ static int RunChecks(int argc, char** argv)
         set("ARKEYAN_SAVE_DIR", (root / "saves").string());
         set("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
         set("ARKEYAN_LAUNCHER_SHOTS", (root / "shots").string());
-        set("ARKEYAN_LAUNCHER_TEST_GAMETABS", "racing");
+        set("ARKEYAN_LAUNCHER_TEST_GAMETABS", id);
         const std::string ini = (root / "launcher.ini").string();
         set("ARKEYAN_LAUNCHER_INI", ini);
         set("ARKEYAN_SETTINGS", ini);
         LauncherConfig config;
         config["launcher"]["music"] = "0";
         EXPECT(SaveLauncherConfig(ini, config));
-        launcher_ui::App app(*FindGame("racing"), ini, config);
+        launcher_ui::App app(*FindGame(id), ini, config);
         app.Run();
-        for (const char* name : { "tabs-racing-00-manage.png", "tabs-racing-01-disc.png", "tabs-racing-02-saves.png",
-                 "tabs-racing-03-repair.png" })
-            EXPECT(std::filesystem::is_regular_file(root / "shots" / name));
+        for (const char* page : { "-00-manage.png", "-01-disc.png", "-02-saves.png", "-03-repair.png" })
+            EXPECT(std::filesystem::is_regular_file(root / "shots" / ("tabs-" + id + page)));
         return g_failures == 0 ? 0 : 1;
     }
     if (argc == 2 && std::string_view(argv[1]) == "--identity-runtime")
@@ -4238,6 +4251,7 @@ static int RunChecks(int argc, char** argv)
     UpgradeSheetChecks(scratch);
     PortalChecks(scratch);
     RacingChecks(scratch, std::filesystem::absolute(argv[0]).string());
+    AndroidPackageChecks(scratch);
     InstallChecks(scratch, noDisc ? "synthetic.iso" : iso.string());
     PrepareChecks(scratch, noDisc ? std::string() : iso.string());
     g_failures += ShellChecks(scratch);
@@ -4339,7 +4353,7 @@ static int RunChecks(int argc, char** argv)
                now["install.abc"]["runtime"] == "built" && now["ssa"]["iso"] == "b");
     }
     const GameInfo* giants = FindGame("giants");
-    EXPECT(g_games.size() == 7 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
+    EXPECT(g_games.size() == 8 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
            giants->releases.size() == 1);
     const GameInfo* swapForce = FindGame("swapforce");
     EXPECT(swapForce != nullptr && std::string(swapForce->runtime) == "Skylanders Swap Force" &&
@@ -4384,7 +4398,7 @@ static int RunChecks(int argc, char** argv)
         }
         return count;
     };
-    EXPECT(countEnabled(shown) == 7 && FindEnabledGame("superchargers", shown) == superChargers &&
+    EXPECT(countEnabled(shown) == 8 && FindEnabledGame("superchargers", shown) == superChargers &&
            FindEnabledGame("imaginators", shown) == imaginators &&
            FindEnabledGame("racing", shown) == FindGame("racing"));
     for (const char* old : { "0", "1" })
@@ -4393,7 +4407,7 @@ static int RunChecks(int argc, char** argv)
         const std::string oldIni = (scratch / "experimental.ini").string();
         EXPECT(SaveLauncherConfig(oldIni, shown));
         const LauncherConfig loaded = LoadLauncherConfig(oldIni);
-        EXPECT(countEnabled(loaded) == 7 && FindEnabledGame("superchargers", loaded) == superChargers);
+        EXPECT(countEnabled(loaded) == 8 && FindEnabledGame("superchargers", loaded) == superChargers);
     }
     EXPECT(datadir::GameFolderName("superchargers") == "SuperChargers" &&
            datadir::GameFolderName("imaginators") == "Imaginators");
@@ -4469,9 +4483,10 @@ static int RunChecks(int argc, char** argv)
                 SDL_DestroyProcess(process);
             }
         }
+        for (const std::string id : { "racing", "battlegrounds" })
         {
-            const std::string root = (scratch / "racing-pages").string();
-            const char* arguments[] = { argv[0], "--racing-pages", root.c_str(), nullptr };
+            const std::string root = (scratch / (id + "-pages")).string();
+            const char* arguments[] = { argv[0], "--game-pages", root.c_str(), id.c_str(), nullptr };
             SDL_Process* process = SDL_CreateProcess(arguments, false);
             int code = -1;
             EXPECT(process != nullptr);
@@ -4852,7 +4867,7 @@ static int RunChecks(int argc, char** argv)
 
     printf("Launcher catalog and display helpers:\n");
     auto catalog = LauncherGameCatalog();
-    EXPECT(catalog.size() == 9); // the seven console games, Cloud Patrol and Lost Islands
+    EXPECT(catalog.size() == 10); // the eight playable games, Cloud Patrol and Lost Islands
     EXPECT(std::string(catalog.front().id) == "ssa");
     EXPECT(catalog.front().enabled);
     EXPECT(std::string(catalog.front().name) == "Spyro's Adventure");
@@ -4864,7 +4879,7 @@ static int RunChecks(int argc, char** argv)
         EXPECT(entry.accent != 0);
         enabledEntries += entry.enabled ? 1 : 0;
     }
-    EXPECT(enabledEntries == 7);
+    EXPECT(enabledEntries == 8);
 
     LauncherConfig helperConfig;
     // The game reads "[ssa] language" / "voice_language" (codes); the labels name them, unknown codes stay as they are.

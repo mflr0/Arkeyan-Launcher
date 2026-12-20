@@ -4,6 +4,7 @@
 // The LZMA decoder below follows the public LZMA format description (range coder, literal / match / rep states); it
 // decodes chunks of at most 0x8000 bytes into a buffer, so it needs no sliding window of its own.
 #include "alchemy_archive.h"
+#include "etc1.h"
 #include "lux_images.h"
 #include <algorithm>
 #include <cctype>
@@ -302,6 +303,8 @@ namespace art::alchemy
         // size, mode }, chunks 0x100-aligned; the second word is no offset or size we need [?]. v11 big-endian is
         // SuperChargers' [V: shaders_xenon.pak, its 105 entries unpacked]: header 0x38, the name table's position (64-bit,
         // high word first) at 0x28 and size at 0x30, v10's 16-byte entries { ?, offset, size, mode }, chunks 0x800-aligned.
+        // v10 little-endian is Battlegrounds' [V: its Android data file and the archives in it]: v11's layout, chunks
+        // 0x20-aligned (the header's word at 0x10).
         struct IgaLayout
         {
             uint32_t version;
@@ -318,6 +321,7 @@ namespace art::alchemy
         constexpr IgaLayout IgaLayouts[] = {
             { 8, 0x34, 0x1C, 0x20, false, false, 12, 0, 1, 2, 0x100, true },
             { 10, 0x38, 0x2C, 0x30, false, true, 16, 1, 2, 3, 0x800, true },
+            { 10, 0x38, 0x28, 0x30, true, false, 16, 0, 2, 3, 0x20, true },
             { 11, 0x38, 0x28, 0x30, true, false, 16, 0, 2, 3, 0x100, true },
             { 11, 0x38, 0x28, 0x30, true, true, 16, 1, 2, 3, 0x800, true },
         };
@@ -601,17 +605,27 @@ namespace art::alchemy
         return out;
     }
 
+    std::optional<uint64_t> IgaArchive::StoredAt(size_t index) const
+    {
+        const Entry& entry = m_entries[index];
+        if (entry.flags != 0xFFFFFFFF || entry.offset > m_length || entry.size > m_length - entry.offset)
+            return std::nullopt;
+        return entry.offset;
+    }
+
     uint32_t IgzFile::Version() const { return IgzLayouts[m_layout].version; }
     bool IgzFile::Verified() const { return IgzLayouts[m_layout].verified; }
 
     std::optional<IgzFile> IgzFile::Parse(std::vector<uint8_t> bytes)
     {
-        if (bytes.size() < 0x800 || memcmp(bytes.data(), "IGZ\x01", 4) != 0)
-            return std::nullopt;
         IgzFile file;
+        file.m_littleEndian = bytes.size() >= 4 && memcmp(bytes.data(), "\x01ZGI", 4) == 0;
+        if (bytes.size() < 0x800 || (!file.m_littleEndian && memcmp(bytes.data(), "IGZ\x01", 4) != 0))
+            return std::nullopt;
+        auto u32 = [&file](const uint8_t* p) { return file.m_littleEndian ? Le32(p) : ReadBe32(p); };
         file.m_layout = SIZE_MAX;
         for (size_t i = 0; i < std::size(IgzLayouts); i++)
-            if (IgzLayouts[i].version == ReadBe32(&bytes[4]))
+            if (IgzLayouts[i].version == u32(&bytes[4]))
                 file.m_layout = i;
         if (file.m_layout == SIZE_MAX)
             return std::nullopt;
@@ -623,8 +637,7 @@ namespace art::alchemy
         for (uint32_t i = 0; i < 16; i++)
         {
             const uint32_t entry = layout.sectionTable + 16 * i;
-            uint32_t offset = ReadBe32(&b[entry + 4 * layout.sectionOffset]),
-                     size = ReadBe32(&b[entry + 4 * layout.sectionSize]);
+            uint32_t offset = u32(&b[entry + 4 * layout.sectionOffset]), size = u32(&b[entry + 4 * layout.sectionSize]);
             if (offset == 0 || size == 0)
                 break;
             sections.emplace_back(offset, size);
@@ -638,10 +651,10 @@ namespace art::alchemy
         // data start counted from the record.
         size_t base = size_t(sections[0].first), end = base + size_t(sections[0].second);
         const uint32_t header = layout.startAt + 4;
-        for (size_t p = base + (layout.ownHeader ? ReadBe32(&b[base + 0x0C]) : 0); p + header <= end;)
+        for (size_t p = base + (layout.ownHeader ? u32(&b[base + 0x0C]) : 0); p + header <= end;)
         {
-            uint32_t id = ReadBe32(&b[p]), count = ReadBe32(&b[p + layout.countAt]),
-                     length = ReadBe32(&b[p + layout.lengthAt]), start = ReadBe32(&b[p + layout.startAt]);
+            uint32_t id = u32(&b[p]), count = u32(&b[p + layout.countAt]), length = u32(&b[p + layout.lengthAt]),
+                     start = u32(&b[p + layout.startAt]);
             if (length < header || p + length > end || start > length)
                 break;
             for (uint32_t table = 0; table < std::size(layout.tables); table++)
@@ -662,7 +675,12 @@ namespace art::alchemy
         return file;
     }
 
-    uint32_t IgzFile::Be32(uint64_t at) const { return at + 4 <= m_bytes.size() ? ReadBe32(&m_bytes[size_t(at)]) : 0; }
+    uint32_t IgzFile::Be32(uint64_t at) const
+    {
+        if (at + 4 > m_bytes.size())
+            return 0;
+        return m_littleEndian ? Le32(&m_bytes[size_t(at)]) : ReadBe32(&m_bytes[size_t(at)]);
+    }
 
     std::optional<uint64_t> IgzFile::Pointer(uint32_t value) const
     {
@@ -757,8 +775,8 @@ namespace art::alchemy
             Picture picture;
             picture.object = object;
             uint32_t size = Be32(object + ImageWidth);
-            picture.width = size >> 16;
-            picture.height = size & 0xFFFF;
+            picture.width = m_littleEndian ? size & 0xFFFF : size >> 16; // two 16-bit fields
+            picture.height = m_littleEndian ? size >> 16 : size & 0xFFFF;
             if (layout.nameIsString)
             {
                 if (uint32_t index = Be32(object + ImageName); index < m_strings.size())
@@ -848,8 +866,39 @@ namespace art::alchemy
         return false;
     }
 
+    namespace
+    {
+        // The phone games' pictures: plain rows, no console layout. [V] Battlegrounds: 47257313 R8G8B8A8 (the logo),
+        // 1C628066 R8G8B8, A2095DF0 ETC1 (the title's sky).
+        bool DecodePhonePicture(const IgzFile& file, const IgzFile::Picture& picture, Image& out)
+        {
+            const uint32_t texel = picture.format == 0x47257313 ? 4 : picture.format == 0x1C628066 ? 3 : 0;
+            if (texel == 0 && picture.format != 0xA2095DF0)
+                return false;
+            std::vector<uint8_t> pixels = file.Pixels(picture);
+            if (picture.width == 0 || picture.height == 0)
+                return false;
+            const size_t count = size_t(picture.width) * picture.height;
+            if (texel == 0)
+                pixels = DecodeEtc1(pixels.data(), uint32_t(pixels.size()), picture.width, picture.height);
+            const size_t stride = texel == 0 ? 4 : texel;
+            if (pixels.size() < count * stride)
+                return false;
+            out = { picture.width, picture.height, std::vector<uint32_t>(count) };
+            for (size_t i = 0; i < count; i++)
+            {
+                const uint8_t* p = &pixels[i * stride];
+                out.rgba[i] = p[0] | p[1] << 8 | p[2] << 16 | uint32_t(stride == 4 ? p[3] : 255) << 24;
+            }
+            FlipVertically(out);
+            return true;
+        }
+    }
+
     bool DecodePicture(const IgzFile& file, const IgzFile::Picture& picture, Image& out)
     {
+        if (DecodePhonePicture(file, picture, out))
+            return true;
         Texture texture;
         if (!TextureFormatOf(picture.format, texture))
             return false;
