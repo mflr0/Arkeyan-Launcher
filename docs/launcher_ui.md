@@ -1587,7 +1587,8 @@ See [Online co-op](online.md) for the transport and virtual network or tunnel se
 The phone games appear after Imaginators. What one needs is called a **file**, never a disc
 (`SourceText` picks between the two wordings). Its settings are one page without tabs: Display, Sound, Language, Manage. Its
 Play page has no controller choice and no Online button; the portal card shows for a game the figure catalogue lists
-(Battlegrounds: Player 1, the 2nd Skylander, a magic item), as does Manage's Figures button; its three steps say "Mouse or controller". Its
+(Battlegrounds: Player 1, the 2nd Skylander, a magic item; Lost Islands: Player 1), as does Manage's Figures button;
+its three steps say "Mouse or controller". Its
 logo and background come from the player's file. See [install.md](install.md#battlegrounds-and-lost-islands-android).
 
 ## SuperChargers Racing
