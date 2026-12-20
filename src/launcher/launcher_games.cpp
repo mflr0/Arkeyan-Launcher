@@ -72,6 +72,11 @@ namespace
         "main.29.com.activision.skylanders.battlegrounds.obb",
         "61546c15ef97d9e2118c64315c7faac0b56a35d643e9c99a2386d34e71d85960" };
 
+    const AndroidRelease LostIslandsRelease = { "2.0.2", "com.activision.skylanders.lostislands",
+        "e434caf889941c1f283b71d2881b7fb2dc12583719a93ccdb14b47c1f1bb1c35",
+        "main.2551671.com.activision.skylanders.lostislands.obb",
+        "cd32ad66d1c4d0552f90babab59084cfecb2246193f6e49ecb0841f83e6b41bf" };
+
     // `runtime` is the executable the player kit builds for the game (its config/<id>/game.txt).
     const GameInfo Games[] = {
         { "ssa", GameName("ssa"), SpyrosAdventureReleases, "Skylanders Spyro's Adventure", "SSARecomp" },
@@ -83,6 +88,8 @@ namespace
         { "imaginators", GameName("imaginators"), ImaginatorsReleases, "Skylanders Imaginators" },
         { "battlegrounds", GameName("battlegrounds"), {}, "Skylanders Battlegrounds", nullptr, GamePlatform::Android,
             nullptr, &BattlegroundsRelease },
+        { "lostislands", GameName("lostislands"), {}, "Skylanders Lost Islands", nullptr, GamePlatform::Android,
+            nullptr, &LostIslandsRelease },
     };
 }
 

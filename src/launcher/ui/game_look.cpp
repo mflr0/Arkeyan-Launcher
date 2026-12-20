@@ -39,6 +39,8 @@ namespace LauncherTheme
             return ImaginatorsStyle;
         if (game != nullptr && strcmp(game, "battlegrounds") == 0)
             return BattlegroundsStyle;
+        if (game != nullptr && strcmp(game, "lostislands") == 0)
+            return LostIslandsStyle;
         return Launcher;
     }
 }

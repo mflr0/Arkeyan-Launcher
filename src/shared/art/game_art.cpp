@@ -357,6 +357,7 @@ namespace art
             std::string
                 picture; // the picture: its name [Lux], the end of its source path [Alchemy]; empty: the entry's first
             std::string compose, plate; // a composition step ("sprite_sheet_logo") and the second picture it uses
+            uint32_t width = 0, height = 0; // "size": what it is drawn at, when its texture has other proportions
             std::string package, file; // ...or a JPEG or PNG file of an STFS package on the disc (stfs.h: `nxeart`)
             std::string pkz; // ...or [Wii] a texture of a .pkz package, `picture` its name (pkz.h)
             uint64_t hash = 0; // [icons] ...or the entry's picture of this pack hash (ExtractHashedIcons)...
@@ -432,6 +433,11 @@ namespace art
             source.picture = json["picture"].AsString();
             source.compose = json["compose"].AsString();
             source.plate = json["plate"].AsString();
+            if (const auto& size = json["size"].Items(); size.size() == 2)
+            {
+                source.width = uint32_t(std::clamp<int64_t>(size[0].AsInt(), 1, 4096));
+                source.height = uint32_t(std::clamp<int64_t>(size[1].AsInt(), 1, 4096));
+            }
             source.package = json["package"].AsString();
             source.file = json["file"].AsString();
             source.pkz = json["pkz"].AsString();
@@ -639,6 +645,8 @@ namespace art
                 }
                 else if (source.archive.empty() || !AlchemyPicture(disc, source, source.picture, picture))
                     return;
+                if (source.width != 0)
+                    picture = Resized(picture, source.width, source.height);
                 if (source.compose == "sprite_sheet_logo")
                 {
                     Image flat;
@@ -1597,6 +1605,27 @@ namespace art
                 cut.rgba.push_back((picture.rgba[i] & 0xFFFFFFu) | uint32_t(alpha[i] * 255 + 0.5f) << 24);
             }
         return cut;
+    }
+
+    Image Resized(const Image& picture, uint32_t width, uint32_t height)
+    {
+        Image out;
+        if (picture.rgba.empty())
+            return out;
+        SDL_Surface* from = SDL_CreateSurfaceFrom(int(picture.width), int(picture.height), SDL_PIXELFORMAT_RGBA32,
+            const_cast<uint32_t*>(picture.rgba.data()), int(picture.width * 4));
+        SDL_Surface* to =
+            from != nullptr ? SDL_ScaleSurface(from, int(width), int(height), SDL_SCALEMODE_LINEAR) : nullptr;
+        if (to != nullptr)
+        {
+            out = { width, height, std::vector<uint32_t>(size_t(width) * height) };
+            for (uint32_t y = 0; y < height; y++)
+                memcpy(&out.rgba[size_t(y) * width], static_cast<const uint8_t*>(to->pixels) + size_t(y) * to->pitch,
+                    size_t(width) * 4);
+        }
+        SDL_DestroySurface(to);
+        SDL_DestroySurface(from);
+        return out;
     }
 
     Image Feather(const Image& picture)

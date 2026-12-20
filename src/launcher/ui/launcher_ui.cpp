@@ -4188,6 +4188,11 @@ std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& con
 {
     // The names are game_names.h's (the short one: the sidebar's rows).
     // A tile is its game's colour (its GameStyle's).
+#if defined(__ANDROID__)
+    constexpr bool PhoneGames = false; // the Android kit does not build them yet
+#else
+    constexpr bool PhoneGames = true;
+#endif
     static const LauncherGameEntry catalog[] = {
         { "ssa", GameName("ssa", GameNameForm::Short), LauncherTheme::SpyrosAdventureStyle.fill, true },
         { "giants", GameName("giants", GameNameForm::Short), LauncherTheme::GiantsStyle.fill, true },
@@ -4197,15 +4202,11 @@ std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& con
             true },
         { "racing", GameName("racing", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill, true },
         { "imaginators", GameName("imaginators", GameNameForm::Short), LauncherTheme::ImaginatorsStyle.fill, true },
-#if defined(__ANDROID__)
         { "battlegrounds", GameName("battlegrounds", GameNameForm::Short), LauncherTheme::BattlegroundsStyle.fill,
-            false },
-#else
-        { "battlegrounds", GameName("battlegrounds", GameNameForm::Short), LauncherTheme::BattlegroundsStyle.fill,
-            true },
-#endif
+            PhoneGames },
+        { "lostislands", GameName("lostislands", GameNameForm::Short), LauncherTheme::LostIslandsStyle.fill,
+            PhoneGames },
         { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), 0x7FD4FF, false },
-        { "lostislands", GameName("lostislands", GameNameForm::Short), 0x7BD88F, false },
     };
     (void)config; // every console game is shown, then the phone games; an old
     // experimental_superchargers line is ignored

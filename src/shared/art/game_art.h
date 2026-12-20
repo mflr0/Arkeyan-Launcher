@@ -96,6 +96,8 @@ namespace art
     // light: the largest bright cloud without the burst's thin rays, its gaps closed and its holes (the dark letters) filled,
     // a soft edge. Cropped to what is visible; empty when nothing is bright.
     Image TitleCut(const Image& picture);
+    // `picture` at another size (a manifest's "size"): a phone game keeps its pictures square and draws them wider.
+    Image Resized(const Image& picture, uint32_t width, uint32_t height);
 
     // [Battlegrounds] The manifest's "without_glow": a logo without the soft glow painted around it, only its opaque texels,
     // cropped to them. Meant for a picture shown much smaller than it is, which smooths its edge; empty when none is opaque.

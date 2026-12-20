@@ -4353,7 +4353,7 @@ static int RunChecks(int argc, char** argv)
                now["install.abc"]["runtime"] == "built" && now["ssa"]["iso"] == "b");
     }
     const GameInfo* giants = FindGame("giants");
-    EXPECT(g_games.size() == 8 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
+    EXPECT(g_games.size() == 9 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
            giants->releases.size() == 1);
     const GameInfo* swapForce = FindGame("swapforce");
     EXPECT(swapForce != nullptr && std::string(swapForce->runtime) == "Skylanders Swap Force" &&
@@ -4398,7 +4398,7 @@ static int RunChecks(int argc, char** argv)
         }
         return count;
     };
-    EXPECT(countEnabled(shown) == 8 && FindEnabledGame("superchargers", shown) == superChargers &&
+    EXPECT(countEnabled(shown) == 9 && FindEnabledGame("superchargers", shown) == superChargers &&
            FindEnabledGame("imaginators", shown) == imaginators &&
            FindEnabledGame("racing", shown) == FindGame("racing"));
     for (const char* old : { "0", "1" })
@@ -4407,7 +4407,7 @@ static int RunChecks(int argc, char** argv)
         const std::string oldIni = (scratch / "experimental.ini").string();
         EXPECT(SaveLauncherConfig(oldIni, shown));
         const LauncherConfig loaded = LoadLauncherConfig(oldIni);
-        EXPECT(countEnabled(loaded) == 8 && FindEnabledGame("superchargers", loaded) == superChargers);
+        EXPECT(countEnabled(loaded) == 9 && FindEnabledGame("superchargers", loaded) == superChargers);
     }
     EXPECT(datadir::GameFolderName("superchargers") == "SuperChargers" &&
            datadir::GameFolderName("imaginators") == "Imaginators");
@@ -4417,6 +4417,7 @@ static int RunChecks(int argc, char** argv)
            !GameKeys("superchargers").empty()); // each its own list (settings_test.cpp)
     EXPECT(LauncherTheme::StyleOf("trapteam").fill == LauncherTheme::TrapTeamStyle.fill);
     EXPECT(datadir::GameFolderName("trapteam") == "TrapTeam");
+    EXPECT(datadir::GameFolderName("lostislands") == "LostIslands");
 
     // The per-game video contract round-trips the fallback without changing another game's choice.
     {
@@ -4483,7 +4484,7 @@ static int RunChecks(int argc, char** argv)
                 SDL_DestroyProcess(process);
             }
         }
-        for (const std::string id : { "racing", "battlegrounds" })
+        for (const std::string id : { "racing", "battlegrounds", "lostislands" })
         {
             const std::string root = (scratch / (id + "-pages")).string();
             const char* arguments[] = { argv[0], "--game-pages", root.c_str(), id.c_str(), nullptr };
@@ -4867,7 +4868,7 @@ static int RunChecks(int argc, char** argv)
 
     printf("Launcher catalog and display helpers:\n");
     auto catalog = LauncherGameCatalog();
-    EXPECT(catalog.size() == 10); // the eight playable games, Cloud Patrol and Lost Islands
+    EXPECT(catalog.size() == 10); // the nine playable games and Cloud Patrol
     EXPECT(std::string(catalog.front().id) == "ssa");
     EXPECT(catalog.front().enabled);
     EXPECT(std::string(catalog.front().name) == "Spyro's Adventure");
@@ -4879,7 +4880,7 @@ static int RunChecks(int argc, char** argv)
         EXPECT(entry.accent != 0);
         enabledEntries += entry.enabled ? 1 : 0;
     }
-    EXPECT(enabledEntries == 8);
+    EXPECT(enabledEntries == 9);
 
     LauncherConfig helperConfig;
     // The game reads "[ssa] language" / "voice_language" (codes); the labels name them, unknown codes stay as they are.

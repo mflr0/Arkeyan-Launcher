@@ -30,7 +30,7 @@ namespace datadir
     // that one is there and <home>/Arkeyan is not (its move has not run, or failed).
     std::filesystem::path DefaultRoot(const std::filesystem::path& home);
     // A game's folder from its catalogue id: "ssa" is "SSA", "giants" is "Giants", "swapforce" is "SwapForce", "trapteam" is "TrapTeam",
-    // "superchargers" is "SuperChargers".
+    // "superchargers" is "SuperChargers", "lostislands" is "LostIslands".
     std::string GameFolderName(std::string_view id);
     std::filesystem::path Game(std::string_view id = "ssa");
     // Where a game keeps what belongs to the player (saves, achievements and play time, portal.txt): the player profile's

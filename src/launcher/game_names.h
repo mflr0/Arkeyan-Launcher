@@ -30,8 +30,8 @@ inline constexpr GameNames g_gameNames[] = {
     { "imaginators", "Skylanders: Imaginators", "Imaginators" },
     // The phone and tablet games.
     { "battlegrounds", "Skylanders: Battlegrounds", "Battlegrounds" },
-    { "cloudpatrol", "Skylanders: Cloud Patrol", "Cloud Patrol" },
     { "lostislands", "Skylanders: Lost Islands", "Lost Islands" },
+    { "cloudpatrol", "Skylanders: Cloud Patrol", "Cloud Patrol" },
 };
 
 // The game's name by its id ("ssa", "giants"...); nullptr for an id that is not a game.
