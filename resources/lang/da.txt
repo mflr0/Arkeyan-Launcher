@@ -549,6 +549,7 @@ Low	Lav
 Made for 30 FPS; 60 is experimental.	Lavet til 30 FPS; 60 er eksperimentelt.
 Magic	Magi
 Magic Items	Magiske genstande
+2nd Skylander	2. Skylander
 Magic item	Genstand
 Making the HD textures	Laver HD-teksturerne
 Making the HD textures. You can keep using the launcher; the game waits.	Laver HD-teksturerne. Du kan fortsætte med at bruge launcheren; spillet venter.

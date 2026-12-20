@@ -549,6 +549,7 @@ Low	Baixa
 Made for 30 FPS; 60 is experimental.	Feito para 30 FPS; 60 é experimental.
 Magic	Magia
 Magic Items	Itens Mágicos
+2nd Skylander	2.º Skylander
 Magic item	Item
 Making the HD textures	A criar as texturas HD
 Making the HD textures. You can keep using the launcher; the game waits.	A criar as texturas HD. Podes continuar a usar o launcher; o jogo espera.

@@ -656,6 +656,7 @@ Light	Lumière
 LightCore	LightCore
 Magic	Magie
 Magic Items	Objets magiques
+2nd Skylander	2e Skylander
 Magic item	Objet
 Manage	Gérer
 Mark as not in use	Marquer comme non utilisée

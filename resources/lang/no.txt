@@ -550,6 +550,7 @@ Low	Lav
 Made for 30 FPS; 60 is experimental.	Laget for 30 FPS; 60 er eksperimentelt.
 Magic	Magi
 Magic Items	Magiske gjenstander
+2nd Skylander	2. Skylander
 Magic item	Gjenstand
 Making the HD textures	Lager HD-teksturene
 Making the HD textures. You can keep using the launcher; the game waits.	Lager HD-teksturene. Du kan fortsette å bruke launcheren; spillet venter.

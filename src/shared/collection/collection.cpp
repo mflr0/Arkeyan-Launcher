@@ -2996,6 +2996,8 @@ namespace collection
     {
         if (seat.id.size() == 2 && seat.id[0] == 'p')
             return (french ? "J" : "P") + seat.id.substr(1);
+        if (seat.id == "partner")
+            return french ? "2e" : "2nd";
         if (seat.id.rfind("vehicle", 0) == 0)
             return "V" + seat.id.substr(7);
         if (seat.id == "item")
@@ -3011,6 +3013,8 @@ namespace collection
     {
         if (seat.id.size() == 2 && seat.id[0] == 'p')
             return (french ? "Joueur " : "Player ") + seat.id.substr(1);
+        if (seat.id == "partner")
+            return french ? "2e Skylander" : "2nd Skylander";
         if (seat.id.rfind("vehicle", 0) == 0)
             return (french ? "Véhicule " : "Vehicle ") + seat.id.substr(7);
         if (seat.id == "item")

@@ -1123,7 +1123,7 @@ namespace launcher_ui
         folder.icon = ui::Icon::Folder;
         const char* const files = Tr("Game files");
         const char* const figures = Tr(strings::OpenFigures);
-        const bool hasFigures = m_s->game.platform != GamePlatform::Android; // a phone game has no portal yet
+        const bool hasFigures = collection::Catalogue::Get().FindGame(m_s->game.id) != nullptr;
         const float foldersWidth =
             ui::ButtonWidth(files, folder) + (hasFigures ? ui::space::S + ui::ButtonWidth(figures, folder) : 0);
         const float column = std::max(float(ui::height::SettingControl), foldersWidth);
