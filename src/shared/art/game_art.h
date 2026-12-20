@@ -92,9 +92,9 @@ namespace art
     // the glow stays a glow on any background) less the burst's faint haze, cut to what is visible.
     Image LightOnBlack(const Image& picture);
 
-    // [Imaginators] The manifest's "title_cut": the title screen's logo, drawn on a burst of white light, cut out with that
-    // light: the largest bright cloud without the burst's thin rays, its gaps closed and its holes (the dark letters) filled,
-    // a soft edge. Cropped to what is visible; empty when nothing is bright.
+    // [Imaginators] The manifest's "title_cut": the title screen's logo, drawn on a burst of white light, cut out along its
+    // letters and their 3D sides, the gaps between them closed, with an even white outline in place of the light. Cropped to
+    // what is visible; empty when nothing is bright, or no letter is found.
     Image TitleCut(const Image& picture);
     // `picture` at another size (a manifest's "size"): a phone game keeps its pictures square and draws them wider.
     Image Resized(const Image& picture, uint32_t width, uint32_t height);

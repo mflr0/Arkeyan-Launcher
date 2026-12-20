@@ -37,7 +37,7 @@ namespace art
     {
         // Bump when a picture is read or composed differently: the cached pictures (not the portraits) are made again.
         constexpr int CacheVersion =
-            8; // 8: Imaginators' logo kept in its cloud of light; 7: Imaginators' logo cut from the title screen's picture (title_cut); 6: Imaginators' logo made transparent; 5: the scenes (<cache>/scenes/); 4: Swap Force's logo from its
+            9; // 9: Imaginators' logo cut along its letters, with a white outline; 8: Imaginators' logo kept in its cloud of light; 7: Imaginators' logo cut from the title screen's picture (title_cut); 6: Imaginators' logo made transparent; 5: the scenes (<cache>/scenes/); 4: Swap Force's logo from its
         // lossless 32-bit picture
 
         std::string Lower(std::string text)
@@ -1543,6 +1543,60 @@ namespace art
             }
             return in;
         }
+
+        // The mask grown by a box of rx by ry pixels each way, or by the disc inside it.
+        std::vector<char> GrowShape(const std::vector<char>& on, int w, int h, int rx, int ry, bool disc = false)
+        {
+            std::vector<char> out = on;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    const size_t at = size_t(y) * w + x;
+                    // Only the mask's border reaches anything new.
+                    if (!on[at] || (x > 0 && x < w - 1 && y > 0 && y < h - 1 && on[at - 1] && on[at + 1] &&
+                                       on[at - size_t(w)] && on[at + size_t(w)]))
+                        continue;
+                    for (int dy = std::max(-ry, -y); dy <= std::min(ry, h - 1 - y); dy++)
+                    {
+                        const int reach = disc ? int(std::sqrt(float(rx * rx - dy * dy))) : rx;
+                        const auto row = out.begin() + ptrdiff_t(y + dy) * w;
+                        std::fill(row + std::max(x - reach, 0), row + std::min(x + reach, w - 1) + 1, char(1));
+                    }
+                }
+            return out;
+        }
+
+        std::vector<char> Inverted(std::vector<char> on)
+        {
+            for (char& v : on)
+                v = !v;
+            return on;
+        }
+
+        // The plate with 6 pixels around it, its border one soft line that does not follow each letter. Dips up to Dip
+        // pixels deep are filled along a wide disc; a deeper hollow (beside the title's upper word) only gets round.
+        std::vector<char> Outline(const std::vector<char>& plate, int w, int h)
+        {
+            constexpr int Wide = 120, Round = 30, Dip = 3, Margin = 6, Corner = 16;
+            constexpr int Room = Wide + 2; // the discs need it past the picture's edges
+            const int wide = w + 2 * Room, high = h + 2 * Room;
+            std::vector<char> on(size_t(wide) * high, 0);
+            for (int y = 0; y < h; y++)
+                std::copy_n(plate.begin() + ptrdiff_t(y) * w, w, on.begin() + ptrdiff_t(y + Room) * wide + Room);
+            auto grow = [&](const std::vector<char>& shape, int r) { return GrowShape(shape, wide, high, r, r, true); };
+            auto shrink = [&](std::vector<char> shape, int r) { return Inverted(grow(Inverted(std::move(shape)), r)); };
+            const std::vector<char> flat = shrink(grow(on, Wide), Wide);
+            on = shrink(grow(on, Round), Round);
+            const std::vector<char> near = grow(on, Dip);
+            for (size_t i = 0; i < on.size(); i++)
+                on[i] = on[i] || (flat[i] && near[i]);
+            on = shrink(grow(on, Round), Round);
+            on = grow(shrink(grow(on, Margin), Corner), Corner);
+            std::vector<char> out(plate.size());
+            for (int y = 0; y < h; y++)
+                std::copy_n(on.begin() + ptrdiff_t(y + Room) * wide + Room, w, out.begin() + ptrdiff_t(y) * w);
+            return out;
+        }
     }
 
     Image TitleCut(const Image& picture)
@@ -1550,9 +1604,8 @@ namespace art
         const int w = int(picture.width), h = int(picture.height);
         if (picture.rgba.empty())
             return {};
-        // The title keeps the light it sits in: the bright cloud around the letters, without the burst's thin rays and bolts
-        // (opened by 4 pixels), its gaps closed (24 pixels) so the dark letters inside are enclosed, then filled. Cutting the
-        // letters out of that light broke them where their 3D sides are as bright as it.
+        // The bright cloud around the letters, without the burst's thin rays and bolts (opened by 4 pixels), its gaps closed
+        // (24 pixels) so the dark letters inside are enclosed, then filled: what is outside it is no letter.
         std::vector<char> bright(picture.rgba.size());
         for (size_t i = 0; i < bright.size(); i++)
         {
@@ -1584,10 +1637,47 @@ namespace art
             for (size_t i = 0; i < cloud.size(); i++)
                 cloud[i] = cloud[i] || holes[i];
         }
-        std::vector<float> alpha(cloud.size());
+        // The letters: the dark pieces the cloud's light encloses.
+        std::vector<char> lit(cloud.size());
         for (size_t i = 0; i < cloud.size(); i++)
-            alpha[i] = cloud[i] ? 1.0f : 0.0f;
-        alpha = Blur(Blur(Blur(std::move(alpha), w, h, 2), w, h, 2), w, h, 2);
+            lit[i] = cloud[i] && bright[i];
+        std::vector<char> letters(cloud.size());
+        {
+            const Pieces dark = Label(Inverted(lit), w, h);
+            for (size_t i = 0; i < letters.size(); i++)
+                if (const int id = dark.label[i]; id >= 0)
+                    letters[i] = !dark.edge[size_t(id)] && dark.size[size_t(id)] >= 12;
+        }
+        // Their 3D sides are as bright as the light, but blue, beside a letter (16 pixels) and tall (15 pixels): the
+        // cloud's own tints are above and under the title. They fade to a pale lilac at the bottom, where the light is cyan
+        // or white.
+        const std::vector<char> beside = GrowShape(letters, w, h, 16, 0);
+        std::vector<char> sides = shrink(cloud, 4);
+        for (size_t i = 0; i < sides.size(); i++)
+        {
+            const int r = int(picture.rgba[i] & 0xFF), g = int(picture.rgba[i] >> 8 & 0xFF),
+                      b = int(picture.rgba[i] >> 16 & 0xFF);
+            const auto [low, high] = std::minmax({ r, g, b });
+            const bool lilac = b - g > g - r && b - r > 8 && b <= 247;
+            sides[i] = sides[i] && beside[i] && (high - low > 60 || lilac);
+        }
+        sides = GrowShape(Inverted(GrowShape(Inverted(sides), w, h, 1, 7)), w, h, 1, 7);
+        for (size_t i = 0; i < letters.size(); i++)
+            letters[i] = letters[i] || sides[i];
+        // One plate: the gaps between the letters closed (20 pixels) and filled, then a white outline.
+        std::vector<char> plate =
+            Inverted(GrowShape(Inverted(GrowShape(letters, w, h, 20, 20, true)), w, h, 20, 20, true));
+        {
+            const std::vector<char> holes = Enclosed(plate, w, h, 0.0f);
+            for (size_t i = 0; i < plate.size(); i++)
+                plate[i] = plate[i] || holes[i];
+        }
+        const std::vector<char> outlined = Outline(plate, w, h);
+        const std::vector<float> inside = Blur(std::vector<float>(plate.begin(), plate.end()), w, h, 1);
+        std::vector<float> alpha(outlined.begin(), outlined.end());
+        alpha = Blur(Blur(Blur(std::move(alpha), w, h, 6), w, h, 6), w, h, 6);
+        for (float& v : alpha) // one even line instead of each letter's bumps, then its edge made sharp again
+            v = std::clamp((v - 0.5f) * 12.0f + 0.5f, 0.0f, 1.0f);
         int left = w, right = -1, top = h, bottom = -1;
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
@@ -1602,7 +1692,11 @@ namespace art
             for (int x = left; x <= right; x++)
             {
                 const size_t i = size_t(y) * w + x;
-                cut.rgba.push_back((picture.rgba[i] & 0xFFFFFFu) | uint32_t(alpha[i] * 255 + 0.5f) << 24);
+                uint32_t texel = uint32_t(alpha[i] * 255 + 0.5f) << 24;
+                for (const int shift : { 0, 8, 16 })
+                    texel |= uint32_t(std::lerp(255.0f, float(picture.rgba[i] >> shift & 0xFF), inside[i]) + 0.5f)
+                             << shift;
+                cut.rgba.push_back(texel);
             }
         return cut;
     }

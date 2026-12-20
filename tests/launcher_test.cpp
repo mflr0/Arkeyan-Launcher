@@ -3172,22 +3172,47 @@ static void SceneChecks(const std::filesystem::path& scratch)
         EXPECT(art::WithoutGlow({ 1, 1, { 0x60FFFFFF } }).rgba.empty());
     }
     {
-        // The title screen's logo: a 200x100 picture, black, a white plate around a dark blue 40x20 title, a 2-pixel ray from
-        // the plate to the left edge; the cut-out keeps the title opaque in its own colour inside its light, without the ray,
-        // and the far black transparent.
+        // The title screen's logo in a burst of white light, its letters' 3D sides as bright as it: cut along the letters,
+        // the gap between them closed, with a 6-pixel white outline and nothing else of the light.
+        constexpr uint32_t Black = 0xFF000000, White = 0xFFFFFFFF, Letter = 0xFF801008, Side = 0xFFE0B090,
+                           Pale = 0xFFEFE0DB;
         art::Image burst{ 200, 100, {} };
         for (uint32_t y = 0; y < burst.height; y++)
             for (uint32_t x = 0; x < burst.width; x++)
             {
-                const bool title = x >= 80 && x < 120 && y >= 40 && y < 60,
-                           plate = x >= 60 && x < 140 && y >= 25 && y < 75;
-                const bool ray = x < 60 && (y == 50 || y == 51);
-                burst.rgba.push_back(title ? 0xFF801008 : plate || ray ? 0xFFFFFFFF : 0xFF000000);
+                const bool letter = y >= 36 && y < 64 && ((x >= 80 && x < 95) || (x >= 105 && x < 120)),
+                           side = y >= 36 && y < 64 && x >= 120 && x < 130;
+                const bool light = x >= 50 && x < 150 && y >= 10 && y < 90, ray = y == 50 || y == 51;
+                burst.rgba.push_back(letter ? Letter : side ? (y < 50 ? Side : Pale) : light || ray ? White : Black);
             }
         const art::Image cut = art::TitleCut(burst);
-        EXPECT(cut.width > 40 && cut.width < 100 && cut.height > 20 && cut.height < 100);
-        EXPECT(!cut.rgba.empty() && cut.rgba[size_t(cut.height / 2) * cut.width + cut.width / 2] == 0xFF801008 &&
-               cut.rgba[0] >> 24 < 0x10);
+        EXPECT(cut.width >= 60 && cut.width <= 64 && cut.height >= 38 && cut.height <= 42);
+        if (!cut.rgba.empty())
+        {
+            auto at = [&](uint32_t x, uint32_t y) { return cut.rgba[size_t(y) * cut.width + x]; };
+            const uint32_t middle = cut.height / 2, start = (cut.width - 50) / 2;
+            EXPECT(at(start + 7, middle) == Letter && at(start + 45, middle - 5) == Side);
+            EXPECT(at(start + 45, middle + 9) == Pale); // the side fades to almost the light's colour
+            EXPECT(at(start + 20, middle) == White && at(start - 3, middle) == White);
+            EXPECT(at(0, 0) >> 24 < 0x10);
+        }
+        // Two letters far apart: the outline runs straight over the gap instead of dipping into it.
+        art::Image apart{ 200, 100, {} };
+        for (uint32_t y = 0; y < apart.height; y++)
+            for (uint32_t x = 0; x < apart.width; x++)
+            {
+                const bool letter = y >= 36 && y < 64 && ((x >= 70 && x < 85) || (x >= 115 && x < 130));
+                const bool light = x >= 50 && x < 150 && y >= 10 && y < 90;
+                apart.rgba.push_back(letter ? Letter : light ? White : Black);
+            }
+        const art::Image line = art::TitleCut(apart);
+        auto top = [&](uint32_t x) {
+            uint32_t y = 0;
+            while (y < line.height && line.rgba[size_t(y) * line.width + x] >> 24 < 0x80)
+                y++;
+            return y;
+        };
+        EXPECT(line.width > 60 && top(line.width / 2) <= top(line.width / 2 - 22) + 2);
         EXPECT(art::TitleCut(art::Image{ 2, 1, { 0xFF000000, 0xFF000000 } }).rgba.empty());
     }
     {
@@ -4760,7 +4785,7 @@ static int RunChecks(int argc, char** argv)
     {
         DiscFileSystem gameDisc;
         EXPECT(gameDisc.Open(imaginatorsIso));
-        // Imaginators' logo is one solid piece in its light: no see-through gap across the words (the cut that broke
+        // Imaginators' logo is one solid piece: no see-through gap across the words (the cut that broke
         // the lower word left the background showing between and under its letters).
         art::Image logo;
         EXPECT(art::ReadLogo("imaginators", art::ReadFrom(gameDisc), logo) && logo.width > 100 && logo.height > 50);
