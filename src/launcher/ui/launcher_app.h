@@ -699,6 +699,7 @@ namespace launcher_ui
         std::string m_profileToRemove; // the profile whose removal waits for its confirmation
         const ArtTexture* AchievementIcon(const std::filesystem::path& image);
         void DrawGameVideo();
+        bool DrawFrameRate(const char* video); // the Frame rate limit row; true at 60
         void DrawWindowSize(const char* video); // the Video tab's Window size row, and Custom's width and height
         void DrawGameSound();
         void DrawGameKeyboard();

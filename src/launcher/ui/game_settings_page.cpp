@@ -141,6 +141,8 @@ namespace launcher_ui
                         ui::SettingRow(Tr("Fullscreen"), Tr("F11 in the game too."));
                         if (ui::Toggle("##fullscreen", &full))
                             Set(video.c_str(), "fullscreen", full ? "1" : "0");
+                        if (FrameRateOffered(m_s->game.id))
+                            DrawFrameRate(video.c_str());
                         ui::EndSettings();
                     }
                 }
@@ -291,6 +293,27 @@ namespace launcher_ui
                 setSize(width, typed);
     }
 
+    bool App::DrawFrameRate(const char* video)
+    {
+        ui::SettingRow(Tr("Frame rate limit"), Tr("Made for 30 FPS; 60 is experimental."));
+        const std::span<const Choice> fpsChoices = FrameRateChoices(m_s->game.id);
+        int fpsDefault = 0;
+        for (size_t i = 0; i < fpsChoices.size(); i++)
+            if (std::string_view(fpsChoices[i].value) == DefaultFrameRate(m_s->game.id))
+                fpsDefault = int(i);
+        // The rates side by side ("30 FPS", "60 FPS"); a rate's aliases (older values) still show as it.
+        int fps = ChoiceIndex(fpsChoices, SettingGet(m_config, video, "fps_limit"), fpsDefault);
+        std::vector<std::string> rates;
+        std::vector<const char*> rateLabels;
+        for (const Choice& choice : fpsChoices)
+            rates.push_back(Tf("{} FPS", choice.value));
+        for (const std::string& rate : rates)
+            rateLabels.push_back(rate.c_str());
+        if (ui::Segmented("##fps", rateLabels, &fps))
+            Set(video, "fps_limit", fpsChoices[size_t(fps)].value);
+        return std::string_view(fpsChoices[size_t(fps)].value) == "60";
+    }
+
     void App::DrawGameVideo()
     {
         const std::string videoSection = GameVideoSection(m_s->game.id);
@@ -314,25 +337,7 @@ namespace launcher_ui
                 Tr("Widescreen"), Tr("Auto shows more when wide; Fill covers a taller screen; 16:9 adds bars."));
             SettingSelect("##aspect", video, "aspect", AspectChoices, 0);
 
-            ui::SettingRow(Tr("Frame rate limit"), Tr("Made for 30 FPS; 60 is experimental."));
-            const std::span<const Choice> fpsChoices = FrameRateChoices(m_s->game.id);
-            int fpsDefault = 0;
-            for (size_t i = 0; i < fpsChoices.size(); i++)
-                if (std::string_view(fpsChoices[i].value) == DefaultFrameRate(m_s->game.id))
-                    fpsDefault = int(i);
-            // The rates side by side ("30 FPS", "60 FPS"); a rate's aliases (older values) still show as it.
-            int fps = ChoiceIndex(fpsChoices, SettingGet(m_config, video, "fps_limit"), fpsDefault);
-            std::vector<std::string> rates;
-            std::vector<const char*> rateLabels;
-            for (const Choice& choice : fpsChoices)
-                rates.push_back(Tf("{} FPS", choice.value));
-            for (const std::string& rate : rates)
-                rateLabels.push_back(rate.c_str());
-            if (ui::Segmented("##fps", rateLabels, &fps))
-                Set(video, "fps_limit", fpsChoices[size_t(fps)].value);
-
-            const std::string fpsLimit = SettingGet(m_config, video, "fps_limit", DefaultFrameRate(m_s->game.id));
-            if (std::string_view(fpsChoices[size_t(ChoiceIndex(fpsChoices, fpsLimit, fpsDefault))].value) == "60")
+            if (DrawFrameRate(video))
             {
                 ui::SettingRow(
                     Tr("Drop to 30 FPS when needed"), Tr("Off: your rate stays, even if the picture stutters."));
