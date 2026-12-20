@@ -43,6 +43,7 @@
 #include <stb_image.h>
 #include <stb_image_write.h>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace launcher_ui
@@ -2272,19 +2273,17 @@ namespace launcher_ui
             const ImVec2 listAt = ImGui::GetCursorScreenPos();
             listH = std::max(ui::height::Large,
                 ImGui::GetWindowPos().y + ImGui::GetWindowHeight() - ui::space::L - footer - ui::space::S - listAt.y);
-            ImGui::BeginChild("##games", ImVec2(SidebarW - 2 * ui::space::S, listH), ImGuiChildFlags_NavFlattened,
-                ImGuiWindowFlags_NoScrollbar);
+            ImGui::BeginChild("##games", ImVec2(SidebarW - 2 * ui::space::S, listH), ImGuiChildFlags_NavFlattened);
         }
-        // The games: only those with a runtime can be selected. The ones not out yet fold into one row under them.
+        // The games: only those with a runtime can be selected. Home names the ones not out yet.
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, ui::space::XXS));
-        std::vector<const LauncherGameEntry*> shown, later;
+        std::vector<const LauncherGameEntry*> shown;
         for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
-            (entry.enabled && FindGame(entry.id) != nullptr ? shown : later).push_back(&entry);
-        // In the smallest window the games' rows give up a few points each, so Coming later is never half under the edge.
-        const size_t rowCount = shown.size() + (later.empty() ? 0 : 1);
-        const float rowsH = listH - (later.empty() ? 0.0f : ui::height::Normal) - float(rowCount) * ui::space::XXS;
-        const float gameRowH = std::clamp(
-            std::floor(rowsH / float(std::max<size_t>(shown.size(), 1))), ui::height::Small, ui::height::Large);
+            if (entry.enabled && FindGame(entry.id) != nullptr)
+                shown.push_back(&entry);
+        // The rows share the list's height, but never squeeze their two lines: a small window scrolls them instead.
+        const float gameRowH = std::clamp(std::floor(listH / float(std::max<size_t>(shown.size(), 1))) - ui::space::XXS,
+            SidebarGameRowMinH, ui::height::Large);
         for (const LauncherGameEntry* game : shown)
         {
             const LauncherGameEntry& entry = *game;
@@ -2320,6 +2319,13 @@ namespace launcher_ui
                     SelectGame(*FindGame(entry.id));
                 GoTo(Page::Play);
             }
+            if (selected && std::exchange(m_sidebarGame, entry.id) != entry.id) // opened from Home, or with LB / RB
+                ImGui::ScrollToItem(ImGuiScrollFlags_KeepVisibleEdgeY);
+            if (selected && m_testPadWalk)
+                m_drawn["sidebar-selected"] =
+                    ImGui::GetCurrentWindow()->InnerRect.Contains(ImGui::GetCurrentContext()->LastItemData.Rect)
+                        ? "whole"
+                        : "cut";
             if (std::string_view(entry.id) == m_s->game.id &&
                 (m_page == Page::Play || m_page == Page::Home || GameSubPage(m_page)))
                 TakeFocus(FocusTo::Sidebar);
@@ -2327,41 +2333,7 @@ namespace launcher_ui
                 m_drawn[std::string("sidebar:") + entry.id] = line.text;
             ImGui::PopID();
         }
-        if (!later.empty())
-        {
-            // One compact row; opened, the games to come are listed under it, quietly (the list scrolls to them).
-            ImGuiStorage* storage = ImGui::GetStateStorage();
-            const ImGuiID openKey = ImGui::GetID("##coming-later");
-            const bool open = storage->GetBool(openKey, false);
-            const std::string count = std::to_string(later.size());
-            ui::ListRowOptions options;
-            options.trailing = count.c_str();
-            options.icon = open ? ui::Icon::ChevronDown : ui::Icon::ChevronRight;
-            options.leadWidth = GameLogoW;
-            options.dim = true;
-            if (ui::ListRow(Tr("Coming later"), options))
-            {
-                storage->SetBool(openKey, !open);
-                if (!open)
-                    ImGui::SetScrollHereY(0.0f); // the opened row at the top, the games under it in view
-            }
-            if (open)
-                for (const LauncherGameEntry* entry : later)
-                {
-                    ui::ListRowOptions game;
-                    game.disabled = true;
-                    game.dim = true;
-                    game.imageWidth = ui::height::Small;
-                    game.leadWidth = GameLogoW;
-                    game.image = [&](ImDrawList* list, ImVec2 at, ImVec2 box) {
-                        DrawGameMark(list, *entry, at, ImVec2(ui::height::Small, std::min(box.y, ui::height::Small)));
-                    };
-                    ui::ListRow(entry->name, game);
-                }
-        }
         ImGui::PopStyleVar();
-        if (m_testPadWalk) // folded, every game and Coming later show without scrolling
-            m_drawn["sidebar-fit"] = ImGui::GetScrollMaxY() > 0.5f ? "cut" : "whole";
         ImGui::EndChild();
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, ui::space::XXS));
 
@@ -3037,7 +3009,7 @@ namespace launcher_ui
         const float left = at.x, pillY = at.y;
         if (m_testHero || m_testRunning)
             m_drawn["hero-pickers"] = running ? "hidden" : "shown";
-        if (!running && m_s->game.platform != GamePlatform::Android) // played with the mouse only, for now
+        if (!running && m_s->game.platform != GamePlatform::Android) // every controller moves its one pointer
         {
             // These are the same device choices as in Settings.
             const std::string device = CurrentDevice();

@@ -509,8 +509,7 @@ only what each line says was not possible: see "Done" at the end of this part.
 **Done (part 1).** Sidebar rows are `ui::ListRow`s (`ListRowOptions` gained `image`, `note`, `status`, `progress`, `dim`): the game's
 logo or initial in the image slot, its version as the note, at the right end of the state's line (the built game's, else the kit's, else the release's), `ui::DrawStatusIcon` through
 `StatusOf(SlotState)` (Info: needs a disc, ready to install, update, interrupted; Busy: checking and every build step; Success:
-ready; Error: every disc problem and a failed build; Neutral: not opened yet), the install's thin bar on the row's foot; the four
-games not out yet are one "Coming later" row with their number (a click opens a menu listing them, not pressable: the column never changes height); Collection and Settings are
+ready; Error: every disc problem and a failed build; Neutral: not opened yet), the install's thin bar on the row's foot; Collection and Settings are
 rows with icons; the title is Title-size, fitted, and Caption beside it. Home: "Library" Display, cards on `radius::Panel` with the
 elevation shadow and the Scrim fade, the status a `StatusPill`, "Coming later" Badges, "Report a problem" a Button and the GitHub mark an
 `IconButton` with an `image`. Game page: one **disc block** card (file, "Change disc..." Button, a StatusPill for the disc, the
@@ -743,20 +742,19 @@ every game shows its real state and art at once ("Update all" on the Games headi
      `LAUNCHER_VERSION`: `LauncherVersion()`; a Beta badge beside it on a test build); then the profile's row and, S below,
      "Your games"; all on the rows' content edge. The name is Home's link for the pointer (a hand on it), not a keyboard or
      pad stop: no ring.
-   - The playable games as rows, then one "Coming later" row for the others. Each game has its **disc's logo** in the row's
+   - The playable games as rows (Home names the ones to come). Each game has its **disc's logo** in the row's
      left column (`GameLogoW` x `GameLogoH`, 72 x 38) once the disc is read, else its **tile** (`GameTile` 40,
-     `radius::Control`): its colour on the ink line, its initials in Bungee (SA, G, SF, SC, SR); a game coming later: faded,
-     no ink.
+     `radius::Control`): its colour on the ink line, its initials in Bungee (SA, G, SF, SC, SR).
    - The name, then under it the game's state: **its icon and its words on one line** (`IconOf(SlotState)`, "A game's
      states", below), the icon at the name's left edge, centred on the words' capitals. The selected game's row has the
      bar in its colour while its Play page is open (Collection and Settings: the accent).
-   - Every row has the same leading column (`GameLogoW` wide: the logo or the tile, the chevron of "Coming later", the
+   - Every row has the same leading column (`GameLogoW` wide: the logo or the tile, the
      icons of Collection and Settings centred in it): all the titles start on one edge.
    - Collection and Settings at the bottom (sentence case), rows with an icon (a chest, `Icon::Chest`, drawn: Lucide has
      none; also on "Open the Toy Box"; a gear), L from the window's foot.
    - Rows are reachable with the keyboard and the pad like the others.
-   - In the smallest window the games' rows shrink (from `Large` down to `Small`), so the list and its Coming later
-     row fit without scrolling.
+   - The rows share the list's height, from `SidebarGameRowMinH` (52) to `Large`: the nine fit the default window (1080 x
+     800). In a smaller one the list scrolls, with a scrollbar, and goes to the game shown.
 2. **Play** (the game page, no tabs): see "Game page hero" below. The disc's art fills the page; title,
    state, commands and controller picker sit on it, with the collection's portal at the right. There is no bottom bar.
    - The speaker at the top right switches game music on or off for every game; it is shown only when the disc theme is cached.
@@ -935,8 +933,8 @@ fixtures (`ARKEYAN_LAUNCHER_TEST_ONLINE_UI=1` with `ARKEYAN_LAUNCHER_SHOTS`).
 While a room is open, the profile row (`DrawProfileButton`) shows the room's status in place of "Change profile", with
 the subtitle's status icon (a grey turning loader, `Icon::Loader` in the neutral colour: waiting for the friend; success:
 both ready; info: the friend waits for you; warning: a refused guest or an input error), and a "Room · <game>" tooltip;
-pressed, it opens the room's game and Online page instead of the profile menu. No row of its own: at 1024x680 the seven
-games and Coming later still fit. Waiting, connecting, friend present, ready and starting states remain visible across
+pressed, it opens the room's game and Online page instead of the profile menu. No row of its own: the games keep their
+height. Waiting, connecting, friend present, ready and starting states remain visible across
 pages.
 Navigating with the sidebar, LB/RB or Back keeps the room open.
 
@@ -1413,8 +1411,8 @@ game's Picture tab, `04-` the launcher's Controls) (it creates a few figures in 
 
 `07-figure-sheet.png`, `08-new-figure.png`, `09-play-with.png` (the controller menu), `10-language.png`, `11-disc-gone.png`
 (INSTALL on an image that moved) and `12-logo-drop.png` (the logo early in its fall) (it creates a few figures in `ARKEYAN_COLLECTION` first: set it to a scratch folder). With `ARKEYAN_LAUNCHER_TEST_COLLECTION=1` it shows the collection's screens instead (`docs/collection_ui.md`).
-With `ARKEYAN_LAUNCHER_TEST_NAV=1` it sends keys as a player would (`40-` to `53-`): B to Home, B to the sidebar, down past the six other
-games and Coming later, A into Collection, Y for the search, the D-pad to a seat, A to choose for it, down once (the
+With `ARKEYAN_LAUNCHER_TEST_NAV=1` it sends keys as a player would (`40-` to `53-`): B to Home, B to the sidebar, down past the eight other
+games, A into Collection, Y for the search, the D-pad to a seat, A to choose for it, down once (the
 shelf) and A to put a card there, X for a card's sheet, B back, then down to Settings, A, RT to its Controls tab, Escape. Each step's page is checked ("FAIL nav step";
 a timeout stops a run that went astray); `ArkeyanLauncherTest` runs it (`NavChecks`).
 With `ARKEYAN_LAUNCHER_TEST_PADWALK=1` it walks every page, tab and dialog with the pad ("Navigation model"; `pad_walk.cpp`):
@@ -1586,7 +1584,7 @@ See [Online co-op](online.md) for the transport and virtual network or tunnel se
 
 The phone games appear after Imaginators. What one needs is called a **file**, never a disc
 (`SourceText` picks between the two wordings). Its settings are one page without tabs: Display, Sound, Language, Manage. Its
-Play page has no controller choice, no portal card and no Online button; its three steps say it is played with the mouse. Its
+Play page has no controller choice, no portal card and no Online button; its three steps say "Mouse or controller". Its
 logo and background come from the player's file. See [install.md](install.md#battlegrounds-and-lost-islands-android).
 
 ## SuperChargers Racing

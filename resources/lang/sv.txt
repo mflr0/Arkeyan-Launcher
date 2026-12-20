@@ -1698,6 +1698,6 @@ This file is incomplete. Copy or download it again.	Den här filen är ofullstä
 This file is {}, not {}.	Den här filen är {}, inte {}.
 This isn't a Skylanders game the launcher knows.	Det här är inget Skylanders-spel som launchern känner till.
 This isn't the original version {} of {}: another version, or a modified one.	Det här är inte originalversionen {} av {}: det är en annan eller en ändrad version.
-With the mouse, as with a finger	Med musen, som med ett finger
+Mouse or controller	Mus eller handkontroll
 Wrong file	Fel fil
 Your own copy, as an .xapk	Din egen kopia som .xapk

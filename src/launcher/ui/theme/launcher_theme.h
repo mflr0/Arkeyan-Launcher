@@ -61,9 +61,10 @@ namespace LauncherTheme
         0x5E5A86 };
 
     // Sizes in points (the window scales them to the display's pixel density).
-    inline constexpr float WindowW = 1080, WindowH = 720, WindowMinW = 1024, WindowMinH = 680;
+    inline constexpr float WindowW = 1080, WindowH = 800, WindowMinW = 1024, WindowMinH = 680;
     inline constexpr float MinUiScale = 0.75f, MaxUiScale = 3.0f; // [launcher] ui_scale and the Ctrl +/- zoom
     inline constexpr float SidebarW = 270;
+    inline constexpr float SidebarGameRowMinH = 52; // a name and its state, with air around them
     inline constexpr float Pad = 24;
     inline constexpr float RadiusSmall = 10, RadiusLarge = 22;
 

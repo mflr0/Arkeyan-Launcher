@@ -1695,6 +1695,6 @@ This file is incomplete. Copy or download it again.	Diese Datei ist unvollständ
 This file is {}, not {}.	Diese Datei ist {}, nicht {}.
 This isn't a Skylanders game the launcher knows.	Das ist kein Skylanders-Spiel, das der Launcher kennt.
 This isn't the original version {} of {}: another version, or a modified one.	Das ist nicht die Originalversion {} von {}: eine andere oder eine veränderte Version.
-With the mouse, as with a finger	Mit der Maus, wie mit dem Finger
+Mouse or controller	Maus oder Controller
 Wrong file	Falsche Datei
 Your own copy, as an .xapk	Deine eigene Kopie als .xapk

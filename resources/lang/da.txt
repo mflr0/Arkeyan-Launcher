@@ -1697,6 +1697,6 @@ This file is incomplete. Copy or download it again.	Denne fil er ufuldstændig. 
 This file is {}, not {}.	Denne fil er {}, ikke {}.
 This isn't a Skylanders game the launcher knows.	Det er ikke et Skylanders-spil, som launcheren kender.
 This isn't the original version {} of {}: another version, or a modified one.	Det er ikke den originale version {} af {}: det er en anden eller en ændret version.
-With the mouse, as with a finger	Med musen, som med en finger
+Mouse or controller	Mus eller controller
 Wrong file	Forkert fil
 Your own copy, as an .xapk	Din egen kopi som .xapk
