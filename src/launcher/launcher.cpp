@@ -535,8 +535,9 @@ const char* LauncherUsage()
     return "Arkeyan Launcher [--game <id>] [--play]\n\n"
            "  --game <id>  open on that game's page: ssa (Spyro's Adventure), giants (Giants), swapforce (Swap Force), "
            "trapteam (Trap Team),\n"
-           "               superchargers (SuperChargers), racing (SuperChargers Racing), imaginators (Imaginators) or "
+           "               superchargers (SuperChargers), racing (SuperChargers Racing), imaginators (Imaginators), "
            "battlegrounds (Battlegrounds)\n"
+           "               or lostislands (Lost Islands)\n"
            "  --play       start the game as soon as its disc is checked (what a desktop shortcut runs)\n"
            "  --toybox <id> the Toy Box window of that game while it runs (the launcher opens it)\n"
            "  --prepare --disc-<id>=<disc>  build those games from their discs with no window, then exit "
@@ -820,7 +821,7 @@ art::DiscLanguages StoredDiscLanguages(const LauncherConfig& config, std::string
     art::DiscLanguages languages;
     if (game == "racing") // the languages of its disc a Wii console has: the game starts in the console's
         languages.text = { "en", "fr", "de", "es", "it", "nl" };
-    if (game == "battlegrounds") // the languages its data holds
+    if (game == "battlegrounds" || game == "lostislands") // the languages their data holds
         languages.text = { "en", "fr", "de", "es", "it" };
     auto section = config.find(std::string(game));
     if (section == config.end())

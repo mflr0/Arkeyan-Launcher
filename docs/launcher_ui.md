@@ -640,8 +640,8 @@ shells, the toast kinds.)
 The launcher opens on Home, the menu page (the ARKEYAN LAUNCHER title goes back to it): empty for now, with "Report a problem" (a new
 GitHub issue) and the GitHub link bottom right. The launcher's own language is in Settings > General > Language
 (`docs/translations.md`); the game's text and voice languages are in that game's settings (Sound and language tab). The game shown last is selected in the sidebar (`[launcher] game=`); the other is one click away.
-1. Left sidebar (grey, fixed width) - the eight games as full-width rows (Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers,
-   SuperChargers Racing, Imaginators and Battlegrounds enabled; an old `[launcher] experimental_superchargers` line is ignored), then Collection and Settings at the bottom. Each enabled row shows its game's icon
+1. Left sidebar (grey, fixed width) - the nine games as full-width rows (Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers,
+   SuperChargers Racing, Imaginators, Battlegrounds and Lost Islands enabled; an old `[launcher] experimental_superchargers` line is ignored), then Collection and Settings at the bottom. Each enabled row shows its game's icon
    and its live state (every game's disc is checked at start-up, one after the other: "A game's states"); the
    selected game's row has the bar while its Play page is open. Rows are reachable with the keyboard and the pad like the others.
 2. Play (no tabs) - a hero over the disc's background, with continuous dark shades on the left and bottom.
@@ -1058,6 +1058,7 @@ its disc is read, its selected row's bar, its focus ring. `ink` is the label on 
 | SuperChargers (and Racing) | the title's orange F58A0C, its navy outline 081020 | `SuperChargersStyle` |
 | Imaginators | the title's blue 3FA6D4, dark navy 061428 | `ImaginatorsStyle` |
 | Battlegrounds | the title's orange red FF7A38, its navy outline 0A1030 | `BattlegroundsStyle` |
+| Lost Islands | its islands' green 7BD88F, the title's navy 002040 | `LostIslandsStyle` |
 | any other | the launcher's own blue | |
 
 **The hero action** uses `ui::MainAction`: the game's colour flat on the ink line, then S of space, then the settings
@@ -1581,12 +1582,12 @@ is open. A code change asks the host to copy it again once. Details keeps **Tunn
 that a tunnel such as playit.gg supplies an address and port. The launcher uses no server for the room.
 See [Online co-op](online.md) for the transport and virtual network or tunnel setup.
 
-## Battlegrounds
+## Battlegrounds and Lost Islands
 
-Battlegrounds appears after Imaginators, the first of the phone games. What it needs is called a **file**, never a disc
+The phone games appear after Imaginators. What one needs is called a **file**, never a disc
 (`SourceText` picks between the two wordings). Its settings are one page without tabs: Display, Sound, Language, Manage. Its
 Play page has no controller choice, no portal card and no Online button; its three steps say it is played with the mouse. Its
-logo and background come from the player's file. See [install.md](install.md#battlegrounds-android).
+logo and background come from the player's file. See [install.md](install.md#battlegrounds-and-lost-islands-android).
 
 ## SuperChargers Racing
 

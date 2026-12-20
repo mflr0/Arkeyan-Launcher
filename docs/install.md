@@ -8,7 +8,7 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
 
 1. The player drops their disc image; the launcher verifies it (`CheckGameSource`). Xbox 360 uses the SHA-256 of
    `default.xex`; SuperChargers Racing uses the Wii disc ID from the RVZ header;
-   Battlegrounds uses the SHA-256 of its `.apk`.
+   a phone game uses the SHA-256 of its `.apk`.
    Before any game is installed, Home's **Choose your discs** (desktop; Android keeps **Choose a disc**) takes a folder
    instead: `FindDiscs` reads, on a worker, each `.iso`, `.rvz`, `.xapk` and `.apk` directly in it (no subfolder, no link), and keeps the
    first by name for each game. Each game found without a disc or a build gets the image as its remembered disc
@@ -91,15 +91,16 @@ build starts at once with all its compilers. "Update all" follows the same limit
 
 ## Games
 
-The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers Racing, Imaginators and
-Battlegrounds, in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz` image; Battlegrounds uses
-its Android package.
+The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers Racing, Imaginators,
+Battlegrounds and Lost Islands, in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz` image; the phone games use
+their Android package.
 
-### Battlegrounds (Android)
+### Battlegrounds and Lost Islands (Android)
 
-- Game ID and settings section: `battlegrounds`; built executable: `Skylanders Battlegrounds` (plus `.app` or `.exe`).
+- Game IDs and settings sections: `battlegrounds`, `lostislands`; built executables: `Skylanders Battlegrounds`,
+  `Skylanders Lost Islands` (plus `.app` or `.exe`).
 - The player gives an `.xapk`, a zip of the game's `.apk` and its data file (`.obb`), or the `.apk` with the `.obb` beside it.
-  Only the original version 1.3.3 is accepted: `AndroidRelease` in `src/launcher/launcher_games.cpp` holds the SHA-256 of
+  Only the original version is accepted (Battlegrounds 1.3.3, Lost Islands 2.0.2): `AndroidRelease` in `src/launcher/launcher_games.cpp` holds the SHA-256 of
   both files. A phone game is a row of that table: `src/launcher/android_package.{h,cpp}` names none.
 - `CheckGameSource` hashes the `.apk` (install identity `apk-<SHA-256>`) and looks for the data file. Another release, known
   by the package name in its files' names, is `WrongVersion`; a phone game offered to another game's page is `WrongGame`.
@@ -109,11 +110,11 @@ its Android package.
 - It starts **without arguments**, with `ARKEYAN_SETTINGS` and `ARKEYAN_LANGUAGE`. It offers Fullscreen, Volume, Language
   (English, French, German, Spanish, Italian), its file, Saves and Repair. No online play, portable export, copied game data,
   figures or controller choice: it is played with the mouse.
-- Its logo and its title screen's sky are read from the data file at the check (`resources/games/battlegrounds/art.json`,
+- Its logo and its title screen's background are read from the data file at the check (`resources/games/<id>/art.json`,
   `androidpackage::ReadData`); a data file compressed inside its `.xapk` gives none.
-- The Android launcher lists it as coming later: the Android kit does not build it yet.
+- The Android launcher lists them as coming later: the Android kit does not build them yet.
 - Tests: `AndroidPackageChecks` (`tests/android_package_checks.h`, invented packages), alone with
-  `ArkeyanLauncherTest --android-packages <scratch folder>`; `ARKEYAN_LAUNCHER_TEST_GAMETABS=battlegrounds` captures its
+  `ArkeyanLauncherTest --android-packages <scratch folder>`; `ARKEYAN_LAUNCHER_TEST_GAMETABS=<id>` captures its
   settings.
 
 ### SuperChargers Racing (Wii)

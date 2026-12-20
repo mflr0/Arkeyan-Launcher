@@ -15,7 +15,7 @@
 **Play Skylanders natively on Windows PC, macOS, Linux, the Steam Deck and Android handhelds (arm64).** Arkeyan Launcher turns your own Xbox 360
 disc of *Spyro's Adventure*, *Giants*, *Swap Force*, *Trap Team*, *SuperChargers* or *Imaginators* into a real PC game, by
 static recompilation: no emulator, sharper than the console at up to 60 FPS, your figures on a virtual portal (or your
-real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii game *SuperChargers Racing* uses an RVZ disc image, and the phone game *Battlegrounds* its Android package. Drop your disc image on
+real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii game *SuperChargers Racing* uses an RVZ disc image, and the phone games *Battlegrounds* and *Lost Islands* their Android package. Drop your disc image on
 the window, click INSTALL, then PLAY. Formerly Skylauncher: it updates itself to this version.
 
 <p align="center"><a href="https://github.com/mflr0/Arkeyan-Launcher/releases/latest"><b>Download</b></a> ·
@@ -52,7 +52,7 @@ on your computer.
 - **Each system's own graphics**: Direct3D 12 on Windows (or Vulkan, a choice in each game's settings), Metal on macOS,
   Vulkan on Linux.
 
-Coming later: online co-op, frame generation, custom texture packs, Cloud Patrol and Lost Islands.
+Coming later: online co-op, frame generation, custom texture packs and Cloud Patrol.
 
 ## The games
 
@@ -66,6 +66,7 @@ Coming later: online co-op, frame generation, custom texture packs, Cloud Patrol
 | SuperChargers Racing (Wii) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming: the game is not finished yet |
 | Imaginators | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The opening and the hub |
 | Battlegrounds (phone game) | ⚠️ not tested yet | ✅ | ⚠️ not tested yet | coming later | The tutorial, with the mouse; no figures or controller yet |
+| Lost Islands (phone game) | ⚠️ not tested yet | ✅ | ⚠️ not tested yet | coming later | The introduction and the tutorial, with the mouse; no figures or controller yet |
 
 ✅ means played on a real computer of that kind, by the author or by players; each one has its evidence (an issue or a
 tester's log) on the game's status page in the [forge](https://github.com/arkeyan-forge/forge). The Steam Deck works in
@@ -108,7 +109,7 @@ its gameplay and real-disc installation still need testing:
 
 ## What you need
 
-- Your own copy of *Skylanders: Spyro's Adventure*, *Skylanders: Giants*, *Skylanders: Swap Force*, *Skylanders: Trap Team*, *Skylanders: SuperChargers* or *Skylanders: Imaginators* for Xbox 360, as a disc image (`.iso`), *Skylanders SuperChargers Racing* for Wii (`.rvz`, Europe), or *Skylanders Battlegrounds* for Android (`.xapk`, or `.apk` with its `.obb` beside it, version 1.3.3).
+- Your own copy of *Skylanders: Spyro's Adventure*, *Skylanders: Giants*, *Skylanders: Swap Force*, *Skylanders: Trap Team*, *Skylanders: SuperChargers* or *Skylanders: Imaginators* for Xbox 360, as a disc image (`.iso`), *Skylanders SuperChargers Racing* for Wii (`.rvz`, Europe), or *Skylanders Battlegrounds* (version 1.3.3) or *Skylanders Lost Islands* (version 2.0.2) for Android (`.xapk`, or `.apk` with its `.obb` beside it).
 - Windows 10 or 11 (64-bit), a Mac with Apple Silicon, a Linux PC or an Android device (below).
 - Apple Silicon Mac required (M1 or later).
 - An internet connection the first time: INSTALL downloads the game tools (about 30 to 40 MB) and the compiler.
@@ -128,8 +129,8 @@ its gameplay and real-disc installation still need testing:
 
 ## Supported discs
 
-The six main games use Xbox 360 discs (`.iso`). SuperChargers Racing uses a Wii disc (`.rvz`). Battlegrounds uses its Android
-package, the original version 1.3.3 only.
+The six main games use Xbox 360 discs (`.iso`). SuperChargers Racing uses a Wii disc (`.rvz`). Battlegrounds and Lost
+Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
 
 | Game | Regions | Languages |
 |---|---|---|
@@ -141,6 +142,7 @@ package, the original version 1.3.3 only.
 | SuperChargers Racing (Wii) | Europe (`SKNP52`) | Not checked yet |
 | Imaginators | Europe, USA | French, Dutch |
 | Battlegrounds | Version 1.3.3 | English, French, German, Spanish, Italian |
+| Lost Islands | Version 2.0.2 | English, French, German, Spanish, Italian |
 
 Another edition whose game code is the same as a supported one (only the disc's header differs: another region, media ID or version) is accepted as that edition. Any other edition is refused with a message. If you have one, click **Find my edition** under that message: the game tools read your disc and copy a short report (its IDs, region, languages and fingerprints, and which addresses of the game they found in it). For SuperChargers Racing, click **Copy disc details** instead. Open a [New disc edition](https://github.com/mflr0/Arkeyan-Launcher/issues/new?template=new_disc_edition.yml) issue and paste it. Never attach the disc image or game files.
 
@@ -154,7 +156,7 @@ Another edition whose game code is the same as a supported one (only the disc's 
    - **Linux:** `ArkeyanLauncher-x86_64.AppImage`, after `chmod +x`.
    - **Android:** `ArkeyanLauncher-android-arm64.apk`. Allow installs from unknown sources when Android asks, then
      grant all files access at the first start. To check the download, see [Checking the Android APK](#checking-the-android-apk).
-2. Select the game, then drop your `.iso` (`.rvz` for Racing, `.xapk` for Battlegrounds) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
+2. Select the game, then drop your `.iso` (`.rvz` for Racing, `.xapk` for Battlegrounds and Lost Islands) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
 3. Click **INSTALL**. The game is built from your disc, once: a few minutes (2 to 4 on an Apple Silicon Mac, more on a
    slower computer).
 4. Click **PLAY**.
