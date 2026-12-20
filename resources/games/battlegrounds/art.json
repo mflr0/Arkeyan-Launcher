@@ -2,7 +2,8 @@
   "format": 1,
   "game": "battlegrounds",
   "engine": "alchemy",
-  "about": "Where Battlegrounds keeps its pictures in its Android data file. Names only: the pictures are read from the player's own copy.",
+  "about": "Where Battlegrounds keeps its pictures and its title theme in its Android data file. Names only: they are read from the player's own copy.",
   "logo": { "archive": "archives\\Game.iga", "entry": "textures@!UI!Main!Logo`png,00.igz", "compose": "without_glow" },
-  "background": { "archive": "archives\\Game.iga", "entry": "textures@!UI!Main!MainSkyBackground`png,10.igz" }
+  "background": { "archive": "archives\\Game.iga", "entry": "textures@!UI!Main!MainSkyBackground`png,10.igz" },
+  "music": { "archive": "archives\\Game.iga", "bank": "sounds/MUSIC_Streaming.pak", "entry": "MU_TitleScreen_01.wav,1,48000,kAac,50,2,0,1" }
 }
