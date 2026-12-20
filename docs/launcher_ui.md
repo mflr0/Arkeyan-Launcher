@@ -1526,6 +1526,7 @@ the disc is absent. If the kit is first acquired during installation, the next d
 | Swap Force | `archives/inter_streamed_launch_bank.pak`, `INTER_Results_Screen` | 48 kHz stereo, 64.5 s |
 | Trap Team | `level/title.arc`, `mu_title_main_loop.wav` | 48 kHz stereo, 52.7 s |
 | Battlegrounds | `sounds/MUSIC_Streaming.pak` in its data file's `Game.iga`, `MU_TitleScreen_01.wav` | 48 kHz stereo, 96.0 s |
+| Lost Islands | the `.obb` of its Android package, `MU_Title_01` | 48 kHz stereo, 91.2 s |
 
 Swap Force's menu scene requests `INTER_Menu_Screen`; its sound-bank object points to the sample named
 `INTER_Results_Screen.wav`. The menu is stereo, despite the adaptive music used elsewhere. Trap Team's
