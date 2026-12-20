@@ -1262,6 +1262,7 @@ namespace launcher_ui
         bool m_testPad = false; // ARKEYAN_LAUNCHER_TEST_PAD: each game's Controller tab, and Swap Force's Game tab
         bool m_testRunning = false; // ARKEYAN_LAUNCHER_TEST_RUNNING: one game at a time (TestRunningScript)
         bool m_testHero = false; // ARKEYAN_LAUNCHER_TEST_HERO: four display fixtures, no game or install started
+        std::string m_sidebarGame; // the game whose row the sidebar last scrolled to
         bool m_testPadWalk =
             false; // ARKEYAN_LAUNCHER_TEST_PADWALK: every page and dialog walked with the pad (pad_walk.cpp)
         struct PadWalk

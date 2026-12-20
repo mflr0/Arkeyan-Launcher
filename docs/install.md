@@ -109,7 +109,8 @@ their Android package.
   game holds a copy of its data; the original file is still asked for at each start, as a disc image is.
 - It starts **without arguments**, with `ARKEYAN_SETTINGS` and `ARKEYAN_LANGUAGE`. It offers Fullscreen, Volume, Language
   (English, French, German, Spanish, Italian), its file, Saves and Repair. No online play, portable export, copied game data,
-  figures or controller choice: it is played with the mouse.
+  figures or controller choice: it is played with the mouse, or with any controller, whose left stick or directions move a
+  pointer; A (cross) presses and B (circle) goes back.
 - Its logo and its title screen's background are read from the data file at the check (`resources/games/<id>/art.json`,
   `androidpackage::ReadData`); a data file compressed inside its `.xapk` gives none.
 - The Android launcher lists them as coming later: the Android kit does not build them yet.

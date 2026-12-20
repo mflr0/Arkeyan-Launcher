@@ -1697,6 +1697,6 @@ This file is incomplete. Copy or download it again.	Dit bestand is niet compleet
 This file is {}, not {}.	Dit bestand is {}, niet {}.
 This isn't a Skylanders game the launcher knows.	Dit is geen Skylanders-spel dat de launcher kent.
 This isn't the original version {} of {}: another version, or a modified one.	Dit is niet de originele versie {} van {}: het is een andere of een aangepaste versie.
-With the mouse, as with a finger	Met de muis, zoals met een vinger
+Mouse or controller	Muis of controller
 Wrong file	Verkeerd bestand
 Your own copy, as an .xapk	Je eigen kopie, als .xapk

@@ -65,8 +65,8 @@ Coming later: online co-op, frame generation, custom texture packs and Cloud Pat
 | SuperChargers | ✅ | ✅ | ✅ (Steam Deck) | ⚠️ not tested yet | The opening and the Academy, a vehicle on the portal |
 | SuperChargers Racing (Wii) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming: the game is not finished yet |
 | Imaginators | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The opening and the hub |
-| Battlegrounds (phone game) | ⚠️ not tested yet | ✅ | ⚠️ not tested yet | coming later | The tutorial, with the mouse; no figures or controller yet |
-| Lost Islands (phone game) | ⚠️ not tested yet | ✅ | ⚠️ not tested yet | coming later | The introduction and the tutorial, with the mouse; no figures or controller yet |
+| Battlegrounds (phone game) | ⚠️ not tested yet | ✅ | ⚠️ not tested yet | coming later | The tutorial, with the mouse or a controller; no figures yet |
+| Lost Islands (phone game) | ⚠️ not tested yet | ✅ | ⚠️ not tested yet | coming later | The introduction and the tutorial, with the mouse or a controller; no figures yet |
 
 ✅ means played on a real computer of that kind, by the author or by players; each one has its evidence (an issue or a
 tester's log) on the game's status page in the [forge](https://github.com/arkeyan-forge/forge). The Steam Deck works in

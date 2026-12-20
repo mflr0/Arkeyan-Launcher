@@ -1698,6 +1698,6 @@ This file is incomplete. Copy or download it again.	Tämä tiedosto on vajaa. Ko
 This file is {}, not {}.	Tämä tiedosto on {}, ei {}.
 This isn't a Skylanders game the launcher knows.	Tämä ei ole Skylanders-peli, jonka launcher tuntee.
 This isn't the original version {} of {}: another version, or a modified one.	Tämä ei ole alkuperäinen versio {} pelistä {}: se on toinen tai muokattu versio.
-With the mouse, as with a finger	Hiirellä, kuten sormella
+Mouse or controller	Hiiri tai ohjain
 Wrong file	Väärä tiedosto
 Your own copy, as an .xapk	Oma kopiosi .xapk-muodossa
