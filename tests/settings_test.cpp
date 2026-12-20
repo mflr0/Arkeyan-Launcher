@@ -128,6 +128,9 @@ namespace
             SETTINGS_EXPECT(std::string(launcher_ui::FrameRateChoices(id)[0].value) == "30" &&
                             std::string(launcher_ui::FrameRateChoices(id)[1].value) == "60");
         }
+        // Of the phone games, Lost Islands has both rates, made for 30.
+        SETTINGS_EXPECT(FrameRateOffered("lostislands") && std::string(DefaultFrameRate("lostislands")) == "30");
+        SETTINGS_EXPECT(!FrameRateOffered("battlegrounds") && !FrameRateOffered("racing"));
         // A file from 0.9.3 (both earlier passes done) with a rate above 60 chosen since, "display" or no limit: 60, once.
         {
             LauncherConfig config;

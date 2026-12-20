@@ -373,6 +373,7 @@ namespace launcher_ui
                 report(0.98f, Tr("Reading the game's pictures"));
                 art.Init(game.id);
                 art.ExtractFrom(androidpackage::ReadData(image));
+                gamemusic::Extract(game.id, image, builder, kitVersion);
             }
             {
                 std::lock_guard lock(mutex);

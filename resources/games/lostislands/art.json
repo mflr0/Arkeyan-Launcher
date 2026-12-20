@@ -4,5 +4,6 @@
   "engine": "alchemy",
   "about": "Where Lost Islands keeps its pictures in its Android data file. Names only: the pictures are read from the player's own copy.",
   "logo": { "archive": "archives\\Game.iga", "entry": "textures@!UI!Logo`png,00.igz", "size": [1024, 512] },
-  "background": { "archive": "archives\\Game.iga", "entry": "textures@!UI!Titles!Titles_BG`png,00.igz", "size": [1820, 1024] }
+  "background": { "archive": "archives\\Game.iga", "entry": "textures@!UI!Titles!Titles_BG`png,00.igz", "size": [1820, 1024] },
+  "music": { "archive": "archives\\Game.iga", "bank": "sounds/Music_Streaming.pak", "entry": "MU_Title_01.wav,1,48000,kAac,50,2,0,1" }
 }

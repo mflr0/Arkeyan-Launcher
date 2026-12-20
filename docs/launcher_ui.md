@@ -1513,7 +1513,7 @@ page to fade back in, provided sound is on. Other pages stay silent. Changing pa
 launch cancels that launch.
 
 **No music is shipped.** At disc verification the worker runs the kit's
-`Arkeyan-Builder --iso <disc or copied data folder> --menu-music <cache file>`, after reading pictures. The WAV
+`Arkeyan-Builder --iso <disc, copied data folder or Android package> --menu-music <cache file>`, after reading pictures. The WAV
 lives in `<data>/<Game>/launcher-cache/menu_music.wav`, with a `smpl` loop. The launcher reads PCM only.
 A missing kit is retried on the next disc check; an extraction failure is remembered in `menu_music.none`
 per kit build identity. A later build retries without a version bump. A `menu_music.kit` stamp records the decoder generation and kit build: a later build refreshes the theme atomically, and the player reloads a changed WAV without restarting. A failed refresh retains the previous playable file. Cached music remains usable when
@@ -1525,6 +1525,7 @@ the disc is absent. If the kit is first acquired during installation, the next d
 | Giants | `level/Title.arc`, `mu_title_main_loop.wav` | 48 kHz stereo, 54.9 s |
 | Swap Force | `archives/inter_streamed_launch_bank.pak`, `INTER_Results_Screen` | 48 kHz stereo, 64.5 s |
 | Trap Team | `level/title.arc`, `mu_title_main_loop.wav` | 48 kHz stereo, 52.7 s |
+| Lost Islands | the `.obb` of its Android package, `MU_Title_01` | 48 kHz stereo, 91.2 s |
 
 Swap Force's menu scene requests `INTER_Menu_Screen`; its sound-bank object points to the sample named
 `INTER_Results_Screen.wav`. The menu is stereo, despite the adaptive music used elsewhere. Trap Team's
