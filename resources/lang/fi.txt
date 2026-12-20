@@ -1663,3 +1663,41 @@ RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher p
 Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Korjaa Arkeyan Launcher RecompLauncherista saadaksesi pelityökalut takaisin.
 RecompLauncher makes the shortcuts.	RecompLauncher tekee pikakuvakkeet.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	Rakennus lataa kääntäjän kerran. Valitse "Download the compiler" ja tee asennus uudelleen.
+
+# A phone game, given as a file (.xapk)
+Android game (.xapk, .apk)	Android-peli (.xapk, .apk)
+Built from this file.	Rakennettu tästä tiedostosta.
+Can't read the file	Tiedostoa ei voi lukea
+Can't read the file. Check that it's on this device.	Tiedostoa ei voi lukea. Tarkista, että se on tällä laitteella.
+Change file...	Vaihda tiedosto...
+Checking the file	Tarkistetaan tiedostoa
+Checking your file	Tarkistetaan tiedostoasi
+Choose file	Valitse tiedosto
+Choose the game's .xapk or .apk.	Valitse pelin .xapk tai .apk.
+Choose the game's file first	Valitse ensin pelin tiedosto
+Choose the game's file first.	Valitse ensin pelin tiedosto.
+Choose your .xapk. It stays on this device.	Valitse .xapk-tiedostosi. Se pysyy tällä laitteella.
+Choose your file	Valitse tiedostosi
+Choose your {} file	Valitse tiedostosi: {}
+Copy or download the file again, then choose it.	Kopioi tai lataa tiedosto uudelleen ja valitse se sitten.
+F11 in the game too.	Myös F11-näppäimellä pelissä.
+File checked	Tiedosto tarkistettu
+File damaged	Tiedosto vioittunut
+File not found	Tiedostoa ei löytynyt
+Game file	Pelitiedosto
+Needs your file	Tarvitsee tiedostosi
+Not a game file	Ei pelitiedosto
+Or drop your .xapk on this window. It stays on this device.	Tai pudota .xapk tähän ikkunaan. Se pysyy tällä laitteella.
+Reading the file	Luetaan tiedostoa
+The file isn't there. Choose it again.	Tiedosto ei ole enää paikallaan. Valitse se uudelleen.
+The file of {} is damaged	Pelin {} tiedosto on vioittunut
+The game's data is missing. Put {} beside this file, or choose the .xapk.	Pelin tiedot puuttuvat. Laita {} tämän tiedoston viereen tai valitse .xapk.
+The original version {}, complete.	Alkuperäinen versio {}, täydellinen.
+This file is damaged.	Tämä tiedosto on vioittunut.
+This file is incomplete. Copy or download it again.	Tämä tiedosto on vajaa. Kopioi tai lataa se uudelleen.
+This file is {}, not {}.	Tämä tiedosto on {}, ei {}.
+This isn't a Skylanders game the launcher knows.	Tämä ei ole Skylanders-peli, jonka launcher tuntee.
+This isn't the original version {} of {}: another version, or a modified one.	Tämä ei ole alkuperäinen versio {} pelistä {}: se on toinen tai muokattu versio.
+With the mouse, as with a finger	Hiirellä, kuten sormella
+Wrong file	Väärä tiedosto
+Your own copy, as an .xapk	Oma kopiosi .xapk-muodossa

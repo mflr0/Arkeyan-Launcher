@@ -97,6 +97,10 @@ namespace art
     // a soft edge. Cropped to what is visible; empty when nothing is bright.
     Image TitleCut(const Image& picture);
 
+    // [Battlegrounds] The manifest's "without_glow": a logo without the soft glow painted around it, only its opaque texels,
+    // cropped to them. Meant for a picture shown much smaller than it is, which smooths its edge; empty when none is opaque.
+    Image WithoutGlow(const Image& picture);
+
     // [Imaginators] The manifest's "feather": a picture of the logo on the game's own sky (the dashboard's tile, the sky of
     // its backdrop) fading out from an ellipse to its edges, so that it melts into the backdrop behind it.
     Image Feather(const Image& picture);

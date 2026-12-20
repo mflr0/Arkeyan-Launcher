@@ -29,7 +29,19 @@ struct GameRelease
 enum class GamePlatform
 {
     Xbox360,
-    Wii
+    Wii,
+    Android
+};
+
+// The one release of a phone game the kit builds. The player gives an .xapk, which holds both files, or the .apk with the
+// data file beside it (android_package.h).
+struct AndroidRelease
+{
+    const char* version; // shown to the player, e.g. "1.3.3"
+    const char* package; // the app's id, which the names of its files hold
+    const char* apkSha256; // lowercase hex
+    const char* data; // the data file's name (.obb)
+    const char* dataSha256;
 };
 
 struct GameInfo
@@ -41,6 +53,7 @@ struct GameInfo
     const char* legacyRuntime = nullptr; // accepted for existing installs
     GamePlatform platform = GamePlatform::Xbox360;
     const char* discId = nullptr; // Wii release supported by the kit
+    const AndroidRelease* android = nullptr; // Android only
 };
 
 // Runtime registry (launcher_games.cpp).
@@ -48,6 +61,10 @@ extern const std::span<const GameInfo> g_games;
 extern const char* const g_launcherName; // folder of the settings file in the user's data directory
 
 const GameInfo* FindGame(std::string_view id);
+
+// The text for what the player gives for that game, translated: `disc` for a console game, `file` for a phone game. Both
+// are marked N_ by the caller.
+const char* SourceText(const GameInfo& game, const char* disc, const char* file);
 
 enum class GameSourceStatus
 {
@@ -66,7 +83,8 @@ struct GameSourceCheck
 {
     GameSourceStatus status{};
     std::string message; // why the source can't be used, for the player
-    std::string xexSha256; // install identity (Ok only): default.xex SHA-256 on Xbox, "rvz-<disc id>" on Wii
+    std::string
+        xexSha256; // install identity (Ok only): default.xex SHA-256 on Xbox, "rvz-<disc id>" on Wii, "apk-<SHA-256>" on Android
     std::string
         otherGame; // WrongGame, when the disc is another supported game: its id ("This disc is Spyro's Adventure")
     art::DiscLanguages languages; // the text and voice languages the disc holds (Ok only; empty lists: not known)
@@ -85,7 +103,7 @@ std::string ReadRvzDiscId(std::span<const uint8_t> header);
 using GameSourceProgress = std::function<void(float, std::string_view)>;
 GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, const GameSourceProgress& progress = {});
 
-// The disc images (.iso, .rvz) directly in `folder` (not in its subfolders, no links), each with the game it holds: the
+// The games' files (.iso, .rvz, .xapk, .apk) directly in `folder` (not in its subfolders, no links), each with the game it holds: the
 // first by name for each game. Files that hold no known game are left out. Reads each image's default.xex: a worker's job.
 struct FoundDisc
 {

@@ -84,7 +84,8 @@ namespace
             const uint64_t now = SDL_GetTicks();
             const InstallChecklist list = MakeInstallChecklist(installer.Snapshot(), now, game.id);
             const std::string text =
-                list.current >= 0 ? list.rows[size_t(list.current)].title : std::string(Tr("Reading the disc"));
+                list.current >= 0 ? list.rows[size_t(list.current)].title
+                                  : std::string(SourceText(game, N_("Reading the disc"), N_("Reading the file")));
             if (text != lastText || list.overall - lastFraction >= 0.01f || now - saidAt >= QuietMs)
             {
                 say(list.overall, text);
@@ -98,7 +99,8 @@ namespace
         {
             for (const std::string& line : progress.log)
                 Say(OneLine(line));
-            Say(OneLine(InstallFailureHeadline(MakeInstallChecklist(progress, SDL_GetTicks(), game.id), progress)));
+            Say(OneLine(
+                InstallFailureHeadline(MakeInstallChecklist(progress, SDL_GetTicks(), game.id), progress, game.id)));
             return false;
         }
         // As the install card does when a build ends (ui/install_page.cpp, PollInstall).
@@ -183,7 +185,7 @@ int RunPrepare(const std::vector<std::pair<std::string, std::string>>& discs, bo
             Say(PrepareProgressLine((float(i) + fraction) / float(discs.size()), line));
         };
 
-        say(0, Tr("Checking the disc"));
+        say(0, SourceText(game, N_("Checking the disc"), N_("Checking the file")));
         const GameSourceCheck check = CheckGameSource(disc, game);
         if (check.status != GameSourceStatus::Ok)
         {
@@ -210,11 +212,14 @@ int RunPrepare(const std::vector<std::pair<std::string, std::string>>& discs, bo
             Say(Tr("The build downloads a compiler once. Tick \"Download the compiler\" and set up again."));
             return 1;
         }
-        if (!CheckDiscFiles(config, game, disc, check.xexSha256,
-                [&](float fraction) { say(0.1f * fraction, Tr("Checking the disc")); }))
+        if (!CheckDiscFiles(config, game, disc, check.xexSha256, [&](float fraction) {
+                say(0.1f * fraction, SourceText(game, N_("Checking the disc"), N_("Checking the file")));
+            }))
         {
             SaveLauncherConfig(configPath, config);
-            Say("wrong-input " + id + " " + Tr("The disc image is damaged. Copy the disc again."));
+            Say("wrong-input " + id + " " +
+                SourceText(game, N_("The disc image is damaged. Copy the disc again."),
+                    N_("This file is incomplete. Copy or download it again.")));
             return 1;
         }
         if (!Build(config, configPath, game, disc, check.xexSha256, *kit,

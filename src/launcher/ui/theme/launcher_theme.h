@@ -83,6 +83,7 @@ namespace LauncherTheme
     inline constexpr GameStyle TrapTeamStyle = { 0xD4142A, 0xFFFFFF }; // the title's red, white
     inline constexpr GameStyle SuperChargersStyle = { 0xF58A0C, 0x081020 }; // the title's orange, its navy outline
     inline constexpr GameStyle ImaginatorsStyle = { 0x3FA6D4, 0x061428 }; // the title's blue, dark navy
+    inline constexpr GameStyle BattlegroundsStyle = { 0xFF7A38, 0x0A1030 }; // the title's orange red, its navy outline
     // The game's style by catalogue id; the launcher's own blue for a game without one.
     const GameStyle& StyleOf(const char* game);
 

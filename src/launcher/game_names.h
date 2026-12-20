@@ -28,7 +28,8 @@ inline constexpr GameNames g_gameNames[] = {
     { "superchargers", "Skylanders: SuperChargers", "SuperChargers" },
     { "racing", "Skylanders: SuperChargers Racing", "SuperChargers Racing" },
     { "imaginators", "Skylanders: Imaginators", "Imaginators" },
-    // The phone and tablet games, listed as coming later.
+    // The phone and tablet games.
+    { "battlegrounds", "Skylanders: Battlegrounds", "Battlegrounds" },
     { "cloudpatrol", "Skylanders: Cloud Patrol", "Cloud Patrol" },
     { "lostislands", "Skylanders: Lost Islands", "Lost Islands" },
 };

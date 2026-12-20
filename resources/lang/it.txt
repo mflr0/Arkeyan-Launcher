@@ -1662,3 +1662,41 @@ RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher m
 Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Ripara Arkeyan Launcher da RecompLauncher per riavere gli strumenti di gioco.
 RecompLauncher makes the shortcuts.	RecompLauncher crea i collegamenti.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	La compilazione scarica un compilatore una volta. Spunta "Download the compiler" e ripeti la configurazione.
+
+# A phone game, given as a file (.xapk)
+Android game (.xapk, .apk)	Gioco Android (.xapk, .apk)
+Built from this file.	Creato da questo file.
+Can't read the file	File illeggibile
+Can't read the file. Check that it's on this device.	Impossibile leggere il file. Controlla che sia su questo dispositivo.
+Change file...	Cambia file...
+Checking the file	Verifica del file
+Checking your file	Verifica del tuo file
+Choose file	Scegli il file
+Choose the game's .xapk or .apk.	Scegli il .xapk o l'.apk del gioco.
+Choose the game's file first	Scegli prima il file del gioco
+Choose the game's file first.	Scegli prima il file del gioco.
+Choose your .xapk. It stays on this device.	Scegli il tuo .xapk. Resta su questo dispositivo.
+Choose your file	Scegli il tuo file
+Choose your {} file	Scegli il tuo file di {}
+Copy or download the file again, then choose it.	Copia o scarica di nuovo il file, poi sceglilo.
+F11 in the game too.	Anche con F11 nel gioco.
+File checked	File verificato
+File damaged	File danneggiato
+File not found	File non trovato
+Game file	File del gioco
+Needs your file	Serve il tuo file
+Not a game file	Non è un file di gioco
+Or drop your .xapk on this window. It stays on this device.	Oppure trascina il tuo .xapk in questa finestra. Resta su questo dispositivo.
+Reading the file	Lettura del file
+The file isn't there. Choose it again.	Il file non c'è più. Sceglilo di nuovo.
+The file of {} is damaged	Il file di {} è danneggiato
+The game's data is missing. Put {} beside this file, or choose the .xapk.	Mancano i dati del gioco. Metti {} accanto a questo file o scegli il .xapk.
+The original version {}, complete.	La versione originale {}, completa.
+This file is damaged.	Questo file è danneggiato.
+This file is incomplete. Copy or download it again.	Questo file è incompleto. Copialo o scaricalo di nuovo.
+This file is {}, not {}.	Questo file è {}, non {}.
+This isn't a Skylanders game the launcher knows.	Questo non è un gioco Skylanders che il launcher conosce.
+This isn't the original version {} of {}: another version, or a modified one.	Questa non è la versione originale {} di {}: è un'altra versione o una modificata.
+With the mouse, as with a finger	Con il mouse, come con un dito
+Wrong file	File sbagliato
+Your own copy, as an .xapk	La tua copia, in formato .xapk

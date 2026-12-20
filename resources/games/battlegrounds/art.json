@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "game": "battlegrounds",
+  "engine": "alchemy",
+  "about": "Where Battlegrounds keeps its pictures in its Android data file. Names only: the pictures are read from the player's own copy.",
+  "logo": { "archive": "archives\\Game.iga", "entry": "textures@!UI!Main!Logo`png,00.igz", "compose": "without_glow" },
+  "background": { "archive": "archives\\Game.iga", "entry": "textures@!UI!Main!MainSkyBackground`png,10.igz" }
+}

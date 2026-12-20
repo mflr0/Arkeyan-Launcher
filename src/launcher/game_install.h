@@ -133,9 +133,9 @@ inline constexpr int InstallMinutes = 10;
 inline constexpr int GiantsInstallMinutes = 15;
 inline int InstallMinutesFor(std::string_view gameId)
 {
-    return gameId == "giants" ? GiantsInstallMinutes : InstallMinutes;
+    return gameId == "giants" ? GiantsInstallMinutes : gameId == "battlegrounds" ? 4 : InstallMinutes;
 }
-inline constexpr int InstallGigabytes = 6;
+inline int InstallGigabytesFor(std::string_view gameId) { return gameId == "battlegrounds" ? 2 : 6; }
 
 // What Arkeyan-Builder has said so far.
 struct InstallProgress

@@ -1663,3 +1663,41 @@ RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher h
 Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Reparer Arkeyan Launcher fra RecompLauncher for å få spillverktøyene tilbake.
 RecompLauncher makes the shortcuts.	RecompLauncher lager snarveiene.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	Byggingen laster ned en kompilator én gang. Kryss av for «Download the compiler», og sett opp på nytt.
+
+# A phone game, given as a file (.xapk)
+Android game (.xapk, .apk)	Android-spill (.xapk, .apk)
+Built from this file.	Bygd fra denne filen.
+Can't read the file	Kan ikke lese filen
+Can't read the file. Check that it's on this device.	Kan ikke lese filen. Sjekk at den er på denne enheten.
+Change file...	Bytt fil...
+Checking the file	Kontrollerer filen
+Checking your file	Kontrollerer filen din
+Choose file	Velg fil
+Choose the game's .xapk or .apk.	Velg spillets .xapk eller .apk.
+Choose the game's file first	Velg spillets fil først
+Choose the game's file first.	Velg spillets fil først.
+Choose your .xapk. It stays on this device.	Velg .xapk-filen din. Den blir på denne enheten.
+Choose your file	Velg filen din
+Choose your {} file	Velg filen din for {}
+Copy or download the file again, then choose it.	Kopier eller last ned filen på nytt, og velg den så.
+F11 in the game too.	Også med F11 i spillet.
+File checked	Filen er kontrollert
+File damaged	Filen er skadet
+File not found	Fant ikke filen
+Game file	Spillfil
+Needs your file	Krever filen din
+Not a game file	Ikke en spillfil
+Or drop your .xapk on this window. It stays on this device.	Eller slipp .xapk-filen din på dette vinduet. Den blir på denne enheten.
+Reading the file	Leser filen
+The file isn't there. Choose it again.	Filen er ikke der lenger. Velg den på nytt.
+The file of {} is damaged	Filen til {} er skadet
+The game's data is missing. Put {} beside this file, or choose the .xapk.	Spillets data mangler. Legg {} ved siden av denne filen, eller velg .xapk-filen.
+The original version {}, complete.	Originalversjonen {}, komplett.
+This file is damaged.	Denne filen er skadet.
+This file is incomplete. Copy or download it again.	Denne filen er ufullstendig. Kopier eller last den ned på nytt.
+This file is {}, not {}.	Denne filen er {}, ikke {}.
+This isn't a Skylanders game the launcher knows.	Dette er ikke et Skylanders-spill launcheren kjenner.
+This isn't the original version {} of {}: another version, or a modified one.	Dette er ikke originalversjonen {} av {}: det er en annen eller en endret versjon.
+With the mouse, as with a finger	Med musen, som med en finger
+Wrong file	Feil fil
+Your own copy, as an .xapk	Din egen kopi som .xapk

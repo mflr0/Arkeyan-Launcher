@@ -37,6 +37,8 @@ namespace LauncherTheme
             return SuperChargersStyle;
         if (game != nullptr && strcmp(game, "imaginators") == 0)
             return ImaginatorsStyle;
+        if (game != nullptr && strcmp(game, "battlegrounds") == 0)
+            return BattlegroundsStyle;
         return Launcher;
     }
 }
@@ -378,11 +380,16 @@ namespace launcher_ui
         ui::BeginCard("##hero-steps", size, { .panel = true, .padding = ui::space::M });
         ui::Text(ui::TextStyle::Title, Tr("Three steps"), ui::color::Ink, -1); // as the portal's card
         ImGui::Dummy(ImVec2(0, ui::space::M));
-        const char* titles[] = { Tr("Choose your disc"), Tr("Install"), Tr("Play") };
-        const std::string install = Tf("About {} min, {} GB", InstallMinutesFor(m_s->game.id), InstallGigabytes);
+        const char* titles[] = { SourceText(m_s->game, N_("Choose your disc"), N_("Choose your file")), Tr("Install"),
+            Tr("Play") };
+        const std::string install =
+            Tf("About {} min, {} GB", InstallMinutesFor(m_s->game.id), InstallGigabytesFor(m_s->game.id));
+        const bool phone = m_s->game.platform == GamePlatform::Android;
         const char* notes[] = { m_s->game.platform == GamePlatform::Wii ? Tr("Your own copy, as an .rvz")
+                                : phone                                 ? Tr("Your own copy, as an .xapk")
                                                                         : Tr("Your own copy, as an .iso"),
-            install.c_str(), Tr("Controller, keyboard, real or virtual portal") };
+            install.c_str(),
+            phone ? Tr("With the mouse, as with a finger") : Tr("Controller, keyboard, real or virtual portal") };
         for (int i = 0; i < 3; i++)
             ui::GuideStep(i + 1, titles[i], notes[i], ImGui::GetContentRegionAvail().x, i == 0);
         ui::EndCard();
@@ -402,7 +409,9 @@ namespace launcher_ui
         ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + ui::type::Title + ui::space::S));
         ui::ProgressBar(list.overall, width);
         ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetItemRectMax().y + ui::space::S));
-        const char* steps[] = { Tr("Disc checked"), Tr("Code"), Tr("Shaders"), Tr("Ready") };
+        const bool phone = m_s->game.platform == GamePlatform::Android; // no shaders to translate
+        const char* steps[] = { phone ? Tr("File checked") : Tr("Disc checked"), Tr("Code"), Tr("Shaders"),
+            Tr("Ready") };
         int current = 0;
         if (list.current >= 0)
         {
@@ -414,6 +423,8 @@ namespace launcher_ui
         }
         for (int i = 0; i < 4; i++)
         {
+            if (phone && i == 2)
+                continue;
             if (i > 0)
                 ImGui::SameLine(0, ui::space::XS);
             ui::StatusPill(i < current    ? ui::Status::Success

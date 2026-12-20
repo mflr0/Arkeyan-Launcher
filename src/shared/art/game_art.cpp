@@ -651,6 +651,8 @@ namespace art
                     out = Feather(picture);
                 else if (source.compose == "title_cut")
                     out = TitleCut(picture);
+                else if (source.compose == "without_glow")
+                    out = WithoutGlow(picture);
                 else if (source.compose.empty())
                     out = std::move(picture);
                 else
@@ -1650,6 +1652,27 @@ namespace art
         for (uint32_t y = 0; y < cut.height; y++)
             std::copy_n(light.rgba.begin() + ptrdiff_t(size_t(top + y) * picture.width + left), cut.width,
                 cut.rgba.begin() + ptrdiff_t(size_t(y) * cut.width));
+        return cut;
+    }
+
+    Image WithoutGlow(const Image& picture)
+    {
+        uint32_t left = picture.width, right = 0, top = picture.height, bottom = 0;
+        for (uint32_t y = 0; y < picture.height; y++)
+            for (uint32_t x = 0; x < picture.width; x++)
+                if (picture.rgba[size_t(y) * picture.width + x] >> 24 == 255)
+                    left = std::min(left, x), right = std::max(right, x + 1), top = std::min(top, y),
+                    bottom = std::max(bottom, y + 1);
+        if (left >= right || top >= bottom)
+            return {};
+        Image cut{ right - left, bottom - top, {} };
+        cut.rgba.reserve(size_t(cut.width) * cut.height);
+        for (uint32_t y = top; y < bottom; y++)
+            for (uint32_t x = left; x < right; x++)
+            {
+                const uint32_t texel = picture.rgba[size_t(y) * picture.width + x];
+                cut.rgba.push_back(texel >> 24 == 255 ? texel : 0);
+            }
         return cut;
     }
 

@@ -1,5 +1,6 @@
 #include "launcher/install_checklist.h"
 #include "launcher/i18n.h"
+#include "launcher/launcher.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -71,6 +72,8 @@ InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t 
                                                     : 6;
     const float threads = progress.threads > 0 ? float(progress.threads) : TableThreads,
                 jobs = progress.jobs > 0 ? float(progress.jobs) : TableJobs;
+    const GameInfo* info = FindGame(game);
+    const bool phone = info != nullptr && info->platform == GamePlatform::Android;
     InstallChecklist list;
     std::vector<float> weights;
     auto has = [&](std::string_view id) {
@@ -83,11 +86,18 @@ InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t 
         if ((!downloadedKit && std::string_view(step.id) == "kit") ||
             (!checkedDisc && std::string_view(step.id) == "check") || (!waited && std::string_view(step.id) == "wait"))
             continue;
+        // A phone game's shaders stay as they are, and it has no movie to convert.
+        if (phone && (std::string_view(step.id) == "shaders" || std::string_view(step.id) == "movies"))
+            continue;
         if (!progress.hdTextures && std::string_view(step.id) == "hdtextures" &&
             std::none_of(progress.steps.begin(), progress.steps.end(),
                 [](const InstallProgress::Step& s) { return s.id == "hdtextures"; }))
             continue;
-        list.rows.push_back({ step.id, Tr(step.title) });
+        const char* title = !phone                                 ? step.title
+                            : std::string_view(step.id) == "check" ? N_("Checking the file")
+                            : std::string_view(step.id) == "disc"  ? N_("Reading the file")
+                                                                   : step.title;
+        list.rows.push_back({ step.id, Tr(title) });
         const float scale = step.scale == Scale::Jobs      ? TableJobs / jobs
                             : step.scale == Scale::Threads ? TableThreads / threads
                                                            : 1;
@@ -249,8 +259,10 @@ bool MissingMetalToolchain(const InstallProgress& progress)
            progress.error.find("MetalToolchain") != std::string::npos;
 }
 
-std::string InstallFailureHeadline(const InstallChecklist& list, const InstallProgress& progress)
+std::string InstallFailureHeadline(const InstallChecklist& list, const InstallProgress& progress, std::string_view game)
 {
+    const GameInfo* info = FindGame(game);
+    const bool phone = info != nullptr && info->platform == GamePlatform::Android;
     if (MissingMetalToolchain(progress))
         return Tr("Xcode's Metal shader compiler isn't installed yet.");
     auto has = [&](const char* text) {
@@ -260,7 +272,7 @@ std::string InstallFailureHeadline(const InstallChecklist& list, const InstallPr
         return lower.find(text) != std::string::npos;
     };
     if (list.current >= 0 && list.rows[size_t(list.current)].id == "check")
-        return Tr("The disc image is damaged.");
+        return phone ? Tr("This file is damaged.") : Tr("The disc image is damaged.");
     if (progress.startFailed || has("kit wasn't found") || has("couldn't start"))
         return Tr("The installer couldn't start.");
     if (has("space") || has("no room") || has("disk full"))
@@ -275,7 +287,8 @@ std::string InstallFailureHeadline(const InstallChecklist& list, const InstallPr
         (step == "toolchain" && (has("download") || has("curl") || has("http") || has("sha-256") || has("checksum"))))
         return Tr("Couldn't download the compiler. Check your connection.");
     if (step == "disc")
-        return Tr("Couldn't read the disc image. Check that it's complete.");
+        return phone ? Tr("This file is incomplete. Copy or download it again.")
+                     : Tr("Couldn't read the disc image. Check that it's complete.");
     if (list.current >= 0)
     {
         std::string title = list.rows[size_t(list.current)].title;
