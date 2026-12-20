@@ -351,6 +351,7 @@ written. The page is captured as `shots/gpu-backend-<game>.png`.
 
 With `<game>` = `battlegrounds` or `lostislands`: `[<game>] iso=` remembers the original `.xapk` or `.apk`. The game starts without arguments and reads from the settings
 file passed as `ARKEYAN_SETTINGS`: `[<game>.video] fullscreen` (F11 or Alt+Enter changes it for the run),
+`[lostislands.video] fps_limit` (`30`, the default, or `60`; Battlegrounds has no such row),
 `[<game>.audio] volume` and `[<game>] language` (`en`, `fr`, `de`, `es`, `it`).
 Saves live in the game's folder, `saves/device/`. See [install.md](install.md#battlegrounds-and-lost-islands-android).
 
