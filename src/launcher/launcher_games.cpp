@@ -116,8 +116,8 @@ const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& confi
     (void)config; // every game in the table is shown; an old [launcher] experimental_superchargers line is ignored
     const GameInfo* game = FindGame(id);
 #if defined(__ANDROID__)
-    // The Android kit builds no phone game yet: the catalogue lists them as coming later.
-    if (game != nullptr && game->platform == GamePlatform::Android)
+    // The Android kit builds Battlegrounds only: the other phone games are listed as coming later.
+    if (game != nullptr && game->platform == GamePlatform::Android && id != "battlegrounds")
         return nullptr;
 #endif
     return game;
