@@ -113,7 +113,9 @@ their Android package.
   pointer; A (cross) presses and B (circle) goes back.
 - Its logo and its title screen's background are read from the data file at the check (`resources/games/<id>/art.json`,
   `androidpackage::ReadData`); a data file compressed inside its `.xapk` gives none.
-- The Android launcher lists them as coming later: the Android kit does not build them yet.
+- On Android the kit builds Battlegrounds on the phone, as the other games, into its own app (`org.arkeyan.game.battlegrounds`),
+  which reads the built game from the games folder (`ARKEYAN_GAMES_DIR`), is played sideways and full screen, and is played
+  with the fingers. The Android launcher lists the other phone games as coming later: the Android kit does not build them yet.
 - Tests: `AndroidPackageChecks` (`tests/android_package_checks.h`, invented packages), alone with
   `ArkeyanLauncherTest --android-packages <scratch folder>`; `ARKEYAN_LAUNCHER_TEST_GAMETABS=<id>` captures its
   settings.
