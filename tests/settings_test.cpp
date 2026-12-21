@@ -500,7 +500,8 @@ namespace
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "" })
             SETTINGS_EXPECT(!SharePickupsOffered(id));
         SETTINGS_EXPECT(FourPlayersOffered("ssa"));
-        for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
+        SETTINGS_EXPECT(FourPlayersOffered("trapteam"));
+        for (std::string_view id : { "giants", "swapforce", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!FourPlayersOffered(id));
         // Revive on the portal where the game's hooks bring a Skylander back.
         SETTINGS_EXPECT(cheats::Parse("revive") == cheats::Revive);

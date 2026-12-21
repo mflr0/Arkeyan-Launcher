@@ -255,7 +255,7 @@ bool FrameRateOffered(std::string_view gameId) { return gameId != "racing" && ga
 
 bool SharePickupsOffered(std::string_view gameId) { return gameId == "ssa"; }
 
-bool FourPlayersOffered(std::string_view gameId) { return gameId == "ssa"; }
+bool FourPlayersOffered(std::string_view gameId) { return gameId == "ssa" || gameId == "trapteam"; }
 
 bool HudEdgeOffered(std::string_view gameId) { return gameId == "ssa"; }
 
