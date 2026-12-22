@@ -48,6 +48,9 @@ namespace achievements
 
     // ReadTitleXdbf then Parse.
     List Read(const std::vector<uint8_t>& xex, int language, bool withImages);
+    // The same from the executable already decrypted: its `size` bytes at `image`, loaded at the address `base`.
+    List ReadLoaded(
+        const std::vector<uint8_t>& xex, const uint8_t* image, size_t base, size_t size, int language, bool withImages);
 
     // --- The launcher's cache ----------------------------------------------------------------------------------------
     //

@@ -134,6 +134,41 @@ namespace achievements
             }
             return false;
         }
+
+        // Where the title's XDBF is once the executable is loaded; false when it has none.
+        bool FindTitleResource(const std::vector<uint8_t>& xex, uint32_t& address, uint32_t& size)
+        {
+            uint32_t execution = 0, table = 0;
+            if (!FindXexHeader(xex, XexHeaderExecutionInfo, execution) ||
+                !FindXexHeader(xex, XexHeaderResourceInfo, table))
+                return false;
+            if (execution > xex.size() || xex.size() - execution < 0x18 || table > xex.size() - 4)
+                return false;
+
+            // Resource table: its size, then { name[8], address, size } entries. The title's XDBF is named after its
+            // title ID.
+            char name[9];
+            snprintf(name, sizeof(name), "%08X", Be32(&xex[execution + 12]));
+            uint32_t tableSize = uint32_t(std::min<uint64_t>(Be32(&xex[table]), xex.size() - table));
+            for (uint32_t position = 4; position + 16 <= tableSize; position += 16)
+            {
+                const uint8_t* resource = &xex[table + position];
+                if (memcmp(resource, name, 8) != 0)
+                    continue;
+                address = Be32(resource + 8);
+                size = Be32(resource + 12);
+                return true;
+            }
+            return false;
+        }
+
+        // A resource inside an image loaded at `base`; empty when the image does not hold all of it.
+        Block InImage(const uint8_t* image, size_t base, size_t imageSize, uint32_t address, uint32_t size)
+        {
+            if (image == nullptr || address < base || address - base > imageSize || size > imageSize - (address - base))
+                return {};
+            return { image + (address - base), size };
+        }
     }
 
     uint32_t List::TotalGamerscore() const
@@ -161,30 +196,12 @@ namespace achievements
 
     std::vector<uint8_t> ReadTitleXdbf(const std::vector<uint8_t>& xex)
     {
-        uint32_t execution = 0, table = 0;
-        if (!FindXexHeader(xex, XexHeaderExecutionInfo, execution) || !FindXexHeader(xex, XexHeaderResourceInfo, table))
+        uint32_t address = 0, size = 0;
+        if (!FindTitleResource(xex, address, size))
             return {};
-        if (execution > xex.size() || xex.size() - execution < 0x18 || table > xex.size() - 4)
-            return {};
-
-        // Resource table: its size, then { name[8], address, size } entries. The title's XDBF is named after its title ID.
-        char name[9];
-        snprintf(name, sizeof(name), "%08X", Be32(&xex[execution + 12]));
-        uint32_t tableSize = uint32_t(std::min<uint64_t>(Be32(&xex[table]), xex.size() - table));
-        for (uint32_t position = 4; position + 16 <= tableSize; position += 16)
-        {
-            const uint8_t* resource = &xex[table + position];
-            if (memcmp(resource, name, 8) != 0)
-                continue;
-            uint32_t address = Be32(resource + 8), size = Be32(resource + 12);
-            Image image = Image::ParseImage(xex.data(), xex.size());
-            if (image.data == nullptr || address < image.base || address - image.base > image.size ||
-                size > image.size - (address - image.base))
-                return {};
-            const uint8_t* start = image.data.get() + (address - image.base);
-            return std::vector<uint8_t>(start, start + size);
-        }
-        return {};
+        Image image = Image::ParseImage(xex.data(), xex.size());
+        Block block = InImage(image.data.get(), image.base, image.size, address, size);
+        return std::vector<uint8_t>(block.data, block.data + block.size);
     }
 
     List Parse(const uint8_t* data, size_t size, int language, bool withImages)
@@ -230,6 +247,20 @@ namespace achievements
                 xex.size() - execution >= 0x18)
                 list.titleId = Be32(&xex[execution + 12]);
         }
+        return list;
+    }
+
+    List ReadLoaded(
+        const std::vector<uint8_t>& xex, const uint8_t* image, size_t base, size_t size, int language, bool withImages)
+    {
+        uint32_t address = 0, length = 0;
+        if (!FindTitleResource(xex, address, length))
+            return {};
+        Block block = InImage(image, base, size, address, length);
+        List list = Parse(block.data, block.size, language, withImages);
+        uint32_t execution = 0;
+        if (FindXexHeader(xex, XexHeaderExecutionInfo, execution)) // its bounds: FindTitleResource
+            list.titleId = Be32(&xex[execution + 12]);
         return list;
     }
 
