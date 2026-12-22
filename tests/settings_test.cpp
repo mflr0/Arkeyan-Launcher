@@ -478,7 +478,8 @@ namespace
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "" })
             SETTINGS_EXPECT(!SharePickupsOffered(id));
         SETTINGS_EXPECT(FourPlayersOffered("ssa"));
-        for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
+        SETTINGS_EXPECT(FourPlayersOffered("swapforce"));
+        for (std::string_view id : { "giants", "trapteam", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!FourPlayersOffered(id));
         SETTINGS_EXPECT(HudEdgeOffered("ssa"));
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
