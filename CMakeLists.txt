@@ -78,6 +78,15 @@ get_directory_property(sdl_libdecor DIRECTORY lib/SDL DEFINITION HAVE_WAYLAND_LI
 if(sdl_wayland AND SDL_WAYLAND_LIBDECOR AND NOT sdl_libdecor)
     message(FATAL_ERROR "SDL has Wayland but not libdecor: install libdecor-0-dev (or pass -DSDL_WAYLAND_LIBDECOR=OFF)")
 endif()
+# The same for its Linux sound drivers: the menu themes are then silent (#829).
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    foreach(driver PULSEAUDIO ALSA PIPEWIRE)
+        get_directory_property(sdl_audio_driver DIRECTORY lib/SDL DEFINITION SDL_AUDIO_DRIVER_${driver})
+        if(SDL_${driver} AND NOT sdl_audio_driver)
+            message(FATAL_ERROR "SDL has no ${driver} sound driver: install libasound2-dev, libpulse-dev and libpipewire-0.3-dev (or pass -DSDL_${driver}=OFF)")
+        endif()
+    endforeach()
+endif()
 
 # Only the XEX and XDBF readers of XenonUtils: its disassembler (GNU binutils, GPL) is not built or linked.
 set(XENON_ROOT ${CMAKE_SOURCE_DIR}/lib/XenonRecomp)
