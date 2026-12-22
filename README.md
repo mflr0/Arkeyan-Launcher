@@ -310,13 +310,15 @@ submodules in `lib/`, built with the launcher.
 `brew install librsvg`, for the icon.
 
 **Linux** (Ubuntu 22.04 or later; Debian names): the compiler and SDL's development packages. The build stops if
-libdecor is missing, since without it GNOME on Wayland shows the window with no title bar.
+libdecor is missing, since without it GNOME on Wayland shows the window with no title bar, and if the ALSA, PulseAudio
+or PipeWire package is missing, since without them the launcher has no sound.
 
 ```sh
 sudo apt install cmake ninja-build git clang-15 libstdc++-12-dev pkg-config \
     libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
     libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl1-mesa-dev libgl1-mesa-dev \
-    libgles2-mesa-dev libdbus-1-dev libudev-dev libdrm-dev libgbm-dev
+    libgles2-mesa-dev libdbus-1-dev libudev-dev libdrm-dev libgbm-dev \
+    libasound2-dev libpulse-dev libpipewire-0.3-dev
 ```
 
 Configure with `-DCMAKE_C_COMPILER=clang-15 -DCMAKE_CXX_COMPILER=clang++-15`. The AppImage also needs `librsvg2-bin`,
