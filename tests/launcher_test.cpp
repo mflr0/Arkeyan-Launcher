@@ -4379,6 +4379,14 @@ static int RunChecks(int argc, char** argv)
         EXPECT(now["video"]["scale"] == "2" && !now["video"].contains("fps") &&
                now["install.abc"]["runtime"] == "built" && now["ssa"]["iso"] == "b");
     }
+    // Cloud Patrol stays out of the table and the sidebar while hidden (ARKEYAN_LAUNCHER_CLOUD_PATROL unset here).
+    {
+        const auto catalog = LauncherGameCatalog({});
+        const auto cloud = std::find_if(catalog.begin(), catalog.end(),
+            [](const LauncherGameEntry& entry) { return std::string(entry.id) == "cloudpatrol"; });
+        EXPECT(!CloudPatrolShown() && FindGame("cloudpatrol") == nullptr && cloud != catalog.end() && !cloud->enabled &&
+               IsPhoneGame("cloudpatrol"));
+    }
     const GameInfo* giants = FindGame("giants");
     EXPECT(g_games.size() == 9 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
            giants->releases.size() == 1);
@@ -4445,6 +4453,7 @@ static int RunChecks(int argc, char** argv)
     EXPECT(LauncherTheme::StyleOf("trapteam").fill == LauncherTheme::TrapTeamStyle.fill);
     EXPECT(datadir::GameFolderName("trapteam") == "TrapTeam");
     EXPECT(datadir::GameFolderName("lostislands") == "LostIslands");
+    EXPECT(datadir::GameFolderName("cloudpatrol") == "CloudPatrol");
 
     // The per-game video contract round-trips the fallback without changing another game's choice.
     {

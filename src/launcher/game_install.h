@@ -131,7 +131,10 @@ bool IsOlderLayoutBuild(const std::filesystem::path& runtime, const std::filesys
 // Kit 0.5.0 on an M1 Pro: SSA 193 s, Giants 563 s (4443 shaders instead of 1118); slower PCs take longer.
 inline constexpr int InstallMinutes = 10;
 inline constexpr int GiantsInstallMinutes = 15;
-inline bool IsPhoneGame(std::string_view gameId) { return gameId == "battlegrounds" || gameId == "lostislands"; }
+inline bool IsPhoneGame(std::string_view gameId)
+{
+    return gameId == "battlegrounds" || gameId == "lostislands" || gameId == "cloudpatrol";
+}
 inline int InstallMinutesFor(std::string_view gameId)
 {
     return gameId == "giants" ? GiantsInstallMinutes : IsPhoneGame(gameId) ? 4 : InstallMinutes;
