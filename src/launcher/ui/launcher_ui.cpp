@@ -4179,7 +4179,8 @@ std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& con
             PhoneGames },
         { "lostislands", GameName("lostislands", GameNameForm::Short), LauncherTheme::LostIslandsStyle.fill,
             PhoneGames },
-        { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), 0x7FD4FF, false },
+        { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), LauncherTheme::CloudPatrolStyle.fill,
+            PhoneGames && CloudPatrolShown() },
     };
     (void)config; // every console game is shown, then the phone games; an old
     // experimental_superchargers line is ignored

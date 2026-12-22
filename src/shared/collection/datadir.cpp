@@ -109,6 +109,8 @@ namespace datadir
             return "SuperChargers";
         if (id == "lostislands")
             return "LostIslands";
+        if (id == "cloudpatrol")
+            return "CloudPatrol";
         std::string name(id);
         if (name.size() <= 3)
             std::transform(

@@ -41,6 +41,8 @@ namespace LauncherTheme
             return BattlegroundsStyle;
         if (game != nullptr && strcmp(game, "lostislands") == 0)
             return LostIslandsStyle;
+        if (game != nullptr && strcmp(game, "cloudpatrol") == 0)
+            return CloudPatrolStyle;
         return Launcher;
     }
 }

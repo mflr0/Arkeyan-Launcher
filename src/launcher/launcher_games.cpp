@@ -1,3 +1,4 @@
+#include "launcher/env.h"
 #include "launcher/game_names.h"
 #include "launcher/i18n.h"
 #include "launcher/launcher.h"
@@ -77,6 +78,11 @@ namespace
         "main.2551671.com.activision.skylanders.lostislands.obb",
         "cd32ad66d1c4d0552f90babab59084cfecb2246193f6e49ecb0841f83e6b41bf" };
 
+    const AndroidRelease CloudPatrolRelease = { "1.9.6", "com.activision.skylanders.cloudpatrol",
+        "3d7519cf457f95f91b3a297f6ddf1e0279be0fc738647252ae19af8f4faacd23",
+        "main.39758.com.activision.skylanders.cloudpatrol.obb",
+        "915c6f1045c734bce1a5e159073017fad40071bd043a99a4b8e54e9459935a14" };
+
     // `runtime` is the executable the player kit builds for the game (its config/<id>/game.txt).
     const GameInfo Games[] = {
         { "ssa", GameName("ssa"), SpyrosAdventureReleases, "Skylanders Spyro's Adventure", "SSARecomp" },
@@ -90,10 +96,24 @@ namespace
             nullptr, &BattlegroundsRelease },
         { "lostislands", GameName("lostislands"), {}, "Skylanders Lost Islands", nullptr, GamePlatform::Android,
             nullptr, &LostIslandsRelease },
+        // Last: left out of the table while it is hidden (CloudPatrolShown).
+        { "cloudpatrol", GameName("cloudpatrol"), {}, "Skylanders Cloud Patrol", nullptr, GamePlatform::Android,
+            nullptr, &CloudPatrolRelease },
     };
 }
 
-const std::span<const GameInfo> g_games = Games;
+bool CloudPatrolShown()
+{
+#if defined(__ANDROID__)
+    return false; // the Android kit does not build it
+#else
+    static const bool shown = LauncherEnv("ARKEYAN_LAUNCHER_CLOUD_PATROL") != nullptr;
+    return shown;
+#endif
+}
+
+const std::span<const GameInfo> g_games =
+    std::span<const GameInfo>(Games).first(std::size(Games) - (CloudPatrolShown() ? 0 : 1));
 const char* const g_launcherName = "SSARecomp";
 
 const GameInfo* FindGame(std::string_view id)

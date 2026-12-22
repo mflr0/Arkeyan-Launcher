@@ -821,7 +821,7 @@ art::DiscLanguages StoredDiscLanguages(const LauncherConfig& config, std::string
     art::DiscLanguages languages;
     if (game == "racing") // the languages of its disc a Wii console has: the game starts in the console's
         languages.text = { "en", "fr", "de", "es", "it", "nl" };
-    if (game == "battlegrounds" || game == "lostislands") // the languages their data holds
+    if (game == "battlegrounds" || game == "lostislands" || game == "cloudpatrol") // the languages their data holds
         languages.text = { "en", "fr", "de", "es", "it" };
     auto section = config.find(std::string(game));
     if (section == config.end())

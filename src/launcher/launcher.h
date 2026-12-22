@@ -58,6 +58,8 @@ struct GameInfo
 
 // Runtime registry (launcher_games.cpp).
 extern const std::span<const GameInfo> g_games;
+// Cloud Patrol is in the game table and the sidebar only with ARKEYAN_LAUNCHER_CLOUD_PATROL set, until it plays whole.
+bool CloudPatrolShown();
 extern const char* const g_launcherName; // folder of the settings file in the user's data directory
 
 const GameInfo* FindGame(std::string_view id);

@@ -86,6 +86,7 @@ namespace LauncherTheme
     inline constexpr GameStyle ImaginatorsStyle = { 0x3FA6D4, 0x061428 }; // the title's blue, dark navy
     inline constexpr GameStyle BattlegroundsStyle = { 0xFF7A38, 0x0A1030 }; // the title's orange red, its navy outline
     inline constexpr GameStyle LostIslandsStyle = { 0x7BD88F, 0x002040 }; // the islands' green, the title's navy
+    inline constexpr GameStyle CloudPatrolStyle = { 0x7FD4FF, 0x002040 }; // the sky's blue
     // The game's style by catalogue id; the launcher's own blue for a game without one.
     const GameStyle& StyleOf(const char* game);
 
