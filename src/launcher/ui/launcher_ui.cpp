@@ -411,9 +411,6 @@ namespace launcher_ui
             directories.emplace_back(std::string(base) + "fonts");
             directories.emplace_back(std::string(base) + "../Resources/fonts");
         }
-#ifdef ARKEYAN_SOURCE_FONT_DIR
-        directories.emplace_back(ARKEYAN_SOURCE_FONT_DIR);
-#endif
         bool found = false;
         for (const std::string& directory : directories)
             if (ReadWholeFile(directory + "/Outfit-Regular.ttf", m_fontData[0]) &&

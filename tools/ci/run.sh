@@ -107,6 +107,7 @@ macos() {
         "-DCMAKE_CXX_FLAGS=-ffile-prefix-map=$root=." "-DCMAKE_OBJCXX_FLAGS=-ffile-prefix-map=$root=." \
         ${VERSION:+"-DLAUNCHER_VERSION=${VERSION#v}"} || return 1
     cmake --build "$build" --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder || return 1
+    "$root/tools/check_home_path.sh" "$build/ArkeyanLauncher.app/Contents/MacOS/ArkeyanLauncher" || return 1
     # Every folder and settings file in the scratch folder: never the player's own.
     mkdir -p "$scratch/env"
     SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 \
