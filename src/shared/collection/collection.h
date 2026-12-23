@@ -178,6 +178,10 @@ namespace collection
 
     // Writes progress into the dump (both areas, docs/runtime/host/figures.md). Refused while another process uses it.
     bool WriteStats(const std::string& path, const figures::FigureStats& stats, std::string* error = nullptr);
+    // When the player last changed a figure's level, experience, gold, hero points, challenges or upgrades, in any program
+    // that shares this collection (the time of its last_edit file; 0: never). A name, a hat and what a game writes as it
+    // plays do not count. To compare with an earlier call only.
+    int64_t LastProgressEdit();
 
     // --- The gold bank: gold moved between figures of this collection ("bank" in collection.json) -------------------------
 

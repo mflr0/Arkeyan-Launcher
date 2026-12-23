@@ -1189,6 +1189,28 @@ namespace
         collection::Read(spyro, again);
         EXPECT(again.favourite);
 
+        // An edit of a figure's progress leaves the mark a running game looks at (a RecompLauncher session turns Casual);
+        // a name or a hat does not.
+        {
+            const std::string path = collection::Create(4);
+            const fs::path mark = folder / "last_edit";
+            const auto edited = [&] { return fs::remove(mark); }; // since the last call
+            collection::Figure opened;
+            EXPECT(collection::Read(path, opened));
+            edited();
+            auto change = opened.stats;
+            change.giantsHat = 5;
+            EXPECT(launcher_ui::SaveEditedStats(path, opened.stats, change, "Ace", nullptr) && !edited());
+            change.gold = 65000;
+            EXPECT(launcher_ui::SaveEditedStats(path, opened.stats, change, "Ace", nullptr));
+            EXPECT(collection::LastProgressEdit() != 0 && edited() && collection::LastProgressEdit() == 0);
+            launcher_ui::CollectionModel shelf;
+            shelf.gameId = "ssa";
+            shelf.Load();
+            EXPECT(shelf.ResetCards({ path }).done == 1 && edited());
+            EXPECT(collection::Delete(path) && collection::DeleteForGood(collection::Trash().front().id));
+        }
+
         // The figure became unreadable after Edit opened: refuse instead of writing the editor's old snapshot.
         {
             const std::string path = collection::Create(4);

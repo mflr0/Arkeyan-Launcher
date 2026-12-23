@@ -129,8 +129,8 @@ namespace uninstall
                 return lower.size() >= std::strlen(suffix) &&
                        lower.compare(lower.size() - std::strlen(suffix), std::strlen(suffix), suffix) == 0;
             };
-            return lower == "collection.json" || lower == "collection.json.tmp" || ends(".lock") || ends(".sky") ||
-                   ends(".bin") || ends(".dmp");
+            return lower == "collection.json" || lower == "collection.json.tmp" || lower == "last_edit" ||
+                   ends(".lock") || ends(".sky") || ends(".bin") || ends(".dmp");
         }
 
         std::vector<fs::path> CollectionEntries(const fs::path& folder)

@@ -29,6 +29,8 @@ import org.libsdl.app.SDLActivity;
 // the kit. The places the launcher needs reach it as environment variables, set before libmain.so starts. The built
 // games are installed and started from here (androidapp::BeginInstall, StartGame), called from the launcher's threads.
 public class LauncherActivity extends SDLActivity {
+    // What RecompLauncher adds to its Play (docs/recomplauncher.md). RL_SESSION holds a key: never logged.
+    static final String[] RECOMPLAUNCHER_EXTRAS = { "RECOMPLAUNCHER", "RL_SESSION" };
     private static final Set<String> cancelledDownloads = ConcurrentHashMap.newKeySet();
 
     @Override
@@ -42,9 +44,11 @@ public class LauncherActivity extends SDLActivity {
         File kit = StartActivity.kitFolder(this);
         if (kit.isDirectory())
             set("ARKEYAN_LAUNCHER_KIT", kit.getAbsolutePath());
-        String managed = getIntent().getStringExtra("RECOMPLAUNCHER");
-        if (managed != null)
-            set("RECOMPLAUNCHER", managed);
+        for (String name : RECOMPLAUNCHER_EXTRAS) {
+            String value = getIntent().getStringExtra(name);
+            if (value != null)
+                set(name, value);
+        }
         set("SDL_ORIENTATIONS", "LandscapeLeft LandscapeRight"); // SDL sets it, over the manifest's
         super.onCreate(state);
     }

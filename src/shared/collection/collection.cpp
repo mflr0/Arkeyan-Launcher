@@ -10,6 +10,7 @@
 #include <cstring>
 #include <ctime>
 #include <filesystem>
+#include <fstream>
 #include <tuple>
 #include <map>
 #include "../env.h"
@@ -989,10 +990,62 @@ namespace collection
         return result;
     }
 
+    namespace
+    {
+        std::filesystem::path EditMark() { return datadir::FromText(PathOf("last_edit")); }
+
+        // What an edit must not change in a Ranked session: level and experience, gold, hero points, challenges and
+        // upgrades. A name and a hat are free.
+        auto Progress(const std::string& path)
+        {
+            figures::FigureStats s;
+            if (FigureData tag; LoadDump(path, tag))
+            {
+                figures::CrystalStats crystal;
+                if (!figures::IsCrystalType(figures::ToyType(tag)))
+                    figures::ReadStats(tag, s);
+                else if (figures::ReadCrystalStats(tag, crystal) == figures::AreaState::Valid)
+                {
+                    s.experience = crystal.experience;
+                    s.gold = crystal.gold;
+                    s.upgrades = crystal.upgrades;
+                }
+            }
+            return std::tuple(s.experience, s.giantsExperience, s.swapForceExperience, s.gold, s.upgrades, s.wowPow,
+                s.otherPathUpgrades, s.heroicChallenges, s.heroPoints);
+        }
+
+        // One edit of a dump by the player: writes the mark when it changed the progress (LastProgressEdit).
+        class ProgressWatch
+        {
+        public:
+            explicit ProgressWatch(const std::string& path) : m_path(path), m_before(Progress(path)) {}
+            ~ProgressWatch()
+            {
+                if (Progress(m_path) != m_before)
+                    std::ofstream(EditMark(), std::ios::trunc) << '1';
+            }
+            ProgressWatch(const ProgressWatch&) = delete;
+            ProgressWatch& operator=(const ProgressWatch&) = delete;
+
+        private:
+            const std::string m_path;
+            const decltype(Progress({})) m_before;
+        };
+    }
+
+    int64_t LastProgressEdit()
+    {
+        std::error_code error;
+        const auto time = std::filesystem::last_write_time(EditMark(), error);
+        return error ? 0 : int64_t(time.time_since_epoch().count());
+    }
+
     bool WriteStats(const std::string& path, const figures::FigureStats& stats, std::string* error)
     {
         if (GetLock(path).Busy())
             return Refuse(error, "in use by " + GetLock(path).game);
+        const ProgressWatch watch(path);
         FigureData tag;
         if (!LoadDump(path, tag))
             return Refuse(error, "not a figure dump");
@@ -1111,6 +1164,7 @@ namespace collection
     {
         if (GetLock(path).Busy())
             return Refuse(error, "in use by " + GetLock(path).game);
+        const ProgressWatch watch(path);
         if (Backup(path).empty())
             return Refuse(error, "cannot back up the dump first");
         PruneBackups(path);
@@ -1132,6 +1186,7 @@ namespace collection
     {
         if (GetLock(path).Busy())
             return Refuse(error, "in use by " + GetLock(path).game);
+        const ProgressWatch watch(path);
         FigureData tag;
         if (!LoadDump(path, tag))
             return Refuse(error, "not a figure dump");
@@ -1450,6 +1505,7 @@ namespace collection
     {
         if (GetLock(path).Busy())
             return Refuse(error, "in use by " + GetLock(path).game);
+        const ProgressWatch watch(path);
         FigureData tag, current;
         if (!LoadDump(backup, tag))
             return Refuse(error, "the backup is not a figure dump");
@@ -1475,6 +1531,7 @@ namespace collection
     {
         if (GetLock(path).Busy())
             return Refuse(error, "in use by " + GetLock(path).game);
+        const ProgressWatch watch(path);
         FigureData tag;
         if (!LoadDump(path, tag))
             return Refuse(error, "not a figure dump");
