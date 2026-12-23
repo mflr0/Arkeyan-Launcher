@@ -45,7 +45,8 @@ Then (`ManagedByRecompLauncher`):
   goes on to the game, which reports its unlocks there itself (the six Xbox 360 games; Racing has no achievements). On a
   PC the game inherits it with the environment; on Android it is an intent extra that `StartActivity`,
   `LauncherActivity`, the game's start (`game_run.cpp`) and the game's own activity each pass on. It holds a key: never
-  write its value in a log;
+  write its value in a log. A figure's progress edited here while the game runs makes that session Casual
+  ([toybox_window.md](toybox_window.md));
 - `--play` quits the launcher when the game ends without a crash, so RecompLauncher's play time is the game's.
 
 ## Release files

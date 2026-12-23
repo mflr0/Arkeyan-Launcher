@@ -367,7 +367,7 @@ a **plan** that only measures, then the run), the window is `ui/uninstall_page.c
 | Settings | `launcher.ini` (the remembered discs go with it) |
 | Desktop shortcuts | the `<Game>.app`, `.lnk` or `.desktop` the launcher made, only if it holds `--game` |
 | Arkeyan Launcher | the `.app` (macOS), the `.exe` (Windows), the AppImage (Linux), and the `.old` an update left beside it |
-| **Only with the box "Also delete my saves and my figures"** | the saves (`saves/`, `saves-backup/`, `portal.txt`), the games' `figures/` and `textures/`, and the collection: the figures (`.sky`, `.bin`, `.dmp`), `.lock`, `collection.json`, `backups/` and `trash/` |
+| **Only with the box "Also delete my saves and my figures"** | the saves (`saves/`, `saves-backup/`, `portal.txt`), the games' `figures/` and `textures/`, and the collection: the figures (`.sky`, `.bin`, `.dmp`), `.lock`, `collection.json`, `last_edit`, `backups/` and `trash/` |
 
 **What is never removed**: the disc images (a path `[<game>] iso=` remembers, and any `.iso` / `.xiso` / `.rvz` / `.xapk` file, wherever it is, even in a game's folder:
 the folder stays around it and the result says so); a game the player moved out of its folder (the settings' `[install.*] runtime=` is outside the games'
