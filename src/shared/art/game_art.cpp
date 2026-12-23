@@ -7,6 +7,7 @@
 #include "lux_images.h"
 #include "stfs.h"
 #include "pkz.h"
+#include "unity_assets.h"
 #include "../dir_list.h"
 #include "../collection/catalogue.h"
 #include "../collection/datadir.h"
@@ -360,6 +361,7 @@ namespace art
             uint32_t width = 0, height = 0; // "size": what it is drawn at, when its texture has other proportions
             std::string package, file; // ...or a JPEG or PNG file of an STFS package on the disc (stfs.h: `nxeart`)
             std::string pkz; // ...or [Wii] a texture of a .pkz package, `picture` its name (pkz.h)
+            std::string unity; // ...or [Unity] a texture of this serialized file, `picture` its name (unity_assets.h)
             uint64_t hash = 0; // [icons] ...or the entry's picture of this pack hash (ExtractHashedIcons)...
             int crop[4] = {}; // ...cut to x, y, width, height
             std::string tint; // [icons] "white", "glyph", "element", "black": Tint
@@ -441,6 +443,7 @@ namespace art
             source.package = json["package"].AsString();
             source.file = json["file"].AsString();
             source.pkz = json["pkz"].AsString();
+            source.unity = json["unity"].AsString();
             return source;
         }
 
@@ -633,7 +636,12 @@ namespace art
                     return;
                 }
                 Image picture;
-                if (!source.pkz.empty())
+                if (!source.unity.empty())
+                {
+                    if (!unity::Picture(disc, source.unity, source.picture, picture))
+                        return;
+                }
+                else if (!source.pkz.empty())
                 {
                     if (!PkzPicture(ReadAll(disc, source.pkz), source.picture, picture))
                         return;

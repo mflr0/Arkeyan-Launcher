@@ -240,6 +240,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/shared/art/stfs.cpp
     src/shared/art/xenos_texture.cpp
     src/shared/art/pkz.cpp
+    src/shared/art/unity_assets.cpp
     src/shared/wii/gx_texture.cpp
     src/shared/disc/rvz.cpp
     src/shared/disc/sha1.cpp

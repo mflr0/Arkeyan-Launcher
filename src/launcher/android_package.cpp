@@ -3,6 +3,7 @@
 #include "launcher/sha256.h"
 #include "launcher/updater.h"
 #include "miniz.h"
+#include "shared/art/unity_assets.h"
 #include "shared/collection/datadir.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -365,6 +366,10 @@ namespace androidpackage
                 IgaArchive::Open([raw = data.get()](uint64_t offset, size_t count,
                                      uint8_t* out) { return raw->file.Read(raw->base + offset, count, out); },
                     size);
+        if (!data->archive && size != 0) // a Unity game's data file is a zip
+            return art::unity::ZipDisc([data](uint64_t offset, size_t count,
+                                           uint8_t* out) { return data->file.Read(data->base + offset, count, out); },
+                size);
         return {
             [data](const std::string& name) -> uint64_t {
                 const auto index = data->Find(name);
