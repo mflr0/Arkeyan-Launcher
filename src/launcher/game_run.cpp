@@ -439,7 +439,8 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
     {
         char** variables = SDL_GetEnvironmentVariables(environment);
         for (char** variable = variables; variable != nullptr && *variable != nullptr; ++variable)
-            if (std::string_view text = *variable; text.starts_with("ARKEYAN_") || text.starts_with("SDL_"))
+            if (std::string_view text = *variable;
+                text.starts_with("ARKEYAN_") || text.starts_with("SDL_") || text.starts_with("RL_SESSION="))
                 m_start.environment.emplace_back(text);
         SDL_free(variables);
         SDL_DestroyEnvironment(environment);

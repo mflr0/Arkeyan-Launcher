@@ -84,8 +84,8 @@ the launcher's key. `LauncherActivity` installs and starts it; the C++ side call
   dropped the session or the earlier launcher recorded only the builder's completion, the install card offers Retry.
 - **PLAY**: the runtime is the built APK. When it is newer than the installed game (or the game is not installed),
   Android's prompt comes first, then the game starts: `StartActivity` with the disc as its `arguments` and the launcher's
-  `ARKEYAN_`/`SDL_` variables as its `environment`. The game is over when it writes its exit file
-  (`logs/<id>.exited`). **Stop** writes `quit` to its press file (`logs/<id>.presses.txt`, `ARKEYAN_PRESS_FILE`) and
+  `ARKEYAN_`/`SDL_` variables (and RecompLauncher's `RL_SESSION`) as its `environment`. The game is over when it writes its
+  exit file (`logs/<id>.exited`). **Stop** writes `quit` to its press file (`logs/<id>.presses.txt`, `ARKEYAN_PRESS_FILE`) and
   brings the game to the front, since SDL holds a game's loop while it is in the background; a game that does not
   answer counts as ended after 5 s (close it from Android's recent apps). **Show the game** sends the same
   intent, which brings its task to the front. The game's output is not captured: its own `Arkeyan.log` is the log.

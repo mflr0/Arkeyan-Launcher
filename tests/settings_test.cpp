@@ -982,6 +982,7 @@ namespace
         SetEnv("SSA_LAUNCHER_WW", "oldest");
         SetEnv("SKY_LAUNCHER_ZZ", "kept");
         SetEnv("SSA_LAUNCHER_ZZ", "other"); // both set: neither is replaced
+        SetEnv("RL_SESSION", "channel"); // RecompLauncher's, for the game (docs/recomplauncher.md)
         SDL_Environment* game = CreateGameEnvironment();
         SETTINGS_EXPECT(game != nullptr);
         auto var = [&](const char* name) {
@@ -1000,6 +1001,8 @@ namespace
                         var("SSA_LAUNCHER_WW") == "oldest");
         SETTINGS_EXPECT(var("SKY_LAUNCHER_ZZ") == "kept" && var("SSA_LAUNCHER_ZZ") == "other");
         SETTINGS_EXPECT(var("HOME") == own("HOME") && var("PATH") == own("PATH")); // everything else goes along
+        SETTINGS_EXPECT(var("RL_SESSION") == "channel");
+        SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "RL_SESSION");
         SETTINGS_EXPECT(own("SSA_YY") == "<unset>" && own("SKY_ZZ") == "<unset>" &&
                         own("SKY_LAUNCHER_XX") == "<unset>" &&
                         own("SSA_LAUNCHER_XX") == "<unset>"); // the launcher's own is unchanged
