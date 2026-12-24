@@ -1619,6 +1619,7 @@ Invincible	Haavoittumaton
 Every level open	Kaikki tasot auki
 Every gate open	Kaikki portit auki
 Only while it is on. Your save is untouched.	Vain kun se on päällä. Tallennuksesi ei muutu.
+Your gold stays full. The gold is kept by your figures.	Kultasi pysyy täynnä. Figuurisi pitävät kullan.
 Blank crystal	Tyhjä kristalli
 Make its creation in Advanced first	Tee ensin sen luomus kohdassa Lisäasetukset
 Creation's name	Luomuksen nimi

@@ -1619,6 +1619,7 @@ Invincible	Odödlig
 Every level open	Alla banor öppna
 Every gate open	Alla portar öppna
 Only while it is on. Your save is untouched.	Bara medan det är på. Ditt sparade spel ändras inte.
+Your gold stays full. The gold is kept by your figures.	Ditt guld förblir fullt. Dina figurer behåller guldet.
 Blank crystal	Tom kristall
 Make its creation in Advanced first	Gör först skapelsen under Avancerat
 Creation's name	Skapelsens namn

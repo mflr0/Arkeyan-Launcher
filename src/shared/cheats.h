@@ -1,7 +1,8 @@
 #pragma once
 
 // [<game>] cheats (docs/runtime/host/cheats.md): what the player turned on, read by the games' hooks while they run. A
-// hook changes what the game reads, never what it saves: turning a cheat off gives the real state back. Header only, so
+// hook changes what the game reads, never what it saves: turning a cheat off gives the real state back. Infinite gold is
+// the exception: it really fills the gold, which the figures keep. Header only, so
 // the engines' hooks and the tests read the same set without another source file.
 #include <atomic>
 #include <cstdint>
@@ -12,7 +13,7 @@ namespace cheats
 {
     enum Cheat : uint32_t
     {
-        Gold = 1, // gold never goes down
+        Gold = 1, // gold held at the cap; unlike the others, the figures keep it
         Invincible = 2, // the players' health never goes down
         Levels = 4, // every level of the map open
         Gates = 8, // every gate open, whatever the figure
