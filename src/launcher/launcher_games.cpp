@@ -2,6 +2,7 @@
 #include "launcher/game_names.h"
 #include "launcher/i18n.h"
 #include "launcher/launcher.h"
+#include <vector>
 
 // Hashes identify the player's own default.xex, its loaded image (decrypted, decompressed) and its files (contentSha256);
 // they are not game content.
@@ -96,9 +97,13 @@ namespace
             nullptr, &BattlegroundsRelease },
         { "lostislands", GameName("lostislands"), {}, "Skylanders Lost Islands", nullptr, GamePlatform::Android,
             nullptr, &LostIslandsRelease },
-        // Last: left out of the table while it is hidden (CloudPatrolShown).
         { "cloudpatrol", GameName("cloudpatrol"), {}, "Skylanders Cloud Patrol", nullptr, GamePlatform::Android,
             nullptr, &CloudPatrolRelease },
+        { "ssa3ds", GameName("ssa3ds"), {}, "Skylanders Spyro's Adventure (3DS)", nullptr, GamePlatform::Ctr },
+        { "giants3ds", GameName("giants3ds"), {}, "Skylanders Giants (3DS)", nullptr, GamePlatform::Ctr },
+        { "swapforce3ds", GameName("swapforce3ds"), {}, "Skylanders Swap Force (3DS)", nullptr, GamePlatform::Ctr },
+        { "trapteam3ds", GameName("trapteam3ds"), {}, "Skylanders Trap Team (3DS)", nullptr, GamePlatform::Ctr },
+        { "racing3ds", GameName("racing3ds"), {}, "Skylanders SuperChargers Racing (3DS)", nullptr, GamePlatform::Ctr },
     };
 }
 
@@ -112,8 +117,28 @@ bool CloudPatrolShown()
 #endif
 }
 
-const std::span<const GameInfo> g_games =
-    std::span<const GameInfo>(Games).first(std::size(Games) - (CloudPatrolShown() ? 0 : 1));
+bool CtrGamesShown()
+{
+#if defined(__ANDROID__)
+    return false;
+#else
+    static const bool shown = LauncherEnv("ARKEYAN_LAUNCHER_3DS") != nullptr;
+    return shown;
+#endif
+}
+
+namespace
+{
+    const std::vector<GameInfo> VisibleGames = [] {
+        std::vector<GameInfo> games;
+        for (const GameInfo& game : Games)
+            if ((std::string_view(game.id) != "cloudpatrol" || CloudPatrolShown()) &&
+                (game.platform != GamePlatform::Ctr || CtrGamesShown()))
+                games.push_back(game);
+        return games;
+    }();
+}
+const std::span<const GameInfo> g_games = VisibleGames;
 const char* const g_launcherName = "SSARecomp";
 
 const GameInfo* FindGame(std::string_view id)
@@ -128,7 +153,7 @@ const GameInfo* FindGame(std::string_view id)
 
 const char* SourceText(const GameInfo& game, const char* disc, const char* file)
 {
-    return Tr(game.platform == GamePlatform::Android ? file : disc);
+    return Tr((game.platform == GamePlatform::Android || game.platform == GamePlatform::Ctr) ? file : disc);
 }
 
 const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& config)

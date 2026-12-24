@@ -32,6 +32,11 @@ inline constexpr GameNames g_gameNames[] = {
     { "battlegrounds", "Skylanders: Battlegrounds", "Battlegrounds" },
     { "lostislands", "Skylanders: Lost Islands", "Lost Islands" },
     { "cloudpatrol", "Skylanders: Cloud Patrol", "Cloud Patrol" },
+    { "ssa3ds", "Skylanders: Spyro's Adventure (3DS)", "Spyro's Adventure 3DS" },
+    { "giants3ds", "Skylanders: Giants (3DS)", "Giants 3DS" },
+    { "swapforce3ds", "Skylanders: Swap Force (3DS)", "Swap Force 3DS" },
+    { "trapteam3ds", "Skylanders: Trap Team (3DS)", "Trap Team 3DS" },
+    { "racing3ds", "Skylanders: SuperChargers Racing (3DS)", "SuperChargers Racing 3DS" },
 };
 
 // The game's name by its id ("ssa", "giants"...); nullptr for an id that is not a game.

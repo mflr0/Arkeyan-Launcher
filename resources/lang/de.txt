@@ -1699,3 +1699,7 @@ This isn't the original version {} of {}: another version, or a modified one.	Da
 Mouse or controller	Maus oder Controller
 Wrong file	Falsche Datei
 Your own copy, as an .xapk	Deine eigene Kopie als .xapk
+
+3DS dump (.3ds, .cci, .cia, .cxi)	3DS-Abbild (.3ds, .cci, .cia, .cxi)
+Choose a decrypted 3DS dump (.3ds, .cci, .cia, .cxi).	Wählen Sie ein entschlüsseltes 3DS-Abbild (.3ds, .cci, .cia, .cxi).
+Decrypted 3DS dump	Entschlüsseltes 3DS-Abbild

@@ -3898,8 +3898,190 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
         TestUnsetEnv("ARKEYAN_DATA");
 }
 
+static void CtrChecks(const std::filesystem::path& root, bool shown, const std::string& self)
+{
+    namespace fs = std::filesystem;
+    struct Entry
+    {
+        const char* id;
+        const char* folder;
+        const char* console;
+        const char* runtime;
+    };
+    const Entry entries[] = {
+        { "ssa3ds", "SSA3DS", "ssa", "Skylanders Spyro's Adventure (3DS)" },
+        { "giants3ds", "Giants3DS", "giants", "Skylanders Giants (3DS)" },
+        { "swapforce3ds", "SwapForce3DS", "swapforce", "Skylanders Swap Force (3DS)" },
+        { "trapteam3ds", "TrapTeam3DS", "trapteam", "Skylanders Trap Team (3DS)" },
+        { "racing3ds", "Racing3DS", "racing", "Skylanders SuperChargers Racing (3DS)" },
+    };
+#if defined(__ANDROID__)
+    shown = false;
+#endif
+    EXPECT(CtrGamesShown() == shown);
+    EXPECT(g_games.size() == size_t(9 + (CloudPatrolShown() ? 1 : 0) + (shown ? 5 : 0)));
+    const auto catalog = LauncherGameCatalog();
+    size_t index = 0;
+    for (const Entry& entry : entries)
+    {
+        EXPECT(datadir::GameFolderName(entry.id) == entry.folder);
+        EXPECT(IsCtrGame(entry.id) && !IsPhoneGame(entry.id) && !FrameRateOffered(entry.id));
+        EXPECT(std::string(GameName(entry.id, GameNameForm::Short)).ends_with(" 3DS"));
+        EXPECT(LauncherTheme::StyleOf(entry.id).fill == LauncherTheme::StyleOf(entry.console).fill);
+        const GameInfo* game = FindGame(entry.id);
+        EXPECT((game != nullptr) == shown);
+        const auto card = std::find_if(catalog.begin(), catalog.end(),
+            [&](const LauncherGameEntry& item) { return std::string_view(item.id) == entry.id; });
+        EXPECT((card != catalog.end()) == shown);
+        if (!shown || game == nullptr)
+            continue;
+        const fs::path kitFolder = root / entry.folder / "kit";
+        fs::create_directories(kitFolder);
+        const auto originalKit = InstallKitIn(LAUNCHER_FAKE_KIT);
+        EXPECT(originalKit.has_value());
+        if (originalKit)
+        {
+            fs::copy_file(originalKit->builder, kitFolder / originalKit->builder.filename(),
+                fs::copy_options::overwrite_existing);
+            std::ofstream(kitFolder / "kit.txt") << "version=0.0\nbuild=ctr-test\ngames=" << entry.id << "\n";
+            const auto kit = InstallKitIn(kitFolder);
+            EXPECT(kit && kit->Builds(entry.id));
+            const fs::path dump = root / entry.folder / "dump.3ds";
+            std::vector<uint8_t> header(0x104);
+            memcpy(header.data() + 0x100, "NCSD", 4);
+            WriteFile(dump, header);
+            TestSetEnv("FAKE_ARKEYAN_BUILDER_DELAY", "0");
+            const std::string runtime = std::string(entry.runtime)
+#if defined(_WIN32)
+                                        + ".exe"
+#endif
+                ;
+            TestSetEnv("FAKE_ARKEYAN_BUILDER_RUNTIME", runtime.c_str());
+            GameInstaller installer;
+            auto wait = [&] {
+                const uint64_t deadline = SDL_GetTicks() + 10000;
+                while (installer.Running() && SDL_GetTicks() < deadline)
+                    SDL_Delay(5);
+                EXPECT(!installer.Running());
+                if (installer.Running())
+                    installer.Cancel();
+                return installer.Snapshot();
+            };
+            EXPECT(installer.Start(kit, dump.string(), root / entry.folder / "built"));
+            const auto built = wait();
+            EXPECT(built.state == InstallProgress::State::Done && fs::path(built.runtime).filename() == runtime);
+            EXPECT(FindRuntimeInFolder(*game, root / entry.folder / "built") == built.runtime);
+            EXPECT(ReadLogTail(root / entry.folder / "built" / "install.log").find(dump.string()) != std::string::npos);
+            LauncherConfig installed;
+            const auto check = CheckGameSource(dump.string(), *game);
+            RecordInstalledGame(installed, check.xexSha256, built.runtime, kit->version);
+            EXPECT(FindInstalledGame(installed, check.xexSha256).runtime == built.runtime);
+            TestSetEnv("FAKE_ARKEYAN_BUILDER_ENDING", "error");
+            EXPECT(installer.Start(kit, dump.string(), root / entry.folder / "refused"));
+            const auto refused = wait();
+            EXPECT(refused.state == InstallProgress::State::Failed &&
+                   refused.error == "synthetic failure without newline");
+            EXPECT(InstallFailureHeadline({}, refused, entry.id) == refused.error);
+            TestUnsetEnv("FAKE_ARKEYAN_BUILDER_ENDING");
+            TestUnsetEnv("FAKE_ARKEYAN_BUILDER_RUNTIME");
+            TestUnsetEnv("FAKE_ARKEYAN_BUILDER_DELAY");
+        }
+        EXPECT(std::string_view(g_games[g_games.size() - 5 + index++].id) == entry.id);
+        EXPECT(card->enabled && game->platform == GamePlatform::Ctr && game->releases.empty() &&
+               std::string(game->runtime) == entry.runtime && game->android == nullptr);
+        EXPECT(std::string(SourceText(*game, N_("Choose your disc"), N_("Choose your file"))) == "Choose your file");
+        fs::create_directories(root / entry.folder);
+        const fs::path ini = root / entry.folder / "launcher.ini";
+        LauncherConfig config;
+        config[entry.id]["iso"] = "synthetic.3ds";
+        GameLaunch launch = PrepareGameLaunch(*game, config, ini.string(), self);
+        EXPECT(launch.error.empty());
+        launch.variables.emplace_back("ARKEYAN_CTR_LAUNCH_CHECK", entry.id);
+        GameSession session({ entry.id }, [](const std::string&) { return false; });
+        std::string error;
+        EXPECT(session.Start(entry.id, launch, "synthetic.3ds", error));
+        std::optional<GameSession::Ended> ended;
+        const uint64_t deadline = SDL_GetTicks() + 10000;
+        while (!ended && SDL_GetTicks() < deadline)
+        {
+            ended = session.Poll(SDL_GetTicks());
+            SDL_Delay(5);
+        }
+        EXPECT(ended && ended->ours && ended->exitCode == 0);
+        InstallProgress failure;
+        failure.error = "Unsupported 3DS product";
+        EXPECT(InstallFailureHeadline({}, failure, entry.id) == failure.error);
+    }
+    fs::create_directories(root / "headers");
+    const GameInfo game{ "ssa3ds", GameName("ssa3ds"), {}, "", nullptr, GamePlatform::Ctr };
+    for (const char* extension : { ".3ds", ".cci", ".cxi", ".3DS", ".CCI", ".CXI" })
+    {
+        const fs::path dump = root / "headers" / (std::string("dump") + extension);
+        const bool cxi = std::string_view(extension) == ".cxi" || std::string_view(extension) == ".CXI";
+        std::vector<uint8_t> header(0x104);
+        memcpy(header.data() + 0x100, cxi ? "NCCH" : "NCSD", 4);
+        WriteFile(dump, header);
+        const auto check = CheckGameSource(dump.string(), game);
+        EXPECT(check.status == GameSourceStatus::Ok && check.xexSha256 == "ctr-ssa3ds");
+        memcpy(header.data() + 0x100, cxi ? "NCSD" : "NCCH", 4);
+        WriteFile(dump, header);
+        EXPECT(CheckGameSource(dump.string(), game).status == GameSourceStatus::Damaged);
+        header.resize(0x103);
+        WriteFile(dump, header);
+        EXPECT(CheckGameSource(dump.string(), game).status == GameSourceStatus::Damaged);
+    }
+    const fs::path cia = root / "headers" / "dump.cia";
+    WriteFile(cia, {});
+    EXPECT(CheckGameSource(cia.string(), game).status == GameSourceStatus::Ok);
+    const fs::path wrong = root / "headers" / "dump.iso";
+    std::vector<uint8_t> header(0x104);
+    memcpy(header.data() + 0x100, "NCSD", 4);
+    WriteFile(wrong, header);
+    EXPECT(CheckGameSource(wrong.string(), game).status != GameSourceStatus::Ok);
+    EXPECT(CheckGameSource((root / "headers").string(), game).status != GameSourceStatus::Ok);
+    EXPECT(CheckGameSource((root / "missing.3ds").string(), game).status == GameSourceStatus::NotFound);
+}
+
+static void CtrVisibilityChecks(const std::filesystem::path& scratch, const std::string& self)
+{
+    for (bool shown : { false, true })
+    {
+        const std::string root = (scratch / (shown ? "ctr-shown" : "ctr-hidden")).string();
+        const char* args[] = { self.c_str(), "--ctr-games", root.c_str(), shown ? "shown" : "hidden", nullptr };
+        SDL_Environment* environment = CreateGameEnvironment({});
+        SDL_UnsetEnvironmentVariable(environment, "ARKEYAN_LAUNCHER_3DS");
+        if (shown)
+            SDL_SetEnvironmentVariable(environment, "ARKEYAN_LAUNCHER_3DS", "1", true);
+        SDL_PropertiesID properties = SDL_CreateProperties();
+        SDL_SetPointerProperty(properties, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, args);
+        SDL_SetPointerProperty(properties, SDL_PROP_PROCESS_CREATE_ENVIRONMENT_POINTER, environment);
+        SDL_Process* child = SDL_CreateProcessWithProperties(properties);
+        SDL_DestroyProperties(properties);
+        SDL_DestroyEnvironment(environment);
+        int code = -1;
+        if (child != nullptr)
+        {
+            TestWaitChild(child, TestChildLimitMs, &code);
+            SDL_DestroyProcess(child);
+        }
+        EXPECT(code == 0);
+    }
+}
+
 static int RunChecks(int argc, char** argv)
 {
+    if (const char* game = std::getenv("ARKEYAN_CTR_LAUNCH_CHECK"))
+    {
+        const char* settings = std::getenv("ARKEYAN_SETTINGS");
+        return argc == 1 && settings != nullptr && LoadLauncherConfig(settings)[game]["iso"] == "synthetic.3ds" ? 0 : 2;
+    }
+    if (argc == 4 && std::string_view(argv[1]) == "--ctr-games")
+    {
+        CtrChecks(std::filesystem::absolute(argv[2]), std::string_view(argv[3]) == "shown",
+            std::filesystem::absolute(argv[0]).string());
+        printf("3DS checks: %d failures\n", g_failures);
+        return g_failures == 0 ? 0 : 1;
+    }
     if (const char* expected = std::getenv("ARKEYAN_RACING_LAUNCH_CHECK"))
     {
         const char* settings = std::getenv("ARKEYAN_SETTINGS");
@@ -4299,6 +4481,7 @@ static int RunChecks(int argc, char** argv)
     EditChecks();
     UpgradeSheetChecks(scratch);
     PortalChecks(scratch);
+    CtrVisibilityChecks(scratch, std::filesystem::absolute(argv[0]).string());
     RacingChecks(scratch, std::filesystem::absolute(argv[0]).string());
     AndroidPackageChecks(scratch);
     InstallChecks(scratch, noDisc ? "synthetic.iso" : iso.string());

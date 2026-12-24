@@ -602,7 +602,10 @@ namespace launcher_ui
             const GameInfo* other = nullptr;
             switch (m_s->disc)
             {
-            case DiscState::Ready: DrawDiscCheck(); break;
+            case DiscState::Ready:
+                if (m_s->game.platform != GamePlatform::Ctr)
+                    DrawDiscCheck();
+                break;
             case DiscState::Verifying: ui::StatusPill(ui::Status::Busy, (m_s->verify.Stage() + "...").c_str()); break;
             case DiscState::Failed:
                 ui::StatusPill(ui::Status::Error, SlotStatus(m_s).text.c_str());
@@ -648,7 +651,7 @@ namespace launcher_ui
     // Reads the verified disc again (its kept result forgotten): after the drive had trouble, or a copy was repaired.
     void App::DrawCheckAgain()
     {
-        if (m_s->disc != DiscState::Ready)
+        if (m_s->disc != DiscState::Ready || m_s->game.platform == GamePlatform::Ctr)
             return;
         ImGui::Dummy(ImVec2(0, ui::space::XXS));
         ui::ButtonOptions again;

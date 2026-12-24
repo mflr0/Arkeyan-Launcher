@@ -237,7 +237,7 @@ namespace launcher_ui
     {
         m_s->discChecked.reset();
         m_s->discCheckWanted = false;
-        if (m_s->disc != DiscState::Ready)
+        if (m_s->disc != DiscState::Ready || m_s->game.platform == GamePlatform::Ctr)
             return;
         auto& section = m_config[m_s->game.id];
         const std::string stamp = disccheck::Stamp(m_s->discPath);
@@ -260,7 +260,10 @@ namespace launcher_ui
         return slot.disc == DiscState::Ready && slot.discChecked && disccheck::Damaged(slot.discChecked->verdict);
     }
 
-    bool App::DiscChecking(const GameSlot& slot) { return slot.disc == DiscState::Ready && !slot.discChecked; }
+    bool App::DiscChecking(const GameSlot& slot)
+    {
+        return slot.game.platform != GamePlatform::Ctr && slot.disc == DiscState::Ready && !slot.discChecked;
+    }
 
     // One check at a time, none while a game runs (both read the disc) or a disc is verified: an install waiting for its
     // check first, then the shown game, then the others.
@@ -316,8 +319,9 @@ namespace launcher_ui
         if (!SaveConfig())
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
         if (DiscDamaged(*m_s))
-            Toast(m_s->game.platform == GamePlatform::Android ? Tf("The file of {} is damaged", m_s->game.name)
-                                                              : Tf("The disc image of {} is damaged", m_s->game.name),
+            Toast((m_s->game.platform == GamePlatform::Android || m_s->game.platform == GamePlatform::Ctr)
+                      ? Tf("The file of {} is damaged", m_s->game.name)
+                      : Tf("The disc image of {} is damaged", m_s->game.name),
                 ui::ToastKind::Error);
         if (m_s->installAfterCheck)
             ContinueAfterCheck();

@@ -1702,3 +1702,7 @@ This isn't the original version {} of {}: another version, or a modified one.	De
 Mouse or controller	Mus eller handkontroll
 Wrong file	Fel fil
 Your own copy, as an .xapk	Din egen kopia som .xapk
+
+3DS dump (.3ds, .cci, .cia, .cxi)	3DS-kopia (.3ds, .cci, .cia, .cxi)
+Choose a decrypted 3DS dump (.3ds, .cci, .cia, .cxi).	Välj en dekrypterad 3DS-kopia (.3ds, .cci, .cia, .cxi).
+Decrypted 3DS dump	Dekrypterad 3DS-kopia

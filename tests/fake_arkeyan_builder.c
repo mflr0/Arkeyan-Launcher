@@ -231,6 +231,9 @@ int main(int argc, char** argv)
         built_name = "Skylanders SuperChargers Racing";
 #endif
     }
+    const char* runtime = getenv("FAKE_ARKEYAN_BUILDER_RUNTIME");
+    if (runtime != NULL)
+        built_name = runtime;
     snprintf(path, sizeof(path), "%s/%s", out, built_name);
     FILE* game = fopen(path, "wb");
     if (game == NULL)

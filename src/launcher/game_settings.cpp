@@ -247,7 +247,10 @@ bool NightmareFromStartOffered(std::string_view gameId)
     return gameId == "swapforce" || gameId == "trapteam" || gameId == "imaginators";
 }
 
-bool FrameRateOffered(std::string_view gameId) { return gameId != "racing" && gameId != "battlegrounds"; }
+bool FrameRateOffered(std::string_view gameId)
+{
+    return !IsCtrGame(gameId) && gameId != "racing" && gameId != "battlegrounds";
+}
 
 bool SharePickupsOffered(std::string_view gameId) { return gameId == "ssa"; }
 

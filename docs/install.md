@@ -573,3 +573,28 @@ ninja -C build-win64 ArkeyanLauncher
 
 `build-win64/ArkeyanLauncher.exe` is a single file (fonts built in; only system DLLs and the UCRT, which Windows 10 and
 11 include). Releases are built with clang-cl (`tools/ci/windows.Dockerfile`).
+
+## 3DS games
+
+Set `ARKEYAN_LAUNCHER_3DS=1` to show Spyro's Adventure, Giants, Swap Force, Trap Team and SuperChargers Racing
+for 3DS after the phone games. They are never offered on Android. Each has its own card, console colours and data
+folder (`SSA3DS`, `Giants3DS`, `SwapForce3DS`, `TrapTeam3DS`, `Racing3DS`). Cards use the game's name; no disc art is read.
+Their settings omit graphics API, render scale and frame rate controls.
+
+Choose your own decrypted dump: `.3ds`, `.cci`, `.cia` or `.cxi`. The launcher checks the extension and the container
+magic only (`NCSD` at 0x100 for `.3ds` and `.cci`, `NCCH` at 0x100 for `.cxi`); `.cia` is passed through.
+The kit's Arkeyan-Builder receives `--iso <dump>` and identifies the supported product and code. Its refusal is shown
+on the install page. The launcher records one install per game with a `ctr-<id>` identity; choosing another dump of
+that game uses its existing install until Reinstall is selected.
+
+| Game id | Product | Runtime |
+|---|---|---|
+| `ssa3ds` | CTR-P-ASPP | Skylanders Spyro's Adventure (3DS) |
+| `giants3ds` | CTR-P-AG6P | Skylanders Giants (3DS) |
+| `swapforce3ds` | CTR-P-BSFP | Skylanders Swap Force (3DS) |
+| `trapteam3ds` | CTR-P-BS9P | Skylanders Trap Team (3DS) |
+| `racing3ds` | CTR-P-BL5P | Skylanders SuperChargers Racing (3DS) |
+
+The kit declares `platform=3ds` in `games/<id>/game.txt` and copies the dump into `game-files/game.3ds` in the game's
+install folder. Play starts the installed runtime without arguments. The source dump can then remain elsewhere.
+The launcher ships no game data and does no decryption or product identification.

@@ -226,6 +226,33 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
             progress(fraction, step);
     };
 
+    if (game.platform == GamePlatform::Ctr)
+    {
+        const char* choose = Tr("Choose a decrypted 3DS dump (.3ds, .cci, .cia, .cxi).");
+        std::string extension = datadir::Text(datadir::FromText(path).extension());
+        std::transform(extension.begin(), extension.end(), extension.begin(),
+            [](unsigned char c) { return char(std::tolower(c)); });
+        SDL_PathInfo info;
+        if (!SDL_GetPathInfo(path.c_str(), &info))
+            return { NotFound, Tr("The file isn't there. Choose it again.") };
+        if (info.type != SDL_PATHTYPE_FILE ||
+            (extension != ".3ds" && extension != ".cci" && extension != ".cia" && extension != ".cxi"))
+            return { NotXboxDisc, choose };
+        SDL_IOStream* file = SDL_IOFromFile(path.c_str(), "rb");
+        if (file == nullptr)
+            return { Unreadable, choose };
+        char magic[4]{};
+        const bool valid =
+            extension == ".cia" || (SDL_SeekIO(file, 0x100, SDL_IO_SEEK_SET) == 0x100 &&
+                                       SDL_ReadIO(file, magic, sizeof magic) == sizeof magic &&
+                                       memcmp(magic, extension == ".cxi" ? "NCCH" : "NCSD", sizeof magic) == 0);
+        SDL_CloseIO(file);
+        if (!valid)
+            return { Damaged, choose };
+        report(1.0f, Tr("Verified"));
+        // Identification belongs to the builder; the launcher keeps one install per game.
+        return { Ok, {}, "ctr-" + std::string(game.id) };
+    }
     const bool phone = game.platform == GamePlatform::Android;
     report(0.03f, phone ? Tr("Checking the file") : Tr("Looking for the disc image"));
     SDL_PathInfo info;
