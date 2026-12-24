@@ -4402,16 +4402,18 @@ static int RunChecks(int argc, char** argv)
         EXPECT(now["video"]["scale"] == "2" && !now["video"].contains("fps") &&
                now["install.abc"]["runtime"] == "built" && now["ssa"]["iso"] == "b");
     }
-    // Cloud Patrol stays out of the table and the sidebar while hidden (ARKEYAN_LAUNCHER_CLOUD_PATROL unset here).
+    // Cloud Patrol is in the table and the sidebar on a computer, a phone game like Battlegrounds.
     {
         const auto catalog = LauncherGameCatalog({});
         const auto cloud = std::find_if(catalog.begin(), catalog.end(),
             [](const LauncherGameEntry& entry) { return std::string(entry.id) == "cloudpatrol"; });
-        EXPECT(!CloudPatrolShown() && FindGame("cloudpatrol") == nullptr && cloud != catalog.end() && !cloud->enabled &&
-               IsPhoneGame("cloudpatrol"));
+        const auto battle = std::find_if(catalog.begin(), catalog.end(),
+            [](const LauncherGameEntry& entry) { return std::string(entry.id) == "battlegrounds"; });
+        EXPECT(CloudPatrolShown() && FindGame("cloudpatrol") != nullptr && cloud != catalog.end() &&
+               battle != catalog.end() && cloud->enabled == battle->enabled && IsPhoneGame("cloudpatrol"));
     }
     const GameInfo* giants = FindGame("giants");
-    EXPECT(g_games.size() == 9 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
+    EXPECT(g_games.size() == 10 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
            giants->releases.size() == 1);
     const GameInfo* swapForce = FindGame("swapforce");
     EXPECT(swapForce != nullptr && std::string(swapForce->runtime) == "Skylanders Swap Force" &&
@@ -4456,7 +4458,7 @@ static int RunChecks(int argc, char** argv)
         }
         return count;
     };
-    EXPECT(countEnabled(shown) == 9 && FindEnabledGame("superchargers", shown) == superChargers &&
+    EXPECT(countEnabled(shown) == 10 && FindEnabledGame("superchargers", shown) == superChargers &&
            FindEnabledGame("imaginators", shown) == imaginators &&
            FindEnabledGame("racing", shown) == FindGame("racing"));
     for (const char* old : { "0", "1" })
@@ -4465,7 +4467,7 @@ static int RunChecks(int argc, char** argv)
         const std::string oldIni = (scratch / "experimental.ini").string();
         EXPECT(SaveLauncherConfig(oldIni, shown));
         const LauncherConfig loaded = LoadLauncherConfig(oldIni);
-        EXPECT(countEnabled(loaded) == 9 && FindEnabledGame("superchargers", loaded) == superChargers);
+        EXPECT(countEnabled(loaded) == 10 && FindEnabledGame("superchargers", loaded) == superChargers);
     }
     EXPECT(datadir::GameFolderName("superchargers") == "SuperChargers" &&
            datadir::GameFolderName("imaginators") == "Imaginators");
