@@ -96,7 +96,7 @@ namespace
             nullptr, &BattlegroundsRelease },
         { "lostislands", GameName("lostislands"), {}, "Skylanders Lost Islands", nullptr, GamePlatform::Android,
             nullptr, &LostIslandsRelease },
-        // Last: left out of the table while it is hidden (CloudPatrolShown).
+        // Last: left out of the table on Android (CloudPatrolShown).
         { "cloudpatrol", GameName("cloudpatrol"), {}, "Skylanders Cloud Patrol", nullptr, GamePlatform::Android,
             nullptr, &CloudPatrolRelease },
     };
@@ -107,8 +107,7 @@ bool CloudPatrolShown()
 #if defined(__ANDROID__)
     return false; // the Android kit does not build it
 #else
-    static const bool shown = LauncherEnv("ARKEYAN_LAUNCHER_CLOUD_PATROL") != nullptr;
-    return shown;
+    return true;
 #endif
 }
 
