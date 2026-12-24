@@ -212,7 +212,9 @@ int RunPrepare(const std::vector<std::pair<std::string, std::string>>& discs, bo
             Say(Tr("The build downloads a compiler once. Tick \"Download the compiler\" and set up again."));
             return 1;
         }
-        if (!CheckDiscFiles(config, game, disc, check.xexSha256, [&](float fraction) {
+        // A 3DS dump has no file system to fingerprint: Arkeyan-Builder checks its program's hash.
+        if (game.platform != GamePlatform::Ctr &&
+            !CheckDiscFiles(config, game, disc, check.xexSha256, [&](float fraction) {
                 say(0.1f * fraction, SourceText(game, N_("Checking the disc"), N_("Checking the file")));
             }))
         {

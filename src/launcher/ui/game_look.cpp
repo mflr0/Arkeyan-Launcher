@@ -25,15 +25,16 @@ namespace LauncherTheme
     const GameStyle& StyleOf(const char* game)
     {
         static constexpr GameStyle Launcher = { Accent, AccentInk };
-        if (game != nullptr && strcmp(game, "ssa") == 0)
+        if (game != nullptr && (strcmp(game, "ssa") == 0 || strcmp(game, "ssa3ds") == 0))
             return SpyrosAdventureStyle;
-        if (game != nullptr && strcmp(game, "giants") == 0)
+        if (game != nullptr && (strcmp(game, "giants") == 0 || strcmp(game, "giants3ds") == 0))
             return GiantsStyle;
-        if (game != nullptr && strcmp(game, "swapforce") == 0)
+        if (game != nullptr && (strcmp(game, "swapforce") == 0 || strcmp(game, "swapforce3ds") == 0))
             return SwapForceStyle;
-        if (game != nullptr && strcmp(game, "trapteam") == 0)
+        if (game != nullptr && (strcmp(game, "trapteam") == 0 || strcmp(game, "trapteam3ds") == 0))
             return TrapTeamStyle;
-        if (game != nullptr && (strcmp(game, "superchargers") == 0 || strcmp(game, "racing") == 0))
+        if (game != nullptr &&
+            (strcmp(game, "superchargers") == 0 || strcmp(game, "racing") == 0 || strcmp(game, "racing3ds") == 0))
             return SuperChargersStyle;
         if (game != nullptr && strcmp(game, "imaginators") == 0)
             return ImaginatorsStyle;
@@ -389,9 +390,10 @@ namespace launcher_ui
         const std::string install =
             Tf("About {} min, {} GB", InstallMinutesFor(m_s->game.id), InstallGigabytesFor(m_s->game.id));
         const bool phone = m_s->game.platform == GamePlatform::Android;
-        const char* notes[] = { m_s->game.platform == GamePlatform::Wii ? Tr("Your own copy, as an .rvz")
-                                : phone                                 ? Tr("Your own copy, as an .xapk")
-                                                                        : Tr("Your own copy, as an .iso"),
+        const char* notes[] = { m_s->game.platform == GamePlatform::Wii   ? Tr("Your own copy, as an .rvz")
+                                : m_s->game.platform == GamePlatform::Ctr ? Tr("Decrypted 3DS dump")
+                                : phone                                   ? Tr("Your own copy, as an .xapk")
+                                                                          : Tr("Your own copy, as an .iso"),
             install.c_str(), phone ? Tr("Mouse or controller") : Tr("Controller, keyboard, real or virtual portal") };
         for (int i = 0; i < 3; i++)
             ui::GuideStep(i + 1, titles[i], notes[i], ImGui::GetContentRegionAvail().x, i == 0);
@@ -413,8 +415,8 @@ namespace launcher_ui
         ui::ProgressBar(list.overall, width);
         ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetItemRectMax().y + ui::space::S));
         const bool phone = m_s->game.platform == GamePlatform::Android; // no shaders to translate
-        const char* steps[] = { phone ? Tr("File checked") : Tr("Disc checked"), Tr("Code"), Tr("Shaders"),
-            Tr("Ready") };
+        const char* steps[] = { SourceText(m_s->game, N_("Disc checked"), N_("File checked")), Tr("Code"),
+            Tr("Shaders"), Tr("Ready") };
         int current = 0;
         if (list.current >= 0)
         {

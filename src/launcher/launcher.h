@@ -30,7 +30,8 @@ enum class GamePlatform
 {
     Xbox360,
     Wii,
-    Android
+    Android,
+    Ctr
 };
 
 // The one release of a phone game the kit builds. The player gives an .xapk, which holds both files, or the .apk with the
@@ -60,11 +61,13 @@ struct GameInfo
 extern const std::span<const GameInfo> g_games;
 // Cloud Patrol is in the game table and the sidebar only with ARKEYAN_LAUNCHER_CLOUD_PATROL set, until it plays whole.
 bool CloudPatrolShown();
+// The 3DS games are shown only with ARKEYAN_LAUNCHER_3DS set, never on Android.
+bool CtrGamesShown();
 extern const char* const g_launcherName; // folder of the settings file in the user's data directory
 
 const GameInfo* FindGame(std::string_view id);
 
-// The text for what the player gives for that game, translated: `disc` for a console game, `file` for a phone game. Both
+// The text for what the player gives for that game, translated: `disc` for a console disc, `file` for a phone or 3DS dump. Both
 // are marked N_ by the caller.
 const char* SourceText(const GameInfo& game, const char* disc, const char* file);
 
@@ -86,7 +89,7 @@ struct GameSourceCheck
     GameSourceStatus status{};
     std::string message; // why the source can't be used, for the player
     std::string
-        xexSha256; // install identity (Ok only): default.xex SHA-256 on Xbox, "rvz-<disc id>" on Wii, "apk-<SHA-256>" on Android
+        xexSha256; // install identity (Ok only): default.xex SHA-256 on Xbox, "rvz-<disc id>" on Wii, "apk-<SHA-256>" on Android, "ctr-<id>" on 3DS
     std::string
         otherGame; // WrongGame, when the disc is another supported game: its id ("This disc is Spyro's Adventure")
     art::DiscLanguages languages; // the text and voice languages the disc holds (Ok only; empty lists: not known)

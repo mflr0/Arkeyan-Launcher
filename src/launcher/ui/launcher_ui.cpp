@@ -180,7 +180,9 @@ namespace launcher_ui
         const SDL_DialogFileFilter filters[] = { { "", "*" } };
 #else
         const SDL_DialogFileFilter filters[] = {
-            game.platform == GamePlatform::Wii ? SDL_DialogFileFilter{ Tr("Wii disc image (.rvz)"), "rvz" }
+            game.platform == GamePlatform::Ctr
+                ? SDL_DialogFileFilter{ Tr("3DS dump (.3ds, .cci, .cia, .cxi)"), "3ds;cci;cia;cxi" }
+            : game.platform == GamePlatform::Wii ? SDL_DialogFileFilter{ Tr("Wii disc image (.rvz)"), "rvz" }
             : game.platform == GamePlatform::Android
                 ? SDL_DialogFileFilter{ Tr("Android game (.xapk, .apk)"), "xapk;apk" }
                 : SDL_DialogFileFilter{ Tr("Xbox 360 disc image (.iso)"), "iso" }
@@ -196,9 +198,10 @@ namespace launcher_ui
         SDL_SetPointerProperty(
             properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, const_cast<SDL_DialogFileFilter*>(filters));
         SDL_SetNumberProperty(properties, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, 1);
-        std::string title = prompt != nullptr                        ? prompt
-                            : game.platform == GamePlatform::Android ? Tf("Choose your {} file", game.name)
-                                                                     : Tf("Choose your {} disc image", game.name);
+        std::string title = prompt != nullptr ? prompt
+                            : (game.platform == GamePlatform::Android || game.platform == GamePlatform::Ctr)
+                                ? Tf("Choose your {} file", game.name)
+                                : Tf("Choose your {} disc image", game.name);
         SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, title.c_str());
         SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
         if (!previous.empty())
@@ -1261,7 +1264,8 @@ namespace launcher_ui
         StoreDiscLanguages(m_config, m_s->game.id, m_s->check.languages);
         if (!SaveConfig())
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
-        m_s->verify.StartScenes(m_s->discPath, m_s->game.id);
+        if (m_s->game.platform != GamePlatform::Ctr)
+            m_s->verify.StartScenes(m_s->discPath, m_s->game.id);
         m_s->disc = DiscState::Ready;
         WantDiscCheck();
         RefreshInstall();
@@ -2304,7 +2308,9 @@ namespace launcher_ui
             options.statusIcon = IconOf(line.state);
             options.leadWidth = GameLogoW;
             options.exactHeight = gameRowH;
-            options.note = version.empty() ? nullptr : version.c_str();
+            const std::string note =
+                slot->game.platform == GamePlatform::Ctr ? (version.empty() ? "3DS" : "3DS · " + version) : version;
+            options.note = note.empty() ? nullptr : note.c_str();
             options.selected = selected;
             options.selectedColor = ReadableAccent(entry.id, 3.0f); // the game's colour, bright enough on the sidebar
             options.progress = line.progress;
@@ -3111,6 +3117,7 @@ namespace launcher_ui
 #else
                 m_s->game.platform == GamePlatform::Wii
                     ? Tr("Or drop your .rvz on this window. It stays on this device.")
+                : m_s->game.platform == GamePlatform::Ctr ? Tr("Choose a decrypted 3DS dump (.3ds, .cci, .cia, .cxi).")
                 : m_s->game.platform == GamePlatform::Android
                     ? Tr("Or drop your .xapk on this window. It stays on this device.")
                     : Tr("Or drop your .iso on this window. It stays on this device."),
@@ -4178,10 +4185,15 @@ std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& con
             PhoneGames },
         { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), LauncherTheme::CloudPatrolStyle.fill,
             PhoneGames && CloudPatrolShown() },
+        { "ssa3ds", GameName("ssa3ds", GameNameForm::Short), LauncherTheme::SpyrosAdventureStyle.fill, true },
+        { "giants3ds", GameName("giants3ds", GameNameForm::Short), LauncherTheme::GiantsStyle.fill, true },
+        { "swapforce3ds", GameName("swapforce3ds", GameNameForm::Short), LauncherTheme::SwapForceStyle.fill, true },
+        { "trapteam3ds", GameName("trapteam3ds", GameNameForm::Short), LauncherTheme::TrapTeamStyle.fill, true },
+        { "racing3ds", GameName("racing3ds", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill, true },
     };
     (void)config; // every console game is shown, then the phone games; an old
     // experimental_superchargers line is ignored
-    return catalog;
+    return std::span<const LauncherGameEntry>(catalog).first(std::size(catalog) - (CtrGamesShown() ? 0 : 5));
 }
 
 std::string LauncherLanguageLabel(const LauncherConfig& config, const GameInfo& game)

@@ -480,6 +480,11 @@ namespace launcher_ui
                     ImVec2(at.x + size.x / 2, at.y + size.y / 2), size.y / 2, ui::Col(ui::color::AccentFill));
             };
             ui::ListRow(GameName("giants", GameNameForm::Short), picture);
+            ui::ListRowOptions ctr;
+            ctr.subtitle = Tr("Choose your file");
+            ctr.note = "3DS";
+            ui::ListRow(GameName("ssa3ds", GameNameForm::Short), ctr);
+            ui::Tag("3DS", StyleOf("ssa3ds").fill);
             // `progress`: an install running, as a game's row in the sidebar shows it.
             ui::ListRowOptions installing;
             const std::string updating = std::string(Tr("Updating")) + " " + ui::FormatPercent(0.92f);

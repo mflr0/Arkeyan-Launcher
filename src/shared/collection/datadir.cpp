@@ -101,6 +101,16 @@ namespace datadir
 
     std::string GameFolderName(std::string_view id)
     {
+        if (id == "ssa3ds")
+            return "SSA3DS";
+        if (id == "giants3ds")
+            return "Giants3DS";
+        if (id == "swapforce3ds")
+            return "SwapForce3DS";
+        if (id == "trapteam3ds")
+            return "TrapTeam3DS";
+        if (id == "racing3ds")
+            return "Racing3DS";
         if (id == "swapforce")
             return "SwapForce"; // two words
         if (id == "trapteam")

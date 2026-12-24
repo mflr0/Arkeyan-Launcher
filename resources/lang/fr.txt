@@ -1731,3 +1731,7 @@ This isn't the original version {} of {}: another version, or a modified one.	Ce
 Mouse or controller	Souris ou manette
 Wrong file	Mauvais fichier
 Your own copy, as an .xapk	Votre propre copie, en .xapk
+
+3DS dump (.3ds, .cci, .cia, .cxi)	Dump 3DS (.3ds, .cci, .cia, .cxi)
+Choose a decrypted 3DS dump (.3ds, .cci, .cia, .cxi).	Choisissez une copie 3DS déchiffrée (.3ds, .cci, .cia, .cxi).
+Decrypted 3DS dump	Copie 3DS déchiffrée

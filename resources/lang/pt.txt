@@ -1701,3 +1701,7 @@ This isn't the original version {} of {}: another version, or a modified one.	Es
 Mouse or controller	Rato ou comando
 Wrong file	Ficheiro errado
 Your own copy, as an .xapk	A tua própria cópia, em .xapk
+
+3DS dump (.3ds, .cci, .cia, .cxi)	Cópia de 3DS (.3ds, .cci, .cia, .cxi)
+Choose a decrypted 3DS dump (.3ds, .cci, .cia, .cxi).	Escolha uma cópia desencriptada de 3DS (.3ds, .cci, .cia, .cxi).
+Decrypted 3DS dump	Cópia desencriptada de 3DS

@@ -1701,3 +1701,7 @@ This isn't the original version {} of {}: another version, or a modified one.	De
 Mouse or controller	Mus eller controller
 Wrong file	Forkert fil
 Your own copy, as an .xapk	Din egen kopi som .xapk
+
+3DS dump (.3ds, .cci, .cia, .cxi)	3DS-kopi (.3ds, .cci, .cia, .cxi)
+Choose a decrypted 3DS dump (.3ds, .cci, .cia, .cxi).	Vælg en dekrypteret 3DS-kopi (.3ds, .cci, .cia, .cxi).
+Decrypted 3DS dump	Dekrypteret 3DS-kopi
