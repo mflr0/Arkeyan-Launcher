@@ -523,9 +523,10 @@ namespace
 
         EXPECT(fs::path(collection::Folder()) == folder);
         const collection::Catalogue& catalogue = collection::Catalogue::Get();
-        EXPECT(catalogue.Games().size() == 9 && catalogue.Accepts("battlegrounds", 2012) &&
+        EXPECT(catalogue.Games().size() == 10 && catalogue.Accepts("battlegrounds", 2012) &&
                !catalogue.Accepts("battlegrounds", 200) && catalogue.Accepts("lostislands", 450) &&
-               !catalogue.Accepts("lostislands", 200) && catalogue.Accepts("ssa", 14) &&
+               !catalogue.Accepts("lostislands", 200) && catalogue.Accepts("cloudpatrol", 200) &&
+               !catalogue.Accepts("cloudpatrol", 450) && catalogue.Accepts("ssa", 14) &&
                catalogue.FindGame("ssa")->seats.size() == 4);
         // What Add a figure offers: Trap Team lists Dark Wildfire among Wildfire's versions; SuperChargers' racing villains
         // and their vehicles work in SuperChargers and Imaginators only.
@@ -1540,7 +1541,7 @@ static void StarterPackChecks()
     const collection::Catalogue& catalogue = collection::Catalogue::Get();
     for (const collection::Game& game : catalogue.Games())
     {
-        if (game.id == "racing" || game.id == "battlegrounds" || game.id == "lostislands")
+        if (game.id == "racing" || game.id == "battlegrounds" || game.id == "lostislands" || game.id == "cloudpatrol")
             continue; // no starter pack of their own
         EXPECT(!game.starter.empty());
         for (const collection::StarterFigure& starter : game.starter)

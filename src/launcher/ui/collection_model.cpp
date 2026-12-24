@@ -215,8 +215,9 @@ namespace launcher_ui
         {
             if (f.toy == nullptr || !collection::Catalogue::Get().Accepts(game.id, f.type))
                 continue;
-            // The Wii game reads the figures but shows no hats, the phone games show none either.
-            if (const GameInfo* info = FindGame(game.id); info != nullptr && info->platform != GamePlatform::Xbox360)
+            // The Wii game reads the figures but shows no hats, the phone games show none either (a hidden one is not
+            // listed at all).
+            if (const GameInfo* info = FindGame(game.id); info == nullptr || info->platform != GamePlatform::Xbox360)
                 continue;
             taking++;
             uint16_t hat = figures::HatFor(f.stats, game.id);
