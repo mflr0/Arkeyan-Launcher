@@ -2504,12 +2504,12 @@ namespace launcher_ui
             // Fits the column at the smallest window too: the row cuts its lines with "..." rather than run over the edge.
             // Under the name, the state: its icon and its words on one line, on the name's left edge.
             ui::ListRowOptions options;
-            options.subtitle = line.text.c_str();
+            // No room for both: a game ready to play shows its version, its icon says the rest.
+            options.subtitle = line.state == SlotState::Ready && !version.empty() ? version.c_str() : line.text.c_str();
             options.status = &status;
             options.statusIcon = IconOf(line.state);
             options.leadWidth = GameLogoW;
             options.exactHeight = gameRowH;
-            options.note = version.empty() ? nullptr : version.c_str();
             options.selected = selected;
             options.selectedColor = ReadableAccent(entry.id, 3.0f); // the game's colour, bright enough on the sidebar
             options.progress = line.progress;

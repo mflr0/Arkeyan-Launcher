@@ -506,8 +506,8 @@ only what each line says was not possible: see "Done" at the end of this part.
 - Toasts: switched; every success passes `ToastKind::Success`, every error `ToastKind::Error`; the "Couldn't" guess in
   `App::Toast` is gone (2026-10-28).
 
-**Done (part 1).** Sidebar rows are `ui::ListRow`s (`ListRowOptions` gained `image`, `note`, `status`, `progress`, `dim`): the game's
-logo or initial in the image slot, its version as the note, at the right end of the state's line (the built game's, else the kit's, else the release's), `ui::DrawStatusIcon` through
+**Done (part 1).** Sidebar rows are `ui::ListRow`s (`ListRowOptions` gained `image`, `status`, `progress`, `dim`): the game's
+logo or initial in the image slot, its version in place of the state's words once it is ready to play (the built game's, else the kit's, else the release's), `ui::DrawStatusIcon` through
 `StatusOf(SlotState)` (Info: needs a disc, ready to install, update, interrupted; Busy: checking and every build step; Success:
 ready; Error: every disc problem and a failed build; Neutral: not opened yet), the install's thin bar on the row's foot; Collection and Settings are
 rows with icons; the title is Title-size, fitted, and Caption beside it. Home: "Library" Display, cards on `radius::Panel` with the

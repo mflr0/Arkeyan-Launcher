@@ -300,15 +300,8 @@ namespace ui
                 subX += icon::Small + space::XXS;
             }
             PushText(subtitleStyle);
-            float noteW = 0;
-            if (options.note != nullptr) // at the line's right end, so that every row's sits at the same place
-            {
-                const float width = ImGui::CalcTextSize(options.note).x;
-                noteW = width + space::XS;
-                DrawText(draw, ImVec2(right - width, subTop), Col(color::InkSoft), options.note);
-            }
-            DrawText(draw, ImVec2(subX, subTop), Col(color::Dim),
-                Ellipsize(options.subtitle, room - (subX - x) - noteW).c_str());
+            DrawText(
+                draw, ImVec2(subX, subTop), Col(color::Dim), Ellipsize(options.subtitle, room - (subX - x)).c_str());
             PopText();
         }
         if (options.progress >= 0)
