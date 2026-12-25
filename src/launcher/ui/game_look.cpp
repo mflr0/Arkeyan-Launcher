@@ -33,7 +33,8 @@ namespace LauncherTheme
             return SwapForceStyle;
         if (game != nullptr && strcmp(game, "trapteam") == 0)
             return TrapTeamStyle;
-        if (game != nullptr && (strcmp(game, "superchargers") == 0 || strcmp(game, "racing") == 0))
+        if (game != nullptr && (strcmp(game, "superchargers") == 0 || strcmp(game, "superchargers_wiiu") == 0 ||
+                                   strcmp(game, "racing") == 0))
             return SuperChargersStyle;
         if (game != nullptr && strcmp(game, "imaginators") == 0)
             return ImaginatorsStyle;
@@ -225,7 +226,7 @@ namespace launcher_ui
         config["launcher"]["game_music"] = "1";
     }
 
-    const ArtTexture* App::CachedArt(const char* game, LauncherAssets::Role role, int maxWidth)
+    const ArtTexture* App::CachedArt(const char* game, LauncherAssets::Role role, int maxWidth, bool editions)
     {
         std::string key = fmt::format("{} {} {}", game, int(role), maxWidth);
         auto [found, added] = m_cachedArt.try_emplace(key);
@@ -243,6 +244,11 @@ namespace launcher_ui
                                                             maxWidth] { return DecodeArt(path, crop, maxWidth); });
             }
         }
+        const GameInfo* info = editions && !found->second && !found->second.pending ? FindGame(game) : nullptr;
+        if (info != nullptr)
+            for (const GameInfo* other : Editions(*info, m_config))
+                if (const ArtTexture* art = other != info ? CachedArt(other->id, role, maxWidth, false) : nullptr)
+                    return art;
         return found->second ? &found->second : nullptr;
     }
 
@@ -390,8 +396,11 @@ namespace launcher_ui
             Tf("About {} min, {} GB", InstallMinutesFor(m_s->game.id), InstallGigabytesFor(m_s->game.id));
         const bool phone = m_s->game.platform == GamePlatform::Android;
         const char* notes[] = { m_s->game.platform == GamePlatform::Wii ? Tr("Your own copy, as an .rvz")
-                                : phone                                 ? Tr("Your own copy, as an .xapk")
-                                                                        : Tr("Your own copy, as an .iso"),
+                                : m_s->game.platform == GamePlatform::WiiU
+                                    ? Tr("Your own copy: WUA or decrypted folder")
+                                : phone             ? Tr("Your own copy, as an .xapk")
+                                : AnyEditionTaken() ? Tr("Your own copy: ISO, WUA or decrypted folder")
+                                                    : Tr("Your own copy, as an .iso"),
             install.c_str(), phone ? Tr("Mouse or controller") : Tr("Controller, keyboard, real or virtual portal") };
         for (int i = 0; i < 3; i++)
             ui::GuideStep(i + 1, titles[i], notes[i], ImGui::GetContentRegionAvail().x, i == 0);

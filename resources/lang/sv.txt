@@ -316,6 +316,7 @@ Disc	Skiva
 Disc checked	Skivan är kontrollerad
 Disc not found	Skivan hittades inte
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Fördubblar spelets texturer från din skiva. Cirka {} diskutrymme, några minuter.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Fördubblar spelets texturer från dess mapp. Cirka {} diskutrymme, några minuter.
 Down	Ned
 Downloading Arkeyan Launcher	Hämtar Arkeyan Launcher
 Downloading the game tools	Hämtar spelverktygen
@@ -1526,7 +1527,6 @@ Choose a Wii disc image (.rvz).	Välj en Wii-skivavbild (.rvz).
 another game	ett annat spel
 This disc edition isn't supported yet. Choose another edition.	Den här utgåvan stöds inte ännu. Välj en annan utgåva.
 Your own copy, as an .rvz	Din egen kopia som .rvz
-Wii disc image (.rvz)	Wii-skivavbild (.rvz)
 Xbox 360 disc image (.iso)	Xbox 360-skivavbild (.iso)
 Or drop your .rvz on this window. It stays on this device.	Eller dra din .rvz till det här fönstret. Den stannar på den här enheten.
 Search {} figure	Sök bland {} figur
@@ -1680,7 +1680,6 @@ RecompLauncher makes the shortcuts.	RecompLauncher skapar genvägarna.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	Bygget laddar ner en kompilator en gång. Kryssa i "Download the compiler" och gör inställningen igen.
 
 # A phone game, given as a file (.xapk)
-Android game (.xapk, .apk)	Android-spel (.xapk, .apk)
 Built from this file.	Byggt från den här filen.
 Can't read the file	Kan inte läsa filen
 Can't read the file. Check that it's on this device.	Kan inte läsa filen. Kontrollera att den finns på den här enheten.
@@ -1716,3 +1715,63 @@ This isn't the original version {} of {}: another version, or a modified one.	De
 Mouse or controller	Mus eller handkontroll
 Wrong file	Fel fil
 Your own copy, as an .xapk	Din egen kopia som .xapk
+Version {}	Version {}
+Version {} with update {}	Version {} med uppdatering {}
+The update chosen is not this game's, or is for another region.	Den valda uppdateringen hör inte till det här spelet eller är för en annan region.
+This version of the game isn't supported yet (version {}).	Den här versionen av spelet stöds inte än (version {}).
+Update (optional)	Uppdatering (valfri)
+None. The game plays without it.	Ingen. Spelet fungerar utan den.
+Found beside the game: {}	Hittades bredvid spelet: {}
+Use this update	Använd den här uppdateringen
+Add the update...	Lägg till uppdateringen...
+Change the update	Byt uppdatering
+Remove the update	Ta bort uppdateringen
+Install the game	Installera spelet
+Choose your {} folder	Välj din mapp för {}
+Wii U archive (.wua)	Wii U-arkiv (.wua)
+Wii U decrypted folder	Dekrypterad Wii U-mapp
+Choose your copy	Välj din kopia
+Choose the update	Välj uppdateringen
+Included in the game's .wua.	Ingår i spelets .wua.
+Your own copy: WUA or decrypted folder	Din egen kopia: WUA eller dekrypterad mapp
+Your own copy: ISO, WUA or decrypted folder	Din egen kopia: ISO, WUA eller dekrypterad mapp
+Or drop your .wua or the game's folder on this window. It stays on this device.	Eller släpp din .wua eller spelets mapp i det här fönstret. Den stannar på den här enheten.
+Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Eller släpp din .iso, din .wua eller mappen med ditt Wii U-spel i det här fönstret. Den stannar på den här enheten.
+The update isn't there. Choose it again, or remove the update.	Uppdateringen finns inte där. Välj den igen eller ta bort uppdateringen.
+This is the update alone. Choose the base game first, then add the update.	Det här är bara uppdateringen. Välj först grundspelet och lägg sedan till uppdateringen.
+The game or its update isn't there. Choose it again.	Spelet eller dess uppdatering finns inte där. Välj det igen.
+Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Välj spelets .wua eller dess dekrypterade mapp: den som innehåller code, content och meta.
+Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Välj uppdateringens .wua eller dess dekrypterade mapp: den som innehåller code, content och meta.
+Edition	Utgåva
+Add the update (optional)	Lägg till uppdateringen (valfritt)
+Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	När du lägger till den måste spelet installeras igen. Första gången börjar uppdateringen med en kopia av dina sparfiler; sedan har den sina egna.
+Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	När du tar bort den måste spelet installeras igen och går tillbaka till sparfilerna utan uppdateringen. De med uppdateringen behålls och kommer tillbaka om du lägger till den igen.
+Update removed	Uppdateringen har tagits bort
+Update added	Uppdateringen har lagts till
+Finish the level “{}”	Klara banan ”{}”
+Reach Portal Master rank {}	Nå portalmästarrang {}
+Earn {} gold emblems	Vinn {} guldemblem
+Finish the story on Nightmare difficulty	Klara berättelsen på svårighetsgraden Mardröm
+Earn every star of the land vehicles	Vinn alla stjärnor för landfordonen
+Defeat the Darkness	Besegra Mörkret
+Defeat an enemy while supercharged	Besegra en fiende medan du är supercharged
+Fit a mod to a vehicle	Montera en mod på ett fordon
+Fit {} different mods to one vehicle	Montera {} olika moddar på samma fordon
+Collect {} vehicle mods	Samla {} fordonsmoddar
+Upgrade a vehicle completely	Uppgradera ett fordon helt
+Sound a vehicle's horn	Tuta med ett fordon
+Finish a race	Slutför ett lopp
+Win a race	Vinn ett lopp
+Win a race on every difficulty	Vinn ett lopp på varje svårighetsgrad
+Share a vehicle with another player	Dela ett fordon med en annan spelare
+Collect {} Skystones	Samla {} Skystones
+Win {} games of Skystones	Vinn {} partier Skystones
+Show {} Legendary Treasures in the Academy at once	Visa {} legendariska skatter samtidigt i Akademin
+Collect {} Legendary Treasures	Samla {} legendariska skatter
+Open {} Live Wire locks	Öppna {} Live Wire-lås
+Finish {} of Hugo's quests	Slutför {} av Hugos uppdrag
+Finish {} of Tessa's quests	Slutför {} av Tessas uppdrag
+Finish one of Buzz's driver quests	Slutför ett av Buzz föraruppdrag
+Recognised: {}	Igenkänt: {}
+{} on {} isn't playable yet	{} till {} är inte spelbart än
+The launcher can't play this {} game	Launchern kan inte spela det här {}-spelet

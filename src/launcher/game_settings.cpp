@@ -214,7 +214,7 @@ void SeedGameVideo(LauncherConfig& config, std::string_view gameId)
         for (const char* key : VideoKeys)
             if (auto value = shared->second.find(key); value != shared->second.end())
                 config[section][key] = value->second;
-    if (gameId == "trapteam" || gameId == "superchargers" || gameId == "imaginators")
+    if (gameId == "trapteam" || gameId == "superchargers" || gameId == "superchargers_wiiu" || gameId == "imaginators")
         config[section]["fps_limit"] = "30";
 }
 
@@ -434,9 +434,12 @@ bool IsDiscImage(const fs::path& path, const std::vector<fs::path>& images)
     std::string extension = datadir::Text(path.extension());
     for (char& c : extension)
         c = char(std::tolower(static_cast<unsigned char>(c)));
-    if (extension == ".iso" || extension == ".xiso" || extension == ".rvz" || extension == ".xapk")
+    if (extension == ".iso" || extension == ".xiso" || extension == ".rvz" || extension == ".wua" ||
+        extension == ".xapk")
         return true;
     std::error_code error;
+    if (fs::is_regular_file(path / "code" / "app.xml", error)) // a Wii U game's or update's folder, chosen or not
+        return true;
     for (const fs::path& image : images)
         if (!image.empty() &&
             (path.lexically_normal() == image.lexically_normal() || fs::equivalent(path, image, error)))
@@ -458,8 +461,9 @@ DataResult UninstallGame(const GameFolders& folders, LauncherConfig& config)
     }
     std::vector<fs::path> discs;
     for (const auto& [section, values] : config)
-        if (auto iso = values.find("iso"); iso != values.end() && !iso->second.empty())
-            discs.push_back(datadir::FromText(iso->second));
+        for (const char* key : { "iso", "update" })
+            if (auto iso = values.find(key); iso != values.end() && !iso->second.empty())
+                discs.push_back(datadir::FromText(iso->second));
     std::error_code error;
     for (const fs::path& folder : GameRoots(folders))
         for (const fs::directory_entry& entry : ListDirectory(folder, error))

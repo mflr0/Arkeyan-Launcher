@@ -80,6 +80,12 @@ inline void HdTexturesChecks(const std::filesystem::path& scratch)
     EXPECT(read(marker) == "auto" && fs::exists(game / "hd-textures.log") && !fs::exists(game / "install.log"));
     EXPECT(!fs::exists(game / "layout.txt") && !fs::exists(game / "install.prev.log"));
     EXPECT(read(game / "hd-textures.log").find("Making HD textures") != std::string::npos);
+    EXPECT(read(game / "hd-textures.log").find("--update") == std::string::npos);
+
+    // A Wii U game with its update: the step reads both folders.
+    EXPECT(installer.StartHdTextures(kit, "synthetic", game, true, false, false, "synthetic (update)"));
+    EXPECT(wait(installer).state == InstallProgress::State::Done);
+    EXPECT(read(game / "hd-textures.log").find("--update synthetic (update)") != std::string::npos);
 
     // Off: the same step asked to remove the pack.
     EXPECT(installer.StartHdTextures(kit, "synthetic.iso", game, false));

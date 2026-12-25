@@ -183,6 +183,11 @@ namespace disccheck
         Result result;
         result.digest = digest.sha256;
         result.disc = game.platform != GamePlatform::Android;
+        if (game.platform == GamePlatform::WiiU) // never read through: its executable was compared when it was chosen
+        {
+            result.verdict = Verdict::NoReference;
+            return result;
+        }
         switch (digest.outcome)
         {
         case Digest::Outcome::Cancelled: result.verdict = Verdict::Cancelled; return result;

@@ -3,9 +3,11 @@
 // What the game page shows of a player's progress in a game: the achievements (the list read from the player's disc and cached
 // by the disc check, with what the game recorded as unlocked) and the play time. docs/launcher_ui.md, "Achievements and play time".
 #include "shared/collection/achievements.h"
+#include "shared/collection/json.h"
 #include "shared/collection/progress.h"
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -35,11 +37,18 @@ struct GameProgress
 // The folder of a game's cached achievements (a game_art cache folder).
 std::filesystem::path AchievementCacheFolder(std::string_view game);
 
+// SuperChargers' Wii U edition keeps the names of the Xbox 360's achievements, by their number (art::ReadAwardNames), but
+// neither their texts nor their pictures and points: the list in each of the launcher's languages, with what each asks in
+// our own words. `levels`: the levels' names (art::ReadLevelNames).
+std::map<std::string, achievements::List> AwardLists(
+    const std::map<uint32_t, std::map<std::string, std::string>>& names, const collection::Json& levels);
+
 // Rows from a list and the unlocks, in the list's order; the texts are those of the list already (its language).
 GameProgress BuildProgress(const achievements::List& list, const std::vector<progress::Unlock>& unlocks,
     const std::filesystem::path& imageFolder);
 
-// The cached list in `language` (the launcher's language code) with the game's unlocks and play time.
+// The cached list in `language` (the launcher's language code) with the game's unlocks and play time. The Wii U edition's
+// have the Xbox 360's points and pictures once that disc was read too.
 GameProgress ReadGameProgress(std::string_view game, std::string_view language);
 
 // "12 h 34", "34 min", "less than a minute".

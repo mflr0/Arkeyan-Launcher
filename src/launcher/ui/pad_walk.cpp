@@ -206,6 +206,7 @@ namespace launcher_ui
             { "56-room-picker-host", BackTo::Closes, false },
             { "57-room-picker-guest", BackTo::Closes, false },
             { "58-room-leave", BackTo::Closes, false },
+            { "59-source-ask", BackTo::Closes, false },
         };
         ImGuiContext& g = *ImGui::GetCurrentContext();
         ImGuiIO& io = ImGui::GetIO();
@@ -331,6 +332,7 @@ namespace launcher_ui
             w.hover = 0;
             m_drawn.erase("figure-hover");
             m_integrityOpen = false;
+            m_sourceAsk = SourceAsk::None;
             m_findings.clear();
             m_profileEditor.open = false;
             m_profilesOpen = false;
@@ -452,6 +454,12 @@ namespace launcher_ui
             {
                 game(name.starts_with("40-") ? "trapteam" : name.starts_with("41-") ? "superchargers" : "imaginators");
                 GoTo(Page::Play);
+            }
+            else if (name.starts_with("59-"))
+            {
+                game("superchargers");
+                GoTo(Page::Play);
+                m_sourceAsk = SourceAsk::Game;
             }
             else if (name.starts_with("51-") || name.starts_with("52-") || name.starts_with("53-") ||
                      name.starts_with("54-") || name.starts_with("55-") || name.starts_with("56-") ||
@@ -599,7 +607,8 @@ namespace launcher_ui
                 if (!has(ui::PadButton::South, Tr("Select")) || !has(ui::PadButton::East))
                     fail("the legend must include Select and the current back action");
                 const bool tabs = m_page == Page::Settings ||
-                                  (m_page == Page::GameSettings && m_s->game.platform == GamePlatform::Xbox360);
+                                  (m_page == Page::GameSettings && (m_s->game.platform == GamePlatform::Xbox360 ||
+                                                                       m_s->game.platform == GamePlatform::WiiU));
                 const bool modal = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
                 const bool pairedTabs = std::any_of(hints.begin(), hints.end(), [](const ui::Context::TestHint& hint) {
                     return hint.button == int(ui::PadButton::LeftTrigger) && hint.label == Tr("Tabs") && hint.withNext;
@@ -716,11 +725,14 @@ namespace launcher_ui
             return;
         case 5: // LT / RT tab shortcuts, then B
             if ((m_page == Page::Settings ||
-                    (m_page == Page::GameSettings && m_s->game.platform == GamePlatform::Xbox360)) &&
+                    (m_page == Page::GameSettings &&
+                        (m_s->game.platform == GamePlatform::Xbox360 || m_s->game.platform == GamePlatform::WiiU))) &&
                 !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel))
             {
                 w.indexAt = m_page == Page::Settings ? int(m_tab) : int(m_gameTab);
-                const int count = m_page == Page::Settings ? int(SettingsTab::Help) + 1 : int(GameTab::Online) + 1;
+                const int count = m_page == Page::Settings                   ? int(SettingsTab::Help) + 1
+                                  : m_s->game.platform == GamePlatform::WiiU ? int(GameTab::Manage) + 1
+                                                                             : int(GameTab::Online) + 1;
                 w.stepDir = w.indexAt == count - 1 ? -1 : 1;
                 press(w.stepDir > 0 ? ImGuiKey_GamepadR2 : ImGuiKey_GamepadL2);
                 w.phase = 11;

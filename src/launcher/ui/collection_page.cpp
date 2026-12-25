@@ -755,6 +755,12 @@ namespace launcher_ui
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
     }
 
+    bool CollectionPage::Listed(const collection::Game& game) const
+    {
+        const GameInfo* info = FindGame(game.id);
+        return info == nullptr || &ShownEdition(*info, m_app.m_config) == info;
+    }
+
     void CollectionPage::MoveCard(const std::string& path, const std::string& before)
     {
         m_moveCard = path;
@@ -1483,13 +1489,14 @@ namespace launcher_ui
         ui::Text(ui::TextStyle::Body, Tr("On the portal for"), ui::color::InkSoft, -1);
         ui::SelectOptions games;
         for (const collection::Game& g : collection::Catalogue::Get().Games())
-            if (!SessionFile(g).empty())
+            if (Listed(g) && !SessionFile(g).empty())
                 games.width = std::max(games.width, ui::SelectWidth(ShortGameName(g.id).c_str()));
         ImGui::SetCursorScreenPos(ImVec2(ImGui::GetItemRectMax().x + ui::space::S, line));
         if (ui::BeginSelect("##portalgame", ShortGameName(m_model.gameId).c_str(), games))
         {
             for (const collection::Game& g : collection::Catalogue::Get().Games())
-                if (!SessionFile(g).empty() && ui::SelectOption(ShortGameName(g.id).c_str(), g.id == m_model.gameId))
+                if (Listed(g) && !SessionFile(g).empty() &&
+                    ui::SelectOption(ShortGameName(g.id).c_str(), g.id == m_model.gameId))
                     SelectPortalGame(g.id);
             ui::EndSelect();
         }
@@ -2448,8 +2455,8 @@ namespace launcher_ui
                 m_allGames = true;
             }
             for (const collection::Game& g : collection::Catalogue::Get().Games())
-                if (ui::SelectOption(
-                        ShortGameName(g.id).c_str(), shownGame ? g.id == m_model.gameId : m_filter.game == g.id))
+                if (Listed(g) && ui::SelectOption(ShortGameName(g.id).c_str(),
+                                     shownGame ? g.id == m_model.gameId : m_filter.game == g.id))
                 {
                     // The shown game is the shelf's default, not a filter.
                     m_filter.game = g.id == m_model.gameId ? std::string() : g.id;

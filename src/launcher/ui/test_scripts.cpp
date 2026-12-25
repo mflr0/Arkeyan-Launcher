@@ -19,6 +19,7 @@
 #include "launcher/ui/theme/launcher_theme.h"
 #include "shared/vfs.h"
 #include <SDL3/SDL.h>
+#include <imgui_internal.h> // the queued taps
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -493,6 +494,8 @@ namespace launcher_ui
         };
         if (m_testSettled != m_testStep) // each step looks at frames drawn after the last one's taps
         {
+            if (!ImGui::GetCurrentContext()->InputEventsQueue.empty()) // about three frames a tap: slow in software
+                return;
             m_testSettled = m_testStep;
             m_drawn.clear();
             m_testAt = 0;
@@ -1279,6 +1282,42 @@ namespace launcher_ui
         expect(g.discPath == beforePath, "Giants kept its disc");
         m_toasts.Clear();
 
+        // The same on a page: a game whose install waits keeps its disc, and one that had a disc goes back to it when the
+        // file given fails.
+        const auto keptConfig = m_config;
+        m_config["ssa"]["iso"] = "ssa-had-this.iso";
+        auto switched = [&](GameSourceStatus status) {
+            a.verify.Join();
+            SelectGame(*giants);
+            m_homeDisc.clear();
+            a.disc = DiscState::Ready;
+            a.discPath = "ssa-had-this.iso";
+            a.copy = {};
+            given("other-game.iso", GameSourceStatus::WrongGame, "ssa");
+            m_homeDisc.clear();
+            UseDiscForOtherGame();
+            if (m_s != &a)
+                return;
+            a.verify.Join();
+            a.disc = DiscState::Failed;
+            a.check = {};
+            a.check.status = status;
+            a.check.message = "another edition";
+            PollSlots();
+        };
+        a.installAfterCheck = true;
+        switched(GameSourceStatus::WrongVersion);
+        expect(m_s == &g && a.discPath == "ssa-had-this.iso", "a waiting install keeps its disc");
+        a.installAfterCheck = false;
+        m_toasts.Clear();
+        switched(GameSourceStatus::WrongVersion);
+        expect(m_s == &a && (a.discPath == "ssa-had-this.iso" || a.fromCopy), "SSA is back on the disc it had");
+        expect(!m_toasts.Items().empty() && (a.fromCopy || m_toasts.Items().back().text == "another edition"),
+            "the reason is said");
+        a.verify.Join();
+        m_config = keptConfig;
+        m_toasts.Clear();
+
         // Captures: each one pending, then the page changes, then the game.
         for (int change = 0; change < 2; change++)
         {
@@ -1634,7 +1673,8 @@ namespace launcher_ui
         if (m_testExperimental)
         {
             // A later game (ARKEYAN_LAUNCHER_TEST_EXPERIMENTAL=<id>, "1": SuperChargers): Home, its page with its disc
-            // (ARKEYAN_LAUNCHER_TEST_DROP) verified first, in the game's own look, then Home again with its card.
+            // (ARKEYAN_LAUNCHER_TEST_DROP) verified first, in the game's own look, then Home again with its card. A game with several
+            // editions: the disc's own is shown, then the edition menu opened and its other row chosen with the keyboard.
             const GameInfo* game = FindGame(m_testExperimentalGame);
             uint64_t settle = 400;
             switch (game != nullptr ? m_testStep : 99)
@@ -1644,7 +1684,8 @@ namespace launcher_ui
                 m_testShot = m_testExperimentalGame + "-01-home";
                 break;
             case 1:
-                SelectGame(*game);
+                if (&m_s->game != &ShownEdition(*game, m_config)) // the disc given may be its other edition's
+                    SelectGame(*game);
                 m_page = Page::Play;
                 if (!m_testDrop.empty())
                 {
@@ -1659,6 +1700,41 @@ namespace launcher_ui
             case 2:
                 m_page = Page::Home;
                 m_testShot = m_testExperimentalGame + "-03-home";
+                break;
+            case 3:
+                if (Editions(*game, m_config).size() < 2 && PlannedConsoles(game->id).empty())
+                    break;
+                m_page = Page::Play;
+                m_testEditions = true;
+                m_testShot = m_testExperimentalGame + "-04-editions";
+                break;
+            case 4:
+            case 5:
+                if (Editions(*game, m_config).size() < 2)
+                    break;
+                for (const bool down : { true, false })
+                    ImGui::GetIO().AddKeyEvent(m_testStep == 5       ? ImGuiKey_Enter
+                                               : m_s->game.editionOf ? ImGuiKey_UpArrow
+                                                                     : ImGuiKey_DownArrow,
+                        down);
+                if (m_testStep == 5)
+                    m_testShot = m_testExperimentalGame + "-05-other-edition";
+                break;
+            case 6: // every edition shows the pictures of the one whose disc was read
+                for (const auto role : { LauncherAssets::Role::HeroBackground, LauncherAssets::Role::Logo })
+                {
+                    size_t shown = 0;
+                    const std::vector<const GameInfo*> editions = Editions(*game, m_config);
+                    for (const GameInfo* each : editions)
+                        shown +=
+                            CachedArt(each->id, role, role == LauncherAssets::Role::Logo ? 0 : BackdropArtW) != nullptr;
+                    if (shown != (m_testDrop.empty() ? shown : editions.size()))
+                    {
+                        fprintf(
+                            stderr, "FAIL editions: %zu of %zu show picture %d\n", shown, editions.size(), int(role));
+                        m_testFailures++;
+                    }
+                }
                 break;
             default: m_running = false; return;
             }

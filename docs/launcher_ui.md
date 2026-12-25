@@ -506,8 +506,8 @@ only what each line says was not possible: see "Done" at the end of this part.
 - Toasts: switched; every success passes `ToastKind::Success`, every error `ToastKind::Error`; the "Couldn't" guess in
   `App::Toast` is gone (2026-10-28).
 
-**Done (part 1).** Sidebar rows are `ui::ListRow`s (`ListRowOptions` gained `image`, `note`, `status`, `progress`, `dim`): the game's
-logo or initial in the image slot, its version as the note, at the right end of the state's line (the built game's, else the kit's, else the release's), `ui::DrawStatusIcon` through
+**Done (part 1).** Sidebar rows are `ui::ListRow`s (`ListRowOptions` gained `image`, `status`, `progress`, `dim`): the game's
+logo or initial in the image slot, its version in place of the state's words once it is ready to play (the built game's, else the kit's, else the release's), `ui::DrawStatusIcon` through
 `StatusOf(SlotState)` (Info: needs a disc, ready to install, update, interrupted; Busy: checking and every build step; Success:
 ready; Error: every disc problem and a failed build; Neutral: not opened yet), the install's thin bar on the row's foot; Collection and Settings are
 rows with icons; the title is Title-size, fitted, and Caption beside it. Home: "Library" Display, cards on `radius::Panel` with the
@@ -798,7 +798,8 @@ The portal column narrows from 400 to 264 points at small window sizes; longer n
   the same as Settings > Controls > Controller (`DeviceChoices`): Automatic or Separated; the button reads the
   choice, its tooltip the gamepads connected (`GamepadsLine`: how many and their names, also in Settings). The top right has, from the left, the chests, Online (once the game is installed), the achievements and the music, `Normal` high as the gear (`overArt`): the speaker a `square` IconButton, the others Secondary Buttons ("Chests · 4" by a chest; "Online", or "Online · Host", by a globe, with a chevron; "12 / 40" by a trophy). The disc
   is changed in the game's settings; Change disc... shows here only for a damaged disc (without one, Choose disc).
-- **Needs a disc**: Needs your disc (the sidebar's words), Choose disc and settings; the hint explains window-wide .iso dropping and local
+- **Needs a disc**: Needs your disc (the sidebar's words), Choose disc and settings; a game with several editions, none given yet, first asks
+  what the player has (a system dialog offers files or folders, never both); the hint explains window-wide .iso dropping and local
   reading. The right card gives Choose your disc, Install (the existing time and space estimates), and Play.
 - **Installing**: the title stays visible, with the current checklist step, overall percentage and progress bar, four
   milestones, Cancel, Show details and settings. The milestones collect tools/disc, recompilation, shaders, and the
@@ -980,6 +981,10 @@ read from the player's own disc.
   changes (older launchers' caches have no list: the next disc check makes it). Code: `src/shared/collection/achievements.{h,cpp}` (also
   the runtime's reader: `tools/sync_launcher.sh`); counts per disc are in ArkeyanRuntime's `docs/runtime/xbox360/xam.md` (SSA 38, Giants 45,
   Swap Force 39, 1000 G each). "Clear caches" removes it; the next disc check makes it again.
+- **SuperChargers' Wii U edition** has the same achievements as awards of the game: the check reads their numbers and names, in the game's languages
+  (`art::ReadAwardNames`; `art.json`, "awards"). `AwardLists` (`game_progress.cpp`) adds what each asks, in our own words (`resources/lang`). Its pictures and
+  points are the Xbox 360 edition's, once that disc was read too (`achievements::AddRewards`); before, a trophy in place of the picture, no score,
+  and the bar counts the achievements.
 - **What was unlocked and the play time** are written by the game runtime, not the launcher (`achievements.txt`, `playtime.txt`:
   `docs/settings.md`, "Progress files"). `src/launcher/game_progress.{h,cpp}` joins them with the cached list in the launcher's language (English
   where a language has no text) and formats the play time line. The page reads them again every 1.5 s, so a game running beside the launcher shows
@@ -1057,12 +1062,14 @@ the window is `ui/game_data_page.cpp` (+ `game_settings_page.cpp` for the tab). 
   (`App::TestCopyScript`, run by `ArkeyanLauncherTest`): the wrong disc, not enough space, interrupted and carried on, played with no disc
   image, damaged and the fall back, repaired, removed, and Giants' own copy. `ARKEYAN_LAUNCHER_COPY_FREE_BYTES` fakes the room (tests only).
 
-## The wrong disc, offered to the right game
+## Any game's file, given anywhere
+The player never says which game or console a file is for: a drop, or a file dialog, takes any of them on any page.
 When the check finds the other supported game's disc ("This disc image is Skylanders: Spyro's Adventure, not Skylanders: Giants.", status
-`WrongGame`, `GameSourceCheck::otherGame`), the Play page and Manage > Disc add one button, **Use it for <that game>** (`App::UseDiscForOtherGame`):
-the window switches to that game, checks the image there, and remembers it as that game's disc once it is verified. The game it was chosen
+`WrongGame`, `GameSourceCheck::otherGame`), the window switches by itself to that game ("Recognised: {}", `PollSlots`, `App::UseDiscForOtherGame`), checks the image there, and remembers it as that game's disc once it is verified. The game it was chosen
 for goes back to the disc it had (or none); a stale `iso=` that was this image is dropped. Refused with a toast while the other game installs,
-copies or checks its own disc. A game that already plays from a copy only switches ("already plays from its copied game data").
+copies or checks its own disc: the Play page and Manage > Disc then keep a button, **Use it for <that game>**. A game that already plays from a copy only switches ("already plays from its copied game data").
+A game for a console the launcher cannot play yet is named in a toast ("Giants on PS3 isn't playable yet") and changes nothing
+(`App::RefuseConsoleFile`): [install.md](install.md#other-consoles).
 
 ## Each game's look
 What belongs to the game is drawn in **the game's own colour**, flat, taken from its logo (`GameStyle {fill, ink}` in
@@ -1575,6 +1582,7 @@ All sound tests use `SDL_AUDIO_DRIVER=dummy` and disposable HOME and data paths.
   report. Its files, saves, figures and Collection stay; the games-folder move, Uninstall and the save transfer still
   see it. The switch of the last game shown and of the game running is locked on; a list hiding every game (edited by
   hand) hides none. Hiding the game shown selects `DefaultGame` (Spyro's Adventure, else the first game shown).
+  A game's editions (SuperChargers' Wii U one) share its switch, listed under the first edition's id (`FirstEdition`).
 - `ARKEYAN_LAUNCHER_TEST_HIDE=1` (with `ARKEYAN_LAUNCHER_SHOTS` and `ARKEYAN_LAUNCHER_RUNTIME` a stand-in game) drives the
   Games shown switches as a player would (`App::TestHideScript`, shots `hide-<step>-<name>`): Giants hidden by a tap (the
   sidebar and Update all follow), the game shown hidden (the window moves to the first game shown), Giants shown again
@@ -1626,6 +1634,28 @@ Play page has no controller choice and no Online button; the portal card shows f
 (Battlegrounds: Player 1, the 2nd Skylander, a magic item; Lost Islands: Player 1), as does Manage's Figures button;
 its three steps say "Mouse or controller". Its
 logo and background come from the player's file. See [install.md](install.md#battlegrounds-and-lost-islands-android).
+
+## Consoles, editions and versions
+
+Every console game's page has **Edition**, with the consoles still to come greyed out ("PS3 · Coming later"):
+`PlannedConsoles` in `launcher_games.cpp`, the consoles with an open issue. A console leaves that list when a kit builds
+its version (a new line in the games' table, with `editionOf`).
+A version is shown with its console in front, `360-0.2.8`, `WiiU-0.1.0`, `Wii-0.1.0`, `Android-0.1.0` (`VersionLabel`): the
+sidebar, an update's offer, Discord, two friends' versions that differ. What is stored, sent or compared stays `0.2.8`.
+
+## SuperChargers (Wii U)
+
+SuperChargers is **one entry** (sidebar, Home, LB / RB) for its two editions, Xbox 360 and Wii U (`GameInfo::editionOf`).
+**Edition**, beside Controller on its page, switches between them; hidden while the game runs, like Controller. The page,
+the settings, the build, the saves and the Toy Box are the shown edition's. An edition whose own files were never read shows the other's backdrop and logo
+(`App::CachedArt`). The collection's lists of games name the shown edition only.
+What the Wii U edition needs is called a **file**, as a phone game's (`SourceText`): a `.wua`, or the game's folder. Choosing it, or
+its update, first asks which of the two (`DrawSourceAsk`), beside the `.iso` when no edition was given yet.
+Its Play page shows the version under the pickers ("Version 1.0", "Version 1.0 with update 97") with **Add the update
+(optional)** or **Change the update** beside it (neither when the game's `.wua` holds its update), which opens Manage, Game file. There, "Update (optional)" says which one is
+used, offers one found beside the game, and has Add, Change and Remove; once the version changed, **Install the game** is under
+them. Its settings have the Picture, Controls, Sound and language and Manage tabs. See
+[install.md](install.md#superchargers-wii-u).
 
 ## SuperChargers Racing
 

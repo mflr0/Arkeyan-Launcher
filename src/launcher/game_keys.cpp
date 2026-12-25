@@ -214,7 +214,7 @@ std::span<const GameKey> GameKeys(std::string_view gameId)
         return SwapForce;
     if (gameId == "trapteam")
         return TrapTeam;
-    if (gameId == "superchargers")
+    if (gameId == "superchargers" || gameId == "superchargers_wiiu")
         return SuperChargers;
     if (gameId == "imaginators")
         return Imaginators;

@@ -315,6 +315,7 @@ Disc	Schijf
 Disc checked	Schijf gecontroleerd
 Disc not found	Schijf niet gevonden
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Verdubbelt de texturen van het spel vanaf je schijf. Ongeveer {} schijfruimte, een paar minuten.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Verdubbelt de texturen van het spel vanuit de map ervan. Ongeveer {} schijfruimte, een paar minuten.
 Down	Omlaag
 Downloading Arkeyan Launcher	Arkeyan Launcher downloaden
 Downloading the game tools	Spelhulpmiddelen downloaden
@@ -1525,7 +1526,6 @@ Choose a Wii disc image (.rvz).	Kies een Wii-schijfkopie (.rvz).
 another game	een ander spel
 This disc edition isn't supported yet. Choose another edition.	Deze editie wordt nog niet ondersteund. Kies een andere editie.
 Your own copy, as an .rvz	Uw eigen kopie als .rvz
-Wii disc image (.rvz)	Wii-schijfkopie (.rvz)
 Xbox 360 disc image (.iso)	Xbox 360-schijfkopie (.iso)
 Or drop your .rvz on this window. It stays on this device.	Of sleep uw .rvz naar dit venster. Het bestand blijft op dit apparaat.
 Search {} figure	Zoek in {} figuur
@@ -1679,7 +1679,6 @@ RecompLauncher makes the shortcuts.	RecompLauncher maakt de snelkoppelingen.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	De build downloadt één keer een compiler. Vink "Download the compiler" aan en stel het opnieuw in.
 
 # A phone game, given as a file (.xapk)
-Android game (.xapk, .apk)	Android-spel (.xapk, .apk)
 Built from this file.	Gebouwd met dit bestand.
 Can't read the file	Kan het bestand niet lezen
 Can't read the file. Check that it's on this device.	Kan het bestand niet lezen. Controleer of het op dit apparaat staat.
@@ -1715,3 +1714,63 @@ This isn't the original version {} of {}: another version, or a modified one.	Di
 Mouse or controller	Muis of controller
 Wrong file	Verkeerd bestand
 Your own copy, as an .xapk	Je eigen kopie, als .xapk
+Version {}	Versie {}
+Version {} with update {}	Versie {} met update {}
+The update chosen is not this game's, or is for another region.	De gekozen update hoort niet bij dit spel of is voor een andere regio.
+This version of the game isn't supported yet (version {}).	Deze versie van het spel wordt nog niet ondersteund (versie {}).
+Update (optional)	Update (optioneel)
+None. The game plays without it.	Geen. Het spel werkt ook zonder.
+Found beside the game: {}	Naast het spel gevonden: {}
+Use this update	Deze update gebruiken
+Add the update...	Update toevoegen...
+Change the update	Update wijzigen
+Remove the update	Update verwijderen
+Install the game	Spel installeren
+Choose your {} folder	Kies je map van {}
+Wii U archive (.wua)	Wii U-archief (.wua)
+Wii U decrypted folder	Ontsleutelde Wii U-map
+Choose your copy	Kies je kopie
+Choose the update	Kies de update
+Included in the game's .wua.	Zit in de .wua van het spel.
+Your own copy: WUA or decrypted folder	Je eigen kopie: WUA of ontsleutelde map
+Your own copy: ISO, WUA or decrypted folder	Je eigen kopie: ISO, WUA of ontsleutelde map
+Or drop your .wua or the game's folder on this window. It stays on this device.	Of sleep je .wua of de map van het spel naar dit venster. Het blijft op dit apparaat.
+Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Of sleep je .iso, je .wua of de map van je Wii U-spel naar dit venster. Het blijft op dit apparaat.
+The update isn't there. Choose it again, or remove the update.	De update is er niet. Kies hem opnieuw of verwijder de update.
+This is the update alone. Choose the base game first, then add the update.	Dit is alleen de update. Kies eerst het basisspel en voeg dan de update toe.
+The game or its update isn't there. Choose it again.	Het spel of de update is er niet. Kies het opnieuw.
+Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Kies de .wua van het spel of de ontsleutelde map: die met code, content en meta.
+Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Kies de .wua van de update of de ontsleutelde map: die met code, content en meta.
+Edition	Editie
+Add the update (optional)	Update toevoegen (optioneel)
+Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Na toevoegen moet het spel opnieuw worden geïnstalleerd. De eerste keer begint de update met een kopie van je opgeslagen spellen; daarna houdt hij zijn eigen.
+Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Na verwijderen moet het spel opnieuw worden geïnstalleerd en gebruikt het weer de opgeslagen spellen van zonder de update. Die van met de update blijven bewaard en komen terug als je hem weer toevoegt.
+Update removed	Update verwijderd
+Update added	Update toegevoegd
+Finish the level “{}”	Voltooi het level ‘{}’
+Reach Portal Master rank {}	Bereik Portaalmeesterrang {}
+Earn {} gold emblems	Verdien {} gouden emblemen
+Finish the story on Nightmare difficulty	Voltooi het verhaal op de moeilijkheidsgraad Nachtmerrie
+Earn every star of the land vehicles	Verdien alle sterren van de landvoertuigen
+Defeat the Darkness	Versla de Duisternis
+Defeat an enemy while supercharged	Versla een vijand terwijl je supercharged bent
+Fit a mod to a vehicle	Zet een mod op een voertuig
+Fit {} different mods to one vehicle	Zet {} verschillende mods op één voertuig
+Collect {} vehicle mods	Verzamel {} voertuigmods
+Upgrade a vehicle completely	Verbeter een voertuig volledig
+Sound a vehicle's horn	Toeter met een voertuig
+Finish a race	Voltooi een race
+Win a race	Win een race
+Win a race on every difficulty	Win een race op elke moeilijkheidsgraad
+Share a vehicle with another player	Deel een voertuig met een andere speler
+Collect {} Skystones	Verzamel {} Skystones
+Win {} games of Skystones	Win {} potjes Skystones
+Show {} Legendary Treasures in the Academy at once	Stel {} Legendarische Schatten tegelijk tentoon in de Academie
+Collect {} Legendary Treasures	Verzamel {} Legendarische Schatten
+Open {} Live Wire locks	Open {} Live Wire-sloten
+Finish {} of Hugo's quests	Voltooi {} opdrachten van Hugo
+Finish {} of Tessa's quests	Voltooi {} opdrachten van Tessa
+Finish one of Buzz's driver quests	Voltooi een van de rijopdrachten van Buzz
+Recognised: {}	Herkend: {}
+{} on {} isn't playable yet	{} voor {} is nog niet speelbaar
+The launcher can't play this {} game	De launcher kan dit {}-spel niet spelen

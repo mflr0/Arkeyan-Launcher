@@ -1137,6 +1137,7 @@ Continue	Continuer
 # The HD textures (Game settings > Video, and the install's last step).
 Use HD textures	Utiliser les textures HD
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Double la finesse des textures du jeu, d'après votre disque. Environ {} d'espace disque, quelques minutes.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Double la finesse des textures du jeu, d'après son dossier. Environ {} d'espace disque, quelques minutes.
 Needs newer game tools: reinstall the game to get them.	Il faut des outils de jeu plus récents : réinstallez le jeu pour les obtenir.
 Quit the game first.	Quittez d'abord le jeu.
 They are made when the game is installed.	Elles sont créées à l'installation du jeu.
@@ -1555,7 +1556,6 @@ Choose a Wii disc image (.rvz).	Choisissez une image de disque Wii (.rvz).
 another game	un autre jeu
 This disc edition isn't supported yet. Choose another edition.	Cette édition n'est pas encore prise en charge. Choisissez-en une autre.
 Your own copy, as an .rvz	Votre exemplaire au format .rvz
-Wii disc image (.rvz)	Image de disque Wii (.rvz)
 Xbox 360 disc image (.iso)	Image de disque Xbox 360 (.iso)
 Or drop your .rvz on this window. It stays on this device.	Ou déposez votre .rvz sur cette fenêtre. Il reste sur cet appareil.
 Search {} figure	Rechercher parmi {} figurine
@@ -1709,7 +1709,6 @@ RecompLauncher makes the shortcuts.	RecompLauncher crée les raccourcis.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	La construction télécharge un compilateur une fois. Cochez « Download the compiler » puis relancez l'installation.
 
 # A phone game, given as a file (.xapk)
-Android game (.xapk, .apk)	Jeu Android (.xapk, .apk)
 Built from this file.	Construit à partir de ce fichier.
 Can't read the file	Fichier illisible
 Can't read the file. Check that it's on this device.	Impossible de lire le fichier. Vérifiez qu'il est sur cet appareil.
@@ -1745,3 +1744,63 @@ This isn't the original version {} of {}: another version, or a modified one.	Ce
 Mouse or controller	Souris ou manette
 Wrong file	Mauvais fichier
 Your own copy, as an .xapk	Votre propre copie, en .xapk
+Version {}	Version {}
+Version {} with update {}	Version {} avec la mise à jour {}
+The update chosen is not this game's, or is for another region.	La mise à jour choisie n'est pas celle de ce jeu, ou vient d'une autre région.
+This version of the game isn't supported yet (version {}).	Cette version du jeu n'est pas encore prise en charge (version {}).
+Update (optional)	Mise à jour (facultative)
+None. The game plays without it.	Aucune. Le jeu fonctionne sans elle.
+Found beside the game: {}	Trouvée à côté du jeu : {}
+Use this update	Utiliser cette mise à jour
+Add the update...	Ajouter la mise à jour...
+Change the update	Changer la mise à jour
+Remove the update	Retirer la mise à jour
+Install the game	Installer le jeu
+Choose your {} folder	Choisissez le dossier de {}
+Wii U archive (.wua)	Archive Wii U (.wua)
+Wii U decrypted folder	Dossier Wii U déchiffré
+Choose your copy	Choisissez votre copie
+Choose the update	Choisissez la mise à jour
+Included in the game's .wua.	Incluse dans le .wua du jeu.
+Your own copy: WUA or decrypted folder	Votre propre copie : WUA ou dossier déchiffré
+Your own copy: ISO, WUA or decrypted folder	Votre propre copie : ISO, WUA ou dossier déchiffré
+Or drop your .wua or the game's folder on this window. It stays on this device.	Ou déposez votre .wua ou le dossier du jeu sur cette fenêtre. Il reste sur cet appareil.
+Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Ou déposez votre .iso, votre .wua ou le dossier de votre jeu Wii U sur cette fenêtre. Il reste sur cet appareil.
+The update isn't there. Choose it again, or remove the update.	La mise à jour est introuvable. Choisissez-la à nouveau, ou retirez-la.
+This is the update alone. Choose the base game first, then add the update.	Ceci est la mise à jour seule. Choisissez d'abord le jeu de base, puis ajoutez la mise à jour.
+The game or its update isn't there. Choose it again.	Le jeu ou sa mise à jour est introuvable. Choisissez-le à nouveau.
+Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Choisissez le .wua du jeu, ou son dossier déchiffré : celui qui contient code, content et meta.
+Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Choisissez le .wua de la mise à jour, ou son dossier déchiffré : celui qui contient code, content et meta.
+Edition	Édition
+Add the update (optional)	Ajouter la mise à jour (facultatif)
+Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	L'ajouter demande de réinstaller le jeu. La première fois, la mise à jour part d'une copie de vos sauvegardes ; ensuite, elle garde les siennes.
+Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	La retirer demande de réinstaller le jeu, qui reprend alors les sauvegardes faites sans la mise à jour. Celles faites avec elle sont conservées et reviennent si vous l'ajoutez à nouveau.
+Update removed	Mise à jour retirée
+Update added	Mise à jour ajoutée
+Finish the level “{}”	Terminez le niveau « {} »
+Reach Portal Master rank {}	Atteignez le rang {} de Maître du Portail
+Earn {} gold emblems	Gagnez {} emblèmes en or
+Finish the story on Nightmare difficulty	Terminez l'histoire en difficulté Cauchemar
+Earn every star of the land vehicles	Gagnez toutes les étoiles des véhicules terrestres
+Defeat the Darkness	Battez les Ténèbres
+Defeat an enemy while supercharged	Battez un ennemi en étant surchargé
+Fit a mod to a vehicle	Montez une modification sur un véhicule
+Fit {} different mods to one vehicle	Montez {} modifications différentes sur un même véhicule
+Collect {} vehicle mods	Récupérez {} modifications de véhicule
+Upgrade a vehicle completely	Améliorez un véhicule au maximum
+Sound a vehicle's horn	Klaxonnez avec un véhicule
+Finish a race	Terminez une course
+Win a race	Gagnez une course
+Win a race on every difficulty	Gagnez une course dans chaque difficulté
+Share a vehicle with another player	Partagez un véhicule avec un autre joueur
+Collect {} Skystones	Récupérez {} Skystones
+Win {} games of Skystones	Gagnez {} parties de Skystones
+Show {} Legendary Treasures in the Academy at once	Exposez {} Trésors légendaires à la fois dans l'Académie
+Collect {} Legendary Treasures	Récupérez {} Trésors légendaires
+Open {} Live Wire locks	Ouvrez {} Verrous électriques
+Finish {} of Hugo's quests	Terminez {} quêtes de Hugo
+Finish {} of Tessa's quests	Terminez {} quêtes de Tessa
+Finish one of Buzz's driver quests	Terminez une des quêtes de pilote de Buzz
+Recognised: {}	Reconnu : {}
+{} on {} isn't playable yet	{} sur {} n'est pas encore jouable
+The launcher can't play this {} game	Le launcher ne prend pas ce jeu {}

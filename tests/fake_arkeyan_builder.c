@@ -162,13 +162,15 @@ int main(int argc, char** argv)
         for (int i = 0; i < 500; i++) SLEEP_MS(10);
         return 1;
     }
-    const char *iso = NULL, *out = NULL, *hd = NULL;
+    const char *iso = NULL, *out = NULL, *hd = NULL, *update = NULL;
     for (int i = 1; i + 1 < argc; i++)
     {
         if (strcmp(argv[i], "--iso") == 0)
             iso = argv[++i];
         else if (strcmp(argv[i], "--out") == 0)
             out = argv[++i];
+        else if (strcmp(argv[i], "--update") == 0)
+            update = argv[++i];
         else if (strcmp(argv[i], "--hd-textures") == 0)
             hd = argv[++i];
         else if (strcmp(argv[i], "--menu-music") == 0)
@@ -181,6 +183,8 @@ int main(int argc, char** argv)
     if (iso != NULL && out == NULL && hd != NULL) /* the texture step alone */
     {
         printf("@log fake Arkeyan-Builder, iso %s\n", iso);
+        if (update != NULL)
+            printf("@log --update %s\n", update);
         hd_textures(hd);
         printf("@done textures-hd\n");
         return 0;
@@ -192,6 +196,8 @@ int main(int argc, char** argv)
     }
 
     printf("@log fake Arkeyan-Builder, iso %s\n", iso);
+    if (update != NULL)
+        printf("@log --update %s\n", update);
     const char* ending = getenv("FAKE_ARKEYAN_BUILDER_ENDING");
     if (ending != NULL)
     {

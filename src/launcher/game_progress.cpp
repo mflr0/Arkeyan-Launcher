@@ -1,5 +1,6 @@
 #include "launcher/game_progress.h"
 #include "launcher/i18n.h"
+#include "launcher/launcher.h"
 #include "shared/art/game_art.h"
 #include <ctime>
 #include <fmt/format.h>
@@ -34,6 +35,89 @@ namespace
         std::tm local = LocalTime(time);
         return DaysFromCivil(local.tm_year + 1900, local.tm_mon + 1, local.tm_mday);
     }
+
+    // What an achievement of SuperChargers asks; `value`: the number in the text, or the id of the level whose name is.
+    struct Task
+    {
+        uint32_t id;
+        const char* text;
+        const char* value = "";
+    };
+    constexpr const char* FinishLevel = N_("Finish the level “{}”");
+    constexpr const char* ReachRank = N_("Reach Portal Master rank {}");
+    constexpr const char* EarnEmblems = N_("Earn {} gold emblems");
+    constexpr Task Tasks[] = {
+        { 60, N_("Finish the story on Nightmare difficulty") },
+        { 64, FinishLevel, "intro1/intro1" },
+        { 71, FinishLevel, "sky1/sky1" },
+        { 74, FinishLevel, "sky2/sky2" },
+        { 75, FinishLevel, "sky3/sky3" },
+        { 76, FinishLevel, "quest1/quest1" },
+        { 77, FinishLevel, "mag1/mag1" },
+        { 78, FinishLevel, "nat1/nat1" },
+        { 79, FinishLevel, "nat2/nat2" },
+        { 80, FinishLevel, "nat3/nat3" },
+        { 81, FinishLevel, "quest3/quest3" },
+        { 82, FinishLevel, "dark1/dark1" },
+        { 83, FinishLevel, "quest2/quest2" },
+        { 85, N_("Earn every star of the land vehicles") },
+        { 86, N_("Defeat the Darkness") },
+        { 87, ReachRank, "10" },
+        { 88, ReachRank, "25" },
+        { 89, ReachRank, "40" },
+        { 90, ReachRank, "55" },
+        { 91, ReachRank, "70" },
+        { 92, N_("Defeat an enemy while supercharged") },
+        { 93, N_("Fit a mod to a vehicle") },
+        { 94, N_("Fit {} different mods to one vehicle"), "3" },
+        { 95, N_("Collect {} vehicle mods"), "4" },
+        { 96, N_("Upgrade a vehicle completely") },
+        { 97, N_("Sound a vehicle's horn") },
+        { 98, N_("Finish a race") },
+        { 99, N_("Win a race") },
+        { 100, N_("Win a race on every difficulty") },
+        { 101, N_("Share a vehicle with another player") },
+        { 102, N_("Collect {} Skystones"), "43" },
+        { 103, N_("Win {} games of Skystones"), "15" },
+        { 104, N_("Show {} Legendary Treasures in the Academy at once"), "5" },
+        { 105, N_("Collect {} Legendary Treasures"), "10" },
+        { 106, N_("Open {} Live Wire locks"), "15" },
+        { 107, EarnEmblems, "6" },
+        { 108, EarnEmblems, "12" },
+        { 109, N_("Finish {} of Hugo's quests"), "10" },
+        { 110, N_("Finish {} of Tessa's quests"), "10" },
+        { 111, N_("Finish one of Buzz's driver quests") },
+    };
+}
+
+std::map<std::string, achievements::List> AwardLists(
+    const std::map<uint32_t, std::map<std::string, std::string>>& names, const collection::Json& levels)
+{
+    std::map<std::string, achievements::List> lists;
+    for (const i18n::Language& language : i18n::Languages())
+        for (const auto& [id, byLanguage] : names)
+        {
+            achievements::Info info{ .id = id };
+            if (const auto name = byLanguage.find(language.code); name != byLanguage.end())
+                info.name = name->second;
+            for (const Task& task : Tasks)
+                if (task.id == id)
+                {
+                    std::string value = task.value;
+                    if (task.text == FinishLevel)
+                    {
+                        const collection::Json& level = levels[value];
+                        value = level[language.code].AsString();
+                        if (value.empty())
+                            value = level["en"].AsString();
+                    }
+                    std::string& text = info.unlockedDescription = i18n::TrIn(language.code, task.text);
+                    if (const size_t at = text.find("{}"); at != std::string::npos)
+                        text.replace(at, 2, value);
+                }
+            lists[language.code].items.push_back(std::move(info));
+        }
+    return lists;
 }
 
 std::filesystem::path AchievementCacheFolder(std::string_view game)
@@ -84,13 +168,19 @@ GameProgress BuildProgress(const achievements::List& list, const std::vector<pro
 GameProgress ReadGameProgress(std::string_view game, std::string_view language)
 {
     std::filesystem::path images = AchievementCacheFolder(game);
+    achievements::List list = achievements::ReadCache(images, language);
+    if (const GameInfo* info = FindGame(game); info != nullptr && info->editionOf != nullptr)
+    {
+        images = AchievementCacheFolder(info->editionOf);
+        achievements::AddRewards(list, achievements::ReadCache(images, language));
+    }
     GameProgress result;
     std::filesystem::path folder = progress::Folder(game);
     std::vector<progress::Unlock> unlocks;
     if (!folder.empty())
         unlocks = progress::ReadUnlocks(folder);
     if (!images.empty())
-        result = BuildProgress(achievements::ReadCache(images, language), unlocks, images);
+        result = BuildProgress(list, unlocks, images);
     if (!folder.empty())
         result.play = progress::ReadPlayTime(folder);
     return result;

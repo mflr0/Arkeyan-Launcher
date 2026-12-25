@@ -315,6 +315,7 @@ Disc	Disk
 Disc checked	Disk kontrolleret
 Disc not found	Disken blev ikke fundet
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Fordobler spillets teksturer fra din disk. Ca. {} diskplads, nogle minutter.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Fordobler spillets teksturer fra dets mappe. Ca. {} diskplads, nogle minutter.
 Down	Ned
 Downloading Arkeyan Launcher	Henter Arkeyan Launcher
 Downloading the game tools	Henter spilværktøjerne
@@ -1525,7 +1526,6 @@ Choose a Wii disc image (.rvz).	Vælg et Wii-diskbillede (.rvz).
 another game	et andet spil
 This disc edition isn't supported yet. Choose another edition.	Denne udgave understøttes ikke endnu. Vælg en anden udgave.
 Your own copy, as an .rvz	Din egen kopi som .rvz
-Wii disc image (.rvz)	Wii-diskbillede (.rvz)
 Xbox 360 disc image (.iso)	Xbox 360-diskbillede (.iso)
 Or drop your .rvz on this window. It stays on this device.	Eller træk din .rvz til dette vindue. Den bliver på denne enhed.
 Search {} figure	Søg i {} figur
@@ -1679,7 +1679,6 @@ RecompLauncher makes the shortcuts.	RecompLauncher laver genvejene.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	Bygningen henter en compiler én gang. Sæt flueben ved "Download the compiler", og konfigurér igen.
 
 # A phone game, given as a file (.xapk)
-Android game (.xapk, .apk)	Android-spil (.xapk, .apk)
 Built from this file.	Bygget ud fra denne fil.
 Can't read the file	Kan ikke læse filen
 Can't read the file. Check that it's on this device.	Kan ikke læse filen. Tjek, at den er på denne enhed.
@@ -1715,3 +1714,63 @@ This isn't the original version {} of {}: another version, or a modified one.	De
 Mouse or controller	Mus eller controller
 Wrong file	Forkert fil
 Your own copy, as an .xapk	Din egen kopi som .xapk
+Version {}	Version {}
+Version {} with update {}	Version {} med opdatering {}
+The update chosen is not this game's, or is for another region.	Den valgte opdatering hører ikke til dette spil eller er til en anden region.
+This version of the game isn't supported yet (version {}).	Denne version af spillet understøttes ikke endnu (version {}).
+Update (optional)	Opdatering (valgfri)
+None. The game plays without it.	Ingen. Spillet virker uden den.
+Found beside the game: {}	Fundet ved siden af spillet: {}
+Use this update	Brug denne opdatering
+Add the update...	Tilføj opdateringen...
+Change the update	Skift opdatering
+Remove the update	Fjern opdateringen
+Install the game	Installer spillet
+Choose your {} folder	Vælg din mappe til {}
+Wii U archive (.wua)	Wii U-arkiv (.wua)
+Wii U decrypted folder	Dekrypteret Wii U-mappe
+Choose your copy	Vælg din kopi
+Choose the update	Vælg opdateringen
+Included in the game's .wua.	Med i spillets .wua.
+Your own copy: WUA or decrypted folder	Din egen kopi: WUA eller dekrypteret mappe
+Your own copy: ISO, WUA or decrypted folder	Din egen kopi: ISO, WUA eller dekrypteret mappe
+Or drop your .wua or the game's folder on this window. It stays on this device.	Eller træk din .wua eller spillets mappe til dette vindue. Den bliver på denne enhed.
+Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Eller træk din .iso, din .wua eller mappen med dit Wii U-spil ind på dette vindue. Den bliver på denne enhed.
+The update isn't there. Choose it again, or remove the update.	Opdateringen er der ikke. Vælg den igen, eller fjern opdateringen.
+This is the update alone. Choose the base game first, then add the update.	Dette er kun opdateringen. Vælg først grundspillet, og tilføj så opdateringen.
+The game or its update isn't there. Choose it again.	Spillet eller dets opdatering er der ikke. Vælg det igen.
+Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Vælg spillets .wua eller dets dekrypterede mappe: den, der indeholder code, content og meta.
+Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Vælg opdateringens .wua eller dens dekrypterede mappe: den, der indeholder code, content og meta.
+Edition	Udgave
+Add the update (optional)	Tilføj opdateringen (valgfrit)
+Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Når du tilføjer den, skal spillet installeres igen. Første gang starter opdateringen med en kopi af dine gemte spil; derefter har den sine egne.
+Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Når du fjerner den, skal spillet installeres igen og går tilbage til de gemte spil uden opdateringen. Dem med opdateringen bevares og kommer tilbage, hvis du tilføjer den igen.
+Update removed	Opdateringen er fjernet
+Update added	Opdateringen er tilføjet
+Finish the level “{}”	Gennemfør banen “{}”
+Reach Portal Master rank {}	Nå portalmesterrang {}
+Earn {} gold emblems	Vind {} guldemblemer
+Finish the story on Nightmare difficulty	Gennemfør historien på sværhedsgraden Mareridt
+Earn every star of the land vehicles	Vind alle stjernerne for landkøretøjerne
+Defeat the Darkness	Besejr Mørket
+Defeat an enemy while supercharged	Besejr en fjende, mens du er supercharged
+Fit a mod to a vehicle	Sæt en mod på et køretøj
+Fit {} different mods to one vehicle	Sæt {} forskellige mods på samme køretøj
+Collect {} vehicle mods	Saml {} køretøjsmods
+Upgrade a vehicle completely	Opgrader et køretøj helt
+Sound a vehicle's horn	Dyt med et køretøj
+Finish a race	Gennemfør et løb
+Win a race	Vind et løb
+Win a race on every difficulty	Vind et løb på hver sværhedsgrad
+Share a vehicle with another player	Del et køretøj med en anden spiller
+Collect {} Skystones	Saml {} Skystones
+Win {} games of Skystones	Vind {} spil Skystones
+Show {} Legendary Treasures in the Academy at once	Udstil {} legendariske skatte på én gang i Akademiet
+Collect {} Legendary Treasures	Saml {} legendariske skatte
+Open {} Live Wire locks	Åbn {} Live Wire-låse
+Finish {} of Hugo's quests	Fuldfør {} af Hugos opgaver
+Finish {} of Tessa's quests	Fuldfør {} af Tessas opgaver
+Finish one of Buzz's driver quests	Fuldfør en af Buzz' køreropgaver
+Recognised: {}	Genkendt: {}
+{} on {} isn't playable yet	{} til {} kan ikke spilles endnu
+The launcher can't play this {} game	Launcheren kan ikke spille dette {}-spil
