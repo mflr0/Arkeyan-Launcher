@@ -1851,9 +1851,11 @@ namespace launcher_ui
         const float inset = ui::stroke::Ink + 1;
         const ImVec2 inner(at.x + inset, at.y + inset);
         if (!DrawSwapper(draw, card, inner, side - 2 * inset)) // the shelf card's portrait
+        {
             DrawIcon(draw, figure->toy, figure->Kind(), inner, side - 2 * inset, false, figure->variant,
                 HeldVillain(*figure), collection::CreationPicturePath(*figure));
-        DrawBaseRing(draw, *figure, ImVec2(at.x + side / 2, at.y + side / 2), side / 2 - inset);
+            DrawBaseRing(draw, *figure, ImVec2(at.x + side / 2, at.y + side / 2), side / 2 - inset);
+        }
         ui::InkEdge(draw, at, end, side / 2);
     }
 
