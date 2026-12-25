@@ -535,6 +535,7 @@ namespace launcher_ui
             m_testUpdate = LauncherEnv("ARKEYAN_LAUNCHER_TEST_UPDATE") != nullptr;
             m_testCollection = LauncherEnv("ARKEYAN_LAUNCHER_TEST_COLLECTION") != nullptr;
             m_testNav = LauncherEnv("ARKEYAN_LAUNCHER_TEST_NAV") != nullptr;
+            m_testPhone = LauncherEnv("ARKEYAN_LAUNCHER_TEST_PHONE") != nullptr;
             m_testSwitch = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SWITCH") != nullptr;
             if (const char* hide = LauncherEnv("ARKEYAN_LAUNCHER_TEST_HIDE"))
                 m_testHide = hide;
@@ -979,6 +980,15 @@ namespace launcher_ui
 
     void App::HandleEvent(const SDL_Event& event)
     {
+        if ((event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) && event.key.key == SDLK_AC_BACK)
+        {
+            // Android's Back (the button or the gesture) is Escape: one step back, or a dialog closed.
+            SDL_Event escape = event;
+            escape.key.key = SDLK_ESCAPE;
+            escape.key.scancode = SDL_SCANCODE_ESCAPE;
+            HandleEvent(escape);
+            return;
+        }
         m_busyFrames = 3;
         if (CaptureToyboxPad(event))
             return;
@@ -1159,8 +1169,13 @@ namespace launcher_ui
         SDL_Rect usable{};
         bool bounded =
             SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(m_window), &usable) && usable.w > 0 && usable.h > 40;
+#if defined(__ANDROID__)
+        const float fitW = CompactMinW, fitH = CompactMinH; // a phone takes the compact layout, not tiny text
+#else
+        const float fitW = WindowMinW, fitH = WindowMinH;
+#endif
         if (bounded)
-            scale = std::min({ scale, usable.w / WindowMinW, (usable.h - 40) / WindowMinH });
+            scale = std::min({ scale, usable.w / fitW, (usable.h - 40) / fitH });
         if (m_testUiScale > 0) // the button test's 150 % and 200 % (the offscreen display is small)
             scale = m_testUiScale;
         float previous = m_uiScale;
@@ -1174,8 +1189,9 @@ namespace launcher_ui
         }
 
         const bool toybox = ToyboxWindow(); // its own minimum (toybox_window.cpp): it sits beside the game
-        SDL_SetWindowMinimumSize(
-            m_window, int((toybox ? 640 : WindowMinW) * m_uiScale), int((toybox ? 480 : WindowMinH) * m_uiScale));
+        if (!m_testPhone) // the phone test's window is under the desktop's minimum
+            SDL_SetWindowMinimumSize(
+                m_window, int((toybox ? 640 : WindowMinW) * m_uiScale), int((toybox ? 480 : WindowMinH) * m_uiScale));
         if (resize && !(SDL_GetWindowFlags(m_window) & SDL_WINDOW_FULLSCREEN))
         {
             int w = int(WindowW * m_uiScale), h = int(WindowH * m_uiScale);
@@ -1974,7 +1990,7 @@ namespace launcher_ui
         {
             float w, h;
             SDL_GetTextureSize(background, &w, &h);
-            ImVec2 page(SidebarW, 0), pageSize(size.x - SidebarW, size.y);
+            ImVec2 page(PageLeft(), 0), pageSize(size.x - PageLeft(), size.y);
             float scale = std::max(pageSize.x / w, pageSize.y / h), u = pageSize.x / (w * scale),
                   v = pageSize.y / (h * scale);
             // The software renderer overflows its fixed-point texture coordinates on a page-sized triangle.
@@ -2013,7 +2029,7 @@ namespace launcher_ui
             draw->AddCircleFilled(ImVec2(star.x * size.x, star.y * size.y * 0.85f), star.z,
                 IM_COL32(255, 255, 255, int(150 * twinkle)), 8);
         }
-        const ImVec2 page(SidebarW, 0);
+        const ImVec2 page(PageLeft(), 0);
         draw->AddRectFilledMultiColor(page, size, ui::Col(ui::color::Scrim, 0.5f), ui::Col(ui::color::Scrim, 0),
             ui::Col(ui::color::Scrim, 0), ui::Col(ui::color::Scrim, 0.5f));
         draw->AddRectFilledMultiColor(page, size, ui::Col(ui::color::Scrim, 0), ui::Col(ui::color::Scrim, 0),
@@ -2330,7 +2346,7 @@ namespace launcher_ui
             if (std::string_view(entry.id) == m_s->game.id &&
                 (m_page == Page::Play || m_page == Page::Home || GameSubPage(m_page)))
                 TakeFocus(FocusTo::Sidebar);
-            if (m_testSidebar || m_testRunning || !m_testHide.empty())
+            if (m_testSidebar || m_testRunning || m_testPhone || !m_testHide.empty())
                 m_drawn[std::string("sidebar:") + entry.id] = line.text;
             ImGui::PopID();
         }
@@ -2438,6 +2454,11 @@ namespace launcher_ui
         constexpr const char* Project = "https://github.com/mflr0/Arkeyan-Launcher";
         constexpr const char* Discord = "https://discord.gg/UMQY4SAS3F";
         const ImVec2 size = ImGui::GetIO().DisplaySize;
+        if (CompactLayout(size))
+        {
+            DrawCompactHome();
+            return;
+        }
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const ImVec2 origin = ImGui::GetCursorScreenPos();
         const float width = ImGui::GetContentRegionAvail().x;
@@ -2690,22 +2711,11 @@ namespace launcher_ui
                 TakeFocus(FocusTo::Page);
             ImGui::PopID();
 
-            ui::GameCardOptions card;
-            if (const ArtTexture* art = CachedArt(entry.id, LauncherAssets::Role::HeroBackground, 640))
-            {
-                card.art = Ref(art->texture);
-                SDL_GetTextureSize(art->texture, &card.artSize.x, &card.artSize.y);
-                card.artDim = ArtDim;
-            }
-            card.fill = StyleOf(entry.id).fill; // until its disc is read
+            const SlotLine line = SlotStatus(&SlotFor(*FindGame(entry.id)));
+            ui::GameCardOptions card = GameCardOf(entry, line);
             if (const ArtTexture* logo = CachedArt(entry.id, LauncherAssets::Role::Logo, 640))
                 card.logo = [&, logo](
                                 ImVec2 logoAt, ImVec2 logoSize) { DrawLogo(draw, *logo, logoAt, logoSize, 1, false); };
-            card.name = GameName(entry.id, GameNameForm::Short);
-            const SlotLine line = SlotStatus(&SlotFor(*FindGame(entry.id)));
-            card.state = line.text.c_str();
-            card.status = StatusOf(line.state);
-            card.stateIcon = IconOf(line.state);
             ui::DrawGameCard(at, cardSize, state, card);
             if (m_testSidebar)
                 m_drawn[std::string("home:") + entry.id] = line.text;
@@ -2826,8 +2836,12 @@ namespace launcher_ui
                                                  : CachedArt(m_s->game.id, LauncherAssets::Role::Logo, 0);
         const float titleW = std::min(leftW, ui::hero::TitleWidth);
         const char* shortName = GameName(m_s->game.id, GameNameForm::Short);
-        const float titleH = logo != nullptr ? ui::hero::LogoHeight : ui::HeroHeadingHeight(titleW, shortName);
+        // A short page (a phone's) takes the title down to the room above the status, under the page's top.
+        const float titleH = std::min(logo != nullptr ? ui::hero::LogoHeight : ui::HeroHeadingHeight(titleW, shortName),
+            statusY - ui::space::M - position.y - ui::space::S);
         const ImVec2 titleAt(left, statusY - ui::space::M - titleH);
+        if (m_testPhone)
+            m_drawn["play-title"] = fmt::format("{},{}", titleAt.x, titleAt.y - position.y);
         if (!detailed)
         {
             const std::string status =
@@ -2881,8 +2895,8 @@ namespace launcher_ui
         const char* shortName = GameName(m_s->game.id, GameNameForm::Short);
         if (logo != nullptr)
         {
-            const float logoW = std::min(leftW, ui::hero::LogoHeight * logo->aspect);
-            DrawHeroLogo(draw, *logo, titleAt, ImVec2(logoW, ui::hero::LogoHeight));
+            const float logoW = std::min(leftW, titleH * logo->aspect);
+            DrawHeroLogo(draw, *logo, titleAt, ImVec2(logoW, titleH));
         }
         else
             ui::HeroHeading(draw, titleAt, ImVec2(titleW, titleH), "Skylanders", shortName);
@@ -3776,7 +3790,7 @@ namespace launcher_ui
     {
         // Above the game page's band and Home's links (their row over the band); a message closed with the keyboard or the
         // pad gives the focus back to the page.
-        float wrap = std::min(ToastWidth, ImGui::GetIO().DisplaySize.x - SidebarW - 2 * Pad - 80);
+        float wrap = std::min(ToastWidth, ImGui::GetIO().DisplaySize.x - PageLeft() - 2 * Pad - 80);
         const float inset = m_page == Page::Play   ? PlayBandH()
                             : m_page == Page::Home ? PlayBandH() + ui::space::M + ui::height::Normal
                                                    : 0.0f;
@@ -3929,13 +3943,21 @@ namespace launcher_ui
         else
         {
             DrawBackdrop();
-            DrawSidebar();
-
             ImVec2 size = ImGui::GetIO().DisplaySize;
+            const bool compact = CompactLayout(size);
+            if (!compact)
+                DrawSidebar();
+            // No sidebar: the page takes its focus (Home: the shown game's card).
+            else if (m_focusTo == FocusTo::Sidebar)
+                m_focusTo = FocusTo::Page;
+
             m_bannerH = BannerHeight(); // an update on offer, or being installed: a band above the page
             m_bannerTakesBack = false;
             if (m_bannerH > 0)
                 DrawUpdateBanner(m_bannerH);
+            const float barH = compact && m_page != Page::Home ? CompactBarH : 0;
+            if (barH > 0)
+                DrawCompactBar();
             // A new page's content fades in and rises into place; the sidebar and the backdrop stay still.
             if (m_page != m_lastPage)
                 m_pageShownAt = ui::Ctx().reduceMotion ? 0 : SDL_GetTicks();
@@ -3945,12 +3967,13 @@ namespace launcher_ui
                     : ui::Smooth(std::min(1.0f, float(SDL_GetTicks() - m_pageShownAt) / ui::motion::Normal));
             if (shown < 1)
                 ui::Ctx().animating = true;
-            ImGui::SetNextWindowPos(ImVec2(SidebarW, m_bannerH + std::round((1 - shown) * PageRise)));
-            ImGui::SetNextWindowSize(ImVec2(size.x - SidebarW, size.y - m_bannerH));
+            ImGui::SetNextWindowPos(ImVec2(PageLeft(), m_bannerH + barH + std::round((1 - shown) * PageRise)));
+            ImGui::SetNextWindowSize(ImVec2(size.x - PageLeft(), size.y - m_bannerH - barH));
             ImGui::PushStyleVar(ImGuiStyleVar_Alpha, std::max(shown, 0.01f)); // at 0 ImGui skips the window's items
             // Play fills the page to its edges; Settings sits inside the usual margins.
-            ImGui::PushStyleVar(
-                ImGuiStyleVar_WindowPadding, m_page == Page::Play ? ImVec2(0, 0) : ImVec2(Pad + 8, Pad + 4));
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, m_page == Page::Play ? ImVec2(0, 0)
+                                                             : compact            ? ImVec2(ui::space::M, ui::space::M)
+                                                                                  : ImVec2(Pad + 8, Pad + 4));
             ImGui::Begin("##page", nullptr,
                 ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground |
                     ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus);
@@ -4028,7 +4051,7 @@ namespace launcher_ui
             if (m_testPadWalk || m_testExperimental || m_testProfiles || m_testHero || m_testHdTex || m_testButtons ||
                 m_testSidebar || m_testCopy || m_testLogo || m_testKeys || !m_testGameTabs.empty() || m_testPad ||
                 m_testAchievements || m_testChests || LauncherEnv("ARKEYAN_LAUNCHER_TEST_ONLINE_UI") || m_testRunning ||
-                m_testScreens != 0 || !m_testKit.empty() || !m_testHide.empty())
+                m_testScreens != 0 || !m_testKit.empty() || m_testPhone || !m_testHide.empty())
                 Screenshot(m_testShot.c_str());
             else if (m_testUninstall)
                 Screenshot(UninstallNames[std::min<int>(m_testStep, int(std::size(UninstallNames)) - 1)]);

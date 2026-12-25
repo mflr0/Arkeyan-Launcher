@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <utility>
 
 // resources/collection/catalogue.json, built in by cmake/embed_file.cmake.
 extern const unsigned char g_embeddedCatalogue[];
@@ -342,6 +343,18 @@ namespace collection
             if (game.year == year && game.year > origin->year)
                 return &game;
         return origin;
+    }
+
+    uint32_t Catalogue::BaseColor(const Toy& toy, uint16_t variant) const
+    {
+        static const std::pair<const char*, uint32_t> Bases[] = { { "ssa", 0x3DBE5A }, { "giants", 0xF08A24 },
+            { "swapforce", 0x2F8FE8 }, { "trapteam", 0xE0383E }, { "superchargers", 0x9AA3AE },
+            { "imaginators", 0xE8B923 } };
+        const Game* origin = toy.category <= Category::Mini ? Origin(toy, variant) : nullptr;
+        for (const auto& [id, color] : Bases)
+            if (origin != nullptr && origin->id == id)
+                return color;
+        return 0;
     }
 
     bool Seat::Takes(const Toy& toy) const

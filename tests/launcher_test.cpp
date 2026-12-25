@@ -1597,6 +1597,13 @@ static void StarterPackChecks()
     EXPECT(launcher_ui::CardElementName({ &mixedTop, &mixedBottom }) == "Fire / Water");
     EXPECT(launcher_ui::CardElementName({ &swapper, &washBottom }) == "Water");
     EXPECT(launcher_ui::CardElementName({ &giant, nullptr }) == launcher_ui::ElementName(giant.toy->element));
+    // A dragged card stays under the pointer where it was grabbed, kept inside its picture (#851).
+    {
+        const ImVec2 inside = launcher_ui::GrabOffset(ImVec2(130, 75), ImVec2(100, 50), 80);
+        const ImVec2 below = launcher_ui::GrabOffset(ImVec2(90, 200), ImVec2(100, 50), 80);
+        EXPECT(inside.x == 30 && inside.y == 25);
+        EXPECT(below.x == 0 && below.y == 80);
+    }
     // The sheet's badges, each with its mark and colour: one element badge cut in two for a swapper of two elements, the
     // bottom's movement by its Swap Zone name ("Speed"), Kaos' own mark and name, an item family's mark in its colour, a version's mark.
     {
@@ -2318,6 +2325,26 @@ void EditChecks()
            "Arkeyan Launcher est à jour. 2 mises à jour de jeux disponibles.");
     i18n::SetLanguage("en");
 
+    // The ring round a figure's picture: its base's colour, by the game it came with; none for an item.
+    {
+        const collection::Catalogue& catalogue = collection::Catalogue::Get();
+        const auto& toys = catalogue.Toys();
+        auto first = [&](const char* game, collection::Category category) {
+            auto toy = std::find_if(toys.begin(), toys.end(),
+                [&](const collection::Toy& t) { return t.game == game && t.category == category; });
+            EXPECT(toy != toys.end());
+            return &*toy;
+        };
+        const collection::Toy* spyro = first("ssa", collection::Category::Core);
+        EXPECT(catalogue.BaseColor(*spyro, 0) == 0x3DBE5A);
+        EXPECT(catalogue.BaseColor(*spyro, 0x1801) == 0xF08A24); // a Series 2 repose came with Giants
+        EXPECT(catalogue.BaseColor(*first("swapforce", collection::Category::SwapTop), 0) == 0x2F8FE8);
+        EXPECT(catalogue.BaseColor(*first("trapteam", collection::Category::Mini), 0) == 0xE0383E);
+        EXPECT(catalogue.BaseColor(*first("superchargers", collection::Category::SuperCharger), 0) == 0x9AA3AE);
+        EXPECT(catalogue.BaseColor(*first("imaginators", collection::Category::Sensei), 0) == 0xE8B923);
+        EXPECT(catalogue.BaseColor(*first("ssa", collection::Category::MagicItem), 0) == 0);
+        EXPECT(catalogue.BaseColor(*first("trapteam", collection::Category::Trap), 0) == 0);
+    }
     // A card's level line: the category title first, each piece in the launcher's language.
     {
         const auto& toys = collection::Catalogue::Get().Toys();
@@ -2339,6 +2366,14 @@ void EditChecks()
         made.battleClass = 4; // Ninja
         made.missingSignature = true;
         EXPECT(launcher_ui::LevelLabel(figure, "giants") == "Giant \xC2\xB7 Level 15");
+        // The gold line under it: a Skylander's and a made crystal's; none for a new or unreadable one.
+        figure.stats.gold = 1200;
+        made.stats.gold = 0;
+        EXPECT(launcher_ui::GoldLabel(figure) == "1,200 gold");
+        EXPECT(launcher_ui::GoldLabel(made) == "0 gold");
+        figure.state = figures::AreaState::Blank;
+        EXPECT(launcher_ui::GoldLabel(figure).empty());
+        figure.state = figures::AreaState::Valid;
         i18n::SetLanguage("fr");
         EXPECT(launcher_ui::LevelLabel(figure, "giants") == "G\xC3\xA9"
                                                             "ant \xC2\xB7 Niveau 15");
@@ -3029,6 +3064,37 @@ static void NavChecks(const std::filesystem::path& scratch, const std::string& i
     }
     EXPECT(shots == 14);
     printf("Pad navigation: %d of 14 steps\n", shots);
+}
+
+// A phone's window (App::TestPhoneScript): no sidebar, Home a grid of the games with Settings and Collection under it,
+// reached by touch and by the pad, a Back bar on the other pages; in portrait, in landscape, then the desktop's sidebar
+// again at the usual size. A child process, as NavChecks; no disc; scratch folders only.
+static void PhoneChecks(const std::filesystem::path& scratch)
+{
+    std::filesystem::path root = scratch / "phone";
+    std::filesystem::create_directories(root / "shots");
+    std::filesystem::create_directories(root / "home");
+    std::string command =
+        std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
+        (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() + "' ARKEYAN_LAUNCHER_DATA='" +
+        (root / "launcher").string() + "' ARKEYAN_COLLECTION='" + (root / "collection").string() +
+        "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() + "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() +
+        "' ARKEYAN_LOG='" + (root / "game.log").string() +
+        "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
+        "' ARKEYAN_LAUNCHER_TEST_PHONE=1 '" + LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
+    EXPECT(TestRunShell(command));
+    std::ifstream in(root / "out.txt");
+    std::string line;
+    int shots = 0;
+    while (std::getline(in, line))
+    {
+        if (line.find("FAIL") != std::string::npos)
+            fprintf(stderr, "%s\n", line.c_str());
+        EXPECT(line.find("FAIL") == std::string::npos);
+        shots += line.find("launcher: shot") != std::string::npos;
+    }
+    EXPECT(shots == 12);
+    printf("Phone layout: %d of 12 shots\n", shots);
 }
 
 // Every page, tab and dialog walked with the pad (App::TestPadWalkScript, quick: until every control is reached): no control
@@ -4301,6 +4367,7 @@ static int RunChecks(int argc, char** argv)
         int failures = NavigationChecks() + PadInputChecks();
         PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
         HideChecks(scratch);
+        PhoneChecks(scratch);
         return failures + g_failures == 0 ? 0 : 1;
     }
     if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_MUSIC_ONLY") != nullptr) // only the game music (quick to rerun)
@@ -4420,6 +4487,7 @@ static int RunChecks(int argc, char** argv)
     ChildLimitChecks();
     PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
     HideChecks(scratch);
+    PhoneChecks(scratch);
 #else
     printf(
         "Pad walk: not run on Windows (its child launcher is started through a POSIX shell); macOS and Linux run it\n");

@@ -189,6 +189,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/launcher/ui/test_scripts.cpp
     src/launcher/ui/collection_page.cpp
     src/launcher/ui/profiles_page.cpp
+    src/launcher/ui/phone_home.cpp
     src/launcher/ui/chests_page.cpp
     src/launcher/ui/collection_figure.cpp
     src/launcher/ui/collection_add.cpp

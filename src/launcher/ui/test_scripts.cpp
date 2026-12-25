@@ -1891,6 +1891,11 @@ namespace launcher_ui
             TestHideScript(now);
             return;
         }
+        if (m_testPhone)
+        {
+            TestPhoneScript(now);
+            return;
+        }
         if (m_testSidebar)
         {
             TestSidebarScript(now);

@@ -424,16 +424,22 @@ namespace launcher_ui
             ui::SettingRow(Tr("Resolution scale"), scaleHint.c_str());
             SettingSelect("##scale", video, "resolution_scale", ScaleChoices, 0);
 
-            // FSR 3 (upscaler=fsr3, else off) and its preset, shown while it is on; the game's F3 menu changes both too.
-            ui::SettingRow(
-                Tr("FSR 3"), Tf("AMD upscaling: faster, nearly as sharp ({} in game).", ui::Ctx().gameMenu).c_str());
-            bool fsr = SettingGet(m_config, video, "upscaler", "off") == "fsr3";
-            if (ui::Toggle("##upscaler", &fsr))
-                Set(video, "upscaler", fsr ? "fsr3" : "off");
-            if (fsr)
+            // The upscaler (none, FSR 1, FSR 3) and its preset, shown while one is on; the game's F3 menu changes both too.
+            ui::SettingRow(Tr("Upscaling"),
+                Tf("AMD upscaling: faster, nearly as sharp ({} in game).", ui::Ctx().gameMenu).c_str());
+            SettingSelect("##upscaler", video, "upscaler", UpscalerChoices, 0);
+            const std::string upscaler =
+                UpscalerChoices[size_t(ChoiceIndex(UpscalerChoices, SettingGet(m_config, video, "upscaler"), 0))].value;
+            if (upscaler != "off")
             {
-                ui::SettingRow(Tr("FSR 3 quality"), Tr("Native AA is the sharpest, Ultra Performance the fastest."));
-                SettingSelect("##fsrquality", video, "fsr_quality", FsrQualityChoices, 1); // Quality
+                ui::SettingRow(Tr("FSR quality"),
+                    upscaler == "fsr1" ? Tr("Quality is the sharpest, Ultra Performance the fastest.")
+                                       : Tr("Native AA is the sharpest, Ultra Performance the fastest."));
+                SettingSelect(
+                    "##fsrquality", video, "fsr_quality", FsrQualityChoicesOf(upscaler), FsrQualityDefault(upscaler));
+            }
+            if (upscaler == "fsr3")
+            {
                 // FSR 3 frame generation: needs the upscaler, so shown with it, where the game can run it. Greyed and off until
                 // it renders as it should (0.9.4): the game ignores fsr_frame_generation meanwhile, its F3 row says the same.
                 if (FrameGenerationOffered(m_s->game.id))
@@ -1064,15 +1070,31 @@ namespace launcher_ui
             const char* label = cheat.cheat == cheats::Gold         ? Tr("Infinite gold")
                                 : cheat.cheat == cheats::Invincible ? Tr("Invincible")
                                 : cheat.cheat == cheats::Levels     ? Tr("Every level open")
+                                : cheat.cheat == cheats::Revive     ? Tr("Revive on the portal")
                                                                     : Tr("Every gate open");
             ui::SettingRow(label,
                 cheat.cheat == cheats::Gold ? Tr("Your gold stays full. The gold is kept by your figures.")
-                                            : Tr("Only while it is on. Your save is untouched."),
+                : cheat.cheat == cheats::Revive
+                    ? Tr("A Skylander out of health: take it off the portal and put it back.")
+                    : Tr("Only while it is on. Your save is untouched."),
                 Tr("Cheats"));
             bool value = (on & cheat.cheat) != 0;
             if (ui::Toggle(("##cheat" + std::string(cheat.key)).c_str(), &value))
                 Set(m_s->game.id, "cheats", cheats::Format(value ? on | cheat.cheat : on & ~cheat.cheat));
         }
+        // [<game>] cheat_multiplier: local only, the game turns it off online.
+        if ((offered & cheats::Multiplier) == 0)
+            return;
+        ui::SettingRow(Tr("XP and gold"), Tr("Every gain is multiplied. Your figures keep it. Off in online games."),
+            Tr("Cheats"));
+        int at = 0;
+        const uint32_t factor = cheats::ParseMultiplier(SettingGet(m_config, m_s->game.id, "cheat_multiplier", "1"));
+        for (size_t i = 0; i < std::size(cheats::Multipliers); i++)
+            if (cheats::Multipliers[i] == factor)
+                at = int(i);
+        const std::vector<const char*> labels = { "x1", "x2", "x5", "x10" };
+        if (ui::Segmented("##cheatmultiplier", labels, &at))
+            Set(m_s->game.id, "cheat_multiplier", std::to_string(cheats::Multipliers[size_t(at)]));
     }
 
     // Mods (change how the game plays, give nothing) apart from the cheats (change what the game gives or its rules).
