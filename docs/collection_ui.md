@@ -172,7 +172,8 @@ At the first visit to the page (`CollectionPage::Open`):
   Select's first row "Fits <seat>" (`m_addFits`, `SeatTakes`), chosen; "All types" and the single types below it widen
   it. Every opening resets the type: from a seat "Fits <seat>", from anywhere else All types. Check:
   `ArkeyanLauncherTest`'s `seat-add` review, the screenshot `70-add-for-trap-seat`.
-- **Dragging** (#181, as the game's Toy Box): the figure's picture follows the pointer, a little transparent; the seats
+- **Dragging** (#181, as the game's Toy Box): the figure's picture follows the pointer, a little transparent, at the
+  size of the card or seat it left and held where it was grabbed (#851); the seats
   that would refuse it are greyed out, with the rule of the toast a drop would show (`CollectionPage::Refusal`, shared
   with `PutOn`), and the seat under the pointer is outlined. A tile dragged onto an empty seat moves there; a player onto
   a taken player seat asks "Swap players?" (`CollectionModel::SwapSeats`; in the Toy Box window the game's `swap`); onto

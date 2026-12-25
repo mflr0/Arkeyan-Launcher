@@ -1960,12 +1960,17 @@ namespace launcher_ui
         }
     }
 
-    void CollectionPage::DrawDragged(const Figure& figure)
+    ImVec2 GrabOffset(ImVec2 pointer, ImVec2 picture, float size)
+    {
+        return ImVec2(std::clamp(pointer.x - picture.x, 0.0f, size), std::clamp(pointer.y - picture.y, 0.0f, size));
+    }
+
+    void CollectionPage::DrawDragged(const Figure& figure, float size)
     {
         ImDrawList* draw = ImGui::GetForegroundDrawList();
         const ImVec2 pointer = ImGui::GetMousePos();
         const int first = draw->VtxBuffer.Size;
-        DrawSeatPicture(draw, figure, ImVec2(pointer.x - SeatPicture / 2, pointer.y - SeatPicture / 2), SeatPicture);
+        DrawSeatPicture(draw, figure, ImVec2(pointer.x - m_grab.x, pointer.y - m_grab.y), size);
         FadeVertices(draw, first, DraggedAlpha);
     }
 
@@ -2036,6 +2041,9 @@ namespace launcher_ui
             ImGui::SetNextItemAllowOverlap();
             if (ui::Hit("##seat", ImVec2(end.x - at.x, SeatHeight)))
                 Choose(m_choosing == int(i) ? -1 : int(i));
+            if (ImGui::IsItemActivated())
+                m_grab = GrabOffset(ImGui::GetMousePos(),
+                    ui::SeatLayout(at, end, SeatPad, SeatPicture, SeatHeight).picture, SeatPicture);
             if (m_focusSeat == int(i))
             {
                 ui::FocusLastItem(true);
@@ -2077,7 +2085,7 @@ namespace launcher_ui
                 size_t index = i;
                 ImGui::SetDragDropPayload("SKYSEAT", &index, sizeof(index));
                 if (figure != nullptr)
-                    DrawDragged(*figure);
+                    DrawDragged(*figure, SeatPicture);
                 ImGui::EndDragDropSource();
             }
             const bool menu = ImGui::IsItemClicked(ImGuiMouseButton_Right) && occupied;
@@ -2540,6 +2548,8 @@ namespace launcher_ui
         ImGui::PushID(figure.path.c_str());
         ImGui::SetNextItemAllowOverlap(); // the star over its corner takes its own clicks
         const bool pressed = ui::Hit("##figure", ImVec2(width, height));
+        if (ImGui::IsItemActivated())
+            m_grab = GrabOffset(ImGui::GetMousePos(), ImVec2(at.x + ui::space::S, at.y + ui::space::S), art);
         if (m_focusCard || m_focusPath == figure.path)
         {
             ui::FocusLastItem(true);
@@ -2558,7 +2568,7 @@ namespace launcher_ui
         if (!m_selecting && ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceNoPreviewTooltip))
         {
             ImGui::SetDragDropPayload("SKYFIG", figure.path.c_str(), figure.path.size() + 1);
-            DrawDragged(figure);
+            DrawDragged(figure, art);
             ImGui::EndDragDropSource();
         }
         // Custom sort: a card dropped on this one goes just before it; the gaps count too, so a near miss is not "last".
