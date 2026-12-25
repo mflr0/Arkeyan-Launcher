@@ -226,7 +226,7 @@ namespace launcher_ui
         config["launcher"]["game_music"] = "1";
     }
 
-    const ArtTexture* App::CachedArt(const char* game, LauncherAssets::Role role, int maxWidth)
+    const ArtTexture* App::CachedArt(const char* game, LauncherAssets::Role role, int maxWidth, bool editions)
     {
         std::string key = fmt::format("{} {} {}", game, int(role), maxWidth);
         auto [found, added] = m_cachedArt.try_emplace(key);
@@ -244,6 +244,11 @@ namespace launcher_ui
                                                             maxWidth] { return DecodeArt(path, crop, maxWidth); });
             }
         }
+        const GameInfo* info = editions && !found->second && !found->second.pending ? FindGame(game) : nullptr;
+        if (info != nullptr)
+            for (const GameInfo* other : Editions(*info, m_config))
+                if (const ArtTexture* art = other != info ? CachedArt(other->id, role, maxWidth, false) : nullptr)
+                    return art;
         return found->second ? &found->second : nullptr;
     }
 

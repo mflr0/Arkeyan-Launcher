@@ -1498,6 +1498,22 @@ namespace launcher_ui
                 if (m_testStep == 5)
                     m_testShot = m_testExperimentalGame + "-05-other-edition";
                 break;
+            case 6: // every edition shows the pictures of the one whose disc was read
+                for (const auto role : { LauncherAssets::Role::HeroBackground, LauncherAssets::Role::Logo })
+                {
+                    size_t shown = 0;
+                    const std::vector<const GameInfo*> editions = Editions(*game, m_config);
+                    for (const GameInfo* each : editions)
+                        shown +=
+                            CachedArt(each->id, role, role == LauncherAssets::Role::Logo ? 0 : BackdropArtW) != nullptr;
+                    if (shown != (m_testDrop.empty() ? shown : editions.size()))
+                    {
+                        fprintf(
+                            stderr, "FAIL editions: %zu of %zu show picture %d\n", shown, editions.size(), int(role));
+                        m_testFailures++;
+                    }
+                }
+                break;
             default: m_running = false; return;
             }
             m_testAt = now + settle;

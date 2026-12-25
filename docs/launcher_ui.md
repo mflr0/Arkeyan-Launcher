@@ -1597,7 +1597,8 @@ logo and background come from the player's file. See [install.md](install.md#bat
 SuperChargers is **one entry** (sidebar, Home, LB / RB) for its two editions, Xbox 360 and Wii U (`GameInfo::editionOf`).
 **Edition**, beside Controller on its page, switches between them; hidden while the game runs, like Controller. The page,
 the settings, the build, the saves and the Toy Box are the shown edition's. The other edition's disc or folder, dropped or
-chosen on the page, switches by itself (`PollSlots`). The collection's lists of games name the shown edition only.
+chosen on the page, switches by itself (`PollSlots`). An edition whose own files were never read shows the other's backdrop and logo
+(`App::CachedArt`). The collection's lists of games name the shown edition only.
 What the Wii U edition needs is called a **file**, as a phone game's (`SourceText`): a `.wua`, or the game's folder. Choosing it, or
 its update, first asks which of the two (`DrawSourceAsk`), beside the `.iso` when no edition was given yet.
 Its Play page shows the version under the pickers ("Version 1.0", "Version 1.0 with update 97") with **Add the update

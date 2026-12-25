@@ -855,8 +855,9 @@ namespace launcher_ui
         // The game page's logo inside `size` at `at`, falling in on arrival (LogoDrop), with its shadow.
         void DrawHeroLogo(ImDrawList* draw, const ArtTexture& logo, ImVec2 at, ImVec2 size);
         // A game's cached picture (its logo, cropped; its background), at most `maxWidth` pixels wide, loaded once; nullptr
-        // before the game's disc was ever read. The sidebar and Home use them for games not yet shown too.
-        const ArtTexture* CachedArt(const char* game, LauncherAssets::Role role, int maxWidth);
+        // before the game's disc was ever read. The sidebar and Home use them for games not yet shown too. `editions`: an
+        // edition whose own was never read shows another edition's.
+        const ArtTexture* CachedArt(const char* game, LauncherAssets::Role role, int maxWidth, bool editions = true);
         void ForgetCachedArt(const char* game); // its disc was read again
         // Once a frame, before drawing: the pictures m_pictures finished, made textures within a small time budget (every
         // one, at once and without a fade, for the screenshot test: FinishPictures).
