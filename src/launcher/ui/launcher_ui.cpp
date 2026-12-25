@@ -2286,10 +2286,10 @@ namespace launcher_ui
             ui::InkEdge(draw, min, max, ui::radius::Control);
         const float letterSize = std::round(side / 3);
         ImGui::PushFont(ui::Ctx().fonts.title, letterSize);
-        // The first letters of its words, two at most (SA, G, SF, SR); one word: its capitals (SC).
+        // The first letters of its words, two at most (SA, G, SF, SR, SW); one word: its capitals (SC).
         char letters[3] = {};
         for (const char* c = entry.name; *c != 0 && letters[1] == 0; c++)
-            if (c == entry.name || c[-1] == ' ')
+            if (*c != '(' && (c == entry.name || c[-1] == ' ' || c[-1] == '('))
                 letters[letters[0] == 0 ? 0 : 1] = *c;
         if (letters[1] == 0 && std::strchr(entry.name, ' ') == nullptr)
             for (const char* c = entry.name + 1; *c != 0 && letters[1] == 0; c++)
