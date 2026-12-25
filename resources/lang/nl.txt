@@ -1122,6 +1122,9 @@ never played in a game	nog in geen spel gespeeld
 Recent	Recent
 Level	Niveau
 Favorites	Favorieten
+Move	Verplaatsen
+Put it here	Hier neerzetten
+Choose its new place	Kies de nieuwe plek
 New	Nieuw
 Item	Item
 P{}	S{}

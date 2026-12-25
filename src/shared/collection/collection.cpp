@@ -1,6 +1,7 @@
 #include "collection.h"
 #include "datadir.h"
 #include "json.h"
+#include "search.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <atomic>
@@ -686,6 +687,7 @@ namespace collection
             VariantKind kind = ParseVariantKind(entry["edition_kind"].AsString());
             figure.editionKind = figure.edition.empty() || kind == VariantKind::Count ? VariantKind::Base : kind;
             figure.favourite = entry["favourite"].AsBool();
+            figure.order = int(entry["order"].AsInt());
             figure.lastGame = entry["last_game"].AsString();
             figure.lastUsed = entry["last_used"].AsString();
             figure.origin = entry["origin"].AsString();
@@ -1388,6 +1390,37 @@ namespace collection
                 entry.Set("favourite", true);
             else
                 entry.Erase("favourite");
+        });
+    }
+
+    bool MoveBefore(const std::string& file, const std::string& before, const std::string& game)
+    {
+        std::vector<Figure> list = List();
+        std::vector<size_t> cards;
+        for (const Section& section : Shelf(list, Sort::Custom, game))
+            cards.insert(cards.end(), section.items.begin(), section.items.end());
+        auto cardOf = [&](const std::string& name) {
+            return std::find_if(cards.begin(), cards.end(),
+                [&](size_t i) { return list[i].file == name || (!name.empty() && list[i].partner == name); });
+        };
+        auto moved = cardOf(file);
+        if (moved == cards.end())
+            return false;
+        if (!before.empty() && cardOf(before) == moved)
+            return true;
+        const size_t card = *moved;
+        cards.erase(moved);
+        cards.insert(before.empty() ? cards.end() : cardOf(before), card);
+        return UpdateIndex([&](Json& index) {
+            Json entries = index["figures"].IsObject() ? index["figures"] : Json::Object();
+            for (size_t place = 0; place < cards.size(); place++)
+            {
+                const std::string& name = list[cards[place]].file;
+                Json entry = entries[name].IsObject() ? entries[name] : Json::Object();
+                entry.Set("order", int(place + 1));
+                entries.Set(name, std::move(entry));
+            }
+            index.Set("figures", std::move(entries));
         });
     }
 

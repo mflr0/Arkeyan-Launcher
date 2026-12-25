@@ -1122,6 +1122,9 @@ never played in a game	mai giocato in un gioco
 Recent	Recenti
 Level	Livello
 Favorites	Preferiti
+Move	Sposta
+Put it here	Mettila qui
+Choose its new place	Scegli il nuovo posto
 New	Nuovo
 Item	Oggetto
 P{}	G{}

@@ -1122,6 +1122,9 @@ never played in a game	aldrig spillet i et spil
 Recent	Seneste
 Level	Niveau
 Favorites	Favoritter
+Move	Flyt
+Put it here	Læg den her
+Choose its new place	Vælg dens nye plads
 New	Ny
 Item	Genstand
 P{}	S{}

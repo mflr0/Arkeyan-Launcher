@@ -1123,6 +1123,9 @@ never played in a game	aldri spilt i et spill
 Recent	Nylig
 Level	Nivå
 Favorites	Favoritter
+Move	Flytt
+Put it here	Legg den her
+Choose its new place	Velg den nye plassen
 New	Ny
 Item	Ting
 P{}	S{}

@@ -1122,6 +1122,9 @@ never played in a game	nunca jogado num jogo
 Recent	Recentes
 Level	Nível
 Favorites	Favoritos
+Move	Mover
+Put it here	Colocar aqui
+Choose its new place	Escolhe o novo lugar
 New	Novo
 Item	Item
 P{}	J{}

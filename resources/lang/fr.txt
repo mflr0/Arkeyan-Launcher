@@ -1151,6 +1151,9 @@ Making the HD textures	Création des textures HD
 Recent	Récents
 Level	Niveau
 Favorites	Favoris
+Move	Déplacer
+Put it here	La poser ici
+Choose its new place	Choisir sa nouvelle place
 New	Nouveau
 Item	Objet
 P{}	J{}

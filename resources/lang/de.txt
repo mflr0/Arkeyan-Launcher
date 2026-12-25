@@ -1120,6 +1120,9 @@ never played in a game	noch in keinem Spiel gespielt
 Recent	Zuletzt
 Level	Stufe
 Favorites	Favoriten
+Move	Verschieben
+Put it here	Hier ablegen
+Choose its new place	Neuen Platz wählen
 New	Neu
 Item	Item
 P{}	S{}

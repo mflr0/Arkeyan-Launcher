@@ -231,6 +231,8 @@ namespace launcher_ui
         void DrawFilters(int active);
         void LoadSort();
         void ChangeSort(collection::Sort sort); // the player's choice: saved, the shelf back to its top
+        // Custom sort: puts the card of `path` just before the card of `before` (empty: last), once the shelf is drawn.
+        void MoveCard(const std::string& path, const std::string& before);
         void DrawTags();
         void ClearFilters();
         int FoundCount() const;
@@ -454,6 +456,9 @@ namespace launcher_ui
         int m_swapFrom = -1, m_swapTo = -1; // the players "Swap players?" asks about; -1: no question
         std::string m_selected; // the card with the focus
         std::string m_toggleFavourite; // the card whose star was clicked this frame (HandleShortcuts applies it)
+        std::string m_moveCard, m_moveBefore; // Custom sort: a card to put before another ("": last), the same way
+        std::string m_moving; // the card More > Move carries (pad, keyboard); empty: none
+        std::string m_focusPath; // focus this card next frame (after a move)
         std::string m_hovered; // the card under the mouse or the focus (X: its sheet)
         bool m_selecting = false;
         std::set<std::string> m_picked;

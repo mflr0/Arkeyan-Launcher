@@ -1123,6 +1123,9 @@ never played in a game	ei vielä pelattu missään pelissä
 Recent	Viimeisimmät
 Level	Taso
 Favorites	Suosikit
+Move	Siirrä
+Put it here	Pudota tähän
+Choose its new place	Valitse uusi paikka
 New	Uusi
 Item	Esine
 P{}	P{}
