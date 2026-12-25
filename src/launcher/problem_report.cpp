@@ -24,11 +24,11 @@ namespace
         return out;
     }
 
+    const std::string Issues = "https://github.com/mflr0/Arkeyan-Launcher/issues/";
+
     void OpenIssue(const std::string& title, const std::string& body)
     {
-        SDL_OpenURL(("https://github.com/mflr0/Arkeyan-Launcher/issues/new?title=" + UrlEncode(title) +
-                     "&body=" + UrlEncode(body))
-                .c_str());
+        SDL_OpenURL((Issues + "new?title=" + UrlEncode(title) + "&body=" + UrlEncode(body)).c_str());
     }
 
     // The folder in the file manager: a file URL on macOS and Linux, the path itself on Windows (ShellExecute).
@@ -83,10 +83,10 @@ launcher_report::Sources CurrentReportSources(
     return sources;
 }
 
-SavedReport SaveProblemReportText(const std::string& text, bool show)
+SavedReport SaveProblemReportText(const std::string& text, bool show, const std::string& name)
 {
     SavedReport saved;
-    saved.file = launcher_report::SaveToFirstFolder(text, launcher_report::FileName(),
+    saved.file = launcher_report::SaveToFirstFolder(text, name.empty() ? launcher_report::FileName() : name,
         ManagedByRecompLauncher() ? std::vector<std::filesystem::path>{ GameLogFolder() }
                                   : std::vector<std::filesystem::path>{ DesktopFolder(), GameLogFolder() });
     if (saved.file.empty())
@@ -140,6 +140,14 @@ void ReportGameStopped(const GameInfo& game, int exitCode, const std::string& co
                                            : "The report file is " + saved.file.filename().string() +
                                                  " (on my Desktop or in the logs folder); I attach it here:\n\n");
     OpenIssue(title, body);
+}
+
+std::string EditionIssueUrl(const GameInfo& game, const std::string& summary)
+{
+    // The ids of the form's fields (.github/ISSUE_TEMPLATE/new_disc_edition.yml); SDL names the systems as it does.
+    return Issues +
+           "new?template=new_disc_edition.yml&title=" + UrlEncode(std::string("New disc edition: ") + game.name) +
+           "&system=" + UrlEncode(SDL_GetPlatform()) + "&details=" + UrlEncode(summary);
 }
 
 void OpenProblemIssue(const GameInfo& game, const std::string& reportFile)

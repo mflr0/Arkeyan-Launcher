@@ -12,7 +12,6 @@ Android didn't install the update	O Android não instalou a atualização
 Android didn't install the update: {}	O Android não instalou a atualização: {}
 Android couldn't install the game: {}	O Android não conseguiu instalar o jogo: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nPermite o acesso em Definições do Sistema > Privacidade e Segurança > Ficheiros e Pastas.
-\n- {} (media ID {:08X}, version {})	\n- {} (ID de média {:08X}, versão {})
  (replaces {})	 (substitui {})
  · {} already there	 · {} já existem
  · {} are toys you already have	 · {} são brinquedos que já tens
@@ -389,15 +388,14 @@ Linux needs the portal's udev rule: see the README.	O Linux precisa da regra ude
 Another program is using the portal: {}.	Outro programa está a usar o portal: {}.
 This device has no portal interface.	Este dispositivo não tem interface de portal.
 Test result copied	Resultado do teste copiado
-Copy disc details	Copiar dados do disco
-Disc details copied	Dados do disco copiados
-Find my edition	Encontrar a minha edição
-Finding your edition…	A procurar a tua edição…
-Edition report copied	Relatório da edição copiado
-Couldn't find the edition: {}	Edição não encontrada: {}
-These game tools can't find editions: update them	Estas ferramentas não encontram edições: atualiza-as
+This disc version of {} isn't supported yet.	Esta versão do disco de {} ainda não é suportada.
+Not supported yet	Não suportada
+Languages of your disc: {}	Idiomas do teu disco: {}
+Reading your disc… {}	A ler o disco… {}
+Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game file is sent.	Peça-a no GitHub: o launcher lê o disco e prepara o ficheiro a anexar. Nenhum ficheiro do jogo é enviado.
+Drop the file {} into the GitHub form. Its folder is open.	Largue o ficheiro {} no formulário do GitHub. A pasta dele está aberta.
+Ask for this version	Pedir esta versão
 Comparing the game code with the supported releases	A comparar o código do jogo com as versões suportadas
-Couldn't download the game tools	Não foi possível transferir as ferramentas do jogo
 Frame rate limit	Limite de imagens por segundo
 Frees {}. Saves and settings are kept.	Liberta {}. As gravações e as definições são mantidas.
 Fullscreen	Ecrã inteiro
@@ -901,7 +899,6 @@ This computer has no Desktop folder.	Este computador não tem pasta do Ambiente 
 This copy holds your game. It is for your personal use only: do not share it.	Esta cópia contém o teu jogo. É só para uso pessoal: não a partilhes.
 This disc image is {}, not {}.	Esta imagem de disco é {}, não {}.
 This game has no folder.	Este jogo não tem pasta.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Isto é {}, mas esta versão do disco ainda não é suportada (ID de média {:08X}, versão {}).\n\nSuportadas:{}
 This key is used by another action	Esta tecla é usada por outra ação
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Parece o disco {} de {}, mas está danificado ou modificado. Copia o disco outra vez.
 This version of the game doesn't have the portal test yet. Update the game.	Esta versão do jogo ainda não tem o teste do portal. Atualiza o jogo.
@@ -944,7 +941,6 @@ Uninstall	Desinstalar
 Uninstall everything	Desinstalar tudo
 Uninstall everything...	Desinstalar tudo...
 Unknown	Desconhecido
-Unknown release	Versão desconhecida
 Unknown toy {}	Brinquedo desconhecido {}
 Unknown toy {} (variant {:04X})	Brinquedo desconhecido {} (variante {:04X})
 Unknown toys	Desconhecidos

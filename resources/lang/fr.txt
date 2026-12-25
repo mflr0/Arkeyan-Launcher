@@ -46,7 +46,6 @@ Oct	oct.
 Nov	nov.
 Dec	déc.
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nAutorisez l'accès dans Réglages Système > Confidentialité et sécurité > Fichiers et dossiers.
-\n- {} (media ID {:08X}, version {})	\n- {} (ID du média {:08X}, version {})
 Can't read the disc image ({}).{}	Impossible de lire l'image disque ({}).{}
 Test	Tester
 The copy failed	La copie a échoué
@@ -169,15 +168,14 @@ Linux needs the portal's udev rule: see the README.	Linux a besoin de la règle 
 Another program is using the portal: {}.	Un autre programme utilise le portail : {}.
 This device has no portal interface.	Cet appareil n'a pas d'interface de portail.
 Test result copied	Résultat du test copié
-Copy disc details	Copier les infos du disque
-Disc details copied	Infos du disque copiées
-Find my edition	Trouver mon édition
-Finding your edition…	Recherche de votre édition…
-Edition report copied	Rapport d'édition copié
-Couldn't find the edition: {}	Édition introuvable : {}
-These game tools can't find editions: update them	Ces outils de jeu ne trouvent pas les éditions : mettez-les à jour
+This disc version of {} isn't supported yet.	Cette version du disque de {} n'est pas encore prise en charge.
+Not supported yet	Pas compatible
+Languages of your disc: {}	Langues de votre disque : {}
+Reading your disc… {}	Lecture de votre disque… {}
+Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game file is sent.	Demandez-la sur GitHub : le launcher lit votre disque et prépare le fichier à joindre. Aucun fichier du jeu n'est envoyé.
+Drop the file {} into the GitHub form. Its folder is open.	Déposez le fichier {} dans le formulaire GitHub. Son dossier est ouvert.
+Ask for this version	Demander cette version
 Comparing the game code with the supported releases	Comparaison du code du jeu avec les versions prises en charge
-Couldn't download the game tools	Impossible de télécharger les outils de jeu
 Frame rate limit	Limite d'images par seconde
 Fullscreen	Plein écran
 Window size	Taille de la fenêtre
@@ -426,7 +424,6 @@ The disc image is damaged. Copy the disc again.	L'image disque est endommagée. 
 The disc image is incomplete. Copy the disc again.	L'image disque est incomplète. Copiez à nouveau le disque.
 This disc image is {}, not {}.	Cette image disque est celle de {}, pas de {}.
 This game has no folder.	Ce jeu n'a pas de dossier.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	C'est {}, mais cette version du disque n'est pas encore prise en charge (ID du média {:08X}, version {}).\n\nPrises en charge :{}
 This key is used by another action	Cette touche est déjà utilisée par une autre action
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	On dirait le disque {} de {}, mais il est endommagé ou modifié. Copiez à nouveau le disque.
 This version of the game doesn't have the portal test yet. Update the game.	Cette version du jeu n'a pas encore le test du portail. Mettez le jeu à jour.
@@ -437,7 +434,6 @@ UPDATING...	MISE À JOUR...
 USB (Xbox) portals	Portails USB (Xbox)
 Uninstall	Désinstaller
 Remove game	Retirer le jeu
-Unknown release	Version inconnue
 Update available	Mise à jour disponible
 Update available: {}	Mise à jour disponible : {}
 Update failed	Échec de la mise à jour

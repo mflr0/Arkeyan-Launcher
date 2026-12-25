@@ -13,7 +13,6 @@ Android didn't install the update	Android ei asentanut päivitystä
 Android didn't install the update: {}	Android ei asentanut päivitystä: {}
 Android couldn't install the game: {}	Android ei voinut asentaa peliä: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nSalli pääsy kohdassa Järjestelmäasetukset > Tietosuoja ja turvallisuus > Tiedostot ja kansiot.
-\n- {} (media ID {:08X}, version {})	\n- {} (media ID {:08X}, versio {})
  (replaces {})	 (korvaa: {})
  · {} already there	 · jo olemassa: {}
  · {} are toys you already have	 · jo omistamiasi leluja: {}
@@ -390,15 +389,14 @@ Linux needs the portal's udev rule: see the README.	Linux tarvitsee portaalin ud
 Another program is using the portal: {}.	Toinen ohjelma käyttää portaalia: {}.
 This device has no portal interface.	Tässä laitteessa ei ole portaalin liitäntää.
 Test result copied	Testin tulos kopioitu
-Copy disc details	Kopioi levyn tiedot
-Disc details copied	Levyn tiedot kopioitu
-Find my edition	Etsi versioni
-Finding your edition…	Etsitään versiotasi…
-Edition report copied	Versioraportti kopioitu
-Couldn't find the edition: {}	Versiota ei löytynyt: {}
-These game tools can't find editions: update them	Nämä pelityökalut eivät löydä versioita: päivitä ne
+This disc version of {} isn't supported yet.	Tätä pelin {} levyversiota ei vielä tueta.
+Not supported yet	Ei vielä tuettu
+Languages of your disc: {}	Levysi kielet: {}
+Reading your disc… {}	Luetaan levyä… {}
+Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game file is sent.	Pyydä sitä GitHubissa: käynnistin lukee levyn ja tekee liitettävän tiedoston. Pelitiedostoja ei lähetetä.
+Drop the file {} into the GitHub form. Its folder is open.	Pudota tiedosto {} GitHub-lomakkeeseen. Sen kansio on auki.
+Ask for this version	Pyydä tätä versiota
 Comparing the game code with the supported releases	Verrataan pelin koodia tuettuihin julkaisuihin
-Couldn't download the game tools	Pelityökalujen lataus epäonnistui
 Frame rate limit	Kuvataajuuden raja
 Frees {}. Saves and settings are kept.	Vapauttaa {}. Tallennukset ja asetukset säilyvät.
 Fullscreen	Koko näyttö
@@ -902,7 +900,6 @@ This computer has no Desktop folder.	Tällä tietokoneella ei ole työpöytäkan
 This copy holds your game. It is for your personal use only: do not share it.	Tämä kopio sisältää pelisi. Se on vain henkilökohtaiseen käyttöön: älä jaa sitä.
 This disc image is {}, not {}.	Tämä levykuva on {}, ei {}.
 This game has no folder.	Tällä pelillä ei ole kansiota.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Tämä on {}, mutta tätä levyversiota ei vielä tueta (media ID {:08X}, versio {}).\n\nTuetut:{}
 This key is used by another action	Toinen toiminto käyttää tätä näppäintä
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Tämä näyttää {}-levyltä (peli: {}), mutta se on vioittunut tai muokattu. Kopioi levy uudelleen.
 This version of the game doesn't have the portal test yet. Update the game.	Pelin tässä versiossa ei ole vielä portaalitestiä. Päivitä peli.
@@ -945,7 +942,6 @@ Uninstall	Poista asennus
 Uninstall everything	Poista kaikki
 Uninstall everything...	Poista kaikki...
 Unknown	Tuntematon
-Unknown release	Tuntematon julkaisu
 Unknown toy {}	Tuntematon lelu {}
 Unknown toy {} (variant {:04X})	Tuntematon lelu {} (variantti {:04X})
 Unknown toys	Tuntemattomat lelut

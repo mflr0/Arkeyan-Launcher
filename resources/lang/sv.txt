@@ -13,7 +13,6 @@ Android didn't install the update	Android installerade inte uppdateringen
 Android didn't install the update: {}	Android installerade inte uppdateringen: {}
 Android couldn't install the game: {}	Android kunde inte installera spelet: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nTillåt åtkomst i Systeminställningar > Integritet och säkerhet > Filer och mappar.
-\n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, version {})
  (replaces {})	 (ersätter {})
  · {} already there	 · {} finns redan
  · {} are toys you already have	 · {} är figurer du redan har
@@ -390,15 +389,14 @@ Linux needs the portal's udev rule: see the README.	Linux behöver portalens ude
 Another program is using the portal: {}.	Ett annat program använder portalen: {}.
 This device has no portal interface.	Den här enheten har inget portalgränssnitt.
 Test result copied	Testresultatet kopierat
-Copy disc details	Kopiera skivinfo
-Disc details copied	Skivinfo kopierad
-Find my edition	Hitta min utgåva
-Finding your edition…	Letar efter din utgåva…
-Edition report copied	Utgåverapport kopierad
-Couldn't find the edition: {}	Utgåvan hittades inte: {}
-These game tools can't find editions: update them	De här spelverktygen hittar inga utgåvor: uppdatera dem
+This disc version of {} isn't supported yet.	Den här skivversionen av {} stöds inte ännu.
+Not supported yet	Stöds inte ännu
+Languages of your disc: {}	Språk på din skiva: {}
+Reading your disc… {}	Läser din skiva… {}
+Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game file is sent.	Be om den på GitHub: launchern läser skivan och gör filen som ska bifogas. Ingen spelfil skickas.
+Drop the file {} into the GitHub form. Its folder is open.	Släpp filen {} i GitHub-formuläret. Dess mapp är öppen.
+Ask for this version	Be om den här versionen
 Comparing the game code with the supported releases	Jämför spelkoden med de stödda utgåvorna
-Couldn't download the game tools	Kunde inte ladda ner spelverktygen
 Frame rate limit	Bildfrekvensgräns
 Frees {}. Saves and settings are kept.	Frigör {}. Sparfiler och inställningar behålls.
 Fullscreen	Helskärm
@@ -902,7 +900,6 @@ This computer has no Desktop folder.	Den här datorn har ingen skrivbordsmapp.
 This copy holds your game. It is for your personal use only: do not share it.	Den här kopian innehåller ditt spel. Den är endast för personligt bruk: dela den inte.
 This disc image is {}, not {}.	Den här skivavbilden är {}, inte {}.
 This game has no folder.	Det här spelet har ingen mapp.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Det här är {}, men den här skivversionen stöds inte ännu (media-ID {:08X}, version {}).\n\nStöds:{}
 This key is used by another action	Tangenten används av en annan åtgärd
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Det här ser ut som {}-skivan för {}, men den är skadad eller ändrad. Kopiera skivan igen.
 This version of the game doesn't have the portal test yet. Update the game.	Den här versionen av spelet har inte portaltestet ännu. Uppdatera spelet.
@@ -945,7 +942,6 @@ Uninstall	Avinstallera
 Uninstall everything	Avinstallera allt
 Uninstall everything...	Avinstallera allt...
 Unknown	Okänd
-Unknown release	Okänd utgåva
 Unknown toy {}	Okänd figur {}
 Unknown toy {} (variant {:04X})	Okänd figur {} (variant {:04X})
 Unknown toys	Okända figurer

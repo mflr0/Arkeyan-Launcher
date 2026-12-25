@@ -12,7 +12,6 @@ Android didn't install the update	Android heeft de update niet geïnstalleerd
 Android didn't install the update: {}	Android heeft de update niet geïnstalleerd: {}
 Android couldn't install the game: {}	Android kon het spel niet installeren: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nGeef toegang in Systeeminstellingen > Privacy en beveiliging > Bestanden en mappen.
-\n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, versie {})
  (replaces {})	 (vervangt {})
  · {} already there	 · {} al aanwezig
  · {} are toys you already have	 · {} zijn poppetjes die je al hebt
@@ -389,15 +388,14 @@ Linux needs the portal's udev rule: see the README.	Linux heeft de udev-regel va
 Another program is using the portal: {}.	Een ander programma gebruikt de portal: {}.
 This device has no portal interface.	Dit apparaat heeft geen portal-interface.
 Test result copied	Testresultaat gekopieerd
-Copy disc details	Schijfgegevens kopiëren
-Disc details copied	Schijfgegevens gekopieerd
-Find my edition	Mijn editie zoeken
-Finding your edition…	Je editie zoeken…
-Edition report copied	Editierapport gekopieerd
-Couldn't find the edition: {}	Editie niet gevonden: {}
-These game tools can't find editions: update them	Deze speltools vinden geen edities: werk ze bij
+This disc version of {} isn't supported yet.	Deze schijfversie van {} wordt nog niet ondersteund.
+Not supported yet	Niet ondersteund
+Languages of your disc: {}	Talen van je schijf: {}
+Reading your disc… {}	Je disc wordt gelezen… {}
+Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game file is sent.	Vraag ernaar op GitHub: de launcher leest je disc en maakt het bestand om bij te voegen. Er wordt geen spelbestand verstuurd.
+Drop the file {} into the GitHub form. Its folder is open.	Sleep het bestand {} naar het GitHub-formulier. De map ervan is geopend.
+Ask for this version	Deze versie aanvragen
 Comparing the game code with the supported releases	Spelcode vergelijken met de ondersteunde releases
-Couldn't download the game tools	Kan de speltools niet downloaden
 Frame rate limit	Framerate-limiet
 Frees {}. Saves and settings are kept.	Maakt {} vrij. Savegames en instellingen blijven bewaard.
 Fullscreen	Volledig scherm
@@ -901,7 +899,6 @@ This computer has no Desktop folder.	Deze computer heeft geen map Bureaublad.
 This copy holds your game. It is for your personal use only: do not share it.	Deze kopie bevat je spel. Alleen voor persoonlijk gebruik: deel hem niet.
 This disc image is {}, not {}.	Dit schijfimage is {}, niet {}.
 This game has no folder.	Dit spel heeft geen map.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Dit is {}, maar deze schijfversie wordt nog niet ondersteund (media-ID {:08X}, versie {}).\n\nOndersteund:{}
 This key is used by another action	Deze toets wordt door een andere actie gebruikt
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Dit lijkt de {}-schijf van {}, maar hij is beschadigd of aangepast. Kopieer de schijf opnieuw.
 This version of the game doesn't have the portal test yet. Update the game.	Deze versie van het spel heeft de portaltest nog niet. Werk het spel bij.
@@ -944,7 +941,6 @@ Uninstall	Deïnstalleren
 Uninstall everything	Alles deïnstalleren
 Uninstall everything...	Alles deïnstalleren...
 Unknown	Onbekend
-Unknown release	Onbekende release
 Unknown toy {}	Onbekend poppetje {}
 Unknown toy {} (variant {:04X})	Onbekend poppetje {} (variant {:04X})
 Unknown toys	Onbekende poppetjes

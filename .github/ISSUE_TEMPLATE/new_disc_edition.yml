@@ -6,21 +6,27 @@ body:
   - type: markdown
     attributes:
       value: |
-        On the game's page, under the message about your disc, click **Find my edition** and paste the report below
-        (it is copied for you). It holds the game, its title and media IDs, its version, region and languages, the size
-        and SHA-256 of `default.xex` and of its game code, whether that code is a supported edition's, and the addresses
-        of the game the tools found in it. Nothing from the game itself. If Find my edition can't run, or for
-        SuperChargers Racing, click **Copy disc details** instead and paste those.
+        On the game's page, under the message about your disc, click **Ask for this version** (**Find my edition** before
+        0.10.2): the launcher reads your disc, fills in the report below and makes a text file. **Drop that file under
+        the report**: it lets us support your disc without having it. It holds sizes, addresses and hashes, nothing from
+        the game itself.
 
         **Never attach the disc image (ISO) or any file from the game.**
   - type: textarea
     id: details
     attributes:
       label: Edition report
-      description: Paste what "Find my edition" (or "Copy disc details") copied.
+      description: Filled in by "Ask for this version"; if it is empty, paste here what the button copied.
       render: text
     validations:
       required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: The launcher's file
+      description: Drop ArkeyanLauncher-disc-version-….txt here. The launcher opened its folder.
+    validations:
+      required: false
   - type: input
     id: disc
     attributes:

@@ -10,7 +10,6 @@ Android didn't install the update	Android hat das Update nicht installiert
 Android didn't install the update: {}	Android hat das Update nicht installiert: {}
 Android couldn't install the game: {}	Android konnte das Spiel nicht installieren: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nErlaube den Zugriff unter Systemeinstellungen > Datenschutz & Sicherheit > Dateien und Ordner.
-\n- {} (media ID {:08X}, version {})	\n- {} (Media-ID {:08X}, Version {})
  (replaces {})	 (ersetzt {})
  · {} already there	 · {} schon da
  · {} are toys you already have	 · {} sind Figuren, die du schon hast
@@ -387,15 +386,14 @@ Linux needs the portal's udev rule: see the README.	Linux braucht die udev-Regel
 Another program is using the portal: {}.	Ein anderes Programm nutzt das Portal: {}.
 This device has no portal interface.	Dieses Gerät hat keine Portal-Schnittstelle.
 Test result copied	Testergebnis kopiert
-Copy disc details	Disc-Details kopieren
-Disc details copied	Disc-Details kopiert
-Find my edition	Meine Edition finden
-Finding your edition…	Edition wird gesucht…
-Edition report copied	Editionsbericht kopiert
-Couldn't find the edition: {}	Edition nicht gefunden: {}
-These game tools can't find editions: update them	Diese Spielwerkzeuge finden keine Editionen: aktualisiere sie
+This disc version of {} isn't supported yet.	Diese Disc-Version von {} wird noch nicht unterstützt.
+Not supported yet	Nicht unterstützt
+Languages of your disc: {}	Sprachen deiner Disc: {}
+Reading your disc… {}	Disc wird gelesen… {}
+Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game file is sent.	Auf GitHub anfragen: Der Launcher liest deine Disc und erstellt die Datei zum Anhängen. Es wird keine Spieldatei gesendet.
+Drop the file {} into the GitHub form. Its folder is open.	Lege die Datei {} in das GitHub-Formular. Ihr Ordner ist geöffnet.
+Ask for this version	Diese Version anfragen
 Comparing the game code with the supported releases	Spielcode wird mit den unterstützten Releases verglichen
-Couldn't download the game tools	Spielwerkzeuge konnten nicht geladen werden
 Frame rate limit	Bildratenlimit
 Frees {}. Saves and settings are kept.	Gibt {} frei. Spielstände und Einstellungen bleiben.
 Fullscreen	Vollbild
@@ -899,7 +897,6 @@ This computer has no Desktop folder.	Dieser Computer hat keinen Desktop-Ordner.
 This copy holds your game. It is for your personal use only: do not share it.	Diese Kopie enthält dein Spiel. Sie ist nur für den persönlichen Gebrauch: Gib sie nicht weiter.
 This disc image is {}, not {}.	Dieses Disc-Abbild ist {}, nicht {}.
 This game has no folder.	Dieses Spiel hat keinen Ordner.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Das ist {}, aber diese Disc-Version wird noch nicht unterstützt (Media-ID {:08X}, Version {}).\n\nUnterstützt:{}
 This key is used by another action	Diese Taste wird von einer anderen Aktion benutzt
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Das sieht aus wie die {}-Disc von {}, ist aber beschädigt oder verändert. Kopiere die Disc erneut.
 This version of the game doesn't have the portal test yet. Update the game.	Diese Version des Spiels hat den Portaltest noch nicht. Aktualisiere das Spiel.
@@ -942,7 +939,6 @@ Uninstall	Deinstallieren
 Uninstall everything	Alles deinstallieren
 Uninstall everything...	Alles deinstallieren...
 Unknown	Unbekannt
-Unknown release	Unbekanntes Release
 Unknown toy {}	Unbekannte Figur {}
 Unknown toy {} (variant {:04X})	Unbekannte Figur {} (Variante {:04X})
 Unknown toys	Unbekannte Figuren

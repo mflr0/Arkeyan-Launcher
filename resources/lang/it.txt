@@ -12,7 +12,6 @@ Android didn't install the update	Android non ha installato l'aggiornamento
 Android didn't install the update: {}	Android non ha installato l'aggiornamento: {}
 Android couldn't install the game: {}	Android non è riuscito a installare il gioco: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nConsenti l'accesso in Impostazioni di Sistema > Privacy e sicurezza > File e cartelle.
-\n- {} (media ID {:08X}, version {})	\n- {} (ID supporto {:08X}, versione {})
  (replaces {})	 (sostituisce {})
  · {} already there	 · {} già presenti
  · {} are toys you already have	 · {} sono giocattoli che hai già
@@ -389,15 +388,14 @@ Linux needs the portal's udev rule: see the README.	Linux richiede la regola ude
 Another program is using the portal: {}.	Un altro programma sta usando il portale: {}.
 This device has no portal interface.	Questo dispositivo non ha un'interfaccia portale.
 Test result copied	Risultato del test copiato
-Copy disc details	Copia dati del disco
-Disc details copied	Dati del disco copiati
-Find my edition	Trova la mia edizione
-Finding your edition…	Ricerca dell'edizione…
-Edition report copied	Rapporto sull'edizione copiato
-Couldn't find the edition: {}	Edizione non trovata: {}
-These game tools can't find editions: update them	Questi strumenti non trovano le edizioni: aggiornali
+This disc version of {} isn't supported yet.	Questa versione del disco di {} non è ancora supportata.
+Not supported yet	Non supportata
+Languages of your disc: {}	Lingue del tuo disco: {}
+Reading your disc… {}	Lettura del disco… {}
+Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game file is sent.	Richiedila su GitHub: il launcher legge il disco e prepara il file da allegare. Nessun file del gioco viene inviato.
+Drop the file {} into the GitHub form. Its folder is open.	Trascina il file {} nel modulo di GitHub. La sua cartella è aperta.
+Ask for this version	Chiedi questa versione
 Comparing the game code with the supported releases	Confronto del codice del gioco con le versioni supportate
-Couldn't download the game tools	Impossibile scaricare gli strumenti del gioco
 Frame rate limit	Limite di frame rate
 Frees {}. Saves and settings are kept.	Libera {}. Salvataggi e impostazioni restano.
 Fullscreen	Schermo intero
@@ -901,7 +899,6 @@ This computer has no Desktop folder.	Questo computer non ha una cartella Scrivan
 This copy holds your game. It is for your personal use only: do not share it.	Questa copia contiene il tuo gioco. È solo per uso personale: non condividerla.
 This disc image is {}, not {}.	Questa immagine disco è {}, non {}.
 This game has no folder.	Questo gioco non ha una cartella.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	È {}, ma questa versione del disco non è ancora supportata (ID supporto {:08X}, versione {}).\n\nSupportate:{}
 This key is used by another action	Questo tasto è usato da un'altra azione
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Sembra il disco {} di {}, ma è danneggiato o modificato. Copia di nuovo il disco.
 This version of the game doesn't have the portal test yet. Update the game.	Questa versione del gioco non ha ancora la prova del portale. Aggiorna il gioco.
@@ -944,7 +941,6 @@ Uninstall	Disinstalla
 Uninstall everything	Disinstalla tutto
 Uninstall everything...	Disinstalla tutto...
 Unknown	Sconosciuto
-Unknown release	Versione sconosciuta
 Unknown toy {}	Giocattolo sconosciuto {}
 Unknown toy {} (variant {:04X})	Giocattolo sconosciuto {} (variante {:04X})
 Unknown toys	Giocattoli sconosciuti

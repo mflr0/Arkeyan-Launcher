@@ -13,7 +13,6 @@ Android didn't install the update	Android installerte ikke oppdateringen
 Android didn't install the update: {}	Android installerte ikke oppdateringen: {}
 Android couldn't install the game: {}	Android kunne ikke installere spillet: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nGi tilgang i Systeminnstillinger > Personvern og sikkerhet > Filer og mapper.
-\n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, versjon {})
  (replaces {})	 (erstatter {})
  · {} already there	 · {} finnes allerede
  · {} are toys you already have	 · {} er figurer du allerede har
@@ -390,15 +389,14 @@ Linux needs the portal's udev rule: see the README.	Linux trenger portalens udev
 Another program is using the portal: {}.	Et annet program bruker portalen: {}.
 This device has no portal interface.	Denne enheten har ikke noe portalgrensesnitt.
 Test result copied	Testresultat kopiert
-Copy disc details	Kopier platedetaljer
-Disc details copied	Platedetaljer kopiert
-Find my edition	Finn utgaven min
-Finding your edition…	Leter etter utgaven din…
-Edition report copied	Utgaverapport kopiert
-Couldn't find the edition: {}	Fant ikke utgaven: {}
-These game tools can't find editions: update them	Disse spillverktøyene finner ikke utgaver: oppdater dem
+This disc version of {} isn't supported yet.	Denne plateversjonen av {} støttes ikke ennå.
+Not supported yet	Støttes ikke ennå
+Languages of your disc: {}	Språk på platen din: {}
+Reading your disc… {}	Leser platen din… {}
+Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game file is sent.	Be om den på GitHub: launcheren leser platen og lager filen du skal legge ved. Ingen spillfil sendes.
+Drop the file {} into the GitHub form. Its folder is open.	Slipp filen {} i GitHub-skjemaet. Mappen er åpen.
+Ask for this version	Be om denne versjonen
 Comparing the game code with the supported releases	Sammenligner spillkoden med støttede utgivelser
-Couldn't download the game tools	Kunne ikke laste ned spillverktøyene
 Frame rate limit	Bildefrekvensgrense
 Frees {}. Saves and settings are kept.	Frigjør {}. Lagringer og innstillinger beholdes.
 Fullscreen	Fullskjerm
@@ -902,7 +900,6 @@ This computer has no Desktop folder.	Denne datamaskinen har ingen skrivebordsmap
 This copy holds your game. It is for your personal use only: do not share it.	Denne kopien inneholder spillet ditt. Den er kun til personlig bruk: ikke del den.
 This disc image is {}, not {}.	Dette diskbildet er {}, ikke {}.
 This game has no folder.	Dette spillet har ingen mappe.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Dette er {}, men denne platens versjon støttes ikke ennå (media-ID {:08X}, versjon {}).\n\nStøttet:{}
 This key is used by another action	Denne tasten brukes av en annen handling
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Dette ser ut som {}-platen til {}, men den er skadet eller endret. Kopier platen på nytt.
 This version of the game doesn't have the portal test yet. Update the game.	Denne versjonen av spillet har ikke portaltesten ennå. Oppdater spillet.
@@ -945,7 +942,6 @@ Uninstall	Avinstaller
 Uninstall everything	Avinstaller alt
 Uninstall everything...	Avinstaller alt...
 Unknown	Ukjent
-Unknown release	Ukjent utgivelse
 Unknown toy {}	Ukjent figur {}
 Unknown toy {} (variant {:04X})	Ukjent figur {} (variant {:04X})
 Unknown toys	Ukjente figurer

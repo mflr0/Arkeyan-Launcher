@@ -7,9 +7,9 @@
 #include "launcher/disc_check.h"
 #include "launcher/discord_presence.h"
 #include "launcher/game_copy.h"
-#include "launcher/edition_report.h"
 #include "launcher/portable_export.h"
 #include "launcher/save_transfer.h"
+#include "launcher/edition_file.h"
 #include "launcher/game_install.h"
 #include "launcher/games_folder.h"
 #include "launcher/install_checklist.h"
@@ -512,11 +512,8 @@ namespace launcher_ui
         bool hdOn = false; // it makes the pack (else it removes it)
         std::string hdMessage; // why the last one failed, in the launcher's language
         KitDownloader kitDownload; // the first step of an install when there is no kit yet
-        // "Find my edition" on a disc of an unknown edition: the kit's report (fetching the kit first when there is none
-        // that makes it), shown under the message once copied.
-        EditionReportJob editionJob;
-        bool editionAfterKit = false; // kitDownload runs for it: the report follows
-        std::string editionText;
+        EditionFileJob editionJob; // "Ask for this version": reading the refused disc
+        std::string editionFile; // the file it saved, to drop in the form that opened
         std::string kitError; // why the downloaded kit can't be used
         bool kitUsed = false; // this install started with that download
         bool kitWaiting = false; // past its disc check while another tools download runs: PollInstall goes on after it
@@ -636,6 +633,8 @@ namespace launcher_ui
         void DrawPlayPickers(bool running, ImVec2 at, float leftW);
         void DrawPlayHint(const PlayState& play, ImVec2 at, float leftW);
         void DrawPlayDiscError(float left, float leftW);
+        std::string EditionText() const;
+        void FinishEditionFile();
         void DrawPlayDiscActions(const PlayState& play, ImVec2 at, float leftW, float pillY);
         void DrawPlayProgress(ImVec2 position, ImVec2 available);
         void DrawHeroInstall(ImVec2 at, float width);
@@ -908,8 +907,6 @@ namespace launcher_ui
         }
         void StartInstaller();
         void StartKitDownload();
-        void FindEdition(); // "Find my edition"
-        void PollEditionReport();
         bool KitNeedsFetch(
             const GameSlot& slot) const; // no kit, one from an older release, or one that can't build the game
         bool

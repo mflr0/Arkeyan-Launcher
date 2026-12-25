@@ -26,12 +26,15 @@ struct SavedReport
 SavedReport SaveProblemReport(const std::string& configPath, const LauncherConfig& config, const std::string& gameId,
     const std::string& iso, bool show = true);
 
-// Saves a report already built (the Support page shows it before it is saved).
-SavedReport SaveProblemReportText(const std::string& text, bool show = true);
+// Saves a report already built (the Support page shows it before it is saved), or an edition file under its own `name`.
+SavedReport SaveProblemReportText(const std::string& text, bool show = true, const std::string& name = {});
 
 // Opens a new GitHub issue about the game, for the player to attach the report to; only a button calls it. `reportFile` is
 // the saved report's name without its folder (empty: not saved yet).
 void OpenProblemIssue(const GameInfo& game, const std::string& reportFile);
+
+// The "New disc edition" form, filled in with EditionFile::summary: the player only adds the file.
+std::string EditionIssueUrl(const GameInfo& game, const std::string& summary);
 
 // The crash dialog's Report: writes the same report file as Settings > Support, shows it in the file manager and opens a
 // GitHub issue to attach it to.

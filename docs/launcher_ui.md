@@ -826,7 +826,7 @@ disagree; the page's other lines (the disc's status, the install card, the game 
 | the image moved or its drive gone | Disc not found | a crossed circle, red | CHOOSE DISC |
 | the image can't be read | Can't read the disc | a crossed circle, red | CHOOSE DISC |
 | another game's disc | Wrong disc | a crossed circle, red | CHOOSE DISC |
-| this game, a release no build exists for | Unknown release | a crossed circle, red | CHOOSE DISC |
+| this game, a release no build exists for | Not supported yet | a crossed circle, red | CHOOSE DISC |
 | a folder, not an Xbox 360 game, damaged | Not a game disc | a crossed circle, red | CHOOSE DISC |
 | the last install failed (no build); the last update failed (a build) | Install failed; Update failed | a crossed circle, red | INSTALL; UPDATE (or PLAY) |
 | the install was interrupted | Interrupted | a pause, blue | INSTALL, or PLAY if built |
@@ -837,30 +837,42 @@ disagree; the page's other lines (the disc's status, the install card, the game 
 | verified disc and built (or an own runtime) | Ready to play | a checked circle, green | PLAY |
 | the game is running (started here, or found running: "A game running") | Running | a play triangle, green | RUNNING (off) |
 
-A disc that fails shows why under the pickers (`check.message`, in red). **Unknown release** adds **Copy disc details**
-(0.9.5): it copies `check.discDetails`, built by `CheckGameSource` (`src/launcher/launcher.cpp`), eight lines in English
-for a "New disc edition" issue (`.github/ISSUE_TEMPLATE/new_disc_edition.yml`, the README's "Another edition is refused"):
-the launcher's version, the game, its title ID, media ID and version, the region (the XEX's security info, `0x178`: North
-America, Japan and Asia, Europe and Australia, or region free), the languages its files hold (`art::LanguagesOnDisc`, "not
-known" otherwise), `default.xex`'s size and SHA-256, its loaded image's size and SHA-256 ("not readable" when it can't be
-decrypted), the image's size. No path, no file name, no game bytes. Test: the WrongVersion case of
-`tests/launcher_test.cpp` compares the whole text. A Wii disc (SuperChargers Racing) has four lines, from the disc header
-the RVZ keeps uncompressed: the launcher's version, the game, the disc ID and its revision (test: `RacingChecks`), and no
-Find my edition (the kit's builder reports Xbox 360 discs only).
+A disc that fails shows why under the pickers (`check.message`, in red). **Not supported yet** (another edition of the
+game, whatever its language or region) adds the languages its files hold and one button, **Ask for this version**
+(`App::EditionText`, `DrawPlayDiscError`). It reads the disc once, on a worker thread (`EditionFileJob`, the button shows
+the percentage; another disc cancels it), then:
+- saves `ArkeyanLauncher-disc-version-<game id>.txt` where the problem reports go and shows its folder;
+- opens the "New disc edition" form (`.github/ISSUE_TEMPLATE/new_disc_edition.yml`) with its title, system and report
+  filled in (`EditionIssueUrl`, `src/launcher/problem_report.cpp`); the text then says which file to drop in it. The report
+  is copied too.
+
+The file (`src/launcher/edition_file.{h,cpp}`) holds what supporting the disc takes, so that nobody has to own it or to ask
+the player again. Addresses, sizes and hashes only: no path, no name, no byte of the game.
+- **The summary**, the form's text: `check.discDetails`, built by `CheckGameSource` (`src/launcher/launcher.cpp`), in
+  English: the launcher's version, the game, its title ID, media ID and version, the region (the XEX's security info,
+  `0x178`: North America, Japan and Asia, Europe and Australia, or region free), the languages its files hold
+  (`art::LanguagesOnDisc`, "not known" otherwise), `default.xex`'s size and SHA-256, its loaded image's size and SHA-256
+  ("not readable" when it can't be decrypted), the image's size; then the fingerprint of the disc's files (the release's
+  `contentSha256`) and the functions' count and one hash of all their places.
+- **The map of the code**: the sections (address, size, SHA-256), then one line per function: its address, its length in
+  instructions, a hash of its code without what a link changes, the functions it calls, the data addresses it uses, and
+  the hash of its jump tables.
+
+The forge's `tools/editions/from_report.py <file> --ours <our disc's file>` compares it with a supported disc's, which
+`ArkeyanLauncher --edition-file <disc>` prints: the same functions at the same places need one release entry; otherwise it
+finds each hooked address on the player's disc. A Wii U, Wii or phone game has the summary alone. Tests: the WrongVersion case
+of `tests/launcher_test.cpp` compares the whole details, `tests/edition_file_test.cpp` maps invented code. A Wii disc
+(SuperChargers Racing) has four lines of details, from the disc header the RVZ keeps uncompressed: the launcher's version,
+the game, the disc ID and its revision (test: `RacingChecks`).
+
+A disc given on Home whose edition is refused stays on its game's page when that game has no other disc, so the reason and
+the button are there; a game that has one goes back to it, with a toast (`App::PollSlots`, test: `TestHomeDiscChecks`).
 
 A disc whose `default.xex` is unknown but whose loaded image (decrypted, decompressed) is a supported release's
 (`GameRelease::imageSha256`, `src/launcher/launcher_games.cpp`) is that release: `Ok` (only its XEX header differs, as
 between Swap Force's two editions). `XexImageReadable` (`launcher.cpp`) checks the header's bounds first, so a damaged or
 invented file is refused, not decrypted. Test: the SSA disc's executable under another media ID, version and region is
 accepted; with one data byte changed it is `WrongVersion`.
-
-**Find my edition** (0.9.5), beside Copy disc details: `App::FindEdition` (`ui/install_page.cpp`) runs the kit's
-Arkeyan-Builder `--edition-report <disc>` on a worker (`EditionReportJob`, `src/launcher/edition_report.{h,cpp}`), with a
-kit whose builder knows the option (`InstallKit::editionReport`); without one it downloads the release's kit first (the
-player's own kit is never replaced: a toast says to update it). The report (plain text, in English) goes to the clipboard
-with a toast, and its `Result:` line stays under the buttons; the button spins meanwhile. A failure shows the builder's
-`@error` in a toast. Test: `RunEditionReport` against the fake builder (`tests/fake_arkeyan_builder.c --edition-report`:
-the report, `FAKE_ARKEYAN_BUILDER_FAIL=edition`'s error, a missing builder).
 
 While a game runs, every **other** game's main button is off and says so ("SPYRO'S ADVENTURE IS RUNNING", fitted to the button),
 whatever its own state would offer (a busy one, checking or installing, keeps its progress). Its sidebar line is its own.

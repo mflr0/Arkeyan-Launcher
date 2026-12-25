@@ -111,8 +111,8 @@ struct GameSourceCheck
     // "wiiu-<SHA-256 of the executable>" on Wii U: another one with and without the update
     std::string
         otherGame; // WrongGame, when the disc is another supported game: its id ("This disc is Spyro's Adventure")
-    art::DiscLanguages languages; // the text and voice languages the disc holds (Ok only; empty lists: not known)
-    // WrongVersion: what "Copy disc details" puts on the clipboard for a "New disc edition" issue (the game, its ids,
+    art::DiscLanguages languages; // the text and voice languages the disc holds (empty lists: not known)
+    // WrongVersion: how a "New disc edition" issue starts, before what edition_file.h reads (the game, its ids,
     // region and languages, default.xex's size and SHA-256, the image's size, the launcher's version; nothing else).
     std::string discDetails;
     std::string version; // Wii U (Ok only): WiiURelease::version
@@ -200,6 +200,9 @@ struct LauncherArguments
     // --disc-digest <image>: prints the fingerprint of that disc's files (disc_check.h) and exits, for a release's
     // GameRelease::contentSha256. Not in --help.
     std::string discDigest;
+    // --edition-file <image>: prints the file "Ask for this version" makes (edition_file.h) for any disc and exits: a
+    // supported disc's, to compare a player's with. Not in --help.
+    std::string editionFile;
     // --prepare --disc-<game>=<disc>: builds those games with no window, for RecompLauncher (prepare.h).
     bool prepare = false;
     bool downloadCompiler =

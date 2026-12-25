@@ -798,8 +798,8 @@ namespace launcher_ui
             if (m_s->portableJob.Done())
                 FinishPortableExport();
             FinishHdTextures();
+            FinishEditionFile();
             PollInstall();
-            PollEditionReport();
         }
         m_s = shown;
         SetActiveGame(m_s->game.id);
@@ -821,13 +821,17 @@ namespace launcher_ui
                     UseDiscForOtherGame();
                 else if (m_s->disc == DiscState::Failed)
                 {
-                    // The player never chose this game for that file: it goes back to the disc it had.
-                    Toast(m_s->check.status == GameSourceStatus::WrongVersion
-                              ? m_s->check.message
-                              : Tr("That file is not a disc the launcher can use"),
-                        ui::ToastKind::Error);
-                    if (SettingGet(m_config, m_s->game.id, "iso") != given)
-                        StartGameDisc();
+                    // The player never chose this game for that file: it goes back to the disc it had. With none, its page
+                    // stays on an edition it can't use: why, and how to ask for it.
+                    const bool edition = m_s->check.status == GameSourceStatus::WrongVersion;
+                    const std::string iso = SettingGet(m_config, m_s->game.id, "iso");
+                    if (!edition || !PickGameSource(m_s->game, iso).path.empty())
+                    {
+                        Toast(edition ? m_s->check.message : Tr("That file is not a disc the launcher can use"),
+                            ui::ToastKind::Error);
+                        if (iso != given)
+                            StartGameDisc();
+                    }
                 }
             }
         }
@@ -1249,9 +1253,10 @@ namespace launcher_ui
         m_s->discPath = path;
         m_s->discChecked.reset(); // the new disc gets its own check once verified
         m_s->discCheckWanted = false;
+        m_s->editionJob.Cancel();
+        m_s->editionFile.clear();
         if (m_s->discCheck.Running() && m_s->discCheck.Path() != path)
             m_s->discCheck.Cancel();
-        m_s->editionText.clear();
         m_s->discSize = 0;
         m_s->fromCopy =
             m_s->copy.state == gamedata::State::Complete && path == datadir::Text(GameFileOf(m_s->game.id, "gamedata"));
@@ -2312,7 +2317,7 @@ namespace launcher_ui
                     S::DiscUnreadable, say(N_("Can't read the disc"), N_("Can't read the file")), Danger, choose);
             case GameSourceStatus::WrongGame:
                 return line(S::DiscWrong, say(N_("Wrong disc"), N_("Wrong file")), Danger, choose);
-            case GameSourceStatus::WrongVersion: return line(S::DiscUnknown, Tr("Unknown release"), Danger, choose);
+            case GameSourceStatus::WrongVersion: return line(S::DiscUnknown, Tr("Not supported yet"), Danger, choose);
             default: return line(S::DiscNotGame, say(N_("Not a game disc"), N_("Not a game file")), Danger, choose);
             }
         }
@@ -3019,10 +3024,13 @@ namespace launcher_ui
         float hintH = 2 * ui::type::Body + ui::space::XS;
         if (!m_testHero && m_s->disc == DiscState::Failed)
         {
-            // The disc's message can run to several lines (the supported releases), and a button may follow it.
-            ui::PushText(ui::TextStyle::Caption);
-            hintH = std::max(hintH, ImGui::CalcTextSize(m_s->check.message.c_str(), nullptr, false, leftW).y +
-                                        ui::height::Normal + ui::space::XS);
+            // The disc's message can run to several lines, and a button may follow it (two with an update to remove).
+            const std::string more = EditionText();
+            const std::string text = m_s->check.message + "\n" + more;
+            ui::PushText(more.empty() ? ui::TextStyle::Caption : ui::TextStyle::Body);
+            hintH = std::max(hintH, ImGui::CalcTextSize(text.c_str(), nullptr, false, leftW).y +
+                                        (UpdateFolder().empty() ? 1 : 2) * (ui::height::Normal + ui::space::XS) +
+                                        ui::space::XS);
             ui::PopText();
         }
         const float pillY = foot - PickerH - hintH - ui::space::M;
@@ -3310,7 +3318,9 @@ namespace launcher_ui
 
     void App::DrawPlayDiscError(float left, float leftW)
     {
-        ui::Text(ui::TextStyle::Caption, m_s->check.message.c_str(), ui::color::Danger, leftW);
+        const std::string more = EditionText();
+        const ui::TextStyle style = more.empty() ? ui::TextStyle::Caption : ui::TextStyle::Body;
+        ui::Text(style, m_s->check.message.c_str(), ui::color::Danger, leftW);
         if (!UpdateFolder().empty()) // the game may only be missing its update
         {
             ImGui::SetCursorScreenPos(ImVec2(left, ImGui::GetCursorScreenPos().y));
@@ -3324,36 +3334,55 @@ namespace launcher_ui
             if (ui::Button(Tf("Use it for {}", other->name).c_str(), { .kind = ui::ButtonKind::Primary }))
                 UseDiscForOtherGame();
         }
-        // Another edition of this game: its details for a "New disc edition" issue (README).
-        if (m_s->check.status == GameSourceStatus::WrongVersion && !m_s->check.discDetails.empty())
+        if (!more.empty())
         {
             ImGui::SetCursorScreenPos(ImVec2(left, ImGui::GetCursorScreenPos().y));
-            if (ui::Button(Tr("Copy disc details")))
-            {
-                SDL_SetClipboardText(m_s->check.discDetails.c_str());
-                Toast(Tr("Disc details copied"), ui::ToastKind::Success);
-            }
-            // The kit reads the disc further: whether its game code is a supported release's (a report to paste).
-            // shortcut: the kit's builder reports Xbox 360 discs only, so another game's file gets the details alone;
-            // offer it once a kit can report them.
-            if (m_s->game.platform == GamePlatform::Xbox360)
-            {
-                ImGui::SameLine(0, ui::space::XS);
-                const bool finding = m_s->editionJob.Running() || (m_s->editionAfterKit && m_s->kitDownload.Running());
-                if (ui::Button(finding ? Tr("Finding your edition…") : Tr("Find my edition"),
-                        { .disabled = !finding && (m_s->kitDownload.Running() || m_s->installer.Running()),
-                            .loading = finding }))
-                    FindEdition();
-            }
-            // The report is on the clipboard; its verdict (its last line, in English like the report) stays here.
-            if (size_t result = m_s->editionText.rfind("Result: "); result != std::string::npos)
-            {
-                ImGui::SetCursorScreenPos(ImVec2(left, ImGui::GetCursorScreenPos().y));
-                const std::string verdict =
-                    m_s->editionText.substr(result + 8, m_s->editionText.find('\n', result) - result - 8);
-                ui::Text(ui::TextStyle::Caption, verdict.c_str(), ui::color::InkSoft, leftW);
-            }
+            ui::Text(style, more.c_str(), ui::color::InkSoft, leftW);
+            ImGui::SetCursorScreenPos(ImVec2(left, ImGui::GetCursorScreenPos().y));
+            const bool reading = m_s->editionJob.Running();
+            const std::string label =
+                (reading ? Tf("Reading your disc… {}", ui::FormatPercent(m_s->editionJob.Fraction()))
+                         : std::string(Tr("Ask for this version"))) +
+                "##ask";
+            if (ui::Button(label.c_str(),
+                    { .kind = ui::ButtonKind::Primary, .icon = ui::Icon::External, .loading = reading }) &&
+                !reading)
+                m_s->editionJob.Start(m_s->discPath, m_s->check.discDetails);
         }
+    }
+
+    // The disc is read: the file is saved and its folder shown, and the form opens, filled in, to drop it in.
+    void App::FinishEditionFile()
+    {
+        const std::optional<EditionFile> file = m_s->editionJob.Take();
+        if (!file || file->text.empty()) // empty: another disc was chosen meanwhile
+            return;
+        const SavedReport saved =
+            SaveProblemReportText(file->text, true, fmt::format("ArkeyanLauncher-disc-version-{}.txt", m_s->game.id));
+        if (saved.file.empty())
+        {
+            Toast(Tr("Couldn't save the report"), ui::ToastKind::Error);
+            return;
+        }
+        m_s->editionFile = datadir::Text(saved.file.filename());
+        SDL_SetClipboardText(file->summary.c_str()); // a form that opens empty can still be filled in
+        SDL_OpenURL(EditionIssueUrl(m_s->game, file->summary).c_str());
+    }
+
+    // Under a refused edition's message: the languages of the disc, then what its button does. Empty for any other disc.
+    std::string App::EditionText() const
+    {
+        if (m_s->check.status != GameSourceStatus::WrongVersion || m_s->check.discDetails.empty())
+            return {};
+        std::string held;
+        if (!m_s->check.languages.text.empty())
+            for (const Choice& choice : ChoicesOnDisc(AllLanguageChoices, m_s->check.languages.text))
+                held += (held.empty() ? "" : ", ") + std::string(Tr(choice.label));
+        return (held.empty() ? "" : Tf("Languages of your disc: {}", held) + "\n") +
+               (m_s->editionFile.empty()
+                       ? Tr("Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game "
+                            "file is sent.")
+                       : Tf("Drop the file {} into the GitHub form. Its folder is open.", m_s->editionFile));
     }
 
     void App::DrawPlayHint(const PlayState& play, ImVec2 at, float leftW)
