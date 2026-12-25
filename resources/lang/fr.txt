@@ -10,6 +10,7 @@ Hold to confirm	Maintenez pour confirmer
 Latest: {}	Dernière : {}
 Locked	Verrouillé
 Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android vous demande d'installer le jeu : touchez Installer. Laissez-le ensuite ouvert : il prépare ses vidéos pendant 2 minutes au plus et se ferme tout seul.
+Android asks you to install the game: tap Install. Then leave it open: it compiles its code for a few minutes and closes by itself.	Android vous demande d'installer le jeu : touchez Installer. Laissez-le ensuite ouvert : il compile son code pendant quelques minutes et se ferme tout seul.
 Android asks you to install the finished game: tap Install.	Android vous demande d'installer le jeu terminé : touchez Installer.
 Android didn't install the game. Install it again and allow the install to play.	Android n'a pas installé le jeu. Installez-le de nouveau et autorisez l'installation pour jouer.
 Android didn't install the update	Android n'a pas installé la mise à jour
@@ -1152,6 +1153,9 @@ Making the HD textures	Création des textures HD
 Recent	Récents
 Level	Niveau
 Favorites	Favoris
+Move	Déplacer
+Put it here	La poser ici
+Choose its new place	Choisir sa nouvelle place
 New	Nouveau
 Item	Objet
 P{}	J{}
@@ -1649,6 +1653,7 @@ Invincible	Invincible
 Every level open	Tous les niveaux ouverts
 Every gate open	Toutes les portes ouvertes
 Only while it is on. Your save is untouched.	Seulement quand c'est activé. Votre sauvegarde n'est pas modifiée.
+Your gold stays full. The gold is kept by your figures.	Votre or reste au maximum. Vos figurines gardent cet or.
 Blank crystal	Cristal vierge
 Make its creation in Advanced first	Faites d'abord sa création dans Avancé
 Creation's name	Nom de la création

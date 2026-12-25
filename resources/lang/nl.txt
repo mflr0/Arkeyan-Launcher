@@ -5,6 +5,7 @@
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Dit bestand kan hier niet worden geopend. Kies het in de opslag van je apparaat, niet bij Recent.
 Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android vraagt je het spel te installeren: tik op Installeren. Laat het daarna open: het bereidt tot 2 minuten zijn filmpjes voor en sluit vanzelf.
+Android asks you to install the game: tap Install. Then leave it open: it compiles its code for a few minutes and closes by itself.	Android vraagt je het spel te installeren: tik op Installeren. Laat het daarna open: het compileert een paar minuten zijn code en sluit vanzelf.
 Android asks you to install the finished game: tap Install.	Android vraagt je het voltooide spel te installeren: tik op Installeren.
 Android didn't install the game. Install it again and allow the install to play.	Android heeft het spel niet geïnstalleerd. Installeer het opnieuw en sta de installatie toe om te spelen.
 Android didn't install the update	Android heeft de update niet geïnstalleerd
@@ -1123,6 +1124,9 @@ never played in a game	nog in geen spel gespeeld
 Recent	Recent
 Level	Niveau
 Favorites	Favorieten
+Move	Verplaatsen
+Put it here	Hier neerzetten
+Choose its new place	Kies de nieuwe plek
 New	Nieuw
 Item	Item
 P{}	S{}
@@ -1619,6 +1623,7 @@ Invincible	Onkwetsbaar
 Every level open	Alle levels open
 Every gate open	Alle poorten open
 Only while it is on. Your save is untouched.	Alleen zolang het aan staat. Je opgeslagen spel blijft ongewijzigd.
+Your gold stays full. The gold is kept by your figures.	Je goud blijft vol. Je figuren houden het goud.
 Blank crystal	Leeg kristal
 Make its creation in Advanced first	Maak eerst de creatie onder Geavanceerd
 Creation's name	Naam van de creatie

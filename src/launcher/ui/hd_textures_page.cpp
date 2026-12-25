@@ -1,6 +1,7 @@
 // A game's HD textures (docs/tools/hd_textures.md): the "Use HD textures" switch in its settings > Video > Textures, the kit's texture
 // step run alone when it is flipped on a built game, and the progress and failure it shows. Off by default ([<game>] hd_textures, which
 // the game reads too: it alone decides whether the game uses <game folder>/textures-hd, in the games folder when one is set).
+#include "launcher/android_app.h"
 #include "launcher/env.h"
 #include "launcher/ui/launcher_app.h"
 #include "shared/collection/datadir.h"
@@ -26,9 +27,11 @@ namespace launcher_ui
     }
 
     // Every game: the builder reads the Alchemy games' textures from the disc's archives, and Spyro's Adventure's and Giants' (Lux)
-    // from their level and UI files.
+    // from their level and UI files. Not on a GPU without BC textures: the games ignore them there.
     bool App::HdTexturesOffered() const
     {
+        if (!androidapp::GpuReadsBcTextures())
+            return false;
         const std::string_view id = m_s->game.id;
         return id == "ssa" || id == "giants" || id == "swapforce" || id == "trapteam" || id == "superchargers" ||
                id == "superchargers_wiiu" || id == "imaginators";
@@ -210,6 +213,7 @@ namespace launcher_ui
     // ARKEYAN_LAUNCHER_TEST_HDTEX=<game> (scratch data, ARKEYAN_LAUNCHER_TEST_DROP the game's disc, ARKEYAN_LAUNCHER_KIT a kit that knows the
     // option; ARKEYAN_LAUNCHER_TEST_HDTEX_CANCEL=1 stops the work half way): the game recorded as built, its Video tab, the switch
     // flipped as a click would, the work in progress, and how it ended, one shot each. Checks go to stderr as "FAIL ...".
+    // With ARKEYAN_LAUNCHER_TEST_NO_BC=1, a GPU without BC textures: the tab alone, without the switch.
     void App::TestHdTexturesScript(uint64_t now)
     {
         static int stage = 0;
@@ -225,6 +229,21 @@ namespace launcher_ui
             m_testFailures += ok ? 0 : 1;
         };
         const std::filesystem::path game = GameInstallFolder(m_s->check.xexSha256);
+        if (LauncherEnv("ARKEYAN_LAUNCHER_TEST_NO_BC") != nullptr) // no disc needed: the tab alone
+        {
+            if (stage > 0)
+            {
+                m_running = false;
+                return;
+            }
+            SelectGame(*FindGame(id.c_str()));
+            m_page = Page::GameSettings;
+            ShowGameTab(GameTab::Picture);
+            expect(HdTexturesWanted(*m_s), "no BC textures: the player's choice is on");
+            expect(!HdTexturesOffered(), "no BC textures: not offered, so not shown, made at an install or exported");
+            shoot("no-bc");
+            return;
+        }
         switch (stage)
         {
         case 0:

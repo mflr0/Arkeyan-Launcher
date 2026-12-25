@@ -1119,7 +1119,8 @@ namespace launcher_ui
             Set(m_s->game.id, "nightmare_from_start", value ? "1" : "0");
     }
 
-    // The cheats the game's hooks know ([<game>] cheats): they change what the game reads while on, never the save.
+    // The cheats the game's hooks know ([<game>] cheats): they change what the game reads while on, never the save, but
+    // Infinite gold, which really fills the gold.
     void App::DrawCheatRows(uint32_t offered)
     {
         const uint32_t on = cheats::Parse(SettingGet(m_config, m_s->game.id, "cheats", "none"));
@@ -1131,7 +1132,10 @@ namespace launcher_ui
                                 : cheat.cheat == cheats::Invincible ? Tr("Invincible")
                                 : cheat.cheat == cheats::Levels     ? Tr("Every level open")
                                                                     : Tr("Every gate open");
-            ui::SettingRow(label, Tr("Only while it is on. Your save is untouched."), Tr("Cheats"));
+            ui::SettingRow(label,
+                cheat.cheat == cheats::Gold ? Tr("Your gold stays full. The gold is kept by your figures.")
+                                            : Tr("Only while it is on. Your save is untouched."),
+                Tr("Cheats"));
             bool value = (on & cheat.cheat) != 0;
             if (ui::Toggle(("##cheat" + std::string(cheat.key)).c_str(), &value))
                 Set(m_s->game.id, "cheats", cheats::Format(value ? on | cheat.cheat : on & ~cheat.cheat));

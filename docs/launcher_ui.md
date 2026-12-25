@@ -661,7 +661,7 @@ GitHub issue) and the GitHub link bottom right. The launcher's own language is i
    - Picture, in three sections: **Display** (fullscreen, widescreen, frame rate limit and Drop to 30 FPS at 60, VSync, FPS
      counter), **Image quality** (resolution scale, FSR 3 (a switch) with FSR 3 quality and Frame generation
      shown while it is on, Original resolution (Swap Force only), texture filtering, edge smoothing (Swap Force, Trap Team)),
-     **Textures** (**Use HD textures**: every game; below). Frame generation is greyed and off ("Coming later"); the frame
+     **Textures** (**Use HD textures**: every game; hidden on a phone whose GPU has no BC textures; below). Frame generation is greyed and off ("Coming later"); the frame
      rate limit lists 30 and 60 only.
      The game's own copy, `[<game>.video]` (docs/settings.md).
      **Use HD textures** ("Texture pack" in the first 0.9.4 builds, "HD textures" before) is a switch, off by default, `[<game>] hd_textures`; its line says what

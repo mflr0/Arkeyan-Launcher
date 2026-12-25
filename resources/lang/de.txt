@@ -3,6 +3,7 @@
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Diese Datei lässt sich von hier nicht öffnen. Wähle sie im Speicher deines Geräts, nicht unter „Zuletzt“.
 Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android fragt, ob das Spiel installiert werden soll: Tippe auf Installieren. Lass es dann offen: Es bereitet bis zu 2 Minuten seine Videos vor und schließt sich von selbst.
+Android asks you to install the game: tap Install. Then leave it open: it compiles its code for a few minutes and closes by itself.	Android fragt, ob das Spiel installiert werden soll: Tippe auf Installieren. Lass es dann offen: Es kompiliert einige Minuten lang seinen Code und schließt sich von selbst.
 Android asks you to install the finished game: tap Install.	Android fragt, ob das fertige Spiel installiert werden soll: Tippe auf Installieren.
 Android didn't install the game. Install it again and allow the install to play.	Android hat das Spiel nicht installiert. Installiere es noch einmal und erlaube die Installation, um zu spielen.
 Android didn't install the update	Android hat das Update nicht installiert
@@ -1121,6 +1122,9 @@ never played in a game	noch in keinem Spiel gespielt
 Recent	Zuletzt
 Level	Stufe
 Favorites	Favoriten
+Move	Verschieben
+Put it here	Hier ablegen
+Choose its new place	Neuen Platz wählen
 New	Neu
 Item	Item
 P{}	S{}
@@ -1617,6 +1621,7 @@ Invincible	Unbesiegbar
 Every level open	Alle Level offen
 Every gate open	Alle Tore offen
 Only while it is on. Your save is untouched.	Nur solange es an ist. Dein Spielstand bleibt unverändert.
+Your gold stays full. The gold is kept by your figures.	Dein Gold bleibt voll. Deine Figuren behalten das Gold.
 Blank crystal	Leerer Kristall
 Make its creation in Advanced first	Erstelle zuerst die Kreation unter Erweitert
 Creation's name	Name der Kreation

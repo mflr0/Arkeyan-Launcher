@@ -1,7 +1,7 @@
 #pragma once
 
-// Android (docs/android.md): what the launcher needs from the system there. PathFromDocumentUri is built everywhere for its
-// test; the rest only on Android.
+// Android (docs/android.md): what the launcher needs from the system there. What is above the #if is built everywhere;
+// the rest only on Android.
 #include <cstdint>
 #include <functional>
 #include <string>
@@ -28,6 +28,11 @@ namespace androidapp
     };
     // Empty package when the text lacks the APK, the package or the exit file.
     GameStart ParseGameStart(std::string_view text);
+
+    // Whether the GPU samples BC textures (the games' DXT), by the rule the games use: some phones' Mali GPUs do not, and
+    // the games then ignore HD textures. Asked once; true off Android and when the GPU cannot be asked.
+    // ARKEYAN_LAUNCHER_TEST_NO_BC=1: false, on any system.
+    bool GpuReadsBcTextures();
 
 #if defined(__ANDROID__)
     // The folder the APK's lib*.so files were extracted to, the only place code may run from: ARKEYAN_ANDROID_LIBS, which

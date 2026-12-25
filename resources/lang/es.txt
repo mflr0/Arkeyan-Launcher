@@ -5,6 +5,7 @@
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	No se puede abrir este archivo desde aquí. Elígelo en el almacenamiento del dispositivo, no en Recientes.
 Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android te pide instalar el juego: toca Instalar. Luego déjalo abierto: prepara sus vídeos durante hasta 2 minutos y se cierra solo.
+Android asks you to install the game: tap Install. Then leave it open: it compiles its code for a few minutes and closes by itself.	Android te pide instalar el juego: toca Instalar. Luego déjalo abierto: compila su código durante unos minutos y se cierra solo.
 Android asks you to install the finished game: tap Install.	Android te pide instalar el juego terminado: toca Instalar.
 Android didn't install the game. Install it again and allow the install to play.	Android no instaló el juego. Vuelve a instalarlo y permite la instalación para jugar.
 Android didn't install the update	Android no instaló la actualización
@@ -1123,6 +1124,9 @@ never played in a game	nunca jugado en un juego
 Recent	Recientes
 Level	Nivel
 Favorites	Favoritos
+Move	Mover
+Put it here	Dejarla aquí
+Choose its new place	Elige su nuevo sitio
 New	Nueva
 Item	Objeto
 P{}	J{}
@@ -1619,6 +1623,7 @@ Invincible	Invencible
 Every level open	Todos los niveles abiertos
 Every gate open	Todas las puertas abiertas
 Only while it is on. Your save is untouched.	Solo mientras está activado. Tu partida guardada no cambia.
+Your gold stays full. The gold is kept by your figures.	Tu oro se mantiene al máximo. Tus figuras conservan el oro.
 Blank crystal	Cristal vacío
 Make its creation in Advanced first	Primero crea su creación en Avanzado
 Creation's name	Nombre de la creación
