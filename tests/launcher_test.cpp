@@ -1597,6 +1597,13 @@ static void StarterPackChecks()
     EXPECT(launcher_ui::CardElementName({ &mixedTop, &mixedBottom }) == "Fire / Water");
     EXPECT(launcher_ui::CardElementName({ &swapper, &washBottom }) == "Water");
     EXPECT(launcher_ui::CardElementName({ &giant, nullptr }) == launcher_ui::ElementName(giant.toy->element));
+    // A dragged card stays under the pointer where it was grabbed, kept inside its picture (#851).
+    {
+        const ImVec2 inside = launcher_ui::GrabOffset(ImVec2(130, 75), ImVec2(100, 50), 80);
+        const ImVec2 below = launcher_ui::GrabOffset(ImVec2(90, 200), ImVec2(100, 50), 80);
+        EXPECT(inside.x == 30 && inside.y == 25);
+        EXPECT(below.x == 0 && below.y == 80);
+    }
     // The sheet's badges, each with its mark and colour: one element badge cut in two for a swapper of two elements, the
     // bottom's movement by its Swap Zone name ("Speed"), Kaos' own mark and name, an item family's mark in its colour, a version's mark.
     {
