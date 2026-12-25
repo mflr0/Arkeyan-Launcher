@@ -3058,8 +3058,8 @@ static void PhoneChecks(const std::filesystem::path& scratch)
         EXPECT(line.find("FAIL") == std::string::npos);
         shots += line.find("launcher: shot") != std::string::npos;
     }
-    EXPECT(shots == 11);
-    printf("Phone layout: %d of 11 shots\n", shots);
+    EXPECT(shots == 12);
+    printf("Phone layout: %d of 12 shots\n", shots);
 }
 
 // Every page, tab and dialog walked with the pad (App::TestPadWalkScript, quick: until every control is reached): no control

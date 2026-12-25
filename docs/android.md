@@ -33,7 +33,9 @@ changes): code runs only from an installed APK's native library folder. So:
 ## The phone's layout
 A phone's screen gets the compact layout: no sidebar, Home a grid of the games with Settings and Collection under it, a
 Back bar on the other pages (`docs/launcher_ui.md`, "Compact layout (a phone)"). The app stays in landscape
-(`sensorLandscape`): the other pages are laid out for a wide window.
+(`sensorLandscape`): the other pages are laid out for a wide window. Back from another app (a game, the file picker,
+Home), `LauncherActivity.onWindowFocusChanged` hides the system bars again: SDL left the status bar over the window's
+top, where the Back bar is.
 
 ## The disc image
 There is no drag and drop: **Choose a disc** opens Android's file picker, with every file offered (it filters by MIME

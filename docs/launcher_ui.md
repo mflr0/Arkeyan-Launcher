@@ -770,16 +770,19 @@ stays on the sidebar. A desktop window keeps its 1024 x 680 minimum and never ge
 display.
 - **Home** (`App::DrawCompactHome`): the profile button top left; the games as Home's cards (`GameCardOf`; the disc's
   logo, else the game's initials tile), six on screen, 2 x 3 in portrait and 3 x 2 in landscape, the others below in the
-  same scrolling grid; **Settings** bottom left and **Collection** bottom right, large buttons for a thumb; the pad's
+  same scrolling grid, the cards left of its scrollbar; **Settings** bottom left and **Collection** bottom right, large buttons for a thumb; the pad's
   legend under them. No Continue card, Update all, Coming later or project links: a game's page, and Settings > Help, have
   them.
 - **Every other page** (`App::DrawCompactBar`): a bar in the sidebar's grey on top with **Back**, as B / Escape (a game's
-  settings to its page, a page to Home). The page starts at the window's left edge (`PageLeft`), with M margins.
+  settings to its page, a page to Home). Android's Back (the button or the gesture, `SDLK_AC_BACK`) is Escape everywhere.
+  The page starts at the window's left edge (`PageLeft`), with M margins. A game page too short for its logo or name
+  (a phone in landscape) draws them smaller, under the bar (`HeroHeading` takes the height it is given).
 - **Focus**: what the sidebar would take goes to the page; on Home, the shown game's card. LB / RB still step through
   Home, the games, Collection and Settings.
 - **Test**: `ARKEYAN_LAUNCHER_TEST_PHONE` (`App::TestPhoneScript`, run by `ArkeyanLauncherTest` as "Phone layout"):
-  portrait 480 x 854 and landscape 1106 x 497 (a 2400 x 1080 phone), a game opened by a tap and by the pad, Back by a tap
-  and by B, Settings and Collection by a tap, then the desktop's 1080 x 800 with its sidebar; shots `phone-*.png`.
+  portrait 480 x 854 and landscape 1106 x 497 (a 2400 x 1080 phone), no card under the grid's scrollbar, a game opened by
+  a tap and by the pad, Back by a tap, by B and by Android's Back, Settings and Collection by a tap, SuperChargers Racing's
+  name under the bar, then the desktop's 1080 x 800 with its sidebar; shots `phone-*.png`.
 
 ## Game page hero
 The page keeps XL margins and an L gap between two columns. The left contains the disc's logo, fitted with its aspect

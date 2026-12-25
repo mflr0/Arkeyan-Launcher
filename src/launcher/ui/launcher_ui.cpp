@@ -978,6 +978,15 @@ namespace launcher_ui
 
     void App::HandleEvent(const SDL_Event& event)
     {
+        if ((event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) && event.key.key == SDLK_AC_BACK)
+        {
+            // Android's Back (the button or the gesture) is Escape: one step back, or a dialog closed.
+            SDL_Event escape = event;
+            escape.key.key = SDLK_ESCAPE;
+            escape.key.scancode = SDL_SCANCODE_ESCAPE;
+            HandleEvent(escape);
+            return;
+        }
         m_busyFrames = 3;
         if (CaptureToyboxPad(event))
             return;
@@ -2823,8 +2832,12 @@ namespace launcher_ui
                                                  : CachedArt(m_s->game.id, LauncherAssets::Role::Logo, 0);
         const float titleW = std::min(leftW, ui::hero::TitleWidth);
         const char* shortName = GameName(m_s->game.id, GameNameForm::Short);
-        const float titleH = logo != nullptr ? ui::hero::LogoHeight : ui::HeroHeadingHeight(titleW, shortName);
+        // A short page (a phone's) takes the title down to the room above the status, under the page's top.
+        const float titleH = std::min(logo != nullptr ? ui::hero::LogoHeight : ui::HeroHeadingHeight(titleW, shortName),
+            statusY - ui::space::M - position.y - ui::space::S);
         const ImVec2 titleAt(left, statusY - ui::space::M - titleH);
+        if (m_testPhone)
+            m_drawn["play-title"] = fmt::format("{},{}", titleAt.x, titleAt.y - position.y);
         if (!detailed)
         {
             const std::string status =
@@ -2878,8 +2891,8 @@ namespace launcher_ui
         const char* shortName = GameName(m_s->game.id, GameNameForm::Short);
         if (logo != nullptr)
         {
-            const float logoW = std::min(leftW, ui::hero::LogoHeight * logo->aspect);
-            DrawHeroLogo(draw, *logo, titleAt, ImVec2(logoW, ui::hero::LogoHeight));
+            const float logoW = std::min(leftW, titleH * logo->aspect);
+            DrawHeroLogo(draw, *logo, titleAt, ImVec2(logoW, titleH));
         }
         else
             ui::HeroHeading(draw, titleAt, ImVec2(titleW, titleH), "Skylanders", shortName);

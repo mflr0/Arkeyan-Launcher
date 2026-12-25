@@ -48,12 +48,13 @@ namespace launcher_ui
         const float gridTop = ImGui::GetCursorScreenPos().y + ui::space::S, gridH = footerTop - ui::space::M - gridTop;
         const int columns = display.x > display.y ? 3 : 2, rows = 6 / columns;
         const float gap = ui::space::M;
-        const ImVec2 cell(std::floor((width - gap * float(columns - 1)) / float(columns)),
-            std::floor((gridH - gap * float(rows - 1)) / float(rows)));
-        const ImVec2 cardSize(cell.x, std::max(cell.y - ui::ink::Offset, ui::GameCardBandHeight() + ui::height::Large));
         ImGui::SetCursorScreenPos(ImVec2(origin.x, gridTop));
         ImGui::BeginChild("##games", ImVec2(width, std::max(gridH, 1.0f)), ImGuiChildFlags_NavFlattened,
             ImGuiWindowFlags_NoBackground);
+        // The width left of the scrollbar, shown when more than six games scroll.
+        const ImVec2 cell(std::floor((ImGui::GetContentRegionAvail().x - gap * float(columns - 1)) / float(columns)),
+            std::floor((gridH - gap * float(rows - 1)) / float(rows)));
+        const ImVec2 cardSize(cell.x, std::max(cell.y - ui::ink::Offset, ui::GameCardBandHeight() + ui::height::Large));
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const ImVec2 start = ImGui::GetCursorScreenPos();
         int i = 0;
@@ -75,12 +76,18 @@ namespace launcher_ui
             if (std::string_view(entry.id) == m_s->game.id)
                 TakeFocus(FocusTo::Page);
             record(std::string("phone:") + entry.id);
+            if (m_testPhone)
+                m_drawn[std::string("phone-right:") + entry.id] = fmt::format("{},0", at.x + cardSize.x);
             ImGui::PopID();
             const SlotLine line = SlotStatus(&SlotFor(*FindGame(entry.id)));
             ui::GameCardOptions card = GameCardOf(entry, line);
             card.logo = [&](ImVec2 logoAt, ImVec2 logoSize) { DrawGameMark(draw, entry, logoAt, logoSize); };
             ui::DrawGameCard(at, cardSize, state, card);
         }
+        if (m_testPhone) // where the cards must end: the scrollbar's left edge, or the grid's
+            m_drawn["phone-scrollbar"] =
+                fmt::format("{},0", ImGui::GetWindowPos().x + ImGui::GetWindowWidth() -
+                                        (ImGui::GetScrollMaxY() > 0 ? ImGui::GetStyle().ScrollbarSize : 0));
         ImGui::EndChild();
 
         ui::ButtonOptions settings, collection;
@@ -135,7 +142,7 @@ namespace launcher_ui
     }
 
     // A phone's window (ARKEYAN_LAUNCHER_TEST_PHONE), with the pad's glyphs: Home in portrait, a game opened by a tap,
-    // Back, the game under it opened with the pad, B, Settings by a tap; then landscape: three columns, the game beside, Back,
+    // Back, the game under it opened with the pad, B, Settings by a tap, Android's Back; then landscape: three columns, the game beside, Back,
     // Collection; then the desktop's size with its sidebar. Shots "phone-<step>-<name>".
     void App::TestPhoneScript(uint64_t now)
     {
@@ -188,6 +195,10 @@ namespace launcher_ui
         const bool sidebar = std::any_of(
             m_drawn.begin(), m_drawn.end(), [](const auto& kv) { return kv.first.rfind("sidebar:", 0) == 0; });
         const bool grid = m_drawn.count("phone:" + games[0]) != 0;
+        auto clear = [&] { // no card under the grid's scrollbar
+            for (const std::string& id : games)
+                expect(at("phone-right:" + id).x <= at("phone-scrollbar").x, "the scrollbar is clear of " + id);
+        };
         const std::string shown = m_s->game.id;
         switch (m_testStep)
         {
@@ -199,6 +210,7 @@ namespace launcher_ui
             break;
         case 1:
             expect(!sidebar && grid, "the grid, no sidebar, on a phone");
+            clear();
             expect(at("phone:" + games[0]).y == at("phone:" + games[1]).y &&
                        at("phone:" + games[2]).y > at("phone:" + games[0]).y,
                 "two columns in portrait");
@@ -231,29 +243,45 @@ namespace launcher_ui
             break;
         case 6:
             expect(m_page == Page::Settings, "a tap on Settings opens it");
+            for (const bool down : { true, false }) // Android's Back, the button or the gesture
+            {
+                SDL_Event back{};
+                back.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+                back.key.key = SDLK_AC_BACK;
+                back.key.scancode = SDL_SCANCODE_AC_BACK;
+                back.key.down = down;
+                back.key.windowID = SDL_GetWindowID(m_window);
+                SDL_PushEvent(&back);
+            }
+            shoot("portrait-system-back");
+            break;
+        case 7:
+            expect(m_page == Page::Home, "Android's Back goes Home");
             resize(1106, 497); // a 2400 x 1080 phone in landscape
             m_page = Page::Home;
             shoot("landscape-home");
             break;
-        case 7:
+        case 8:
             expect(!sidebar && grid, "the grid, no sidebar, in landscape");
+            clear();
             expect(at("phone:" + games[0]).y == at("phone:" + games[2]).y &&
                        at("phone:" + games[3]).y > at("phone:" + games[0]).y,
                 "three columns in landscape");
-            tap("phone:" + games[4]); // beside the shown game: the grid keeps the shown game's row in view
+            tap("phone:" + games[5]); // beside the shown game (the grid keeps its row in view); a name on two lines
             shoot("landscape-game");
             break;
-        case 8:
-            expect(m_page == Page::Play && shown == games[4], "a tap opens the game's page");
+        case 9:
+            expect(m_page == Page::Play && shown == games[5], "a tap opens the game's page");
+            expect(at("play-title").y >= 0, "the game's name under the Back bar");
             tap("compact-back");
             shoot("landscape-back");
             break;
-        case 9:
+        case 10:
             expect(m_page == Page::Home, "Back goes Home");
             tap("phone-collection");
             shoot("landscape-collection");
             break;
-        case 10:
+        case 11:
             expect(m_page == Page::Collection, "a tap on Collection opens it");
             resize(int(WindowW), int(WindowH));
             m_page = Page::Home;
