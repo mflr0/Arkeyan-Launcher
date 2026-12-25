@@ -2339,6 +2339,14 @@ void EditChecks()
         made.battleClass = 4; // Ninja
         made.missingSignature = true;
         EXPECT(launcher_ui::LevelLabel(figure, "giants") == "Giant \xC2\xB7 Level 15");
+        // The gold line under it: a Skylander's and a made crystal's; none for a new or unreadable one.
+        figure.stats.gold = 1200;
+        made.stats.gold = 0;
+        EXPECT(launcher_ui::GoldLabel(figure) == "1,200 gold");
+        EXPECT(launcher_ui::GoldLabel(made) == "0 gold");
+        figure.state = figures::AreaState::Blank;
+        EXPECT(launcher_ui::GoldLabel(figure).empty());
+        figure.state = figures::AreaState::Valid;
         i18n::SetLanguage("fr");
         EXPECT(launcher_ui::LevelLabel(figure, "giants") == "G\xC3\xA9"
                                                             "ant \xC2\xB7 Niveau 15");
