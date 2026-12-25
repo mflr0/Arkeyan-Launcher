@@ -1070,10 +1070,13 @@ namespace launcher_ui
             const char* label = cheat.cheat == cheats::Gold         ? Tr("Infinite gold")
                                 : cheat.cheat == cheats::Invincible ? Tr("Invincible")
                                 : cheat.cheat == cheats::Levels     ? Tr("Every level open")
+                                : cheat.cheat == cheats::Revive     ? Tr("Revive on the portal")
                                                                     : Tr("Every gate open");
             ui::SettingRow(label,
                 cheat.cheat == cheats::Gold ? Tr("Your gold stays full. The gold is kept by your figures.")
-                                            : Tr("Only while it is on. Your save is untouched."),
+                : cheat.cheat == cheats::Revive
+                    ? Tr("A Skylander out of health: take it off the portal and put it back.")
+                    : Tr("Only while it is on. Your save is untouched."),
                 Tr("Cheats"));
             bool value = (on & cheat.cheat) != 0;
             if (ui::Toggle(("##cheat" + std::string(cheat.key)).c_str(), &value))

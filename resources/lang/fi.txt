@@ -1625,6 +1625,8 @@ Every level open	Kaikki tasot auki
 Every gate open	Kaikki portit auki
 Only while it is on. Your save is untouched.	Vain kun se on päällä. Tallennuksesi ei muutu.
 Your gold stays full. The gold is kept by your figures.	Kultasi pysyy täynnä. Figuurisi pitävät kullan.
+Revive on the portal	Herätä henkiin portaalilla
+A Skylander out of health: take it off the portal and put it back.	Skylander ilman elämää: ota se pois portaalilta ja laita se takaisin.
 XP and gold	XP ja kulta
 Every gain is multiplied. Your figures keep it. Off in online games.	Jokainen ansio kerrotaan. Hahmosi pitävät sen. Pois päältä verkkopeleissä.
 Blank crystal	Tyhjä kristalli

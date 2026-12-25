@@ -1624,6 +1624,8 @@ Every level open	Alle baner åbne
 Every gate open	Alle porte åbne
 Only while it is on. Your save is untouched.	Kun mens det er slået til. Dit gemte spil ændres ikke.
 Your gold stays full. The gold is kept by your figures.	Dit guld forbliver fuldt. Dine figurer beholder guldet.
+Revive on the portal	Genopliv på portalen
+A Skylander out of health: take it off the portal and put it back.	En Skylander uden liv: tag den af portalen, og sæt den på igen.
 XP and gold	XP og guld
 Every gain is multiplied. Your figures keep it. Off in online games.	Hver gevinst ganges op. Dine figurer beholder den. Slået fra i onlinespil.
 Blank crystal	Tomt krystal

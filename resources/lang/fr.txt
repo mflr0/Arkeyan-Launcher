@@ -1654,6 +1654,8 @@ Every level open	Tous les niveaux ouverts
 Every gate open	Toutes les portes ouvertes
 Only while it is on. Your save is untouched.	Seulement quand c'est activé. Votre sauvegarde n'est pas modifiée.
 Your gold stays full. The gold is kept by your figures.	Votre or reste au maximum. Vos figurines gardent cet or.
+Revive on the portal	Réanimer sur le portail
+A Skylander out of health: take it off the portal and put it back.	Un Skylander sans vie : retirez-le du portail et remettez-le.
 XP and gold	XP et or
 Every gain is multiplied. Your figures keep it. Off in online games.	Chaque gain est multiplié. Vos figurines le gardent. Désactivé en ligne.
 Blank crystal	Cristal vierge

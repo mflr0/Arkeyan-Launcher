@@ -1625,6 +1625,8 @@ Every level open	Alla banor öppna
 Every gate open	Alla portar öppna
 Only while it is on. Your save is untouched.	Bara medan det är på. Ditt sparade spel ändras inte.
 Your gold stays full. The gold is kept by your figures.	Ditt guld förblir fullt. Dina figurer behåller guldet.
+Revive on the portal	Återuppliva på portalen
+A Skylander out of health: take it off the portal and put it back.	En Skylander utan liv: ta av den från portalen och sätt tillbaka den.
 XP and gold	XP och guld
 Every gain is multiplied. Your figures keep it. Off in online games.	Varje vinst mångdubblas. Dina figurer behåller den. Av i onlinespel.
 Blank crystal	Tom kristall

@@ -1624,6 +1624,8 @@ Every level open	Alle levels open
 Every gate open	Alle poorten open
 Only while it is on. Your save is untouched.	Alleen zolang het aan staat. Je opgeslagen spel blijft ongewijzigd.
 Your gold stays full. The gold is kept by your figures.	Je goud blijft vol. Je figuren houden het goud.
+Revive on the portal	Weer tot leven op het portaal
+A Skylander out of health: take it off the portal and put it back.	Een Skylander zonder leven: haal hem van het portaal en zet hem terug.
 XP and gold	XP en goud
 Every gain is multiplied. Your figures keep it. Off in online games.	Elke winst wordt vermenigvuldigd. Je figuren houden het. Uit in onlinegames.
 Blank crystal	Leeg kristal
