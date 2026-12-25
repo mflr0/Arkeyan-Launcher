@@ -1750,15 +1750,15 @@ Wii U decrypted folder	Dossier Wii U déchiffré
 Choose your copy	Choisissez votre copie
 Choose the update	Choisissez la mise à jour
 Included in the game's .wua.	Incluse dans le .wua du jeu.
-Your own copy: WUA or decrypted folder	Votre propre copie : WUA ou dossier déchiffré
-Your own copy: ISO, WUA or decrypted folder	Votre propre copie : ISO, WUA ou dossier déchiffré
+Your own copy: WUA or decrypted folder	Votre propre copie : WUA ou dossier déchiffré
+Your own copy: ISO, WUA or decrypted folder	Votre propre copie : ISO, WUA ou dossier déchiffré
 Or drop your .wua or the game's folder on this window. It stays on this device.	Ou déposez votre .wua ou le dossier du jeu sur cette fenêtre. Il reste sur cet appareil.
 Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Ou déposez votre .iso, votre .wua ou le dossier de votre jeu Wii U sur cette fenêtre. Il reste sur cet appareil.
 The update isn't there. Choose it again, or remove the update.	La mise à jour est introuvable. Choisissez-la à nouveau, ou retirez-la.
 This is the update alone. Choose the base game first, then add the update.	Ceci est la mise à jour seule. Choisissez d'abord le jeu de base, puis ajoutez la mise à jour.
 The game or its update isn't there. Choose it again.	Le jeu ou sa mise à jour est introuvable. Choisissez-le à nouveau.
-Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Choisissez le .wua du jeu, ou son dossier déchiffré : celui qui contient code, content et meta.
-Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Choisissez le .wua de la mise à jour, ou son dossier déchiffré : celui qui contient code, content et meta.
+Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Choisissez le .wua du jeu, ou son dossier déchiffré : celui qui contient code, content et meta.
+Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Choisissez le .wua de la mise à jour, ou son dossier déchiffré : celui qui contient code, content et meta.
 Edition	Édition
 Add the update (optional)	Ajouter la mise à jour (facultatif)
 Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	L'ajouter demande de réinstaller le jeu. La première fois, la mise à jour part d'une copie de vos sauvegardes ; ensuite, elle garde les siennes.
