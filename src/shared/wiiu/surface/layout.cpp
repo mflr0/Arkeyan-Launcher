@@ -3,6 +3,7 @@
 #include "wiiu/surface/tile_mode.h"
 #include <algorithm>
 #include <bit>
+#include <iterator>
 
 namespace wiiu::surface
 {
