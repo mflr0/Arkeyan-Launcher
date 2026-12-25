@@ -130,8 +130,11 @@ its gameplay and real-disc installation still need testing:
 
 ## Supported discs
 
-The six main games use Xbox 360 discs (`.iso`). SuperChargers also has its Wii U edition: give either one, the launcher
-recognises it, and **Edition** on the game's page switches between them if you have both. The Wii U edition uses a `.wua`
+Give the launcher any game's file on any page: it recognises the game and its console by itself. A game for a console that is
+not ready yet (PS3, PS4, 3DS, most Wii and Wii U games) is named, and **Edition** on each game's page lists what is planned.
+
+The six main games use Xbox 360 discs (`.iso`). SuperChargers also has its Wii U edition: **Edition** switches between them
+if you have both. The Wii U edition uses a `.wua`
 archive or the game's decrypted folder (the one that holds `code`, `content` and `meta`), and the update's if you have it: the
 game plays with or without it, and you can add or remove it later. A `.wua` that holds both the game and its update always plays
 with it. SuperChargers Racing uses a Wii disc (`.rvz`). Battlegrounds and Lost

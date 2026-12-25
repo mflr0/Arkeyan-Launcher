@@ -1522,7 +1522,6 @@ Choose a Wii disc image (.rvz).	Velg et Wii-platebilde (.rvz).
 another game	et annet spill
 This disc edition isn't supported yet. Choose another edition.	Denne utgaven støttes ikke ennå. Velg en annen utgave.
 Your own copy, as an .rvz	Din egen kopi som .rvz
-Wii disc image (.rvz)	Wii-platebilde (.rvz)
 Xbox 360 disc image (.iso)	Xbox 360-platebilde (.iso)
 Or drop your .rvz on this window. It stays on this device.	Eller dra .rvz-filen til dette vinduet. Den blir på denne enheten.
 Search {} figure	Søk i {} figur
@@ -1672,7 +1671,6 @@ RecompLauncher makes the shortcuts.	RecompLauncher lager snarveiene.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	Byggingen laster ned en kompilator én gang. Kryss av for «Download the compiler», og sett opp på nytt.
 
 # A phone game, given as a file (.xapk)
-Android game (.xapk, .apk)	Android-spill (.xapk, .apk)
 Built from this file.	Bygd fra denne filen.
 Can't read the file	Kan ikke lese filen
 Can't read the file. Check that it's on this device.	Kan ikke lese filen. Sjekk at den er på denne enheten.
@@ -1765,3 +1763,6 @@ Open {} Live Wire locks	Åpne {} Live Wire-låser
 Finish {} of Hugo's quests	Fullfør {} av Hugos oppdrag
 Finish {} of Tessa's quests	Fullfør {} av Tessas oppdrag
 Finish one of Buzz's driver quests	Fullfør et av Buzz' føreroppdrag
+Recognised: {}	Gjenkjent: {}
+{} on {} isn't playable yet	{} til {} er ikke spillbart ennå
+The launcher can't play this {} game	Launcheren kan ikke spille dette {}-spillet

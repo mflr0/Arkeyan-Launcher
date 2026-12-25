@@ -1,6 +1,7 @@
 // Checks the launcher's disc verification and settings file without showing any UI.
 // usage: ArkeyanRuntimeLauncherTest <game disc .iso> <scratch dir> [<damaged copy of the image>...]
 #include "test_env.h"
+#include "launcher/console_file.h"
 #include "launcher/disc_check.h"
 #include "launcher/edition_report.h"
 #include "atomic_write_checks.h"
@@ -3722,6 +3723,7 @@ static void SourceFailureChecks(const std::filesystem::path& scratch)
 #include "launcher_review_checks.h"
 #include "android_package_checks.h"
 #include "wiiu_checks.h"
+#include "console_file_checks.h"
 
 static void RacingChecks(const std::filesystem::path& scratch, const std::string& self)
 {
@@ -4014,6 +4016,18 @@ static int RunChecks(int argc, char** argv)
     {
         WiiUChecks(std::filesystem::absolute(argv[2]));
         return g_failures == 0 ? 0 : 1;
+    }
+    if (argc == 3 && std::string_view(argv[1]) == "--console-files")
+    {
+        ConsoleFileChecks(std::filesystem::absolute(argv[2]));
+        return g_failures == 0 ? 0 : 1;
+    }
+    if (argc == 3 && std::string_view(argv[1]) == "--which-console") // of a real file: nothing of it is written
+    {
+        const auto file = ReadConsoleFile(argv[2]);
+        printf("%s, %s: %s\n", file ? ConsoleName(file->platform) : "not recognised",
+            file && file->game != nullptr ? file->game->id : "no game of ours", NotPlayableText(argv[2]).c_str());
+        return 0;
     }
     if (argc == 3 && std::string_view(argv[1]) == "--ui-render")
         return UiRenderChecks(argv[2]) == 0 ? 0 : 1;
@@ -4392,6 +4406,7 @@ static int RunChecks(int argc, char** argv)
     RacingChecks(scratch, std::filesystem::absolute(argv[0]).string());
     AndroidPackageChecks(scratch);
     WiiUChecks(scratch);
+    ConsoleFileChecks(scratch);
     InstallChecks(scratch, noDisc ? "synthetic.iso" : iso.string());
     PrepareChecks(scratch, noDisc ? std::string() : iso.string());
     g_failures += ShellChecks(scratch);

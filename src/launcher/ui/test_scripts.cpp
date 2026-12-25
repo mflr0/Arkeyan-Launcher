@@ -1480,7 +1480,7 @@ namespace launcher_ui
                 m_testShot = m_testExperimentalGame + "-03-home";
                 break;
             case 3:
-                if (Editions(*game, m_config).size() < 2)
+                if (Editions(*game, m_config).size() < 2 && PlannedConsoles(game->id).empty())
                     break;
                 m_page = Page::Play;
                 m_testEditions = true;

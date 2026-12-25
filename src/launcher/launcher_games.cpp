@@ -122,6 +122,48 @@ const GameInfo* FindGame(std::string_view id)
     return nullptr;
 }
 
+const char* ConsoleName(GamePlatform platform)
+{
+    switch (platform)
+    {
+    case GamePlatform::Xbox360: return "Xbox 360";
+    case GamePlatform::Wii: return "Wii";
+    case GamePlatform::WiiU: return "Wii U";
+    case GamePlatform::Android: return "Android";
+    case GamePlatform::PS3: return "PS3";
+    case GamePlatform::PS4: return "PS4";
+    case GamePlatform::N3DS: return "3DS";
+    }
+    return "";
+}
+
+std::string VersionLabel(const GameInfo& game, const std::string& version)
+{
+    const std::string console = game.platform == GamePlatform::Xbox360 ? "360"
+                                : game.platform == GamePlatform::WiiU  ? "WiiU"
+                                                                       : ConsoleName(game.platform);
+    return version.empty() ? version : console + "-" + version;
+}
+
+std::span<const GamePlatform> PlannedConsoles(std::string_view id)
+{
+    using enum GamePlatform;
+    static constexpr GamePlatform Early[] = { Wii, WiiU, PS3, N3DS }, Middle[] = { Wii, WiiU, PS3, PS4, N3DS },
+                                  SuperChargers[] = { PS3, PS4 }, Racing[] = { N3DS },
+                                  Imaginators[] = { WiiU, PS3, PS4 };
+    if (id == "ssa" || id == "giants")
+        return Early;
+    if (id == "swapforce" || id == "trapteam")
+        return Middle;
+    if (id == "superchargers")
+        return SuperChargers;
+    if (id == "racing")
+        return Racing;
+    if (id == "imaginators")
+        return Imaginators;
+    return {};
+}
+
 const char* SourceText(const GameInfo& game, const char* disc, const char* file)
 {
     return Tr(game.platform == GamePlatform::Android || game.platform == GamePlatform::WiiU ? file : disc);

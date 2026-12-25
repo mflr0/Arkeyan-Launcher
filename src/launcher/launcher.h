@@ -31,8 +31,12 @@ enum class GamePlatform
     Xbox360,
     Wii,
     WiiU,
-    Android
+    Android,
+    PS3, // no kit builds a game from this one and the next yet (PlannedConsoles)
+    PS4,
+    N3DS
 };
+const char* ConsoleName(GamePlatform platform); // "Xbox 360", "Wii U": as the player reads it, in every language
 
 // The one release of a phone game the kit builds. The player gives an .xapk, which holds both files, or the .apk with the
 // data file beside it (android_package.h).
@@ -75,6 +79,11 @@ extern const std::span<const GameInfo> g_games;
 extern const char* const g_launcherName; // folder of the settings file in the user's data directory
 
 const GameInfo* FindGame(std::string_view id);
+
+// The consoles whose version of that game will come: shown, never picked.
+std::span<const GamePlatform> PlannedConsoles(std::string_view id);
+// A game's version as the player reads it, its console first: "360-0.2.8", "WiiU-0.1.0"; empty for an unknown version.
+std::string VersionLabel(const GameInfo& game, const std::string& version);
 
 // The text for what the player gives for that game, translated: `disc` for a console game, `file` for a phone or a Wii U
 // game (its .wua, or its folder). They are marked N_ by the caller.

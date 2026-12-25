@@ -5,6 +5,7 @@
 #include "launcher/ui/launcher_ui.h"
 #include "launcher/shortcut.h"
 #include "launcher/android_app.h"
+#include "launcher/console_file.h"
 #include "launcher/env.h"
 #include "launcher/game_names.h"
 #include "launcher/online/session_launch.h"
@@ -175,10 +176,13 @@ namespace launcher_ui
 
     ImTextureRef Ref(SDL_Texture* texture) { return ImTextureRef(ImTextureID(intptr_t(texture))); }
 
+    // Every dialog takes any game's file: what it holds says which game's page gets it (GiveSource).
+    const char* const GameFileTypes = "iso;rvz;wua;xapk;apk;wbfs;wux;wud;pkg;3ds;cci;cxi;cia";
+
     // A Wii U game or its update: its .wua, or its folder.
     std::string ChooseWiiUDialog(SDL_Window* window, const char* title, const std::string& previous, bool folder)
     {
-        const SDL_DialogFileFilter filters[] = { { Tr("Wii U archive (.wua)"), "wua" } };
+        const SDL_DialogFileFilter filters[] = { { Tr("Games"), GameFileTypes } };
         const std::vector<std::string> chosen =
             ChooseFiles(window, folder ? SDL_FILEDIALOG_OPENFOLDER : SDL_FILEDIALOG_OPENFILE, title,
                 folder ? std::span<const SDL_DialogFileFilter>() : filters, false,
@@ -193,12 +197,7 @@ namespace launcher_ui
         // Android's picker filters by MIME type, and has none for these images: every file is offered.
         const SDL_DialogFileFilter filters[] = { { "", "*" } };
 #else
-        const SDL_DialogFileFilter filters[] = {
-            game.platform == GamePlatform::Wii ? SDL_DialogFileFilter{ Tr("Wii disc image (.rvz)"), "rvz" }
-            : game.platform == GamePlatform::Android
-                ? SDL_DialogFileFilter{ Tr("Android game (.xapk, .apk)"), "xapk;apk" }
-                : SDL_DialogFileFilter{ Tr("Xbox 360 disc image (.iso)"), "iso" }
-        };
+        const SDL_DialogFileFilter filters[] = { { Tr("Games"), GameFileTypes } };
 #endif
         struct Result
         {
@@ -806,14 +805,9 @@ namespace launcher_ui
         m_s = shown;
         SetActiveGame(m_s->game.id);
         RunDiscChecks();
-        // The other edition's disc or folder: the game's page goes to that edition without asking.
+        // Another game's file, or another edition's: the window goes to the one it holds without asking.
         if (checked && m_s->disc == DiscState::Failed && m_s->check.status == GameSourceStatus::WrongGame)
-            for (const GameInfo* edition : Editions(m_s->game, m_config))
-                if (m_s->check.otherGame == edition->id)
-                {
-                    UseDiscForOtherGame();
-                    break;
-                }
+            UseDiscForOtherGame();
         // A disc given on Home names no game: the one it holds is taken without asking.
         if (!m_homeDisc.empty())
         {
@@ -1172,7 +1166,7 @@ namespace launcher_ui
                 GoTo(Page::Collection);
             else if (event.drop.data != nullptr && Installing())
                 Toast(Tr("Wait for the installation to finish"));
-            else if (event.drop.data != nullptr)
+            else if (event.drop.data != nullptr && !RefuseConsoleFile(event.drop.data))
             {
                 const bool home = m_page == Page::Home;
                 CloseOnlineForDisc();
@@ -1583,7 +1577,7 @@ namespace launcher_ui
         std::string version;
         for (const std::unique_ptr<GameSlot>& slot : m_slots)
             if (running == slot->game.id)
-                version = slot->installed.gameVersion;
+                version = VersionLabel(slot->game, slot->installed.gameVersion);
         if (nowMs >= m_presenceAt)
         {
             m_presenceAt = nowMs + AchievementsMs;
@@ -1651,8 +1645,7 @@ namespace launcher_ui
         activity.largeImage = discordpresence::GameLogoUrl(running);
         if (activity.largeImage.empty())
             activity.largeImage = discordpresence::LauncherIconUrl;
-        for (const std::string& part :
-            { m_presenceAchievements, m_presencePlayTime, version.empty() ? "" : "v" + version })
+        for (const std::string& part : { m_presenceAchievements, m_presencePlayTime, version })
             if (!part.empty())
                 activity.largeText += (activity.largeText.empty() ? "" : " \xC2\xB7 ") + part;
         if (activity.largeText.empty())
@@ -1880,7 +1873,7 @@ namespace launcher_ui
                           .c_str(),
                       previous, folder)
                 : ChooseIsoDialog(m_window, edition, previous);
-        if (path.empty())
+        if (path.empty() || RefuseConsoleFile(path))
             return;
         if (!shown)
             SelectGame(edition);
@@ -1929,6 +1922,15 @@ namespace launcher_ui
             if (!path.empty())
                 SetUpdateFolder(path);
         }
+    }
+
+    // A game for a console the launcher cannot play yet is named, and nothing changes.
+    bool App::RefuseConsoleFile(const std::string& path)
+    {
+        const std::string why = NotPlayableText(path);
+        if (!why.empty())
+            Toast(why, ui::ToastKind::Error);
+        return !why.empty();
     }
 
     void App::GiveSource(const std::string& path)
@@ -2495,8 +2497,8 @@ namespace launcher_ui
             const bool selected =
                 (m_page == Page::Play || GameSubPage(m_page)) && std::string_view(entry.id) == m_s->game.id;
             // "-o" while the game is set to play online (Host or Join in its Online tab), as the game shows it then.
-            const std::string version = online::VersionLabel(
-                GameVersion(*slot), online::ReadGameOnline(m_config, entry.id).mode != online::Mode::Solo);
+            const std::string version = online::VersionLabel(VersionLabel(slot->game, GameVersion(*slot)),
+                online::ReadGameOnline(m_config, entry.id).mode != online::Mode::Solo);
             SlotLine line = SlotStatus(slot);
             const ui::Status status = StatusOf(line.state);
             // Fits the column at the smallest window too: the row cuts its lines with "..." rather than run over the edge.
@@ -3209,13 +3211,20 @@ namespace launcher_ui
     {
         const float left = at.x, pillY = at.y;
         // One game, several consoles' editions, each with its own disc, build and saves: the page shows the one picked.
+        // Those to come are listed too, greyed out.
         const auto editions = Editions(m_s->game, m_config);
-        auto console = [](const GameInfo& game) { return game.platform == GamePlatform::WiiU ? "Wii U" : "Xbox 360"; };
-        const std::string edition = std::string(console(m_s->game)) + "##edition";
+        const std::string_view first = m_s->game.editionOf != nullptr ? m_s->game.editionOf : m_s->game.id;
+        std::vector<GamePlatform> later;
+        for (const GameInfo& each : g_games)
+            if (each.editionOf != nullptr && first == each.editionOf && FindEnabledGame(each.id, m_config) == nullptr)
+                later.push_back(each.platform);
+        std::ranges::copy(PlannedConsoles(first), std::back_inserter(later));
+        const bool pickEdition = editions.size() + later.size() > 1;
+        const std::string edition = std::string(ConsoleName(m_s->game.platform)) + "##edition";
         const ui::ButtonOptions editionPicker{ .trailing = ui::Icon::ChevronDown, .overArt = true, .spread = true };
         const float editionW = ui::ButtonWidth(edition.c_str(), editionPicker);
         const float width =
-            editions.size() < 2 ? ActionWidth(leftW) : std::min(ActionWidth(leftW), leftW - ui::space::S - editionW);
+            !pickEdition ? ActionWidth(leftW) : std::min(ActionWidth(leftW), leftW - ui::space::S - editionW);
         if (m_testHero || m_testRunning)
             m_drawn["hero-pickers"] = running ? "hidden" : "shown";
         if (!running && m_s->game.platform != GamePlatform::Android) // every controller moves its one pointer
@@ -3263,7 +3272,7 @@ namespace launcher_ui
                 ui::EndMenu();
             }
         }
-        if (!running && editions.size() > 1)
+        if (!running && pickEdition)
         {
             const float x = left + width + ui::space::S;
             ui::PushText(ui::TextStyle::Caption);
@@ -3279,8 +3288,12 @@ namespace launcher_ui
             if (ui::BeginMenu("##editions"))
             {
                 for (const GameInfo* each : editions)
-                    if (ui::MenuItem(console(*each), { .checked = each == &m_s->game }) && each != &m_s->game)
+                    if (ui::MenuItem(ConsoleName(each->platform), { .checked = each == &m_s->game }) &&
+                        each != &m_s->game)
                         SelectGame(*each);
+                for (const GamePlatform each : later)
+                    ui::MenuItem(
+                        (std::string(ConsoleName(each)) + " · " + Tr("Coming later")).c_str(), { .disabled = true });
                 ui::EndMenu();
             }
         }
@@ -3392,9 +3405,10 @@ namespace launcher_ui
                     if (const ReleaseAsset* asset = FindAsset(kit, KitAssetName()); asset != nullptr && asset->size > 0)
                         size = LauncherFormatSize(asset->size);
                 }
-                const std::string offer =
-                    size.empty() ? Tf("{} · ~{} min", pending->version, InstallMinutesFor(m_s->game.id))
-                                 : Tf("{} · {} · ~{} min", pending->version, size, InstallMinutesFor(m_s->game.id));
+                const std::string version = VersionLabel(m_s->game, pending->version);
+                const std::string offer = size.empty()
+                                              ? Tf("{} · ~{} min", version, InstallMinutesFor(m_s->game.id))
+                                              : Tf("{} · {} · ~{} min", version, size, InstallMinutesFor(m_s->game.id));
                 // On the button's middle, the button after it.
                 ImGui::SetCursorScreenPos(
                     ImVec2(left, std::round(rowY + ui::height::Small / 2 - ui::CapMiddle(ui::TextStyle::Caption))));

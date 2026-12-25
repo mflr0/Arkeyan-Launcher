@@ -96,6 +96,22 @@ Racing, Imaginators, Battlegrounds and Lost Islands, in that order. SuperCharger
 what the player gives. The six Xbox 360 games use `.iso` images; the Wii U edition
 a `.wua` archive or its decrypted folder; Racing a Wii `.rvz` image; the phone games their Android package.
 
+### Other consoles
+
+`NotPlayableText` (`src/launcher/console_file.h`) looks at what the player gives before the disc check. It reads the console and the game's
+title from the file's own header, never from its name, and refuses what no kit builds yet:
+
+| Console | What is recognised | The game's title |
+|---|---|---|
+| PS3 | a disc image, a folder (`PS3_GAME`), a `.pkg` | `PARAM.SFO`; a `.pkg` encrypts it: the console alone is named |
+| PS4 | a `.pkg`, a folder | `param.sfo` |
+| 3DS | `.3ds`, `.cci`, `.cxi`, `.cia` | the icon's titles; an encrypted file names no game |
+| Wii | `.iso`, `.wbfs`, `.rvz` | the disc's header. Racing is played, from an `.rvz` only |
+| Wii U | a `.wua`, a decrypted folder; a `.wud` or `.wux` is encrypted and refused | `meta/meta.xml` |
+
+The Wii and Wii U ones were tried on real files. The PS3, PS4 and 3DS ones only on files made for the tests:
+`ArkeyanLauncherTest --which-console <file>` says what a real one is recognised as.
+
 ### SuperChargers (Wii U)
 
 - Game ID and settings section: `superchargers_wiiu`; built executable: `Skylanders SuperChargers Wii U` (plus `.app` or

@@ -59,7 +59,10 @@ namespace launcher_ui
             Toast(Tf("{} already plays from its copied game data", other->name));
         }
         else
+        {
             GiveSource(path); // remembered once it is verified
+            Toast(Tf("Recognised: {}", other->name), ui::ToastKind::Success);
+        }
         GoTo(Page::Play);
     }
 
@@ -472,7 +475,7 @@ namespace launcher_ui
         }
         switch (m_testStep)
         {
-        case 0: // Giants was given SSA's disc: the check says so and names SSA
+        case 0: // Giants was given SSA's disc: the window goes to SSA, which gets it, and Giants forgets it
             m_page = Page::Play;
             if (m_testBegan == now)
             {
@@ -482,24 +485,12 @@ namespace launcher_ui
             }
             if (busy(g))
                 return;
-            expect(g.disc == DiscState::Failed && g.check.status == GameSourceStatus::WrongGame &&
-                       g.check.otherGame == "ssa",
-                "the check names the other game");
-            expect(SlotStatus(&g).state == SlotState::DiscWrong, "Wrong disc");
-            m_testStep++;
-            break;
-        case 1:
-            shoot("wrong-disc", GameSection::Disc);
-            m_page = Page::Play;
-            break;
-        case 2: // the button: SSA gets the disc, Giants forgets it
-            UseDiscForOtherGame();
             expect(m_s == &a && m_page == Page::Play && a.disc == DiscState::Verifying,
                 "the window went to SSA and checks the disc");
             expect(g.disc == DiscState::None && SettingGet(m_config, "giants", "iso").empty() &&
                        SlotStatus(&g).state == SlotState::NoDisc,
                 "Giants has no disc any more");
-            m_testStep++;
+            m_testStep = 3;
             break;
         case 3:
             if (busy(a))

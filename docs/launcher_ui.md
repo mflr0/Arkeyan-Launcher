@@ -1040,12 +1040,14 @@ the window is `ui/game_data_page.cpp` (+ `game_settings_page.cpp` for the tab). 
   (`App::TestCopyScript`, run by `ArkeyanLauncherTest`): the wrong disc, not enough space, interrupted and carried on, played with no disc
   image, damaged and the fall back, repaired, removed, and Giants' own copy. `ARKEYAN_LAUNCHER_COPY_FREE_BYTES` fakes the room (tests only).
 
-## The wrong disc, offered to the right game
+## Any game's file, given anywhere
+The player never says which game or console a file is for: a drop, or a file dialog, takes any of them on any page.
 When the check finds the other supported game's disc ("This disc image is Skylanders: Spyro's Adventure, not Skylanders: Giants.", status
-`WrongGame`, `GameSourceCheck::otherGame`), the Play page and Manage > Disc add one button, **Use it for <that game>** (`App::UseDiscForOtherGame`):
-the window switches to that game, checks the image there, and remembers it as that game's disc once it is verified. The game it was chosen
+`WrongGame`, `GameSourceCheck::otherGame`), the window switches by itself to that game ("Recognised: {}", `PollSlots`, `App::UseDiscForOtherGame`), checks the image there, and remembers it as that game's disc once it is verified. The game it was chosen
 for goes back to the disc it had (or none); a stale `iso=` that was this image is dropped. Refused with a toast while the other game installs,
-copies or checks its own disc. A game that already plays from a copy only switches ("already plays from its copied game data").
+copies or checks its own disc: the Play page and Manage > Disc then keep a button, **Use it for <that game>**. A game that already plays from a copy only switches ("already plays from its copied game data").
+A game for a console the launcher cannot play yet is named in a toast ("Giants on PS3 isn't playable yet") and changes nothing
+(`App::RefuseConsoleFile`): [install.md](install.md#other-consoles).
 
 ## Each game's look
 What belongs to the game is drawn in **the game's own colour**, flat, taken from its logo (`GameStyle {fill, ink}` in
@@ -1596,12 +1598,19 @@ Play page has no controller choice and no Online button; the portal card shows f
 its three steps say "Mouse or controller". Its
 logo and background come from the player's file. See [install.md](install.md#battlegrounds-and-lost-islands-android).
 
+## Consoles, editions and versions
+
+Every console game's page has **Edition**, with the consoles still to come greyed out ("PS3 · Coming later"):
+`PlannedConsoles` in `launcher_games.cpp`, the consoles with an open issue. A console leaves that list when a kit builds
+its version (a new line in the games' table, with `editionOf`).
+A version is shown with its console in front, `360-0.2.8`, `WiiU-0.1.0`, `Wii-0.1.0`, `Android-0.1.0` (`VersionLabel`): the
+sidebar, an update's offer, Discord, two friends' versions that differ. What is stored, sent or compared stays `0.2.8`.
+
 ## SuperChargers (Wii U)
 
 SuperChargers is **one entry** (sidebar, Home, LB / RB) for its two editions, Xbox 360 and Wii U (`GameInfo::editionOf`).
 **Edition**, beside Controller on its page, switches between them; hidden while the game runs, like Controller. The page,
-the settings, the build, the saves and the Toy Box are the shown edition's. The other edition's disc or folder, dropped or
-chosen on the page, switches by itself (`PollSlots`). An edition whose own files were never read shows the other's backdrop and logo
+the settings, the build, the saves and the Toy Box are the shown edition's. An edition whose own files were never read shows the other's backdrop and logo
 (`App::CachedArt`). The collection's lists of games name the shown edition only.
 What the Wii U edition needs is called a **file**, as a phone game's (`SourceText`): a `.wua`, or the game's folder. Choosing it, or
 its update, first asks which of the two (`DrawSourceAsk`), beside the `.iso` when no edition was given yet.

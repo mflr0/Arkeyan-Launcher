@@ -164,6 +164,7 @@ add_subdirectory(lib/zstd/build/cmake EXCLUDE_FROM_ALL)
 add_library(ArkeyanLauncherCore STATIC
     src/launcher/launcher.cpp
     src/launcher/launcher_games.cpp
+    src/launcher/console_file.cpp
     src/launcher/online/lobby.cpp
     src/launcher/online/chacha20.cpp
     src/launcher/online/lobby_protocol.cpp

@@ -982,6 +982,7 @@ namespace launcher_ui
         void Browse();
         // The system's dialog for that edition of the shown game; `folder`: a Wii U game's folder, not its .wua.
         void BrowseFor(const GameInfo& edition, bool folder);
+        bool RefuseConsoleFile(const std::string& path); // true, and says why, for a console's game not playable yet
         bool AnyEditionTaken() const; // no edition of the shown game was given yet: its page takes any of them
         // What the player has (an .iso, a .wua, a folder): a system dialog offers files or folders, never both.
         enum class SourceAsk

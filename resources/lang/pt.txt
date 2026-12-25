@@ -1521,7 +1521,6 @@ Choose a Wii disc image (.rvz).	Escolha uma imagem de disco Wii (.rvz).
 another game	outro jogo
 This disc edition isn't supported yet. Choose another edition.	Esta edição ainda não é suportada. Escolha outra edição.
 Your own copy, as an .rvz	A sua cópia em formato .rvz
-Wii disc image (.rvz)	Imagem de disco Wii (.rvz)
 Xbox 360 disc image (.iso)	Imagem de disco Xbox 360 (.iso)
 Or drop your .rvz on this window. It stays on this device.	Ou arraste o seu .rvz para esta janela. Fica neste dispositivo.
 Search {} figure	Pesquisar em {} figura
@@ -1671,7 +1670,6 @@ RecompLauncher makes the shortcuts.	O RecompLauncher cria os atalhos.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	A compilação transfere um compilador uma vez. Marca "Download the compiler" e volta a configurar.
 
 # A phone game, given as a file (.xapk)
-Android game (.xapk, .apk)	Jogo Android (.xapk, .apk)
 Built from this file.	Criado a partir deste ficheiro.
 Can't read the file	Não é possível ler o ficheiro
 Can't read the file. Check that it's on this device.	Não é possível ler o ficheiro. Verifica se está neste dispositivo.
@@ -1764,3 +1762,6 @@ Open {} Live Wire locks	Abre {} fechaduras elétricas
 Finish {} of Hugo's quests	Termina {} missões do Hugo
 Finish {} of Tessa's quests	Termina {} missões da Tessa
 Finish one of Buzz's driver quests	Termina uma das missões de piloto do Buzz
+Recognised: {}	Reconhecido: {}
+{} on {} isn't playable yet	{} da {} ainda não é jogável
+The launcher can't play this {} game	O launcher não consegue abrir este jogo {}
