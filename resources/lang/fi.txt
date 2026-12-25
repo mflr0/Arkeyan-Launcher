@@ -357,8 +357,8 @@ Exported {} figures to {}	Viety {} hahmoa: {}
 Exporting...	Viedään...
 Exporting: {} of {}	Viedään: {} / {}
 FPS counter	FPS-laskuri
-FSR 3	FSR 3
-FSR 3 quality	FSR 3 -laatu
+Upscaling	Skaalaus
+FSR quality	FSR-laatu
 FXAA also softens texture detail; Gentle keeps more of it.	FXAA pehmentää myös tekstuurien yksityiskohtia; Lempeä säilyttää niitä enemmän.
 Favorite	Suosikki
 Feb	helmi
@@ -667,6 +667,10 @@ Picture	Kuva
 Play	Pelaa
 {}/{} achievements	{}/{} saavutusta
 In the launcher	Käynnistimessä
+Games shown	Näytetyt pelit
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Piilotettu peli poistuu sivupalkista, Kotisivulta ja Päivitä kaikki -toiminnosta. Sen tiedostot säilyvät.
+A game stays shown while it runs.	Peli pysyy näkyvissä, kun se on käynnissä.
+The last game shown stays.	Viimeinen näytetty peli pysyy.
 Discord	Discord
 Show my activity on Discord	Näytä toimintani Discordissa
 The game you play, its achievements and version, or that you are in the launcher.	Pelaamasi peli, sen saavutukset ja versio, tai että olet käynnistimessä.
@@ -699,6 +703,7 @@ Put on the portal	Aseta portaaliin
 Quality	Laatu
 Native AA	Natiivi AA
 Native AA is the sharpest, Ultra Performance the fastest.	Natiivi AA on terävin, Ultrasuorituskyky nopein.
+Quality is the sharpest, Ultra Performance the fastest.	Laatu on terävin, Ultrasuorituskyky nopein.
 Quit	Lopeta
 Quit the game before restoring a backup	Sulje peli ennen varmuuskopion palautusta
 Quit the game first.	Sulje peli ensin.
@@ -1617,6 +1622,10 @@ Every level open	Kaikki tasot auki
 Every gate open	Kaikki portit auki
 Only while it is on. Your save is untouched.	Vain kun se on päällä. Tallennuksesi ei muutu.
 Your gold stays full. The gold is kept by your figures.	Kultasi pysyy täynnä. Figuurisi pitävät kullan.
+Revive on the portal	Herätä henkiin portaalilla
+A Skylander out of health: take it off the portal and put it back.	Skylander ilman elämää: ota se pois portaalilta ja laita se takaisin.
+XP and gold	XP ja kulta
+Every gain is multiplied. Your figures keep it. Off in online games.	Jokainen ansio kerrotaan. Hahmosi pitävät sen. Pois päältä verkkopeleissä.
 Blank crystal	Tyhjä kristalli
 Make its creation in Advanced first	Tee ensin sen luomus kohdassa Lisäasetukset
 Creation's name	Luomuksen nimi

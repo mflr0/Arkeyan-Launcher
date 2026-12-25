@@ -2330,6 +2330,26 @@ void EditChecks()
            "Arkeyan Launcher est à jour. 2 mises à jour de jeux disponibles.");
     i18n::SetLanguage("en");
 
+    // The ring round a figure's picture: its base's colour, by the game it came with; none for an item.
+    {
+        const collection::Catalogue& catalogue = collection::Catalogue::Get();
+        const auto& toys = catalogue.Toys();
+        auto first = [&](const char* game, collection::Category category) {
+            auto toy = std::find_if(toys.begin(), toys.end(),
+                [&](const collection::Toy& t) { return t.game == game && t.category == category; });
+            EXPECT(toy != toys.end());
+            return &*toy;
+        };
+        const collection::Toy* spyro = first("ssa", collection::Category::Core);
+        EXPECT(catalogue.BaseColor(*spyro, 0) == 0x3DBE5A);
+        EXPECT(catalogue.BaseColor(*spyro, 0x1801) == 0xF08A24); // a Series 2 repose came with Giants
+        EXPECT(catalogue.BaseColor(*first("swapforce", collection::Category::SwapTop), 0) == 0x2F8FE8);
+        EXPECT(catalogue.BaseColor(*first("trapteam", collection::Category::Mini), 0) == 0xE0383E);
+        EXPECT(catalogue.BaseColor(*first("superchargers", collection::Category::SuperCharger), 0) == 0x9AA3AE);
+        EXPECT(catalogue.BaseColor(*first("imaginators", collection::Category::Sensei), 0) == 0xE8B923);
+        EXPECT(catalogue.BaseColor(*first("ssa", collection::Category::MagicItem), 0) == 0);
+        EXPECT(catalogue.BaseColor(*first("trapteam", collection::Category::Trap), 0) == 0);
+    }
     // A card's level line: the category title first, each piece in the launcher's language.
     {
         const auto& toys = collection::Catalogue::Get().Toys();
@@ -2351,6 +2371,14 @@ void EditChecks()
         made.battleClass = 4; // Ninja
         made.missingSignature = true;
         EXPECT(launcher_ui::LevelLabel(figure, "giants") == "Giant \xC2\xB7 Level 15");
+        // The gold line under it: a Skylander's and a made crystal's; none for a new or unreadable one.
+        figure.stats.gold = 1200;
+        made.stats.gold = 0;
+        EXPECT(launcher_ui::GoldLabel(figure) == "1,200 gold");
+        EXPECT(launcher_ui::GoldLabel(made) == "0 gold");
+        figure.state = figures::AreaState::Blank;
+        EXPECT(launcher_ui::GoldLabel(figure).empty());
+        figure.state = figures::AreaState::Valid;
         i18n::SetLanguage("fr");
         EXPECT(launcher_ui::LevelLabel(figure, "giants") == "G\xC3\xA9"
                                                             "ant \xC2\xB7 Niveau 15");
@@ -3044,6 +3072,37 @@ static void NavChecks(const std::filesystem::path& scratch, const std::string& i
     printf("Pad navigation: %d of 14 steps\n", shots);
 }
 
+// A phone's window (App::TestPhoneScript): no sidebar, Home a grid of the games with Settings and Collection under it,
+// reached by touch and by the pad, a Back bar on the other pages; in portrait, in landscape, then the desktop's sidebar
+// again at the usual size. A child process, as NavChecks; no disc; scratch folders only.
+static void PhoneChecks(const std::filesystem::path& scratch)
+{
+    std::filesystem::path root = scratch / "phone";
+    std::filesystem::create_directories(root / "shots");
+    std::filesystem::create_directories(root / "home");
+    std::string command =
+        std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
+        (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() + "' ARKEYAN_LAUNCHER_DATA='" +
+        (root / "launcher").string() + "' ARKEYAN_COLLECTION='" + (root / "collection").string() +
+        "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() + "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() +
+        "' ARKEYAN_LOG='" + (root / "game.log").string() +
+        "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
+        "' ARKEYAN_LAUNCHER_TEST_PHONE=1 '" + LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
+    EXPECT(TestRunShell(command));
+    std::ifstream in(root / "out.txt");
+    std::string line;
+    int shots = 0;
+    while (std::getline(in, line))
+    {
+        if (line.find("FAIL") != std::string::npos)
+            fprintf(stderr, "%s\n", line.c_str());
+        EXPECT(line.find("FAIL") == std::string::npos);
+        shots += line.find("launcher: shot") != std::string::npos;
+    }
+    EXPECT(shots == 12);
+    printf("Phone layout: %d of 12 shots\n", shots);
+}
+
 // Every page, tab and dialog walked with the pad (App::TestPadWalkScript, quick: until every control is reached): no control
 // the D-pad can't reach, no move out of reading order, a legend on each, B one step back, LB / RB the main page before and after.
 // Without a disc the game pages show their no-disc state. A child process, as NavChecks; scratch folders only.
@@ -3098,6 +3157,45 @@ static void ChildLimitChecks()
     EXPECT(SDL_GetTicks() - start < 2 * (1000 + TestChildGraceMs) + 10000);
     printf("Test children: one past its limit is killed, SIGTERM or not\n");
 #endif
+}
+
+// Settings > General > Games shown (App::TestHideScript): switches tapped and one shown again with the pad, Update all and
+// the sidebar following them, the game on screen moved away from, the last game and a running one locked; then a second
+// start with the same settings keeps them. Child processes, as NavChecks; no disc; scratch folders only.
+static void HideChecks(const std::filesystem::path& scratch)
+{
+    std::filesystem::path root = scratch / "hide";
+    std::filesystem::create_directories(root / "shots");
+    std::filesystem::create_directories(root / "home");
+    const std::filesystem::path game = root / "fake_game.sh";
+    std::ofstream(game) << "#!/bin/sh\nsleep 30\n";
+    std::filesystem::permissions(game, std::filesystem::perms::owner_all);
+    int shots = 0;
+    for (const char* mode : { "1", "restart" })
+    {
+        std::string command = std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
+                              (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() +
+                              "' ARKEYAN_LAUNCHER_DATA='" + (root / "launcher").string() + "' ARKEYAN_COLLECTION='" +
+                              (root / "collection").string() + "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() +
+                              "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() + "' ARKEYAN_LOG='" +
+                              (root / "game.log").string() + "' ARKEYAN_LAUNCHER_LOG_DIR='" + (root / "logs").string() +
+                              "' ARKEYAN_LAUNCHER_RUNTIME='" + game.string() +
+                              "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" +
+                              (root / "shots").string() + "' ARKEYAN_LAUNCHER_TEST_HIDE=" + mode + " '" +
+                              LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
+        EXPECT(TestRunShell(command));
+        std::ifstream in(root / "out.txt");
+        std::string line;
+        while (std::getline(in, line))
+        {
+            if (line.find("FAIL") != std::string::npos)
+                fprintf(stderr, "%s\n", line.c_str());
+            EXPECT(line.find("FAIL") == std::string::npos);
+            shots += line.find("launcher: shot") != std::string::npos;
+        }
+    }
+    EXPECT(shots == 11);
+    printf("Games shown: %d of 11 shots\n", shots);
 }
 
 static void PadWalkChecks(const std::filesystem::path& scratch, const std::string& iso)
@@ -4325,6 +4423,8 @@ static int RunChecks(int argc, char** argv)
     {
         int failures = NavigationChecks() + PadInputChecks();
         PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
+        HideChecks(scratch);
+        PhoneChecks(scratch);
         return failures + g_failures == 0 ? 0 : 1;
     }
     if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_MUSIC_ONLY") != nullptr) // only the game music (quick to rerun)
@@ -4445,6 +4545,8 @@ static int RunChecks(int argc, char** argv)
 #if !defined(_WIN32)
     ChildLimitChecks();
     PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
+    HideChecks(scratch);
+    PhoneChecks(scratch);
 #else
     printf(
         "Pad walk: not run on Windows (its child launcher is started through a POSIX shell); macOS and Linux run it\n");
@@ -4590,6 +4692,32 @@ static int RunChecks(int argc, char** argv)
         EXPECT(SaveLauncherConfig(oldIni, shown));
         const LauncherConfig loaded = LoadLauncherConfig(oldIni);
         EXPECT(countEnabled(loaded) == 10 && FindEnabledGame("superchargers", loaded) == superChargers);
+    }
+    // [launcher] hidden_games: those games leave the catalog and FindEnabledGame; the start falls back on a shown game,
+    // and a list hiding every game hides none.
+    {
+        LauncherConfig hidden;
+        hidden["launcher"]["hidden_games"] = "giants,racing";
+        const auto catalog = LauncherGameCatalog(hidden);
+        EXPECT(catalog.size() == 8 && countEnabled(hidden) == 8 && FindEnabledGame("giants", hidden) == nullptr &&
+               FindEnabledGame("racing", hidden) == nullptr && FindEnabledGame("ssa", hidden) == FindGame("ssa") &&
+               DefaultGame(hidden) == FindGame("ssa"));
+        hidden["launcher"]["hidden_games"] = "ssa";
+        EXPECT(DefaultGame(hidden) == FindGame("giants") && FindEnabledGame("ssa", hidden) == nullptr);
+        std::string all;
+        for (const GameInfo& game : g_games)
+            all += std::string(all.empty() ? "" : ",") + game.id;
+        hidden["launcher"]["hidden_games"] = all;
+        EXPECT(countEnabled(hidden) == 10 && DefaultGame(hidden) == FindGame("ssa"));
+        hidden["launcher"]["hidden_games"] = "giants,racing";
+        EXPECT(HiddenGamesWith(hidden, "ssa", true) == "ssa,giants,racing" &&
+               HiddenGamesWith(hidden, "giants", false) == "racing" && HiddenGamesWith({}, "giants", true) == "giants");
+        // One switch for a game's editions, listed under the first one's id.
+        hidden["launcher"]["hidden_games"] = "superchargers";
+        EXPECT(countEnabled(hidden) == 9 && FindEnabledGame("superchargers", hidden) == nullptr &&
+               FindEnabledGame("superchargers_wiiu", hidden) == nullptr &&
+               HiddenGamesWith({}, "superchargers_wiiu", true) == "superchargers" &&
+               HiddenGamesWith(hidden, "superchargers_wiiu", false).empty());
     }
     EXPECT(datadir::GameFolderName("superchargers") == "SuperChargers" &&
            datadir::GameFolderName("imaginators") == "Imaginators");

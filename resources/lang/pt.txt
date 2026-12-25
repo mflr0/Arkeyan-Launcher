@@ -356,8 +356,8 @@ Exported {} figures to {}	{} figuras exportadas para {}
 Exporting...	A exportar...
 Exporting: {} of {}	A exportar: {} de {}
 FPS counter	Contador de FPS
-FSR 3	FSR 3
-FSR 3 quality	Qualidade FSR 3
+Upscaling	Escalonamento
+FSR quality	Qualidade FSR
 FXAA also softens texture detail; Gentle keeps more of it.	O FXAA também suaviza o detalhe das texturas; Suave mantém mais.
 Favorite	Favorito
 Feb	fev
@@ -666,6 +666,10 @@ Picture	Imagem
 Play	Jogar
 {}/{} achievements	{}/{} conquistas
 In the launcher	No launcher
+Games shown	Jogos mostrados
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Um jogo oculto sai da barra lateral, do Início e de Atualizar tudo. Os seus ficheiros ficam.
+A game stays shown while it runs.	Um jogo continua visível enquanto está a correr.
+The last game shown stays.	O último jogo mostrado fica.
 Discord	Discord
 Show my activity on Discord	Mostrar a minha atividade no Discord
 The game you play, its achievements and version, or that you are in the launcher.	O jogo que jogas, as conquistas e a versão, ou que estás no launcher.
@@ -698,6 +702,7 @@ Put on the portal	Pôr no portal
 Quality	Qualidade
 Native AA	AA nativo
 Native AA is the sharpest, Ultra Performance the fastest.	AA nativo é o mais nítido, Ultra desempenho o mais rápido.
+Quality is the sharpest, Ultra Performance the fastest.	Qualidade é o mais nítido, Ultra desempenho o mais rápido.
 Quit	Sair
 Quit the game before restoring a backup	Sai do jogo antes de restaurar uma cópia de segurança
 Quit the game first.	Sai primeiro do jogo.
@@ -1616,6 +1621,10 @@ Every level open	Todos os níveis abertos
 Every gate open	Todos os portões abertos
 Only while it is on. Your save is untouched.	Só enquanto estiver ligado. O teu jogo guardado não muda.
 Your gold stays full. The gold is kept by your figures.	O teu ouro fica no máximo. As tuas figuras guardam o ouro.
+Revive on the portal	Reanimar no portal
+A Skylander out of health: take it off the portal and put it back.	Um Skylander sem vida: tira-o do portal e volta a pô-lo.
+XP and gold	XP e ouro
+Every gain is multiplied. Your figures keep it. Off in online games.	Cada ganho é multiplicado. As tuas figuras ficam com ele. Desligado nos jogos online.
 Blank crystal	Cristal vazio
 Make its creation in Advanced first	Crie primeiro a criação em Avançado
 Creation's name	Nome da criação

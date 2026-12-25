@@ -319,7 +319,7 @@ namespace profiles
             return true;
         return part.empty() &&
                (key == "language" || key == "voice_language" || key == "nightmare_from_start" || key == "cheats" ||
-                   key == "share_pickups" || key == "four_players" || key == "hud_edge");
+                   key == "cheat_multiplier" || key == "share_pickups" || key == "four_players" || key == "hud_edge");
     }
 
     void Split(const LauncherConfig& config, LauncherConfig& computer, LauncherConfig& personal)

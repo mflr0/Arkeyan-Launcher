@@ -357,8 +357,8 @@ Exported {} figures to {}	Exporterade {} figurer till {}
 Exporting...	Exporterar...
 Exporting: {} of {}	Exporterar: {} av {}
 FPS counter	FPS-räknare
-FSR 3	FSR 3
-FSR 3 quality	FSR 3-kvalitet
+Upscaling	Uppskalning
+FSR quality	FSR-kvalitet
 FXAA also softens texture detail; Gentle keeps more of it.	FXAA mjukar också upp texturdetaljer; Mild behåller mer av dem.
 Favorite	Favorit
 Feb	feb.
@@ -667,6 +667,10 @@ Picture	Bild
 Play	Spela
 {}/{} achievements	{}/{} prestationer
 In the launcher	I startprogrammet
+Games shown	Visade spel
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Ett dolt spel försvinner från sidofältet, Hem och Uppdatera alla. Dess filer finns kvar.
+A game stays shown while it runs.	Ett spel visas så länge det körs.
+The last game shown stays.	Det sista visade spelet finns kvar.
 Discord	Discord
 Show my activity on Discord	Visa min aktivitet på Discord
 The game you play, its achievements and version, or that you are in the launcher.	Spelet du spelar, prestationer och version, eller att du är i startprogrammet.
@@ -699,6 +703,7 @@ Put on the portal	Lägg på portalen
 Quality	Kvalitet
 Native AA	Native AA
 Native AA is the sharpest, Ultra Performance the fastest.	Native AA är skarpast, Ultraprestanda snabbast.
+Quality is the sharpest, Ultra Performance the fastest.	Kvalitet är skarpast, Ultraprestanda snabbast.
 Quit	Avsluta
 Quit the game before restoring a backup	Avsluta spelet innan du återställer en säkerhetskopia
 Quit the game first.	Avsluta spelet först.
@@ -1617,6 +1622,10 @@ Every level open	Alla banor öppna
 Every gate open	Alla portar öppna
 Only while it is on. Your save is untouched.	Bara medan det är på. Ditt sparade spel ändras inte.
 Your gold stays full. The gold is kept by your figures.	Ditt guld förblir fullt. Dina figurer behåller guldet.
+Revive on the portal	Återuppliva på portalen
+A Skylander out of health: take it off the portal and put it back.	En Skylander utan liv: ta av den från portalen och sätt tillbaka den.
+XP and gold	XP och guld
+Every gain is multiplied. Your figures keep it. Off in online games.	Varje vinst mångdubblas. Dina figurer behåller den. Av i onlinespel.
 Blank crystal	Tom kristall
 Make its creation in Advanced first	Gör först skapelsen under Avancerat
 Creation's name	Skapelsens namn

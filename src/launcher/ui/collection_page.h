@@ -56,6 +56,8 @@ namespace launcher_ui
     // The library's level, seat, sort and count texts in the launcher's language (the library words them in English and French).
     std::string LevelLabel(const collection::Figure& figure, const std::string& game);
     std::string CardLevelLabel(const collection::Card& card, const std::string& game);
+    // A card's gold line, "1,200 gold": a readable Skylander's, mini's or made crystal's; empty for other toys.
+    std::string GoldLabel(const collection::Figure& figure);
     // An Imaginators toy's signature for its Details: "factory", or "none (...)" for one made here; empty for other toys.
     std::string SignatureLabel(const collection::Figure& figure);
     std::string SeatTagText(const collection::Seat& seat);
@@ -158,6 +160,7 @@ namespace launcher_ui
         void DrawMedallion(ImDrawList* draw, const collection::Figure* figure, ImVec2 at, float side, bool swapper);
         // The same for a card from another list (the online room's): a swapper's two halves joined.
         void DrawMedallion(ImDrawList* draw, const collection::Card& card, ImVec2 at, float side);
+        void DrawBaseRing(ImDrawList* draw, const collection::Figure& figure, ImVec2 center, float radius);
         // Home's figure button: `game`'s first seat (player 1) in its medallion, `side` across, read as the portal card
         // reads it, `tooltip` under the pointer. True when pressed: the caller selects the game, then ChooseSeat.
         bool PlayerOneButton(const std::string& game, ImVec2 at, float side, const char* tooltip);

@@ -159,7 +159,7 @@ namespace
         ONLINE_EXPECT(Decode(Encode(settings), settingsBack) && settingsBack.fpsLimit == 60 &&
                       settingsBack.language == "fr" && settingsBack.nightmareFromStart && settingsBack.saveFiles == 2 &&
                       settingsBack.cheats == (cheats::Gold | cheats::Gates));
-        settings.cheats = 0x10; // a cheat this launcher does not know
+        settings.cheats = 0x40; // a cheat this launcher does not know
         ONLINE_EXPECT(!Decode(Encode(settings), settingsBack));
         settings.cheats = 0;
         settings.fpsLimit = 45;

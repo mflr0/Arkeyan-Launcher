@@ -309,10 +309,11 @@ Portal sound output	Sortie du son du portail
 Where the device plays the traps' voices, such as a controller's speaker.	Où l'appareil joue les voix des pièges, par exemple le haut-parleur d'une manette.
 Game sound	Son du jeu
 {} (not connected)	{} (non connecté)
-FSR 3	FSR 3
+Upscaling	Mise à l'échelle
 AMD upscaling: faster, nearly as sharp ({} in game).	Mise à l'échelle AMD : plus rapide, presque aussi net ({} en jeu).
-FSR 3 quality	Qualité FSR 3
+FSR quality	Qualité FSR
 Native AA is the sharpest, Ultra Performance the fastest.	AA natif est le plus net, Ultra Performance le plus rapide.
+Quality is the sharpest, Ultra Performance the fastest.	Qualité est le plus net, Ultra Performance le plus rapide.
 Quality	Qualité
 Native AA	AA natif
 Balanced	Équilibré
@@ -981,6 +982,10 @@ Hidden achievement	Succès caché
 Appears once the game's disc is checked.	Apparaît une fois le disque du jeu vérifié.
 {}/{} achievements	{}/{} succès
 In the launcher	Dans le launcher
+Games shown	Jeux affichés
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Un jeu masqué quitte la barre latérale, l'accueil et Tout mettre à jour. Ses fichiers restent.
+A game stays shown while it runs.	Un jeu reste affiché tant qu'il tourne.
+The last game shown stays.	Le dernier jeu affiché reste.
 Discord	Discord
 Show my activity on Discord	Afficher mon activité sur Discord
 The game you play, its achievements and version, or that you are in the launcher.	Le jeu en cours, ses succès et sa version, ou que vous êtes dans le launcher.
@@ -1646,6 +1651,10 @@ Every level open	Tous les niveaux ouverts
 Every gate open	Toutes les portes ouvertes
 Only while it is on. Your save is untouched.	Seulement quand c'est activé. Votre sauvegarde n'est pas modifiée.
 Your gold stays full. The gold is kept by your figures.	Votre or reste au maximum. Vos figurines gardent cet or.
+Revive on the portal	Réanimer sur le portail
+A Skylander out of health: take it off the portal and put it back.	Un Skylander sans vie : retirez-le du portail et remettez-le.
+XP and gold	XP et or
+Every gain is multiplied. Your figures keep it. Off in online games.	Chaque gain est multiplié. Vos figurines le gardent. Désactivé en ligne.
 Blank crystal	Cristal vierge
 Make its creation in Advanced first	Faites d'abord sa création dans Avancé
 Creation's name	Nom de la création

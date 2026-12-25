@@ -35,6 +35,7 @@
 #include "launcher/ui/theme/launcher_theme.h"
 #include "launcher/ui/collection_page.h"
 #include "launcher/ui/picture_loader.h"
+#include "launcher/ui/components/cards.h"
 #include "launcher/ui/components/components.h"
 #include "shared/collection/icons.h"
 #include "shared/collection/save_backup.h"
@@ -112,6 +113,15 @@ namespace launcher_ui
     inline constexpr Choice FsrQualityChoices[] = { { "native", N_("Native AA") }, { "quality", N_("Quality") },
         { "balanced", N_("Balanced") }, { "performance", N_("Performance") },
         { "ultra_performance", N_("Ultra Performance") } };
+    // [<game>.video] upscaler: none, AMD FSR 1 (spatial), FSR 3 (temporal); the runtime's values.
+    inline constexpr Choice UpscalerChoices[] = { { "off", N_("None") }, { "fsr1", "FSR 1" }, { "fsr3", "FSR 3" } };
+    // FSR 1 has no Native AA: its list starts at Quality, which a saved "native" shows as (what the game runs then).
+    inline std::span<const Choice> FsrQualityChoicesOf(std::string_view upscaler)
+    {
+        return upscaler == "fsr1" ? std::span<const Choice>(FsrQualityChoices).subspan(1) : FsrQualityChoices;
+    }
+    // The index of Quality, the default, in FsrQualityChoicesOf(upscaler).
+    inline int FsrQualityDefault(std::string_view upscaler) { return upscaler == "fsr1" ? 0 : 1; }
     // [<game>.video] gpu_backend, Windows only (the other systems have one graphics API): Direct3D 12 by default, the game
     // starts the other one when the chosen one cannot (docs/settings.md).
     inline constexpr Choice GpuBackendChoices[] = { { "d3d12", "Direct3D 12" }, { "vulkan", "Vulkan" } };
@@ -586,6 +596,9 @@ namespace launcher_ui
         void DrawBackdrop();
         void DrawSidebar();
         void DrawHome();
+        void DrawCompactHome(); // phone_home.cpp: Home with no sidebar (CompactLayout)
+        void DrawCompactBar(); // the Back bar over the other pages, in its place
+        ui::GameCardOptions GameCardOf(const LauncherGameEntry& entry, const SlotLine& line); // Home's card, no logo
         struct PlayState
         {
             const SlotLine& slot;
@@ -663,6 +676,7 @@ namespace launcher_ui
         bool GamesFolderMissingFirst(std::function<void()> retry);
         void DrawGamesFolderMissing();
         void DrawLauncherLanguage(); // Settings > Launcher > Language
+        void DrawGamesShown(); // Settings > General > Games shown: [launcher] hidden_games
         void DrawFigurePictures(); // Settings > Launcher > Collection: which game's pictures the figures show
         void UpdateLanguage(); // each frame: the text follows [launcher] language, never the shown game's
         void DrawSupport(); // support_page.cpp: logs and the problem report
@@ -1033,6 +1047,7 @@ namespace launcher_ui
         void TestUpdateScript(uint64_t now);
         void TestNavScript(uint64_t now);
         void TestSwitchScript(uint64_t now);
+        void TestHideScript(uint64_t now);
         void TestCopyScript(uint64_t now);
         void TestSidebarScript(uint64_t now);
         void TestKitScript(uint64_t now);
@@ -1376,6 +1391,11 @@ namespace launcher_ui
         uint64_t m_testBegan = 0;
         std::string m_testSha, m_testPath, m_testRuntime[2];
         bool m_testNav = false; // ARKEYAN_LAUNCHER_TEST_NAV: keyboard and pad navigation, keys sent to ImGui
+        int m_testSettled = -1; // the HIDE script's step whose frames were drawn
+        std::string
+            m_testHide; // ARKEYAN_LAUNCHER_TEST_HIDE: the Games shown switches by tap and pad ("restart": the second start)
+        bool m_testPhone = false; // ARKEYAN_LAUNCHER_TEST_PHONE: the compact layout at a phone's sizes
+        void TestPhoneScript(uint64_t now);
         bool m_testControllers = false; // open the controller menu (its screenshot)
         bool m_testEditions = false; // open the edition menu
         std::optional<launcher_portal::Status>

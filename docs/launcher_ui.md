@@ -639,28 +639,28 @@ shells, the toast kinds.)
 The launcher opens on Home, the menu page (the ARKEYAN LAUNCHER title goes back to it): empty for now, with "Report a problem" (a new
 GitHub issue) and the GitHub link bottom right. The launcher's own language is in Settings > General > Language
 (`docs/translations.md`); the game's text and voice languages are in that game's settings (Sound and language tab). The game shown last is selected in the sidebar (`[launcher] game=`); the other is one click away.
-1. Left sidebar (grey, fixed width) - the nine games as full-width rows (Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers,
-   SuperChargers Racing, Imaginators, Battlegrounds and Lost Islands enabled; an old `[launcher] experimental_superchargers` line is ignored), then Collection and Settings at the bottom. Each enabled row shows its game's icon
+1. Left sidebar (grey, fixed width; none on a phone: "Compact layout (a phone)") - the nine games as full-width rows (Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers,
+   SuperChargers Racing, Imaginators, Battlegrounds and Lost Islands enabled; an old `[launcher] experimental_superchargers` line is ignored), but those hidden in Settings > General > Games shown, then Collection and Settings at the bottom. Each enabled row shows its game's icon
    and its live state (every game's disc is checked at start-up, one after the other: "A game's states"); the
    selected game's row has the bar while its Play page is open. Rows are reachable with the keyboard and the pad like the others.
 2. Play (no tabs) - a hero over the disc's background, with continuous dark shades on the left and bottom.
    The disc logo (else the name), state, main action and separate settings button, with the controller picker below them, form the left column. The right column shows the three first-run steps before a disc is chosen, otherwise the
    collection's portal seats, an Open the Toy Box link and a Live badge while running. See "Game page hero" below.
 3. Collection - see below.
-4. Settings (the gear) - **the launcher's own settings and what both games share**, in four tabs: General (language slot, updates, data folder, **Remove Arkeyan Launcher**: "Uninstall everything", below), Controls (device, glyphs, mouse, rumble, the keys), Portal (state, choice, test, automatic Toy Box), Help (report a problem: the one entry, for the game picked in it; logs, then About: version, credits). The profiles are a dialog, from the profile menu's Manage profiles...
+4. Settings (the gear) - **the launcher's own settings and what both games share**, in four tabs: General (language slot, games shown, updates, data folder, **Remove Arkeyan Launcher**: "Uninstall everything", below), Controls (device, glyphs, mouse, rumble, the keys), Portal (state, choice, test, automatic Toy Box), Help (report a problem: the one entry, for the game picked in it; logs, then About: version, credits). The profiles are a dialog, from the profile menu's Manage profiles...
    Clicking a game goes back to Play; clicking the gear again, or B / Escape, goes back to the page you came from.
 5. Game settings (the Settings button on a game's Play page) - **that game's own settings**, six tabs: Picture, Controls
    (Keyboard or Controller), Sound and language, Manage (compact rows: disc, saves, desktop shortcut, portable
    copy, folders, then Repair or uninstall; Disc, Saves and the last unfold in place, and a link to one opens it), Extras
    (**Mods**: Players 3 and 4 and Shared pickups on Spyro's Adventure, skip intro movies, Nightmare from the start where
-   the game offers it; **Cheats**: the game's cheats, or "No cheats for this game yet". A mod gives nothing; a cheat changes what
+   the game offers it; **Cheats**: the game's cheats and its XP and gold row (x1, x2, x5, x10), or "No cheats for this game yet". A mod gives nothing; a cheat changes what
    the game gives or its rules), Online
    ([online.md](online.md)); a Wii game shows its Sound (Volume only: its sound is stereo) and Language (the console's: text and
    voices together) above Manage, without tabs, and keeps its Nightmare and cheats in Manage. The
    sidebar keeps the game selected; B / Escape or **Back** return to its Play page:
    - Picture, in three sections: **Display** (fullscreen, widescreen, frame rate limit and Drop to 30 FPS at 60, VSync, FPS
-     counter), **Image quality** (resolution scale, FSR 3 (a switch) with FSR 3 quality and Frame generation
-     shown while it is on, Original resolution (Swap Force only), texture filtering, edge smoothing (Swap Force, Trap Team)),
+     counter), **Image quality** (resolution scale, Upscaling (None, FSR 1, FSR 3) with FSR quality shown while one is on (no
+     Native AA under FSR 1) and Frame generation under FSR 3, Original resolution (Swap Force only), texture filtering, edge smoothing (Swap Force, Trap Team)),
      **Textures** (**Use HD textures**: every game; hidden on a phone whose GPU has no BC textures; below). Frame generation is greyed and off ("Coming later"); the frame
      rate limit lists 30 and 60 only.
      The game's own copy, `[<game>.video]` (docs/settings.md).
@@ -761,6 +761,28 @@ every game shows its real state and art at once ("Update all" on the Games headi
 3. Collection - see below.
 4. Settings (the gear) - General, Controls, Portal, Help. Clicking a game goes back to Play; clicking the gear again,
    or B / Escape, goes back to the page you came from. A game's own settings open from its Play page ("Structure").
+
+## Compact layout (a phone)
+A window smaller than `WindowMinW` x `WindowMinH` (1024 x 680 points; `CompactLayout`, `ui/phone_home.cpp`) has no sidebar.
+On Android the scale keeps the window at least `CompactMinW` x `CompactMinH` (640 x 480 points) instead of the desktop's
+minimum ("Size on high-DPI screens"), so a phone's text keeps a readable size and the phone gets this layout; a tablet
+stays on the sidebar. A desktop window keeps its 1024 x 680 minimum and never gets there, but at a zoom too large for the
+display.
+- **Home** (`App::DrawCompactHome`): the profile button top left; the games as Home's cards (`GameCardOf`; the disc's
+  logo, else the game's initials tile), six on screen, 2 x 3 in portrait and 3 x 2 in landscape, the others below in the
+  same scrolling grid, the cards left of its scrollbar; **Settings** bottom left and **Collection** bottom right, large buttons for a thumb; the pad's
+  legend under them. No Continue card, Update all, Coming later or project links: a game's page, and Settings > Help, have
+  them.
+- **Every other page** (`App::DrawCompactBar`): a bar in the sidebar's grey on top with **Back**, as B / Escape (a game's
+  settings to its page, a page to Home). Android's Back (the button or the gesture, `SDLK_AC_BACK`) is Escape everywhere.
+  The page starts at the window's left edge (`PageLeft`), with M margins. A game page too short for its logo or name
+  (a phone in landscape) draws them smaller, under the bar (`HeroHeading` takes the height it is given).
+- **Focus**: what the sidebar would take goes to the page; on Home, the shown game's card. LB / RB still step through
+  Home, the games, Collection and Settings.
+- **Test**: `ARKEYAN_LAUNCHER_TEST_PHONE` (`App::TestPhoneScript`, run by `ArkeyanLauncherTest` as "Phone layout"):
+  portrait 480 x 854 and landscape 1106 x 497 (a 2400 x 1080 phone), no card under the grid's scrollbar, a game opened by
+  a tap and by the pad, Back by a tap, by B and by Android's Back, Settings and Collection by a tap, SuperChargers Racing's
+  name under the bar, then the desktop's 1080 x 800 with its sidebar; shots `phone-*.png`.
 
 ## Game page hero
 The page keeps XL margins and an L gap between two columns. The left contains the disc's logo, fitted with its aspect
@@ -1393,7 +1415,8 @@ The screenshot test is `ARKEYAN_LAUNCHER_TEST_UNINSTALL=1` with `ARKEYAN_LAUNCHE
 ## Size on high-DPI screens
 Every size is in launcher points. `App::UpdateUiScale` picks how many window units a point is: `[launcher] ui_scale`, else
 the display's scale beyond its pixel density (Windows at 200 %: 2; a Retina Mac: 2 / 2 = 1, its window units are
-already points), capped so the smallest layout fits the display's usable area. ImGui gets the window size divided by
+already points), capped so the smallest layout fits the display's usable area (on Android the compact layout's, 640 x 480:
+"Compact layout (a phone)"). ImGui gets the window size divided by
 the scale and a framebuffer scale multiplied by it, so it draws and rasterizes the fonts at the screen's real density.
 It follows `SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED`; Ctrl (Cmd) + / - / 0 zoom and reset, saved in `ui_scale`.
 The Windows executable declares per-monitor v2 DPI awareness in its manifest (`resources/windows/`).
@@ -1563,7 +1586,21 @@ All sound tests use `SDL_AUDIO_DRIVER=dummy` and disposable HOME and data paths.
 ## Notes
 - Drag & drop ISO is supported through `SDL_EVENT_DROP_FILE`.
 - Verification progress is saved to `launcher.ini`; the SSA title/icon come from the player's own XEX.
-- The game catalog lives in `LauncherGameCatalog()`; SSA, Giants and Swap Force are enabled.
+- The game catalog lives in `LauncherGameCatalog()`: every game but those the player hid.
+- **Games shown** (Settings > General, one switch per game, for the whole launcher, not per profile): a hidden game is
+  listed in `[launcher] hidden_games=` (`giants,racing`). `FindEnabledGame` and `LauncherGameCatalog` leave it out, so it
+  leaves the sidebar, Home (its card and "last played"), LB / RB, the start-up disc checks, a disc found or dropped for
+  it, Update all (`UpdateAvailable`), the desktop shortcuts, `--game`, the profile's last game and Settings > Help's
+  report. Its files, saves, figures and Collection stay; the games-folder move, Uninstall and the save transfer still
+  see it. The switch of the last game shown and of the game running is locked on; a list hiding every game (edited by
+  hand) hides none. Hiding the game shown selects `DefaultGame` (Spyro's Adventure, else the first game shown).
+  A game's editions (SuperChargers' Wii U one) share its switch, listed under the first edition's id (`FirstEdition`).
+- `ARKEYAN_LAUNCHER_TEST_HIDE=1` (with `ARKEYAN_LAUNCHER_SHOTS` and `ARKEYAN_LAUNCHER_RUNTIME` a stand-in game) drives the
+  Games shown switches as a player would (`App::TestHideScript`, shots `hide-<step>-<name>`): Giants hidden by a tap (the
+  sidebar and Update all follow), the game shown hidden (the window moves to the first game shown), Giants shown again
+  with the pad (D-pad down to its switch, A), every game but Trap Team hidden and its switch locked, then a running game's
+  switch locked. `ARKEYAN_LAUNCHER_TEST_HIDE=restart`, on the same settings, checks the next start keeps them.
+  `ArkeyanLauncherTest` runs both.
 - **Switching games is in place.** Choosing the other game in the sidebar keeps the window: the pages draw that game's state
   (`App::SelectGame`). Each game the player opens has a `GameSlot` for the session: its disc and check, art and icon, install
   (progress, kit download, built game), save backups and collection page (the collection's game filter starts on that game).

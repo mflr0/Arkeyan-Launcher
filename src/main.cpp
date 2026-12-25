@@ -118,7 +118,7 @@ int main(int argc, char** argv)
         RefreshShortcuts(DesktopFolder(), shortcutGames, SelfExecutable());
     }
 
-    // The game last shown ([launcher] game=), else Spyro's Adventure. Picking another game in the sidebar switches the
+    // The game last shown ([launcher] game=), else DefaultGame. Picking another game in the sidebar switches the
     // window to it in place; the game that was shown when PLAY was pressed is the one that runs.
     const GameInfo* game = arguments.game.empty() ? FindEnabledGame(config["launcher"]["game"], config)
                                                   : FindEnabledGame(arguments.game, config);
@@ -127,7 +127,7 @@ int main(int argc, char** argv)
     if (game == nullptr)
         game = FindEnabledGame(config["launcher"]["game"], config);
     if (game == nullptr)
-        game = FindGame("ssa");
+        game = DefaultGame(config);
     if (game == nullptr)
         return 1;
     std::string installed;
