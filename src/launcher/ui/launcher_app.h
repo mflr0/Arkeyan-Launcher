@@ -1016,6 +1016,7 @@ namespace launcher_ui
         void TestUpdateScript(uint64_t now);
         void TestNavScript(uint64_t now);
         void TestSwitchScript(uint64_t now);
+        void TestHideScript(uint64_t now);
         void TestCopyScript(uint64_t now);
         void TestSidebarScript(uint64_t now);
         void TestKitScript(uint64_t now);
@@ -1361,6 +1362,9 @@ namespace launcher_ui
         uint64_t m_testBegan = 0;
         std::string m_testSha, m_testPath, m_testRuntime[2];
         bool m_testNav = false; // ARKEYAN_LAUNCHER_TEST_NAV: keyboard and pad navigation, keys sent to ImGui
+        int m_testSettled = -1; // the HIDE script's step whose frames were drawn
+        std::string
+            m_testHide; // ARKEYAN_LAUNCHER_TEST_HIDE: the Games shown switches by tap and pad ("restart": the second start)
         bool m_testControllers = false; // open the controller menu (its screenshot)
         std::optional<launcher_portal::Status>
             m_testPortal; // the portal screenshots' chip (ARKEYAN_LAUNCHER_TEST_SCREENS=portal)

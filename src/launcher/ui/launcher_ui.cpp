@@ -536,6 +536,8 @@ namespace launcher_ui
             m_testCollection = LauncherEnv("ARKEYAN_LAUNCHER_TEST_COLLECTION") != nullptr;
             m_testNav = LauncherEnv("ARKEYAN_LAUNCHER_TEST_NAV") != nullptr;
             m_testSwitch = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SWITCH") != nullptr;
+            if (const char* hide = LauncherEnv("ARKEYAN_LAUNCHER_TEST_HIDE"))
+                m_testHide = hide;
             if (const char* game = LauncherEnv("ARKEYAN_LAUNCHER_TEST_EXPERIMENTAL"))
                 m_testExperimentalGame = std::string_view(game) == "1" ? "superchargers" : game;
             else if (LauncherEnv("ARKEYAN_LAUNCHER_TEST_TRAPTEAM") != nullptr)
@@ -2328,7 +2330,7 @@ namespace launcher_ui
             if (std::string_view(entry.id) == m_s->game.id &&
                 (m_page == Page::Play || m_page == Page::Home || GameSubPage(m_page)))
                 TakeFocus(FocusTo::Sidebar);
-            if (m_testSidebar || m_testRunning)
+            if (m_testSidebar || m_testRunning || !m_testHide.empty())
                 m_drawn[std::string("sidebar:") + entry.id] = line.text;
             ImGui::PopID();
         }
@@ -3597,7 +3599,14 @@ namespace launcher_ui
                                              : nullptr;
             ui::SettingRow(FullGameName(entry.id).c_str(), locked);
             ImGui::PushID(entry.id);
-            if (ui::Toggle("##shown", &shown, locked != nullptr))
+            const bool toggled = ui::Toggle("##shown", &shown, locked != nullptr);
+            if (!m_testHide.empty())
+            {
+                const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
+                m_drawn[std::string("shown:") + entry.id] =
+                    fmt::format("{},{},{}", (min.x + max.x) / 2, (min.y + max.y) / 2, ImGui::GetItemID());
+            }
+            if (toggled)
             {
                 Set("launcher", "hidden_games", HiddenGamesWith(m_config, entry.id, !shown));
                 if (!shown && m_s->game.id == std::string_view(entry.id))
@@ -4019,7 +4028,7 @@ namespace launcher_ui
             if (m_testPadWalk || m_testExperimental || m_testProfiles || m_testHero || m_testHdTex || m_testButtons ||
                 m_testSidebar || m_testCopy || m_testLogo || m_testKeys || !m_testGameTabs.empty() || m_testPad ||
                 m_testAchievements || m_testChests || LauncherEnv("ARKEYAN_LAUNCHER_TEST_ONLINE_UI") || m_testRunning ||
-                m_testScreens != 0 || !m_testKit.empty())
+                m_testScreens != 0 || !m_testKit.empty() || !m_testHide.empty())
                 Screenshot(m_testShot.c_str());
             else if (m_testUninstall)
                 Screenshot(UninstallNames[std::min<int>(m_testStep, int(std::size(UninstallNames)) - 1)]);

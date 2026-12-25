@@ -3087,6 +3087,45 @@ static void ChildLimitChecks()
 #endif
 }
 
+// Settings > General > Games shown (App::TestHideScript): switches tapped and one shown again with the pad, Update all and
+// the sidebar following them, the game on screen moved away from, the last game and a running one locked; then a second
+// start with the same settings keeps them. Child processes, as NavChecks; no disc; scratch folders only.
+static void HideChecks(const std::filesystem::path& scratch)
+{
+    std::filesystem::path root = scratch / "hide";
+    std::filesystem::create_directories(root / "shots");
+    std::filesystem::create_directories(root / "home");
+    const std::filesystem::path game = root / "fake_game.sh";
+    std::ofstream(game) << "#!/bin/sh\nsleep 30\n";
+    std::filesystem::permissions(game, std::filesystem::perms::owner_all);
+    int shots = 0;
+    for (const char* mode : { "1", "restart" })
+    {
+        std::string command = std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
+                              (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() +
+                              "' ARKEYAN_LAUNCHER_DATA='" + (root / "launcher").string() + "' ARKEYAN_COLLECTION='" +
+                              (root / "collection").string() + "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() +
+                              "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() + "' ARKEYAN_LOG='" +
+                              (root / "game.log").string() + "' ARKEYAN_LAUNCHER_LOG_DIR='" + (root / "logs").string() +
+                              "' ARKEYAN_LAUNCHER_RUNTIME='" + game.string() +
+                              "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" +
+                              (root / "shots").string() + "' ARKEYAN_LAUNCHER_TEST_HIDE=" + mode + " '" +
+                              LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
+        EXPECT(TestRunShell(command));
+        std::ifstream in(root / "out.txt");
+        std::string line;
+        while (std::getline(in, line))
+        {
+            if (line.find("FAIL") != std::string::npos)
+                fprintf(stderr, "%s\n", line.c_str());
+            EXPECT(line.find("FAIL") == std::string::npos);
+            shots += line.find("launcher: shot") != std::string::npos;
+        }
+    }
+    EXPECT(shots == 11);
+    printf("Games shown: %d of 11 shots\n", shots);
+}
+
 static void PadWalkChecks(const std::filesystem::path& scratch, const std::string& iso)
 {
     std::filesystem::path root = scratch / "padwalk";
@@ -4261,6 +4300,7 @@ static int RunChecks(int argc, char** argv)
     {
         int failures = NavigationChecks() + PadInputChecks();
         PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
+        HideChecks(scratch);
         return failures + g_failures == 0 ? 0 : 1;
     }
     if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_MUSIC_ONLY") != nullptr) // only the game music (quick to rerun)
@@ -4379,6 +4419,7 @@ static int RunChecks(int argc, char** argv)
 #if !defined(_WIN32)
     ChildLimitChecks();
     PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
+    HideChecks(scratch);
 #else
     printf(
         "Pad walk: not run on Windows (its child launcher is started through a POSIX shell); macOS and Linux run it\n");

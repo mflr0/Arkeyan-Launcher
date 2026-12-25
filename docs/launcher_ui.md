@@ -1552,6 +1552,12 @@ All sound tests use `SDL_AUDIO_DRIVER=dummy` and disposable HOME and data paths.
   report. Its files, saves, figures and Collection stay; the games-folder move, Uninstall and the save transfer still
   see it. The switch of the last game shown and of the game running is locked on; a list hiding every game (edited by
   hand) hides none. Hiding the game shown selects `DefaultGame` (Spyro's Adventure, else the first game shown).
+- `ARKEYAN_LAUNCHER_TEST_HIDE=1` (with `ARKEYAN_LAUNCHER_SHOTS` and `ARKEYAN_LAUNCHER_RUNTIME` a stand-in game) drives the
+  Games shown switches as a player would (`App::TestHideScript`, shots `hide-<step>-<name>`): Giants hidden by a tap (the
+  sidebar and Update all follow), the game shown hidden (the window moves to the first game shown), Giants shown again
+  with the pad (D-pad down to its switch, A), every game but Trap Team hidden and its switch locked, then a running game's
+  switch locked. `ARKEYAN_LAUNCHER_TEST_HIDE=restart`, on the same settings, checks the next start keeps them.
+  `ArkeyanLauncherTest` runs both.
 - **Switching games is in place.** Choosing the other game in the sidebar keeps the window: the pages draw that game's state
   (`App::SelectGame`). Each game the player opens has a `GameSlot` for the session: its disc and check, art and icon, install
   (progress, kit download, built game), save backups and collection page (the collection's game filter starts on that game).
