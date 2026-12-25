@@ -2325,6 +2325,26 @@ void EditChecks()
            "Arkeyan Launcher est à jour. 2 mises à jour de jeux disponibles.");
     i18n::SetLanguage("en");
 
+    // The ring round a figure's picture: its base's colour, by the game it came with; none for an item.
+    {
+        const collection::Catalogue& catalogue = collection::Catalogue::Get();
+        const auto& toys = catalogue.Toys();
+        auto first = [&](const char* game, collection::Category category) {
+            auto toy = std::find_if(toys.begin(), toys.end(),
+                [&](const collection::Toy& t) { return t.game == game && t.category == category; });
+            EXPECT(toy != toys.end());
+            return &*toy;
+        };
+        const collection::Toy* spyro = first("ssa", collection::Category::Core);
+        EXPECT(catalogue.BaseColor(*spyro, 0) == 0x3DBE5A);
+        EXPECT(catalogue.BaseColor(*spyro, 0x1801) == 0xF08A24); // a Series 2 repose came with Giants
+        EXPECT(catalogue.BaseColor(*first("swapforce", collection::Category::SwapTop), 0) == 0x2F8FE8);
+        EXPECT(catalogue.BaseColor(*first("trapteam", collection::Category::Mini), 0) == 0xE0383E);
+        EXPECT(catalogue.BaseColor(*first("superchargers", collection::Category::SuperCharger), 0) == 0x9AA3AE);
+        EXPECT(catalogue.BaseColor(*first("imaginators", collection::Category::Sensei), 0) == 0xE8B923);
+        EXPECT(catalogue.BaseColor(*first("ssa", collection::Category::MagicItem), 0) == 0);
+        EXPECT(catalogue.BaseColor(*first("trapteam", collection::Category::Trap), 0) == 0);
+    }
     // A card's level line: the category title first, each piece in the launcher's language.
     {
         const auto& toys = collection::Catalogue::Get().Toys();
