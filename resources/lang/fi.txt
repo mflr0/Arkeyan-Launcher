@@ -6,6 +6,7 @@
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Tiedostoa ei voi avata täältä. Valitse se laitteen tallennustilasta, ei Viimeisimmistä.
 Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android pyytää asentamaan pelin: napauta Asenna. Jätä peli sitten auki: se valmistelee videoitaan enintään 2 minuuttia ja sulkeutuu itsestään.
+Android asks you to install the game: tap Install. Then leave it open: it compiles its code for a few minutes and closes by itself.	Android pyytää asentamaan pelin: napauta Asenna. Jätä se sitten auki: se kääntää koodinsa muutamassa minuutissa ja sulkeutuu itsestään.
 Android asks you to install the finished game: tap Install.	Android pyytää asentamaan valmiin pelin: napauta Asenna.
 Android didn't install the game. Install it again and allow the install to play.	Android ei asentanut peliä. Asenna se uudelleen ja salli asennus pelataksesi.
 Android didn't install the update	Android ei asentanut päivitystä

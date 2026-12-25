@@ -6,6 +6,7 @@
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Filen kan ikke åpnes herfra. Velg den i enhetens lagring, ikke under Nylige.
 Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android ber deg installere spillet: trykk på Installer. La det så stå åpent: det forbereder filmene sine i opptil 2 minutter og lukkes av seg selv.
+Android asks you to install the game: tap Install. Then leave it open: it compiles its code for a few minutes and closes by itself.	Android ber deg installere spillet: trykk på Installer. La det deretter være åpent: det kompilerer koden sin i noen minutter og lukker seg selv.
 Android asks you to install the finished game: tap Install.	Android ber deg installere det ferdige spillet: trykk på Installer.
 Android didn't install the game. Install it again and allow the install to play.	Android installerte ikke spillet. Installer det på nytt og tillat installasjonen for å spille.
 Android didn't install the update	Android installerte ikke oppdateringen

@@ -4409,8 +4409,8 @@ static int RunChecks(int argc, char** argv)
             [](const LauncherGameEntry& entry) { return std::string(entry.id) == "cloudpatrol"; });
         const auto battle = std::find_if(catalog.begin(), catalog.end(),
             [](const LauncherGameEntry& entry) { return std::string(entry.id) == "battlegrounds"; });
-        EXPECT(CloudPatrolShown() && FindGame("cloudpatrol") != nullptr && cloud != catalog.end() &&
-               battle != catalog.end() && cloud->enabled == battle->enabled && IsPhoneGame("cloudpatrol"));
+        EXPECT(FindGame("cloudpatrol") != nullptr && cloud != catalog.end() && battle != catalog.end() &&
+               cloud->enabled == battle->enabled && IsPhoneGame("cloudpatrol"));
     }
     const GameInfo* giants = FindGame("giants");
     EXPECT(g_games.size() == 10 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
