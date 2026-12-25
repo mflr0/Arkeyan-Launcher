@@ -664,6 +664,7 @@ namespace launcher_ui
         bool GamesFolderMissingFirst(std::function<void()> retry);
         void DrawGamesFolderMissing();
         void DrawLauncherLanguage(); // Settings > Launcher > Language
+        void DrawGamesShown(); // Settings > General > Games shown: [launcher] hidden_games
         void DrawFigurePictures(); // Settings > Launcher > Collection: which game's pictures the figures show
         void UpdateLanguage(); // each frame: the text follows [launcher] language, never the shown game's
         void DrawSupport(); // support_page.cpp: logs and the problem report

@@ -611,7 +611,7 @@ namespace launcher_ui
           })
     {
         LoadProfiles(); // before anything reads the settings: the active profile's keys and languages
-        m_s = &SlotFor(FindEnabledGame(game.id, config) != nullptr ? game : *FindGame("ssa"));
+        m_s = &SlotFor(FindEnabledGame(game.id, config) != nullptr ? game : *DefaultGame(config));
         SetActiveGame(m_s->game.id);
         m_autoPlay = options.play;
         m_quitAfterPlay = options.play && ManagedByRecompLauncher();
@@ -2276,7 +2276,8 @@ namespace launcher_ui
         // The games: only those with a runtime can be selected. Home names the ones not out yet.
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, ui::space::XXS));
         std::vector<const LauncherGameEntry*> shown;
-        for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
+        const std::vector<LauncherGameEntry> catalog = LauncherGameCatalog(m_config);
+        for (const LauncherGameEntry& entry : catalog)
             if (entry.enabled && FindGame(entry.id) != nullptr)
                 shown.push_back(&entry);
         // The rows share the list's height, but never squeeze their two lines: a small window scrolls them instead.
@@ -2440,7 +2441,8 @@ namespace launcher_ui
         const float width = ImGui::GetContentRegionAvail().x;
 
         std::vector<const LauncherGameEntry*> playable, later;
-        for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
+        const std::vector<LauncherGameEntry> catalog = LauncherGameCatalog(m_config);
+        for (const LauncherGameEntry& entry : catalog)
             (entry.enabled && FindGame(entry.id) != nullptr ? playable : later).push_back(&entry);
 
         // The play times are files: read when Home opens, the profile changes or a game starts or stops.
@@ -3487,6 +3489,7 @@ namespace launcher_ui
             return;
         }
         DrawLauncherLanguage();
+        DrawGamesShown();
         ui::SectionHeader(Tr("Updates"));
         DrawUpdates();
         if (ui::BeginSettings("##buildsatonce"))
@@ -3573,6 +3576,36 @@ namespace launcher_ui
         const char* forced = LauncherEnv("ARKEYAN_LAUNCHER_LANGUAGE");
         std::string setting = forced != nullptr && *forced != 0 ? forced : SettingGet(m_config, "launcher", "language");
         i18n::SetLanguage(i18n::Resolve(setting, system));
+    }
+
+    // One switch per game, for the whole launcher (not the profile). The last game shown and the game running stay on.
+    void App::DrawGamesShown()
+    {
+        ui::SectionHeader(
+            Tr("Games shown"), Tr("A hidden game leaves the sidebar, Home and Update all. Its files stay."));
+        if (!ui::BeginSettings("##gamesshown"))
+            return;
+        const std::vector<LauncherGameEntry> all = LauncherGameCatalog({});
+        const bool lastShown = LauncherGameCatalog(m_config).size() == 1;
+        for (const LauncherGameEntry& entry : all)
+        {
+            bool shown = FindEnabledGame(entry.id, m_config) != nullptr;
+            const bool running = m_session.Running() == entry.id;
+            const char* locked = !shown      ? nullptr
+                                 : running   ? Tr("A game stays shown while it runs.")
+                                 : lastShown ? Tr("The last game shown stays.")
+                                             : nullptr;
+            ui::SettingRow(FullGameName(entry.id).c_str(), locked);
+            ImGui::PushID(entry.id);
+            if (ui::Toggle("##shown", &shown, locked != nullptr))
+            {
+                Set("launcher", "hidden_games", HiddenGamesWith(m_config, entry.id, !shown));
+                if (!shown && m_s->game.id == std::string_view(entry.id))
+                    SelectGame(*DefaultGame(m_config));
+            }
+            ImGui::PopID();
+        }
+        ui::EndSettings();
     }
 
     void App::DrawLauncherLanguage()
@@ -4154,7 +4187,7 @@ void LauncherTheme::Apply(ImGuiStyle& style)
     colors[ImGuiCol_TableBorderLight] = color(Border, 0.5f);
 }
 
-std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& config)
+std::vector<LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& config)
 {
     // The names are game_names.h's (the short one: the sidebar's rows).
     // A tile is its game's colour (its GameStyle's).
@@ -4172,9 +4205,13 @@ std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& con
         { "lostislands", GameName("lostislands", GameNameForm::Short), LauncherTheme::LostIslandsStyle.fill, true },
         { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), LauncherTheme::CloudPatrolStyle.fill, true },
     };
-    (void)config; // every console game is shown, then the phone games; an old
-    // experimental_superchargers line is ignored
-    return catalog;
+    // The console games, then the phone games, but those the player hid (FindEnabledGame); an old
+    // experimental_superchargers line is ignored.
+    std::vector<LauncherGameEntry> shown;
+    for (const LauncherGameEntry& entry : catalog)
+        if (FindEnabledGame(entry.id, config) != nullptr)
+            shown.push_back(entry);
+    return shown;
 }
 
 std::string LauncherLanguageLabel(const LauncherConfig& config, const GameInfo& game)

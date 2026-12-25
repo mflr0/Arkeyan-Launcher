@@ -4524,6 +4524,26 @@ static int RunChecks(int argc, char** argv)
         const LauncherConfig loaded = LoadLauncherConfig(oldIni);
         EXPECT(countEnabled(loaded) == 10 && FindEnabledGame("superchargers", loaded) == superChargers);
     }
+    // [launcher] hidden_games: those games leave the catalog and FindEnabledGame; the start falls back on a shown game,
+    // and a list hiding every game hides none.
+    {
+        LauncherConfig hidden;
+        hidden["launcher"]["hidden_games"] = "giants,racing";
+        const auto catalog = LauncherGameCatalog(hidden);
+        EXPECT(catalog.size() == 8 && countEnabled(hidden) == 8 && FindEnabledGame("giants", hidden) == nullptr &&
+               FindEnabledGame("racing", hidden) == nullptr && FindEnabledGame("ssa", hidden) == FindGame("ssa") &&
+               DefaultGame(hidden) == FindGame("ssa"));
+        hidden["launcher"]["hidden_games"] = "ssa";
+        EXPECT(DefaultGame(hidden) == FindGame("giants") && FindEnabledGame("ssa", hidden) == nullptr);
+        std::string all;
+        for (const GameInfo& game : g_games)
+            all += std::string(all.empty() ? "" : ",") + game.id;
+        hidden["launcher"]["hidden_games"] = all;
+        EXPECT(countEnabled(hidden) == 10 && DefaultGame(hidden) == FindGame("ssa"));
+        hidden["launcher"]["hidden_games"] = "giants,racing";
+        EXPECT(HiddenGamesWith(hidden, "ssa", true) == "ssa,giants,racing" &&
+               HiddenGamesWith(hidden, "giants", false) == "racing" && HiddenGamesWith({}, "giants", true) == "giants");
+    }
     EXPECT(datadir::GameFolderName("superchargers") == "SuperChargers" &&
            datadir::GameFolderName("imaginators") == "Imaginators");
     EXPECT(LauncherTheme::StyleOf("superchargers").fill == LauncherTheme::SuperChargersStyle.fill &&

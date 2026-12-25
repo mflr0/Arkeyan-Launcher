@@ -987,6 +987,10 @@ Hidden achievement	Succès caché
 Appears once the game's disc is checked.	Apparaît une fois le disque du jeu vérifié.
 {}/{} achievements	{}/{} succès
 In the launcher	Dans le launcher
+Games shown	Jeux affichés
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Un jeu masqué quitte la barre latérale, l'accueil et Tout mettre à jour. Ses fichiers restent.
+A game stays shown while it runs.	Un jeu reste affiché tant qu'il tourne.
+The last game shown stays.	Le dernier jeu affiché reste.
 Discord	Discord
 Show my activity on Discord	Afficher mon activité sur Discord
 The game you play, its achievements and version, or that you are in the launcher.	Le jeu en cours, ses succès et sa version, ou que vous êtes dans le launcher.

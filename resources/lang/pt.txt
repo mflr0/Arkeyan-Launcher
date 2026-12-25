@@ -669,6 +669,10 @@ Picture	Imagem
 Play	Jogar
 {}/{} achievements	{}/{} conquistas
 In the launcher	No launcher
+Games shown	Jogos mostrados
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Um jogo oculto sai da barra lateral, do Início e de Atualizar tudo. Os seus ficheiros ficam.
+A game stays shown while it runs.	Um jogo continua visível enquanto está a correr.
+The last game shown stays.	O último jogo mostrado fica.
 Discord	Discord
 Show my activity on Discord	Mostrar a minha atividade no Discord
 The game you play, its achievements and version, or that you are in the launcher.	O jogo que jogas, as conquistas e a versão, ou que estás no launcher.
