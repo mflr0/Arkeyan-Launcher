@@ -653,7 +653,7 @@ GitHub issue) and the GitHub link bottom right. The launcher's own language is i
    (Keyboard or Controller), Sound and language, Manage (compact rows: disc, saves, desktop shortcut, portable
    copy, folders, then Repair or uninstall; Disc, Saves and the last unfold in place, and a link to one opens it), Extras
    (**Mods**: Players 3 and 4 and Shared pickups on Spyro's Adventure, skip intro movies, Nightmare from the start where
-   the game offers it; **Cheats**: the game's cheats, or "No cheats for this game yet". A mod gives nothing; a cheat changes what
+   the game offers it; **Cheats**: the game's cheats and its XP and gold row (x1, x2, x5, x10), or "No cheats for this game yet". A mod gives nothing; a cheat changes what
    the game gives or its rules), Online
    ([online.md](online.md)); a Wii game shows its Sound (Volume only: its sound is stereo) and Language (the console's: text and
    voices together) above Manage, without tabs, and keeps its Nightmare and cheats in Manage. The

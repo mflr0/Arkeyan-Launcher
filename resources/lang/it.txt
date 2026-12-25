@@ -1623,6 +1623,8 @@ Every level open	Tutti i livelli aperti
 Every gate open	Tutti i cancelli aperti
 Only while it is on. Your save is untouched.	Solo finché è attivo. Il salvataggio non viene modificato.
 Your gold stays full. The gold is kept by your figures.	Il tuo oro resta al massimo. Le tue figure conservano l'oro.
+XP and gold	XP e oro
+Every gain is multiplied. Your figures keep it. Off in online games.	Ogni guadagno viene moltiplicato. Le tue statuine lo tengono. Disattivato nelle partite online.
 Blank crystal	Cristallo vuoto
 Make its creation in Advanced first	Crea prima la sua creazione in Avanzate
 Creation's name	Nome della creazione
