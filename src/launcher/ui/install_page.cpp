@@ -127,7 +127,8 @@ namespace launcher_ui
 
     bool App::UpdateAvailable(const GameSlot& slot) const
     {
-        if (slot.disc != DiscState::Ready || slot.installed.runtime.empty() || slot.skipUpdate)
+        if (slot.disc != DiscState::Ready || slot.installed.runtime.empty() || slot.skipUpdate ||
+            FindEnabledGame(slot.game.id, m_config) == nullptr) // hidden: not in Update all
             return false;
         const GameUpdate* pending = PendingUpdate(slot);
         return pending != nullptr && GameNeedsRebuild(pending->version, slot.installed.gameVersion);

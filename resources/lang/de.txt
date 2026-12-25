@@ -668,6 +668,10 @@ Picture	Bild
 Play	Spielen
 {}/{} achievements	{}/{} Erfolge
 In the launcher	Im Launcher
+Games shown	Angezeigte Spiele
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Ein ausgeblendetes Spiel verschwindet aus der Seitenleiste, der Startseite und Alle aktualisieren. Seine Dateien bleiben.
+A game stays shown while it runs.	Ein Spiel bleibt sichtbar, solange es läuft.
+The last game shown stays.	Das letzte angezeigte Spiel bleibt.
 Discord	Discord
 Show my activity on Discord	Meine Aktivität auf Discord zeigen
 The game you play, its achievements and version, or that you are in the launcher.	Das gespielte Spiel, seine Erfolge und Version, oder dass du im Launcher bist.

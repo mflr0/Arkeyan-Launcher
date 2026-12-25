@@ -671,6 +671,10 @@ Picture	Kuva
 Play	Pelaa
 {}/{} achievements	{}/{} saavutusta
 In the launcher	Käynnistimessä
+Games shown	Näytetyt pelit
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Piilotettu peli poistuu sivupalkista, Kotisivulta ja Päivitä kaikki -toiminnosta. Sen tiedostot säilyvät.
+A game stays shown while it runs.	Peli pysyy näkyvissä, kun se on käynnissä.
+The last game shown stays.	Viimeinen näytetty peli pysyy.
 Discord	Discord
 Show my activity on Discord	Näytä toimintani Discordissa
 The game you play, its achievements and version, or that you are in the launcher.	Pelaamasi peli, sen saavutukset ja versio, tai että olet käynnistimessä.

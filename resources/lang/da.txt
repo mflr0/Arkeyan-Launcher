@@ -670,6 +670,10 @@ Picture	Billede
 Play	Spil
 {}/{} achievements	{}/{} præstationer
 In the launcher	I startprogrammet
+Games shown	Viste spil
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Et skjult spil forsvinder fra sidepanelet, Hjem og Opdatér alle. Dets filer bliver.
+A game stays shown while it runs.	Et spil forbliver vist, mens det kører.
+The last game shown stays.	Det sidste viste spil bliver.
 Discord	Discord
 Show my activity on Discord	Vis min aktivitet på Discord
 The game you play, its achievements and version, or that you are in the launcher.	Spillet du spiller, præstationer og version, eller at du er i startprogrammet.

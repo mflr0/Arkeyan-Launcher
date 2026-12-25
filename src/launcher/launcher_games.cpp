@@ -2,6 +2,7 @@
 #include "launcher/game_names.h"
 #include "launcher/i18n.h"
 #include "launcher/launcher.h"
+#include <algorithm>
 
 // Hashes identify the player's own default.xex, its loaded image (decrypted, decompressed) and its files (contentSha256);
 // they are not game content.
@@ -169,25 +170,70 @@ const char* SourceText(const GameInfo& game, const char* disc, const char* file)
     return Tr(game.platform == GamePlatform::Android || game.platform == GamePlatform::WiiU ? file : disc);
 }
 
+namespace
+{
+    bool Listed(std::string_view list, std::string_view id)
+    {
+        for (size_t at = 0; at <= list.size();)
+        {
+            const size_t comma = std::min(list.find(',', at), list.size());
+            if (list.substr(at, comma - at) == id)
+                return true;
+            at = comma + 1;
+        }
+        return false;
+    }
+}
+
 const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& config)
 {
-    (void)config; // every game in the table is shown; an old [launcher] experimental_superchargers line is ignored
     const GameInfo* game = FindGame(id);
 #if defined(__ANDROID__)
     // The Android kit does not build the Wii U game: it is listed as coming later.
     if (game != nullptr && game->platform == GamePlatform::WiiU)
         return nullptr;
 #endif
-    return game;
+    const auto launcher = config.find("launcher");
+    if (game == nullptr || launcher == config.end() || !launcher->second.contains("hidden_games"))
+        return game;
+    const std::string& hidden = launcher->second.at("hidden_games");
+    if (!Listed(hidden, FirstEdition(*game)))
+        return game;
+    for (const GameInfo& other : g_games)
+        if (!Listed(hidden, FirstEdition(other)))
+            return nullptr;
+    return game; // every game hidden: none is
+}
+
+std::string_view FirstEdition(const GameInfo& game) { return game.editionOf != nullptr ? game.editionOf : game.id; }
+
+const GameInfo* DefaultGame(const LauncherConfig& config)
+{
+    if (const GameInfo* ssa = FindEnabledGame("ssa", config))
+        return ssa;
+    for (const GameInfo& game : g_games)
+        if (FindEnabledGame(game.id, config) != nullptr)
+            return &ShownEdition(game, config);
+    return FindGame("ssa");
+}
+
+std::string HiddenGamesWith(const LauncherConfig& config, std::string_view id, bool hidden)
+{
+    const GameInfo* asked = FindGame(id);
+    std::string list;
+    for (const GameInfo& game : g_games)
+        if (game.editionOf == nullptr &&
+            (asked != nullptr && FirstEdition(*asked) == game.id ? hidden
+                                                                 : FindEnabledGame(game.id, config) == nullptr))
+            list += (list.empty() ? "" : ",") + std::string(game.id);
+    return list;
 }
 
 std::vector<const GameInfo*> Editions(const GameInfo& game, const LauncherConfig& config)
 {
-    const std::string_view first = game.editionOf != nullptr ? game.editionOf : game.id;
     std::vector<const GameInfo*> editions;
     for (const GameInfo& each : g_games)
-        if ((first == each.id || (each.editionOf != nullptr && first == each.editionOf)) &&
-            FindEnabledGame(each.id, config) != nullptr)
+        if (FirstEdition(each) == FirstEdition(game) && FindEnabledGame(each.id, config) != nullptr)
             editions.push_back(&each);
     return editions;
 }
