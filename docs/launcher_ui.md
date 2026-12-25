@@ -653,14 +653,14 @@ GitHub issue) and the GitHub link bottom right. The launcher's own language is i
    (Keyboard or Controller), Sound and language, Manage (compact rows: disc, saves, desktop shortcut, portable
    copy, folders, then Repair or uninstall; Disc, Saves and the last unfold in place, and a link to one opens it), Extras
    (**Mods**: Players 3 and 4 and Shared pickups on Spyro's Adventure, skip intro movies, Nightmare from the start where
-   the game offers it; **Cheats**: the game's cheats, or "No cheats for this game yet". A mod gives nothing; a cheat changes what
+   the game offers it; **Cheats**: the game's cheats and its XP and gold row (x1, x2, x5, x10), or "No cheats for this game yet". A mod gives nothing; a cheat changes what
    the game gives or its rules), Online
    ([online.md](online.md)); a Wii game shows its Sound (Volume only: its sound is stereo) and Language (the console's: text and
    voices together) above Manage, without tabs, and keeps its Nightmare and cheats in Manage. The
    sidebar keeps the game selected; B / Escape or **Back** return to its Play page:
    - Picture, in three sections: **Display** (fullscreen, widescreen, frame rate limit and Drop to 30 FPS at 60, VSync, FPS
-     counter), **Image quality** (resolution scale, FSR 3 (a switch) with FSR 3 quality and Frame generation
-     shown while it is on, Original resolution (Swap Force only), texture filtering, edge smoothing (Swap Force, Trap Team)),
+     counter), **Image quality** (resolution scale, Upscaling (None, FSR 1, FSR 3) with FSR quality shown while one is on (no
+     Native AA under FSR 1) and Frame generation under FSR 3, Original resolution (Swap Force only), texture filtering, edge smoothing (Swap Force, Trap Team)),
      **Textures** (**Use HD textures**: every game; hidden on a phone whose GPU has no BC textures; below). Frame generation is greyed and off ("Coming later"); the frame
      rate limit lists 30 and 60 only.
      The game's own copy, `[<game>.video]` (docs/settings.md).

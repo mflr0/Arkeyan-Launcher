@@ -172,7 +172,8 @@ At the first visit to the page (`CollectionPage::Open`):
   Select's first row "Fits <seat>" (`m_addFits`, `SeatTakes`), chosen; "All types" and the single types below it widen
   it. Every opening resets the type: from a seat "Fits <seat>", from anywhere else All types. Check:
   `ArkeyanLauncherTest`'s `seat-add` review, the screenshot `70-add-for-trap-seat`.
-- **Dragging** (#181, as the game's Toy Box): the figure's picture follows the pointer, a little transparent; the seats
+- **Dragging** (#181, as the game's Toy Box): the figure's picture follows the pointer, a little transparent, at the
+  size of the card or seat it left and held where it was grabbed (#851); the seats
   that would refuse it are greyed out, with the rule of the toast a drop would show (`CollectionPage::Refusal`, shared
   with `PutOn`), and the seat under the pointer is outlined. A tile dragged onto an empty seat moves there; a player onto
   a taken player seat asks "Swap players?" (`CollectionModel::SwapSeats`; in the Toy Box window the game's `swap`); onto
@@ -292,10 +293,14 @@ Save, writes to the collection's dump and then to the toy.
   right click still opens its sheet. The saved `fold_foreign` setting has no effect on this shelf.
   The untouched starters the game made on its own
   are left out (Manage > Tidy). A card: the picture, the name (the label, else the toy's name with the game's nickname:
-  "Gill Grunt (Splash)"; the version is in it; a made creation crystal puts its creation first, "Zapper (Air Angel
+  "Gill Grunt (Splash)"; the version is in it; round its picture, as round a seat's, a ring in the colour of the
+  figure's base, by the game it came with (`Catalogue::BaseColor`, from `Catalogue::Origin`: Spyro's Adventure green, Giants
+  orange, Swap Force blue, Trap Team red, SuperChargers engine grey, Imaginators gold; Skylanders, minis and sidekicks
+  only, a swapper's top's; none on a swapper's two-half picture); a made creation crystal puts its creation first, "Zapper (Air Angel
   Crystal)", `collection::CreationName`, and sorts by it; its picture is the game's portrait of the creation once the game made
   one, `collection::CreationPicturePath`), the level line for the portal's game with the type's title first
-  ("Giant · Level 15", `collection::LevelText`; each piece translated), the element icon left of the name (a disc in the
+  ("Giant · Level 15", `collection::LevelText`; each piece translated), under it the figure's gold ("1,200 gold",
+  `GoldLabel`: a readable Skylander's, mini's or made crystal's, any game; a swapper's is its top's), the element icon left of the name (a disc in the
   element's colour until a disc gives the icons, `collection::ElementIconPath`; a swapper whose halves differ splits it
   from top right to bottom left, the top's element above, the bottom's below) and the type icon right of it when there
   is one (a swapper's bottom movement, a Giant, a Trap Master, a Sensei's or a made crystal's class: `TypeIconPath`,

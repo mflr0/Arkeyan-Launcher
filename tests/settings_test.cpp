@@ -373,18 +373,20 @@ namespace
             SETTINGS_EXPECT(config["trapteam.video"]["gpu_backend"] == "vulkan");
         }
 
-        // FSR 3 and the speakers (0.9.4), for every game: [<game>.video] upscaler, fsr_quality and fsr_frame_generation, [<game>.audio] speakers. The page
+        // FSR and the speakers (0.9.4), for every game: [<game>.video] upscaler, fsr_quality and fsr_frame_generation, [<game>.audio] speakers. The page
         // reads them as below (an unknown value shows the default), writes the game's sections, and the game reads them from the file.
         for (const char* id : { "ssa", "giants", "swapforce", "trapteam", "superchargers", "imaginators" })
         {
             using namespace launcher_ui;
             const std::string video = GameVideoSection(id), audio = std::string(id) + ".audio";
             auto upscaler = [&](const LauncherConfig& c) {
-                return SettingGet(c, video, "upscaler", "off") == "fsr3" ? "fsr3" : "off";
+                return UpscalerChoices[ChoiceIndex(UpscalerChoices, SettingGet(c, video, "upscaler"), 0)].value;
             };
             auto quality = [&](const LauncherConfig& c) {
-                return FsrQualityChoices[ChoiceIndex(FsrQualityChoices, SettingGet(c, video, "fsr_quality"), 1)].value;
-            }; // the page's default, Quality, is the second
+                const std::span<const Choice> list = FsrQualityChoicesOf(upscaler(c));
+                return list[ChoiceIndex(list, SettingGet(c, video, "fsr_quality"), FsrQualityDefault(upscaler(c)))]
+                    .value;
+            }; // the page's default, Quality
             auto frameGeneration = [&](const LauncherConfig& c) {
                 return SettingGet(c, video, "fsr_frame_generation", "off") == "on" ? "on" : "off";
             };
@@ -428,6 +430,24 @@ namespace
                                     back[std::string(other) + ".audio"].count("speakers") == 0);
                     fs::remove(file);
                 }
+            // FSR 1 (#876): its presets without Native AA; a saved native shows as Quality (what the game runs), and
+            // switching back to FSR 3 finds it again. FSR 3 keeps its value and its five presets.
+            for (const char* preset : { "native", "quality", "balanced", "performance", "ultra_performance" })
+            {
+                LauncherConfig page = fresh;
+                page[video]["upscaler"] = "fsr1";
+                page[video]["fsr_quality"] = preset;
+                SETTINGS_EXPECT(upscaler(page) == std::string("fsr1"));
+                SETTINGS_EXPECT(
+                    quality(page) == std::string(std::string_view(preset) == "native" ? "quality" : preset));
+                page[video]["upscaler"] = "fsr3";
+                SETTINGS_EXPECT(upscaler(page) == std::string("fsr3") && quality(page) == std::string(preset));
+            }
+            SETTINGS_EXPECT(FsrQualityChoicesOf("fsr1").size() == 4 && FsrQualityChoicesOf("fsr3").size() == 5);
+            SETTINGS_EXPECT(std::string(UpscalerChoices[0].value) == "off" &&
+                            std::string(UpscalerChoices[1].value) == "fsr1" &&
+                            std::string(UpscalerChoices[2].value) == "fsr3");
+
             // Turned off again: the preset stays for the next time, the game reads off.
             LauncherConfig off = fresh;
             off[video]["fsr_quality"] = "performance";
@@ -485,6 +505,11 @@ namespace
         SETTINGS_EXPECT((CheatsOffered("ssa") & cheats::Revive) != 0 && cheats::Parse("revive") == cheats::Revive);
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "" })
             SETTINGS_EXPECT((CheatsOffered(id) & cheats::Revive) == 0);
+        // The XP and gold multiplier where the game's hooks know the gains.
+        for (std::string_view id : { "ssa", "swapforce", "superchargers", "imaginators" })
+            SETTINGS_EXPECT((CheatsOffered(id) & cheats::Multiplier) != 0);
+        for (std::string_view id : { "giants", "trapteam", "racing", "" })
+            SETTINGS_EXPECT((CheatsOffered(id) & cheats::Multiplier) == 0);
         SETTINGS_EXPECT(HudEdgeOffered("ssa"));
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!HudEdgeOffered(id));

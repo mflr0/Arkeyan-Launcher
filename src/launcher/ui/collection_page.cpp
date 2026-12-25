@@ -157,6 +157,15 @@ namespace launcher_ui
         return LevelPieces(collection::CardLevelText(card, game));
     }
 
+    std::string GoldLabel(const collection::Figure& figure)
+    {
+        const bool keeps = collection::HasProgress(figure) ||
+                           (figure.toy != nullptr && figure.toy->category == collection::Category::CreationCrystal);
+        if (!keeps || figure.state != figures::AreaState::Valid)
+            return {};
+        return Tf("{} gold", ui::FormatNumber(figure.stats.gold));
+    }
+
     std::string SignatureLabel(const collection::Figure& figure)
     {
         if (!figures::NeedsFactorySignature(figure.type))
@@ -1844,7 +1853,18 @@ namespace launcher_ui
         if (!DrawSwapper(draw, card, inner, side - 2 * inset)) // the shelf card's portrait
             DrawIcon(draw, figure->toy, figure->Kind(), inner, side - 2 * inset, false, figure->variant,
                 HeldVillain(*figure), collection::CreationPicturePath(*figure));
+        DrawBaseRing(draw, *figure, ImVec2(at.x + side / 2, at.y + side / 2), side / 2 - inset);
         ui::InkEdge(draw, at, end, side / 2);
+    }
+
+    // The colour of the figure's base (its game's, a swapper's top's) round its picture, inside `radius`: none for a toy
+    // that stands on no base.
+    void CollectionPage::DrawBaseRing(ImDrawList* draw, const Figure& figure, ImVec2 center, float radius)
+    {
+        const uint32_t color =
+            figure.toy != nullptr ? collection::Catalogue::Get().BaseColor(*figure.toy, figure.variant) : 0;
+        if (color != 0)
+            draw->AddCircle(center, radius - ui::stroke::Selection / 2, ui::Col(color), 0, ui::stroke::Selection);
     }
 
     bool CollectionPage::PlayerOneButton(const std::string& game, ImVec2 at, float side, const char* tooltip)
@@ -1953,12 +1973,17 @@ namespace launcher_ui
         }
     }
 
-    void CollectionPage::DrawDragged(const Figure& figure)
+    ImVec2 GrabOffset(ImVec2 pointer, ImVec2 picture, float size)
+    {
+        return ImVec2(std::clamp(pointer.x - picture.x, 0.0f, size), std::clamp(pointer.y - picture.y, 0.0f, size));
+    }
+
+    void CollectionPage::DrawDragged(const Figure& figure, float size)
     {
         ImDrawList* draw = ImGui::GetForegroundDrawList();
         const ImVec2 pointer = ImGui::GetMousePos();
         const int first = draw->VtxBuffer.Size;
-        DrawSeatPicture(draw, figure, ImVec2(pointer.x - SeatPicture / 2, pointer.y - SeatPicture / 2), SeatPicture);
+        DrawSeatPicture(draw, figure, ImVec2(pointer.x - m_grab.x, pointer.y - m_grab.y), size);
         FadeVertices(draw, first, DraggedAlpha);
     }
 
@@ -2029,6 +2054,9 @@ namespace launcher_ui
             ImGui::SetNextItemAllowOverlap();
             if (ui::Hit("##seat", ImVec2(end.x - at.x, SeatHeight)))
                 Choose(m_choosing == int(i) ? -1 : int(i));
+            if (ImGui::IsItemActivated())
+                m_grab = GrabOffset(ImGui::GetMousePos(),
+                    ui::SeatLayout(at, end, SeatPad, SeatPicture, SeatHeight).picture, SeatPicture);
             if (m_focusSeat == int(i))
             {
                 ui::FocusLastItem(true);
@@ -2070,7 +2098,7 @@ namespace launcher_ui
                 size_t index = i;
                 ImGui::SetDragDropPayload("SKYSEAT", &index, sizeof(index));
                 if (figure != nullptr)
-                    DrawDragged(*figure);
+                    DrawDragged(*figure, SeatPicture);
                 ImGui::EndDragDropSource();
             }
             const bool menu = ImGui::IsItemClicked(ImGuiMouseButton_Right) && occupied;
@@ -2528,11 +2556,14 @@ namespace launcher_ui
     {
         const ImVec2 at = ImGui::GetCursorScreenPos();
         const float art = width - 2 * ui::space::S;
-        const float height = ui::space::S + art + ui::space::XS + 2 * ui::type::Caption + ui::space::XXS + ui::space::S;
+        const float height =
+            ui::space::S + art + ui::space::XS + 3 * ui::type::Caption + 2 * ui::space::XXS + ui::space::S;
         const bool busy = Busy(figure);
         ImGui::PushID(figure.path.c_str());
         ImGui::SetNextItemAllowOverlap(); // the star over its corner takes its own clicks
         const bool pressed = ui::Hit("##figure", ImVec2(width, height));
+        if (ImGui::IsItemActivated())
+            m_grab = GrabOffset(ImGui::GetMousePos(), ImVec2(at.x + ui::space::S, at.y + ui::space::S), art);
         if (m_focusCard || m_focusPath == figure.path)
         {
             ui::FocusLastItem(true);
@@ -2551,7 +2582,7 @@ namespace launcher_ui
         if (!m_selecting && ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceNoPreviewTooltip))
         {
             ImGui::SetDragDropPayload("SKYFIG", figure.path.c_str(), figure.path.size() + 1);
-            DrawDragged(figure);
+            DrawDragged(figure, art);
             ImGui::EndDragDropSource();
         }
         // Custom sort: a card dropped on this one goes just before it; the gaps count too, so a near miss is not "last".
@@ -2629,6 +2660,7 @@ namespace launcher_ui
                             solid = ui::FigureCardFill(hovered);
                 draw->AddRectFilledMultiColor(top, foot, clear, clear, solid, solid);
             }
+            DrawBaseRing(draw, figure, ImVec2(picture.x + art / 2, picture.y + art / 2), art / 2);
             if (card.Swapper())
                 DrawBottom(draw, *card.second, ImVec2(picture.x + art * 0.62f, picture.y + art * 0.62f), art * 0.38f);
         }
@@ -2763,6 +2795,10 @@ namespace launcher_ui
         if (!detail.empty())
             centred(ui::TextStyle::Caption, false, !dim && busy ? ui::color::Success : ui::color::Dim, detail,
                 textY + ui::type::Caption + ui::space::XXS);
+        // A swapper's gold is its top's, as its level.
+        if (const std::string gold = GoldLabel(figure); !gold.empty())
+            centred(
+                ui::TextStyle::Caption, false, ui::color::Dim, gold, textY + 2 * (ui::type::Caption + ui::space::XXS));
         return pressed;
     }
 
