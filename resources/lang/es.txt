@@ -1738,5 +1738,29 @@ Edition	Edición
 Add the update (optional)	Añadir la actualización (opcional)
 Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Al añadirla hay que instalar el juego de nuevo. La primera vez, la actualización empieza con una copia de tus partidas; después guarda las suyas.
 Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Al quitarla hay que instalar el juego de nuevo, que vuelve a las partidas hechas sin la actualización. Las hechas con ella se conservan y vuelven si la añades otra vez.
-Update removed. The game goes back to the saves made without it; those made with it are kept.	Actualización quitada. El juego vuelve a las partidas hechas sin ella; las hechas con ella se conservan.
-Update added. The first time, it starts from a copy of your saves.	Actualización añadida. La primera vez, empieza con una copia de tus partidas.
+Update removed	Actualización quitada
+Update added	Actualización añadida
+Finish the level “{}”	Termina el nivel «{}»
+Reach Portal Master rank {}	Alcanza el rango {} de Maestro del Portal
+Earn {} gold emblems	Gana {} emblemas de oro
+Finish the story on Nightmare difficulty	Termina la historia en dificultad Pesadilla
+Earn every star of the land vehicles	Gana todas las estrellas de los vehículos de tierra
+Defeat the Darkness	Derrota a Tinieblas
+Defeat an enemy while supercharged	Derrota a un enemigo estando supercargado
+Fit a mod to a vehicle	Monta una modificación en un vehículo
+Fit {} different mods to one vehicle	Monta {} modificaciones distintas en un mismo vehículo
+Collect {} vehicle mods	Consigue {} modificaciones de vehículo
+Upgrade a vehicle completely	Mejora un vehículo al máximo
+Sound a vehicle's horn	Toca la bocina de un vehículo
+Finish a race	Termina una carrera
+Win a race	Gana una carrera
+Win a race on every difficulty	Gana una carrera en cada dificultad
+Share a vehicle with another player	Comparte un vehículo con otro jugador
+Collect {} Skystones	Consigue {} Skystones
+Win {} games of Skystones	Gana {} partidas de Skystones
+Show {} Legendary Treasures in the Academy at once	Expón {} Tesoros legendarios a la vez en la Academia
+Collect {} Legendary Treasures	Consigue {} Tesoros legendarios
+Open {} Live Wire locks	Abre {} cerraduras electrificadas
+Finish {} of Hugo's quests	Termina {} misiones de Hugo
+Finish {} of Tessa's quests	Termina {} misiones de Tessa
+Finish one of Buzz's driver quests	Termina una de las misiones de piloto de Buzz

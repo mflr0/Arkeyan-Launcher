@@ -1736,5 +1736,29 @@ Edition	Edition
 Add the update (optional)	Update hinzufügen (optional)
 Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Nach dem Hinzufügen muss das Spiel neu installiert werden. Beim ersten Mal beginnt das Update mit einer Kopie deiner Spielstände, danach behält es seine eigenen.
 Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Nach dem Entfernen muss das Spiel neu installiert werden und nutzt dann wieder die Spielstände ohne Update. Die mit Update bleiben erhalten und kommen zurück, wenn du es wieder hinzufügst.
-Update removed. The game goes back to the saves made without it; those made with it are kept.	Update entfernt. Das Spiel nutzt wieder die Spielstände ohne Update; die mit Update bleiben erhalten.
-Update added. The first time, it starts from a copy of your saves.	Update hinzugefügt. Beim ersten Mal beginnt es mit einer Kopie deiner Spielstände.
+Update removed	Update entfernt
+Update added	Update hinzugefügt
+Finish the level “{}”	Schließe das Level „{}“ ab
+Reach Portal Master rank {}	Erreiche Portalmeister-Rang {}
+Earn {} gold emblems	Verdiene {} goldene Embleme
+Finish the story on Nightmare difficulty	Schließe die Geschichte im Schwierigkeitsgrad Albtraum ab
+Earn every star of the land vehicles	Verdiene alle Sterne der Landfahrzeuge
+Defeat the Darkness	Besiege die Finsternis
+Defeat an enemy while supercharged	Besiege einen Gegner, während du supercharged bist
+Fit a mod to a vehicle	Bau eine Mod in ein Fahrzeug ein
+Fit {} different mods to one vehicle	Bau {} verschiedene Mods in dasselbe Fahrzeug ein
+Collect {} vehicle mods	Sammle {} Fahrzeug-Mods
+Upgrade a vehicle completely	Verbessere ein Fahrzeug vollständig
+Sound a vehicle's horn	Hupe mit einem Fahrzeug
+Finish a race	Beende ein Rennen
+Win a race	Gewinne ein Rennen
+Win a race on every difficulty	Gewinne ein Rennen in jedem Schwierigkeitsgrad
+Share a vehicle with another player	Teile dir ein Fahrzeug mit einem anderen Spieler
+Collect {} Skystones	Sammle {} Skystones
+Win {} games of Skystones	Gewinne {} Partien Skystones
+Show {} Legendary Treasures in the Academy at once	Stelle {} Legendäre Schätze gleichzeitig in der Akademie aus
+Collect {} Legendary Treasures	Sammle {} Legendäre Schätze
+Open {} Live Wire locks	Öffne {} Energiebündel-Schlösser
+Finish {} of Hugo's quests	Schließe {} von Hugos Aufträgen ab
+Finish {} of Tessa's quests	Schließe {} von Tessas Aufträgen ab
+Finish one of Buzz's driver quests	Schließe einen von Buzz' Fahreraufträgen ab

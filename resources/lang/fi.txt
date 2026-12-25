@@ -1739,5 +1739,29 @@ Edition	Versio
 Add the update (optional)	Lisää päivitys (valinnainen)
 Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Lisäämisen jälkeen peli on asennettava uudelleen. Ensimmäisellä kerralla päivitys aloittaa tallennustesi kopiosta; sen jälkeen sillä on omansa.
 Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Poistamisen jälkeen peli on asennettava uudelleen, ja se palaa ilman päivitystä tehtyihin tallennuksiin. Päivityksen kanssa tehdyt säilyvät ja palaavat, jos lisäät sen uudelleen.
-Update removed. The game goes back to the saves made without it; those made with it are kept.	Päivitys poistettu. Peli palaa ilman sitä tehtyihin tallennuksiin; sen kanssa tehdyt säilyvät.
-Update added. The first time, it starts from a copy of your saves.	Päivitys lisätty. Ensimmäisellä kerralla se aloittaa tallennustesi kopiosta.
+Update removed	Päivitys poistettu
+Update added	Päivitys lisätty
+Finish the level “{}”	Läpäise kenttä ”{}”
+Reach Portal Master rank {}	Saavuta portaalimestarin taso {}
+Earn {} gold emblems	Ansaitse {} kultaista tunnusta
+Finish the story on Nightmare difficulty	Läpäise tarina Painajainen-vaikeustasolla
+Earn every star of the land vehicles	Ansaitse kaikki maa-ajoneuvojen tähdet
+Defeat the Darkness	Voita Pimeys
+Defeat an enemy while supercharged	Voita vihollinen supercharged-tilassa
+Fit a mod to a vehicle	Asenna modi ajoneuvoon
+Fit {} different mods to one vehicle	Asenna {} eri modia samaan ajoneuvoon
+Collect {} vehicle mods	Kerää {} ajoneuvomodia
+Upgrade a vehicle completely	Päivitä ajoneuvo täysin
+Sound a vehicle's horn	Soita ajoneuvon torvea
+Finish a race	Aja kilpailu loppuun
+Win a race	Voita kilpailu
+Win a race on every difficulty	Voita kilpailu jokaisella vaikeustasolla
+Share a vehicle with another player	Jaa ajoneuvo toisen pelaajan kanssa
+Collect {} Skystones	Kerää {} Skystonea
+Win {} games of Skystones	Voita {} Skystones-peliä
+Show {} Legendary Treasures in the Academy at once	Pidä {} legendaarista aarretta yhtä aikaa esillä Akatemiassa
+Collect {} Legendary Treasures	Kerää {} legendaarista aarretta
+Open {} Live Wire locks	Avaa {} Live Wire -lukkoa
+Finish {} of Hugo's quests	Suorita {} Hugon tehtävää
+Finish {} of Tessa's quests	Suorita {} Tessan tehtävää
+Finish one of Buzz's driver quests	Suorita yksi Buzzin ajotehtävistä

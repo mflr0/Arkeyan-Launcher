@@ -1738,5 +1738,29 @@ Edition	Editie
 Add the update (optional)	Update toevoegen (optioneel)
 Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Na toevoegen moet het spel opnieuw worden geïnstalleerd. De eerste keer begint de update met een kopie van je opgeslagen spellen; daarna houdt hij zijn eigen.
 Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Na verwijderen moet het spel opnieuw worden geïnstalleerd en gebruikt het weer de opgeslagen spellen van zonder de update. Die van met de update blijven bewaard en komen terug als je hem weer toevoegt.
-Update removed. The game goes back to the saves made without it; those made with it are kept.	Update verwijderd. Het spel gebruikt weer de opgeslagen spellen van zonder de update; die van met de update blijven bewaard.
-Update added. The first time, it starts from a copy of your saves.	Update toegevoegd. De eerste keer begint hij met een kopie van je opgeslagen spellen.
+Update removed	Update verwijderd
+Update added	Update toegevoegd
+Finish the level “{}”	Voltooi het level ‘{}’
+Reach Portal Master rank {}	Bereik Portaalmeesterrang {}
+Earn {} gold emblems	Verdien {} gouden emblemen
+Finish the story on Nightmare difficulty	Voltooi het verhaal op de moeilijkheidsgraad Nachtmerrie
+Earn every star of the land vehicles	Verdien alle sterren van de landvoertuigen
+Defeat the Darkness	Versla de Duisternis
+Defeat an enemy while supercharged	Versla een vijand terwijl je supercharged bent
+Fit a mod to a vehicle	Zet een mod op een voertuig
+Fit {} different mods to one vehicle	Zet {} verschillende mods op één voertuig
+Collect {} vehicle mods	Verzamel {} voertuigmods
+Upgrade a vehicle completely	Verbeter een voertuig volledig
+Sound a vehicle's horn	Toeter met een voertuig
+Finish a race	Voltooi een race
+Win a race	Win een race
+Win a race on every difficulty	Win een race op elke moeilijkheidsgraad
+Share a vehicle with another player	Deel een voertuig met een andere speler
+Collect {} Skystones	Verzamel {} Skystones
+Win {} games of Skystones	Win {} potjes Skystones
+Show {} Legendary Treasures in the Academy at once	Stel {} Legendarische Schatten tegelijk tentoon in de Academie
+Collect {} Legendary Treasures	Verzamel {} Legendarische Schatten
+Open {} Live Wire locks	Open {} Live Wire-sloten
+Finish {} of Hugo's quests	Voltooi {} opdrachten van Hugo
+Finish {} of Tessa's quests	Voltooi {} opdrachten van Tessa
+Finish one of Buzz's driver quests	Voltooi een van de rijopdrachten van Buzz

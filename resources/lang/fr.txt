@@ -1768,5 +1768,29 @@ Edition	Édition
 Add the update (optional)	Ajouter la mise à jour (facultatif)
 Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	L'ajouter demande de réinstaller le jeu. La première fois, la mise à jour part d'une copie de vos sauvegardes ; ensuite, elle garde les siennes.
 Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	La retirer demande de réinstaller le jeu, qui reprend alors les sauvegardes faites sans la mise à jour. Celles faites avec elle sont conservées et reviennent si vous l'ajoutez à nouveau.
-Update removed. The game goes back to the saves made without it; those made with it are kept.	Mise à jour retirée. Le jeu reprend les sauvegardes faites sans elle ; celles faites avec elle sont conservées.
-Update added. The first time, it starts from a copy of your saves.	Mise à jour ajoutée. La première fois, elle part d'une copie de vos sauvegardes.
+Update removed	Mise à jour retirée
+Update added	Mise à jour ajoutée
+Finish the level “{}”	Terminez le niveau « {} »
+Reach Portal Master rank {}	Atteignez le rang {} de Maître du Portail
+Earn {} gold emblems	Gagnez {} emblèmes en or
+Finish the story on Nightmare difficulty	Terminez l'histoire en difficulté Cauchemar
+Earn every star of the land vehicles	Gagnez toutes les étoiles des véhicules terrestres
+Defeat the Darkness	Battez les Ténèbres
+Defeat an enemy while supercharged	Battez un ennemi en étant surchargé
+Fit a mod to a vehicle	Montez une modification sur un véhicule
+Fit {} different mods to one vehicle	Montez {} modifications différentes sur un même véhicule
+Collect {} vehicle mods	Récupérez {} modifications de véhicule
+Upgrade a vehicle completely	Améliorez un véhicule au maximum
+Sound a vehicle's horn	Klaxonnez avec un véhicule
+Finish a race	Terminez une course
+Win a race	Gagnez une course
+Win a race on every difficulty	Gagnez une course dans chaque difficulté
+Share a vehicle with another player	Partagez un véhicule avec un autre joueur
+Collect {} Skystones	Récupérez {} Skystones
+Win {} games of Skystones	Gagnez {} parties de Skystones
+Show {} Legendary Treasures in the Academy at once	Exposez {} Trésors légendaires à la fois dans l'Académie
+Collect {} Legendary Treasures	Récupérez {} Trésors légendaires
+Open {} Live Wire locks	Ouvrez {} Verrous électriques
+Finish {} of Hugo's quests	Terminez {} quêtes de Hugo
+Finish {} of Tessa's quests	Terminez {} quêtes de Tessa
+Finish one of Buzz's driver quests	Terminez une des quêtes de pilote de Buzz

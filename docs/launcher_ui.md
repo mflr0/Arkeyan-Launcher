@@ -959,6 +959,10 @@ read from the player's own disc.
   changes (older launchers' caches have no list: the next disc check makes it). Code: `src/shared/collection/achievements.{h,cpp}` (also
   the runtime's reader: `tools/sync_launcher.sh`); counts per disc are in ArkeyanRuntime's `docs/runtime/xbox360/xam.md` (SSA 38, Giants 45,
   Swap Force 39, 1000 G each). "Clear caches" removes it; the next disc check makes it again.
+- **SuperChargers' Wii U edition** has the same achievements as awards of the game: the check reads their numbers and names, in the game's languages
+  (`art::ReadAwardNames`; `art.json`, "awards"). `AwardLists` (`game_progress.cpp`) adds what each asks, in our own words (`resources/lang`). Its pictures and
+  points are the Xbox 360 edition's, once that disc was read too (`achievements::AddRewards`); before, a trophy in place of the picture, no score,
+  and the bar counts the achievements.
 - **What was unlocked and the play time** are written by the game runtime, not the launcher (`achievements.txt`, `playtime.txt`:
   `docs/settings.md`, "Progress files"). `src/launcher/game_progress.{h,cpp}` joins them with the cached list in the launcher's language (English
   where a language has no text) and formats the play time line. The page reads them again every 1.5 s, so a game running beside the launcher shows

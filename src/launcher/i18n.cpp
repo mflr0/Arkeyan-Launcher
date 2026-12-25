@@ -132,6 +132,16 @@ namespace i18n
 
     const std::string& Current() { return Get().current; }
 
+    const char* TrIn(std::string_view code, const char* english)
+    {
+        const auto& tables = Get().tables;
+        const auto table = tables.find(std::string(code));
+        if (table == tables.end())
+            return english;
+        const auto it = table->second.find(english);
+        return it != table->second.end() && !it->second.empty() ? it->second.c_str() : english;
+    }
+
     const char* Tr(const char* english)
     {
         const State::Table* table = Get().table;

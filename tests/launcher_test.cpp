@@ -3486,6 +3486,31 @@ int AchievementChecks()
     EXPECT(done.rows[1].name == "Secret name" && done.rows[1].description == "It was this" && !done.rows[0].unlocked);
     EXPECT(!BuildProgress({}, {}, {}).hasList);
 
+    // The Wii U edition's list: the disc's names, our own words for what each asks, the Xbox 360's points when they are known.
+    collection::Json levels, level;
+    level.Set("en", "Prologue");
+    level.Set("fr", "Prologue français");
+    levels.Set("intro1/intro1", level);
+    auto awards =
+        AwardLists({ { 64, { { "en", "Jail" }, { "fr", "Prison" } } }, { 87, { { "en", "Dime" } } } }, levels);
+    EXPECT(awards.size() == i18n::Languages().size() && awards["fr"].items.size() == 2 &&
+           awards["fr"].items[0].name == "Prison" && awards["fr"].items[1].name.empty());
+    EXPECT(awards["en"].items[0].unlockedDescription == "Finish the level “Prologue”" &&
+           awards["fr"].items[0].unlockedDescription.find("Prologue français") != std::string::npos &&
+           awards["nl"].items[0].unlockedDescription.find("Prologue") != std::string::npos &&
+           awards["en"].items[1].unlockedDescription == "Reach Portal Master rank 10");
+    const auto cache = std::filesystem::temp_directory_path() / "arkeyan-awards-test";
+    EXPECT(achievements::WriteCache(cache, "k", awards) && achievements::CacheIsCurrent(cache, "k"));
+    list = achievements::ReadCache(cache, "fr");
+    std::filesystem::remove_all(cache);
+    EXPECT(list.items.size() == 2 && list.items[0].name == "Prison" && list.items[1].name == "Dime" &&
+           list.TotalGamerscore() == 0); // a name the language lacks: English
+    achievements::List xbox;
+    xbox.items = { { .id = 87, .gamerscore = 15, .imageId = 5 }, { .id = 1, .gamerscore = 50 } };
+    achievements::AddRewards(list, xbox);
+    EXPECT(list.items.size() == 2 && list.TotalGamerscore() == 15 && list.items[1].imageId == 5);
+    EXPECT(!achievements::WriteCache(cache, "k", std::map<std::string, achievements::List>()));
+
     std::tm noon{};
     noon.tm_year = 126;
     noon.tm_mon = 9;

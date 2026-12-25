@@ -1738,5 +1738,29 @@ Edition	Edição
 Add the update (optional)	Adicionar a atualização (opcional)
 Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Ao adicioná-la, é preciso instalar o jogo de novo. Da primeira vez, a atualização começa com uma cópia dos seus jogos guardados; depois mantém os seus.
 Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Ao removê-la, é preciso instalar o jogo de novo, que volta aos jogos guardados feitos sem a atualização. Os feitos com ela são mantidos e voltam se a adicionar outra vez.
-Update removed. The game goes back to the saves made without it; those made with it are kept.	Atualização removida. O jogo volta aos jogos guardados feitos sem ela; os feitos com ela são mantidos.
-Update added. The first time, it starts from a copy of your saves.	Atualização adicionada. Da primeira vez, começa com uma cópia dos seus jogos guardados.
+Update removed	Atualização removida
+Update added	Atualização adicionada
+Finish the level “{}”	Termina o nível “{}”
+Reach Portal Master rank {}	Alcança o nível {} de Mestre do Portal
+Earn {} gold emblems	Ganha {} emblemas de ouro
+Finish the story on Nightmare difficulty	Termina a história na dificuldade Pesadelo
+Earn every star of the land vehicles	Ganha todas as estrelas dos veículos terrestres
+Defeat the Darkness	Derrota a Escuridão
+Defeat an enemy while supercharged	Derrota um inimigo enquanto estás Supercarregado
+Fit a mod to a vehicle	Monta uma modificação num veículo
+Fit {} different mods to one vehicle	Monta {} modificações diferentes no mesmo veículo
+Collect {} vehicle mods	Recolhe {} modificações de veículo
+Upgrade a vehicle completely	Melhora um veículo ao máximo
+Sound a vehicle's horn	Toca a buzina de um veículo
+Finish a race	Termina uma corrida
+Win a race	Ganha uma corrida
+Win a race on every difficulty	Ganha uma corrida em cada dificuldade
+Share a vehicle with another player	Partilha um veículo com outro jogador
+Collect {} Skystones	Recolhe {} Skystones
+Win {} games of Skystones	Ganha {} jogos de Skystones
+Show {} Legendary Treasures in the Academy at once	Expõe {} Tesouros Lendários ao mesmo tempo na Academia
+Collect {} Legendary Treasures	Recolhe {} Tesouros Lendários
+Open {} Live Wire locks	Abre {} fechaduras elétricas
+Finish {} of Hugo's quests	Termina {} missões do Hugo
+Finish {} of Tessa's quests	Termina {} missões da Tessa
+Finish one of Buzz's driver quests	Termina uma das missões de piloto do Buzz

@@ -14,6 +14,7 @@
 #include "launcher/ui/text_fit.h"
 #include "launcher/install_checklist.h"
 #include "shared/art/game_art.h"
+#include "shared/art/game_text.h"
 #include "launcher/problem_report.h"
 #include "launcher/single_instance.h"
 #include "launcher/ui/launcher_app.h"
@@ -380,7 +381,20 @@ namespace launcher_ui
                 DiscFileSystem disc;
                 art.Init(game.id);
                 if (disc.Open(image.c_str()))
+                {
                     art.ExtractFromDisc(disc, metadata);
+                    // The achievements its Xbox 360 edition has: their names (game_progress.h).
+                    if (const std::filesystem::path folder = AchievementCacheFolder(game.id);
+                        game.platform == GamePlatform::WiiU && !folder.empty() &&
+                        !achievements::CacheIsCurrent(folder, result.xexSha256))
+                    {
+                        const art::Disc files = art::ReadFrom(disc);
+                        achievements::WriteCache(folder, result.xexSha256,
+                            AwardLists(art::ReadAwardNames(game.id, files), art::ReadLevelNames(game.id, files)));
+                    }
+                }
+                if (game.platform == GamePlatform::WiiU)
+                    gamemusic::Extract(game.id, image, builder, kitVersion);
             }
             if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Android)
             {
@@ -1989,10 +2003,7 @@ namespace launcher_ui
         if (!SaveConfig())
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
         else
-            Toast(folder.empty() ? Tr("Update removed. The game goes back to the saves made without it; those made "
-                                      "with it are kept.")
-                                 : Tr("Update added. The first time, it starts from a copy of your saves."),
-                ui::ToastKind::Success);
+            Toast(folder.empty() ? Tr("Update removed") : Tr("Update added"), ui::ToastKind::Success);
         if (!base.empty())
             StartVerify(base);
     }

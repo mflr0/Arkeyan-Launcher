@@ -1738,5 +1738,29 @@ Edition	Udgave
 Add the update (optional)	Tilføj opdateringen (valgfrit)
 Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Når du tilføjer den, skal spillet installeres igen. Første gang starter opdateringen med en kopi af dine gemte spil; derefter har den sine egne.
 Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Når du fjerner den, skal spillet installeres igen og går tilbage til de gemte spil uden opdateringen. Dem med opdateringen bevares og kommer tilbage, hvis du tilføjer den igen.
-Update removed. The game goes back to the saves made without it; those made with it are kept.	Opdateringen er fjernet. Spillet går tilbage til de gemte spil uden den; dem med den bevares.
-Update added. The first time, it starts from a copy of your saves.	Opdateringen er tilføjet. Første gang starter den med en kopi af dine gemte spil.
+Update removed	Opdateringen er fjernet
+Update added	Opdateringen er tilføjet
+Finish the level “{}”	Gennemfør banen “{}”
+Reach Portal Master rank {}	Nå portalmesterrang {}
+Earn {} gold emblems	Vind {} guldemblemer
+Finish the story on Nightmare difficulty	Gennemfør historien på sværhedsgraden Mareridt
+Earn every star of the land vehicles	Vind alle stjernerne for landkøretøjerne
+Defeat the Darkness	Besejr Mørket
+Defeat an enemy while supercharged	Besejr en fjende, mens du er supercharged
+Fit a mod to a vehicle	Sæt en mod på et køretøj
+Fit {} different mods to one vehicle	Sæt {} forskellige mods på samme køretøj
+Collect {} vehicle mods	Saml {} køretøjsmods
+Upgrade a vehicle completely	Opgrader et køretøj helt
+Sound a vehicle's horn	Dyt med et køretøj
+Finish a race	Gennemfør et løb
+Win a race	Vind et løb
+Win a race on every difficulty	Vind et løb på hver sværhedsgrad
+Share a vehicle with another player	Del et køretøj med en anden spiller
+Collect {} Skystones	Saml {} Skystones
+Win {} games of Skystones	Vind {} spil Skystones
+Show {} Legendary Treasures in the Academy at once	Udstil {} legendariske skatte på én gang i Akademiet
+Collect {} Legendary Treasures	Saml {} legendariske skatte
+Open {} Live Wire locks	Åbn {} Live Wire-låse
+Finish {} of Hugo's quests	Fuldfør {} af Hugos opgaver
+Finish {} of Tessa's quests	Fuldfør {} af Tessas opgaver
+Finish one of Buzz's driver quests	Fuldfør en af Buzz' køreropgaver
