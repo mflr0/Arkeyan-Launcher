@@ -8,6 +8,7 @@
 #include "launcher/i18n.h"
 #include "launcher/game_run.h"
 #include "launcher/game_settings.h"
+#include "shared/cheats.h"
 #include "launcher/games_folder.h"
 #include "launcher/i18n.h"
 #include "launcher/launcher.h"
@@ -480,6 +481,8 @@ namespace
         SETTINGS_EXPECT(FourPlayersOffered("ssa"));
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!FourPlayersOffered(id));
+        // Its adapter's three; the others come with the Xbox 360 game's hooks.
+        SETTINGS_EXPECT(CheatsOffered("superchargers_wiiu") == (cheats::Gold | cheats::Invincible | cheats::Gates));
         SETTINGS_EXPECT(HudEdgeOffered("ssa"));
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!HudEdgeOffered(id));

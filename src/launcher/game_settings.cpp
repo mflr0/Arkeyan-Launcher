@@ -263,6 +263,8 @@ uint32_t CheatsOffered(std::string_view gameId)
         return cheats::Gold | cheats::Invincible;
     if (gameId == "superchargers" || gameId == "imaginators")
         return cheats::Gold | cheats::Invincible | cheats::Gates;
+    if (gameId == "superchargers_wiiu")
+        return cheats::Gold | cheats::Invincible | cheats::Gates;
     return 0; // Giants, Trap Team: their gold, health and gates live in the disc's scripts, not hooked yet
 }
 
