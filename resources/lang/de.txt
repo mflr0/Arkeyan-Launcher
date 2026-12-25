@@ -312,6 +312,7 @@ Disc	Disc
 Disc checked	Disc geprüft
 Disc not found	Disc nicht gefunden
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Verdoppelt die Texturen des Spiels von deiner Disc. Etwa {} Speicher, ein paar Minuten.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Verdoppelt die Texturen des Spiels aus seinem Ordner. Etwa {} Speicher, ein paar Minuten.
 Down	Runter
 Downloading Arkeyan Launcher	Arkeyan Launcher wird geladen
 Downloading the game tools	Spiel-Tools werden geladen

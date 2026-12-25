@@ -1131,6 +1131,7 @@ Continue	Continuer
 # The HD textures (Game settings > Video, and the install's last step).
 Use HD textures	Utiliser les textures HD
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Double la finesse des textures du jeu, d'après votre disque. Environ {} d'espace disque, quelques minutes.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Double la finesse des textures du jeu, d'après son dossier. Environ {} d'espace disque, quelques minutes.
 Needs newer game tools: reinstall the game to get them.	Il faut des outils de jeu plus récents : réinstallez le jeu pour les obtenir.
 Quit the game first.	Quittez d'abord le jeu.
 They are made when the game is installed.	Elles sont créées à l'installation du jeu.

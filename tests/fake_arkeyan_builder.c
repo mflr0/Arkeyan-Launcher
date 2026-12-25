@@ -183,6 +183,8 @@ int main(int argc, char** argv)
     if (iso != NULL && out == NULL && hd != NULL) /* the texture step alone */
     {
         printf("@log fake Arkeyan-Builder, iso %s\n", iso);
+        if (update != NULL)
+            printf("@log --update %s\n", update);
         hd_textures(hd);
         printf("@done textures-hd\n");
         return 0;

@@ -315,6 +315,7 @@ Disc	Plate
 Disc checked	Plate kontrollert
 Disc not found	Fant ikke platen
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Dobler spillets teksturer fra platen din. Ca. {} diskplass, noen minutter.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Dobler spillets teksturer fra mappen til spillet. Ca. {} diskplass, noen minutter.
 Down	Ned
 Downloading Arkeyan Launcher	Laster ned Arkeyan Launcher
 Downloading the game tools	Laster ned spillverktøyene

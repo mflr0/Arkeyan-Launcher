@@ -315,6 +315,7 @@ Disc	Levy
 Disc checked	Levy tarkistettu
 Disc not found	Levyä ei löytynyt
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Kaksinkertaistaa pelin tekstuurit levyltäsi. Noin {} levytilaa, muutama minuutti.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Kaksinkertaistaa pelin tekstuurit sen kansiosta. Noin {} levytilaa, muutama minuutti.
 Down	Alas
 Downloading Arkeyan Launcher	Ladataan: Arkeyan Launcher
 Downloading the game tools	Ladataan pelityökaluja

@@ -18,7 +18,7 @@ namespace launcher_ui
             const double gigabytes = game == "giants"      ? 4.8
                                      : game == "ssa"       ? 2.3
                                      : game == "swapforce" ? 2.2
-                                     : game == "superchargers"
+                                     : game == "superchargers" || game == "superchargers_wiiu"
                                          ? 2.6
                                          : 3.0; // Imaginators 3.0; Trap Team the same until measured
             return uint64_t(gigabytes * double(1ull << 30));
@@ -31,12 +31,12 @@ namespace launcher_ui
     {
         const std::string_view id = m_s->game.id;
         return id == "ssa" || id == "giants" || id == "swapforce" || id == "trapteam" || id == "superchargers" ||
-               id == "imaginators";
+               id == "superchargers_wiiu" || id == "imaginators";
     }
 
     bool App::HdTexturesWanted(const GameSlot& slot) const
     {
-        return slot.game.platform == GamePlatform::Xbox360 &&
+        return (slot.game.platform == GamePlatform::Xbox360 || slot.game.platform == GamePlatform::WiiU) &&
                ParseBool(SettingGet(m_config, slot.game.id, "hd_textures", "0"));
     }
 
@@ -59,8 +59,11 @@ namespace launcher_ui
         if (!HdTexturesOffered())
             return;
         const bool built = !m_s->installed.runtime.empty();
-        std::string hint = Tf("Doubles the game's textures from your disc. About {} of disk, a few minutes.",
-            ui::FormatSize(PackBytes(m_s->game.id)));
+        const std::string size = ui::FormatSize(PackBytes(m_s->game.id));
+        std::string hint =
+            m_s->game.platform == GamePlatform::WiiU
+                ? Tf("Doubles the game's textures from its folder. About {} of disk, a few minutes.", size)
+                : Tf("Doubles the game's textures from your disc. About {} of disk, a few minutes.", size);
         bool disabled = false;
         if (m_s->kit && !m_s->kit->hdTextures)
         {
@@ -76,7 +79,8 @@ namespace launcher_ui
         }
         else if (built && m_s->disc != DiscState::Ready)
         {
-            hint = Tr("Choose the disc image first.");
+            hint = SourceText(m_s->game, N_("Choose the disc image first."), N_("Choose the game's file first."),
+                N_("Choose the game's folder first"));
             disabled = true;
         }
         else if (!built)
@@ -155,7 +159,7 @@ namespace launcher_ui
         m_s->kit = FindInstallKit(m_config, m_s->game.id);
         if (m_s->hdJob.StartHdTextures(m_s->kit, m_s->discPath, GameDataFolder(m_s->game.id), on,
                 !GamesFolder().empty() && !BuildKnowsGamesFolder(m_config, m_s->check.xexSha256),
-                !BuildsAllAtOnce() && BuildsRunning() > 0))
+                !BuildsAllAtOnce() && BuildsRunning() > 0, UpdateFolder()))
         {
             m_s->hdWatch = true;
             m_s->hdOn = on;

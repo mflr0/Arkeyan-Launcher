@@ -19,8 +19,8 @@ namespace art
         };
     }
 
-    bool DecodeCafeTexture(
-        uint32_t format, uint32_t width, uint32_t height, const std::vector<uint8_t>& pixels, Image& out)
+    bool ReadCafeRows(
+        uint32_t format, uint32_t width, uint32_t height, const std::vector<uint8_t>& pixels, CafeRows& out)
     {
         using namespace wiiu::surface;
         const Known* known = std::find_if(
@@ -44,20 +44,29 @@ namespace art
         const Level level = LevelLayout(surface, 0);
         if (pixels.size() < surface.imageSize || level.bytes > surface.imageSize)
             return false;
-        std::vector<uint8_t> rows(size_t(level.width) * level.height * level.elementBytes);
-        Untile(level, 0, pixels.data(), rows.data(), size_t(level.width) * level.elementBytes);
+        out = { known->format, level.width, level.height, level.elementBytes,
+            std::vector<uint8_t>(size_t(level.width) * level.height * level.elementBytes) };
+        Untile(level, 0, pixels.data(), out.data.data(), size_t(level.width) * level.elementBytes);
+        return true;
+    }
 
+    bool DecodeCafeTexture(
+        uint32_t format, uint32_t width, uint32_t height, const std::vector<uint8_t>& pixels, Image& out)
+    {
+        CafeRows rows;
+        if (!ReadCafeRows(format, width, height, pixels, rows))
+            return false;
         out = { width, height, std::vector<uint32_t>(size_t(width) * height) };
-        const uint32_t side = known->format == TextureFormat::Argb8 ? 1 : 4;
-        for (uint32_t y = 0; y < level.height; y++)
-            for (uint32_t x = 0; x < level.width; x++)
+        const uint32_t side = rows.format == TextureFormat::Argb8 ? 1 : 4;
+        for (uint32_t y = 0; y < rows.height; y++)
+            for (uint32_t x = 0; x < rows.width; x++)
             {
-                const uint8_t* element = &rows[(size_t(y) * level.width + x) * level.elementBytes];
+                const uint8_t* element = &rows.data[(size_t(y) * rows.width + x) * rows.elementBytes];
                 uint32_t texels[16] = {};
                 if (side == 1)
                     texels[0] = element[0] | element[1] << 8 | element[2] << 16 | uint32_t(element[3]) << 24;
                 else
-                    DecodeBlock(element, known->format, texels);
+                    DecodeBlock(element, rows.format, texels);
                 for (uint32_t row = 0; row < side && y * side + row < height; row++)
                     for (uint32_t column = 0; column < side && x * side + column < width; column++)
                         out.rgba[size_t(y * side + row) * width + x * side + column] = texels[row * side + column];

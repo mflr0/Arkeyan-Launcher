@@ -115,7 +115,7 @@ its decrypted folder; Racing a Wii `.rvz` image; the phone games their Android p
   `<saves>/v1` and `<saves>/v97`; the update's first start copies the first one. The settings say so before the update is added
   or removed. The launcher works on `<saves>` as a whole: backups, Restore, Export, Import and Uninstall cover both folders,
   and changing the version touches none.
-- INSTALL passes `--iso <folder>` and `--update <folder>` to the builder. The game's logo, scenes and portraits are read from
+- INSTALL and the **Use HD textures** switch pass `--iso <folder>` and `--update <folder>` to the builder. The game's logo, scenes and portraits are read from
   the folder at the check, as from an Xbox 360 disc.
 - Uninstalling never deletes a game's folder nor an update's: both are protected as disc images are.
 - Tests: `WiiUChecks` (`tests/wiiu_checks.h`, invented folders), alone with `ArkeyanLauncherTest --wiiu <scratch folder>`.

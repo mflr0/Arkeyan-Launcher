@@ -314,6 +314,7 @@ Disc	Disk
 Disc checked	Disk kontrolleret
 Disc not found	Disken blev ikke fundet
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Fordobler spillets teksturer fra din disk. Ca. {} diskplads, nogle minutter.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Fordobler spillets teksturer fra dets mappe. Ca. {} diskplads, nogle minutter.
 Down	Ned
 Downloading Arkeyan Launcher	Henter Arkeyan Launcher
 Downloading the game tools	Henter spilværktøjerne

@@ -315,6 +315,7 @@ Disc	Skiva
 Disc checked	Skivan är kontrollerad
 Disc not found	Skivan hittades inte
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Fördubblar spelets texturer från din skiva. Cirka {} diskutrymme, några minuter.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Fördubblar spelets texturer från dess mapp. Cirka {} diskutrymme, några minuter.
 Down	Ned
 Downloading Arkeyan Launcher	Hämtar Arkeyan Launcher
 Downloading the game tools	Hämtar spelverktygen

@@ -314,6 +314,7 @@ Disc	Schijf
 Disc checked	Schijf gecontroleerd
 Disc not found	Schijf niet gevonden
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Verdubbelt de texturen van het spel vanaf je schijf. Ongeveer {} schijfruimte, een paar minuten.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Verdubbelt de texturen van het spel vanuit de map ervan. Ongeveer {} schijfruimte, een paar minuten.
 Down	Omlaag
 Downloading Arkeyan Launcher	Arkeyan Launcher downloaden
 Downloading the game tools	Spelhulpmiddelen downloaden
