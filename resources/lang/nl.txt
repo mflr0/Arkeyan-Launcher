@@ -433,8 +433,6 @@ Drop an .iso here, or choose the folder with your discs.	Sleep een .iso hierheen
 Choose your discs	Je schijven kiezen
 No game disc in that folder	Geen spelschijf in die map
 Discs found: {}	Schijven gevonden: {}
-All games are installed	Alle spellen zijn geïnstalleerd
-Games installed: {} of {}	Spellen geïnstalleerd: {} van {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Spellen: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, delen van Xenia. Figuurformaat geleerd van Dolphin en RPCS3.
 Gentle	Zacht
 Giants	Giants

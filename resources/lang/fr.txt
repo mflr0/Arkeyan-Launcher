@@ -959,8 +959,6 @@ Drop an .iso here, or choose the folder with your discs.	Déposez un .iso ici ou
 Choose your discs	Choisir vos disques
 No game disc in that folder	Aucun disque de jeu dans ce dossier
 Discs found: {}	Disques trouvés : {}
-All games are installed	Tous les jeux sont installés
-Games installed: {} of {}	Jeux installés : {} sur {}
 
 # Difficulty (Swap Force's Game tab)
 Difficulty	Difficulté

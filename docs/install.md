@@ -14,10 +14,7 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
    first by name for each game. Each game found without a disc or a build gets the image as its remembered disc
    (`[<game>] iso=`), checked one after the other like the discs at start-up. A toast says how many were found, or "No
    game disc in that folder".
-   **First launch** (no `[install.*]` section and no hand-set `[launcher] runtime=` when the launcher starts): every disc
-   given in that session (the folder, a drop, a chosen file) installs as soon as it is verified, without INSTALL, through
-   the Update all queue (`QueueInstall`: two builds at once, the Windows Defender notice first, whose **Not now** stops
-   them). The next launch shows INSTALL again.
+   Nothing installs by itself: each game waits for its **INSTALL**.
 2. No game built for that disc, and no runtime set up by hand (below): **INSTALL** replaces PLAY, with one line
    saying the game is built from the disc, about 10 minutes and 6 GB, and internet is needed once for the compiler
    (`InstallMinutes`, `InstallGigabytes` in `game_install.h`).

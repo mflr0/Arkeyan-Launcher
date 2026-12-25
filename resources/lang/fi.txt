@@ -434,8 +434,6 @@ Drop an .iso here, or choose the folder with your discs.	Pudota .iso tähän tai
 Choose your discs	Valitse levysi
 No game disc in that folder	Kansiossa ei ole pelilevyä
 Discs found: {}	Levyjä löytyi: {}
-All games are installed	Kaikki pelit on asennettu
-Games installed: {} of {}	Pelejä asennettu: {} / {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Pelit: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, osia Xenia-projektista. Hahmomuoto opittu Dolphin- ja RPCS3-projekteista.
 Gentle	Lempeä
 Giants	Giants

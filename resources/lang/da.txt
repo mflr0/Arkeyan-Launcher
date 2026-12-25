@@ -433,8 +433,6 @@ Drop an .iso here, or choose the folder with your discs.	Træk en .iso hertil, e
 Choose your discs	Vælg dine diske
 No game disc in that folder	Ingen spildisk i den mappe
 Discs found: {}	Diske fundet: {}
-All games are installed	Alle spil er installeret
-Games installed: {} of {}	Spil installeret: {} af {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Spil: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, dele af Xenia. Figurformatet er lært fra Dolphin og RPCS3.
 Gentle	Blid
 Giants	Giants

@@ -433,8 +433,6 @@ Drop an .iso here, or choose the folder with your discs.	Suelta un .iso aquí o 
 Choose your discs	Elegir tus discos
 No game disc in that folder	No hay ningún disco de juego en esa carpeta
 Discs found: {}	Discos encontrados: {}
-All games are installed	Todos los juegos están instalados
-Games installed: {} of {}	Juegos instalados: {} de {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Juegos: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, partes de Xenia. Formato de figuras aprendido de Dolphin y RPCS3.
 Gentle	Suave
 Giants	Giants

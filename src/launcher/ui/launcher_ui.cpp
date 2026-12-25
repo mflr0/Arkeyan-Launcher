@@ -915,10 +915,6 @@ namespace launcher_ui
         }
         if (m_shots.empty())
         {
-            // The first launch: no game was ever installed, or set up by hand.
-            m_firstSetup = SettingGet(m_config, "launcher", "runtime").empty() &&
-                           std::none_of(m_config.begin(), m_config.end(),
-                               [](const auto& section) { return section.first.starts_with("install."); });
             m_s->started = true;
             StartGameDisc();
             for (const GameInfo& each : g_games)
@@ -1314,8 +1310,6 @@ namespace launcher_ui
         m_s->disc = DiscState::Ready;
         WantDiscCheck();
         RefreshInstall();
-        if (m_autoInstall.erase(m_s->discPath) != 0 && NeedsInstall(*m_s))
-            QueueInstall(m_s->game.id);
     }
 
     // Each game found gets its image as a remembered disc, checked one after the other (CheckQueuedDiscs). A game that
@@ -1333,8 +1327,6 @@ namespace launcher_ui
                 slot.installer.Running() || slot.kitDownload.Running() || slot.copyJob.Running())
                 continue;
             m_config[game->id]["iso"] = disc.path;
-            if (m_firstSetup)
-                m_autoInstall.insert(disc.path);
             slot.started = false;
             slot.discQueued = true;
             if (std::find(m_discQueue.begin(), m_discQueue.end(), disc.game) == m_discQueue.end())
@@ -1968,8 +1960,6 @@ namespace launcher_ui
         // The game's .wua, or its own folder whichever of its files or folders was given.
         const std::filesystem::path folder = disc::WiiUTitleFolder(datadir::FromText(path));
         const std::string source = folder.empty() ? path : datadir::Text(folder);
-        if (m_firstSetup)
-            m_autoInstall.insert(source);
         StartVerify(source);
     }
 
@@ -2846,8 +2836,6 @@ namespace launcher_ui
             if (!path.empty())
             {
                 m_homeDisc = path;
-                if (m_firstSetup)
-                    m_autoInstall.insert(path);
                 GoTo(Page::Play);
                 StartVerify(path);
             }

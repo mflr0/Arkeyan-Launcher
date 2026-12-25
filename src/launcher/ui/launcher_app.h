@@ -47,7 +47,6 @@
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <set>
 #include <span>
 #include <string>
 #include <thread>
@@ -927,8 +926,6 @@ namespace launcher_ui
         void StartUpdateAll();
         void CancelUpdateAll();
         void PollUpdateAll();
-        // The same queue installs the games whose disc was given during the first launch (docs/install.md).
-        void QueueInstall(const std::string& id);
         bool UpdatingAll() const { return !m_updateAll.queue.empty() || !m_updateAll.current.empty(); }
         int BuildsRunning() const; // Arkeyan-Builder runs of every game, the HD textures alone included
         bool BuildsAllAtOnce() const; // Settings > General: no limit on builds at once
@@ -1002,11 +999,9 @@ namespace launcher_ui
         // A disc given on Home or on another game's page, until its check ends: the game goes back to its own one when it fails.
         std::string m_homeDisc;
         // "Choose your discs" (Home, before any game is installed): the folder's images, read on a worker, each given to
-        // its game. During the first launch (no game ever installed) a disc given then installs without INSTALL.
+        // its game.
         DiscScanJob m_discScan;
         void ApplyDiscScan(const std::vector<FoundDisc>& found);
-        bool m_firstSetup = false;
-        std::set<std::string> m_autoInstall; // the images given during the first launch, until their check passes
         const GameInfo* m_homeLast = nullptr; // Home's cache: the game played last, and its play time
         progress::PlayTime m_homePlay;
         std::string m_homeRunning, m_homeProfile;
@@ -1162,8 +1157,6 @@ namespace launcher_ui
             std::vector<std::string> queue; // games still to start
             std::vector<std::string> current; // the games being updated (MaxBuildsAtOnce, or all)
             int total = 0, started = 0, failed = 0;
-            bool install = false; // first installs (QueueInstall), not updates
-            bool held = false; // the Windows Defender notice is open for them
         } m_updateAll;
         bool m_whatsNewOpen = false;
         bool m_downgradeOpen = false;
