@@ -1,4 +1,5 @@
 #include "launcher/android_app.h"
+#include "launcher/env.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cctype>
@@ -14,6 +15,7 @@
 #include <spawn.h>
 #include <sys/system_properties.h>
 #include <unistd.h>
+#include <vulkan/vulkan.h>
 extern char** environ;
 #endif
 
@@ -38,6 +40,55 @@ namespace androidapp
                     out += text[i];
             return out;
         }
+
+#if defined(__ANDROID__)
+        bool AskGpuForBcTextures()
+        {
+            SDL_SharedObject* library = SDL_LoadObject("libvulkan.so");
+            if (library == nullptr)
+                return true;
+            const auto create = reinterpret_cast<PFN_vkCreateInstance>(SDL_LoadFunction(library, "vkCreateInstance"));
+            const auto destroy =
+                reinterpret_cast<PFN_vkDestroyInstance>(SDL_LoadFunction(library, "vkDestroyInstance"));
+            const auto devices = reinterpret_cast<PFN_vkEnumeratePhysicalDevices>(
+                SDL_LoadFunction(library, "vkEnumeratePhysicalDevices"));
+            const auto properties = reinterpret_cast<PFN_vkGetPhysicalDeviceFormatProperties>(
+                SDL_LoadFunction(library, "vkGetPhysicalDeviceFormatProperties"));
+            bool reads = true;
+            VkInstanceCreateInfo info{};
+            info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+            VkInstance instance = VK_NULL_HANDLE;
+            if (create != nullptr && destroy != nullptr && devices != nullptr && properties != nullptr &&
+                create(&info, nullptr, &instance) == VK_SUCCESS)
+            {
+                uint32_t count = 1;
+                VkPhysicalDevice device = VK_NULL_HANDLE;
+                if (devices(instance, &count, &device) >= VK_SUCCESS && count == 1) // VK_INCOMPLETE: there are more
+                    for (VkFormat format : { VK_FORMAT_BC1_RGBA_UNORM_BLOCK, VK_FORMAT_BC2_UNORM_BLOCK,
+                             VK_FORMAT_BC3_UNORM_BLOCK, VK_FORMAT_BC4_UNORM_BLOCK, VK_FORMAT_BC5_UNORM_BLOCK })
+                    {
+                        VkFormatProperties found{};
+                        properties(device, format, &found);
+                        reads &= (found.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT) != 0;
+                    }
+                destroy(instance, nullptr);
+            }
+            SDL_UnloadObject(library);
+            return reads;
+        }
+#endif
+    }
+
+    bool GpuReadsBcTextures()
+    {
+        if (LauncherEnv("ARKEYAN_LAUNCHER_TEST_NO_BC") != nullptr)
+            return false;
+#if defined(__ANDROID__)
+        static const bool reads = AskGpuForBcTextures();
+        return reads;
+#else
+        return true;
+#endif
     }
 
     std::string PathFromDocumentUri(std::string_view uri)
@@ -401,6 +452,7 @@ namespace androidapp
             soc = property("ro.board.platform");
         SDL_Log("[android] SoC: %s, %d cores, %d MB memory, %llu MB available", soc.c_str(),
             SDL_GetNumLogicalCPUCores(), SDL_GetSystemRAM(), (unsigned long long)(AvailableMemoryKb() / 1024));
+        SDL_Log("[android] GPU: BC textures %s", GpuReadsBcTextures() ? "yes" : "no (HD textures not offered)");
     }
 #endif
 }

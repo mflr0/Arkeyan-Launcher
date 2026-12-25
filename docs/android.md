@@ -53,7 +53,9 @@ The launcher log (`logs/launcher.log` in the Arkeyan folder) starts with the des
 ```
 [android] device: <maker> <model>, Android 13 (API 33)
 [android] SoC: <maker> <model>, 8 cores, 11846 MB memory, 7412 MB available
+[android] GPU: BC textures yes
 ```
+On `no`, **Use HD textures** is not offered (docs/settings.md, "HD textures on a GPU without BC textures").
 At the end of a build, both the launcher log and `install.log` get its cost:
 ```
 [android] build: 1290 s, largest process 1460 MB, lowest available memory 2310 MB of 11846 MB, game APK made
