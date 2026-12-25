@@ -1624,6 +1624,8 @@ Every level open	Alle levels open
 Every gate open	Alle poorten open
 Only while it is on. Your save is untouched.	Alleen zolang het aan staat. Je opgeslagen spel blijft ongewijzigd.
 Your gold stays full. The gold is kept by your figures.	Je goud blijft vol. Je figuren houden het goud.
+XP and gold	XP en goud
+Every gain is multiplied. Your figures keep it. Off in online games.	Elke winst wordt vermenigvuldigd. Je figuren houden het. Uit in onlinegames.
 Blank crystal	Leeg kristal
 Make its creation in Advanced first	Maak eerst de creatie onder Geavanceerd
 Creation's name	Naam van de creatie

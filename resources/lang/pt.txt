@@ -1624,6 +1624,8 @@ Every level open	Todos os níveis abertos
 Every gate open	Todos os portões abertos
 Only while it is on. Your save is untouched.	Só enquanto estiver ligado. O teu jogo guardado não muda.
 Your gold stays full. The gold is kept by your figures.	O teu ouro fica no máximo. As tuas figuras guardam o ouro.
+XP and gold	XP e ouro
+Every gain is multiplied. Your figures keep it. Off in online games.	Cada ganho é multiplicado. As tuas figuras ficam com ele. Desligado nos jogos online.
 Blank crystal	Cristal vazio
 Make its creation in Advanced first	Crie primeiro a criação em Avançado
 Creation's name	Nome da criação

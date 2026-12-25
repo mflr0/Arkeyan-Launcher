@@ -1079,6 +1079,19 @@ namespace launcher_ui
             if (ui::Toggle(("##cheat" + std::string(cheat.key)).c_str(), &value))
                 Set(m_s->game.id, "cheats", cheats::Format(value ? on | cheat.cheat : on & ~cheat.cheat));
         }
+        // [<game>] cheat_multiplier: local only, the game turns it off online.
+        if ((offered & cheats::Multiplier) == 0)
+            return;
+        ui::SettingRow(Tr("XP and gold"), Tr("Every gain is multiplied. Your figures keep it. Off in online games."),
+            Tr("Cheats"));
+        int at = 0;
+        const uint32_t factor = cheats::ParseMultiplier(SettingGet(m_config, m_s->game.id, "cheat_multiplier", "1"));
+        for (size_t i = 0; i < std::size(cheats::Multipliers); i++)
+            if (cheats::Multipliers[i] == factor)
+                at = int(i);
+        const std::vector<const char*> labels = { "x1", "x2", "x5", "x10" };
+        if (ui::Segmented("##cheatmultiplier", labels, &at))
+            Set(m_s->game.id, "cheat_multiplier", std::to_string(cheats::Multipliers[size_t(at)]));
     }
 
     // Mods (change how the game plays, give nothing) apart from the cheats (change what the game gives or its rules).
