@@ -113,6 +113,15 @@ namespace launcher_ui
     inline constexpr Choice FsrQualityChoices[] = { { "native", N_("Native AA") }, { "quality", N_("Quality") },
         { "balanced", N_("Balanced") }, { "performance", N_("Performance") },
         { "ultra_performance", N_("Ultra Performance") } };
+    // [<game>.video] upscaler: none, AMD FSR 1 (spatial), FSR 3 (temporal); the runtime's values.
+    inline constexpr Choice UpscalerChoices[] = { { "off", N_("None") }, { "fsr1", "FSR 1" }, { "fsr3", "FSR 3" } };
+    // FSR 1 has no Native AA: its list starts at Quality, which a saved "native" shows as (what the game runs then).
+    inline std::span<const Choice> FsrQualityChoicesOf(std::string_view upscaler)
+    {
+        return upscaler == "fsr1" ? std::span<const Choice>(FsrQualityChoices).subspan(1) : FsrQualityChoices;
+    }
+    // The index of Quality, the default, in FsrQualityChoicesOf(upscaler).
+    inline int FsrQualityDefault(std::string_view upscaler) { return upscaler == "fsr1" ? 0 : 1; }
     // [<game>.video] gpu_backend, Windows only (the other systems have one graphics API): Direct3D 12 by default, the game
     // starts the other one when the chosen one cannot (docs/settings.md).
     inline constexpr Choice GpuBackendChoices[] = { { "d3d12", "Direct3D 12" }, { "vulkan", "Vulkan" } };

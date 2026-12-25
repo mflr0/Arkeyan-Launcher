@@ -354,8 +354,8 @@ Exported {} figures to {}	{} Figuren nach {} exportiert
 Exporting...	Exportiere...
 Exporting: {} of {}	Exportiere: {} von {}
 FPS counter	FPS-Anzeige
-FSR 3	FSR 3
-FSR 3 quality	FSR-3-Qualität
+Upscaling	Hochskalierung
+FSR quality	FSR-Qualität
 FXAA also softens texture detail; Gentle keeps more of it.	FXAA macht auch Texturdetails weicher; „Sanft“ behält mehr davon.
 Favorite	Favorit
 Feb	Feb.
@@ -699,6 +699,7 @@ Put on the portal	Aufs Portal stellen
 Quality	Qualität
 Native AA	Native AA
 Native AA is the sharpest, Ultra Performance the fastest.	Native AA ist am schärfsten, Ultra-Leistung am schnellsten.
+Quality is the sharpest, Ultra Performance the fastest.	Qualität ist am schärfsten, Ultra-Leistung am schnellsten.
 Quit	Beenden
 Quit the game before restoring a backup	Beende das Spiel, bevor du eine Sicherung wiederherstellst
 Quit the game first.	Beende zuerst das Spiel.
