@@ -44,7 +44,10 @@ namespace ui
         PushText(TextStyle::Body, true);
         DrawText(draw, at, Col(color::Dim), series);
         PopText();
-        const float fontSize = HeroFontSize(size.x, name);
+        float fontSize = HeroFontSize(size.x, name);
+        // Shorter than the name needs (a phone's game page): a smaller size, as many lines or fewer.
+        if (const float needed = HeroHeadingHeight(size.x, name); needed > size.y)
+            fontSize *= std::max(size.y - type::Body - space::S, 1.0f) / (needed - type::Body - space::S);
         ImGui::PushFont(Ctx().fonts.title, fontSize);
         draw->AddText(ImGui::GetFont(), fontSize, ImVec2(at.x, at.y + type::Body + space::S), Col(color::Ink), name,
             nullptr, size.x);

@@ -357,8 +357,8 @@ Exported {} figures to {}	Esportate {} figure in {}
 Exporting...	Esportazione in corso...
 Exporting: {} of {}	Esportazione: {} di {}
 FPS counter	Contatore FPS
-FSR 3	FSR 3
-FSR 3 quality	Qualità FSR 3
+Upscaling	Upscaling
+FSR quality	Qualità FSR
 FXAA also softens texture detail; Gentle keeps more of it.	FXAA ammorbidisce anche le texture; Leggero ne conserva di più.
 Favorite	Preferito
 Feb	feb
@@ -702,6 +702,7 @@ Put on the portal	Metti sul portale
 Quality	Qualità
 Native AA	AA nativo
 Native AA is the sharpest, Ultra Performance the fastest.	AA nativo è il più nitido, Ultra prestazioni il più veloce.
+Quality is the sharpest, Ultra Performance the fastest.	Qualità è il più nitido, Ultra prestazioni il più veloce.
 Quit	Esci
 Quit the game before restoring a backup	Chiudi il gioco prima di ripristinare un backup
 Quit the game first.	Chiudi prima il gioco.
@@ -1623,6 +1624,10 @@ Every level open	Tutti i livelli aperti
 Every gate open	Tutti i cancelli aperti
 Only while it is on. Your save is untouched.	Solo finché è attivo. Il salvataggio non viene modificato.
 Your gold stays full. The gold is kept by your figures.	Il tuo oro resta al massimo. Le tue figure conservano l'oro.
+Revive on the portal	Rianima sul portale
+A Skylander out of health: take it off the portal and put it back.	Uno Skylander senza vita: toglilo dal portale e rimettilo.
+XP and gold	XP e oro
+Every gain is multiplied. Your figures keep it. Off in online games.	Ogni guadagno viene moltiplicato. Le tue statuine lo tengono. Disattivato nelle partite online.
 Blank crystal	Cristallo vuoto
 Make its creation in Advanced first	Crea prima la sua creazione in Avanzate
 Creation's name	Nome della creazione

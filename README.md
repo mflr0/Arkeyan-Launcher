@@ -34,7 +34,7 @@ on your computer.
 
 - **Native games**, built once on your computer from your disc (2 to 4 minutes on an Apple Silicon Mac), at a higher resolution
   than the console's, at 30 or 60 FPS.
-- **AMD FSR 3** upscaling, a switch in the game's settings (frame generation comes later), **HD textures** made from your disc,
+- **AMD FSR 1 and FSR 3** upscaling, a choice in the game's settings (frame generation comes later), **HD textures** made from your disc,
   and **5.1 sound** when your speakers have six channels.
 - **No portal needed.** Your figures live in the **Toy Box**: put any of them on the virtual portal from the game (F6), swap
   in one press, create figures from the catalogue, choose the villain in a trap. A real Portal of Power works too,
