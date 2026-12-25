@@ -168,21 +168,21 @@ namespace collection
             }
         }
         std::vector<Game> games;
-        for (const Json& entry : root["games"].Items())
+        for (const Json& listed : root["games"].Items())
         {
-            Json item = entry;
-            if (const std::string& edition = entry["edition_of"].AsString(); !edition.empty())
+            Json item = listed;
+            if (const std::string& edition = listed["edition_of"].AsString(); !edition.empty())
             {
                 const auto& items = root["games"].Items();
                 const auto same = std::find_if(
                     items.begin(), items.end(), [&](const Json& other) { return other["id"].AsString() == edition; });
                 if (same == items.end())
                 {
-                    error = "no game \"" + edition + "\" for the edition " + entry["id"].AsString();
+                    error = "no game \"" + edition + "\" for the edition " + listed["id"].AsString();
                     return false;
                 }
                 item = *same;
-                for (const auto& [key, value] : entry.Members())
+                for (const auto& [key, value] : listed.Members())
                     item.Set(key, value);
             }
             Game game;
