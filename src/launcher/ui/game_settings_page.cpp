@@ -671,7 +671,7 @@ namespace launcher_ui
         }
         if (update.empty())
             ui::Text(ui::TextStyle::Body, beside.empty()
-                                              ? Tr("None. The game plays without it.")
+                                              ? Tr("None (the game works without it)")
                                               : Tf("Found beside the game: {}", DiscFileName(beside)).c_str());
         else
             ui::Text(ui::TextStyle::Body, DiscFileName(update).c_str());
@@ -695,11 +695,10 @@ namespace launcher_ui
         }
         // Each version has its own saves (<saves>/v<version>): the game without the update cannot read the update's.
         ui::Text(ui::TextStyle::Caption,
-            update.empty()
-                ? Tr("Adding it asks to install the game again. The first time, the update start"
-                     "s from a copy of your saves; then it keeps its own.")
-                : Tr("Removing it asks to install the game again, which then goes back to the saves ma"
-                     "de without the update. Those made with it are kept, and come back if you add it again."),
+            update.empty() ? Tr("You'll have to install the game again. The update starts from a copy of your saves, "
+                                "then keeps its own.")
+                           : Tr("You'll have to install the game again. It goes back to the saves made without the "
+                                "update, and the others come back if you add it again."),
             ui::color::Dim);
         if (ready && NeedsInstall())
         {

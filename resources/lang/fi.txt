@@ -389,12 +389,12 @@ Linux needs the portal's udev rule: see the README.	Linux tarvitsee portaalin ud
 Another program is using the portal: {}.	Toinen ohjelma käyttää portaalia: {}.
 This device has no portal interface.	Tässä laitteessa ei ole portaalin liitäntää.
 Test result copied	Testin tulos kopioitu
-This disc version of {} isn't supported yet.	Tätä pelin {} levyversiota ei vielä tueta.
+This {} disc doesn't work in the launcher yet.	Tämä pelin {} levy ei vielä toimi käynnistimessä.
 Not supported yet	Ei vielä tuettu
 Languages of your disc: {}	Levysi kielet: {}
 Reading your disc… {}	Luetaan levyä… {}
-Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game file is sent.	Pyydä sitä GitHubissa: käynnistin lukee levyn ja tekee liitettävän tiedoston. Pelitiedostoja ei lähetetä.
-Drop the file {} into the GitHub form. Its folder is open.	Pudota tiedosto {} GitHub-lomakkeeseen. Sen kansio on auki.
+You can ask for it on GitHub, with a file the launcher makes from your disc.	Voit pyytää sitä GitHubissa. Käynnistin tekee levystä tiedoston, joka liitetään pyyntöön.
+Add {} to the GitHub form before you send it.	Lisää {} GitHub-lomakkeeseen ennen sen lähettämistä.
 Ask for this version	Pyydä tätä versiota
 Comparing the game code with the supported releases	Verrataan pelin koodia tuettuihin julkaisuihin
 Frame rate limit	Kuvataajuuden raja
@@ -655,7 +655,7 @@ Opens the Toy Box when the game asks for a figure.	Avaa Toy Boxin, kun peli pyyt
 Keep a copy of real toys	Säilytä kopio oikeista hahmoista
 Play each toy later without it, and change its stats in the Toy Box.	Pelaa jokaisella hahmolla myöhemmin ilman sitä ja muuta sen tilastoja Toy Boxissa.
 A copy of your real toy. Changes here go to the toy the next time it is placed.	Kopio oikeasta hahmostasi. Täällä tehdyt muutokset siirtyvät hahmoon, kun asetat sen seuraavan kerran.
-Or drop your .iso on this window. It stays on this device.	Tai pudota .iso-tiedostosi tähän ikkunaan. Se pysyy tällä laitteella.
+Or drop your .iso on this window.	Tai pudota .iso-tiedostosi tähän ikkunaan.
 Original resolution	Alkuperäinen resoluutio
 Other	Muu
 Other files in the figures folder stay.	Hahmokansion muut tiedostot säilyvät.
@@ -1519,7 +1519,7 @@ another game	toinen peli
 This disc edition isn't supported yet. Choose another edition.	Tätä versiota ei vielä tueta. Valitse toinen versio.
 Your own copy, as an .rvz	Oma kopiosi .rvz-muodossa
 Xbox 360 disc image (.iso)	Xbox 360 -levykuva (.iso)
-Or drop your .rvz on this window. It stays on this device.	Tai pudota .rvz tähän ikkunaan. Se pysyy tällä laitteella.
+Or drop your .rvz on this window.	Tai pudota .rvz tähän ikkunaan.
 Search {} figure	Hae {} hahmosta
 Search {} figures	Hae {} hahmosta
 Back to the common setting	Palaa yhteiseen asetukseen
@@ -1604,8 +1604,7 @@ Floating: it appears where your thumb lands.	Kelluva: ilmestyy siihen, mihin peu
 Floating	Kelluva
 Fixed	Kiinteä
 Choose your .iso.	Valitse .iso-tiedostosi.
-Choose your .iso. It stays on this device.	Valitse .iso-tiedostosi. Se pysyy tällä laitteella.
-Choose your .rvz. It stays on this device.	Valitse .rvz-tiedostosi. Se pysyy tällä laitteella.
+Choose your .rvz.	Valitse .rvz-tiedostosi.
 No figures yet. Add one to start.	Ei vielä hahmoja. Lisää yksi aloittaaksesi.
 Select: tick	Valitse: merkitse
 game menu	pelivalikko
@@ -1677,7 +1676,7 @@ Choose file	Valitse tiedosto
 Choose the game's .xapk or .apk.	Valitse pelin .xapk tai .apk.
 Choose the game's file first	Valitse ensin pelin tiedosto
 Choose the game's file first.	Valitse ensin pelin tiedosto.
-Choose your .xapk. It stays on this device.	Valitse .xapk-tiedostosi. Se pysyy tällä laitteella.
+Choose your .xapk.	Valitse .xapk-tiedostosi.
 Choose your file	Valitse tiedostosi
 Choose your {} file	Valitse tiedostosi: {}
 Copy or download the file again, then choose it.	Kopioi tai lataa tiedosto uudelleen ja valitse se sitten.
@@ -1688,7 +1687,7 @@ File not found	Tiedostoa ei löytynyt
 Game file	Pelitiedosto
 Needs your file	Tarvitsee tiedostosi
 Not a game file	Ei pelitiedosto
-Or drop your .xapk on this window. It stays on this device.	Tai pudota .xapk tähän ikkunaan. Se pysyy tällä laitteella.
+Or drop your .xapk on this window.	Tai pudota .xapk tähän ikkunaan.
 Reading the file	Luetaan tiedostoa
 The file isn't there. Choose it again.	Tiedosto ei ole enää paikallaan. Valitse se uudelleen.
 The file of {} is damaged	Pelin {} tiedosto on vioittunut
@@ -1704,10 +1703,10 @@ Wrong file	Väärä tiedosto
 Your own copy, as an .xapk	Oma kopiosi .xapk-muodossa
 Version {}	Versio {}
 Version {} with update {}	Versio {} ja päivitys {}
-The update chosen is not this game's, or is for another region.	Valittu päivitys ei kuulu tähän peliin tai on eri alueelle.
+This update is for another game or another region.	Tämä päivitys on toiselle pelille tai alueelle.
 This version of the game isn't supported yet (version {}).	Tätä pelin versiota ei vielä tueta (versio {}).
 Update (optional)	Päivitys (valinnainen)
-None. The game plays without it.	Ei mitään. Peli toimii ilman sitä.
+None (the game works without it)	Ei mitään (peli toimii ilman sitä)
 Found beside the game: {}	Löytyi pelin vierestä: {}
 Use this update	Käytä tätä päivitystä
 Add the update...	Lisää päivitys...
@@ -1722,17 +1721,17 @@ Choose the update	Valitse päivitys
 Included in the game's .wua.	Sisältyy pelin .wua-tiedostoon.
 Your own copy: WUA or decrypted folder	Oma kopiosi: WUA tai purettu kansio
 Your own copy: ISO, WUA or decrypted folder	Oma kopiosi: ISO, WUA tai purettu kansio
-Or drop your .wua or the game's folder on this window. It stays on this device.	Tai pudota .wua-tiedostosi tai pelin kansio tähän ikkunaan. Se pysyy tällä laitteella.
-Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Tai pudota .iso- tai .wua-tiedostosi tai Wii U -pelisi kansio tähän ikkunaan. Se pysyy tällä laitteella.
+Or drop your .wua or the game's folder on this window.	Tai pudota .wua-tiedostosi tai pelin kansio tähän ikkunaan.
+Or drop your .iso, your .wua or your Wii U game's folder on this window.	Tai pudota .iso- tai .wua-tiedostosi tai Wii U -pelisi kansio tähän ikkunaan.
 The update isn't there. Choose it again, or remove the update.	Päivitystä ei löydy. Valitse se uudelleen tai poista päivitys.
-This is the update alone. Choose the base game first, then add the update.	Tämä on pelkkä päivitys. Valitse ensin peruspeli ja lisää sitten päivitys.
+This is only the update. Choose the game first.	Tämä on pelkkä päivitys. Valitse ensin peli.
 The game or its update isn't there. Choose it again.	Peliä tai sen päivitystä ei löydy. Valitse se uudelleen.
-Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Valitse pelin .wua tai sen purettu kansio: se, jossa ovat code, content ja meta.
-Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Valitse päivityksen .wua tai sen purettu kansio: se, jossa ovat code, content ja meta.
+Choose the game's .wua or its decrypted folder, with code, content and meta inside.	Valitse pelin .wua tai sen purettu kansio, jossa ovat code, content ja meta.
+Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Valitse päivityksen .wua tai sen purettu kansio, jossa ovat code, content ja meta.
 Edition	Versio
 Add the update (optional)	Lisää päivitys (valinnainen)
-Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Lisäämisen jälkeen peli on asennettava uudelleen. Ensimmäisellä kerralla päivitys aloittaa tallennustesi kopiosta; sen jälkeen sillä on omansa.
-Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Poistamisen jälkeen peli on asennettava uudelleen, ja se palaa ilman päivitystä tehtyihin tallennuksiin. Päivityksen kanssa tehdyt säilyvät ja palaavat, jos lisäät sen uudelleen.
+You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Peli on asennettava uudelleen. Päivitys aloittaa tallennustesi kopiosta, ja sen jälkeen sillä on omansa.
+You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Peli on asennettava uudelleen. Se palaa ilman päivitystä tehtyihin tallennuksiin, ja muut palaavat, jos lisäät päivityksen uudelleen.
 Update removed	Päivitys poistettu
 Update added	Päivitys lisätty
 Finish the level “{}”	Läpäise kenttä ”{}”

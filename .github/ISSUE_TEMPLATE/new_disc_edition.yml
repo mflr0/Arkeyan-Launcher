@@ -7,9 +7,8 @@ body:
     attributes:
       value: |
         On the game's page, under the message about your disc, click **Ask for this version** (**Find my edition** before
-        0.10.2): the launcher reads your disc, fills in the report below and makes a text file. **Drop that file under
-        the report**: it lets us support your disc without having it. It holds sizes, addresses and hashes, nothing from
-        the game itself.
+        0.10.2). The launcher fills in the report below and makes a text file with sizes, addresses and hashes from your
+        disc. Add that file under the report. We need it to support a disc we don't have.
 
         **Never attach the disc image (ISO) or any file from the game.**
   - type: textarea
@@ -24,7 +23,7 @@ body:
     id: file
     attributes:
       label: The launcher's file
-      description: Drop ArkeyanLauncher-disc-version-….txt here. The launcher opened its folder.
+      description: Drop ArkeyanLauncher-disc-version-….txt here.
     validations:
       required: false
   - type: input

@@ -389,12 +389,12 @@ Linux needs the portal's udev rule: see the README.	Linux behöver portalens ude
 Another program is using the portal: {}.	Ett annat program använder portalen: {}.
 This device has no portal interface.	Den här enheten har inget portalgränssnitt.
 Test result copied	Testresultatet kopierat
-This disc version of {} isn't supported yet.	Den här skivversionen av {} stöds inte ännu.
+This {} disc doesn't work in the launcher yet.	Den här skivan med {} fungerar inte i launchern än.
 Not supported yet	Stöds inte ännu
 Languages of your disc: {}	Språk på din skiva: {}
 Reading your disc… {}	Läser din skiva… {}
-Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game file is sent.	Be om den på GitHub: launchern läser skivan och gör filen som ska bifogas. Ingen spelfil skickas.
-Drop the file {} into the GitHub form. Its folder is open.	Släpp filen {} i GitHub-formuläret. Dess mapp är öppen.
+You can ask for it on GitHub, with a file the launcher makes from your disc.	Du kan be om den på GitHub med en fil som launchern gör från skivan.
+Add {} to the GitHub form before you send it.	Lägg till {} i GitHub-formuläret innan du skickar det.
 Ask for this version	Be om den här versionen
 Comparing the game code with the supported releases	Jämför spelkoden med de stödda utgåvorna
 Frame rate limit	Bildfrekvensgräns
@@ -655,7 +655,7 @@ Opens the Toy Box when the game asks for a figure.	Öppnar Toy Box när spelet b
 Keep a copy of real toys	Spara en kopia av riktiga figurer
 Play each toy later without it, and change its stats in the Toy Box.	Spela senare med varje figur utan den och ändra dess statistik i Toy Box.
 A copy of your real toy. Changes here go to the toy the next time it is placed.	En kopia av din riktiga figur. Ändringar här förs över till figuren nästa gång den sätts på.
-Or drop your .iso on this window. It stays on this device.	Eller släpp din .iso i det här fönstret. Den stannar på den här enheten.
+Or drop your .iso on this window.	Eller släpp din .iso i det här fönstret.
 Original resolution	Originalupplösning
 Other	Övrigt
 Other files in the figures folder stay.	Andra filer i figurmappen blir kvar.
@@ -1519,7 +1519,7 @@ another game	ett annat spel
 This disc edition isn't supported yet. Choose another edition.	Den här utgåvan stöds inte ännu. Välj en annan utgåva.
 Your own copy, as an .rvz	Din egen kopia som .rvz
 Xbox 360 disc image (.iso)	Xbox 360-skivavbild (.iso)
-Or drop your .rvz on this window. It stays on this device.	Eller dra din .rvz till det här fönstret. Den stannar på den här enheten.
+Or drop your .rvz on this window.	Eller dra din .rvz till det här fönstret.
 Search {} figure	Sök bland {} figur
 Search {} figures	Sök bland {} figurer
 Back to the common setting	Tillbaka till den gemensamma inställningen
@@ -1604,8 +1604,7 @@ Floating: it appears where your thumb lands.	Flytande: visas där tummen nuddar 
 Floating	Flytande
 Fixed	Fast
 Choose your .iso.	Välj din .iso.
-Choose your .iso. It stays on this device.	Välj din .iso. Den stannar på den här enheten.
-Choose your .rvz. It stays on this device.	Välj din .rvz. Den stannar på den här enheten.
+Choose your .rvz.	Välj din .rvz.
 No figures yet. Add one to start.	Inga figurer ännu. Lägg till en för att börja.
 Select: tick	Välj: bocka för
 game menu	spelmeny
@@ -1677,7 +1676,7 @@ Choose file	Välj fil
 Choose the game's .xapk or .apk.	Välj spelets .xapk eller .apk.
 Choose the game's file first	Välj spelets fil först
 Choose the game's file first.	Välj spelets fil först.
-Choose your .xapk. It stays on this device.	Välj din .xapk. Den stannar på den här enheten.
+Choose your .xapk.	Välj din .xapk.
 Choose your file	Välj din fil
 Choose your {} file	Välj din fil för {}
 Copy or download the file again, then choose it.	Kopiera eller ladda ner filen igen och välj den sedan.
@@ -1688,7 +1687,7 @@ File not found	Filen hittades inte
 Game file	Spelfil
 Needs your file	Kräver din fil
 Not a game file	Inte en spelfil
-Or drop your .xapk on this window. It stays on this device.	Eller släpp din .xapk på det här fönstret. Den stannar på den här enheten.
+Or drop your .xapk on this window.	Eller släpp din .xapk på det här fönstret.
 Reading the file	Läser filen
 The file isn't there. Choose it again.	Filen finns inte kvar. Välj den igen.
 The file of {} is damaged	Filen för {} är skadad
@@ -1704,10 +1703,10 @@ Wrong file	Fel fil
 Your own copy, as an .xapk	Din egen kopia som .xapk
 Version {}	Version {}
 Version {} with update {}	Version {} med uppdatering {}
-The update chosen is not this game's, or is for another region.	Den valda uppdateringen hör inte till det här spelet eller är för en annan region.
+This update is for another game or another region.	Den här uppdateringen är för ett annat spel eller en annan region.
 This version of the game isn't supported yet (version {}).	Den här versionen av spelet stöds inte än (version {}).
 Update (optional)	Uppdatering (valfri)
-None. The game plays without it.	Ingen. Spelet fungerar utan den.
+None (the game works without it)	Ingen (spelet fungerar utan den)
 Found beside the game: {}	Hittades bredvid spelet: {}
 Use this update	Använd den här uppdateringen
 Add the update...	Lägg till uppdateringen...
@@ -1722,17 +1721,17 @@ Choose the update	Välj uppdateringen
 Included in the game's .wua.	Ingår i spelets .wua.
 Your own copy: WUA or decrypted folder	Din egen kopia: WUA eller dekrypterad mapp
 Your own copy: ISO, WUA or decrypted folder	Din egen kopia: ISO, WUA eller dekrypterad mapp
-Or drop your .wua or the game's folder on this window. It stays on this device.	Eller släpp din .wua eller spelets mapp i det här fönstret. Den stannar på den här enheten.
-Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Eller släpp din .iso, din .wua eller mappen med ditt Wii U-spel i det här fönstret. Den stannar på den här enheten.
+Or drop your .wua or the game's folder on this window.	Eller släpp din .wua eller spelets mapp i det här fönstret.
+Or drop your .iso, your .wua or your Wii U game's folder on this window.	Eller släpp din .iso, din .wua eller mappen med ditt Wii U-spel i det här fönstret.
 The update isn't there. Choose it again, or remove the update.	Uppdateringen finns inte där. Välj den igen eller ta bort uppdateringen.
-This is the update alone. Choose the base game first, then add the update.	Det här är bara uppdateringen. Välj först grundspelet och lägg sedan till uppdateringen.
+This is only the update. Choose the game first.	Det här är bara uppdateringen. Välj spelet först.
 The game or its update isn't there. Choose it again.	Spelet eller dess uppdatering finns inte där. Välj det igen.
-Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Välj spelets .wua eller dess dekrypterade mapp: den som innehåller code, content och meta.
-Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Välj uppdateringens .wua eller dess dekrypterade mapp: den som innehåller code, content och meta.
+Choose the game's .wua or its decrypted folder, with code, content and meta inside.	Välj spelets .wua eller dess dekrypterade mapp med code, content och meta.
+Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Välj uppdateringens .wua eller dess dekrypterade mapp med code, content och meta.
 Edition	Utgåva
 Add the update (optional)	Lägg till uppdateringen (valfritt)
-Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	När du lägger till den måste spelet installeras igen. Första gången börjar uppdateringen med en kopia av dina sparfiler; sedan har den sina egna.
-Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	När du tar bort den måste spelet installeras igen och går tillbaka till sparfilerna utan uppdateringen. De med uppdateringen behålls och kommer tillbaka om du lägger till den igen.
+You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Spelet måste installeras igen. Uppdateringen börjar med en kopia av dina sparfiler och har sedan sina egna.
+You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Spelet måste installeras igen. Det går tillbaka till sparfilerna utan uppdateringen, och de andra kommer tillbaka om du lägger till den igen.
 Update removed	Uppdateringen har tagits bort
 Update added	Uppdateringen har lagts till
 Finish the level “{}”	Klara banan ”{}”

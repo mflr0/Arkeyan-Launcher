@@ -388,12 +388,12 @@ Linux needs the portal's udev rule: see the README.	Linux heeft de udev-regel va
 Another program is using the portal: {}.	Een ander programma gebruikt de portal: {}.
 This device has no portal interface.	Dit apparaat heeft geen portal-interface.
 Test result copied	Testresultaat gekopieerd
-This disc version of {} isn't supported yet.	Deze schijfversie van {} wordt nog niet ondersteund.
+This {} disc doesn't work in the launcher yet.	Deze disc van {} werkt nog niet in de launcher.
 Not supported yet	Niet ondersteund
 Languages of your disc: {}	Talen van je schijf: {}
 Reading your disc… {}	Je disc wordt gelezen… {}
-Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game file is sent.	Vraag ernaar op GitHub: de launcher leest je disc en maakt het bestand om bij te voegen. Er wordt geen spelbestand verstuurd.
-Drop the file {} into the GitHub form. Its folder is open.	Sleep het bestand {} naar het GitHub-formulier. De map ervan is geopend.
+You can ask for it on GitHub, with a file the launcher makes from your disc.	Je kunt erom vragen op GitHub, met een bestand dat de launcher van je disc maakt.
+Add {} to the GitHub form before you send it.	Voeg {} toe aan het GitHub-formulier voordat je het verstuurt.
 Ask for this version	Deze versie aanvragen
 Comparing the game code with the supported releases	Spelcode vergelijken met de ondersteunde releases
 Frame rate limit	Framerate-limiet
@@ -654,7 +654,7 @@ Opens the Toy Box when the game asks for a figure.	Opent de Toy Box wanneer het 
 Keep a copy of real toys	Een kopie van echte figuren bewaren
 Play each toy later without it, and change its stats in the Toy Box.	Speel later met elk figuur zonder het figuur en wijzig de statistieken in de Toy Box.
 A copy of your real toy. Changes here go to the toy the next time it is placed.	Een kopie van je echte figuur. Wijzigingen hier gaan naar het figuur zodra je het weer neerzet.
-Or drop your .iso on this window. It stays on this device.	Of sleep je .iso naar dit venster. Het blijft op dit apparaat.
+Or drop your .iso on this window.	Of sleep je .iso naar dit venster.
 Original resolution	Originele resolutie
 Other	Overig
 Other files in the figures folder stay.	Andere bestanden in de figurenmap blijven staan.
@@ -1518,7 +1518,7 @@ another game	een ander spel
 This disc edition isn't supported yet. Choose another edition.	Deze editie wordt nog niet ondersteund. Kies een andere editie.
 Your own copy, as an .rvz	Uw eigen kopie als .rvz
 Xbox 360 disc image (.iso)	Xbox 360-schijfkopie (.iso)
-Or drop your .rvz on this window. It stays on this device.	Of sleep uw .rvz naar dit venster. Het bestand blijft op dit apparaat.
+Or drop your .rvz on this window.	Of sleep uw .rvz naar dit venster.
 Search {} figure	Zoek in {} figuur
 Search {} figures	Zoek in {} figuren
 Back to the common setting	Terug naar de gedeelde instelling
@@ -1603,8 +1603,7 @@ Floating: it appears where your thumb lands.	Zwevend: verschijnt waar je duim he
 Floating	Zwevend
 Fixed	Vast
 Choose your .iso.	Kies je .iso.
-Choose your .iso. It stays on this device.	Kies je .iso. Het blijft op dit apparaat.
-Choose your .rvz. It stays on this device.	Kies je .rvz. Het blijft op dit apparaat.
+Choose your .rvz.	Kies je .rvz.
 No figures yet. Add one to start.	Nog geen figuren. Voeg er een toe om te beginnen.
 Select: tick	Selecteren: aanvinken
 game menu	spelmenu
@@ -1676,7 +1675,7 @@ Choose file	Kies bestand
 Choose the game's .xapk or .apk.	Kies de .xapk of .apk van het spel.
 Choose the game's file first	Kies eerst het bestand van het spel
 Choose the game's file first.	Kies eerst het bestand van het spel.
-Choose your .xapk. It stays on this device.	Kies je .xapk. Het blijft op dit apparaat.
+Choose your .xapk.	Kies je .xapk.
 Choose your file	Kies je bestand
 Choose your {} file	Kies je bestand van {}
 Copy or download the file again, then choose it.	Kopieer of download het bestand opnieuw en kies het dan.
@@ -1687,7 +1686,7 @@ File not found	Bestand niet gevonden
 Game file	Spelbestand
 Needs your file	Heeft je bestand nodig
 Not a game file	Geen spelbestand
-Or drop your .xapk on this window. It stays on this device.	Of sleep je .xapk naar dit venster. Het blijft op dit apparaat.
+Or drop your .xapk on this window.	Of sleep je .xapk naar dit venster.
 Reading the file	Het bestand lezen
 The file isn't there. Choose it again.	Het bestand is er niet meer. Kies het opnieuw.
 The file of {} is damaged	Het bestand van {} is beschadigd
@@ -1703,10 +1702,10 @@ Wrong file	Verkeerd bestand
 Your own copy, as an .xapk	Je eigen kopie, als .xapk
 Version {}	Versie {}
 Version {} with update {}	Versie {} met update {}
-The update chosen is not this game's, or is for another region.	De gekozen update hoort niet bij dit spel of is voor een andere regio.
+This update is for another game or another region.	Deze update is voor een ander spel of een andere regio.
 This version of the game isn't supported yet (version {}).	Deze versie van het spel wordt nog niet ondersteund (versie {}).
 Update (optional)	Update (optioneel)
-None. The game plays without it.	Geen. Het spel werkt ook zonder.
+None (the game works without it)	Geen (het spel werkt ook zonder)
 Found beside the game: {}	Naast het spel gevonden: {}
 Use this update	Deze update gebruiken
 Add the update...	Update toevoegen...
@@ -1721,17 +1720,17 @@ Choose the update	Kies de update
 Included in the game's .wua.	Zit in de .wua van het spel.
 Your own copy: WUA or decrypted folder	Je eigen kopie: WUA of ontsleutelde map
 Your own copy: ISO, WUA or decrypted folder	Je eigen kopie: ISO, WUA of ontsleutelde map
-Or drop your .wua or the game's folder on this window. It stays on this device.	Of sleep je .wua of de map van het spel naar dit venster. Het blijft op dit apparaat.
-Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Of sleep je .iso, je .wua of de map van je Wii U-spel naar dit venster. Het blijft op dit apparaat.
+Or drop your .wua or the game's folder on this window.	Of sleep je .wua of de map van het spel naar dit venster.
+Or drop your .iso, your .wua or your Wii U game's folder on this window.	Of sleep je .iso, je .wua of de map van je Wii U-spel naar dit venster.
 The update isn't there. Choose it again, or remove the update.	De update is er niet. Kies hem opnieuw of verwijder de update.
-This is the update alone. Choose the base game first, then add the update.	Dit is alleen de update. Kies eerst het basisspel en voeg dan de update toe.
+This is only the update. Choose the game first.	Dit is alleen de update. Kies eerst het spel.
 The game or its update isn't there. Choose it again.	Het spel of de update is er niet. Kies het opnieuw.
-Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Kies de .wua van het spel of de ontsleutelde map: die met code, content en meta.
-Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Kies de .wua van de update of de ontsleutelde map: die met code, content en meta.
+Choose the game's .wua or its decrypted folder, with code, content and meta inside.	Kies de .wua van het spel of de ontsleutelde map met code, content en meta.
+Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Kies de .wua van de update of de ontsleutelde map met code, content en meta.
 Edition	Editie
 Add the update (optional)	Update toevoegen (optioneel)
-Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Na toevoegen moet het spel opnieuw worden geïnstalleerd. De eerste keer begint de update met een kopie van je opgeslagen spellen; daarna houdt hij zijn eigen.
-Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Na verwijderen moet het spel opnieuw worden geïnstalleerd en gebruikt het weer de opgeslagen spellen van zonder de update. Die van met de update blijven bewaard en komen terug als je hem weer toevoegt.
+You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Je moet het spel daarna opnieuw installeren. De update begint met een kopie van je opgeslagen spellen en houdt daarna zijn eigen.
+You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Je moet het spel daarna opnieuw installeren. Het gebruikt dan weer de opgeslagen spellen zonder de update, en de andere komen terug als je hem weer toevoegt.
 Update removed	Update verwijderd
 Update added	Update toegevoegd
 Finish the level “{}”	Voltooi het level ‘{}’

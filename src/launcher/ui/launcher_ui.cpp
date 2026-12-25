@@ -2001,11 +2001,9 @@ namespace launcher_ui
                                                   : title.Open(datadir::FromText(base), datadir::FromText(folder));
             if (problem != disc::WiiUProblem::None)
             {
-                Toast(
-                    problem == disc::WiiUProblem::NotAFolder || problem == disc::WiiUProblem::Damaged
-                        ? Tr("Choose the update's .wua, or its decrypted folder: the one that holds code, content and "
-                             "meta.")
-                        : Tr("The update chosen is not this game's, or is for another region."),
+                Toast(problem == disc::WiiUProblem::NotAFolder || problem == disc::WiiUProblem::Damaged
+                          ? Tr("Choose the update's .wua or its decrypted folder, with code, content and meta inside.")
+                          : Tr("This update is for another game or another region."),
                     ui::ToastKind::Error);
                 return;
             }
@@ -3380,9 +3378,8 @@ namespace launcher_ui
                 held += (held.empty() ? "" : ", ") + std::string(Tr(choice.label));
         return (held.empty() ? "" : Tf("Languages of your disc: {}", held) + "\n") +
                (m_s->editionFile.empty()
-                       ? Tr("Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game "
-                            "file is sent.")
-                       : Tf("Drop the file {} into the GitHub form. Its folder is open.", m_s->editionFile));
+                       ? Tr("You can ask for it on GitHub, with a file the launcher makes from your disc.")
+                       : Tf("Add {} to the GitHub form before you send it.", m_s->editionFile));
     }
 
     void App::DrawPlayHint(const PlayState& play, ImVec2 at, float leftW)
@@ -3394,19 +3391,16 @@ namespace launcher_ui
         if (play.noDisc)
             ui::Text(ui::TextStyle::Body,
 #if defined(__ANDROID__)
-                m_s->game.platform == GamePlatform::Wii       ? Tr("Choose your .rvz. It stays on this device.")
-                : m_s->game.platform == GamePlatform::Android ? Tr("Choose your .xapk. It stays on this device.")
-                                                              : Tr("Choose your .iso. It stays on this device."),
+                m_s->game.platform == GamePlatform::Wii       ? Tr("Choose your .rvz.")
+                : m_s->game.platform == GamePlatform::Android ? Tr("Choose your .xapk.")
+                                                              : Tr("Choose your .iso."),
 #else
-                m_s->game.platform == GamePlatform::Wii
-                    ? Tr("Or drop your .rvz on this window. It stays on this device.")
+                m_s->game.platform == GamePlatform::Wii ? Tr("Or drop your .rvz on this window.")
                 : m_s->game.platform == GamePlatform::WiiU
-                    ? Tr("Or drop your .wua or the game's folder on this window. It stays on this device.")
-                : m_s->game.platform == GamePlatform::Android
-                    ? Tr("Or drop your .xapk on this window. It stays on this device.")
-                : AnyEditionTaken() ? Tr("Or drop your .iso, your .wua or your Wii U game's folder on this window. It "
-                                         "stays on this device.")
-                                    : Tr("Or drop your .iso on this window. It stays on this device."),
+                    ? Tr("Or drop your .wua or the game's folder on this window.")
+                : m_s->game.platform == GamePlatform::Android ? Tr("Or drop your .xapk on this window.")
+                : AnyEditionTaken() ? Tr("Or drop your .iso, your .wua or your Wii U game's folder on this window.")
+                                    : Tr("Or drop your .iso on this window."),
 #endif
                 ui::color::InkSoft, leftW);
         // Without a portal yet, a phone game has nothing to say while it installs or runs.

@@ -388,12 +388,12 @@ Linux needs the portal's udev rule: see the README.	Linux necesita la regla udev
 Another program is using the portal: {}.	Otro programa está usando el portal: {}.
 This device has no portal interface.	Este dispositivo no tiene interfaz de portal.
 Test result copied	Resultado de la prueba copiado
-This disc version of {} isn't supported yet.	Esta versión del disco de {} aún no es compatible.
+This {} disc doesn't work in the launcher yet.	Este disco de {} todavía no funciona en el launcher.
 Not supported yet	No compatible
 Languages of your disc: {}	Idiomas de tu disco: {}
 Reading your disc… {}	Leyendo tu disco… {}
-Ask for it on GitHub: the launcher reads your disc and makes the file to attach. No game file is sent.	Pídela en GitHub: el launcher lee tu disco y prepara el archivo que debes adjuntar. No se envía ningún archivo del juego.
-Drop the file {} into the GitHub form. Its folder is open.	Suelta el archivo {} en el formulario de GitHub. Su carpeta está abierta.
+You can ask for it on GitHub, with a file the launcher makes from your disc.	Puedes pedirlo en GitHub con un archivo que el launcher crea a partir de tu disco.
+Add {} to the GitHub form before you send it.	Añade {} al formulario de GitHub antes de enviarlo.
 Ask for this version	Pedir esta versión
 Comparing the game code with the supported releases	Comparando el código del juego con las versiones compatibles
 Frame rate limit	Límite de fotogramas
@@ -654,7 +654,7 @@ Opens the Toy Box when the game asks for a figure.	Abre la Toy Box cuando el jue
 Keep a copy of real toys	Guardar una copia de las figuras reales
 Play each toy later without it, and change its stats in the Toy Box.	Juega después con cada figura sin ella y cambia sus estadísticas en la Toy Box.
 A copy of your real toy. Changes here go to the toy the next time it is placed.	Una copia de tu figura real. Los cambios de aquí pasan a la figura la próxima vez que la pongas.
-Or drop your .iso on this window. It stays on this device.	O suelta tu .iso en esta ventana. Se queda en este dispositivo.
+Or drop your .iso on this window.	O suelta tu .iso en esta ventana.
 Original resolution	Resolución original
 Other	Otro
 Other files in the figures folder stay.	Los demás archivos de la carpeta de figuras se quedan.
@@ -1518,7 +1518,7 @@ another game	otro juego
 This disc edition isn't supported yet. Choose another edition.	Esta edición aún no es compatible. Elija otra edición.
 Your own copy, as an .rvz	Su propia copia en formato .rvz
 Xbox 360 disc image (.iso)	Imagen de disco de Xbox 360 (.iso)
-Or drop your .rvz on this window. It stays on this device.	O arrastre su .rvz a esta ventana. Se queda en este dispositivo.
+Or drop your .rvz on this window.	O arrastre su .rvz a esta ventana.
 Search {} figure	Buscar en {} figura
 Search {} figures	Buscar en {} figuras
 Back to the common setting	Volver al ajuste común
@@ -1603,8 +1603,7 @@ Floating: it appears where your thumb lands.	Flotante: aparece donde pones el pu
 Floating	Flotante
 Fixed	Fijo
 Choose your .iso.	Elige tu .iso.
-Choose your .iso. It stays on this device.	Elige tu .iso. Se queda en este dispositivo.
-Choose your .rvz. It stays on this device.	Elige tu .rvz. Se queda en este dispositivo.
+Choose your .rvz.	Elige tu .rvz.
 No figures yet. Add one to start.	Aún no hay figuras. Añade una para empezar.
 Select: tick	Seleccionar: marcar
 game menu	menú del juego
@@ -1676,7 +1675,7 @@ Choose file	Elegir archivo
 Choose the game's .xapk or .apk.	Elige el .xapk o el .apk del juego.
 Choose the game's file first	Elige primero el archivo del juego
 Choose the game's file first.	Elige primero el archivo del juego.
-Choose your .xapk. It stays on this device.	Elige tu .xapk. Se queda en este dispositivo.
+Choose your .xapk.	Elige tu .xapk.
 Choose your file	Elige tu archivo
 Choose your {} file	Elige tu archivo de {}
 Copy or download the file again, then choose it.	Copia o descarga el archivo de nuevo y luego elígelo.
@@ -1687,7 +1686,7 @@ File not found	Archivo no encontrado
 Game file	Archivo del juego
 Needs your file	Necesita tu archivo
 Not a game file	No es un archivo de juego
-Or drop your .xapk on this window. It stays on this device.	O arrastra tu .xapk a esta ventana. Se queda en este dispositivo.
+Or drop your .xapk on this window.	O arrastra tu .xapk a esta ventana.
 Reading the file	Leyendo el archivo
 The file isn't there. Choose it again.	El archivo ya no está. Elígelo de nuevo.
 The file of {} is damaged	El archivo de {} está dañado
@@ -1703,10 +1702,10 @@ Wrong file	Archivo equivocado
 Your own copy, as an .xapk	Tu propia copia en formato .xapk
 Version {}	Versión {}
 Version {} with update {}	Versión {} con la actualización {}
-The update chosen is not this game's, or is for another region.	La actualización elegida no es de este juego o es de otra región.
+This update is for another game or another region.	Esta actualización es de otro juego o de otra región.
 This version of the game isn't supported yet (version {}).	Esta versión del juego aún no es compatible (versión {}).
 Update (optional)	Actualización (opcional)
-None. The game plays without it.	Ninguna. El juego funciona sin ella.
+None (the game works without it)	Ninguna (el juego funciona sin ella)
 Found beside the game: {}	Encontrada junto al juego: {}
 Use this update	Usar esta actualización
 Add the update...	Añadir la actualización...
@@ -1721,17 +1720,17 @@ Choose the update	Elige la actualización
 Included in the game's .wua.	Incluida en el .wua del juego.
 Your own copy: WUA or decrypted folder	Tu propia copia: WUA o carpeta descifrada
 Your own copy: ISO, WUA or decrypted folder	Tu propia copia: ISO, WUA o carpeta descifrada
-Or drop your .wua or the game's folder on this window. It stays on this device.	O arrastra tu .wua o la carpeta del juego a esta ventana. Se queda en este dispositivo.
-Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	O suelta tu .iso, tu .wua o la carpeta de tu juego de Wii U en esta ventana. Se queda en este dispositivo.
+Or drop your .wua or the game's folder on this window.	O arrastra tu .wua o la carpeta del juego a esta ventana.
+Or drop your .iso, your .wua or your Wii U game's folder on this window.	O suelta tu .iso, tu .wua o la carpeta de tu juego de Wii U en esta ventana.
 The update isn't there. Choose it again, or remove the update.	La actualización no está. Elígela de nuevo o quítala.
-This is the update alone. Choose the base game first, then add the update.	Esto es solo la actualización. Elige primero el juego base y luego añade la actualización.
+This is only the update. Choose the game first.	Esto es solo la actualización. Elige primero el juego.
 The game or its update isn't there. Choose it again.	El juego o su actualización no está. Elígelo de nuevo.
-Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Elige el .wua del juego o su carpeta descifrada: la que contiene code, content y meta.
-Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Elige el .wua de la actualización o su carpeta descifrada: la que contiene code, content y meta.
+Choose the game's .wua or its decrypted folder, with code, content and meta inside.	Elige el .wua del juego o su carpeta descifrada, con code, content y meta dentro.
+Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Elige el .wua de la actualización o su carpeta descifrada, con code, content y meta dentro.
 Edition	Edición
 Add the update (optional)	Añadir la actualización (opcional)
-Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Al añadirla hay que instalar el juego de nuevo. La primera vez, la actualización empieza con una copia de tus partidas; después guarda las suyas.
-Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Al quitarla hay que instalar el juego de nuevo, que vuelve a las partidas hechas sin la actualización. Las hechas con ella se conservan y vuelven si la añades otra vez.
+You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Habrá que instalar el juego de nuevo. La actualización empieza con una copia de tus partidas y luego guarda las suyas.
+You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Habrá que instalar el juego de nuevo. Volverá a las partidas hechas sin la actualización, y las otras vuelven si la añades otra vez.
 Update removed	Actualización quitada
 Update added	Actualización añadida
 Finish the level “{}”	Termina el nivel «{}»

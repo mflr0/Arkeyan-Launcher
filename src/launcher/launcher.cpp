@@ -264,14 +264,14 @@ namespace
         case disc::WiiUProblem::None: break;
         case disc::WiiUProblem::Damaged: return { Damaged, Tr("This file is incomplete. Copy or download it again.") };
         case disc::WiiUProblem::UpdateAlone:
-            return { NotXboxDisc, Tr("This is the update alone. Choose the base game first, then add the update.") };
+            return { NotXboxDisc, Tr("This is only the update. Choose the game first.") };
         case disc::WiiUProblem::NotAnUpdate:
         case disc::WiiUProblem::OtherUpdate:
-            return { WrongVersion, Tr("The update chosen is not this game's, or is for another region.") };
+            return { WrongVersion, Tr("This update is for another game or another region.") };
         case disc::WiiUProblem::NotAFolder:
         case disc::WiiUProblem::NotAGame:
             return { NotXboxDisc,
-                Tr("Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.") };
+                Tr("Choose the game's .wua or its decrypted folder, with code, content and meta inside.") };
         }
         if (fmt::format("{:016X}", title.TitleId()) != game.discId)
         {
@@ -392,7 +392,7 @@ GameSourceCheck CheckGameSource(
     DiscFileSystem disc;
     if (!disc.Open(path.c_str()))
         return { NotXboxDisc,
-            wiiu    ? Tr("Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.")
+            wiiu    ? Tr("Choose the game's .wua or its decrypted folder, with code, content and meta inside.")
             : phone ? Tr("Choose the game's .xapk or .apk.")
             : game.platform == GamePlatform::Wii ? Tr("Choose a Wii disc image (.rvz).")
                                                  : Tr("Not an Xbox 360 disc image, or the file is incomplete.") };
@@ -490,7 +490,7 @@ GameSourceCheck CheckGameSource(
         }
     }
 
-    GameSourceCheck check{ WrongVersion, Tf("This disc version of {} isn't supported yet.", game.name) };
+    GameSourceCheck check{ WrongVersion, Tf("This {} disc doesn't work in the launcher yet.", game.name) };
     // For a "New disc edition" issue: ids, sizes and the executable's hash. No path, no name, no game bytes.
     const std::optional<uint32_t> region = ReadRegion(xex);
     const art::DiscLanguages& found = check.languages = languages();

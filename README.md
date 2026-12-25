@@ -153,7 +153,7 @@ Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
 | Battlegrounds | Version 1.3.3 | English, French, German, Spanish, Italian |
 | Lost Islands | Version 2.0.2 | English, French, German, Spanish, Italian |
 
-Another edition whose game code is the same as a supported one (only the disc's header differs: another region, media ID or version) is accepted as that edition. Any other edition is refused with a message. If you have one, click **Ask for this version** under that message: it reads your disc, makes a small text file and opens a [New disc edition](https://github.com/mflr0/Arkeyan-Launcher/issues/new?template=new_disc_edition.yml) form already filled in, where you drop that file. It is all we need to support your disc: sizes, addresses and hashes, no game data. Never attach the disc image or game files.
+Another edition whose game code is the same as a supported one (only the disc's header differs: another region, media ID or version) is accepted as that edition. Any other edition is refused with a message. If you have one, click **Ask for this version** under that message. The launcher makes a text file from your disc (sizes, addresses and hashes) and opens a [New disc edition](https://github.com/mflr0/Arkeyan-Launcher/issues/new?template=new_disc_edition.yml) form. Add the file to the form and send it. Never attach the disc image or game files.
 
 
 ## Get started
