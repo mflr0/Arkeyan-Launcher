@@ -46,7 +46,7 @@ on your computer.
 - **Two players on one computer**, each with a controller and a figure, real or virtual.
 - **Profiles**, each with its own Toy Box, saves, keys and achievements, and the games' **achievements** in the launcher.
 - **Discord Rich Presence**: your friends see the game, the level you are in, your Skylander and how long you have played
-  (Settings > Launcher > Discord to turn it off).
+  (Settings > General > Discord to turn it off).
 - **The launcher in eleven languages**: English, French, German, Spanish, Italian, Portuguese, Dutch, Swedish, Norwegian,
   Danish and Finnish.
 - **Each system's own graphics**: Direct3D 12 on Windows (or Vulkan, a choice in each game's settings), Metal on macOS,
@@ -80,7 +80,7 @@ Finished a game, or played one on Windows, Linux or Android? Please say so in an
 ones differ from model to model, and not all of them are known yet. If the launcher doesn't find yours, or finds it but
 can't use it, please open an [issue](https://github.com/mflr0/Arkeyan-Launcher/issues) with:
 - the console and game it came with, and the model number under its base;
-- what Settings > Controls > Portal of Power > **Test** shows (press **Copy** and paste it);
+- what Settings > Portal > **Test the portal** shows (press **Copy** and paste it);
 - on Windows, its **Hardware Ids** (Device Manager > the portal > Properties > Details); on Linux, the `lsusb` line.
 
 Known so far: `1430:0150` (Wii, Wii U, PlayStation, PC), `1430:1F17` (Xbox 360), `1430:09AA` (Xbox One, Trap Team).
@@ -215,8 +215,8 @@ own, to keep beside the game (on a second monitor): put figures on, swap players
 once. Tick **Open with the game** in it to have it with every game. With a real portal plugged in, one player can play a real
 figure and the other a virtual one.
 
-To use a real portal (Wii, PlayStation, Xbox 360 or Xbox One), plug it in and choose it in Settings > Controls >
-Portal of Power. Then click **Test the portal**.
+To use a real portal (Wii, PlayStation, Xbox 360 or Xbox One), plug it in and choose it in Settings > Portal.
+Then click **Test the portal**.
 
 **Xbox 360 portal on Windows:** Windows has no driver that lets a program talk to it, so it needs Windows' own WinUSB
 driver, once (nothing to download): in Device Manager, right-click the portal ("Spyro Portal", or an unknown device),
@@ -240,7 +240,7 @@ commands** copies both), then plug the portal in again.
   settings, saves, figures and games then live in a `data` folder beside it, for the launcher and for every game it
   starts. Move the folder and everything comes along.
 - The launcher and the games share one settings file, `launcher.ini`.
-- **Language:** the launcher is available in eleven languages (Settings, Launcher tab); System default follows your system's
+- **Language:** the launcher is available in eleven languages (Settings, General tab); System default follows your system's
   language. A game's own text and voices come from your disc (Supported discs, above).
 - **Your saves are safe:** each save is written in one go, and the previous version is kept before it is replaced. To go
   back to one, open the game's settings (the gear next to PLAY) > Saves > Restore.
@@ -253,7 +253,7 @@ commands** copies both), then plug the portal in again.
   needed (read [How to report a bug](https://github.com/mflr0/Arkeyan-Launcher/issues?q=is%3Aissue+is%3Apinned) first).
   The launcher's **Report a bug** button writes a report (your system, settings and logs, with your user name and
   folders removed) to attach.
-- Settings (the gear) > Support > **Copy game log** copies the log to paste in the issue (or drop the `.txt` file into it).
+- Settings (the gear) > Help > **Copy game log** copies the log to paste in the issue (or drop the `.txt` file into it).
   **Open logs folder** shows the files.
 - Everything is in one "Arkeyan" folder: `%APPDATA%\Arkeyan\` on Windows, `~/Library/Application Support/Arkeyan/`
   on Mac, `~/.local/share/Arkeyan/` on Linux ("Skylanders" before 0.10.0, renamed at the first start). The logs are in its `logs/` folder and in each game's folder.
