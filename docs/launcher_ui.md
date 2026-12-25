@@ -777,7 +777,7 @@ The portal column narrows from 400 to 264 points at small window sizes; longer n
   choice, its tooltip the gamepads connected (`GamepadsLine`: how many and their names, also in Settings). The top right has, from the left, the chests, Online (once the game is installed), the achievements and the music, `Normal` high as the gear (`overArt`): the speaker a `square` IconButton, the others Secondary Buttons ("Chests · 4" by a chest; "Online", or "Online · Host", by a globe, with a chevron; "12 / 40" by a trophy). The disc
   is changed in the game's settings; Change disc... shows here only for a damaged disc (without one, Choose disc).
 - **Needs a disc**: Needs your disc (the sidebar's words), Choose disc and settings; a game with several editions, none given yet, first asks
-  which one (a system dialog offers files or folders, never both); the hint explains window-wide .iso dropping and local
+  what the player has (a system dialog offers files or folders, never both); the hint explains window-wide .iso dropping and local
   reading. The right card gives Choose your disc, Install (the existing time and space estimates), and Play.
 - **Installing**: the title stays visible, with the current checklist step, overall percentage and progress bar, four
   milestones, Cancel, Show details and settings. The milestones collect tools/disc, recompilation, shaders, and the
@@ -1598,9 +1598,10 @@ SuperChargers is **one entry** (sidebar, Home, LB / RB) for its two editions, Xb
 **Edition**, beside Controller on its page, switches between them; hidden while the game runs, like Controller. The page,
 the settings, the build, the saves and the Toy Box are the shown edition's. The other edition's disc or folder, dropped or
 chosen on the page, switches by itself (`PollSlots`). The collection's lists of games name the shown edition only.
-What the Wii U edition needs is called a **folder** (`SourceText`'s third wording).
+What the Wii U edition needs is called a **file**, as a phone game's (`SourceText`): a `.wua`, or the game's folder. Choosing it, or
+its update, first asks which of the two (`DrawSourceAsk`), beside the `.iso` when no edition was given yet.
 Its Play page shows the version under the pickers ("Version 1.0", "Version 1.0 with update 97") with **Add the update
-(optional)** or **Change the update** beside it, which opens Manage, Game folder. There, "Update (optional)" says which one is
+(optional)** or **Change the update** beside it (neither when the game's `.wua` holds its update), which opens Manage, Game file. There, "Update (optional)" says which one is
 used, offers one found beside the game, and has Add, Change and Remove; once the version changed, **Install the game** is under
 them. Its settings have the Picture, Controls, Sound and language and Manage tabs. See
 [install.md](install.md#superchargers-wii-u).

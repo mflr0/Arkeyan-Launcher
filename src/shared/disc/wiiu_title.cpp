@@ -1,5 +1,6 @@
-#include "disc/wiiu_title.h"
+#include "shared/disc/wiiu_title.h"
 
+#include "shared/disc/wua.h"
 #include <charconv>
 #include <fstream>
 #include <iterator>
@@ -74,6 +75,24 @@ namespace disc
             const auto parsed = std::from_chars(first, last, value, 16);
             return first != last && parsed.ec == std::errc{} && parsed.ptr == last;
         }
+
+        constexpr uint64_t MaxAppSize = 1u << 20; // code/app.xml
+
+        bool ReadApp(const std::string& xml, WiiUFolder& out)
+        {
+            uint64_t version = 0;
+            if (!HexElement(xml, "title_id", out.titleId) || !HexElement(xml, "title_version", version))
+                return false;
+            out.version = uint32_t(version);
+            return true;
+        }
+
+        bool ReadHostFile(const fs::path& path, std::string& bytes)
+        {
+            std::ifstream file(path, std::ios::binary);
+            bytes.assign(std::istreambuf_iterator<char>(file), {});
+            return file.is_open() && !file.bad();
+        }
     }
 
     const char* WiiUProblemText(WiiUProblem problem)
@@ -83,7 +102,8 @@ namespace disc
         case WiiUProblem::None: break;
         case WiiUProblem::NotAFolder:
             return "not a decrypted Wii U game: a folder that holds code, content and meta is needed";
-        case WiiUProblem::Damaged: return "the Wii U folder is incomplete: its code or content folder cannot be read";
+        case WiiUProblem::Damaged:
+            return "the Wii U game is incomplete: its code or content folder, or its .wua, cannot be read";
         case WiiUProblem::UpdateAlone: return "this is the update alone: the base game's folder is needed too";
         case WiiUProblem::NotAGame: return "this Wii U folder is not a game";
         case WiiUProblem::NotAnUpdate: return "the folder given as the update is not a Wii U update";
@@ -92,28 +112,77 @@ namespace disc
         return "";
     }
 
+    namespace
+    {
+        bool ReadFolder(const fs::path& folder, WiiUFolder& out, WiiUProblem& problem)
+        {
+            problem = WiiUProblem::NotAFolder;
+            std::error_code error;
+            const fs::path app = folder.empty() ? fs::path() : FindUnder(folder, "code/app.xml");
+            if (app.empty() || !fs::is_regular_file(app, error))
+                return false;
+            problem = WiiUProblem::Damaged;
+            if (fs::file_size(app, error) > MaxAppSize || error)
+                return false;
+            std::string xml;
+            if (!ReadHostFile(app, xml) || !ReadApp(xml, out))
+                return false;
+            const fs::path content = FindUnder(folder, "content");
+            if (content.empty() || !fs::is_directory(content, error))
+                return false;
+            problem = WiiUProblem::None;
+            return true;
+        }
+
+        // A folder's title, or an archive's: of its titles, the update or the game as `update` says, else the other.
+        bool ReadSource(const fs::path& path, bool update, WiiUSource& source, WiiUFolder& out, WiiUProblem& problem)
+        {
+            source = { path, nullptr, {} };
+            out = {};
+            std::error_code error;
+            if (!WuaArchive::IsWua(path) || !fs::is_regular_file(path, error))
+                return ReadFolder(path, out, problem);
+            problem = WiiUProblem::Damaged;
+            auto archive = std::make_shared<WuaArchive>();
+            if (!archive->Open(path))
+                return false;
+            for (const auto& [name, folder] : archive->Files())
+            {
+                WiiUFolder title;
+                std::string xml;
+                const WuaArchive::File* app = folder.directory && name.find('/') == std::string::npos
+                                                  ? archive->Find(name + "/code/app.xml")
+                                                  : nullptr;
+                if (app == nullptr || app->directory || app->size > MaxAppSize)
+                    continue;
+                xml.resize(app->size);
+                const WuaArchive::File* content = archive->Find(name + "/content");
+                if (!archive->Read(app->offset, xml.data(), xml.size()) || !ReadApp(xml, title) || content == nullptr ||
+                    !content->directory)
+                    continue;
+                const auto wanted = [update](
+                                        const WiiUFolder& read) { return update ? read.IsUpdate() : read.IsGame(); };
+                const auto rank = [&](const WiiUFolder& read) {
+                    return wanted(read) ? 2 : read.IsGame() || read.IsUpdate() ? 1 : 0;
+                };
+                if (source.archive == nullptr || rank(title) > rank(out))
+                {
+                    source.archive = archive;
+                    source.inside = name + "/";
+                    out = title;
+                }
+            }
+            if (source.archive == nullptr)
+                return false;
+            problem = WiiUProblem::None;
+            return true;
+        }
+    }
+
     bool ReadWiiUFolder(const fs::path& folder, WiiUFolder& out, WiiUProblem& problem)
     {
-        out = {};
-        problem = WiiUProblem::NotAFolder;
-        std::error_code error;
-        const fs::path app = folder.empty() ? fs::path() : FindUnder(folder, "code/app.xml");
-        if (app.empty() || !fs::is_regular_file(app, error))
-            return false;
-        problem = WiiUProblem::Damaged;
-        if (fs::file_size(app, error) > (1u << 20) || error)
-            return false;
-        std::ifstream file(app, std::ios::binary);
-        const std::string xml{ std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>() };
-        uint64_t version = 0;
-        if (!HexElement(xml, "title_id", out.titleId) || !HexElement(xml, "title_version", version))
-            return false;
-        out.version = uint32_t(version);
-        const fs::path content = FindUnder(folder, "content");
-        if (content.empty() || !fs::is_directory(content, error))
-            return false;
-        problem = WiiUProblem::None;
-        return true;
+        WiiUSource source;
+        return ReadSource(folder, false, source, out, problem);
     }
 
     fs::path WiiUTitleFolder(const fs::path& picked)
@@ -146,7 +215,8 @@ namespace disc
             std::error_code ignored;
             WiiUFolder read;
             WiiUProblem problem;
-            if (!it->is_directory(ignored) || !ReadWiiUFolder(it->path(), read, problem) || read.titleId != titleId)
+            if ((!it->is_directory(ignored) && !WuaArchive::IsWua(it->path())) ||
+                !ReadWiiUFolder(it->path(), read, problem) || read.titleId != titleId)
                 continue;
             if (best.empty() || read.version > version)
             {
@@ -164,45 +234,79 @@ namespace disc
             const fs::path folder = WiiUTitleFolder(picked);
             return folder.empty() ? picked : folder;
         };
-        const fs::path base = title(pickedBase), update = title(pickedUpdate);
+        const fs::path base = title(pickedBase), given = title(pickedUpdate);
         WiiUProblem problem;
         WiiUFolder game, patch;
-        if (!ReadWiiUFolder(base, game, problem))
+        WiiUSource source, update;
+        if (!ReadSource(base, false, source, game, problem))
             return problem;
         if (game.IsUpdate())
             return WiiUProblem::UpdateAlone;
         if (!game.IsGame())
             return WiiUProblem::NotAGame;
-        if (!update.empty())
+        if (!given.empty())
         {
-            if (!ReadWiiUFolder(update, patch, problem))
+            if (!ReadSource(given, true, update, patch, problem))
                 return problem == WiiUProblem::NotAFolder ? WiiUProblem::NotAnUpdate : problem;
             if (!patch.IsUpdate())
                 return WiiUProblem::NotAnUpdate;
             if (WiiUGameOf(patch.titleId) != game.titleId)
                 return WiiUProblem::OtherUpdate;
         }
+        else if (source.archive != nullptr && (!ReadSource(base, true, update, patch, problem) || !patch.IsUpdate() ||
+                                                  WiiUGameOf(patch.titleId) != game.titleId))
+        {
+            update = {};
+            patch = {};
+        }
         m_game = game;
-        m_update = patch;
-        m_baseFolder = base;
-        m_updateFolder = update;
+        m_patch = patch;
+        m_base = std::move(source);
+        m_update = std::move(update);
         return WiiUProblem::None;
     }
 
     fs::path WiiUTitle::Resolve(std::string_view path) const
     {
-        if (HasUpdate())
-            if (fs::path found = FindUnder(m_updateFolder, path); !found.empty())
+        for (const WiiUSource* source : { &m_update, &m_base })
+        {
+            if (source->archive != nullptr && source->archive->Find(source->inside + std::string(path)) != nullptr)
+                return {};
+            if (source->archive != nullptr || source->path.empty())
+                continue;
+            if (fs::path found = FindUnder(source->path, path); !found.empty())
                 return found;
-        return m_baseFolder.empty() ? fs::path() : FindUnder(m_baseFolder, path);
+        }
+        return {};
     }
 
-    std::vector<fs::path> WiiUTitle::ContentFolders() const
+    bool WiiUTitle::Read(std::string_view path, std::string& bytes) const
     {
-        std::vector<fs::path> folders;
-        for (const fs::path& folder : { m_baseFolder, m_updateFolder })
-            if (!folder.empty())
-                folders.push_back(FindUnder(folder, "content"));
+        bytes.clear();
+        if (const fs::path host = Resolve(path); !host.empty())
+            return ReadHostFile(host, bytes);
+        for (const WiiUSource* source : { &m_update, &m_base })
+        {
+            const WuaArchive::File* file =
+                source->archive != nullptr ? source->archive->Find(source->inside + std::string(path)) : nullptr;
+            if (file == nullptr)
+                continue;
+            if (file->directory)
+                return false;
+            bytes.resize(file->size);
+            return source->archive->Read(file->offset, bytes.data(), bytes.size());
+        }
+        return false;
+    }
+
+    std::vector<WiiUSource> WiiUTitle::ContentFolders() const
+    {
+        std::vector<WiiUSource> folders;
+        for (const WiiUSource* source : { &m_base, &m_update })
+            if (source->archive != nullptr)
+                folders.push_back({ source->path, source->archive, source->inside + "content/" });
+            else if (!source->path.empty())
+                folders.push_back({ FindUnder(source->path, "content"), nullptr, {} });
         return folders;
     }
 }

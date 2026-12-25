@@ -1705,17 +1705,8 @@ Wrong file	Fel fil
 Your own copy, as an .xapk	Din egen kopia som .xapk
 Version {}	Version {}
 Version {} with update {}	Version {} med uppdatering {}
-The update's folder isn't there. Choose it again, or remove the update.	Uppdateringens mapp finns inte. Välj den igen eller ta bort uppdateringen.
-The game's folder is incomplete. Copy or download it again.	Spelets mapp är ofullständig. Kopiera eller ladda ner den igen.
-This is the update alone. Choose the base game's folder first, then add the update.	Det här är bara uppdateringen. Välj först grundspelets mapp och lägg sedan till uppdateringen.
 The update chosen is not this game's, or is for another region.	Den valda uppdateringen hör inte till det här spelet eller är för en annan region.
-Choose the game's decrypted folder: the one that holds code, content and meta.	Välj spelets dekrypterade mapp: den som innehåller code, content och meta.
-This folder is {}, not {}.	Den här mappen är {}, inte {}.
 This version of the game isn't supported yet (version {}).	Den här versionen av spelet stöds inte än (version {}).
-The game's folder isn't there. Choose it again.	Spelets mapp finns inte. Välj den igen.
-Choose your folder	Välj din mapp
-Your own copy, decrypted	Ditt eget exemplar, dekrypterat
-The folder stays where it is.	Mappen ligger kvar där den är.
 Update (optional)	Uppdatering (valfri)
 None. The game plays without it.	Ingen. Spelet fungerar utan den.
 Found beside the game: {}	Hittades bredvid spelet: {}
@@ -1724,25 +1715,23 @@ Add the update...	Lägg till uppdateringen...
 Change the update	Byt uppdatering
 Remove the update	Ta bort uppdateringen
 Install the game	Installera spelet
-Game folder	Spelmapp
-Choose the game's folder first	Välj spelets mapp först
-Choose folder	Välj mapp
 Choose your {} folder	Välj din mapp för {}
-The game's folder or its update's isn't there. Choose it again.	Spelets mapp eller dess uppdaterings finns inte. Välj den igen.
-Choose the update's decrypted folder: the one that holds code, content and meta.	Välj uppdateringens dekrypterade mapp: den som innehåller code, content och meta.
-Choose the update's folder	Välj uppdateringens mapp
-Needs your folder	Behöver din mapp
-Folder not found	Mappen hittades inte
-Wrong folder	Fel mapp
-Not a game folder	Inte en spelmapp
-Which edition do you have?	Vilken utgåva har du?
-Wii U game folder	Wii U-spelmapp
-Your own copy, an .iso or a Wii U folder	Din egen kopia, en .iso eller en Wii U-mapp
-Or drop your .iso or your Wii U game's folder on this window. It stays on this device.	Eller släpp din .iso eller mappen med ditt Wii U-spel i det här fönstret. Den stannar på den här enheten.
+Wii U archive (.wua)	Wii U-arkiv (.wua)
+Wii U decrypted folder	Dekrypterad Wii U-mapp
+Choose your copy	Välj din kopia
+Choose the update	Välj uppdateringen
+Included in the game's .wua.	Ingår i spelets .wua.
+Your own copy: WUA or decrypted folder	Din egen kopia: WUA eller dekrypterad mapp
+Your own copy: ISO, WUA or decrypted folder	Din egen kopia: ISO, WUA eller dekrypterad mapp
+Or drop your .wua or the game's folder on this window. It stays on this device.	Eller släpp din .wua eller spelets mapp i det här fönstret. Den stannar på den här enheten.
+Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Eller släpp din .iso, din .wua eller mappen med ditt Wii U-spel i det här fönstret. Den stannar på den här enheten.
+The update isn't there. Choose it again, or remove the update.	Uppdateringen finns inte där. Välj den igen eller ta bort uppdateringen.
+This is the update alone. Choose the base game first, then add the update.	Det här är bara uppdateringen. Välj först grundspelet och lägg sedan till uppdateringen.
+The game or its update isn't there. Choose it again.	Spelet eller dess uppdatering finns inte där. Välj det igen.
+Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Välj spelets .wua eller dess dekrypterade mapp: den som innehåller code, content och meta.
+Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Välj uppdateringens .wua eller dess dekrypterade mapp: den som innehåller code, content och meta.
 Edition	Utgåva
 Add the update (optional)	Lägg till uppdateringen (valfritt)
-Or drop the game's folder on this window. It stays on this device.	Eller släpp spelets mapp i det här fönstret. Den stannar på den här enheten.
-Change folder...	Byt mapp...
 Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	När du lägger till den måste spelet installeras igen. Första gången börjar uppdateringen med en kopia av dina sparfiler; sedan har den sina egna.
 Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	När du tar bort den måste spelet installeras igen och går tillbaka till sparfilerna utan uppdateringen. De med uppdateringen behålls och kommer tillbaka om du lägger till den igen.
 Update removed. The game goes back to the saves made without it; those made with it are kept.	Uppdateringen har tagits bort. Spelet går tillbaka till sparfilerna utan den; de med den behålls.

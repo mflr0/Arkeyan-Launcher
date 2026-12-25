@@ -45,7 +45,7 @@ struct AndroidRelease
     const char* dataSha256;
 };
 
-// A version of a Wii U game the kit builds, known by its executable. The player gives the base game's decrypted folder
+// A version of a Wii U game the kit builds, known by its executable. The player gives the base game's .wua or decrypted folder
 // and, when they have it, the update's, whose executable then replaces the base's.
 struct WiiURelease
 {
@@ -78,9 +78,9 @@ extern const char* const g_launcherName; // folder of the settings file in the u
 
 const GameInfo* FindGame(std::string_view id);
 
-// The text for what the player gives for that game, translated: `disc` for a console game, `file` for a phone game,
-// `folder` for a Wii U game (nullptr: `file`). They are marked N_ by the caller.
-const char* SourceText(const GameInfo& game, const char* disc, const char* file, const char* folder = nullptr);
+// The text for what the player gives for that game, translated: `disc` for a console game, `file` for a phone or a Wii U
+// game (its .wua, or its folder). They are marked N_ by the caller.
+const char* SourceText(const GameInfo& game, const char* disc, const char* file);
 
 enum class GameSourceStatus
 {
@@ -123,12 +123,12 @@ using GameSourceProgress = std::function<void(float, std::string_view)>;
 // `update`: a Wii U game's update folder, empty without one.
 GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, const GameSourceProgress& progress = {},
     const std::string& update = {});
-// The Wii U game whose decrypted folder this is, or whose update's (`update` set); nullptr: none we know.
+// The Wii U game whose .wua or decrypted folder this is, or whose update's (`update` set); nullptr: none we know.
 const GameInfo* WiiUGameOfFolder(const std::string& path, bool* update = nullptr);
 // "Version 1.0", "Version 1.0 with the update {}": a checked Wii U game's.
 std::string WiiUVersionText(const GameInfo& game, const GameSourceCheck& check);
 
-// The games' files (.iso, .rvz, .xapk, .apk) and Wii U games' folders directly in `folder` (no links), each with the game it holds: the
+// The games' files (.iso, .rvz, .wua, .xapk, .apk) and Wii U games' folders directly in `folder` (no links), each with the game it holds: the
 // first by name for each game. Files that hold no known game are left out. Reads each image's default.xex: a worker's job.
 struct FoundDisc
 {

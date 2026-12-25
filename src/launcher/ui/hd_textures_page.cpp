@@ -79,8 +79,7 @@ namespace launcher_ui
         }
         else if (built && m_s->disc != DiscState::Ready)
         {
-            hint = SourceText(m_s->game, N_("Choose the disc image first."), N_("Choose the game's file first."),
-                N_("Choose the game's folder first"));
+            hint = SourceText(m_s->game, N_("Choose the disc image first."), N_("Choose the game's file first."));
             disabled = true;
         }
         else if (!built)

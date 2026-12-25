@@ -434,7 +434,8 @@ bool IsDiscImage(const fs::path& path, const std::vector<fs::path>& images)
     std::string extension = datadir::Text(path.extension());
     for (char& c : extension)
         c = char(std::tolower(static_cast<unsigned char>(c)));
-    if (extension == ".iso" || extension == ".xiso" || extension == ".rvz" || extension == ".xapk")
+    if (extension == ".iso" || extension == ".xiso" || extension == ".rvz" || extension == ".wua" ||
+        extension == ".xapk")
         return true;
     std::error_code error;
     if (fs::is_regular_file(path / "code" / "app.xml", error)) // a Wii U game's or update's folder, chosen or not

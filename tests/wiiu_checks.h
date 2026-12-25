@@ -1,4 +1,4 @@
-// A Wii U game (launcher issue #165) from its decrypted folders, with and without its update: the check, the build's
+// A Wii U game (launcher issue #165) from its decrypted folders and its .wua archives, with and without its update: the check, the build's
 // identity, its record and the builder's arguments. Synthetic folders only: the title IDs are the game's, the executables
 // invented.
 static void WiiUChecks(const std::filesystem::path& scratch)
@@ -74,6 +74,82 @@ static void WiiUChecks(const std::filesystem::path& scratch)
     EXPECT(onAnother.status == WrongGame && onAnother.otherGame == known->id);
     const auto found = FindDiscs(text(root));
     EXPECT(found.size() == 1 && found[0].game == known->id && datadir::FromText(found[0].path) == base);
+
+    // The same titles in .wua archives: the game, its update, and both in one.
+    auto archive = [](const fs::path& path, const std::vector<std::array<std::string, 3>>& titles) {
+        auto be = [](uint64_t value, int count) {
+            std::string bytes;
+            while (count-- > 0)
+                bytes += char(value >> (8 * count));
+            return bytes;
+        };
+        const size_t count = titles.size();
+        std::string stream, names, tree = be(0x7FFFFFFF, 4) + be(1, 4) + be(count, 4) + be(0, 4), codes, files;
+        auto name = [&](const std::string& text) {
+            const size_t at = names.size();
+            names += char(text.size()) + text;
+            return at;
+        };
+        auto file = [&](const std::string& label, const std::string& text) {
+            files += be(0x80000000 | name(label), 4) + be(stream.size(), 4) + be(text.size(), 4) + be(0, 4);
+            stream += text;
+        };
+        for (size_t i = 0; i < count; i++)
+        {
+            const auto& [id, version, executable] = titles[i];
+            tree += be(name(id + "_v" + version), 4) + be(1 + count + 2 * i, 4) + be(2, 4) + be(0, 4);
+            codes += be(name("code"), 4) + be(1 + 3 * count + 2 * i, 4) + be(2, 4) + be(0, 4);
+            codes += be(name("content"), 4) + be(0, 12);
+            file("app.xml", "<app><title_id type=\"hexBinary\">" + id +
+                                "</title_id><title_version type=\"hexBinary\">" + version + "</title_version></app>");
+            file("nova-cafe-fin.rpx", executable);
+        }
+        tree += codes + files;
+        stream.resize(0x10000); // one block, stored as it is
+        const std::string records = be(0, 8) + be(0xFFFF, 2) + std::string(30, 0);
+        std::string all, footer;
+        for (const std::string& section : { stream, records, names, tree })
+        {
+            footer += be(all.size(), 8) + be(section.size(), 8);
+            all += section;
+        }
+        footer += std::string(64, 0) + be(all.size() + 144, 8) + be(0x61BF3A01, 4) + be(0x169F52D6, 4);
+        std::ofstream(path, std::ios::binary) << all << footer;
+    };
+    {
+        const fs::path packed = root / "packed", gameWua = packed / "game.wua", updateWua = packed / "update.wua",
+                       bothWua = root / "both" / "both.WUA", cut = root / "cut.wua";
+        fs::create_directories(packed);
+        fs::create_directories(bothWua.parent_path());
+        const std::array<std::string, 3> gameTitle{ "00050000101bfc00", "0001", "first" },
+            updateTitle{ "0005000e101bfc00", "0061", "second" };
+        archive(gameWua, { gameTitle });
+        archive(updateWua, { updateTitle });
+        archive(bothWua, { gameTitle, updateTitle });
+        const GameSourceCheck packedAlone = CheckGameSource(text(gameWua), game);
+        EXPECT(packedAlone.status == Ok && packedAlone.xexSha256 == alone.xexSha256); // the folder's build
+        EXPECT(datadir::FromText(packedAlone.updateBeside) == updateWua);
+        for (const auto& [source, with] : { std::pair(gameWua, updateWua), std::pair(base, updateWua),
+                 std::pair(gameWua, update), std::pair(bothWua, fs::path()) })
+        {
+            const GameSourceCheck check = CheckGameSource(text(source), game, {}, text(with));
+            EXPECT(check.status == Ok && check.xexSha256 == updated.xexSha256 && check.version == "97");
+        }
+        EXPECT(CheckGameSource(text(updateWua), game).message == updateAlone.message);
+        EXPECT(CheckGameSource(text(gameWua), game, {}, text(packed / "gone.wua")).status == NotFound);
+        EXPECT(CheckGameSource(text(gameWua), *FindGame("superchargers")).otherGame == known->id);
+        std::ofstream(cut, std::ios::binary) << savebackup::ReadFile(gameWua).substr(0, 0x10000);
+        EXPECT(CheckGameSource(text(cut), game).status == Damaged);
+        EXPECT(WiiUGameOfFolder(text(updateWua), &isUpdate) == known && isUpdate);
+        EXPECT(WiiUGameOfFolder(text(bothWua), &isUpdate) == known && !isUpdate);
+        const auto listed = FindDiscs(text(packed));
+        EXPECT(listed.size() == 1 && listed[0].game == known->id && datadir::FromText(listed[0].path) == gameWua);
+        EXPECT(IsDiscImage(gameWua, {}) && IsDiscImage(bothWua, {})); // no uninstall deletes one
+        // An .iso kept in a Wii U game's folder is still an Xbox 360 disc's.
+        std::ofstream(base / "content" / "disc.iso") << "not a disc";
+        EXPECT(CheckGameSource(text(base / "content" / "disc.iso"), *FindGame("superchargers")).status != WrongGame);
+        fs::remove(base / "content" / "disc.iso");
+    }
 
     // SuperChargers is one entry: the edition picked, else the one the player gave, else the first.
     {

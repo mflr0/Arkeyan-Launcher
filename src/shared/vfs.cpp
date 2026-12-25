@@ -1,6 +1,7 @@
 #include "shared/vfs.h"
 #include "shared/disc/wii_disc.h"
 #include "shared/disc/wiiu_title.h"
+#include "shared/disc/wua.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -83,9 +84,27 @@ bool DiscFileSystem::OpenWiiU(const char* base, const char* update)
     disc::WiiUTitle title;
     if (title.Open(FromUtf8(base), FromUtf8(update != nullptr ? update : "")) != disc::WiiUProblem::None)
         return false;
-    for (const fs::path& content : title.ContentFolders())
-        if (!IndexFolder(ToUtf8(content)))
-            return false;
+    for (const disc::WiiUSource& content : title.ContentFolders())
+    {
+        if (content.archive == nullptr)
+        {
+            if (!IndexFolder(ToUtf8(content.path)))
+                return false;
+            continue;
+        }
+        m_folder = true;
+        m_entries[""] = { 0, 0, true, "", "" };
+        const auto& files = content.archive->Files();
+        for (auto it = files.lower_bound(content.inside); it != files.end() && it->first.starts_with(content.inside);
+            ++it)
+        {
+            const disc::WuaArchive::File& file = it->second;
+            if (file.size > UINT32_MAX)
+                return false;
+            m_entries[it->first.substr(content.inside.size())] = { file.offset, uint32_t(file.size), file.directory,
+                file.path.substr(file.path.rfind('/') + 1), "", content.archive };
+        }
+    }
     return true;
 }
 
@@ -125,6 +144,8 @@ bool DiscFileSystem::Open(const char* isoPath)
 {
     Reset();
     std::error_code directoryError;
+    if (disc::WuaArchive::IsWua(FromUtf8(isoPath)))
+        return OpenWiiU(isoPath, nullptr) || (Reset(), false);
     if (fs::is_directory(FromUtf8(isoPath), directoryError))
         return OpenWiiU(isoPath, nullptr) || (Reset(), OpenFolder(isoPath));
     if (disc::RvzImage::IsRvz(isoPath))
@@ -264,6 +285,8 @@ uint32_t DiscFileSystem::Read(const Entry& entry, uint64_t position, void* buffe
         return 0;
 
     size = uint32_t(std::min<uint64_t>(size, entry.size - position));
+    if (entry.archive != nullptr)
+        return entry.archive->Read(entry.offset + position, buffer, size) ? size : 0;
     if (m_wii != nullptr)
         return m_wii->Read(entry.offset + position, buffer, size) ? size : 0;
     if (m_folder)

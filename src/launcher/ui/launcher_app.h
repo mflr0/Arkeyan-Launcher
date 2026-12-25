@@ -979,14 +979,23 @@ namespace launcher_ui
         void
         UseDiscForOtherGame(); // the disc check found the other supported game's disc: switch to it and set the disc
         void Browse();
-        void BrowseFor(const GameInfo& edition); // the file or folder dialog, for that edition of the shown game
+        // The system's dialog for that edition of the shown game; `folder`: a Wii U game's folder, not its .wua.
+        void BrowseFor(const GameInfo& edition, bool folder);
         bool AnyEditionTaken() const; // no edition of the shown game was given yet: its page takes any of them
-        void DrawEditionAsk(); // which edition the player has: a system dialog offers files or folders, never both
-        bool m_editionAsk = false;
+        // What the player has (an .iso, a .wua, a folder): a system dialog offers files or folders, never both.
+        enum class SourceAsk
+        {
+            None,
+            Game,
+            Update
+        };
+        void DrawSourceAsk();
+        SourceAsk m_sourceAsk = SourceAsk::None;
         // What the player gave (a dialog, a dropped file) for the shown game: a Wii U game's update joins the base game
         // already there, anything else is checked as the game itself.
         void GiveSource(const std::string& path);
         std::string UpdateFolder() const; // the shown Wii U game's update ([<game>] update=), empty without one
+        bool UpdateInside() const; // the game's .wua holds its update too: nothing to add or remove
         void SetUpdateFolder(const std::string& path); // checked against the base game first; empty removes it
         void BrowseUpdate();
         void DrawGameUpdate(); // its row in the settings, under the game's folder

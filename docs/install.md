@@ -10,7 +10,7 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
    `default.xex`; SuperChargers Racing uses the Wii disc ID from the RVZ header;
    a phone game uses the SHA-256 of its `.apk`.
    Before any game is installed, Home's **Choose your discs** (desktop; Android keeps **Choose a disc**) takes a folder
-   instead: `FindDiscs` reads, on a worker, each `.iso`, `.rvz`, `.xapk` and `.apk` directly in it (no subfolder, no link), and keeps the
+   instead: `FindDiscs` reads, on a worker, each `.iso`, `.rvz`, `.wua`, `.xapk` and `.apk` directly in it (no subfolder, no link), and keeps the
    first by name for each game. Each game found without a disc or a build gets the image as its remembered disc
    (`[<game>] iso=`), checked one after the other like the discs at start-up. A toast says how many were found, or "No
    game disc in that folder".
@@ -94,23 +94,25 @@ build starts at once with all its compilers. "Update all" follows the same limit
 The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers
 Racing, Imaginators, Battlegrounds and Lost Islands, in that order. SuperChargers has two editions, picked on its page or by
 what the player gives. The six Xbox 360 games use `.iso` images; the Wii U edition
-its decrypted folder; Racing a Wii `.rvz` image; the phone games their Android package.
+a `.wua` archive or its decrypted folder; Racing a Wii `.rvz` image; the phone games their Android package.
 
 ### SuperChargers (Wii U)
 
 - Game ID and settings section: `superchargers_wiiu`; built executable: `Skylanders SuperChargers Wii U` (plus `.app` or
   `.exe`).
 - The player gives the game's **decrypted folder**, the one that holds `code`, `content` and `meta` (a folder or a file
-  inside it works too), and, if they have it, the **update's** folder, of the same form. Nothing is copied: the game reads both
-  folders where they are. `[superchargers_wiiu] iso=` is the game's folder, `update=` the update's.
+  inside it works too), or its **`.wua`** archive, and, if they have it, the **update's**, in either form. Nothing is copied or
+  unpacked: the game reads both where they are. `[superchargers_wiiu] iso=` is the game's, `update=` the update's.
+- A `.wua` (`shared/disc/wua.h`) may hold the game and its update together. Then the update is always used, there is no
+  `update=`, and nothing is offered to add or remove it (`App::UpdateInside`).
 - `CheckGameSource(path, game, progress, update)` reads the title ID from `code/app.xml` (`shared/disc/wiiu_title.h`) and
   compares the SHA-256 of the executable, the update's when there is one, with `WiiURelease` in
   `src/launcher/launcher_games.cpp`. The install identity is `wiiu-<that SHA-256>`: the game with and without its update are two
   builds. The update alone, one of another game or region, and one that is gone each have their own message.
 - **The update is optional.** It is added, changed or removed on the game's page ("Add the update (optional)") and in the
-  settings, Manage, Game folder. An update found beside the game's folder is offered there with "Use this update", never used
-  without a press. Any change checks the folders again, then the game asks for INSTALL: `RecordInstalledGame` keeps one
-  record per built executable, so the other version's build is never started by mistake. Dropping the update's folder on the
+  settings, Manage, Game file. An update found beside the game's is offered there with "Use this update", never used
+  without a press. Any change checks the files again, then the game asks for INSTALL: `RecordInstalledGame` keeps one
+  record per built executable, so the other version's build is never started by mistake. Dropping the update on the
   page of a game already checked adds it.
 - **Saves.** The game without the update shows the update's saves as damaged, so each version has its own folder,
   `<saves>/v1` and `<saves>/v97`; the update's first start copies the first one. The settings say so before the update is added
@@ -395,7 +397,7 @@ a **plan** that only measures, then the run), the window is `ui/uninstall_page.c
 | Arkeyan Launcher | the `.app` (macOS), the `.exe` (Windows), the AppImage (Linux), and the `.old` an update left beside it |
 | **Only with the box "Also delete my saves and my figures"** | the saves (`saves/`, `saves-backup/`, `portal.txt`), the games' `figures/` and `textures/`, and the collection: the figures (`.sky`, `.bin`, `.dmp`), `.lock`, `collection.json`, `last_edit`, `backups/` and `trash/` |
 
-**What is never removed**: the disc images (a path `[<game>] iso=` remembers, and any `.iso` / `.xiso` / `.rvz` / `.xapk` file, wherever it is, even in a game's folder:
+**What is never removed**: the disc images (a path `[<game>] iso=` remembers, and any `.iso` / `.xiso` / `.rvz` / `.wua` / `.xapk` file, wherever it is, even in a game's folder:
 the folder stays around it and the result says so); a game the player moved out of its folder (the settings' `[install.*] runtime=` is outside the games'
 folders: said, not touched); other files in the data folder or in the figure folder (said as "Other files in the figures folder stay"); the
 older-layout folders of before 0.3.1, which the first start moved (`datadir::MigrateOnce`); the data folder itself unless it is empty at the end;

@@ -361,7 +361,8 @@ Saves live in the game's folder, `saves/device/`. Both read figures, from a real
 `[superchargers] edition=` is the edition the launcher's one SuperChargers entry opens, `superchargers` or
 `superchargers_wiiu`; absent, the one with an `iso=`, else the Xbox 360 one. The games do not read it.
 
-`[superchargers_wiiu] iso=` is the game's decrypted folder and `update=` its update's, absent without one. The game starts
+`[superchargers_wiiu] iso=` is the game's `.wua` or decrypted folder and `update=` its update's, absent without one or when the
+game's `.wua` holds it. The game starts
 without arguments and reads them, and the same video, audio, language and `[<game>.input]` keys as an Xbox 360 game, from the
 file passed as `ARKEYAN_SETTINGS`. There is no FSR 3, frame generation, Extras or Online tab for it. See
 [install.md](install.md#superchargers-wii-u).

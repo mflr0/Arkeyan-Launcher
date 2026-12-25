@@ -103,7 +103,7 @@ DataResult DeleteGameData(const GameFolders& folders);
 // copied game data, the art cache and any disc image (or a folder holding one) stay, so installing again brings the player
 // back to where they were. Also forgets what the settings file knows of the build ([install.<sha>]).
 DataResult UninstallGame(const GameFolders& folders, LauncherConfig& config);
-// A disc image: any .iso, .xiso, .rvz or .xapk, or one of `images` (the settings' iso= paths). No uninstall deletes one.
+// A disc image: any .iso, .xiso, .rvz, .wua or .xapk, or one of `images` (the settings' iso= paths). No uninstall deletes one.
 bool IsDiscImage(const std::filesystem::path& path, const std::vector<std::filesystem::path>& images);
 
 bool GameIsRunning(const GameFolders& folders);

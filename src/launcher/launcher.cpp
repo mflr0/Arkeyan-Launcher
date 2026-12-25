@@ -10,6 +10,7 @@
 #include "shared/art/alchemy_archive.h"
 #include "shared/collection/game_data.h"
 #include "shared/disc/wiiu_title.h"
+#include "shared/disc/wua.h"
 #include "shared/vfs.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -254,30 +255,28 @@ namespace
         using enum GameSourceStatus;
         const std::filesystem::path base = datadir::FromText(path);
         std::error_code error;
-        if (!update.empty() && !std::filesystem::is_directory(datadir::FromText(update), error))
-            return { NotFound, Tr("The update's folder isn't there. Choose it again, or remove the update.") };
+        if (!update.empty() && !std::filesystem::exists(datadir::FromText(update), error))
+            return { NotFound, Tr("The update isn't there. Choose it again, or remove the update.") };
         disc::WiiUTitle title;
         switch (title.Open(base, datadir::FromText(update)))
         {
         case disc::WiiUProblem::None: break;
-        case disc::WiiUProblem::Damaged:
-            return { Damaged, Tr("The game's folder is incomplete. Copy or download it again.") };
+        case disc::WiiUProblem::Damaged: return { Damaged, Tr("This file is incomplete. Copy or download it again.") };
         case disc::WiiUProblem::UpdateAlone:
-            return { NotXboxDisc,
-                Tr("This is the update alone. Choose the base game's folder first, then add the update.") };
+            return { NotXboxDisc, Tr("This is the update alone. Choose the base game first, then add the update.") };
         case disc::WiiUProblem::NotAnUpdate:
         case disc::WiiUProblem::OtherUpdate:
             return { WrongVersion, Tr("The update chosen is not this game's, or is for another region.") };
         case disc::WiiUProblem::NotAFolder:
         case disc::WiiUProblem::NotAGame:
             return { NotXboxDisc,
-                Tr("Choose the game's decrypted folder: the one that holds code, content and meta.") };
+                Tr("Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.") };
         }
         if (fmt::format("{:016X}", title.TitleId()) != game.discId)
         {
             const GameInfo* other = WiiUGameOfFolder(path);
             return { WrongGame,
-                Tf("This folder is {}, not {}.",
+                Tf("This file is {}, not {}.",
                     other != nullptr ? std::string(other->name)
                                      : Tf("another game (title ID {:08X})", uint32_t(title.TitleId())),
                     game.name),
@@ -285,10 +284,10 @@ namespace
         }
         report(0.30f, Tr("Checking the file"));
         const char* rpx = game.wiiu.front().rpx;
-        std::ifstream file(title.Resolve(rpx), std::ios::binary);
-        const std::vector<uint8_t> bytes(std::istreambuf_iterator<char>(file), {});
-        if (bytes.empty())
-            return { Damaged, Tr("The game's folder is incomplete. Copy or download it again.") };
+        std::string executable;
+        if (!title.Read(rpx, executable) || executable.empty())
+            return { Damaged, Tr("This file is incomplete. Copy or download it again.") };
+        const std::vector<uint8_t> bytes(executable.begin(), executable.end());
         report(0.80f, Tr("Comparing with the supported releases"));
         const std::string sha256 = Sha256Hex(bytes);
         const auto release = std::find_if(
@@ -334,15 +333,15 @@ GameSourceCheck CheckGameSource(
     report(0.03f, phone || wiiu ? Tr("Checking the file") : Tr("Looking for the disc image"));
     SDL_PathInfo info;
     if (!SDL_GetPathInfo(path.c_str(), &info))
-        return { NotFound,
-            SourceText(game, N_("The disc image isn't there. Choose it again."),
-                N_("The file isn't there. Choose it again."), N_("The game's folder isn't there. Choose it again.")) };
+        return { NotFound, SourceText(game, N_("The disc image isn't there. Choose it again."),
+                               N_("The file isn't there. Choose it again.")) };
     if (wiiu && (info.type == SDL_PATHTYPE_DIRECTORY || !disc::WiiUTitleFolder(datadir::FromText(path)).empty()))
         return CheckWiiU(path, update, game, report);
     // A folder is only the copy of the game data (shared/collection/game_data.h); the disc reader reads it like an image.
     const bool copy = info.type == SDL_PATHTYPE_DIRECTORY;
-    if (const GameInfo* other = copy ? WiiUGameOfFolder(path) : nullptr)
-        return { WrongGame, Tf("This folder is {}, not {}.", other->name, game.name), {}, other->id };
+    if (const GameInfo* other =
+            copy || disc::WuaArchive::IsWua(datadir::FromText(path)) ? WiiUGameOfFolder(path) : nullptr)
+        return { WrongGame, Tf("This file is {}, not {}.", other->name, game.name), {}, other->id };
     if (copy && (game.platform != GamePlatform::Xbox360 ||
                     !std::filesystem::exists(datadir::FromText(path) / gamedata::ManifestName)))
         return { Folder, phone                                ? Tr("Choose the game's .xapk or .apk.")
@@ -392,7 +391,7 @@ GameSourceCheck CheckGameSource(
     DiscFileSystem disc;
     if (!disc.Open(path.c_str()))
         return { NotXboxDisc,
-            wiiu    ? Tr("Choose the game's decrypted folder: the one that holds code, content and meta.")
+            wiiu    ? Tr("Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.")
             : phone ? Tr("Choose the game's .xapk or .apk.")
             : game.platform == GamePlatform::Wii ? Tr("Choose a Wii disc image (.rvz).")
                                                  : Tr("Not an Xbox 360 disc image, or the file is incomplete.") };
@@ -536,7 +535,7 @@ std::vector<FoundDisc> FindDiscs(const std::string& folder)
     std::error_code error;
     for (const auto& entry : std::filesystem::directory_iterator(datadir::FromText(folder), error))
     {
-        if (!entry.is_symlink(error) && entry.is_directory(error))
+        if (!entry.is_symlink(error) && (entry.is_directory(error) || disc::WuaArchive::IsWua(entry.path())))
         {
             bool update = false;
             const std::string path = datadir::Text(entry.path());

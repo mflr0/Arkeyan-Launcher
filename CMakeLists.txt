@@ -154,7 +154,7 @@ add_library(imgui STATIC ${IMGUI_ROOT}/imgui.cpp ${IMGUI_ROOT}/imgui_draw.cpp ${
 target_include_directories(imgui PUBLIC ${IMGUI_ROOT} ${IMGUI_ROOT}/backends)
 target_link_libraries(imgui PUBLIC SDL3::SDL3-static)
 
-# zstd unpacks the groups of a Wii disc's RVZ image (src/shared/disc/rvz.cpp).
+# zstd unpacks the groups of a Wii disc's RVZ image (src/shared/disc/rvz.cpp) and a Wii U game's .wua (wua.cpp).
 set(ZSTD_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
 set(ZSTD_BUILD_SHARED OFF CACHE BOOL "" FORCE)
 set(ZSTD_BUILD_TESTS OFF CACHE BOOL "" FORCE)
@@ -247,6 +247,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/shared/disc/sha1.cpp
     src/shared/disc/wii_disc.cpp
     src/shared/disc/wiiu_title.cpp
+    src/shared/disc/wua.cpp
     src/shared/wiiu/surface/layout.cpp
     src/shared/wiiu/surface/tiling.cpp
     src/shared/stb_impl.cpp

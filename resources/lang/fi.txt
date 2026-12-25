@@ -1705,17 +1705,8 @@ Wrong file	Väärä tiedosto
 Your own copy, as an .xapk	Oma kopiosi .xapk-muodossa
 Version {}	Versio {}
 Version {} with update {}	Versio {} ja päivitys {}
-The update's folder isn't there. Choose it again, or remove the update.	Päivityksen kansiota ei löydy. Valitse se uudelleen tai poista päivitys.
-The game's folder is incomplete. Copy or download it again.	Pelin kansio on puutteellinen. Kopioi tai lataa se uudelleen.
-This is the update alone. Choose the base game's folder first, then add the update.	Tämä on pelkkä päivitys. Valitse ensin peruspelin kansio ja lisää sitten päivitys.
 The update chosen is not this game's, or is for another region.	Valittu päivitys ei kuulu tähän peliin tai on eri alueelle.
-Choose the game's decrypted folder: the one that holds code, content and meta.	Valitse pelin purettu kansio: se, jossa ovat code, content ja meta.
-This folder is {}, not {}.	Tämä kansio on {}, ei {}.
 This version of the game isn't supported yet (version {}).	Tätä pelin versiota ei vielä tueta (versio {}).
-The game's folder isn't there. Choose it again.	Pelin kansiota ei löydy. Valitse se uudelleen.
-Choose your folder	Valitse kansiosi
-Your own copy, decrypted	Oma kopiosi, salaus purettuna
-The folder stays where it is.	Kansio pysyy paikallaan.
 Update (optional)	Päivitys (valinnainen)
 None. The game plays without it.	Ei mitään. Peli toimii ilman sitä.
 Found beside the game: {}	Löytyi pelin vierestä: {}
@@ -1724,25 +1715,23 @@ Add the update...	Lisää päivitys...
 Change the update	Vaihda päivitys
 Remove the update	Poista päivitys
 Install the game	Asenna peli
-Game folder	Pelikansio
-Choose the game's folder first	Valitse ensin pelin kansio
-Choose folder	Valitse kansio
 Choose your {} folder	Valitse pelin {} kansio
-The game's folder or its update's isn't there. Choose it again.	Pelin tai sen päivityksen kansiota ei löydy. Valitse se uudelleen.
-Choose the update's decrypted folder: the one that holds code, content and meta.	Valitse päivityksen purettu kansio: se, jossa ovat code, content ja meta.
-Choose the update's folder	Valitse päivityksen kansio
-Needs your folder	Tarvitsee kansiosi
-Folder not found	Kansiota ei löytynyt
-Wrong folder	Väärä kansio
-Not a game folder	Ei pelikansio
-Which edition do you have?	Mikä versio sinulla on?
-Wii U game folder	Wii U -pelin kansio
-Your own copy, an .iso or a Wii U folder	Oma kopiosi, .iso tai Wii U -kansio
-Or drop your .iso or your Wii U game's folder on this window. It stays on this device.	Tai pudota .iso-tiedostosi tai Wii U -pelisi kansio tähän ikkunaan. Se pysyy tällä laitteella.
+Wii U archive (.wua)	Wii U -arkisto (.wua)
+Wii U decrypted folder	Purettu Wii U -kansio
+Choose your copy	Valitse kopiosi
+Choose the update	Valitse päivitys
+Included in the game's .wua.	Sisältyy pelin .wua-tiedostoon.
+Your own copy: WUA or decrypted folder	Oma kopiosi: WUA tai purettu kansio
+Your own copy: ISO, WUA or decrypted folder	Oma kopiosi: ISO, WUA tai purettu kansio
+Or drop your .wua or the game's folder on this window. It stays on this device.	Tai pudota .wua-tiedostosi tai pelin kansio tähän ikkunaan. Se pysyy tällä laitteella.
+Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Tai pudota .iso- tai .wua-tiedostosi tai Wii U -pelisi kansio tähän ikkunaan. Se pysyy tällä laitteella.
+The update isn't there. Choose it again, or remove the update.	Päivitystä ei löydy. Valitse se uudelleen tai poista päivitys.
+This is the update alone. Choose the base game first, then add the update.	Tämä on pelkkä päivitys. Valitse ensin peruspeli ja lisää sitten päivitys.
+The game or its update isn't there. Choose it again.	Peliä tai sen päivitystä ei löydy. Valitse se uudelleen.
+Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Valitse pelin .wua tai sen purettu kansio: se, jossa ovat code, content ja meta.
+Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Valitse päivityksen .wua tai sen purettu kansio: se, jossa ovat code, content ja meta.
 Edition	Versio
 Add the update (optional)	Lisää päivitys (valinnainen)
-Or drop the game's folder on this window. It stays on this device.	Tai pudota pelin kansio tähän ikkunaan. Se pysyy tällä laitteella.
-Change folder...	Vaihda kansio...
 Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Lisäämisen jälkeen peli on asennettava uudelleen. Ensimmäisellä kerralla päivitys aloittaa tallennustesi kopiosta; sen jälkeen sillä on omansa.
 Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Poistamisen jälkeen peli on asennettava uudelleen, ja se palaa ilman päivitystä tehtyihin tallennuksiin. Päivityksen kanssa tehdyt säilyvät ja palaavat, jos lisäät sen uudelleen.
 Update removed. The game goes back to the saves made without it; those made with it are kept.	Päivitys poistettu. Peli palaa ilman sitä tehtyihin tallennuksiin; sen kanssa tehdyt säilyvät.

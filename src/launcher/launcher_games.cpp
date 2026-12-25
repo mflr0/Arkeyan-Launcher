@@ -133,11 +133,9 @@ const GameInfo* FindGame(std::string_view id)
     return nullptr;
 }
 
-const char* SourceText(const GameInfo& game, const char* disc, const char* file, const char* folder)
+const char* SourceText(const GameInfo& game, const char* disc, const char* file)
 {
-    if (game.platform == GamePlatform::WiiU)
-        return Tr(folder != nullptr ? folder : file);
-    return Tr(game.platform == GamePlatform::Android ? file : disc);
+    return Tr(game.platform == GamePlatform::Android || game.platform == GamePlatform::WiiU ? file : disc);
 }
 
 const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& config)

@@ -647,8 +647,7 @@ namespace launcher_ui
                     Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
             ui::Text(ui::TextStyle::Caption,
-                SourceText(m_s->game, N_("The file stays where it is."), N_("The file stays where it is."),
-                    N_("The folder stays where it is.")),
+                SourceText(m_s->game, N_("The file stays where it is."), N_("The file stays where it is.")),
                 ui::color::Dim);
             DrawCheckAgain();
             DrawGameUpdate();
@@ -665,6 +664,11 @@ namespace launcher_ui
             return;
         const std::string update = UpdateFolder(), beside = m_s->check.updateBeside;
         ui::SectionHeader(Tr("Update (optional)"));
+        if (UpdateInside())
+        {
+            ui::Text(ui::TextStyle::Body, Tr("Included in the game's .wua."));
+            return;
+        }
         if (update.empty())
             ui::Text(ui::TextStyle::Body, beside.empty()
                                               ? Tr("None. The game plays without it.")
@@ -1273,8 +1277,8 @@ namespace launcher_ui
                 disc.actionOptions.disabled =
                     Installing() || m_s->disc == DiscState::Verifying || m_s->copyJob.Running();
             }
-            disclosure("##disc", SourceText(m_s->game, N_("Disc"), N_("Game file"), N_("Game folder")),
-                GameSection::Disc, disc, [&] { DrawGameDisc(); });
+            disclosure("##disc", SourceText(m_s->game, N_("Disc"), N_("Game file")), GameSection::Disc, disc,
+                [&] { DrawGameDisc(); });
             if (change)
                 Browse();
         }
@@ -1295,11 +1299,10 @@ namespace launcher_ui
 #if !defined(__ANDROID__)
             const bool disc = m_s->disc == DiscState::Ready;
             // RecompLauncher makes the shortcuts for the games it installs.
-            ui::SettingRow(Tr("Desktop shortcut"),
-                ManagedByRecompLauncher() ? Tr("RecompLauncher makes the shortcuts.")
-                : disc ? nullptr
-                       : SourceText(m_s->game, N_("Choose the disc image first."), N_("Choose the game's file first."),
-                             N_("Choose the game's folder first")));
+            ui::SettingRow(Tr("Desktop shortcut"), ManagedByRecompLauncher() ? Tr("RecompLauncher makes the shortcuts.")
+                                                   : disc ? nullptr
+                                                          : SourceText(m_s->game, N_("Choose the disc image first."),
+                                                                N_("Choose the game's file first.")));
             ui::ButtonOptions shortcut;
             shortcut.disabled = !disc || ManagedByRecompLauncher();
             if (ui::Button(Tr("Create"), shortcut))

@@ -1734,17 +1734,8 @@ Wrong file	Mauvais fichier
 Your own copy, as an .xapk	Votre propre copie, en .xapk
 Version {}	Version {}
 Version {} with update {}	Version {} avec la mise à jour {}
-The update's folder isn't there. Choose it again, or remove the update.	Le dossier de la mise à jour est introuvable. Choisissez-le à nouveau, ou retirez la mise à jour.
-The game's folder is incomplete. Copy or download it again.	Le dossier du jeu est incomplet. Copiez-le ou téléchargez-le à nouveau.
-This is the update alone. Choose the base game's folder first, then add the update.	Ceci est la mise à jour seule. Choisissez d'abord le dossier du jeu de base, puis ajoutez la mise à jour.
 The update chosen is not this game's, or is for another region.	La mise à jour choisie n'est pas celle de ce jeu, ou vient d'une autre région.
-Choose the game's decrypted folder: the one that holds code, content and meta.	Choisissez le dossier déchiffré du jeu : celui qui contient code, content et meta.
-This folder is {}, not {}.	Ce dossier est {}, pas {}.
 This version of the game isn't supported yet (version {}).	Cette version du jeu n'est pas encore prise en charge (version {}).
-The game's folder isn't there. Choose it again.	Le dossier du jeu est introuvable. Choisissez-le à nouveau.
-Choose your folder	Choisissez votre dossier
-Your own copy, decrypted	Votre exemplaire, déchiffré
-The folder stays where it is.	Le dossier reste en place.
 Update (optional)	Mise à jour (facultative)
 None. The game plays without it.	Aucune. Le jeu fonctionne sans elle.
 Found beside the game: {}	Trouvée à côté du jeu : {}
@@ -1753,25 +1744,23 @@ Add the update...	Ajouter la mise à jour...
 Change the update	Changer la mise à jour
 Remove the update	Retirer la mise à jour
 Install the game	Installer le jeu
-Game folder	Dossier du jeu
-Choose the game's folder first	Choisissez d'abord le dossier du jeu
-Choose folder	Choisir le dossier
 Choose your {} folder	Choisissez le dossier de {}
-The game's folder or its update's isn't there. Choose it again.	Le dossier du jeu ou celui de sa mise à jour est introuvable. Choisissez-le à nouveau.
-Choose the update's decrypted folder: the one that holds code, content and meta.	Choisissez le dossier déchiffré de la mise à jour : celui qui contient code, content et meta.
-Choose the update's folder	Choisissez le dossier de la mise à jour
-Needs your folder	Dossier requis
-Folder not found	Dossier introuvable
-Wrong folder	Mauvais dossier
-Not a game folder	Pas un dossier de jeu
-Which edition do you have?	Quelle édition avez-vous ?
-Wii U game folder	Dossier du jeu Wii U
-Your own copy, an .iso or a Wii U folder	Votre propre copie, un .iso ou un dossier Wii U
-Or drop your .iso or your Wii U game's folder on this window. It stays on this device.	Ou déposez votre .iso ou le dossier de votre jeu Wii U sur cette fenêtre. Il reste sur cet appareil.
+Wii U archive (.wua)	Archive Wii U (.wua)
+Wii U decrypted folder	Dossier Wii U déchiffré
+Choose your copy	Choisissez votre copie
+Choose the update	Choisissez la mise à jour
+Included in the game's .wua.	Incluse dans le .wua du jeu.
+Your own copy: WUA or decrypted folder	Votre propre copie : WUA ou dossier déchiffré
+Your own copy: ISO, WUA or decrypted folder	Votre propre copie : ISO, WUA ou dossier déchiffré
+Or drop your .wua or the game's folder on this window. It stays on this device.	Ou déposez votre .wua ou le dossier du jeu sur cette fenêtre. Il reste sur cet appareil.
+Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Ou déposez votre .iso, votre .wua ou le dossier de votre jeu Wii U sur cette fenêtre. Il reste sur cet appareil.
+The update isn't there. Choose it again, or remove the update.	La mise à jour est introuvable. Choisissez-la à nouveau, ou retirez-la.
+This is the update alone. Choose the base game first, then add the update.	Ceci est la mise à jour seule. Choisissez d'abord le jeu de base, puis ajoutez la mise à jour.
+The game or its update isn't there. Choose it again.	Le jeu ou sa mise à jour est introuvable. Choisissez-le à nouveau.
+Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Choisissez le .wua du jeu, ou son dossier déchiffré : celui qui contient code, content et meta.
+Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Choisissez le .wua de la mise à jour, ou son dossier déchiffré : celui qui contient code, content et meta.
 Edition	Édition
 Add the update (optional)	Ajouter la mise à jour (facultatif)
-Or drop the game's folder on this window. It stays on this device.	Ou déposez le dossier du jeu sur cette fenêtre. Il reste sur cet appareil.
-Change folder...	Changer de dossier...
 Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	L'ajouter demande de réinstaller le jeu. La première fois, la mise à jour part d'une copie de vos sauvegardes ; ensuite, elle garde les siennes.
 Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	La retirer demande de réinstaller le jeu, qui reprend alors les sauvegardes faites sans la mise à jour. Celles faites avec elle sont conservées et reviennent si vous l'ajoutez à nouveau.
 Update removed. The game goes back to the saves made without it; those made with it are kept.	Mise à jour retirée. Le jeu reprend les sauvegardes faites sans elle ; celles faites avec elle sont conservées.

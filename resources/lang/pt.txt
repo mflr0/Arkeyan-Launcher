@@ -1704,17 +1704,8 @@ Wrong file	Ficheiro errado
 Your own copy, as an .xapk	A tua própria cópia, em .xapk
 Version {}	Versão {}
 Version {} with update {}	Versão {} com a atualização {}
-The update's folder isn't there. Choose it again, or remove the update.	A pasta da atualização não está lá. Escolha-a de novo ou remova a atualização.
-The game's folder is incomplete. Copy or download it again.	A pasta do jogo está incompleta. Copie-a ou descarregue-a de novo.
-This is the update alone. Choose the base game's folder first, then add the update.	Isto é só a atualização. Escolha primeiro a pasta do jogo base e depois adicione a atualização.
 The update chosen is not this game's, or is for another region.	A atualização escolhida não é deste jogo ou é de outra região.
-Choose the game's decrypted folder: the one that holds code, content and meta.	Escolha a pasta desencriptada do jogo: a que contém code, content e meta.
-This folder is {}, not {}.	Esta pasta é {}, não {}.
 This version of the game isn't supported yet (version {}).	Esta versão do jogo ainda não é suportada (versão {}).
-The game's folder isn't there. Choose it again.	A pasta do jogo não está lá. Escolha-a de novo.
-Choose your folder	Escolha a sua pasta
-Your own copy, decrypted	A sua própria cópia, desencriptada
-The folder stays where it is.	A pasta fica onde está.
 Update (optional)	Atualização (opcional)
 None. The game plays without it.	Nenhuma. O jogo funciona sem ela.
 Found beside the game: {}	Encontrada junto do jogo: {}
@@ -1723,25 +1714,23 @@ Add the update...	Adicionar a atualização...
 Change the update	Mudar a atualização
 Remove the update	Remover a atualização
 Install the game	Instalar o jogo
-Game folder	Pasta do jogo
-Choose the game's folder first	Escolha primeiro a pasta do jogo
-Choose folder	Escolher pasta
 Choose your {} folder	Escolha a sua pasta de {}
-The game's folder or its update's isn't there. Choose it again.	A pasta do jogo ou a da sua atualização não está lá. Escolha-a de novo.
-Choose the update's decrypted folder: the one that holds code, content and meta.	Escolha a pasta desencriptada da atualização: a que contém code, content e meta.
-Choose the update's folder	Escolha a pasta da atualização
-Needs your folder	Precisa da sua pasta
-Folder not found	Pasta não encontrada
-Wrong folder	Pasta errada
-Not a game folder	Não é uma pasta de jogo
-Which edition do you have?	Que edição tens?
-Wii U game folder	Pasta do jogo da Wii U
-Your own copy, an .iso or a Wii U folder	A tua cópia, um .iso ou uma pasta da Wii U
-Or drop your .iso or your Wii U game's folder on this window. It stays on this device.	Ou larga o teu .iso ou a pasta do teu jogo da Wii U nesta janela. Fica neste dispositivo.
+Wii U archive (.wua)	Arquivo da Wii U (.wua)
+Wii U decrypted folder	Pasta desencriptada da Wii U
+Choose your copy	Escolhe a tua cópia
+Choose the update	Escolhe a atualização
+Included in the game's .wua.	Incluída no .wua do jogo.
+Your own copy: WUA or decrypted folder	A tua cópia: WUA ou pasta desencriptada
+Your own copy: ISO, WUA or decrypted folder	A tua cópia: ISO, WUA ou pasta desencriptada
+Or drop your .wua or the game's folder on this window. It stays on this device.	Ou larga o teu .wua ou a pasta do jogo nesta janela. Fica neste dispositivo.
+Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Ou larga o teu .iso, o teu .wua ou a pasta do teu jogo da Wii U nesta janela. Fica neste dispositivo.
+The update isn't there. Choose it again, or remove the update.	A atualização não está lá. Escolhe-a de novo ou remove-a.
+This is the update alone. Choose the base game first, then add the update.	Isto é só a atualização. Escolhe primeiro o jogo base e depois adiciona a atualização.
+The game or its update isn't there. Choose it again.	O jogo ou a sua atualização não está lá. Escolhe-o de novo.
+Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Escolhe o .wua do jogo ou a sua pasta desencriptada: a que contém code, content e meta.
+Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Escolhe o .wua da atualização ou a sua pasta desencriptada: a que contém code, content e meta.
 Edition	Edição
 Add the update (optional)	Adicionar a atualização (opcional)
-Or drop the game's folder on this window. It stays on this device.	Ou largue a pasta do jogo nesta janela. Fica neste dispositivo.
-Change folder...	Mudar pasta...
 Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Ao adicioná-la, é preciso instalar o jogo de novo. Da primeira vez, a atualização começa com uma cópia dos seus jogos guardados; depois mantém os seus.
 Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Ao removê-la, é preciso instalar o jogo de novo, que volta aos jogos guardados feitos sem a atualização. Os feitos com ela são mantidos e voltam se a adicionar outra vez.
 Update removed. The game goes back to the saves made without it; those made with it are kept.	Atualização removida. O jogo volta aos jogos guardados feitos sem ela; os feitos com ela são mantidos.

@@ -206,7 +206,7 @@ namespace launcher_ui
             { "56-room-picker-host", BackTo::Closes, false },
             { "57-room-picker-guest", BackTo::Closes, false },
             { "58-room-leave", BackTo::Closes, false },
-            { "59-edition-ask", BackTo::Closes, false },
+            { "59-source-ask", BackTo::Closes, false },
         };
         ImGuiContext& g = *ImGui::GetCurrentContext();
         ImGuiIO& io = ImGui::GetIO();
@@ -332,7 +332,7 @@ namespace launcher_ui
             w.hover = 0;
             m_drawn.erase("figure-hover");
             m_integrityOpen = false;
-            m_editionAsk = false;
+            m_sourceAsk = SourceAsk::None;
             m_findings.clear();
             m_profileEditor.open = false;
             m_profilesOpen = false;
@@ -459,7 +459,7 @@ namespace launcher_ui
             {
                 game("superchargers");
                 GoTo(Page::Play);
-                m_editionAsk = true;
+                m_sourceAsk = SourceAsk::Game;
             }
             else if (name.starts_with("51-") || name.starts_with("52-") || name.starts_with("53-") ||
                      name.starts_with("54-") || name.starts_with("55-") || name.starts_with("56-") ||
