@@ -30,6 +30,11 @@ changes): code runs only from an installed APK's native library folder. So:
      `kit.txt`;
    - `ARKEYAN_LAUNCHER_KIT`: the unpacked kit (a chosen kit: never replaced).
 
+## The phone's layout
+A phone's screen gets the compact layout: no sidebar, Home a grid of the games with Settings and Collection under it, a
+Back bar on the other pages (`docs/launcher_ui.md`, "Compact layout (a phone)"). The app stays in landscape
+(`sensorLandscape`): the other pages are laid out for a wide window.
+
 ## The disc image
 There is no drag and drop: **Choose a disc** opens Android's file picker, with every file offered (it filters by MIME
 type, and has none for disc images). It answers with a document URI; `androidapp::PathFromDocumentUri` turns those of
