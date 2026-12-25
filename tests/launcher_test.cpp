@@ -692,6 +692,24 @@ namespace
             std::ofstream(index, std::ios::trunc) << before;
         }
 
+        // The Custom sort (collection.json "order"): a card moved before another goes there, the others keep their places.
+        {
+            auto customOrder = [] {
+                std::vector<collection::Figure> list = collection::List();
+                std::vector<std::string> files;
+                for (const collection::Section& section : collection::Shelf(list, collection::Sort::Custom, "ssa"))
+                    for (size_t i : section.items)
+                        files.push_back(list[i].file);
+                return files;
+            };
+            std::vector<std::string> order = customOrder();
+            EXPECT(order.size() >= 2 && collection::MoveBefore(order.back(), order.front(), "ssa"));
+            const std::vector<std::string> moved = customOrder();
+            std::rotate(order.begin(), order.end() - 1, order.end());
+            EXPECT(moved == order);
+            EXPECT(collection::MoveBefore(moved.front(), "", "ssa") && customOrder().back() == moved.front());
+        }
+
         // Locks: the game's JSON. Another live process holds the figure: nothing writes it. A dead one does not.
         std::string spyro = collection::PathOf("016 Spyro.sky");
         collection::Figure spyroFigure;
@@ -1115,7 +1133,8 @@ namespace
                     }
                     EXPECT(items.size() == 6 && std::set<size_t>(items.begin(), items.end()).size() == 6);
                     EXPECT(shown[0].LastUsedIn("trapteam") == "2026-10-28" && shown[0].LastUsedIn("").empty());
-                    if (filter.sort == collection::Sort::Recent)
+                    if (filter.sort == collection::Sort::Recent ||
+                        filter.sort == collection::Sort::Custom) // no place yet
                         EXPECT(items[0] == 5 && items[1] == 1 && items[2] == 0);
                     if (filter.sort == collection::Sort::Name)
                     {

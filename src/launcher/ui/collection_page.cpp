@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstring>
 #include <ctime>
+#include <utility>
 #include <fmt/format.h>
 #include <imgui_internal.h> // the nav id of the search field
 
@@ -189,6 +190,7 @@ namespace launcher_ui
         case collection::Sort::Element: return Tr("Element");
         case collection::Sort::Game: return Tr("Game");
         case collection::Sort::Favorites: return Tr("Favorites");
+        case collection::Sort::Custom: return Tr("Custom");
         default: return {};
         }
     }
@@ -739,8 +741,15 @@ namespace launcher_ui
             return;
         m_filter.sort = sort;
         m_shelfTop = true;
+        m_moving.clear();
         if (!collection::SetSort("launcher", collection::SortId(sort)))
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+    }
+
+    void CollectionPage::MoveCard(const std::string& path, const std::string& before)
+    {
+        m_moveCard = path;
+        m_moveBefore = before;
     }
 
     void CollectionPage::Reload()
@@ -1340,6 +1349,10 @@ namespace launcher_ui
         {
             if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SKYSEAT"))
                 TakeOff(*static_cast<const size_t*>(payload->Data));
+            // Custom sort: a card dropped off the cards (the shelf's empty end) goes last.
+            if (m_filter.sort == collection::Sort::Custom && !m_selecting)
+                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SKYFIG"))
+                    MoveCard(static_cast<const char*>(payload->Data), {});
             ImGui::EndDragDropTarget();
         }
         if (m_selecting)
@@ -2520,10 +2533,11 @@ namespace launcher_ui
         ImGui::PushID(figure.path.c_str());
         ImGui::SetNextItemAllowOverlap(); // the star over its corner takes its own clicks
         const bool pressed = ui::Hit("##figure", ImVec2(width, height));
-        if (m_focusCard)
+        if (m_focusCard || m_focusPath == figure.path)
         {
             ui::FocusLastItem(true);
             m_focusCard = false;
+            m_focusPath.clear();
         }
         const ui::State state = ui::ItemState();
         const bool hovered = state.hovered, focused = ImGui::IsItemFocused();
@@ -2539,6 +2553,16 @@ namespace launcher_ui
             ImGui::SetDragDropPayload("SKYFIG", figure.path.c_str(), figure.path.size() + 1);
             DrawDragged(figure);
             ImGui::EndDragDropSource();
+        }
+        // Custom sort: a card dropped on this one goes just before it; the gaps count too, so a near miss is not "last".
+        if (m_filter.sort == collection::Sort::Custom && !m_selecting &&
+            ImGui::BeginDragDropTargetCustom(ImRect(ImVec2(at.x - ShelfGap / 2, at.y - ShelfGap / 2),
+                                                 ImVec2(at.x + width + ShelfGap / 2, at.y + height + ShelfGap / 2)),
+                ImGui::GetID("##before")))
+        {
+            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SKYFIG"))
+                MoveCard(static_cast<const char*>(payload->Data), figure.path);
+            ImGui::EndDragDropTarget();
         }
         // Under the pointer only, and not while the pad is moving the focus (the pointer rests on a card): the legend says what
         // the buttons do. Its text is made for that card only, not for every card on every frame.
@@ -2568,7 +2592,9 @@ namespace launcher_ui
         if (pressed)
         {
             m_selected = figure.path;
-            if (m_selecting)
+            if (!m_moving.empty())
+                MoveCard(std::exchange(m_moving, {}), figure.path);
+            else if (m_selecting)
                 Pick(PickKey(figure), ImGui::GetIO().KeyShift);
             else if (m_choosing < 0 && ImGui::GetIO().KeyCtrl) // Cmd on a Mac (ImGui swaps them)
                 StartSelecting(PickKey(figure));
@@ -2590,9 +2616,9 @@ namespace launcher_ui
         const bool selected = m_selected == figure.path && focused;
         ui::DrawFigureFrame(draw, at, end,
             { .raised = hovered,
-                .accent = seat >= 0 || picked,
+                .accent = seat >= 0 || picked || m_moving == figure.path,
                 .edged = selected || hovered,
-                .thick = seat >= 0 || selected || picked });
+                .thick = seat >= 0 || selected || picked || m_moving == figure.path });
         if (const collection::Card card = CardOf(figure); !DrawSwapper(draw, card, picture, art))
         {
             DrawIcon(draw, figure.toy, figure.Kind(), picture, art, false, figure.variant, HeldVillain(figure),
@@ -2606,6 +2632,11 @@ namespace launcher_ui
             if (card.Swapper())
                 DrawBottom(draw, *card.second, ImVec2(picture.x + art * 0.62f, picture.y + art * 0.62f), art * 0.38f);
         }
+        // Move: the carried card's picture on the focused card, where A puts it.
+        if (focused && !m_moving.empty() && m_moving != figure.path)
+            if (const Figure* carried = m_model.Find(m_moving))
+                DrawIcon(draw, carried->toy, carried->Kind(), picture, art * 0.45f, false, carried->variant,
+                    HeldVillain(*carried), collection::CreationPicturePath(*carried));
 
         // The name (cut with "..." when it is long: the tooltip has it whole), then its level.
         const float room = width - 2 * ui::space::XS, textY = picture.y + art + ui::space::XS;
@@ -2805,6 +2836,8 @@ namespace launcher_ui
         if (OnlineSessionRunning() || m_app.m_online.launched)
         {
             m_toggleFavourite.clear();
+            m_moveCard.clear();
+            m_moving.clear();
             return;
         }
         if (!m_toggleFavourite.empty()) // a card's star clicked while the shelf was drawn
@@ -2813,6 +2846,26 @@ namespace launcher_ui
                 collection::SetFavourite(m_toggleFavourite, !figure->favourite);
             m_toggleFavourite.clear();
             Reload();
+        }
+        if (!m_moveCard.empty()) // a card dropped or placed while the shelf was drawn
+        {
+            const Figure* card = m_model.Find(m_moveCard);
+            const Figure* before = m_model.Find(m_moveBefore);
+            if (card == nullptr ||
+                !collection::MoveBefore(card->file, before != nullptr ? before->file : std::string(), m_model.gameId))
+                Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+            m_focusPath = std::exchange(m_moveCard, {});
+            Reload();
+        }
+        // Move (the sheet's More): the arrows carry the card, A puts it before the focused card (DrawCard), B cancels.
+        if (!m_moving.empty())
+        {
+            ui::PadAction(ui::PadButton::South, Tr("Put it here"));
+            ui::PadAction(ui::PadButton::East, Tr("Cancel"));
+            if (m_overlay == Overlay::None && !ImGui::IsAnyItemActive() &&
+                (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)))
+                m_focusPath = std::exchange(m_moving, {});
+            return;
         }
         // The pad's actions, declared every frame: their hints are the legend's (false under a dialog, a menu or a field).
         // X takes the focused seat's figure off (Delete), opens Add a figure for a focused empty seat, else starts select

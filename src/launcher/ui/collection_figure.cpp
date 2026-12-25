@@ -1022,6 +1022,15 @@ namespace launcher_ui
             }
         }
         ui::MenuSeparator();
+        // Its place in the Custom sort: picked up, the arrows carry it, A puts it down (HandleShortcuts).
+        if (ui::MenuItem(Tr("Move")))
+        {
+            ChangeSort(collection::Sort::Custom);
+            m_moving = m_focusPath = f.path;
+            m_overlay = Overlay::None;
+            ImGui::ClosePopupToLevel(0, true); // the sheet goes with its menu, as with its cross
+            Toast(Tr("Choose its new place"));
+        }
         if (ui::MenuItem(Tr("Duplicate")))
         {
             std::string error;

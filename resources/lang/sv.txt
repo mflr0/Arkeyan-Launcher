@@ -1124,6 +1124,9 @@ never played in a game	aldrig spelad i ett spel
 Recent	Senaste
 Level	Nivå
 Favorites	Favoriter
+Move	Flytta
+Put it here	Lägg den här
+Choose its new place	Välj den nya platsen
 New	Ny
 Item	Föremål
 P{}	S{}
