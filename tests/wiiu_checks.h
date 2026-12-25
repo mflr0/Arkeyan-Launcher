@@ -130,5 +130,20 @@ static void WiiUChecks(const std::filesystem::path& scratch)
         EXPECT((ReadLogTail(out / "install.log").find("--update") != std::string::npos) == !with.empty());
     }
     TestUnsetEnv("FAKE_ARKEYAN_BUILDER_DELAY");
+
+    // Uninstalling takes the build, never the player's folders (even kept next to it) nor a version's saves.
+    const GameFolders folders{ root / "installed", root / "installed" / "saves", {}, {} };
+    const fs::path keptUpdate = folders.game / "my update", slot = folders.saves / "v97" / "slot";
+    title(keptUpdate, "0005000E101BFC00", "0061", "second");
+    fs::create_directories(slot.parent_path());
+    std::ofstream(slot) << "kept";
+    std::ofstream(folders.game / "game.exe") << "built";
+    LauncherConfig installed;
+    installed[known->id]["iso"] = text(base);
+    installed["install.wiiu-x"]["runtime"] = text(folders.game / "game.exe");
+    EXPECT(UninstallGame(folders, installed).ok && !fs::exists(folders.game / "game.exe"));
+    EXPECT(!installed.contains("install.wiiu-x") && savebackup::ReadFile(slot) == "kept");
+    EXPECT(fs::exists(keptUpdate / "code" / "app.xml") && fs::exists(keptUpdate / "content" / "archives"));
+    EXPECT(fs::exists(base / "code" / "app.xml") && fs::exists(base / "content" / "archives" / "global_en.pak"));
     printf("Wii U: the base, its update added and removed, a wrong one, the update alone\n");
 }
