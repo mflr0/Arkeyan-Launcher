@@ -1623,6 +1623,8 @@ Every level open	Alle baner åbne
 Every gate open	Alle porte åbne
 Only while it is on. Your save is untouched.	Kun mens det er slået til. Dit gemte spil ændres ikke.
 Your gold stays full. The gold is kept by your figures.	Dit guld forbliver fuldt. Dine figurer beholder guldet.
+Revive on the portal	Genopliv på portalen
+A Skylander out of health: take it off the portal and put it back.	En Skylander uden liv: tag den af portalen, og sæt den på igen.
 Blank crystal	Tomt krystal
 Make its creation in Advanced first	Lav først skabelsen under Avanceret
 Creation's name	Skabelsens navn

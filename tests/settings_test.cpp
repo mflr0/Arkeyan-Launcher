@@ -8,6 +8,7 @@
 #include "launcher/i18n.h"
 #include "launcher/game_run.h"
 #include "launcher/game_settings.h"
+#include "shared/cheats.h"
 #include "launcher/games_folder.h"
 #include "launcher/i18n.h"
 #include "launcher/launcher.h"
@@ -480,6 +481,10 @@ namespace
         SETTINGS_EXPECT(FourPlayersOffered("ssa"));
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!FourPlayersOffered(id));
+        // Revive on the portal where the game's hooks bring a Skylander back.
+        SETTINGS_EXPECT((CheatsOffered("ssa") & cheats::Revive) != 0 && cheats::Parse("revive") == cheats::Revive);
+        for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "" })
+            SETTINGS_EXPECT((CheatsOffered(id) & cheats::Revive) == 0);
         SETTINGS_EXPECT(HudEdgeOffered("ssa"));
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!HudEdgeOffered(id));

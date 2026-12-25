@@ -1623,6 +1623,8 @@ Every level open	Tutti i livelli aperti
 Every gate open	Tutti i cancelli aperti
 Only while it is on. Your save is untouched.	Solo finché è attivo. Il salvataggio non viene modificato.
 Your gold stays full. The gold is kept by your figures.	Il tuo oro resta al massimo. Le tue figure conservano l'oro.
+Revive on the portal	Rianima sul portale
+A Skylander out of health: take it off the portal and put it back.	Uno Skylander senza vita: toglilo dal portale e rimettilo.
 Blank crystal	Cristallo vuoto
 Make its creation in Advanced first	Crea prima la sua creazione in Avanzate
 Creation's name	Nome della creazione

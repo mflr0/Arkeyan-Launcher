@@ -1624,6 +1624,8 @@ Every level open	Alle brett åpne
 Every gate open	Alle porter åpne
 Only while it is on. Your save is untouched.	Bare mens det er på. Det lagrede spillet endres ikke.
 Your gold stays full. The gold is kept by your figures.	Gullet ditt forblir fullt. Figurene dine beholder gullet.
+Revive on the portal	Gjenoppliv på portalen
+A Skylander out of health: take it off the portal and put it back.	En Skylander uten liv: ta den av portalen og sett den på igjen.
 Blank crystal	Tom krystall
 Make its creation in Advanced first	Lag først skapelsen under Avansert
 Creation's name	Skapelsens navn

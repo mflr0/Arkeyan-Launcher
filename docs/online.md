@@ -147,7 +147,7 @@ launch may replace a session pending recovery. A game's session save marker is c
 | `ARKEYAN_NETPLAY_FPS` | Host's frame rate |
 | `ARKEYAN_LANGUAGE`, `ARKEYAN_VOICE_LANGUAGE` | Host's languages, absent when using the game defaults |
 | `ARKEYAN_NIGHTMARE_FROM_START` | Host's choice, `1` or `0` |
-| `ARKEYAN_CHEATS` | Host's cheats the game offers (`gold,invincible,levels,gates`), or `none` |
+| `ARKEYAN_CHEATS` | Host's cheats the game offers (`gold,invincible,levels,gates,revive`), or `none` |
 | `ARKEYAN_NETPLAY_DETERMINISTIC` | `1` |
 | `ARKEYAN_NETPLAY_DELIVERY` | `frame` |
 | `ARKEYAN_NETPLAY_SCHEDULE` | `cooperative` |
