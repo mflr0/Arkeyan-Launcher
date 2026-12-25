@@ -424,16 +424,22 @@ namespace launcher_ui
             ui::SettingRow(Tr("Resolution scale"), scaleHint.c_str());
             SettingSelect("##scale", video, "resolution_scale", ScaleChoices, 0);
 
-            // FSR 3 (upscaler=fsr3, else off) and its preset, shown while it is on; the game's F3 menu changes both too.
-            ui::SettingRow(
-                Tr("FSR 3"), Tf("AMD upscaling: faster, nearly as sharp ({} in game).", ui::Ctx().gameMenu).c_str());
-            bool fsr = SettingGet(m_config, video, "upscaler", "off") == "fsr3";
-            if (ui::Toggle("##upscaler", &fsr))
-                Set(video, "upscaler", fsr ? "fsr3" : "off");
-            if (fsr)
+            // The upscaler (none, FSR 1, FSR 3) and its preset, shown while one is on; the game's F3 menu changes both too.
+            ui::SettingRow(Tr("Upscaling"),
+                Tf("AMD upscaling: faster, nearly as sharp ({} in game).", ui::Ctx().gameMenu).c_str());
+            SettingSelect("##upscaler", video, "upscaler", UpscalerChoices, 0);
+            const std::string upscaler =
+                UpscalerChoices[size_t(ChoiceIndex(UpscalerChoices, SettingGet(m_config, video, "upscaler"), 0))].value;
+            if (upscaler != "off")
             {
-                ui::SettingRow(Tr("FSR 3 quality"), Tr("Native AA is the sharpest, Ultra Performance the fastest."));
-                SettingSelect("##fsrquality", video, "fsr_quality", FsrQualityChoices, 1); // Quality
+                ui::SettingRow(Tr("FSR quality"),
+                    upscaler == "fsr1" ? Tr("Quality is the sharpest, Ultra Performance the fastest.")
+                                       : Tr("Native AA is the sharpest, Ultra Performance the fastest."));
+                SettingSelect(
+                    "##fsrquality", video, "fsr_quality", FsrQualityChoicesOf(upscaler), FsrQualityDefault(upscaler));
+            }
+            if (upscaler == "fsr3")
+            {
                 // FSR 3 frame generation: needs the upscaler, so shown with it, where the game can run it. Greyed and off until
                 // it renders as it should (0.9.4): the game ignores fsr_frame_generation meanwhile, its F3 row says the same.
                 if (FrameGenerationOffered(m_s->game.id))

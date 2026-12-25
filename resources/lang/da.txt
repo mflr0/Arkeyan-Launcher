@@ -356,8 +356,8 @@ Exported {} figures to {}	{} figurer eksporteret til {}
 Exporting...	Eksporterer...
 Exporting: {} of {}	Eksporterer: {} af {}
 FPS counter	FPS-tæller
-FSR 3	FSR 3
-FSR 3 quality	FSR 3-kvalitet
+Upscaling	Opskalering
+FSR quality	FSR-kvalitet
 FXAA also softens texture detail; Gentle keeps more of it.	FXAA gør også teksturdetaljer blødere; Blid bevarer mere af dem.
 Favorite	Favorit
 Feb	feb.
@@ -701,6 +701,7 @@ Put on the portal	Læg på portalen
 Quality	Kvalitet
 Native AA	Native AA
 Native AA is the sharpest, Ultra Performance the fastest.	Native AA er skarpest, Ultra-ydeevne hurtigst.
+Quality is the sharpest, Ultra Performance the fastest.	Kvalitet er skarpest, Ultra-ydeevne hurtigst.
 Quit	Afslut
 Quit the game before restoring a backup	Afslut spillet, før du gendanner en backup
 Quit the game first.	Afslut spillet først.
