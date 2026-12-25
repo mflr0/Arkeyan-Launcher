@@ -15,6 +15,7 @@ namespace disc
         constexpr uint32_t FooterSize = 144, NodeSize = 16;
         constexpr uint32_t BlocksPerRecord = 16, RecordSize = 8 + 2 * BlocksPerRecord;
         constexpr uint64_t MaxTableSize = 64u << 20; // a real title's tables are under 1 MB
+        constexpr size_t MaxPath = 1024; // a real title's longest is under 200
         constexpr uint32_t NoName = 0x7FFFFFFF, FileBit = 0x80000000;
 
         uint64_t Be(const uint8_t* bytes, int count)
@@ -135,6 +136,8 @@ namespace disc
                 if (name == "." || name == ".." || name.find_first_of("/\\:") != std::string::npos)
                     return false;
                 path += name;
+                if (path.size() > MaxPath) // a crafted tree's would fill the memory
+                    return false;
             }
             File file{ path, 0, 0, (type & FileBit) == 0 };
             if (file.directory)

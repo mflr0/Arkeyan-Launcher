@@ -175,7 +175,10 @@ static void ConsoleFileChecks(const std::filesystem::path& scratch)
     EXPECT(NotPlayableText(wiiu("region", "00050000101BFD00", "Skylanders SuperChargers")) ==
            "This disc edition isn't supported yet. Choose another edition.");
     WriteFile(root / "damaged.wua", Data(4096, 1));
-    EXPECT(!ReadConsoleFile(datadir::Text(root / "damaged.wua"))); // the disc check says it is damaged
+    EXPECT(!ReadConsoleFile(datadir::Text(root / "damaged.wua")));
+    EXPECT(NotPlayableText(datadir::Text(root / "damaged.wua")) == "This file is damaged.");
+    fs::remove_all(root / "known" / "meta"); // a dump without its texts still is the game
+    EXPECT(NotPlayableText(datadir::Text(root / "known")).empty());
     Data wux;
     text(wux, 0, "WUX0");
     EXPECT(NotPlayableText(given("disc.wux", wux)).find(".wua") != std::string::npos);

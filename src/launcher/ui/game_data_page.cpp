@@ -37,8 +37,7 @@ namespace launcher_ui
         if (other == nullptr || m_s->disc != DiscState::Failed)
             return;
         GameSlot& target = SlotFor(*other);
-        if (target.installer.Running() || target.kitDownload.Running() || target.copyJob.Running() ||
-            target.disc == DiscState::Verifying)
+        if (Installing(target) || target.copyJob.Running() || target.disc == DiscState::Verifying)
         {
             Toast(Tf("{} is busy: try again when it is done", other->name), ui::ToastKind::Error);
             return;
@@ -52,6 +51,7 @@ namespace launcher_ui
 
         target.started = true; // its own start (below) replaces the first-visit one
         SelectGame(*other);
+        CloseOnlineForDisc();
         m_s->copy = gamedata::Inspect(GameFileOf(m_s->game.id, "gamedata"));
         if (m_s->copy.state == gamedata::State::Complete)
         {
@@ -61,6 +61,8 @@ namespace launcher_ui
         else
         {
             GiveSource(path); // remembered once it is verified
+            if (!SettingGet(m_config, m_s->game.id, "iso").empty())
+                m_homeDisc = m_s->discPath; // a bad file never takes the place of the one it had
             Toast(Tf("Recognised: {}", other->name), ui::ToastKind::Success);
         }
         GoTo(Page::Play);

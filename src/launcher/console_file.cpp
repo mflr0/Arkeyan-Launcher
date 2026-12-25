@@ -247,8 +247,10 @@ std::optional<ConsoleFile> ReadConsoleFile(const std::string& path)
 std::string NotPlayableText(const std::string& path)
 {
     const std::optional<ConsoleFile> file = ReadConsoleFile(path);
-    if (!file)
-        return {};
+    if (!file) // a cut .wua: whichever game's page got it
+        return disc::WuaArchive::IsWua(datadir::FromText(path)) ? Tr("This file is damaged.") : "";
+    if (file->platform == GamePlatform::WiiU && WiiUGameOfFolder(path) != nullptr)
+        return {}; // by its identifier: a dump may have no meta.xml
     if (file->platform == GamePlatform::WiiU && file->otherFormat)
         return Tr("Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.");
     if (file->game == nullptr)
@@ -259,7 +261,7 @@ std::string NotPlayableText(const std::string& path)
         {
             if (file->otherFormat)
                 return Tr("Choose a Wii disc image (.rvz).");
-            if (file->platform == GamePlatform::WiiU && WiiUGameOfFolder(path) == nullptr)
+            if (file->platform == GamePlatform::WiiU)
                 return Tr("This disc edition isn't supported yet. Choose another edition.");
             return {};
         }

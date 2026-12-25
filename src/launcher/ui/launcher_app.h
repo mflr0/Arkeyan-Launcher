@@ -900,10 +900,11 @@ namespace launcher_ui
         bool NeedsInstall() const;
         bool NeedsInstall(const GameSlot& slot) const;
         bool GameInstalled(std::string_view id) const; // built, or the player's own runtime; never makes a slot
-        bool Installing() const
+        bool Installing() const { return Installing(*m_s); }
+        static bool Installing(const GameSlot& slot)
         {
-            return m_s->installer.Running() || m_s->kitDownload.Running() || m_s->installAfterCheck ||
-                   m_s->kitWaiting || m_s->buildWaiting || m_s->installPast.WaitingForApk();
+            return slot.installer.Running() || slot.kitDownload.Running() || slot.installAfterCheck ||
+                   slot.kitWaiting || slot.buildWaiting || slot.installPast.WaitingForApk();
         }
         void StartInstaller();
         void StartKitDownload();
@@ -1001,7 +1002,8 @@ namespace launcher_ui
         void SetUpdateFolder(const std::string& path); // checked against the base game first; empty removes it
         void BrowseUpdate();
         void DrawGameUpdate(); // its row in the settings, under the game's folder
-        std::string m_homeDisc; // a disc given on Home, until its check says whose it is
+        // A disc given on Home or on another game's page, until its check ends: the game goes back to its own one when it fails.
+        std::string m_homeDisc;
         // "Choose your discs" (Home, before any game is installed): the folder's images, read on a worker, each given to
         // its game. During the first launch (no game ever installed) a disc given then installs without INSTALL.
         DiscScanJob m_discScan;

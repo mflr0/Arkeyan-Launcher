@@ -12,21 +12,16 @@ namespace disc
     {
         namespace fs = std::filesystem;
 
-        bool SameName(const std::string& a, std::string_view b)
+        // `b` is ASCII. In the system's own characters: a neighbour's name may be no valid text, and never converts.
+        bool SameName(const fs::path::string_type& a, std::string_view b)
         {
-            auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? char(c + 32) : c; };
+            auto lower = [](auto c) { return c >= 'A' && c <= 'Z' ? c + 32 : c + 0; };
             if (a.size() != b.size())
                 return false;
             for (size_t i = 0; i < a.size(); i++)
                 if (lower(a[i]) != lower(b[i]))
                     return false;
             return true;
-        }
-
-        std::string NameOf(const fs::path& path)
-        {
-            const std::u8string text = path.filename().u8string();
-            return { text.begin(), text.end() };
         }
 
         // `path` under `folder`, any case: a title copied to a case-sensitive disk keeps the names of its dump.
@@ -51,7 +46,7 @@ namespace disc
                 }
                 fs::path match;
                 for (fs::directory_iterator it(found, error), end; !error && it != end; it.increment(error))
-                    if (SameName(NameOf(it->path()), part))
+                    if (SameName(it->path().filename().native(), part))
                     {
                         match = it->path();
                         break;

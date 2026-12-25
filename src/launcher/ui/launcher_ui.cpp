@@ -708,8 +708,7 @@ namespace launcher_ui
     bool App::AnyInstalling() const
     {
         for (const auto& slot : m_slots)
-            if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck ||
-                slot->kitWaiting || slot->buildWaiting || slot->installPast.WaitingForApk())
+            if (Installing(*slot))
                 return true;
         return false;
     }
@@ -823,7 +822,10 @@ namespace launcher_ui
                 else if (m_s->disc == DiscState::Failed)
                 {
                     // The player never chose this game for that file: it goes back to the disc it had.
-                    Toast(Tr("That file is not a disc the launcher can use"), ui::ToastKind::Error);
+                    Toast(m_s->check.status == GameSourceStatus::WrongVersion
+                              ? m_s->check.message
+                              : Tr("That file is not a disc the launcher can use"),
+                        ui::ToastKind::Error);
                     if (SettingGet(m_config, m_s->game.id, "iso") != given)
                         StartGameDisc();
                 }
@@ -1950,7 +1952,14 @@ namespace launcher_ui
             (disc::WuaArchive::IsWua(datadir::FromText(path)) ||
                 (std::filesystem::is_directory(datadir::FromText(path), error) &&
                     !std::filesystem::exists(datadir::FromText(path) / gamedata::ManifestName, error))))
+        {
             SelectGame(*Editions(m_s->game, m_config).back());
+            if (Installing()) // from the file it has
+            {
+                Toast(Tr("Wait for the installation to finish"));
+                return;
+            }
+        }
         // The game's .wua, or its own folder whichever of its files or folders was given.
         const std::filesystem::path folder = disc::WiiUTitleFolder(datadir::FromText(path));
         const std::string source = folder.empty() ? path : datadir::Text(folder);

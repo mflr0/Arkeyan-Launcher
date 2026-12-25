@@ -1096,6 +1096,42 @@ namespace launcher_ui
         expect(g.discPath == beforePath, "Giants kept its disc");
         m_toasts.Clear();
 
+        // The same on a page: a game whose install waits keeps its disc, and one that had a disc goes back to it when the
+        // file given fails.
+        const auto keptConfig = m_config;
+        m_config["ssa"]["iso"] = "ssa-had-this.iso";
+        auto switched = [&](GameSourceStatus status) {
+            a.verify.Join();
+            SelectGame(*giants);
+            m_homeDisc.clear();
+            a.disc = DiscState::Ready;
+            a.discPath = "ssa-had-this.iso";
+            a.copy = {};
+            given("other-game.iso", GameSourceStatus::WrongGame, "ssa");
+            m_homeDisc.clear();
+            UseDiscForOtherGame();
+            if (m_s != &a)
+                return;
+            a.verify.Join();
+            a.disc = DiscState::Failed;
+            a.check = {};
+            a.check.status = status;
+            a.check.message = "another edition";
+            PollSlots();
+        };
+        a.installAfterCheck = true;
+        switched(GameSourceStatus::WrongVersion);
+        expect(m_s == &g && a.discPath == "ssa-had-this.iso", "a waiting install keeps its disc");
+        a.installAfterCheck = false;
+        m_toasts.Clear();
+        switched(GameSourceStatus::WrongVersion);
+        expect(m_s == &a && (a.discPath == "ssa-had-this.iso" || a.fromCopy), "SSA is back on the disc it had");
+        expect(!m_toasts.Items().empty() && (a.fromCopy || m_toasts.Items().back().text == "another edition"),
+            "the reason is said");
+        a.verify.Join();
+        m_config = keptConfig;
+        m_toasts.Clear();
+
         // Captures: each one pending, then the page changes, then the game.
         for (int change = 0; change < 2; change++)
         {
