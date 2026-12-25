@@ -96,23 +96,12 @@ namespace
             nullptr, &BattlegroundsRelease },
         { "lostislands", GameName("lostislands"), {}, "Skylanders Lost Islands", nullptr, GamePlatform::Android,
             nullptr, &LostIslandsRelease },
-        // Last: left out of the table on Android (CloudPatrolShown).
         { "cloudpatrol", GameName("cloudpatrol"), {}, "Skylanders Cloud Patrol", nullptr, GamePlatform::Android,
             nullptr, &CloudPatrolRelease },
     };
 }
 
-bool CloudPatrolShown()
-{
-#if defined(__ANDROID__)
-    return false; // the Android kit does not build it
-#else
-    return true;
-#endif
-}
-
-const std::span<const GameInfo> g_games =
-    std::span<const GameInfo>(Games).first(std::size(Games) - (CloudPatrolShown() ? 0 : 1));
+const std::span<const GameInfo> g_games = Games;
 const char* const g_launcherName = "SSARecomp";
 
 const GameInfo* FindGame(std::string_view id)
@@ -133,11 +122,5 @@ const char* SourceText(const GameInfo& game, const char* disc, const char* file)
 const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& config)
 {
     (void)config; // every game in the table is shown; an old [launcher] experimental_superchargers line is ignored
-    const GameInfo* game = FindGame(id);
-#if defined(__ANDROID__)
-    // The Android kit builds Battlegrounds only: the other phone games are listed as coming later.
-    if (game != nullptr && game->platform == GamePlatform::Android && id != "battlegrounds")
-        return nullptr;
-#endif
-    return game;
+    return FindGame(id);
 }

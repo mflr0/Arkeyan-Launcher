@@ -3,6 +3,7 @@
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Diese Datei lässt sich von hier nicht öffnen. Wähle sie im Speicher deines Geräts, nicht unter „Zuletzt“.
 Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android fragt, ob das Spiel installiert werden soll: Tippe auf Installieren. Lass es dann offen: Es bereitet bis zu 2 Minuten seine Videos vor und schließt sich von selbst.
+Android asks you to install the game: tap Install. Then leave it open: it compiles its code for a few minutes and closes by itself.	Android fragt, ob das Spiel installiert werden soll: Tippe auf Installieren. Lass es dann offen: Es kompiliert einige Minuten lang seinen Code und schließt sich von selbst.
 Android asks you to install the finished game: tap Install.	Android fragt, ob das fertige Spiel installiert werden soll: Tippe auf Installieren.
 Android didn't install the game. Install it again and allow the install to play.	Android hat das Spiel nicht installiert. Installiere es noch einmal und erlaube die Installation, um zu spielen.
 Android didn't install the update	Android hat das Update nicht installiert

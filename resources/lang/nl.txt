@@ -5,6 +5,7 @@
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Dit bestand kan hier niet worden geopend. Kies het in de opslag van je apparaat, niet bij Recent.
 Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android vraagt je het spel te installeren: tik op Installeren. Laat het daarna open: het bereidt tot 2 minuten zijn filmpjes voor en sluit vanzelf.
+Android asks you to install the game: tap Install. Then leave it open: it compiles its code for a few minutes and closes by itself.	Android vraagt je het spel te installeren: tik op Installeren. Laat het daarna open: het compileert een paar minuten zijn code en sluit vanzelf.
 Android asks you to install the finished game: tap Install.	Android vraagt je het voltooide spel te installeren: tik op Installeren.
 Android didn't install the game. Install it again and allow the install to play.	Android heeft het spel niet geïnstalleerd. Installeer het opnieuw en sta de installatie toe om te spelen.
 Android didn't install the update	Android heeft de update niet geïnstalleerd
