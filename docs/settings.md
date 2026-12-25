@@ -347,6 +347,14 @@ to `[<game>.video] gpu_backend` (`d3d12`, `vulkan`). The game starts that one fi
 Video tab: on Windows it writes `vulkan` through the row and checks the file; elsewhere the row is hidden and nothing is
 written. The page is captured as `shots/gpu-backend-<game>.png`.
 
+## HD textures on a GPU without BC textures (Android)
+Some phones' GPUs (Mali) cannot sample the games' DXT textures: the games decode their own there and ignore HD textures.
+`androidapp::GpuReadsBcTextures()` asks the GPU once (Vulkan, BC1 to BC5 sampled; the log's `[android] GPU: BC textures
+yes|no`), and on no `App::HdTexturesOffered()` is false: no **Textures** section in the Video tab, no HD textures made by
+an install or put in a portable copy, whatever `[<game>] hd_textures` says; the value stays in the file.
+`ArkeyanLauncherTest --no-bc-page <isolated run folder> <game>` (also run by `--no-disc`, in a child) checks it on any
+system with `ARKEYAN_LAUNCHER_TEST_NO_BC=1`; the page is captured as `shots/hdtex-<game>-no-bc.png`.
+
 ## Battlegrounds and Lost Islands (Android)
 
 With `<game>` = `battlegrounds` or `lostislands`: `[<game>] iso=` remembers the original `.xapk` or `.apk`. The game starts without arguments and reads from the settings
