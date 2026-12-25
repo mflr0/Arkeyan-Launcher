@@ -1792,6 +1792,6 @@ Open {} Live Wire locks	Ouvrez {} Verrous électriques
 Finish {} of Hugo's quests	Terminez {} quêtes de Hugo
 Finish {} of Tessa's quests	Terminez {} quêtes de Tessa
 Finish one of Buzz's driver quests	Terminez une des quêtes de pilote de Buzz
-Recognised: {}	Reconnu : {}
+Recognised: {}	Reconnu : {}
 {} on {} isn't playable yet	{} sur {} n'est pas encore jouable
 The launcher can't play this {} game	Le launcher ne prend pas ce jeu {}
