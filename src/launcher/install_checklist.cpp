@@ -63,17 +63,18 @@ namespace
 
 InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t now, std::string_view game)
 {
-    const size_t column = game == "ssa"             ? 0
-                          : game == "giants"        ? 1
-                          : game == "swapforce"     ? 2
-                          : game == "trapteam"      ? 3
-                          : game == "superchargers" ? 4
-                          : game == "imaginators"   ? 5
-                                                    : 6;
+    const size_t column = game == "ssa"                                             ? 0
+                          : game == "giants"                                        ? 1
+                          : game == "swapforce"                                     ? 2
+                          : game == "trapteam"                                      ? 3
+                          : game == "superchargers" || game == "superchargers_wiiu" ? 4
+                          : game == "imaginators"                                   ? 5
+                                                                                    : 6;
     const float threads = progress.threads > 0 ? float(progress.threads) : TableThreads,
                 jobs = progress.jobs > 0 ? float(progress.jobs) : TableJobs;
     const GameInfo* info = FindGame(game);
-    const bool phone = info != nullptr && info->platform == GamePlatform::Android;
+    const bool phone = info != nullptr && info->platform == GamePlatform::Android,
+               wiiu = info != nullptr && info->platform == GamePlatform::WiiU;
     InstallChecklist list;
     std::vector<float> weights;
     auto has = [&](std::string_view id) {
@@ -89,11 +90,13 @@ InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t 
         // A phone game's shaders stay as they are, and it has no movie to convert.
         if (phone && (std::string_view(step.id) == "shaders" || std::string_view(step.id) == "movies"))
             continue;
+        if (wiiu && std::string_view(step.id) == "movies") // its movies' shaders are with the others
+            continue;
         if (!progress.hdTextures && std::string_view(step.id) == "hdtextures" &&
             std::none_of(progress.steps.begin(), progress.steps.end(),
                 [](const InstallProgress::Step& s) { return s.id == "hdtextures"; }))
             continue;
-        const char* title = !phone                                 ? step.title
+        const char* title = !phone && !wiiu                        ? step.title
                             : std::string_view(step.id) == "check" ? N_("Checking the file")
                             : std::string_view(step.id) == "disc"  ? N_("Reading the file")
                                                                    : step.title;

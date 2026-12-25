@@ -1591,6 +1591,15 @@ Play page has no controller choice and no Online button; the portal card shows f
 its three steps say "Mouse or controller". Its
 logo and background come from the player's file. See [install.md](install.md#battlegrounds-and-lost-islands-android).
 
+## SuperChargers (Wii U)
+
+It appears after SuperChargers, in the same colours. What it needs is called a **folder** (`SourceText`'s third wording).
+Its Play page shows the version under the pickers ("Version 1.0", "Version 1.0 with update 97") with **Add the update
+(optional)** or **Change the update** beside it, which opens Manage, Game folder. There, "Update (optional)" says which one is
+used, offers one found beside the game, and has Add, Change and Remove; once the version changed, **Install the game** is under
+them. Its settings have the Picture, Controls, Sound and language and Manage tabs. See
+[install.md](install.md#superchargers-wii-u).
+
 ## SuperChargers Racing
 
 Racing appears after SuperChargers. It accepts Wii RVZ images and uses SuperChargers' colours with its own logo and

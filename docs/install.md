@@ -91,9 +91,34 @@ build starts at once with all its compilers. "Update all" follows the same limit
 
 ## Games
 
-The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers Racing, Imaginators,
-Battlegrounds and Lost Islands, in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz` image; the phone games use
-their Android package.
+The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers (Wii U), SuperChargers
+Racing, Imaginators, Battlegrounds and Lost Islands, in that order. The six Xbox 360 games use `.iso` images; the Wii U game
+its decrypted folder; Racing a Wii `.rvz` image; the phone games their Android package.
+
+### SuperChargers (Wii U)
+
+- Game ID and settings section: `superchargers_wiiu`; built executable: `Skylanders SuperChargers Wii U` (plus `.app` or
+  `.exe`).
+- The player gives the game's **decrypted folder**, the one that holds `code`, `content` and `meta` (a folder or a file
+  inside it works too), and, if they have it, the **update's** folder, of the same form. Nothing is copied: the game reads both
+  folders where they are. `[superchargers_wiiu] iso=` is the game's folder, `update=` the update's.
+- `CheckGameSource(path, game, progress, update)` reads the title ID from `code/app.xml` (`shared/disc/wiiu_title.h`) and
+  compares the SHA-256 of the executable, the update's when there is one, with `WiiURelease` in
+  `src/launcher/launcher_games.cpp`. The install identity is `wiiu-<that SHA-256>`: the game with and without its update are two
+  builds. The update alone, one of another game or region, and one that is gone each have their own message.
+- **The update is optional.** It is added, changed or removed on the game's page ("Add the update (optional)") and in the
+  settings, Manage, Game folder. An update found beside the game's folder is offered there with "Use this update", never used
+  without a press. Any change checks the folders again, then the game asks for INSTALL: `RecordInstalledGame` keeps one
+  record per built executable, so the other version's build is never started by mistake. Dropping the update's folder on the
+  page of a game already checked adds it.
+- **Saves.** The game without the update shows the update's saves as damaged, so each version has its own folder,
+  `<saves>/v1` and `<saves>/v97`; the update's first start copies the first one. The settings say so before the update is added
+  or removed. The launcher works on `<saves>` as a whole: backups, Restore, Export, Import and Uninstall cover both folders,
+  and changing the version touches none.
+- INSTALL passes `--iso <folder>` and `--update <folder>` to the builder. The game's logo, scenes and portraits are read from
+  the folder at the check, as from an Xbox 360 disc.
+- Uninstalling never deletes a game's folder nor an update's: both are protected as disc images are.
+- Tests: `WiiUChecks` (`tests/wiiu_checks.h`, invented folders), alone with `ArkeyanLauncherTest --wiiu <scratch folder>`.
 
 ### Battlegrounds and Lost Islands (Android)
 

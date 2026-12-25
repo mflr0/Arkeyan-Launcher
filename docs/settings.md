@@ -356,6 +356,13 @@ file passed as `ARKEYAN_SETTINGS`: `[<game>.video] fullscreen` (F11 or Alt+Enter
 Saves live in the game's folder, `saves/device/`. Both read figures, from a real portal or the virtual one
 (`saves/portal.txt`). See [install.md](install.md#battlegrounds-and-lost-islands-android).
 
+## SuperChargers (Wii U)
+
+`[superchargers_wiiu] iso=` is the game's decrypted folder and `update=` its update's, absent without one. The game starts
+without arguments and reads them, and the same video, audio, language and `[<game>.input]` keys as an Xbox 360 game, from the
+file passed as `ARKEYAN_SETTINGS`. There is no FSR 3, frame generation, Extras or Online tab for it. See
+[install.md](install.md#superchargers-wii-u).
+
 ## SuperChargers Racing (Wii)
 
 `[racing] iso=` remembers the original `.rvz` image. Racing's app starts without arguments and reads that section from

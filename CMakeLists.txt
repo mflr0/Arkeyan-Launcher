@@ -232,6 +232,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/shared/collection/search.cpp
     src/shared/collection/upgrades.cpp
     src/shared/art/alchemy_archive.cpp
+    src/shared/art/cafe_texture.cpp
     src/shared/art/disc_languages.cpp
     src/shared/art/etc1.cpp
     src/shared/art/game_art.cpp
@@ -245,6 +246,9 @@ add_library(ArkeyanLauncherCore STATIC
     src/shared/disc/rvz.cpp
     src/shared/disc/sha1.cpp
     src/shared/disc/wii_disc.cpp
+    src/shared/disc/wiiu_title.cpp
+    src/shared/wiiu/surface/layout.cpp
+    src/shared/wiiu/surface/tiling.cpp
     src/shared/stb_impl.cpp
     src/shared/vfs.cpp
     src/shared/platform/platform_file.cpp

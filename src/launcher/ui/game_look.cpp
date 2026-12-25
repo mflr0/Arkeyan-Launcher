@@ -33,7 +33,8 @@ namespace LauncherTheme
             return SwapForceStyle;
         if (game != nullptr && strcmp(game, "trapteam") == 0)
             return TrapTeamStyle;
-        if (game != nullptr && (strcmp(game, "superchargers") == 0 || strcmp(game, "racing") == 0))
+        if (game != nullptr && (strcmp(game, "superchargers") == 0 || strcmp(game, "superchargers_wiiu") == 0 ||
+                                   strcmp(game, "racing") == 0))
             return SuperChargersStyle;
         if (game != nullptr && strcmp(game, "imaginators") == 0)
             return ImaginatorsStyle;
@@ -384,14 +385,16 @@ namespace launcher_ui
         ui::BeginCard("##hero-steps", size, { .panel = true, .padding = ui::space::M });
         ui::Text(ui::TextStyle::Title, Tr("Three steps"), ui::color::Ink, -1); // as the portal's card
         ImGui::Dummy(ImVec2(0, ui::space::M));
-        const char* titles[] = { SourceText(m_s->game, N_("Choose your disc"), N_("Choose your file")), Tr("Install"),
-            Tr("Play") };
+        const char* titles[] = { SourceText(m_s->game, N_("Choose your disc"), N_("Choose your file"),
+                                     N_("Choose your folder")),
+            Tr("Install"), Tr("Play") };
         const std::string install =
             Tf("About {} min, {} GB", InstallMinutesFor(m_s->game.id), InstallGigabytesFor(m_s->game.id));
         const bool phone = m_s->game.platform == GamePlatform::Android;
-        const char* notes[] = { m_s->game.platform == GamePlatform::Wii ? Tr("Your own copy, as an .rvz")
-                                : phone                                 ? Tr("Your own copy, as an .xapk")
-                                                                        : Tr("Your own copy, as an .iso"),
+        const char* notes[] = { m_s->game.platform == GamePlatform::Wii    ? Tr("Your own copy, as an .rvz")
+                                : m_s->game.platform == GamePlatform::WiiU ? Tr("Your own copy, decrypted")
+                                : phone                                    ? Tr("Your own copy, as an .xapk")
+                                                                           : Tr("Your own copy, as an .iso"),
             install.c_str(), phone ? Tr("Mouse or controller") : Tr("Controller, keyboard, real or virtual portal") };
         for (int i = 0; i < 3; i++)
             ui::GuideStep(i + 1, titles[i], notes[i], ImGui::GetContentRegionAvail().x, i == 0);

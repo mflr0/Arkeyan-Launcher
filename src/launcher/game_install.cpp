@@ -519,6 +519,11 @@ InstalledGame FindInstalledGame(const LauncherConfig& config, const std::string&
 void RecordInstalledGame(LauncherConfig& config, const std::string& xexSha256, const std::string& runtime,
     const std::string& kitVersion, const std::string& gameVersion)
 {
+    std::erase_if(config, [&](const auto& entry) {
+        const auto built = entry.second.find("runtime");
+        return entry.first.starts_with("install.") && entry.first != InstallSection(xexSha256) &&
+               built != entry.second.end() && built->second == runtime;
+    });
     auto& section = config[InstallSection(xexSha256)];
     section["runtime"] = runtime;
     section["kit"] = kitVersion;
@@ -688,9 +693,10 @@ GameInstaller::~GameInstaller()
 }
 
 bool GameInstaller::Start(const std::optional<InstallKit>& kit, const std::string& iso,
-    const std::filesystem::path& out, bool hdTextures, const std::filesystem::path& logFolder, bool shared)
+    const std::filesystem::path& out, bool hdTextures, const std::filesystem::path& logFolder, bool shared,
+    const std::string& update)
 {
-    return Launch(kit, iso, out, hdTextures ? "auto" : nullptr, false, logFolder, false, shared);
+    return Launch(kit, iso, out, hdTextures ? "auto" : nullptr, false, logFolder, false, shared, update);
 }
 
 bool GameInstaller::StartHdTextures(const std::optional<InstallKit>& kit, const std::string& iso,
@@ -703,7 +709,7 @@ bool GameInstaller::StartHdTextures(const std::optional<InstallKit>& kit, const 
 // `olderBuild`: the step alone for a game built before the games folder, whose pack stays in the data folder.
 bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::string& iso,
     const std::filesystem::path& out, const char* hdTextures, bool hdOnly, const std::filesystem::path& logFolder,
-    bool olderBuild, bool shared)
+    bool olderBuild, bool shared, const std::string& update)
 {
     if (m_running)
         return false;
@@ -758,6 +764,8 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
 
     std::string program = Utf8(kit->builder), outText = Utf8(out), kitText = Utf8(kit->folder);
     std::vector<const char*> arguments{ program.c_str(), "--iso", iso.c_str() };
+    if (!update.empty())
+        arguments.insert(arguments.end(), { "--update", update.c_str() });
     if (!hdOnly) // alone, the step finds the game's folder as the games do
         arguments.insert(arguments.end(), { "--out", outText.c_str() });
     arguments.insert(arguments.end(), { "--kit", kitText.c_str() });

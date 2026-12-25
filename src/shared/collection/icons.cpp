@@ -1040,7 +1040,10 @@ namespace collection
                         paths[i] = UpgradeIconPath(game->id, same.icon);
         }
         for (const Upgrade& mod : table.mods)
-            paths.push_back(UpgradeIconPath("superchargers", mod.icon));
+        {
+            std::string path = UpgradeIconPath("superchargers", mod.icon);
+            paths.push_back(path.empty() ? UpgradeIconPath("superchargers_wiiu", mod.icon) : path);
+        }
         return paths;
     }
 

@@ -4,6 +4,7 @@
 // The LZMA decoder below follows the public LZMA format description (range coder, literal / match / rep states); it
 // decodes chunks of at most 0x8000 bytes into a buffer, so it needs no sliding window of its own.
 #include "alchemy_archive.h"
+#include "cafe_texture.h"
 #include "etc1.h"
 #include "lux_images.h"
 #include <algorithm>
@@ -899,6 +900,11 @@ namespace art::alchemy
     {
         if (DecodePhonePicture(file, picture, out))
             return true;
+        if (DecodeCafeTexture(picture.format, picture.width, picture.height, file.Pixels(picture), out))
+        {
+            FlipVertically(out);
+            return true;
+        }
         Texture texture;
         if (!TextureFormatOf(picture.format, texture))
             return false;

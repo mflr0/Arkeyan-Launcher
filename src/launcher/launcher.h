@@ -30,6 +30,7 @@ enum class GamePlatform
 {
     Xbox360,
     Wii,
+    WiiU,
     Android
 };
 
@@ -44,6 +45,15 @@ struct AndroidRelease
     const char* dataSha256;
 };
 
+// A version of a Wii U game the kit builds, known by its executable. The player gives the base game's decrypted folder
+// and, when they have it, the update's, whose executable then replaces the base's.
+struct WiiURelease
+{
+    const char* version; // shown to the player, e.g. "1.0"
+    const char* rpx; // the executable's place in the folders
+    const char* rpxSha256; // lowercase hex
+};
+
 struct GameInfo
 {
     const char* id; // settings file section
@@ -52,8 +62,9 @@ struct GameInfo
     const char* runtime; // current executable filename
     const char* legacyRuntime = nullptr; // accepted for existing installs
     GamePlatform platform = GamePlatform::Xbox360;
-    const char* discId = nullptr; // Wii release supported by the kit
+    const char* discId = nullptr; // Wii release supported by the kit; a Wii U game's title ID (16 hex digits)
     const AndroidRelease* android = nullptr; // Android only
+    std::span<const WiiURelease> wiiu = {}; // Wii U only: the base game's, then its updates'
 };
 
 // Runtime registry (launcher_games.cpp).
@@ -64,9 +75,9 @@ extern const char* const g_launcherName; // folder of the settings file in the u
 
 const GameInfo* FindGame(std::string_view id);
 
-// The text for what the player gives for that game, translated: `disc` for a console game, `file` for a phone game. Both
-// are marked N_ by the caller.
-const char* SourceText(const GameInfo& game, const char* disc, const char* file);
+// The text for what the player gives for that game, translated: `disc` for a console game, `file` for a phone game,
+// `folder` for a Wii U game (nullptr: `file`). They are marked N_ by the caller.
+const char* SourceText(const GameInfo& game, const char* disc, const char* file, const char* folder = nullptr);
 
 enum class GameSourceStatus
 {
@@ -86,13 +97,16 @@ struct GameSourceCheck
     GameSourceStatus status{};
     std::string message; // why the source can't be used, for the player
     std::string
-        xexSha256; // install identity (Ok only): default.xex SHA-256 on Xbox, "rvz-<disc id>" on Wii, "apk-<SHA-256>" on Android
+        xexSha256; // install identity (Ok only): default.xex SHA-256 on Xbox, "rvz-<disc id>" on Wii, "apk-<SHA-256>" on Android,
+    // "wiiu-<SHA-256 of the executable>" on Wii U: another one with and without the update
     std::string
         otherGame; // WrongGame, when the disc is another supported game: its id ("This disc is Spyro's Adventure")
     art::DiscLanguages languages; // the text and voice languages the disc holds (Ok only; empty lists: not known)
     // WrongVersion: what "Copy disc details" puts on the clipboard for a "New disc edition" issue (the game, its ids,
     // region and languages, default.xex's size and SHA-256, the image's size, the launcher's version; nothing else).
     std::string discDetails;
+    std::string version; // Wii U (Ok only): WiiURelease::version
+    std::string updateBeside; // Wii U, without an update: the folder of one found beside the game's, only ever proposed
 };
 
 std::string Sha256Hex(std::span<const uint8_t> data); // lowercase hex
@@ -103,9 +117,15 @@ std::string ReadRvzDiscId(std::span<const uint8_t> header);
 // (shared/collection/game_data.h). `progress`, when set, receives
 // a 0..1 fraction and a short description of the current step; it may be called from a worker thread.
 using GameSourceProgress = std::function<void(float, std::string_view)>;
-GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, const GameSourceProgress& progress = {});
+// `update`: a Wii U game's update folder, empty without one.
+GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, const GameSourceProgress& progress = {},
+    const std::string& update = {});
+// The Wii U game whose decrypted folder this is, or whose update's (`update` set); nullptr: none we know.
+const GameInfo* WiiUGameOfFolder(const std::string& path, bool* update = nullptr);
+// "Version 1.0", "Version 1.0 with the update {}": a checked Wii U game's.
+std::string WiiUVersionText(const GameInfo& game, const GameSourceCheck& check);
 
-// The games' files (.iso, .rvz, .xapk, .apk) directly in `folder` (not in its subfolders, no links), each with the game it holds: the
+// The games' files (.iso, .rvz, .xapk, .apk) and Wii U games' folders directly in `folder` (no links), each with the game it holds: the
 // first by name for each game. Files that hold no known game are left out. Reads each image's default.xex: a worker's job.
 struct FoundDisc
 {

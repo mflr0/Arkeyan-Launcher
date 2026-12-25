@@ -878,8 +878,9 @@ namespace uninstall
             GameEntry game{ info.id, info.name, folders.game, folders.saves, GameIsRunning(folders), folders.files };
             env.games.push_back(game);
             if (auto section = config.find(info.id); section != config.end())
-                if (auto iso = section->second.find("iso"); iso != section->second.end() && !iso->second.empty())
-                    env.discImages.push_back(datadir::FromText(iso->second));
+                for (const char* key : { "iso", "update" })
+                    if (auto iso = section->second.find(key); iso != section->second.end() && !iso->second.empty())
+                        env.discImages.push_back(datadir::FromText(iso->second));
         }
         for (const auto& [name, values] : config)
             if (name.rfind("install.", 0) == 0)

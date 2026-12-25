@@ -14,12 +14,14 @@
 #include "launcher/game_progress.h"
 #include "launcher/launcher.h"
 #include "launcher/prepare.h"
+#include "launcher/save_transfer.h"
 #include "shared/art/stfs.h"
 #include "shared/collection/datadir.h"
 #include "launcher/updater.h"
 #include "assets/launcher_assets.h"
 #include "shared/art/game_art.h"
 #include "shared/collection/icons.h"
+#include "shared/collection/save_backup.h"
 #include "shared/collection/upgrades.h"
 #include "shared/collection/json.h"
 #include "launcher/ui/launcher_app.h"
@@ -523,7 +525,7 @@ namespace
 
         EXPECT(fs::path(collection::Folder()) == folder);
         const collection::Catalogue& catalogue = collection::Catalogue::Get();
-        EXPECT(catalogue.Games().size() == 10 && catalogue.Accepts("battlegrounds", 2012) &&
+        EXPECT(catalogue.Games().size() == 11 && catalogue.Accepts("battlegrounds", 2012) &&
                !catalogue.Accepts("battlegrounds", 200) && catalogue.Accepts("lostislands", 450) &&
                !catalogue.Accepts("lostislands", 200) && catalogue.Accepts("cloudpatrol", 200) &&
                !catalogue.Accepts("cloudpatrol", 450) && catalogue.Accepts("ssa", 14) &&
@@ -1549,7 +1551,8 @@ static void StarterPackChecks()
             const collection::Toy* toy = catalogue.Find(starter.type);
             const collection::Game* origin =
                 toy != nullptr ? catalogue.Origin(*toy, collection::StarterVariant(starter)) : nullptr;
-            EXPECT(origin != nullptr && origin->id == game.id); // not Spyro's Adventure's box in every game
+            // Not Spyro's Adventure's box in every game.
+            EXPECT(origin != nullptr && origin->id == (game.editionOf.empty() ? game.id : game.editionOf));
         }
     }
 
@@ -3674,6 +3677,7 @@ static void SourceFailureChecks(const std::filesystem::path& scratch)
 
 #include "launcher_review_checks.h"
 #include "android_package_checks.h"
+#include "wiiu_checks.h"
 
 static void RacingChecks(const std::filesystem::path& scratch, const std::string& self)
 {
@@ -3688,8 +3692,8 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
     EXPECT(game->platform == GamePlatform::Wii && game->releases.empty() &&
            std::string(game->runtime) == "Skylanders SuperChargers Racing" &&
            std::string(game->name) == "Skylanders: SuperChargers Racing" && std::string(game->discId) == "SKNP52");
-    EXPECT(std::string(g_games[4].id) == "superchargers" && std::string(g_games[5].id) == "racing" &&
-           std::string(g_games[6].id) == "imaginators");
+    EXPECT(std::string(g_games[4].id) == "superchargers" && std::string(g_games[5].id) == "superchargers_wiiu" &&
+           std::string(g_games[6].id) == "racing" && std::string(g_games[7].id) == "imaginators");
     EXPECT(GameVideoSection("racing") == "racing.video" && datadir::GameFolderName("racing") == "Racing");
     EXPECT(LauncherTheme::StyleOf("racing").fill == LauncherTheme::SuperChargersStyle.fill);
     const auto& catalogue = collection::Catalogue::Get();
@@ -3960,6 +3964,11 @@ static int RunChecks(int argc, char** argv)
     if (argc == 3 && std::string_view(argv[1]) == "--android-packages")
     {
         AndroidPackageChecks(std::filesystem::absolute(argv[2]));
+        return g_failures == 0 ? 0 : 1;
+    }
+    if (argc == 3 && std::string_view(argv[1]) == "--wiiu")
+    {
+        WiiUChecks(std::filesystem::absolute(argv[2]));
         return g_failures == 0 ? 0 : 1;
     }
     if (argc == 3 && std::string_view(argv[1]) == "--ui-render")
@@ -4302,6 +4311,7 @@ static int RunChecks(int argc, char** argv)
     PortalChecks(scratch);
     RacingChecks(scratch, std::filesystem::absolute(argv[0]).string());
     AndroidPackageChecks(scratch);
+    WiiUChecks(scratch);
     InstallChecks(scratch, noDisc ? "synthetic.iso" : iso.string());
     PrepareChecks(scratch, noDisc ? std::string() : iso.string());
     g_failures += ShellChecks(scratch);
@@ -4413,7 +4423,7 @@ static int RunChecks(int argc, char** argv)
                battle != catalog.end() && cloud->enabled == battle->enabled && IsPhoneGame("cloudpatrol"));
     }
     const GameInfo* giants = FindGame("giants");
-    EXPECT(g_games.size() == 10 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
+    EXPECT(g_games.size() == 11 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
            giants->releases.size() == 1);
     const GameInfo* swapForce = FindGame("swapforce");
     EXPECT(swapForce != nullptr && std::string(swapForce->runtime) == "Skylanders Swap Force" &&
@@ -4458,7 +4468,7 @@ static int RunChecks(int argc, char** argv)
         }
         return count;
     };
-    EXPECT(countEnabled(shown) == 10 && FindEnabledGame("superchargers", shown) == superChargers &&
+    EXPECT(countEnabled(shown) == 11 && FindEnabledGame("superchargers", shown) == superChargers &&
            FindEnabledGame("imaginators", shown) == imaginators &&
            FindEnabledGame("racing", shown) == FindGame("racing"));
     for (const char* old : { "0", "1" })
@@ -4467,7 +4477,7 @@ static int RunChecks(int argc, char** argv)
         const std::string oldIni = (scratch / "experimental.ini").string();
         EXPECT(SaveLauncherConfig(oldIni, shown));
         const LauncherConfig loaded = LoadLauncherConfig(oldIni);
-        EXPECT(countEnabled(loaded) == 10 && FindEnabledGame("superchargers", loaded) == superChargers);
+        EXPECT(countEnabled(loaded) == 11 && FindEnabledGame("superchargers", loaded) == superChargers);
     }
     EXPECT(datadir::GameFolderName("superchargers") == "SuperChargers" &&
            datadir::GameFolderName("imaginators") == "Imaginators");
@@ -4545,7 +4555,7 @@ static int RunChecks(int argc, char** argv)
                 SDL_DestroyProcess(process);
             }
         }
-        for (const std::string id : { "racing", "battlegrounds", "lostislands" })
+        for (const std::string id : { "superchargers_wiiu", "racing", "battlegrounds", "lostislands" })
         {
             const std::string root = (scratch / (id + "-pages")).string();
             const char* arguments[] = { argv[0], "--game-pages", root.c_str(), id.c_str(), nullptr };

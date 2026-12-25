@@ -1701,3 +1701,42 @@ This isn't the original version {} of {}: another version, or a modified one.	Di
 Mouse or controller	Muis of controller
 Wrong file	Verkeerd bestand
 Your own copy, as an .xapk	Je eigen kopie, als .xapk
+Version {}	Versie {}
+Version {} with update {}	Versie {} met update {}
+The update's folder isn't there. Choose it again, or remove the update.	De map van de update is er niet. Kies hem opnieuw of verwijder de update.
+The game's folder is incomplete. Copy or download it again.	De map van het spel is onvolledig. Kopieer of download hem opnieuw.
+This is the update alone. Choose the base game's folder first, then add the update.	Dit is alleen de update. Kies eerst de map van het basisspel en voeg daarna de update toe.
+The update chosen is not this game's, or is for another region.	De gekozen update hoort niet bij dit spel of is voor een andere regio.
+Choose the game's decrypted folder: the one that holds code, content and meta.	Kies de ontsleutelde map van het spel: die met code, content en meta.
+This folder is {}, not {}.	Deze map is {}, niet {}.
+This version of the game isn't supported yet (version {}).	Deze versie van het spel wordt nog niet ondersteund (versie {}).
+The game's folder isn't there. Choose it again.	De map van het spel is er niet. Kies hem opnieuw.
+Choose your folder	Kies je map
+Your own copy, decrypted	Je eigen exemplaar, ontsleuteld
+The folder stays where it is.	De map blijft waar hij is.
+Update (optional)	Update (optioneel)
+None. The game plays without it.	Geen. Het spel werkt ook zonder.
+Found beside the game: {}	Naast het spel gevonden: {}
+Use this update	Deze update gebruiken
+Add the update...	Update toevoegen...
+Change the update	Update wijzigen
+Remove the update	Update verwijderen
+Install the game	Spel installeren
+Game folder	Spelmap
+Choose the game's folder first	Kies eerst de map van het spel
+Choose folder	Map kiezen
+Choose your {} folder	Kies je map van {}
+The game's folder or its update's isn't there. Choose it again.	De map van het spel of van zijn update is er niet. Kies hem opnieuw.
+Choose the update's decrypted folder: the one that holds code, content and meta.	Kies de ontsleutelde map van de update: die met code, content en meta.
+Choose the update's folder	Kies de map van de update
+Needs your folder	Heeft je map nodig
+Folder not found	Map niet gevonden
+Wrong folder	Verkeerde map
+Not a game folder	Geen spelmap
+Add the update (optional)	Update toevoegen (optioneel)
+Or drop the game's folder on this window. It stays on this device.	Of sleep de map van het spel naar dit venster. Hij blijft op dit apparaat.
+Change folder...	Map wijzigen...
+Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Na toevoegen moet het spel opnieuw worden geïnstalleerd. De eerste keer begint de update met een kopie van je opgeslagen spellen; daarna houdt hij zijn eigen.
+Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Na verwijderen moet het spel opnieuw worden geïnstalleerd en gebruikt het weer de opgeslagen spellen van zonder de update. Die van met de update blijven bewaard en komen terug als je hem weer toevoegt.
+Update removed. The game goes back to the saves made without it; those made with it are kept.	Update verwijderd. Het spel gebruikt weer de opgeslagen spellen van zonder de update; die van met de update blijven bewaard.
+Update added. The first time, it starts from a copy of your saves.	Update toegevoegd. De eerste keer begint hij met een kopie van je opgeslagen spellen.

@@ -108,6 +108,8 @@ struct InstalledGame
         gameVersion; // "version=": the game's version when it was built ("0.8.2"); empty for a build from before versions
 };
 InstalledGame FindInstalledGame(const LauncherConfig& config, const std::string& xexSha256);
+// A game's folder holds one build: the record of another disc's (a Wii U game's with or without its update) at the same
+// place goes.
 void RecordInstalledGame(LauncherConfig& config, const std::string& xexSha256, const std::string& runtime,
     const std::string& kitVersion, const std::string& gameVersion = {});
 
@@ -206,8 +208,10 @@ public:
     // `logFolder`: where install.log, install-logs/ and layout.txt go (the game's data folder); empty: `out`.
     // Refused, with nothing created, while the games folder is missing (GamesFolderMissing).
     // `shared`: another build runs, this one gets SharedBuildJobs (unless ARKEYAN_LAUNCHER_BUILD_JOBS says).
+    // `update`: a Wii U game's update folder (--update), empty without one.
     bool Start(const std::optional<InstallKit>& kit, const std::string& iso, const std::filesystem::path& out,
-        bool hdTextures = false, const std::filesystem::path& logFolder = {}, bool shared = false);
+        bool hdTextures = false, const std::filesystem::path& logFolder = {}, bool shared = false,
+        const std::string& update = {});
     // The HD texture step alone, for a game already built (no --out): `on` makes the pack, else removes it. Its log is
     // logFolder/hd-textures.log (the game's data folder), never the install's. Fails to start with a reason when the kit is
     // too old for it. `olderBuild`: a game built before the games folder, whose pack stays in the data folder. `shared`: as Start's.
@@ -225,7 +229,8 @@ public:
 
 private:
     bool Launch(const std::optional<InstallKit>& kit, const std::string& iso, const std::filesystem::path& out,
-        const char* hdTextures, bool hdOnly, const std::filesystem::path& logFolder, bool olderBuild, bool shared);
+        const char* hdTextures, bool hdOnly, const std::filesystem::path& logFolder, bool olderBuild, bool shared,
+        const std::string& update = {});
     void Read();
     void Join();
     // Arkeyan-Builder's process: SDL's, or on Android (where SDL has none) the launcher's own (android_app.h).

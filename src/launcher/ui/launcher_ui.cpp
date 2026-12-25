@@ -19,6 +19,7 @@
 #include "launcher/ui/launcher_app.h"
 #include "launcher/ui/components/cards.h"
 #include "shared/collection/datadir.h"
+#include "shared/disc/wiiu_title.h"
 #include "shared/embedded_fonts.h"
 #include "assets/launcher_assets.h"
 #include "launcher/ui/theme/launcher_theme.h"
@@ -66,6 +67,7 @@ namespace launcher_ui
         {
             constexpr const char* ChooseDisc = N_("Choose disc");
             constexpr const char* ChooseFile = N_("Choose file");
+            constexpr const char* ChooseFolder = N_("Choose folder");
             constexpr const char* DiscGone = N_("The disc image isn't there. Choose it again.");
             constexpr const char* LauncherLanguageHint = N_("\"System default\" follows your system.");
             constexpr const char* DataFolderHint = N_("Settings, saves, figures and builds.");
@@ -175,6 +177,13 @@ namespace launcher_ui
     std::string ChooseIsoDialog(
         SDL_Window* window, const GameInfo& game, const std::string& previous, const char* prompt = nullptr)
     {
+        if (game.platform == GamePlatform::WiiU)
+        {
+            const std::vector<std::string> folders =
+                ChooseFiles(window, SDL_FILEDIALOG_OPENFOLDER, Tf("Choose your {} folder", game.name).c_str(), {},
+                    false, previous.empty() ? nullptr : previous.c_str());
+            return folders.empty() ? std::string() : folders.front();
+        }
 #if defined(__ANDROID__)
         // Android's picker filters by MIME type, and has none for these images: every file is offered.
         const SDL_DialogFileFilter filters[] = { { "", "*" } };
@@ -315,7 +324,7 @@ namespace launcher_ui
     // ---- Disc verification on a worker thread --------------------------------------------------------------------
 
     void VerifyJob::Start(const std::string& image, const GameInfo& game, const std::filesystem::path& builder,
-        const std::string& kitVersion)
+        const std::string& kitVersion, const std::string& update)
     {
         Join();
         done = false;
@@ -327,13 +336,13 @@ namespace launcher_ui
             meta = {};
             assets = {};
         }
-        thread = std::thread([this, image, &game, builder, kitVersion] {
+        thread = std::thread([this, image, &game, builder, kitVersion, update] {
             auto report = [this](float fraction, std::string_view text) {
                 progress = fraction;
                 std::lock_guard lock(mutex);
                 stage.assign(text);
             };
-            GameSourceCheck result = CheckGameSource(image, game, report);
+            GameSourceCheck result = CheckGameSource(image, game, report, update);
             TitleMetadata metadata;
             LauncherAssets::Provider art;
             if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Xbox360)
@@ -359,9 +368,10 @@ namespace launcher_ui
                     gamemusic::Extract(game.id, image, builder, kitVersion);
                 }
             }
-            if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Wii)
+            if (result.status == GameSourceStatus::Ok &&
+                (game.platform == GamePlatform::Wii || game.platform == GamePlatform::WiiU))
             {
-                // Its logo, read from the RVZ as an Xbox disc's: before any kit is there.
+                // Its logo, read from its files as an Xbox disc's: before any kit is there.
                 report(0.98f, Tr("Reading the game's pictures"));
                 DiscFileSystem disc;
                 art.Init(game.id);
@@ -1125,13 +1135,12 @@ namespace launcher_ui
                 Toast(Tr("Wait for the installation to finish"));
             else if (event.drop.data != nullptr)
             {
-                m_homeDisc = m_page == Page::Home ? event.drop.data : "";
-                if (m_firstSetup)
-                    m_autoInstall.insert(event.drop.data);
+                const bool home = m_page == Page::Home;
                 CloseOnlineForDisc();
                 CancelCaptures();
                 m_page = Page::Play;
-                StartVerify(event.drop.data);
+                GiveSource(event.drop.data);
+                m_homeDisc = home ? m_s->discPath : "";
             }
             break;
         case SDL_EVENT_GAMEPAD_ADDED:
@@ -1221,8 +1230,8 @@ namespace launcher_ui
         m_s->icon = nullptr;
         m_s->logo.Destroy();
         const std::optional<InstallKit> kit = FindInstallKit(m_config, m_s->game.id);
-        m_s->verify.Start(
-            path, m_s->game, kit ? kit->builder : std::filesystem::path(), kit ? kit->version : std::string());
+        m_s->verify.Start(path, m_s->game, kit ? kit->builder : std::filesystem::path(),
+            kit ? kit->version : std::string(), UpdateFolder());
     }
 
     void App::FinishVerify()
@@ -1327,11 +1336,20 @@ namespace launcher_ui
             return false;
         }
         SDL_PathInfo info;
-        if (SDL_GetPathInfo(m_s->discPath.c_str(), &info) && info.type == SDL_PATHTYPE_FILE)
+        if (m_s->game.platform == GamePlatform::WiiU)
+        {
+            disc::WiiUTitle title;
+            if (title.Open(datadir::FromText(m_s->discPath), datadir::FromText(UpdateFolder())) ==
+                disc::WiiUProblem::None)
+                return true;
+        }
+        else if (SDL_GetPathInfo(m_s->discPath.c_str(), &info) && info.type == SDL_PATHTYPE_FILE)
             return true;
         m_s->disc = DiscState::Failed;
         m_s->check.status = GameSourceStatus::NotFound;
-        m_s->check.message = SourceText(m_s->game, strings::DiscGone, N_("The file isn't there. Choose it again."));
+        m_s->check.message = SourceText(m_s->game, strings::DiscGone, N_("The file isn't there. Choose it again."),
+            UpdateFolder().empty() ? N_("The game's folder isn't there. Choose it again.")
+                                   : N_("The game's folder or its update's isn't there. Choose it again."));
         m_s->installView = m_s->kitUsed = false;
         CloseOnlineForDisc();
         GoTo(Page::Play);
@@ -1734,7 +1752,8 @@ namespace launcher_ui
         else if (m_s->portableJob.Running())
             why = Tr("Wait for the export to finish");
         else if (m_s->disc != DiscState::Ready)
-            why = SourceText(m_s->game, N_("Choose the disc image first"), N_("Choose the game's file first"));
+            why = SourceText(m_s->game, N_("Choose the disc image first"), N_("Choose the game's file first"),
+                N_("Choose the game's folder first"));
         else if (NeedsInstall())
             why = Tr("Press INSTALL first");
         if (why.empty())
@@ -1800,11 +1819,80 @@ namespace launcher_ui
         std::string path = ChooseIsoDialog(
             m_window, m_s->game, m_s->discPath.empty() ? SettingGet(m_config, m_s->game.id, "iso") : m_s->discPath);
         if (!path.empty())
+            GiveSource(path);
+    }
+
+    void App::GiveSource(const std::string& path)
+    {
+        bool update = false;
+        const GameInfo* game = WiiUGameOfFolder(path, &update);
+        if (game != nullptr && update && m_s->game.id == std::string_view(game->id) &&
+            !SettingGet(m_config, m_s->game.id, "iso").empty())
         {
-            if (m_firstSetup)
-                m_autoInstall.insert(path);
-            StartVerify(path);
+            SetUpdateFolder(path);
+            return;
         }
+        // The game's own folder, whichever of its files or folders was given.
+        const std::filesystem::path folder = disc::WiiUTitleFolder(datadir::FromText(path));
+        const std::string source = folder.empty() ? path : datadir::Text(folder);
+        if (m_firstSetup)
+            m_autoInstall.insert(source);
+        StartVerify(source);
+    }
+
+    // ---- A Wii U game's update ------------------------------------------------------------------------------------
+
+    std::string App::UpdateFolder() const
+    {
+        return m_s->game.platform == GamePlatform::WiiU ? SettingGet(m_config, m_s->game.id, "update") : std::string();
+    }
+
+    // The build and the saves are not touched: the game asks to be installed again for the version it now has.
+    void App::SetUpdateFolder(const std::string& path)
+    {
+        const std::string base =
+            m_s->disc == DiscState::Ready ? m_s->discPath : SettingGet(m_config, m_s->game.id, "iso", m_s->discPath);
+        std::string folder;
+        if (!path.empty())
+        {
+            disc::WiiUTitle title;
+            folder = datadir::Text(disc::WiiUTitleFolder(datadir::FromText(path)));
+            const disc::WiiUProblem problem = folder.empty()
+                                                  ? disc::WiiUProblem::NotAFolder
+                                                  : title.Open(datadir::FromText(base), datadir::FromText(folder));
+            if (problem != disc::WiiUProblem::None)
+            {
+                Toast(problem == disc::WiiUProblem::NotAFolder || problem == disc::WiiUProblem::Damaged
+                          ? Tr("Choose the update's decrypted folder: the one that holds code, content and meta.")
+                          : Tr("The update chosen is not this game's, or is for another region."),
+                    ui::ToastKind::Error);
+                return;
+            }
+        }
+        if (folder == UpdateFolder())
+            return;
+        if (folder.empty())
+            m_config[m_s->game.id].erase("update");
+        else
+            m_config[m_s->game.id]["update"] = folder;
+        if (!SaveConfig())
+            Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+        else
+            Toast(folder.empty() ? Tr("Update removed. The game goes back to the saves made without it; those made "
+                                      "with it are kept.")
+                                 : Tr("Update added. The first time, it starts from a copy of your saves."),
+                ui::ToastKind::Success);
+        if (!base.empty())
+            StartVerify(base);
+    }
+
+    void App::BrowseUpdate()
+    {
+        const std::string current = UpdateFolder().empty() ? m_s->discPath : UpdateFolder();
+        const std::vector<std::string> folders = ChooseFiles(m_window, SDL_FILEDIALOG_OPENFOLDER,
+            Tr("Choose the update's folder"), {}, false, current.empty() ? nullptr : current.c_str());
+        if (!folders.empty())
+            SetUpdateFolder(folders.front());
     }
 
     // `why` (at start, a pad added or removed) logs one line per pad: a report then says which pads the launcher saw.
@@ -2055,8 +2143,10 @@ namespace launcher_ui
         using S = SlotState;
         auto line = [](S state, const char* text, unsigned dot, const char* button, bool enabled = true,
                         float progress = -1) { return SlotLine{ text, dot, progress, state, button, enabled }; };
-        auto say = [slot](const char* disc, const char* file) { return SourceText(slot->game, disc, file); };
-        const char* const choose = say(strings::ChooseDisc, strings::ChooseFile);
+        auto say = [slot](const char* disc, const char* file, const char* folder = nullptr) {
+            return SourceText(slot->game, disc, file, folder);
+        };
+        const char* const choose = say(strings::ChooseDisc, strings::ChooseFile, strings::ChooseFolder);
         const bool built = !slot->installed.runtime.empty();
         if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck || slot->kitWaiting ||
             slot->buildWaiting)
@@ -2082,7 +2172,8 @@ namespace launcher_ui
         {
             if (slot->copy.state == gamedata::State::Damaged)
                 return line(S::DataDamaged, Tr("Game data damaged"), Danger, choose);
-            return line(S::NoDisc, say(N_("Needs your disc"), N_("Needs your file")), Accent, choose);
+            return line(
+                S::NoDisc, say(N_("Needs your disc"), N_("Needs your file"), N_("Needs your folder")), Accent, choose);
         }
         if (slot->disc == DiscState::Failed)
         {
@@ -2092,14 +2183,17 @@ namespace launcher_ui
             switch (slot->check.status)
             {
             case GameSourceStatus::NotFound:
-                return line(S::DiscGone, say(N_("Disc not found"), N_("File not found")), Danger, choose);
+                return line(S::DiscGone, say(N_("Disc not found"), N_("File not found"), N_("Folder not found")),
+                    Danger, choose);
             case GameSourceStatus::Unreadable:
                 return line(
                     S::DiscUnreadable, say(N_("Can't read the disc"), N_("Can't read the file")), Danger, choose);
             case GameSourceStatus::WrongGame:
-                return line(S::DiscWrong, say(N_("Wrong disc"), N_("Wrong file")), Danger, choose);
+                return line(S::DiscWrong, say(N_("Wrong disc"), N_("Wrong file"), N_("Wrong folder")), Danger, choose);
             case GameSourceStatus::WrongVersion: return line(S::DiscUnknown, Tr("Unknown release"), Danger, choose);
-            default: return line(S::DiscNotGame, say(N_("Not a game disc"), N_("Not a game file")), Danger, choose);
+            default:
+                return line(S::DiscNotGame, say(N_("Not a game disc"), N_("Not a game file"), N_("Not a game folder")),
+                    Danger, choose);
             }
         }
         // A verified disc. The page's button is INSTALL until the game is built, PLAY after.
@@ -3057,6 +3151,12 @@ namespace launcher_ui
     void App::DrawPlayDiscError(float left, float leftW)
     {
         ui::Text(ui::TextStyle::Caption, m_s->check.message.c_str(), ui::color::Danger, leftW);
+        if (!UpdateFolder().empty()) // the game may only be missing its update
+        {
+            ImGui::SetCursorScreenPos(ImVec2(left, ImGui::GetCursorScreenPos().y));
+            if (ui::Button(Tr("Remove the update")))
+                SetUpdateFolder({});
+        }
         if (const GameInfo* other = FindEnabledGame(m_s->check.otherGame, m_config);
             other != nullptr && m_s->check.status == GameSourceStatus::WrongGame)
         {
@@ -3111,6 +3211,8 @@ namespace launcher_ui
 #else
                 m_s->game.platform == GamePlatform::Wii
                     ? Tr("Or drop your .rvz on this window. It stays on this device.")
+                : m_s->game.platform == GamePlatform::WiiU
+                    ? Tr("Or drop the game's folder on this window. It stays on this device.")
                 : m_s->game.platform == GamePlatform::Android
                     ? Tr("Or drop your .xapk on this window. It stays on this device.")
                     : Tr("Or drop your .iso on this window. It stays on this device."),
@@ -3172,6 +3274,23 @@ namespace launcher_ui
                     m_s->installView = false;
             }
         }
+        else if (play.ready && !play.running && !play.detailed && m_s->game.platform == GamePlatform::WiiU)
+        {
+            // The update is the player's choice: said here, added or removed in the game's settings.
+            const float rowY = ImGui::GetCursorScreenPos().y;
+            const std::string version = WiiUVersionText(m_s->game, m_s->check);
+            ImGui::SetCursorScreenPos(
+                ImVec2(left, std::round(rowY + ui::height::Small / 2 - ui::CapMiddle(ui::TextStyle::Caption))));
+            ui::Text(ui::TextStyle::Caption, version.c_str(), ui::color::InkSoft);
+            ImGui::SetCursorScreenPos(
+                ImVec2(left + ui::TextSize(ui::TextStyle::Caption, version.c_str()).x + ui::space::XS, rowY));
+            if (ui::Button(UpdateFolder().empty() ? Tr("Add the update (optional)") : Tr("Change the update"),
+                    { .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small, .overArt = true }))
+            {
+                GoTo(Page::GameSettings);
+                ShowGameTab(GameTab::Manage, GameSection::Disc);
+            }
+        }
         else // nothing to say: the cursor moved above still needs an item after it, and a phone game has no portal card
             ImGui::Dummy(ImVec2(leftW, 0));
     }
@@ -3184,7 +3303,7 @@ namespace launcher_ui
         if (otherDisc)
         {
             ImGui::SetCursorScreenPos(ImVec2(left, at.y));
-            if (ui::Button(SourceText(m_s->game, N_("Change disc..."), N_("Change file...")),
+            if (ui::Button(SourceText(m_s->game, N_("Change disc..."), N_("Change file..."), N_("Change folder...")),
                     { .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small, .overArt = true }))
                 Browse();
             ui::Tooltip(m_s->discPath.c_str());
@@ -4170,6 +4289,8 @@ std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& con
         { "trapteam", GameName("trapteam", GameNameForm::Short), LauncherTheme::TrapTeamStyle.fill, true },
         { "superchargers", GameName("superchargers", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill,
             true },
+        { "superchargers_wiiu", GameName("superchargers_wiiu", GameNameForm::Short),
+            LauncherTheme::SuperChargersStyle.fill, PhoneGames }, // nor this one
         { "racing", GameName("racing", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill, true },
         { "imaginators", GameName("imaginators", GameNameForm::Short), LauncherTheme::ImaginatorsStyle.fill, true },
         { "battlegrounds", GameName("battlegrounds", GameNameForm::Short), LauncherTheme::BattlegroundsStyle.fill,

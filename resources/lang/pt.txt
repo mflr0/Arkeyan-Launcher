@@ -1701,3 +1701,42 @@ This isn't the original version {} of {}: another version, or a modified one.	Es
 Mouse or controller	Rato ou comando
 Wrong file	Ficheiro errado
 Your own copy, as an .xapk	A tua própria cópia, em .xapk
+Version {}	Versão {}
+Version {} with update {}	Versão {} com a atualização {}
+The update's folder isn't there. Choose it again, or remove the update.	A pasta da atualização não está lá. Escolha-a de novo ou remova a atualização.
+The game's folder is incomplete. Copy or download it again.	A pasta do jogo está incompleta. Copie-a ou descarregue-a de novo.
+This is the update alone. Choose the base game's folder first, then add the update.	Isto é só a atualização. Escolha primeiro a pasta do jogo base e depois adicione a atualização.
+The update chosen is not this game's, or is for another region.	A atualização escolhida não é deste jogo ou é de outra região.
+Choose the game's decrypted folder: the one that holds code, content and meta.	Escolha a pasta desencriptada do jogo: a que contém code, content e meta.
+This folder is {}, not {}.	Esta pasta é {}, não {}.
+This version of the game isn't supported yet (version {}).	Esta versão do jogo ainda não é suportada (versão {}).
+The game's folder isn't there. Choose it again.	A pasta do jogo não está lá. Escolha-a de novo.
+Choose your folder	Escolha a sua pasta
+Your own copy, decrypted	A sua própria cópia, desencriptada
+The folder stays where it is.	A pasta fica onde está.
+Update (optional)	Atualização (opcional)
+None. The game plays without it.	Nenhuma. O jogo funciona sem ela.
+Found beside the game: {}	Encontrada junto do jogo: {}
+Use this update	Usar esta atualização
+Add the update...	Adicionar a atualização...
+Change the update	Mudar a atualização
+Remove the update	Remover a atualização
+Install the game	Instalar o jogo
+Game folder	Pasta do jogo
+Choose the game's folder first	Escolha primeiro a pasta do jogo
+Choose folder	Escolher pasta
+Choose your {} folder	Escolha a sua pasta de {}
+The game's folder or its update's isn't there. Choose it again.	A pasta do jogo ou a da sua atualização não está lá. Escolha-a de novo.
+Choose the update's decrypted folder: the one that holds code, content and meta.	Escolha a pasta desencriptada da atualização: a que contém code, content e meta.
+Choose the update's folder	Escolha a pasta da atualização
+Needs your folder	Precisa da sua pasta
+Folder not found	Pasta não encontrada
+Wrong folder	Pasta errada
+Not a game folder	Não é uma pasta de jogo
+Add the update (optional)	Adicionar a atualização (opcional)
+Or drop the game's folder on this window. It stays on this device.	Ou largue a pasta do jogo nesta janela. Fica neste dispositivo.
+Change folder...	Mudar pasta...
+Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Ao adicioná-la, é preciso instalar o jogo de novo. Da primeira vez, a atualização começa com uma cópia dos seus jogos guardados; depois mantém os seus.
+Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Ao removê-la, é preciso instalar o jogo de novo, que volta aos jogos guardados feitos sem a atualização. Os feitos com ela são mantidos e voltam se a adicionar outra vez.
+Update removed. The game goes back to the saves made without it; those made with it are kept.	Atualização removida. O jogo volta aos jogos guardados feitos sem ela; os feitos com ela são mantidos.
+Update added. The first time, it starts from a copy of your saves.	Atualização adicionada. Da primeira vez, começa com uma cópia dos seus jogos guardados.

@@ -59,7 +59,7 @@ namespace launcher_ui
             Toast(Tf("{} already plays from its copied game data", other->name));
         }
         else
-            StartVerify(path); // remembered once it is verified
+            GiveSource(path); // remembered once it is verified
         GoTo(Page::Play);
     }
 
@@ -239,6 +239,13 @@ namespace launcher_ui
         m_s->discCheckWanted = false;
         if (m_s->disc != DiscState::Ready)
             return;
+        if (m_s->game.platform == GamePlatform::WiiU)
+        {
+            // shortcut: its files are not read through, only its executable (CheckGameSource); compare them once a good
+            // copy's fingerprint is known.
+            m_s->discChecked = disccheck::Compare(m_s->game, m_s->check.xexSha256, {});
+            return;
+        }
         auto& section = m_config[m_s->game.id];
         const std::string stamp = disccheck::Stamp(m_s->discPath);
         if (again)
@@ -342,6 +349,11 @@ namespace launcher_ui
         using disccheck::Verdict;
         if (m_s->disc != DiscState::Ready)
             return;
+        if (m_s->game.platform == GamePlatform::WiiU)
+        {
+            ui::StatusPill(ui::Status::Success, WiiUVersionText(m_s->game, m_s->check).c_str());
+            return;
+        }
         if (!m_s->discChecked)
         {
             const bool reading = m_s->discCheck.Running() && m_s->discCheck.Path() == m_s->discPath;

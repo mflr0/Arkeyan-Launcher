@@ -83,6 +83,12 @@ namespace
         "main.39758.com.activision.skylanders.cloudpatrol.obb",
         "915c6f1045c734bce1a5e159073017fad40071bd043a99a4b8e54e9459935a14" };
 
+    // SHA-256 of code/nova-cafe-fin.rpx (Europe): the base game's, then the update's (title version 97).
+    const WiiURelease SuperChargersWiiUReleases[] = {
+        { "1.0", "code/nova-cafe-fin.rpx", "8a3e09e72faa0829585d97a85e14ae3de18dd9a92a6610f68070e55a6dad7a69" },
+        { "97", "code/nova-cafe-fin.rpx", "7c6f6efc27feb997e96ef298f238204afe0b572193f94e4121f21d0f69eaead4" },
+    };
+
     // `runtime` is the executable the player kit builds for the game (its config/<id>/game.txt).
     const GameInfo Games[] = {
         { "ssa", GameName("ssa"), SpyrosAdventureReleases, "Skylanders Spyro's Adventure", "SSARecomp" },
@@ -90,6 +96,8 @@ namespace
         { "swapforce", GameName("swapforce"), SwapForceReleases, "Skylanders Swap Force", "SSFRecomp" },
         { "trapteam", GameName("trapteam"), TrapTeamReleases, "Skylanders Trap Team", "TTRecomp" },
         { "superchargers", GameName("superchargers"), SuperChargersReleases, "Skylanders SuperChargers" },
+        { "superchargers_wiiu", GameName("superchargers_wiiu"), {}, "Skylanders SuperChargers Wii U", nullptr,
+            GamePlatform::WiiU, "00050000101BFC00", nullptr, SuperChargersWiiUReleases },
         { "racing", GameName("racing"), {}, "Skylanders SuperChargers Racing", nullptr, GamePlatform::Wii, "SKNP52" },
         { "imaginators", GameName("imaginators"), ImaginatorsReleases, "Skylanders Imaginators" },
         { "battlegrounds", GameName("battlegrounds"), {}, "Skylanders Battlegrounds", nullptr, GamePlatform::Android,
@@ -125,8 +133,10 @@ const GameInfo* FindGame(std::string_view id)
     return nullptr;
 }
 
-const char* SourceText(const GameInfo& game, const char* disc, const char* file)
+const char* SourceText(const GameInfo& game, const char* disc, const char* file, const char* folder)
 {
+    if (game.platform == GamePlatform::WiiU)
+        return Tr(folder != nullptr ? folder : file);
     return Tr(game.platform == GamePlatform::Android ? file : disc);
 }
 
@@ -135,8 +145,10 @@ const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& confi
     (void)config; // every game in the table is shown; an old [launcher] experimental_superchargers line is ignored
     const GameInfo* game = FindGame(id);
 #if defined(__ANDROID__)
-    // The Android kit builds Battlegrounds only: the other phone games are listed as coming later.
+    // The Android kit builds Battlegrounds only: the other phone games and the Wii U game are listed as coming later.
     if (game != nullptr && game->platform == GamePlatform::Android && id != "battlegrounds")
+        return nullptr;
+    if (game != nullptr && game->platform == GamePlatform::WiiU)
         return nullptr;
 #endif
     return game;

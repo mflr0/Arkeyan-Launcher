@@ -1,5 +1,6 @@
 #include "shared/vfs.h"
 #include "shared/disc/wii_disc.h"
+#include "shared/disc/wiiu_title.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -48,9 +49,10 @@ namespace
     }
 }
 
-bool DiscFileSystem::OpenFolder(const char* path)
+// A folder's files over the ones already indexed.
+bool DiscFileSystem::IndexFolder(const std::string& path)
 {
-    fs::path root = FromUtf8(path);
+    fs::path root = FromUtf8(path.c_str());
     std::error_code error;
     m_entries[""] = { 0, 0, true, "", "" };
     for (fs::recursive_directory_iterator it(root, error), end; !error && it != end; it.increment(error))
@@ -70,7 +72,21 @@ bool DiscFileSystem::OpenFolder(const char* path)
         m_entries[Normalize(relative)] = { 0, uint32_t(size), false, name, ToUtf8(it->path()) };
     }
     m_folder = true;
-    return !error && Find("default.xex") != nullptr;
+    return !error;
+}
+
+bool DiscFileSystem::OpenFolder(const char* path) { return IndexFolder(path) && Find("default.xex") != nullptr; }
+
+bool DiscFileSystem::OpenWiiU(const char* base, const char* update)
+{
+    Reset();
+    disc::WiiUTitle title;
+    if (title.Open(FromUtf8(base), FromUtf8(update != nullptr ? update : "")) != disc::WiiUProblem::None)
+        return false;
+    for (const fs::path& content : title.ContentFolders())
+        if (!IndexFolder(ToUtf8(content)))
+            return false;
+    return true;
 }
 
 // A Wii disc's RVZ: the game partition's files, read through the image (entries hold offsets in the partition's data).
@@ -95,7 +111,7 @@ bool DiscFileSystem::OpenWii(const char* path)
     return Find("sys/main.dol") != nullptr;
 }
 
-bool DiscFileSystem::Open(const char* isoPath)
+void DiscFileSystem::Reset()
 {
     if (m_file != InvalidPlatformFile)
         PlatformCloseFile(m_file);
@@ -103,9 +119,14 @@ bool DiscFileSystem::Open(const char* isoPath)
     m_entries.clear();
     m_folder = false;
     m_wii.reset();
+}
+
+bool DiscFileSystem::Open(const char* isoPath)
+{
+    Reset();
     std::error_code directoryError;
     if (fs::is_directory(FromUtf8(isoPath), directoryError))
-        return OpenFolder(isoPath);
+        return OpenWiiU(isoPath, nullptr) || (Reset(), OpenFolder(isoPath));
     if (disc::RvzImage::IsRvz(isoPath))
     {
         if (OpenWii(isoPath))

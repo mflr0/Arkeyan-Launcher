@@ -1702,3 +1702,42 @@ This isn't the original version {} of {}: another version, or a modified one.	De
 Mouse or controller	Mus eller håndkontroll
 Wrong file	Feil fil
 Your own copy, as an .xapk	Din egen kopi som .xapk
+Version {}	Versjon {}
+Version {} with update {}	Versjon {} med oppdatering {}
+The update's folder isn't there. Choose it again, or remove the update.	Mappen til oppdateringen finnes ikke. Velg den på nytt, eller fjern oppdateringen.
+The game's folder is incomplete. Copy or download it again.	Mappen til spillet er ufullstendig. Kopier eller last den ned på nytt.
+This is the update alone. Choose the base game's folder first, then add the update.	Dette er bare oppdateringen. Velg først mappen til grunnspillet, og legg deretter til oppdateringen.
+The update chosen is not this game's, or is for another region.	Den valgte oppdateringen hører ikke til dette spillet, eller er for en annen region.
+Choose the game's decrypted folder: the one that holds code, content and meta.	Velg den dekrypterte mappen til spillet: den som inneholder code, content og meta.
+This folder is {}, not {}.	Denne mappen er {}, ikke {}.
+This version of the game isn't supported yet (version {}).	Denne versjonen av spillet støttes ikke ennå (versjon {}).
+The game's folder isn't there. Choose it again.	Mappen til spillet finnes ikke. Velg den på nytt.
+Choose your folder	Velg mappen din
+Your own copy, decrypted	Ditt eget eksemplar, dekryptert
+The folder stays where it is.	Mappen blir der den er.
+Update (optional)	Oppdatering (valgfri)
+None. The game plays without it.	Ingen. Spillet fungerer uten den.
+Found beside the game: {}	Funnet ved siden av spillet: {}
+Use this update	Bruk denne oppdateringen
+Add the update...	Legg til oppdateringen...
+Change the update	Bytt oppdatering
+Remove the update	Fjern oppdateringen
+Install the game	Installer spillet
+Game folder	Spillmappe
+Choose the game's folder first	Velg mappen til spillet først
+Choose folder	Velg mappe
+Choose your {} folder	Velg mappen din for {}
+The game's folder or its update's isn't there. Choose it again.	Mappen til spillet eller oppdateringen finnes ikke. Velg den på nytt.
+Choose the update's decrypted folder: the one that holds code, content and meta.	Velg den dekrypterte mappen til oppdateringen: den som inneholder code, content og meta.
+Choose the update's folder	Velg mappen til oppdateringen
+Needs your folder	Trenger mappen din
+Folder not found	Fant ikke mappen
+Wrong folder	Feil mappe
+Not a game folder	Ikke en spillmappe
+Add the update (optional)	Legg til oppdateringen (valgfritt)
+Or drop the game's folder on this window. It stays on this device.	Eller slipp mappen til spillet i dette vinduet. Den blir på denne enheten.
+Change folder...	Bytt mappe...
+Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Når du legger den til, må spillet installeres på nytt. Første gang starter oppdateringen med en kopi av lagringene dine; deretter har den sine egne.
+Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Når du fjerner den, må spillet installeres på nytt og går tilbake til lagringene uten oppdateringen. De med oppdateringen beholdes og kommer tilbake hvis du legger den til igjen.
+Update removed. The game goes back to the saves made without it; those made with it are kept.	Oppdateringen er fjernet. Spillet går tilbake til lagringene uten den; de med den beholdes.
+Update added. The first time, it starts from a copy of your saves.	Oppdateringen er lagt til. Første gang starter den med en kopi av lagringene dine.

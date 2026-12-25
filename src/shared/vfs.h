@@ -14,8 +14,8 @@ namespace disc
 }
 
 // Read-only view of the game's files: the disc's XDVDFS file system read straight from the ISO, a folder holding a copy of
-// them ("Copy the game data", host/collection/game_data.h), or a Wii disc's RVZ image (its game partition, laid out as
-// sys/ and files/: disc/wii_disc.h): Open takes any of them.
+// them ("Copy the game data", host/collection/game_data.h), a Wii disc's RVZ image (its game partition, laid out as
+// sys/ and files/: disc/wii_disc.h), or a Wii U game's decrypted folder (disc/wiiu_title.h): Open takes any of them.
 class DiscFileSystem
 {
 public:
@@ -34,8 +34,11 @@ public:
     ~DiscFileSystem();
 
     // `path`: a disc image, or a folder with the disc's files (it needs a default.xex), or a Wii disc's RVZ (it needs a
-    // sys/main.dol).
+    // sys/main.dol), or a Wii U game's folder (code/app.xml).
     bool Open(const char* path);
+    // A Wii U game's decrypted folder and its update's (null or empty: none), whose files win: what is in content/, its
+    // paths from there ("archives/a.pak"). Open takes the base folder alone.
+    bool OpenWiiU(const char* base, const char* update);
     bool FromFolder() const { return m_folder; }
     const disc::WiiDisc* Wii() const { return m_wii.get(); } // the Wii disc, when Open took one
 
@@ -61,6 +64,8 @@ private:
     bool m_folder = false;
     std::unique_ptr<disc::WiiDisc> m_wii;
 
+    void Reset();
+    bool IndexFolder(const std::string& path);
     bool OpenFolder(const char* path);
     bool OpenWii(const char* path);
     // A real disc's directories are a few sectors and a few levels deep.

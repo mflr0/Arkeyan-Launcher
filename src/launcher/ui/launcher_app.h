@@ -177,12 +177,13 @@ namespace launcher_ui
         std::vector<std::string> fewer;
         if (game == "swapforce")
             fewer = { "en", "fr" };
-        else if (game == "trapteam" || game == "superchargers")
+        else if (game == "trapteam" || game == "superchargers" || game == "superchargers_wiiu")
             fewer = { "en" };
         else if (game == "imaginators")
             fewer = { "fr" }; // its one known disc has no English
         std::span<const Choice> all = LanguageChoices;
-        if (game == "swapforce" || game == "trapteam" || game == "superchargers" || game == "imaginators")
+        if (game == "swapforce" || game == "trapteam" || game == "superchargers" || game == "superchargers_wiiu" ||
+            game == "imaginators")
             all = AllLanguageChoices;
         else if (game == "giants")
             all = GiantsLanguageChoices;
@@ -270,7 +271,7 @@ namespace launcher_ui
             return stage;
         }
         void Start(const std::string& image, const GameInfo& game, const std::filesystem::path& builder = {},
-            const std::string& kitVersion = {});
+            const std::string& kitVersion = {}, const std::string& update = {});
     };
 
     // "Test the portal": the runtime's --portal-probe, on a worker thread.
@@ -977,6 +978,13 @@ namespace launcher_ui
         void
         UseDiscForOtherGame(); // the disc check found the other supported game's disc: switch to it and set the disc
         void Browse();
+        // What the player gave (a dialog, a dropped file) for the shown game: a Wii U game's update joins the base game
+        // already there, anything else is checked as the game itself.
+        void GiveSource(const std::string& path);
+        std::string UpdateFolder() const; // the shown Wii U game's update ([<game>] update=), empty without one
+        void SetUpdateFolder(const std::string& path); // checked against the base game first; empty removes it
+        void BrowseUpdate();
+        void DrawGameUpdate(); // its row in the settings, under the game's folder
         std::string m_homeDisc; // a disc given on Home, until its check says whose it is
         // "Choose your discs" (Home, before any game is installed): the folder's images, read on a worker, each given to
         // its game. During the first launch (no game ever installed) a disc given then installs without INSTALL.

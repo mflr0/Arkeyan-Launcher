@@ -1701,3 +1701,42 @@ This isn't the original version {} of {}: another version, or a modified one.	De
 Mouse or controller	Mus eller controller
 Wrong file	Forkert fil
 Your own copy, as an .xapk	Din egen kopi som .xapk
+Version {}	Version {}
+Version {} with update {}	Version {} med opdatering {}
+The update's folder isn't there. Choose it again, or remove the update.	Opdateringens mappe findes ikke. Vælg den igen, eller fjern opdateringen.
+The game's folder is incomplete. Copy or download it again.	Spillets mappe er ufuldstændig. Kopiér eller hent den igen.
+This is the update alone. Choose the base game's folder first, then add the update.	Dette er kun opdateringen. Vælg først grundspillets mappe, og tilføj derefter opdateringen.
+The update chosen is not this game's, or is for another region.	Den valgte opdatering hører ikke til dette spil eller er til en anden region.
+Choose the game's decrypted folder: the one that holds code, content and meta.	Vælg spillets dekrypterede mappe: den, der indeholder code, content og meta.
+This folder is {}, not {}.	Denne mappe er {}, ikke {}.
+This version of the game isn't supported yet (version {}).	Denne version af spillet understøttes ikke endnu (version {}).
+The game's folder isn't there. Choose it again.	Spillets mappe findes ikke. Vælg den igen.
+Choose your folder	Vælg din mappe
+Your own copy, decrypted	Din egen kopi, dekrypteret
+The folder stays where it is.	Mappen bliver, hvor den er.
+Update (optional)	Opdatering (valgfri)
+None. The game plays without it.	Ingen. Spillet virker uden den.
+Found beside the game: {}	Fundet ved siden af spillet: {}
+Use this update	Brug denne opdatering
+Add the update...	Tilføj opdateringen...
+Change the update	Skift opdatering
+Remove the update	Fjern opdateringen
+Install the game	Installer spillet
+Game folder	Spilmappe
+Choose the game's folder first	Vælg spillets mappe først
+Choose folder	Vælg mappe
+Choose your {} folder	Vælg din mappe til {}
+The game's folder or its update's isn't there. Choose it again.	Spillets mappe eller dets opdaterings findes ikke. Vælg den igen.
+Choose the update's decrypted folder: the one that holds code, content and meta.	Vælg opdateringens dekrypterede mappe: den, der indeholder code, content og meta.
+Choose the update's folder	Vælg opdateringens mappe
+Needs your folder	Kræver din mappe
+Folder not found	Mappen blev ikke fundet
+Wrong folder	Forkert mappe
+Not a game folder	Ikke en spilmappe
+Add the update (optional)	Tilføj opdateringen (valgfrit)
+Or drop the game's folder on this window. It stays on this device.	Eller træk spillets mappe til dette vindue. Den bliver på denne enhed.
+Change folder...	Skift mappe...
+Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Når du tilføjer den, skal spillet installeres igen. Første gang starter opdateringen med en kopi af dine gemte spil; derefter har den sine egne.
+Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Når du fjerner den, skal spillet installeres igen og går tilbage til de gemte spil uden opdateringen. Dem med opdateringen bevares og kommer tilbage, hvis du tilføjer den igen.
+Update removed. The game goes back to the saves made without it; those made with it are kept.	Opdateringen er fjernet. Spillet går tilbage til de gemte spil uden den; dem med den bevares.
+Update added. The first time, it starts from a copy of your saves.	Opdateringen er tilføjet. Første gang starter den med en kopi af dine gemte spil.

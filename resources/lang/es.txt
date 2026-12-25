@@ -1701,3 +1701,42 @@ This isn't the original version {} of {}: another version, or a modified one.	Es
 Mouse or controller	Ratón o mando
 Wrong file	Archivo equivocado
 Your own copy, as an .xapk	Tu propia copia en formato .xapk
+Version {}	Versión {}
+Version {} with update {}	Versión {} con la actualización {}
+The update's folder isn't there. Choose it again, or remove the update.	La carpeta de la actualización no está. Elígela de nuevo o quita la actualización.
+The game's folder is incomplete. Copy or download it again.	La carpeta del juego está incompleta. Cópiala o descárgala de nuevo.
+This is the update alone. Choose the base game's folder first, then add the update.	Esto es solo la actualización. Elige primero la carpeta del juego base y luego añade la actualización.
+The update chosen is not this game's, or is for another region.	La actualización elegida no es de este juego o es de otra región.
+Choose the game's decrypted folder: the one that holds code, content and meta.	Elige la carpeta descifrada del juego: la que contiene code, content y meta.
+This folder is {}, not {}.	Esta carpeta es {}, no {}.
+This version of the game isn't supported yet (version {}).	Esta versión del juego aún no es compatible (versión {}).
+The game's folder isn't there. Choose it again.	La carpeta del juego no está. Elígela de nuevo.
+Choose your folder	Elige tu carpeta
+Your own copy, decrypted	Tu propia copia, descifrada
+The folder stays where it is.	La carpeta se queda donde está.
+Update (optional)	Actualización (opcional)
+None. The game plays without it.	Ninguna. El juego funciona sin ella.
+Found beside the game: {}	Encontrada junto al juego: {}
+Use this update	Usar esta actualización
+Add the update...	Añadir la actualización...
+Change the update	Cambiar la actualización
+Remove the update	Quitar la actualización
+Install the game	Instalar el juego
+Game folder	Carpeta del juego
+Choose the game's folder first	Elige primero la carpeta del juego
+Choose folder	Elegir carpeta
+Choose your {} folder	Elige tu carpeta de {}
+The game's folder or its update's isn't there. Choose it again.	La carpeta del juego o la de su actualización no está. Elígela de nuevo.
+Choose the update's decrypted folder: the one that holds code, content and meta.	Elige la carpeta descifrada de la actualización: la que contiene code, content y meta.
+Choose the update's folder	Elige la carpeta de la actualización
+Needs your folder	Necesita tu carpeta
+Folder not found	Carpeta no encontrada
+Wrong folder	Carpeta equivocada
+Not a game folder	No es una carpeta de juego
+Add the update (optional)	Añadir la actualización (opcional)
+Or drop the game's folder on this window. It stays on this device.	O arrastra la carpeta del juego a esta ventana. Se queda en este dispositivo.
+Change folder...	Cambiar carpeta...
+Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Al añadirla hay que instalar el juego de nuevo. La primera vez, la actualización empieza con una copia de tus partidas; después guarda las suyas.
+Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Al quitarla hay que instalar el juego de nuevo, que vuelve a las partidas hechas sin la actualización. Las hechas con ella se conservan y vuelven si la añades otra vez.
+Update removed. The game goes back to the saves made without it; those made with it are kept.	Actualización quitada. El juego vuelve a las partidas hechas sin ella; las hechas con ella se conservan.
+Update added. The first time, it starts from a copy of your saves.	Actualización añadida. La primera vez, empieza con una copia de tus partidas.

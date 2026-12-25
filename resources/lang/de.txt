@@ -1699,3 +1699,42 @@ This isn't the original version {} of {}: another version, or a modified one.	Da
 Mouse or controller	Maus oder Controller
 Wrong file	Falsche Datei
 Your own copy, as an .xapk	Deine eigene Kopie als .xapk
+Version {}	Version {}
+Version {} with update {}	Version {} mit Update {}
+The update's folder isn't there. Choose it again, or remove the update.	Der Ordner des Updates ist nicht da. Wähle ihn erneut oder entferne das Update.
+The game's folder is incomplete. Copy or download it again.	Der Ordner des Spiels ist unvollständig. Kopiere oder lade ihn erneut.
+This is the update alone. Choose the base game's folder first, then add the update.	Das ist nur das Update. Wähle zuerst den Ordner des Grundspiels und füge dann das Update hinzu.
+The update chosen is not this game's, or is for another region.	Das gewählte Update gehört nicht zu diesem Spiel oder ist für eine andere Region.
+Choose the game's decrypted folder: the one that holds code, content and meta.	Wähle den entschlüsselten Ordner des Spiels: den mit code, content und meta.
+This folder is {}, not {}.	Dieser Ordner ist {}, nicht {}.
+This version of the game isn't supported yet (version {}).	Diese Version des Spiels wird noch nicht unterstützt (Version {}).
+The game's folder isn't there. Choose it again.	Der Ordner des Spiels ist nicht da. Wähle ihn erneut.
+Choose your folder	Wähle deinen Ordner
+Your own copy, decrypted	Deine eigene Kopie, entschlüsselt
+The folder stays where it is.	Der Ordner bleibt, wo er ist.
+Update (optional)	Update (optional)
+None. The game plays without it.	Keins. Das Spiel läuft auch ohne.
+Found beside the game: {}	Neben dem Spiel gefunden: {}
+Use this update	Dieses Update verwenden
+Add the update...	Update hinzufügen...
+Change the update	Update wechseln
+Remove the update	Update entfernen
+Install the game	Spiel installieren
+Game folder	Spielordner
+Choose the game's folder first	Wähle zuerst den Ordner des Spiels
+Choose folder	Ordner wählen
+Choose your {} folder	Wähle deinen Ordner von {}
+The game's folder or its update's isn't there. Choose it again.	Der Ordner des Spiels oder seines Updates ist nicht da. Wähle ihn erneut.
+Choose the update's decrypted folder: the one that holds code, content and meta.	Wähle den entschlüsselten Ordner des Updates: den mit code, content und meta.
+Choose the update's folder	Wähle den Ordner des Updates
+Needs your folder	Braucht deinen Ordner
+Folder not found	Ordner nicht gefunden
+Wrong folder	Falscher Ordner
+Not a game folder	Kein Spielordner
+Add the update (optional)	Update hinzufügen (optional)
+Or drop the game's folder on this window. It stays on this device.	Oder zieh den Ordner des Spiels in dieses Fenster. Er bleibt auf diesem Gerät.
+Change folder...	Ordner wechseln...
+Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Nach dem Hinzufügen muss das Spiel neu installiert werden. Beim ersten Mal beginnt das Update mit einer Kopie deiner Spielstände, danach behält es seine eigenen.
+Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Nach dem Entfernen muss das Spiel neu installiert werden und nutzt dann wieder die Spielstände ohne Update. Die mit Update bleiben erhalten und kommen zurück, wenn du es wieder hinzufügst.
+Update removed. The game goes back to the saves made without it; those made with it are kept.	Update entfernt. Das Spiel nutzt wieder die Spielstände ohne Update; die mit Update bleiben erhalten.
+Update added. The first time, it starts from a copy of your saves.	Update hinzugefügt. Beim ersten Mal beginnt es mit einer Kopie deiner Spielstände.
