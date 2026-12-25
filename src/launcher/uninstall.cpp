@@ -108,8 +108,10 @@ namespace uninstall
             fs::file_status status = fs::symlink_status(path, error);
             if (fs::is_symlink(status))
                 return 0;
+            if (guard.IsDisc(path))
+                return 0;
             if (fs::is_regular_file(status))
-                return guard.IsDisc(path) ? 0 : fs::file_size(path, error);
+                return fs::file_size(path, error);
             if (!fs::is_directory(status))
                 return 0;
             uint64_t total = 0;
@@ -217,6 +219,11 @@ namespace uninstall
                     return true;
                 if (IsLink(path)) // the link (a junction too), never what it points at
                     return File(path, 0);
+                if (guard.IsDisc(path)) // a Wii U game's is a folder
+                {
+                    left.push_back({ Why::DiscImage, group, path, {} });
+                    return false;
+                }
                 if (fs::is_directory(status))
                 {
                     bool clear = true;
@@ -225,11 +232,6 @@ namespace uninstall
                     if (!clear)
                         return false;
                     return File(path, 0);
-                }
-                if (guard.IsDisc(path))
-                {
-                    left.push_back({ Why::DiscImage, group, path, {} });
-                    return false;
                 }
                 return File(path, fs::is_regular_file(status) ? fs::file_size(path, error) : 0);
             }
