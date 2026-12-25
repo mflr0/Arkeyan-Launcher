@@ -155,6 +155,7 @@ namespace launcher_ui
         void DrawMedallion(ImDrawList* draw, const collection::Figure* figure, ImVec2 at, float side, bool swapper);
         // The same for a card from another list (the online room's): a swapper's two halves joined.
         void DrawMedallion(ImDrawList* draw, const collection::Card& card, ImVec2 at, float side);
+        void DrawBaseRing(ImDrawList* draw, const collection::Figure& figure, ImVec2 center, float radius);
         // Home's figure button: `game`'s first seat (player 1) in its medallion, `side` across, read as the portal card
         // reads it, `tooltip` under the pointer. True when pressed: the caller selects the game, then ChooseSeat.
         bool PlayerOneButton(const std::string& game, ImVec2 at, float side, const char* tooltip);
