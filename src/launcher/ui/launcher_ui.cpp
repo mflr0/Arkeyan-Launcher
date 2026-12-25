@@ -4381,11 +4381,6 @@ std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& con
 {
     // The names are game_names.h's (the short one: the sidebar's rows).
     // A tile is its game's colour (its GameStyle's).
-#if defined(__ANDROID__)
-    constexpr bool PhoneGames = false; // the Android kit does not build them yet
-#else
-    constexpr bool PhoneGames = true;
-#endif
     // An edition of SuperChargers takes the game's one entry, under the game's name.
     static constexpr auto Catalog = [](const char* superchargers) {
         return std::to_array<LauncherGameEntry>({
@@ -4398,11 +4393,9 @@ std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& con
             { "racing", GameName("racing", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill, true },
             { "imaginators", GameName("imaginators", GameNameForm::Short), LauncherTheme::ImaginatorsStyle.fill, true },
             { "battlegrounds", GameName("battlegrounds", GameNameForm::Short), LauncherTheme::BattlegroundsStyle.fill,
-                PhoneGames },
-            { "lostislands", GameName("lostislands", GameNameForm::Short), LauncherTheme::LostIslandsStyle.fill,
-                PhoneGames },
-            { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), LauncherTheme::CloudPatrolStyle.fill,
-                PhoneGames && CloudPatrolShown() },
+                true },
+            { "lostislands", GameName("lostislands", GameNameForm::Short), LauncherTheme::LostIslandsStyle.fill, true },
+            { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), LauncherTheme::CloudPatrolStyle.fill, true },
         });
     };
     static const auto xbox360 = Catalog("superchargers"), wiiu = Catalog("superchargers_wiiu");

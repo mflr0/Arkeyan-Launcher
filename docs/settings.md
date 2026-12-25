@@ -41,7 +41,7 @@ launcher saves the file (a comment over a key that is removed goes with it).
 | `ssa` | `share_pickups` | `1` (default), `0` | Gold, experience and food one player picks up go to every player, the full amount each, as from Swap Force on (the game's settings > Extras > Mods; `0`: only the player who picks them up, as the original game). Always on in online play | yes |
 | `ssa` | `four_players` | `0` (default), `1` | Players 3 and 4 on this computer, each with their own controller and figure (Extras > Mods) | yes |
 | `ssa` | `hud_edge` | `0` (default) to `100` | The players' panels from their own place (`0`) toward the corners of the screen, flush at `100` (Extras > Mods, with a small picture; also the game's F3 menu, in game). Off in online play | yes |
-| `ssa`, `swapforce`, `superchargers`, `imaginators` | `cheats` | `none` (default), or a list of `gold` `invincible` `levels` `gates` | The cheats in force (the game's settings > Extras > Cheats; also the game's F3 menu, in game): infinite gold, invincible heroes, every level open (Spyro's Adventure), every elemental gate open (Spyro's Adventure, SuperChargers, Imaginators). Only those the game offers are shown and kept; the save is not changed. Online, the host's apply | yes |
+| `ssa`, `swapforce`, `superchargers`, `imaginators` | `cheats` | `none` (default), or a list of `gold` `invincible` `levels` `gates` | The cheats in force (the game's settings > Extras > Cheats; also the game's F3 menu, in game): infinite gold, invincible heroes, every level open (Spyro's Adventure), every elemental gate open (Spyro's Adventure, SuperChargers, Imaginators). Only those the game offers are shown and kept; the save is not changed, except by infinite gold (the gold is set to its cap, 65000, and the figures keep it). Online, the host's apply | yes |
 | each game | `hd_textures` | `0` (default), `1` | The HD textures ("Use HD textures" in <game> settings > Video > Textures; every game since 0.9.4, before only Swap Force, Trap Team, SuperChargers and Imaginators), made from the player's disc by the kit's `Arkeyan-Builder --hd-textures auto` into `<game data>/textures-hd/` (2.2 to 4.8 GB: Spyro's Adventure 2.3, Giants 4.8; a few minutes; `docs/tools/hd_textures.md` in the forge). Flipped on a built game: the step runs alone at once (progress and Stop in <game> settings > Video, under Textures); flipped off: `--hd-textures off` removes the folder. On when the game is installed or updated: the build adds the step. A failed or stopped run puts it back to `0` and removes the half-made folder. Off for a kit that does not know the option (before 0.9.1). The game reads this key itself: it alone decides whether `textures-hd/` is used (`texture_packs` has no say in it since 0.9.4) | no |
 | each game | `last_scene` | name of a scene | The background scene of the last start (`docs/launcher_ui.md` "Disc art"): the next start picks another when the game has two or more | n/a |
 | each game | `disc_text_languages`, `disc_voice_languages` | codes joined by commas | Written by the launcher at each disc check: the languages the disc holds, which the Language tab lists (absent: the full list; Swap Force English and French, Trap Team English). Not for editing | no |
@@ -346,6 +346,14 @@ to `[<game>.video] gpu_backend` (`d3d12`, `vulkan`). The game starts that one fi
 `ArkeyanLauncherTest --gpu-backend-page <isolated run folder> <game>` (also run by `--no-disc`, in a child) draws the real
 Video tab: on Windows it writes `vulkan` through the row and checks the file; elsewhere the row is hidden and nothing is
 written. The page is captured as `shots/gpu-backend-<game>.png`.
+
+## HD textures on a GPU without BC textures (Android)
+Some phones' GPUs (Mali) cannot sample the games' DXT textures: the games decode their own there and ignore HD textures.
+`androidapp::GpuReadsBcTextures()` asks the GPU once (Vulkan, BC1 to BC5 sampled; the log's `[android] GPU: BC textures
+yes|no`), and on no `App::HdTexturesOffered()` is false: no **Textures** section in the Video tab, no HD textures made by
+an install or put in a portable copy, whatever `[<game>] hd_textures` says; the value stays in the file.
+`ArkeyanLauncherTest --no-bc-page <isolated run folder> <game>` (also run by `--no-disc`, in a child) checks it on any
+system with `ARKEYAN_LAUNCHER_TEST_NO_BC=1`; the page is captured as `shots/hdtex-<game>-no-bc.png`.
 
 ## Battlegrounds and Lost Islands (Android)
 

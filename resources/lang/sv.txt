@@ -6,6 +6,7 @@
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Filen kan inte öppnas härifrån. Välj den i enhetens lagring, inte under Senaste.
 Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android ber dig installera spelet: tryck på Installera. Låt det sedan vara öppet: det förbereder sina filmer i upp till 2 minuter och stängs av sig självt.
+Android asks you to install the game: tap Install. Then leave it open: it compiles its code for a few minutes and closes by itself.	Android ber dig installera spelet: tryck på Installera. Låt det sedan vara öppet: det kompilerar sin kod i några minuter och stänger sig självt.
 Android asks you to install the finished game: tap Install.	Android ber dig installera det färdiga spelet: tryck på Installera.
 Android didn't install the game. Install it again and allow the install to play.	Android installerade inte spelet. Installera det igen och tillåt installationen för att spela.
 Android didn't install the update	Android installerade inte uppdateringen
@@ -1124,6 +1125,9 @@ never played in a game	aldrig spelad i ett spel
 Recent	Senaste
 Level	Nivå
 Favorites	Favoriter
+Move	Flytta
+Put it here	Lägg den här
+Choose its new place	Välj den nya platsen
 New	Ny
 Item	Föremål
 P{}	S{}
@@ -1620,6 +1624,7 @@ Invincible	Odödlig
 Every level open	Alla banor öppna
 Every gate open	Alla portar öppna
 Only while it is on. Your save is untouched.	Bara medan det är på. Ditt sparade spel ändras inte.
+Your gold stays full. The gold is kept by your figures.	Ditt guld förblir fullt. Dina figurer behåller guldet.
 Blank crystal	Tom kristall
 Make its creation in Advanced first	Gör först skapelsen under Avancerat
 Creation's name	Skapelsens namn

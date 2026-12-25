@@ -942,8 +942,13 @@ void GameInstaller::Read()
             std::ifstream file(Path(std::string(Trim(line.substr(10)))), std::ios::binary);
             const androidapp::GameStart start = androidapp::ParseGameStart(
                 std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>()));
-            note(Tr("Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for "
-                    "up to 2 minutes and closes by itself."));
+            // A phone game runs once to compile its C# (Cloud Patrol), a console game to prepare its movies.
+            const GameInfo* game = FindGame(std::string_view(start.package).substr(start.package.rfind('.') + 1));
+            note(game != nullptr && game->platform == GamePlatform::Android
+                     ? Tr("Android asks you to install the game: tap Install. Then leave it open: it compiles its code "
+                          "for a few minutes and closes by itself.")
+                     : Tr("Android asks you to install the game: tap Install. Then leave it open: it prepares its "
+                          "movies for up to 2 minutes and closes by itself."));
             std::string error =
                 start.package.empty() ? Tf("Couldn't start the game: {}", "run.txt") : install(start.apk, false);
             // Arkeyan-Builder waits 15 minutes for the game: past that, while the prompt was up, nobody would end it.

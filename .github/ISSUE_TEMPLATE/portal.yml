@@ -39,7 +39,7 @@ body:
     id: test
     attributes:
       label: Test the portal
-      description: With the portal plugged in, Settings > Controls > Portal of Power > **Test**, then **Copy**, and paste it here.
+      description: With the portal plugged in, Settings > Portal > **Test the portal**, then **Copy**, and paste it here.
       render: text
     validations:
       required: true
@@ -64,6 +64,6 @@ body:
     id: log
     attributes:
       label: Game log
-      description: After trying the portal in a game, Settings > Support > **Copy game log**, then paste it here. Too long for this box? Drag the log file into the box instead.
+      description: After trying the portal in a game, Settings > Help > **Copy game log**, then paste it here. Too long for this box? Drag the log file into the box instead.
     validations:
       required: true

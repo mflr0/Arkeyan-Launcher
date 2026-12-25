@@ -141,7 +141,8 @@ its decrypted folder; Racing a Wii `.rvz` image; the phone games their Android p
   `androidpackage::ReadData`); a data file compressed inside its `.xapk` gives none.
 - On Android the kit builds Battlegrounds on the phone, as the other games, into its own app (`org.arkeyan.game.battlegrounds`),
   which reads the built game from the games folder (`ARKEYAN_GAMES_DIR`), is played sideways and full screen, and is played
-  with the fingers. The Android launcher lists the other phone games as coming later: the Android kit does not build them yet.
+  with the fingers. Lost Islands and Cloud Patrol are built the same way; Cloud Patrol's C# is compiled by the game itself,
+  installed once for it (the launcher's first install prompt), before the finished game is installed.
 - Tests: `AndroidPackageChecks` (`tests/android_package_checks.h`, invented packages), alone with
   `ArkeyanLauncherTest --android-packages <scratch folder>`; `ARKEYAN_LAUNCHER_TEST_GAMETABS=<id>` captures its
   settings.

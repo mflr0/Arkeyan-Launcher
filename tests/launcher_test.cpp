@@ -694,6 +694,24 @@ namespace
             std::ofstream(index, std::ios::trunc) << before;
         }
 
+        // The Custom sort (collection.json "order"): a card moved before another goes there, the others keep their places.
+        {
+            auto customOrder = [] {
+                std::vector<collection::Figure> list = collection::List();
+                std::vector<std::string> files;
+                for (const collection::Section& section : collection::Shelf(list, collection::Sort::Custom, "ssa"))
+                    for (size_t i : section.items)
+                        files.push_back(list[i].file);
+                return files;
+            };
+            std::vector<std::string> order = customOrder();
+            EXPECT(order.size() >= 2 && collection::MoveBefore(order.back(), order.front(), "ssa"));
+            const std::vector<std::string> moved = customOrder();
+            std::rotate(order.begin(), order.end() - 1, order.end());
+            EXPECT(moved == order);
+            EXPECT(collection::MoveBefore(moved.front(), "", "ssa") && customOrder().back() == moved.front());
+        }
+
         // Locks: the game's JSON. Another live process holds the figure: nothing writes it. A dead one does not.
         std::string spyro = collection::PathOf("016 Spyro.sky");
         collection::Figure spyroFigure;
@@ -1117,7 +1135,8 @@ namespace
                     }
                     EXPECT(items.size() == 6 && std::set<size_t>(items.begin(), items.end()).size() == 6);
                     EXPECT(shown[0].LastUsedIn("trapteam") == "2026-10-28" && shown[0].LastUsedIn("").empty());
-                    if (filter.sort == collection::Sort::Recent)
+                    if (filter.sort == collection::Sort::Recent ||
+                        filter.sort == collection::Sort::Custom) // no place yet
                         EXPECT(items[0] == 5 && items[1] == 1 && items[2] == 0);
                     if (filter.sort == collection::Sort::Name)
                     {
@@ -4086,6 +4105,42 @@ static int RunChecks(int argc, char** argv)
             g_failures);
         return g_failures == 0 ? 0 : 1;
     }
+    // A phone whose GPU has no BC textures: hd_textures=1 in the file, and nothing offers or makes them.
+    if (argc == 4 && std::string_view(argv[1]) == "--no-bc-page")
+    {
+        const std::filesystem::path root = std::filesystem::absolute(argv[2]);
+        std::filesystem::create_directories(root);
+        const GameInfo* game = FindGame(argv[3]);
+        if (game == nullptr)
+            return 2;
+        auto set = [&](const char* key, const std::string& value) { TestSetEnv(key, value.c_str()); };
+        set("SDL_VIDEO_DRIVER", "offscreen");
+        set("SDL_AUDIO_DRIVER", "dummy");
+        set("ARKEYAN_DATA", (root / "data").string());
+        set("ARKEYAN_LAUNCHER_DATA", (root / "launcher").string());
+        set("ARKEYAN_COLLECTION", (root / "collection").string());
+        set("ARKEYAN_SAVE_DIR", (root / "save").string());
+        set("ARKEYAN_LOG", (root / "game.log").string());
+        set("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
+        set("ARKEYAN_LAUNCHER_LANGUAGE", "en");
+        set("ARKEYAN_LAUNCHER_SHOTS", (root / "shots").string());
+        set("ARKEYAN_LAUNCHER_TEST_NO_BC", "1");
+        set("ARKEYAN_LAUNCHER_TEST_HDTEX", game->id);
+        const std::string ini = (root / "launcher.ini").string();
+        set("ARKEYAN_LAUNCHER_INI", ini);
+        set("ARKEYAN_SETTINGS", ini);
+        LauncherConfig config;
+        config["launcher"]["music"] = "0";
+        config[game->id]["hd_textures"] = "1";
+        EXPECT(SaveLauncherConfig(ini, config));
+        launcher_ui::App app(*game, ini, config);
+        app.Run();
+        EXPECT(app.TestFailures() == 0);
+        EXPECT(launcher_ui::SettingGet(LoadLauncherConfig(ini), game->id, "hd_textures") == "1"); // the choice is kept
+        EXPECT(std::filesystem::exists(root / "shots" / (std::string("hdtex-") + game->id + "-no-bc.png")));
+        printf("No BC textures page %s: %d failures\n", game->id, g_failures);
+        return g_failures == 0 ? 0 : 1;
+    }
     if (argc == 2 && std::string_view(argv[1]) == "--fake-game")
         return fake_game::Run();
     if (argc >= 2 &&
@@ -4419,8 +4474,8 @@ static int RunChecks(int argc, char** argv)
             [](const LauncherGameEntry& entry) { return std::string(entry.id) == "cloudpatrol"; });
         const auto battle = std::find_if(catalog.begin(), catalog.end(),
             [](const LauncherGameEntry& entry) { return std::string(entry.id) == "battlegrounds"; });
-        EXPECT(CloudPatrolShown() && FindGame("cloudpatrol") != nullptr && cloud != catalog.end() &&
-               battle != catalog.end() && cloud->enabled == battle->enabled && IsPhoneGame("cloudpatrol"));
+        EXPECT(FindGame("cloudpatrol") != nullptr && cloud != catalog.end() && battle != catalog.end() &&
+               cloud->enabled == battle->enabled && IsPhoneGame("cloudpatrol"));
     }
     const GameInfo* giants = FindGame("giants");
     EXPECT(g_games.size() == 11 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
@@ -4568,10 +4623,12 @@ static int RunChecks(int argc, char** argv)
                 SDL_DestroyProcess(process);
             }
         }
-        // The graphics API row on the real Video tab, in a child (one ImGui context per process).
+        // The graphics API row on the real Video tab, then the tab on a GPU without BC textures, each in a child (one
+        // ImGui context per process).
+        for (const char* page : { "--gpu-backend-page", "--no-bc-page" })
         {
-            const std::string root = (scratch / "gpu-backend").string();
-            const char* arguments[] = { argv[0], "--gpu-backend-page", root.c_str(), "trapteam", nullptr };
+            const std::string root = (scratch / (page + 2)).string();
+            const char* arguments[] = { argv[0], page, root.c_str(), "trapteam", nullptr };
             SDL_Process* process = SDL_CreateProcess(arguments, false);
             int code = -1;
             EXPECT(process != nullptr);

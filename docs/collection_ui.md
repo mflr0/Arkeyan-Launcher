@@ -272,8 +272,14 @@ Save, writes to the collection's dump and then to the toy.
   accents do not matter, English and French both always work, and one typo is tolerated in a word of 5 letters or more
   ("giatns"). A swapper is found by either half and stays one card.
 - **Sort** (`ShelfFilter::sort`, `CollectionPage::ChangeSort`): Game (the default), Recent, Element, Category, Name,
-  Level (highest first), Favorites. Saved for the launcher alone, with each profile's collection
+  Level (highest first), Favorites, Custom. Saved for the launcher alone, with each profile's collection
   (`collection::GetSort("launcher")`; the Toy Box has its own).
+- **Custom** (`collection::MoveBefore`, `CollectionPage::MoveCard`): the player's own order, one order for the launcher
+  and the Toy Box (`"order"` in each figure's `collection.json` entry); the cards without a place (new figures, imports)
+  last, in the Recent order. In Custom a card dragged onto another goes just before it (the gaps count as the card);
+  dropped off the cards, last. The sheet's **More > Move** (any sort: it switches to Custom) picks the card up for the
+  pad and keyboard: the arrows move the focus, which shows the carried card's picture, A puts it before the focused
+  card, B cancels.
 - **The shelf** (`CollectionModel::Shelf`, `collection::Shelf`): every figure once. Game, Element and Category cut it
   into titled sections (`ui::SectionHeader`: the title and the count; none foldable, none empty); the other sorts are one
   shelf, untitled. Game: newest to oldest; with a game in Works in (or "fits the game") that game's section first, a
@@ -306,7 +312,7 @@ Save, writes to the collection's dump and then to the toy.
   them), where it sits (a status pill "On Player 1 at the next start of Spyro's Adventure", "Not on the portal") or which
   game holds it (a warning pill); **three actions** in a row: **Put on the portal** (Secondary with a chevron; a menu of the seats: "(replaces
   Bash)", a check on its own seat, disabled where it doesn't fit; Take it off), **Edit**, **Favorite** (a star), and a
-  "More actions" icon: On the wheel, Duplicate, Back up now, Restore a backup... (opens Manage > Backups on this figure),
+  "More actions" icon: On the wheel, Move (the Custom sort), Duplicate, Back up now, Restore a backup... (opens Manage > Backups on this figure),
   Show in folder, then Reset to new... and Delete... (red menu rows: a danger dialog asks first, the focus on Cancel;
   backed up first; Delete goes to the trash; Reset to new is there for a figure with progress or a creation crystal, which
   goes back to blank, its factory signature kept, and is written to the toy at once when it is a real one on the portal); "Level 10 (15)" with "1,000 XP to level 11" at its right, a ProgressBar to
