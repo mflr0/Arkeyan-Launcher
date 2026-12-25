@@ -91,8 +91,9 @@ build starts at once with all its compilers. "Update all" follows the same limit
 
 ## Games
 
-The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers (Wii U), SuperChargers
-Racing, Imaginators, Battlegrounds and Lost Islands, in that order. The six Xbox 360 games use `.iso` images; the Wii U game
+The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers
+Racing, Imaginators, Battlegrounds and Lost Islands, in that order. SuperChargers has two editions, picked on its page or by
+what the player gives. The six Xbox 360 games use `.iso` images; the Wii U edition
 its decrypted folder; Racing a Wii `.rvz` image; the phone games their Android package.
 
 ### SuperChargers (Wii U)

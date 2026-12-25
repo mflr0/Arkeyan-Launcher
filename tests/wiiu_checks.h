@@ -75,6 +75,30 @@ static void WiiUChecks(const std::filesystem::path& scratch)
     const auto found = FindDiscs(text(root));
     EXPECT(found.size() == 1 && found[0].game == known->id && datadir::FromText(found[0].path) == base);
 
+    // SuperChargers is one entry: the edition picked, else the one the player gave, else the first.
+    {
+        const GameInfo& first = *FindGame("superchargers");
+        auto entry = [](const LauncherConfig& config) {
+            std::string ids;
+            for (const LauncherGameEntry& each : LauncherGameCatalog(config))
+                if (std::string_view(each.name) == GameName("superchargers", GameNameForm::Short))
+                    ids += each.id;
+            return ids;
+        };
+        LauncherConfig given;
+        EXPECT(Editions(*known, given).size() == 2 && Editions(first, given) == Editions(*known, given));
+        EXPECT(Editions(*FindGame("giants"), given).size() == 1);
+        EXPECT(entry(given) == first.id && &ShownEdition(*known, given) == &first);
+        given[known->id]["iso"] = text(base);
+        EXPECT(entry(given) == known->id && &ShownEdition(first, given) == known);
+        given[first.id]["iso"] = "disc.iso";
+        EXPECT(entry(given) == first.id);
+        given[first.id]["edition"] = known->id;
+        EXPECT(entry(given) == known->id);
+        given[first.id]["edition"] = "gone";
+        EXPECT(entry(given) == first.id);
+    }
+
     // One folder holds one build: adding the update asks for an install again, removing it too, and the saves' folder
     // does not depend on it.
     const fs::path runtime = root / "built" / "game.exe";

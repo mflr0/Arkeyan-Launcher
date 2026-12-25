@@ -1734,6 +1734,7 @@ Needs your folder	Serve la tua cartella
 Folder not found	Cartella non trovata
 Wrong folder	Cartella sbagliata
 Not a game folder	Non è una cartella di gioco
+Edition	Edizione
 Add the update (optional)	Aggiungi l'aggiornamento (facoltativo)
 Or drop the game's folder on this window. It stays on this device.	Oppure trascina la cartella del gioco in questa finestra. Resta su questo dispositivo.
 Change folder...	Cambia cartella...

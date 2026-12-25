@@ -1734,6 +1734,7 @@ Needs your folder	Kræver din mappe
 Folder not found	Mappen blev ikke fundet
 Wrong folder	Forkert mappe
 Not a game folder	Ikke en spilmappe
+Edition	Udgave
 Add the update (optional)	Tilføj opdateringen (valgfrit)
 Or drop the game's folder on this window. It stays on this device.	Eller træk spillets mappe til dette vindue. Den bliver på denne enhed.
 Change folder...	Skift mappe...

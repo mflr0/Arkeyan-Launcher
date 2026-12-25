@@ -97,7 +97,7 @@ namespace
         { "trapteam", GameName("trapteam"), TrapTeamReleases, "Skylanders Trap Team", "TTRecomp" },
         { "superchargers", GameName("superchargers"), SuperChargersReleases, "Skylanders SuperChargers" },
         { "superchargers_wiiu", GameName("superchargers_wiiu"), {}, "Skylanders SuperChargers Wii U", nullptr,
-            GamePlatform::WiiU, "00050000101BFC00", nullptr, SuperChargersWiiUReleases },
+            GamePlatform::WiiU, "00050000101BFC00", nullptr, SuperChargersWiiUReleases, "superchargers" },
         { "racing", GameName("racing"), {}, "Skylanders SuperChargers Racing", nullptr, GamePlatform::Wii, "SKNP52" },
         { "imaginators", GameName("imaginators"), ImaginatorsReleases, "Skylanders Imaginators" },
         { "battlegrounds", GameName("battlegrounds"), {}, "Skylanders Battlegrounds", nullptr, GamePlatform::Android,
@@ -152,4 +152,37 @@ const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& confi
         return nullptr;
 #endif
     return game;
+}
+
+std::vector<const GameInfo*> Editions(const GameInfo& game, const LauncherConfig& config)
+{
+    const std::string_view first = game.editionOf != nullptr ? game.editionOf : game.id;
+    std::vector<const GameInfo*> editions;
+    for (const GameInfo& each : g_games)
+        if ((first == each.id || (each.editionOf != nullptr && first == each.editionOf)) &&
+            FindEnabledGame(each.id, config) != nullptr)
+            editions.push_back(&each);
+    return editions;
+}
+
+const GameInfo& ShownEdition(const GameInfo& game, const LauncherConfig& config)
+{
+    const std::vector<const GameInfo*> editions = Editions(game, config);
+    if (editions.size() < 2)
+        return editions.empty() ? game : *editions.front();
+    auto value = [&](const char* section, const char* key) -> std::string_view {
+        const auto keys = config.find(section);
+        if (keys == config.end())
+            return {};
+        const auto found = keys->second.find(key);
+        return found != keys->second.end() ? std::string_view(found->second) : std::string_view();
+    };
+    const std::string_view picked = value(editions.front()->id, "edition");
+    for (const GameInfo* each : editions)
+        if (picked == each->id)
+            return *each;
+    for (const GameInfo* each : editions)
+        if (!value(each->id, "iso").empty())
+            return *each;
+    return *editions.front();
 }

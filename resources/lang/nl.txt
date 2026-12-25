@@ -1734,6 +1734,7 @@ Needs your folder	Heeft je map nodig
 Folder not found	Map niet gevonden
 Wrong folder	Verkeerde map
 Not a game folder	Geen spelmap
+Edition	Editie
 Add the update (optional)	Update toevoegen (optioneel)
 Or drop the game's folder on this window. It stays on this device.	Of sleep de map van het spel naar dit venster. Hij blijft op dit apparaat.
 Change folder...	Map wijzigen...

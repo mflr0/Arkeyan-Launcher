@@ -1734,6 +1734,7 @@ Needs your folder	Necesita tu carpeta
 Folder not found	Carpeta no encontrada
 Wrong folder	Carpeta equivocada
 Not a game folder	No es una carpeta de juego
+Edition	Edición
 Add the update (optional)	Añadir la actualización (opcional)
 Or drop the game's folder on this window. It stays on this device.	O arrastra la carpeta del juego a esta ventana. Se queda en este dispositivo.
 Change folder...	Cambiar carpeta...

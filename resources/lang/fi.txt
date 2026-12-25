@@ -1735,6 +1735,7 @@ Needs your folder	Tarvitsee kansiosi
 Folder not found	Kansiota ei löytynyt
 Wrong folder	Väärä kansio
 Not a game folder	Ei pelikansio
+Edition	Versio
 Add the update (optional)	Lisää päivitys (valinnainen)
 Or drop the game's folder on this window. It stays on this device.	Tai pudota pelin kansio tähän ikkunaan. Se pysyy tällä laitteella.
 Change folder...	Vaihda kansio...

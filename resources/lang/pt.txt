@@ -1734,6 +1734,7 @@ Needs your folder	Precisa da sua pasta
 Folder not found	Pasta não encontrada
 Wrong folder	Pasta errada
 Not a game folder	Não é uma pasta de jogo
+Edition	Edição
 Add the update (optional)	Adicionar a atualização (opcional)
 Or drop the game's folder on this window. It stays on this device.	Ou largue a pasta do jogo nesta janela. Fica neste dispositivo.
 Change folder...	Mudar pasta...

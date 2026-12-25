@@ -633,7 +633,7 @@ namespace launcher_ui
         std::string DrawPlayHeading(
             const PlayState& play, const ArtTexture* logo, ImVec2 titleAt, ImVec2 titleSize, ImVec2 at, float leftW);
         void DrawPlayAction(const PlayState& play, ImVec2 at, float leftW, const std::string& status);
-        void DrawPlayPickers(bool running, ImVec2 at, float width);
+        void DrawPlayPickers(bool running, ImVec2 at, float leftW);
         void DrawPlayHint(const PlayState& play, ImVec2 at, float leftW);
         void DrawPlayDiscError(float left, float leftW);
         void DrawPlayDiscActions(const PlayState& play, ImVec2 at, float leftW, float pillY);
@@ -960,6 +960,7 @@ namespace launcher_ui
         void UpdateUiScale(bool resize);
         GameSlot& SlotFor(const GameInfo& game);
         void SelectGame(const GameInfo& game); // the sidebar's switch: the window stays, its content is that game's
+        void RememberEdition(const GameInfo& game);
         void PollSlots();
         bool AnyInstalling() const;
         bool KitDownloadBusy(const GameSlot& self) const; // another game's tools download, or a kit's Repair
@@ -1369,6 +1370,7 @@ namespace launcher_ui
         std::string m_testSha, m_testPath, m_testRuntime[2];
         bool m_testNav = false; // ARKEYAN_LAUNCHER_TEST_NAV: keyboard and pad navigation, keys sent to ImGui
         bool m_testControllers = false; // open the controller menu (its screenshot)
+        bool m_testEditions = false; // open the edition menu
         std::optional<launcher_portal::Status>
             m_testPortal; // the portal screenshots' chip (ARKEYAN_LAUNCHER_TEST_SCREENS=portal)
         bool m_testButtons = false; // ARKEYAN_LAUNCHER_TEST_BUTTONS: the action button's states, both games

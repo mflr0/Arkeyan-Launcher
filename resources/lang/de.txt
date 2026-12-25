@@ -1732,6 +1732,7 @@ Needs your folder	Braucht deinen Ordner
 Folder not found	Ordner nicht gefunden
 Wrong folder	Falscher Ordner
 Not a game folder	Kein Spielordner
+Edition	Edition
 Add the update (optional)	Update hinzufügen (optional)
 Or drop the game's folder on this window. It stays on this device.	Oder zieh den Ordner des Spiels in dieses Fenster. Er bleibt auf diesem Gerät.
 Change folder...	Ordner wechseln...

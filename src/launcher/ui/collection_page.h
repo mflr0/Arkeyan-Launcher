@@ -218,6 +218,7 @@ namespace launcher_ui
         void Reload();
         void Rebuild();
         void SelectPortalGame(const std::string& id);
+        bool Listed(const collection::Game& game) const; // in a list of games: of a game's editions, only the shown one
         void DrawHeader(float width);
         void DrawSeats(float width);
         void DrawSeatMenu();

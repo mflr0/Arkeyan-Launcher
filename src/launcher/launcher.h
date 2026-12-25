@@ -65,6 +65,9 @@ struct GameInfo
     const char* discId = nullptr; // Wii release supported by the kit; a Wii U game's title ID (16 hex digits)
     const AndroidRelease* android = nullptr; // Android only
     std::span<const WiiURelease> wiiu = {}; // Wii U only: the base game's, then its updates'
+    // Another console's edition of that game: the player sees one game and picks the edition (ShownEdition). Each edition
+    // keeps its own disc, build, settings and saves.
+    const char* editionOf = nullptr;
 };
 
 // Runtime registry (launcher_games.cpp).
@@ -148,6 +151,11 @@ using LauncherConfig = std::map<std::string, std::map<std::string, std::string>>
 std::string LauncherConfigPath();
 // The game of that id when it is shown to the player (today every game of the table is).
 const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& config);
+// Every edition of that game shown to the player, the game itself alone when it has no other.
+std::vector<const GameInfo*> Editions(const GameInfo& game, const LauncherConfig& config);
+// The one the launcher opens: the last picked ("[<game>] edition=", the first edition's section), else the one the player
+// gave a disc or a folder of.
+const GameInfo& ShownEdition(const GameInfo& game, const LauncherConfig& config);
 LauncherConfig LoadLauncherConfig(const std::string& path);
 bool SaveLauncherConfig(const std::string& path, const LauncherConfig& config);
 // What a game changed in the settings file it was given (`after` against `before`, what it was given) put into `config`;

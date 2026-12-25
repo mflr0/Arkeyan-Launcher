@@ -1735,6 +1735,7 @@ Needs your folder	Trenger mappen din
 Folder not found	Fant ikke mappen
 Wrong folder	Feil mappe
 Not a game folder	Ikke en spillmappe
+Edition	Utgave
 Add the update (optional)	Legg til oppdateringen (valgfritt)
 Or drop the game's folder on this window. It stays on this device.	Eller slipp mappen til spillet i dette vinduet. Den blir på denne enheten.
 Change folder...	Bytt mappe...

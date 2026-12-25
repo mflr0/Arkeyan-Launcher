@@ -622,6 +622,7 @@ namespace launcher_ui
     {
         LoadProfiles(); // before anything reads the settings: the active profile's keys and languages
         m_s = &SlotFor(FindEnabledGame(game.id, config) != nullptr ? game : *FindGame("ssa"));
+        RememberEdition(m_s->game);
         SetActiveGame(m_s->game.id);
         m_autoPlay = options.play;
         m_quitAfterPlay = options.play && ManagedByRecompLauncher();
@@ -669,6 +670,7 @@ namespace launcher_ui
         m_s = &SlotFor(game);
         SeedGameVideo(m_config, game.id);
         SetActiveGame(game.id);
+        RememberEdition(game);
         Set("launcher", "game", game.id);
         if (!m_s->started)
         {
@@ -677,6 +679,13 @@ namespace launcher_ui
         }
         m_s->saveBackupsLoaded = false;
         m_busyFrames = 2;
+    }
+
+    // The game's one entry opens that edition from now on.
+    void App::RememberEdition(const GameInfo& game)
+    {
+        if (const auto editions = Editions(game, m_config); editions.size() > 1)
+            m_config[editions.front()->id]["edition"] = game.id;
     }
 
     bool App::AnyInstalling() const
@@ -756,12 +765,16 @@ namespace launcher_ui
     void App::PollSlots()
     {
         GameSlot* shown = m_s;
+        bool checked = false;
         for (auto& slot : m_slots)
         {
             m_s = slot.get();
             SetActiveGame(m_s->game.id);
             if (m_s->disc == DiscState::Verifying && m_s->verify.done)
+            {
                 FinishVerify();
+                checked = checked || m_s == shown;
+            }
             if (m_s->copyJob.Done())
                 FinishCopy();
             if (m_s->discCheck.Done())
@@ -775,6 +788,14 @@ namespace launcher_ui
         m_s = shown;
         SetActiveGame(m_s->game.id);
         RunDiscChecks();
+        // The other edition's disc or folder: the game's page goes to that edition without asking.
+        if (checked && m_s->disc == DiscState::Failed && m_s->check.status == GameSourceStatus::WrongGame)
+            for (const GameInfo* edition : Editions(m_s->game, m_config))
+                if (m_s->check.otherGame == edition->id)
+                {
+                    UseDiscForOtherGame();
+                    break;
+                }
         // A disc given on Home names no game: the one it holds is taken without asking.
         if (!m_homeDisc.empty())
         {
@@ -882,9 +903,9 @@ namespace launcher_ui
                                [](const auto& section) { return section.first.starts_with("install."); });
             m_s->started = true;
             StartGameDisc();
-            for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
-                if (entry.enabled && FindGame(entry.id) != nullptr && std::string_view(entry.id) != m_s->game.id)
-                    m_discQueue.push_back(entry.id);
+            for (const GameInfo& each : g_games)
+                if (FindEnabledGame(each.id, m_config) != nullptr && &each != &m_s->game)
+                    m_discQueue.push_back(each.id);
         }
         if (m_shots.empty() && LauncherEnv("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK") == nullptr)
         {
@@ -2791,7 +2812,7 @@ namespace launcher_ui
             if (const ArtTexture* logo = CachedArt(entry.id, LauncherAssets::Role::Logo, 640))
                 card.logo = [&, logo](
                                 ImVec2 logoAt, ImVec2 logoSize) { DrawLogo(draw, *logo, logoAt, logoSize, 1, false); };
-            card.name = GameName(entry.id, GameNameForm::Short);
+            card.name = entry.name;
             const SlotLine line = SlotStatus(&SlotFor(*FindGame(entry.id)));
             card.state = line.text.c_str();
             card.status = StatusOf(line.state);
@@ -2931,7 +2952,7 @@ namespace launcher_ui
         else
             DrawInstall(ImVec2(left, position.y + margin), ImVec2(leftW, pillY - position.y - margin - ui::space::M));
 
-        DrawPlayPickers(running, ImVec2(left, pillY), ActionWidth(leftW));
+        DrawPlayPickers(running, ImVec2(left, pillY), leftW);
 
         DrawPlayHint(play, ImVec2(left, pillY), leftW);
 
@@ -3096,9 +3117,17 @@ namespace launcher_ui
         }
     }
 
-    void App::DrawPlayPickers(bool running, ImVec2 at, float width)
+    void App::DrawPlayPickers(bool running, ImVec2 at, float leftW)
     {
         const float left = at.x, pillY = at.y;
+        // One game, several consoles' editions, each with its own disc, build and saves: the page shows the one picked.
+        const auto editions = Editions(m_s->game, m_config);
+        auto console = [](const GameInfo& game) { return game.platform == GamePlatform::WiiU ? "Wii U" : "Xbox 360"; };
+        const std::string edition = std::string(console(m_s->game)) + "##edition";
+        const ui::ButtonOptions editionPicker{ .trailing = ui::Icon::ChevronDown, .overArt = true, .spread = true };
+        const float editionW = ui::ButtonWidth(edition.c_str(), editionPicker);
+        const float width =
+            editions.size() < 2 ? ActionWidth(leftW) : std::min(ActionWidth(leftW), leftW - ui::space::S - editionW);
         if (m_testHero || m_testRunning)
             m_drawn["hero-pickers"] = running ? "hidden" : "shown";
         if (!running && m_s->game.platform != GamePlatform::Android) // every controller moves its one pointer
@@ -3143,6 +3172,27 @@ namespace launcher_ui
                     if (ui::MenuItem((std::string(Tr(choice.label)) + "##" + choice.value).c_str(),
                             { .checked = device == choice.value }))
                         SetDevice(choice.value);
+                ui::EndMenu();
+            }
+        }
+        if (!running && editions.size() > 1)
+        {
+            const float x = left + width + ui::space::S;
+            ui::PushText(ui::TextStyle::Caption);
+            ui::DrawText(ImGui::GetWindowDrawList(), ImVec2(x, pillY), ui::Col(ui::color::InkSoft), Tr("Edition"));
+            ui::PopText();
+            ImGui::SetCursorScreenPos(ImVec2(x, pillY + PickerH - ui::height::Normal));
+            if (ui::Button(edition.c_str(), editionPicker) || std::exchange(m_testEditions, false))
+            {
+                ImGui::SetCursorScreenPos(ImVec2(x, pillY));
+                ImGui::Dummy(ImVec2(editionW, PickerH));
+                ui::OpenMenu("##editions", { .above = true });
+            }
+            if (ui::BeginMenu("##editions"))
+            {
+                for (const GameInfo* each : editions)
+                    if (ui::MenuItem(console(*each), { .checked = each == &m_s->game }) && each != &m_s->game)
+                        SelectGame(*each);
                 ui::EndMenu();
             }
         }
@@ -3310,7 +3360,9 @@ namespace launcher_ui
         }
         if (play.ready && !play.detailed && !play.installing && !play.running && (play.install || DiscDamaged(*m_s)))
         {
-            ImGui::SetCursorScreenPos(ImVec2(left, pillY + PickerH + ui::space::M));
+            // Under a Wii U game's version and its update's button (DrawPlayHint).
+            const float under = m_s->game.platform == GamePlatform::WiiU ? ui::height::Small : 0;
+            ImGui::SetCursorScreenPos(ImVec2(left, pillY + PickerH + ui::space::M + under));
             if (DiscDamaged(*m_s))
                 ui::Text(ui::TextStyle::Caption,
                     SourceText(m_s->game, N_("Copy the disc again, then choose the new image."),
@@ -4282,27 +4334,28 @@ std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& con
 #else
     constexpr bool PhoneGames = true;
 #endif
-    static const LauncherGameEntry catalog[] = {
-        { "ssa", GameName("ssa", GameNameForm::Short), LauncherTheme::SpyrosAdventureStyle.fill, true },
-        { "giants", GameName("giants", GameNameForm::Short), LauncherTheme::GiantsStyle.fill, true },
-        { "swapforce", GameName("swapforce", GameNameForm::Short), LauncherTheme::SwapForceStyle.fill, true },
-        { "trapteam", GameName("trapteam", GameNameForm::Short), LauncherTheme::TrapTeamStyle.fill, true },
-        { "superchargers", GameName("superchargers", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill,
-            true },
-        { "superchargers_wiiu", GameName("superchargers_wiiu", GameNameForm::Short),
-            LauncherTheme::SuperChargersStyle.fill, PhoneGames }, // nor this one
-        { "racing", GameName("racing", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill, true },
-        { "imaginators", GameName("imaginators", GameNameForm::Short), LauncherTheme::ImaginatorsStyle.fill, true },
-        { "battlegrounds", GameName("battlegrounds", GameNameForm::Short), LauncherTheme::BattlegroundsStyle.fill,
-            PhoneGames },
-        { "lostislands", GameName("lostislands", GameNameForm::Short), LauncherTheme::LostIslandsStyle.fill,
-            PhoneGames },
-        { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), LauncherTheme::CloudPatrolStyle.fill,
-            PhoneGames && CloudPatrolShown() },
+    // An edition of SuperChargers takes the game's one entry, under the game's name.
+    static constexpr auto Catalog = [](const char* superchargers) {
+        return std::to_array<LauncherGameEntry>({
+            { "ssa", GameName("ssa", GameNameForm::Short), LauncherTheme::SpyrosAdventureStyle.fill, true },
+            { "giants", GameName("giants", GameNameForm::Short), LauncherTheme::GiantsStyle.fill, true },
+            { "swapforce", GameName("swapforce", GameNameForm::Short), LauncherTheme::SwapForceStyle.fill, true },
+            { "trapteam", GameName("trapteam", GameNameForm::Short), LauncherTheme::TrapTeamStyle.fill, true },
+            { superchargers, GameName("superchargers", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill,
+                true },
+            { "racing", GameName("racing", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill, true },
+            { "imaginators", GameName("imaginators", GameNameForm::Short), LauncherTheme::ImaginatorsStyle.fill, true },
+            { "battlegrounds", GameName("battlegrounds", GameNameForm::Short), LauncherTheme::BattlegroundsStyle.fill,
+                PhoneGames },
+            { "lostislands", GameName("lostislands", GameNameForm::Short), LauncherTheme::LostIslandsStyle.fill,
+                PhoneGames },
+            { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), LauncherTheme::CloudPatrolStyle.fill,
+                PhoneGames && CloudPatrolShown() },
+        });
     };
-    (void)config; // every console game is shown, then the phone games; an old
-    // experimental_superchargers line is ignored
-    return catalog;
+    static const auto xbox360 = Catalog("superchargers"), wiiu = Catalog("superchargers_wiiu");
+    // Every console game is shown, then the phone games; an old experimental_superchargers line is ignored.
+    return ShownEdition(*FindGame("superchargers"), config).platform == GamePlatform::WiiU ? wiiu : xbox360;
 }
 
 std::string LauncherLanguageLabel(const LauncherConfig& config, const GameInfo& game)

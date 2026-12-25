@@ -1764,6 +1764,7 @@ Needs your folder	Dossier requis
 Folder not found	Dossier introuvable
 Wrong folder	Mauvais dossier
 Not a game folder	Pas un dossier de jeu
+Edition	Édition
 Add the update (optional)	Ajouter la mise à jour (facultatif)
 Or drop the game's folder on this window. It stays on this device.	Ou déposez le dossier du jeu sur cette fenêtre. Il reste sur cet appareil.
 Change folder...	Changer de dossier...

@@ -130,7 +130,8 @@ its gameplay and real-disc installation still need testing:
 
 ## Supported discs
 
-The six main games use Xbox 360 discs (`.iso`). SuperChargers (Wii U) uses the game's decrypted
+The six main games use Xbox 360 discs (`.iso`). SuperChargers also has its Wii U edition: give either one, the launcher
+recognises it, and **Edition** on the game's page switches between them if you have both. The Wii U edition uses the game's decrypted
 folder (the one that holds `code`, `content` and `meta`), and the update's if you have it: the game plays with or without it,
 and you can add or remove it later. SuperChargers Racing uses a Wii disc (`.rvz`). Battlegrounds and Lost
 Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
@@ -160,7 +161,7 @@ Another edition whose game code is the same as a supported one (only the disc's 
    - **Linux:** `ArkeyanLauncher-x86_64.AppImage`, after `chmod +x`.
    - **Android:** `ArkeyanLauncher-android-arm64.apk`. Allow installs from unknown sources when Android asks, then
      grant all files access at the first start. To check the download, see [Checking the Android APK](#checking-the-android-apk).
-2. Select the game, then drop your `.iso` (the game's folder for SuperChargers (Wii U), `.rvz` for Racing, `.xapk` for Battlegrounds and Lost Islands) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
+2. Select the game, then drop your `.iso` (or the game's folder for SuperChargers on Wii U, `.rvz` for Racing, `.xapk` for Battlegrounds and Lost Islands) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
 3. Click **INSTALL**. The game is built from your disc, once: a few minutes (2 to 4 on an Apple Silicon Mac, more on a
    slower computer).
 4. Click **PLAY**.

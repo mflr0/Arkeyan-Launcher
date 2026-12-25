@@ -4468,7 +4468,7 @@ static int RunChecks(int argc, char** argv)
         }
         return count;
     };
-    EXPECT(countEnabled(shown) == 11 && FindEnabledGame("superchargers", shown) == superChargers &&
+    EXPECT(countEnabled(shown) == 10 && FindEnabledGame("superchargers", shown) == superChargers &&
            FindEnabledGame("imaginators", shown) == imaginators &&
            FindEnabledGame("racing", shown) == FindGame("racing"));
     for (const char* old : { "0", "1" })
@@ -4477,7 +4477,7 @@ static int RunChecks(int argc, char** argv)
         const std::string oldIni = (scratch / "experimental.ini").string();
         EXPECT(SaveLauncherConfig(oldIni, shown));
         const LauncherConfig loaded = LoadLauncherConfig(oldIni);
-        EXPECT(countEnabled(loaded) == 11 && FindEnabledGame("superchargers", loaded) == superChargers);
+        EXPECT(countEnabled(loaded) == 10 && FindEnabledGame("superchargers", loaded) == superChargers);
     }
     EXPECT(datadir::GameFolderName("superchargers") == "SuperChargers" &&
            datadir::GameFolderName("imaginators") == "Imaginators");

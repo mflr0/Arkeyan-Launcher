@@ -1593,7 +1593,11 @@ logo and background come from the player's file. See [install.md](install.md#bat
 
 ## SuperChargers (Wii U)
 
-It appears after SuperChargers, in the same colours. What it needs is called a **folder** (`SourceText`'s third wording).
+SuperChargers is **one entry** (sidebar, Home, LB / RB) for its two editions, Xbox 360 and Wii U (`GameInfo::editionOf`).
+**Edition**, beside Controller on its page, switches between them; hidden while the game runs, like Controller. The page,
+the settings, the build, the saves and the Toy Box are the shown edition's. The other edition's disc or folder, dropped or
+chosen on the page, switches by itself (`PollSlots`). The collection's lists of games name the shown edition only.
+What the Wii U edition needs is called a **folder** (`SourceText`'s third wording).
 Its Play page shows the version under the pickers ("Version 1.0", "Version 1.0 with update 97") with **Add the update
 (optional)** or **Change the update** beside it, which opens Manage, Game folder. There, "Update (optional)" says which one is
 used, offers one found beside the game, and has Add, Change and Remove; once the version changed, **Install the game** is under

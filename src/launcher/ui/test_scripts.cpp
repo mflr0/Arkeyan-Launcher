@@ -1451,7 +1451,8 @@ namespace launcher_ui
         if (m_testExperimental)
         {
             // A later game (ARKEYAN_LAUNCHER_TEST_EXPERIMENTAL=<id>, "1": SuperChargers): Home, its page with its disc
-            // (ARKEYAN_LAUNCHER_TEST_DROP) verified first, in the game's own look, then Home again with its card.
+            // (ARKEYAN_LAUNCHER_TEST_DROP) verified first, in the game's own look, then Home again with its card. A game with several
+            // editions: the disc's own is shown, then the edition menu opened and its other row chosen with the keyboard.
             const GameInfo* game = FindGame(m_testExperimentalGame);
             uint64_t settle = 400;
             switch (game != nullptr ? m_testStep : 99)
@@ -1461,7 +1462,8 @@ namespace launcher_ui
                 m_testShot = m_testExperimentalGame + "-01-home";
                 break;
             case 1:
-                SelectGame(*game);
+                if (&m_s->game != &ShownEdition(*game, m_config)) // the disc given may be its other edition's
+                    SelectGame(*game);
                 m_page = Page::Play;
                 if (!m_testDrop.empty())
                 {
@@ -1476,6 +1478,25 @@ namespace launcher_ui
             case 2:
                 m_page = Page::Home;
                 m_testShot = m_testExperimentalGame + "-03-home";
+                break;
+            case 3:
+                if (Editions(*game, m_config).size() < 2)
+                    break;
+                m_page = Page::Play;
+                m_testEditions = true;
+                m_testShot = m_testExperimentalGame + "-04-editions";
+                break;
+            case 4:
+            case 5:
+                if (Editions(*game, m_config).size() < 2)
+                    break;
+                for (const bool down : { true, false })
+                    ImGui::GetIO().AddKeyEvent(m_testStep == 5       ? ImGuiKey_Enter
+                                               : m_s->game.editionOf ? ImGuiKey_UpArrow
+                                                                     : ImGuiKey_DownArrow,
+                        down);
+                if (m_testStep == 5)
+                    m_testShot = m_testExperimentalGame + "-05-other-edition";
                 break;
             default: m_running = false; return;
             }

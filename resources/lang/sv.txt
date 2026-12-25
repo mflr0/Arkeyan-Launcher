@@ -1735,6 +1735,7 @@ Needs your folder	Behöver din mapp
 Folder not found	Mappen hittades inte
 Wrong folder	Fel mapp
 Not a game folder	Inte en spelmapp
+Edition	Utgåva
 Add the update (optional)	Lägg till uppdateringen (valfritt)
 Or drop the game's folder on this window. It stays on this device.	Eller släpp spelets mapp i det här fönstret. Den stannar på den här enheten.
 Change folder...	Byt mapp...
