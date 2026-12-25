@@ -157,6 +157,15 @@ namespace launcher_ui
         return LevelPieces(collection::CardLevelText(card, game));
     }
 
+    std::string GoldLabel(const collection::Figure& figure)
+    {
+        const bool keeps = collection::HasProgress(figure) ||
+                           (figure.toy != nullptr && figure.toy->category == collection::Category::CreationCrystal);
+        if (!keeps || figure.state != figures::AreaState::Valid)
+            return {};
+        return Tf("{} gold", ui::FormatNumber(figure.stats.gold));
+    }
+
     std::string SignatureLabel(const collection::Figure& figure)
     {
         if (!figures::NeedsFactorySignature(figure.type))
@@ -2536,7 +2545,8 @@ namespace launcher_ui
     {
         const ImVec2 at = ImGui::GetCursorScreenPos();
         const float art = width - 2 * ui::space::S;
-        const float height = ui::space::S + art + ui::space::XS + 2 * ui::type::Caption + ui::space::XXS + ui::space::S;
+        const float height =
+            ui::space::S + art + ui::space::XS + 3 * ui::type::Caption + 2 * ui::space::XXS + ui::space::S;
         const bool busy = Busy(figure);
         ImGui::PushID(figure.path.c_str());
         ImGui::SetNextItemAllowOverlap(); // the star over its corner takes its own clicks
@@ -2773,6 +2783,10 @@ namespace launcher_ui
         if (!detail.empty())
             centred(ui::TextStyle::Caption, false, !dim && busy ? ui::color::Success : ui::color::Dim, detail,
                 textY + ui::type::Caption + ui::space::XXS);
+        // A swapper's gold is its top's, as its level.
+        if (const std::string gold = GoldLabel(figure); !gold.empty())
+            centred(
+                ui::TextStyle::Caption, false, ui::color::Dim, gold, textY + 2 * (ui::type::Caption + ui::space::XXS));
         return pressed;
     }
 

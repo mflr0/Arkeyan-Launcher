@@ -296,7 +296,8 @@ Save, writes to the collection's dump and then to the toy.
   "Gill Grunt (Splash)"; the version is in it; a made creation crystal puts its creation first, "Zapper (Air Angel
   Crystal)", `collection::CreationName`, and sorts by it; its picture is the game's portrait of the creation once the game made
   one, `collection::CreationPicturePath`), the level line for the portal's game with the type's title first
-  ("Giant · Level 15", `collection::LevelText`; each piece translated), the element icon left of the name (a disc in the
+  ("Giant · Level 15", `collection::LevelText`; each piece translated), under it the figure's gold ("1,200 gold",
+  `GoldLabel`: a readable Skylander's, mini's or made crystal's, any game; a swapper's is its top's), the element icon left of the name (a disc in the
   element's colour until a disc gives the icons, `collection::ElementIconPath`; a swapper whose halves differ splits it
   from top right to bottom left, the top's element above, the bottom's below) and the type icon right of it when there
   is one (a swapper's bottom movement, a Giant, a Trap Master, a Sensei's or a made crystal's class: `TypeIconPath`,
