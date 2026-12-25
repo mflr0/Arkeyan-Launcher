@@ -1732,6 +1732,10 @@ Needs your folder	Braucht deinen Ordner
 Folder not found	Ordner nicht gefunden
 Wrong folder	Falscher Ordner
 Not a game folder	Kein Spielordner
+Which edition do you have?	Welche Edition hast du?
+Wii U game folder	Wii U-Spielordner
+Your own copy, an .iso or a Wii U folder	Deine eigene Kopie, eine .iso oder ein Wii U-Ordner
+Or drop your .iso or your Wii U game's folder on this window. It stays on this device.	Oder ziehe deine .iso oder den Ordner deines Wii U-Spiels auf dieses Fenster. Alles bleibt auf diesem Gerät.
 Edition	Edition
 Add the update (optional)	Update hinzufügen (optional)
 Or drop the game's folder on this window. It stays on this device.	Oder zieh den Ordner des Spiels in dieses Fenster. Er bleibt auf diesem Gerät.

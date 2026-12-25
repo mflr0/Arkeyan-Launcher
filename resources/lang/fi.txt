@@ -1735,6 +1735,10 @@ Needs your folder	Tarvitsee kansiosi
 Folder not found	Kansiota ei löytynyt
 Wrong folder	Väärä kansio
 Not a game folder	Ei pelikansio
+Which edition do you have?	Mikä versio sinulla on?
+Wii U game folder	Wii U -pelin kansio
+Your own copy, an .iso or a Wii U folder	Oma kopiosi, .iso tai Wii U -kansio
+Or drop your .iso or your Wii U game's folder on this window. It stays on this device.	Tai pudota .iso-tiedostosi tai Wii U -pelisi kansio tähän ikkunaan. Se pysyy tällä laitteella.
 Edition	Versio
 Add the update (optional)	Lisää päivitys (valinnainen)
 Or drop the game's folder on this window. It stays on this device.	Tai pudota pelin kansio tähän ikkunaan. Se pysyy tällä laitteella.

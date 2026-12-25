@@ -1837,10 +1837,55 @@ namespace launcher_ui
 
     void App::Browse()
     {
-        std::string path = ChooseIsoDialog(
-            m_window, m_s->game, m_s->discPath.empty() ? SettingGet(m_config, m_s->game.id, "iso") : m_s->discPath);
-        if (!path.empty())
-            GiveSource(path);
+        if (AnyEditionTaken())
+            m_editionAsk = true;
+        else
+            BrowseFor(m_s->game);
+    }
+
+    bool App::AnyEditionTaken() const
+    {
+        const std::vector<const GameInfo*> editions = Editions(m_s->game, m_config);
+        return editions.size() > 1 && std::ranges::all_of(editions, [&](const GameInfo* each) {
+            return SettingGet(m_config, each->id, "iso").empty();
+        });
+    }
+
+    void App::BrowseFor(const GameInfo& edition)
+    {
+        const bool shown = &edition == &m_s->game;
+        const std::string path = ChooseIsoDialog(m_window, edition,
+            shown && !m_s->discPath.empty() ? m_s->discPath : SettingGet(m_config, edition.id, "iso"));
+        if (path.empty())
+            return;
+        if (!shown)
+            SelectGame(edition);
+        GiveSource(path);
+    }
+
+    void App::DrawEditionAsk()
+    {
+        if (!m_editionAsk)
+            return;
+        const GameInfo* chosen = nullptr;
+        if (ui::BeginModal("##editionask", Tr("Which edition do you have?"), &m_editionAsk, ui::ModalSize::Small))
+        {
+            for (const GameInfo* each : Editions(m_s->game, m_config))
+            {
+                const bool wiiu = each->platform == GamePlatform::WiiU;
+                if (ui::Button(wiiu ? Tr("Wii U game folder") : Tr("Xbox 360 disc image (.iso)"),
+                        { .icon = wiiu ? ui::Icon::Folder : ui::Icon::Disc, .width = -1 }))
+                    chosen = each;
+            }
+            ImGui::Dummy(ImVec2(0, ui::space::S));
+            ui::ModalActions(&m_editionAsk, nullptr, Tr("Cancel"));
+            ui::EndModal();
+        }
+        if (chosen != nullptr)
+        {
+            m_editionAsk = false;
+            BrowseFor(*chosen);
+        }
     }
 
     void App::GiveSource(const std::string& path)
@@ -1853,6 +1898,10 @@ namespace launcher_ui
             SetUpdateFolder(path);
             return;
         }
+        // The Xbox 360 edition reads no folder but its copied data: what is wrong with another one is the Wii U edition's to say.
+        if (std::error_code error; AnyEditionTaken() && std::filesystem::is_directory(datadir::FromText(path), error) &&
+                                   !std::filesystem::exists(datadir::FromText(path) / gamedata::ManifestName, error))
+            SelectGame(*Editions(m_s->game, m_config).back());
         // The game's own folder, whichever of its files or folders was given.
         const std::filesystem::path folder = disc::WiiUTitleFolder(datadir::FromText(path));
         const std::string source = folder.empty() ? path : datadir::Text(folder);
@@ -3265,6 +3314,8 @@ namespace launcher_ui
                     ? Tr("Or drop the game's folder on this window. It stays on this device.")
                 : m_s->game.platform == GamePlatform::Android
                     ? Tr("Or drop your .xapk on this window. It stays on this device.")
+                : AnyEditionTaken()
+                    ? Tr("Or drop your .iso or your Wii U game's folder on this window. It stays on this device.")
                     : Tr("Or drop your .iso on this window. It stays on this device."),
 #endif
                 ui::color::InkSoft, leftW);
@@ -4109,13 +4160,14 @@ namespace launcher_ui
             DrawGamesFolderMissing();
             DrawGameStopped();
             DrawDiscOffer();
+            DrawEditionAsk();
             DrawToast();
             // Who answers B / Escape next frame: an open menu or dialog, a field being edited, the collection's search or View.
             // LB / RB belong to the pages unless a dialog, a menu or a field has the input.
             m_pagesTaken = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel) ||
                            ImGui::IsAnyItemActive() || m_toasts.HasFocus() || m_reportOpen || m_whatsNewOpen ||
                            m_downgradeOpen || m_integrityOpen || m_quitPrompt || m_defenderNoticeOpen ||
-                           m_gamesMissingOpen || m_gameStopped.has_value() || m_discOffer.has_value() ||
+                           m_gamesMissingOpen || m_gameStopped.has_value() || m_discOffer.has_value() || m_editionAsk ||
                            m_online.picker || bool(m_afterRoomLeave);
             m_backTaken = m_pagesTaken || (m_page == Page::Collection && m_s->collection->TakesBack());
             m_focusTo = FocusTo::None; // a request no page answered (its item wasn't drawn) is dropped

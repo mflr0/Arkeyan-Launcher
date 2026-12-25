@@ -776,7 +776,8 @@ The portal column narrows from 400 to 264 points at small window sizes; longer n
   the same as Settings > Controls > Controller (`DeviceChoices`): Automatic or Separated; the button reads the
   choice, its tooltip the gamepads connected (`GamepadsLine`: how many and their names, also in Settings). The top right has, from the left, the chests, Online (once the game is installed), the achievements and the music, `Normal` high as the gear (`overArt`): the speaker a `square` IconButton, the others Secondary Buttons ("Chests · 4" by a chest; "Online", or "Online · Host", by a globe, with a chevron; "12 / 40" by a trophy). The disc
   is changed in the game's settings; Change disc... shows here only for a damaged disc (without one, Choose disc).
-- **Needs a disc**: Needs your disc (the sidebar's words), Choose disc and settings; the hint explains window-wide .iso dropping and local
+- **Needs a disc**: Needs your disc (the sidebar's words), Choose disc and settings; a game with several editions, none given yet, first asks
+  which one (a system dialog offers files or folders, never both); the hint explains window-wide .iso dropping and local
   reading. The right card gives Choose your disc, Install (the existing time and space estimates), and Play.
 - **Installing**: the title stays visible, with the current checklist step, overall percentage and progress bar, four
   milestones, Cancel, Show details and settings. The milestones collect tools/disc, recompilation, shaders, and the

@@ -394,7 +394,8 @@ namespace launcher_ui
         const char* notes[] = { m_s->game.platform == GamePlatform::Wii    ? Tr("Your own copy, as an .rvz")
                                 : m_s->game.platform == GamePlatform::WiiU ? Tr("Your own copy, decrypted")
                                 : phone                                    ? Tr("Your own copy, as an .xapk")
-                                                                           : Tr("Your own copy, as an .iso"),
+                                : AnyEditionTaken() ? Tr("Your own copy, an .iso or a Wii U folder")
+                                                    : Tr("Your own copy, as an .iso"),
             install.c_str(), phone ? Tr("Mouse or controller") : Tr("Controller, keyboard, real or virtual portal") };
         for (int i = 0; i < 3; i++)
             ui::GuideStep(i + 1, titles[i], notes[i], ImGui::GetContentRegionAvail().x, i == 0);

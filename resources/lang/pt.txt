@@ -1734,6 +1734,10 @@ Needs your folder	Precisa da sua pasta
 Folder not found	Pasta não encontrada
 Wrong folder	Pasta errada
 Not a game folder	Não é uma pasta de jogo
+Which edition do you have?	Que edição tens?
+Wii U game folder	Pasta do jogo da Wii U
+Your own copy, an .iso or a Wii U folder	A tua cópia, um .iso ou uma pasta da Wii U
+Or drop your .iso or your Wii U game's folder on this window. It stays on this device.	Ou larga o teu .iso ou a pasta do teu jogo da Wii U nesta janela. Fica neste dispositivo.
 Edition	Edição
 Add the update (optional)	Adicionar a atualização (opcional)
 Or drop the game's folder on this window. It stays on this device.	Ou largue a pasta do jogo nesta janela. Fica neste dispositivo.

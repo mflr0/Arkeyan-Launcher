@@ -1734,6 +1734,10 @@ Needs your folder	Serve la tua cartella
 Folder not found	Cartella non trovata
 Wrong folder	Cartella sbagliata
 Not a game folder	Non è una cartella di gioco
+Which edition do you have?	Quale edizione hai?
+Wii U game folder	Cartella del gioco Wii U
+Your own copy, an .iso or a Wii U folder	La tua copia, un .iso o una cartella Wii U
+Or drop your .iso or your Wii U game's folder on this window. It stays on this device.	Oppure trascina qui il tuo .iso o la cartella del tuo gioco Wii U. Resta su questo dispositivo.
 Edition	Edizione
 Add the update (optional)	Aggiungi l'aggiornamento (facoltativo)
 Or drop the game's folder on this window. It stays on this device.	Oppure trascina la cartella del gioco in questa finestra. Resta su questo dispositivo.

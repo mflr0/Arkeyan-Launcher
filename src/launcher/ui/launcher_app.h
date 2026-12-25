@@ -979,6 +979,10 @@ namespace launcher_ui
         void
         UseDiscForOtherGame(); // the disc check found the other supported game's disc: switch to it and set the disc
         void Browse();
+        void BrowseFor(const GameInfo& edition); // the file or folder dialog, for that edition of the shown game
+        bool AnyEditionTaken() const; // no edition of the shown game was given yet: its page takes any of them
+        void DrawEditionAsk(); // which edition the player has: a system dialog offers files or folders, never both
+        bool m_editionAsk = false;
         // What the player gave (a dialog, a dropped file) for the shown game: a Wii U game's update joins the base game
         // already there, anything else is checked as the game itself.
         void GiveSource(const std::string& path);

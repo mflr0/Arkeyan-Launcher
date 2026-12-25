@@ -1735,6 +1735,10 @@ Needs your folder	Trenger mappen din
 Folder not found	Fant ikke mappen
 Wrong folder	Feil mappe
 Not a game folder	Ikke en spillmappe
+Which edition do you have?	Hvilken utgave har du?
+Wii U game folder	Wii U-spillmappe
+Your own copy, an .iso or a Wii U folder	Din egen kopi, en .iso eller en Wii U-mappe
+Or drop your .iso or your Wii U game's folder on this window. It stays on this device.	Eller slipp .iso-filen din eller mappen til Wii U-spillet ditt på dette vinduet. Den blir på denne enheten.
 Edition	Utgave
 Add the update (optional)	Legg til oppdateringen (valgfritt)
 Or drop the game's folder on this window. It stays on this device.	Eller slipp mappen til spillet i dette vinduet. Den blir på denne enheten.

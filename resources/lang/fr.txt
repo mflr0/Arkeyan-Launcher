@@ -1764,6 +1764,10 @@ Needs your folder	Dossier requis
 Folder not found	Dossier introuvable
 Wrong folder	Mauvais dossier
 Not a game folder	Pas un dossier de jeu
+Which edition do you have?	Quelle édition avez-vous ?
+Wii U game folder	Dossier du jeu Wii U
+Your own copy, an .iso or a Wii U folder	Votre propre copie, un .iso ou un dossier Wii U
+Or drop your .iso or your Wii U game's folder on this window. It stays on this device.	Ou déposez votre .iso ou le dossier de votre jeu Wii U sur cette fenêtre. Il reste sur cet appareil.
 Edition	Édition
 Add the update (optional)	Ajouter la mise à jour (facultatif)
 Or drop the game's folder on this window. It stays on this device.	Ou déposez le dossier du jeu sur cette fenêtre. Il reste sur cet appareil.

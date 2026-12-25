@@ -1734,6 +1734,10 @@ Needs your folder	Heeft je map nodig
 Folder not found	Map niet gevonden
 Wrong folder	Verkeerde map
 Not a game folder	Geen spelmap
+Which edition do you have?	Welke editie heb je?
+Wii U game folder	Wii U-gamemap
+Your own copy, an .iso or a Wii U folder	Je eigen kopie, een .iso of een Wii U-map
+Or drop your .iso or your Wii U game's folder on this window. It stays on this device.	Of sleep je .iso of de map van je Wii U-spel naar dit venster. Het blijft op dit apparaat.
 Edition	Editie
 Add the update (optional)	Update toevoegen (optioneel)
 Or drop the game's folder on this window. It stays on this device.	Of sleep de map van het spel naar dit venster. Hij blijft op dit apparaat.
