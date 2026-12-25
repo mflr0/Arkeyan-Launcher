@@ -1703,6 +1703,11 @@ namespace launcher_ui
             TestNavScript(now);
             return;
         }
+        if (m_testPhone)
+        {
+            TestPhoneScript(now);
+            return;
+        }
         if (m_testSidebar)
         {
             TestSidebarScript(now);

@@ -197,7 +197,7 @@ namespace launcher_ui
         // The width the message has, left of the buttons.
         float BannerTextWidth(const BannerContent& content)
         {
-            const float contentW = ImGui::GetIO().DisplaySize.x - SidebarW - 2 * ui::space::L;
+            const float contentW = ImGui::GetIO().DisplaySize.x - PageLeft() - 2 * ui::space::L;
             return contentW - BannerButtonsWidth(content) - ui::space::M;
         }
 
@@ -250,8 +250,8 @@ namespace launcher_ui
         UpdateManager::State state = m_updates.Snapshot();
         using Phase = UpdateManager::Phase;
         ImVec2 display = ImGui::GetIO().DisplaySize;
-        ImGui::SetNextWindowPos(ImVec2(SidebarW, 0));
-        ImGui::SetNextWindowSize(ImVec2(display.x - SidebarW, height));
+        ImGui::SetNextWindowPos(ImVec2(PageLeft(), 0));
+        ImGui::SetNextWindowSize(ImVec2(display.x - PageLeft(), height));
         ImGui::PushStyleColor(ImGuiCol_WindowBg, Rgb(BottomBar));
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(ui::space::L, ui::space::XS));
         ImGui::Begin("##updatebanner", nullptr,
@@ -260,7 +260,7 @@ namespace launcher_ui
         ImDrawList* draw = ImGui::GetWindowDrawList();
         ImVec2 at = ImGui::GetWindowPos();
         draw->AddRectFilled(ImVec2(at.x, at.y + height - ui::stroke::Selection),
-            ImVec2(at.x + display.x - SidebarW, at.y + height), Rgb(ui::color::AccentFillPressed));
+            ImVec2(at.x + display.x - PageLeft(), at.y + height), Rgb(ui::color::AccentFillPressed));
 
         // Buttons are laid out from the right; the text takes what is left.
         const BannerContent content = BannerContentOf(state, m_updateLater);
@@ -272,7 +272,7 @@ namespace launcher_ui
 
         const auto& optionsOf = BannerButtonOptions;
         const float buttonsW = BannerButtonsWidth(content);
-        const float contentW = display.x - SidebarW - 2 * ui::space::L;
+        const float contentW = display.x - PageLeft() - 2 * ui::space::L;
         const float textW = BannerTextWidth(content);
         const float legendH = ui::Ctx().glyphs != ui::Glyphs::Keyboard ? ui::height::Normal : 0;
         const float middle = (height - legendH - ui::stroke::Selection) / 2;

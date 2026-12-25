@@ -35,6 +35,7 @@
 #include "launcher/ui/theme/launcher_theme.h"
 #include "launcher/ui/collection_page.h"
 #include "launcher/ui/picture_loader.h"
+#include "launcher/ui/components/cards.h"
 #include "launcher/ui/components/components.h"
 #include "shared/collection/icons.h"
 #include "shared/collection/save_backup.h"
@@ -598,6 +599,9 @@ namespace launcher_ui
         void DrawBackdrop();
         void DrawSidebar();
         void DrawHome();
+        void DrawCompactHome(); // phone_home.cpp: Home with no sidebar (CompactLayout)
+        void DrawCompactBar(); // the Back bar over the other pages, in its place
+        ui::GameCardOptions GameCardOf(const LauncherGameEntry& entry, const SlotLine& line); // Home's card, no logo
         struct PlayState
         {
             const SlotLine& slot;
@@ -1369,6 +1373,8 @@ namespace launcher_ui
         uint64_t m_testBegan = 0;
         std::string m_testSha, m_testPath, m_testRuntime[2];
         bool m_testNav = false; // ARKEYAN_LAUNCHER_TEST_NAV: keyboard and pad navigation, keys sent to ImGui
+        bool m_testPhone = false; // ARKEYAN_LAUNCHER_TEST_PHONE: the compact layout at a phone's sizes
+        void TestPhoneScript(uint64_t now);
         bool m_testControllers = false; // open the controller menu (its screenshot)
         std::optional<launcher_portal::Status>
             m_testPortal; // the portal screenshots' chip (ARKEYAN_LAUNCHER_TEST_SCREENS=portal)
