@@ -677,6 +677,7 @@ namespace launcher_ui
         bool GamesFolderMissingFirst(std::function<void()> retry);
         void DrawGamesFolderMissing();
         void DrawLauncherLanguage(); // Settings > Launcher > Language
+        void DrawGamesShown(); // Settings > General > Games shown: [launcher] hidden_games
         void DrawFigurePictures(); // Settings > Launcher > Collection: which game's pictures the figures show
         void UpdateLanguage(); // each frame: the text follows [launcher] language, never the shown game's
         void DrawSupport(); // support_page.cpp: logs and the problem report
@@ -1028,6 +1029,7 @@ namespace launcher_ui
         void TestUpdateScript(uint64_t now);
         void TestNavScript(uint64_t now);
         void TestSwitchScript(uint64_t now);
+        void TestHideScript(uint64_t now);
         void TestCopyScript(uint64_t now);
         void TestSidebarScript(uint64_t now);
         void TestKitScript(uint64_t now);
@@ -1373,6 +1375,9 @@ namespace launcher_ui
         uint64_t m_testBegan = 0;
         std::string m_testSha, m_testPath, m_testRuntime[2];
         bool m_testNav = false; // ARKEYAN_LAUNCHER_TEST_NAV: keyboard and pad navigation, keys sent to ImGui
+        int m_testSettled = -1; // the HIDE script's step whose frames were drawn
+        std::string
+            m_testHide; // ARKEYAN_LAUNCHER_TEST_HIDE: the Games shown switches by tap and pad ("restart": the second start)
         bool m_testPhone = false; // ARKEYAN_LAUNCHER_TEST_PHONE: the compact layout at a phone's sizes
         void TestPhoneScript(uint64_t now);
         bool m_testControllers = false; // open the controller menu (its screenshot)

@@ -669,6 +669,10 @@ Picture	Beeld
 Play	Spelen
 {}/{} achievements	{}/{} prestaties
 In the launcher	In de launcher
+Games shown	Getoonde spellen
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Een verborgen spel verdwijnt uit de zijbalk, Home en Alles bijwerken. De bestanden blijven.
+A game stays shown while it runs.	Een spel blijft zichtbaar zolang het draait.
+The last game shown stays.	Het laatste getoonde spel blijft.
 Discord	Discord
 Show my activity on Discord	Mijn activiteit op Discord tonen
 The game you play, its achievements and version, or that you are in the launcher.	Het spel dat je speelt, de prestaties en versie, of dat je in de launcher bent.

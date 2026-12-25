@@ -124,8 +124,12 @@ TitleMetadata ReadTitleMetadata(const std::vector<uint8_t>& xex);
 // Settings file: "[section]" lines, "key=value" lines, '#' comment lines. Keys before any section go to "".
 using LauncherConfig = std::map<std::string, std::map<std::string, std::string>>;
 std::string LauncherConfigPath();
-// The game of that id when it is shown to the player (today every game of the table is).
+// The game of that id unless the player hid it (`[launcher] hidden_games=giants,racing`); a list hiding every game hides none.
 const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& config);
+// The game shown when the one asked for is not: Spyro's Adventure, else the first game not hidden.
+const GameInfo* DefaultGame(const LauncherConfig& config);
+// The hidden_games list with `id` hidden or shown, the other games as they are.
+std::string HiddenGamesWith(const LauncherConfig& config, std::string_view id, bool hidden);
 LauncherConfig LoadLauncherConfig(const std::string& path);
 bool SaveLauncherConfig(const std::string& path, const LauncherConfig& config);
 // What a game changed in the settings file it was given (`after` against `before`, what it was given) put into `config`;

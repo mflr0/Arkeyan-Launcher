@@ -444,6 +444,189 @@ namespace launcher_ui
     // kit and both games' iso=): Spyro's Adventure ready, installing at 0, 50 and 100 %, Giants shown meanwhile (the other
     // game's line), ready, an update available, updating at 0, 50 and 100 %, then a build that fails. Each shot "<nn>-<state>"
     // is checked against the line the sidebar draws (m_testFailures).
+    // Settings > General > Games shown (ARKEYAN_LAUNCHER_TEST_HIDE), driven as a player would: switches tapped, one shown
+    // again with the pad (down to it, A); Update all counts only the games shown; the game on screen hidden moves to the
+    // first game shown; the last game shown and a running game stay on. "restart": the next start keeps what was hidden.
+    // Shots "hide-<step>-<name>".
+    void App::TestHideScript(uint64_t now)
+    {
+        ImGuiIO& io = ImGui::GetIO();
+        auto expect = [&](bool ok, const std::string& what) {
+            if (!ok)
+            {
+                fprintf(stderr, "FAIL hide step %d: %s (hidden_games \"%s\")\n", m_testStep, what.c_str(),
+                    SettingGet(m_config, "launcher", "hidden_games").c_str());
+                m_testFailures++;
+            }
+        };
+        // A switch's centre and ImGui id, as DrawGamesShown drew them; false until it was drawn.
+        auto drawn = [&](const std::string& key, ImVec2& p, unsigned& id) {
+            const auto it = m_drawn.find(key);
+            return it != m_drawn.end() && std::sscanf(it->second.c_str(), "%f,%f,%u", &p.x, &p.y, &id) == 3;
+        };
+        auto tap = [&](const char* game) {
+            ImVec2 p(-1, -1);
+            unsigned id = 0;
+            drawn(std::string("shown:") + game, p, id);
+            expect(p.x >= 0 && p.x < io.DisplaySize.x && p.y >= 0 && p.y < io.DisplaySize.y,
+                std::string("on screen: ") + game);
+            io.AddMousePosEvent(p.x, p.y);
+            io.AddMouseButtonEvent(ImGuiMouseButton_Left, true);
+            io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
+            io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+        };
+        auto press = [&](ImGuiKey key) {
+            io.AddKeyEvent(key, true);
+            io.AddKeyEvent(key, false);
+        };
+        auto shoot = [&](const char* name) {
+            m_testShot = fmt::format("hide-{:02}-{}", m_testStep, name);
+            m_testAt = now + 800;
+        };
+        auto hidden = [&] { return SettingGet(m_config, "launcher", "hidden_games"); };
+        auto sidebar = [&] {
+            std::string ids;
+            for (const auto& [key, text] : m_drawn)
+                if (key.rfind("sidebar:", 0) == 0)
+                    ids += (ids.empty() ? "" : ",") + key.substr(8);
+            return ids;
+        };
+        if (m_testSettled != m_testStep) // each step looks at frames drawn after the last one's taps
+        {
+            m_testSettled = m_testStep;
+            m_drawn.clear();
+            m_testAt = 0;
+            return;
+        }
+        if (m_testHide == "restart")
+        {
+            switch (m_testStep)
+            {
+            case 0:
+                m_page = Page::Home;
+                shoot("restart-home");
+                break;
+            case 1:
+                expect(sidebar() == "ssa,trapteam" && LauncherGameCatalog(m_config).size() == 2,
+                    "after a restart only Spyro's Adventure and Trap Team are shown (sidebar " + sidebar() + ")");
+                expect(m_s->game.id == std::string("trapteam"), "the launcher opens on the game last shown");
+                m_page = Page::Settings;
+                m_tab = SettingsTab::General;
+                shoot("restart-settings");
+                break;
+            default: m_running = false;
+            }
+            return;
+        }
+        static const char* const Fixtures[] = { "ssa", "giants", "swapforce" };
+        switch (m_testStep)
+        {
+        case 0:
+            m_testUiScale = m_uiScale = 1;
+            SDL_SetWindowMinimumSize(m_window, 0, 0);
+            SDL_SetWindowSize(m_window, 1100, 1500); // every switch on screen
+            SelectGame(*FindGame("ssa"));
+            m_page = Page::Settings;
+            m_tab = SettingsTab::General;
+            shoot("settings");
+            break;
+        case 1:
+            for (const LauncherGameEntry& entry : LauncherGameCatalog({}))
+            {
+                ImVec2 p;
+                unsigned id = 0;
+                expect(drawn(std::string("shown:") + entry.id, p, id), std::string("a switch for ") + entry.id);
+            }
+            m_gameUpdates.clear();
+            for (const char* id : Fixtures) // three games built, each with an update
+            {
+                GameSlot& slot = SlotFor(*FindGame(id));
+                slot.disc = DiscState::Ready;
+                slot.installed.runtime = "fixture";
+                slot.installed.gameVersion = "0.0.1";
+                m_gameUpdates.push_back({ id, "1.0.0", "v1.0.0" });
+            }
+            expect(GamesToUpdate() == 3, "three games to update");
+            tap("giants");
+            shoot("giants-hidden");
+            break;
+        case 2:
+            expect(hidden() == "giants", "a tap hides Giants");
+            expect(sidebar().find("giants") == std::string::npos && sidebar().find("ssa") != std::string::npos,
+                "Giants leaves the sidebar (sidebar " + sidebar() + ")");
+            expect(GamesToUpdate() == 2, "Update all leaves Giants out");
+            tap("ssa"); // the game on screen
+            shoot("shown-game-hidden");
+            break;
+        case 3:
+            expect(hidden() == "ssa,giants", "a tap hides Spyro's Adventure");
+            expect(m_s->game.id == std::string("swapforce"), "the window moves to the first game shown");
+            SlotFor(*FindGame("swapforce")).disc = DiscState::Ready; // its disc check, once shown, found no disc
+            expect(GamesToUpdate() == 1, "Update all: Swap Force alone");
+            shoot("before-pad");
+            break;
+        case 4: // the pad: down from the top of the page to Giants' switch, then A
+        {
+            ImVec2 p;
+            unsigned id = 0;
+            if (!drawn("shown:giants", p, id))
+                return;
+            const uint64_t move = m_testBegan++;
+            if (move == 0)
+            {
+                m_testPadInput = true;
+                GoTo(Page::Settings); // the focus on the page, as a pad player opening Settings has it
+                return;
+            }
+            if (ImGui::GetFocusID() != id && move < 120)
+            {
+                if (move % 3 == 0) // a press, then the move settles
+                    press(ImGuiKey_GamepadDpadDown);
+                return;
+            }
+            expect(ImGui::GetFocusID() == id, "the D-pad reaches Giants' switch");
+            press(ImGuiKey_GamepadFaceDown);
+            shoot("pad-shown");
+            break;
+        }
+        case 5:
+            expect(hidden() == "ssa", "A shows Giants again");
+            expect(sidebar().find("giants") != std::string::npos, "Giants is back in the sidebar");
+            for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
+                if (std::string_view(entry.id) != "trapteam")
+                    tap(entry.id);
+            shoot("one-left");
+            break;
+        case 6:
+            expect(LauncherGameCatalog(m_config).size() == 1 && m_s->game.id == std::string("trapteam"),
+                "Trap Team alone, shown");
+            expect(GamesToUpdate() == 0, "no game to update");
+            tap("trapteam");
+            shoot("last-locked");
+            break;
+        case 7:
+            expect(FindEnabledGame("trapteam", m_config) != nullptr, "the last game's switch is locked");
+            tap("ssa");
+            {
+                std::string error;
+                m_session.Start("ssa", { LauncherEnv("ARKEYAN_LAUNCHER_RUNTIME"), {}, {} }, "--fake-game", error);
+            }
+            shoot("running");
+            break;
+        case 8:
+            expect(FindEnabledGame("ssa", m_config) != nullptr && m_session.Running() == "ssa",
+                "Spyro's Adventure shown again, and running");
+            tap("ssa");
+            shoot("running-locked");
+            break;
+        case 9:
+            expect(FindEnabledGame("ssa", m_config) != nullptr, "a running game's switch is locked");
+            m_session.Stop(now);
+            m_running = false;
+            break;
+        }
+    }
+
     void App::TestSidebarScript(uint64_t now)
     {
         const GameInfo& ssa = *FindGame("ssa");
@@ -1701,6 +1884,11 @@ namespace launcher_ui
         if (m_testNav)
         {
             TestNavScript(now);
+            return;
+        }
+        if (!m_testHide.empty())
+        {
+            TestHideScript(now);
             return;
         }
         if (m_testPhone)

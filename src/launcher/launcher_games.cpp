@@ -2,6 +2,7 @@
 #include "launcher/game_names.h"
 #include "launcher/i18n.h"
 #include "launcher/launcher.h"
+#include <algorithm>
 
 // Hashes identify the player's own default.xex, its loaded image (decrypted, decompressed) and its files (contentSha256);
 // they are not game content.
@@ -119,8 +120,51 @@ const char* SourceText(const GameInfo& game, const char* disc, const char* file)
     return Tr(game.platform == GamePlatform::Android ? file : disc);
 }
 
+namespace
+{
+    bool Listed(std::string_view list, std::string_view id)
+    {
+        for (size_t at = 0; at <= list.size();)
+        {
+            const size_t comma = std::min(list.find(',', at), list.size());
+            if (list.substr(at, comma - at) == id)
+                return true;
+            at = comma + 1;
+        }
+        return false;
+    }
+}
+
 const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& config)
 {
-    (void)config; // every game in the table is shown; an old [launcher] experimental_superchargers line is ignored
-    return FindGame(id);
+    const GameInfo* game = FindGame(id);
+    const auto launcher = config.find("launcher");
+    if (game == nullptr || launcher == config.end() || !launcher->second.contains("hidden_games"))
+        return game;
+    const std::string& hidden = launcher->second.at("hidden_games");
+    if (!Listed(hidden, id))
+        return game;
+    for (const GameInfo& other : g_games)
+        if (!Listed(hidden, other.id))
+            return nullptr;
+    return game; // every game hidden: none is
+}
+
+const GameInfo* DefaultGame(const LauncherConfig& config)
+{
+    if (const GameInfo* ssa = FindEnabledGame("ssa", config))
+        return ssa;
+    for (const GameInfo& game : g_games)
+        if (FindEnabledGame(game.id, config) != nullptr)
+            return &game;
+    return FindGame("ssa");
+}
+
+std::string HiddenGamesWith(const LauncherConfig& config, std::string_view id, bool hidden)
+{
+    std::string list;
+    for (const GameInfo& game : g_games)
+        if (id == game.id ? hidden : FindEnabledGame(game.id, config) == nullptr)
+            list += (list.empty() ? "" : ",") + std::string(game.id);
+    return list;
 }
