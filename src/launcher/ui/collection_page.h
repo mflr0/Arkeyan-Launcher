@@ -59,6 +59,9 @@ namespace launcher_ui
     // An Imaginators toy's signature for its Details: "factory", or "none (...)" for one made here; empty for other toys.
     std::string SignatureLabel(const collection::Figure& figure);
     std::string SeatTagText(const collection::Seat& seat);
+    // Where the pointer pressed a `size` square picture at `picture`, kept inside it: the dragged picture stays that far
+    // from the pointer.
+    ImVec2 GrabOffset(ImVec2 pointer, ImVec2 picture, float size);
     std::string SortText(collection::Sort sort);
     std::string FigureCountText(int count);
     unsigned ElementInk(collection::Element element); // 0xRRGGBB
@@ -400,7 +403,8 @@ namespace launcher_ui
         // `card`: a swapper half with its other half; false: the half alone (a real half on the portal without it).
         void DrawSeatPicture(
             ImDrawList* draw, const collection::Figure& figure, ImVec2 at, float size, bool card = true);
-        void DrawDragged(const collection::Figure& figure); // its picture under the pointer, while it is dragged
+        // Its picture, `size` square, under the pointer where it was grabbed (m_grab), while it is dragged.
+        void DrawDragged(const collection::Figure& figure, float size);
         void OpenFigure(const std::string& path);
         void Import(const std::vector<std::string>& paths);
         void ExportTo(const std::vector<std::string>& paths);
@@ -458,6 +462,7 @@ namespace launcher_ui
         std::string m_toggleFavourite; // the card whose star was clicked this frame (HandleShortcuts applies it)
         std::string m_moveCard, m_moveBefore; // Custom sort: a card to put before another ("": last), the same way
         std::string m_moving; // the card More > Move carries (pad, keyboard); empty: none
+        ImVec2 m_grab{}; // the pointer's place in the picture pressed last (GrabOffset), for the drag that follows
         std::string m_focusPath; // focus this card next frame (after a move)
         std::string m_hovered; // the card under the mouse or the focus (X: its sheet)
         bool m_selecting = false;
