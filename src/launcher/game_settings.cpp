@@ -263,7 +263,9 @@ uint32_t CheatsOffered(std::string_view gameId)
         return cheats::Gold | cheats::Invincible | cheats::Multiplier;
     if (gameId == "superchargers" || gameId == "imaginators")
         return cheats::Gold | cheats::Invincible | cheats::Gates | cheats::Multiplier;
-    return 0; // Giants, Trap Team: their gold, health and gates live in the disc's scripts, not hooked yet
+    if (gameId == "giants" || gameId == "trapteam")
+        return cheats::Multiplier; // their gold, health and gates live in the disc's scripts, not hooked yet
+    return 0;
 }
 
 bool FrameGenerationOffered(std::string_view gameId)
