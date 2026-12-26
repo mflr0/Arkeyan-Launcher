@@ -621,13 +621,17 @@ ninja -C build-win64 ArkeyanLauncher
 
 ## 3DS games
 
-Set `ARKEYAN_LAUNCHER_3DS=1` to show Spyro's Adventure, Giants, Swap Force, Trap Team and SuperChargers Racing
-for 3DS after the phone games. They are never offered on Android. Each has its own card, console colours and data
-folder (`SSA3DS`, `Giants3DS`, `SwapForce3DS`, `TrapTeam3DS`, `Racing3DS`). Cards use the game's name; no disc art is read.
-Their settings omit graphics API, render scale and frame rate controls.
+Spyro's Adventure, Giants, Swap Force, Trap Team and SuperChargers Racing each have a 3DS **edition**, picked in
+**Edition** on that game's page, as SuperChargers' Wii U one ([launcher_ui.md](launcher_ui.md#consoles-editions-and-versions)).
+Without `ARKEYAN_LAUNCHER_3DS=1` the 3DS stays greyed out there ("Coming later") and a 3DS dump given anywhere says
+"<game> on 3DS isn't playable yet". They are never offered on Android. Each edition keeps its own build, settings, saves
+and data folder (`SSA3DS`, `Giants3DS`, `SwapForce3DS`, `TrapTeam3DS`, `Racing3DS`). Their settings omit graphics API,
+render scale and frame rate controls.
 
-Choose your own decrypted dump: `.3ds`, `.cci`, `.cia` or `.cxi`. The launcher checks the extension and the container
-magic only (`NCSD` at 0x100 for `.3ds` and `.cci`, `NCCH` at 0x100 for `.cxi`); `.cia` is passed through.
+Choose your own decrypted dump: `.3ds`, `.cci`, `.cia` or `.cxi`. Every file dialog takes it, on any game's page: the
+dump's own title says which game it is, and the launcher switches to that game's 3DS edition (any other file given to a
+3DS edition goes to the game's first edition). The check is the extension, the container magic (`NCSD` at 0x100 for
+`.3ds` and `.cci`, `NCCH` at 0x100 for `.cxi`; `.cia` is passed through) and the title in its icon.
 The kit's Arkeyan-Builder receives `--iso <dump>` and identifies the supported product and code. Its refusal is shown
 on the install page. The launcher records one install per game with a `ctr-<id>` identity; choosing another dump of
 that game uses its existing install until Reinstall is selected.

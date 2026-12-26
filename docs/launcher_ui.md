@@ -1639,8 +1639,11 @@ logo and background come from the player's file. See [install.md](install.md#bat
 
 Every console game's page has **Edition**, with the consoles still to come greyed out ("PS3 · Coming later"):
 `PlannedConsoles` in `launcher_games.cpp`, the consoles with an open issue. A console leaves that list when a kit builds
-its version (a new line in the games' table, with `editionOf`).
-A version is shown with its console in front, `360-0.2.8`, `WiiU-0.1.0`, `Wii-0.1.0`, `Android-0.1.0` (`VersionLabel`): the
+its version (a new line in the games' table, with `editionOf`): the 3DS editions of the first four games and Racing,
+shown with `ARKEYAN_LAUNCHER_3DS` ([install.md](install.md#3ds-games)). When no edition of the game was given yet, a
+choice is asked first only if one of them takes a folder (Wii U); otherwise one dialog takes every kind of file and the
+file says which edition it is (`GiveSource`).
+A version is shown with its console in front, `360-0.2.8`, `WiiU-0.1.0`, `Wii-0.1.0`, `Android-0.1.0`, `3DS-0.1.0` (`VersionLabel`): the
 sidebar, an update's offer, Discord, two friends' versions that differ. What is stored, sent or compared stays `0.2.8`.
 
 ## SuperChargers (Wii U)
