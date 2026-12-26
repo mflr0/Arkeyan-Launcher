@@ -293,7 +293,7 @@ Save, writes to the collection's dump and then to the toy.
   right click still opens its sheet. The saved `fold_foreign` setting has no effect on this shelf.
   The untouched starters the game made on its own
   are left out (Manage > Tidy). A card: the picture, the name (the label, else the toy's name with the game's nickname:
-  "Gill Grunt (Splash)"; the version is in it; round its picture, as round a seat's, a ring in the colour of the
+  "Gill Grunt (Splash)"; the version is in it; round its picture, as round a seat's, a ring behind a cut-out figure (a head or horns past the circle stay over it), over a picture that fills the circle's edge (`collection::FillsEdge`, `DrawIcon`), in the colour of the
   game the toy came with (`Catalogue::BaseColor`, from `Catalogue::Origin`: Spyro's Adventure green, Giants
   orange, Swap Force blue, Trap Team red, SuperChargers engine grey, Imaginators gold; on every toy, items,
   traps, vehicles and crystals too, a swapper's top's; none on a swapper's two halves joined from Swap Force's disc, so a swapper shown by its top's portrait

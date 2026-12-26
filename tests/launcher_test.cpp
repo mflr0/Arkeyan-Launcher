@@ -2346,6 +2346,14 @@ void EditChecks()
         EXPECT(catalogue.BaseColor(*first("trapteam", collection::Category::Trap), 0) == 0xE0383E);
         for (const collection::Toy& toy : catalogue.Toys())
             EXPECT(catalogue.BaseColor(toy, 0) != 0); // vehicles, crystals, adventure pieces, trophies too
+        // The ring goes over a picture filling its edge (a tile), behind a cut-out figure (DrawIcon).
+        collection::Image tile{ 64, 64, std::vector<uint32_t>(64 * 64, 0xFF336699u) }, figure = tile;
+        for (int y = 0; y < 64; y++)
+            for (int x = 0; x < 64; x++)
+                if (x < 24 || x >= 40)
+                    figure.rgba[size_t(y) * 64 + x] = 0;
+        EXPECT(collection::FillsEdge(tile) && collection::FillsEdge(collection::RoundTile(tile)));
+        EXPECT(!collection::FillsEdge(figure));
     }
     // A card's level line: the category title first, each piece in the launcher's language.
     {

@@ -22,6 +22,7 @@ namespace launcher_ui
         int width = 0, height = 0;
         float aspect = 0; // the drawn part's width / height, when it is not the whole picture's
         bool generated = false; // drawn here (a figure without a disc picture), not read from a file
+        bool fillsEdge = false; // covers its circle's edge (collection::FillsEdge): a base's ring goes over it
 
         bool Empty() const { return rgba.empty() || width <= 0 || height <= 0; }
     };
