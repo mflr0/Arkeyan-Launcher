@@ -3,7 +3,7 @@
 #include "test_env.h"
 #include "launcher/console_file.h"
 #include "launcher/disc_check.h"
-#include "launcher/edition_report.h"
+#include "launcher/edition_file.h"
 #include "atomic_write_checks.h"
 #include "launcher/portal_status.h"
 #include "launcher/env.h"
@@ -15,6 +15,7 @@
 #include "launcher/game_progress.h"
 #include "launcher/launcher.h"
 #include "launcher/prepare.h"
+#include "launcher/problem_report.h"
 #include "launcher/save_transfer.h"
 #include "shared/art/stfs.h"
 #include "shared/collection/datadir.h"
@@ -2471,6 +2472,7 @@ int PortableChecks(const std::filesystem::path& scratch); // tests/portable_test
 int SaveTransferChecks(const std::filesystem::path& scratch); // tests/save_transfer_test.cpp
 int VfsChecks(const std::filesystem::path& scratch); // tests/vfs_test.cpp
 int DiscCheckChecks(const std::filesystem::path& scratch); // tests/disc_check_test.cpp
+int RunEditionFileTests(); // tests/edition_file_test.cpp
 int LevelNameChecks(const std::filesystem::path& root);
 int ChestsChecks(const std::filesystem::path& scratch); // tests/chests_test.cpp
 int LevelNameDiscChecks();
@@ -3766,7 +3768,7 @@ static void SourceFailureChecks(const std::filesystem::path& scratch)
     WriteDiscImage(scratch / "other_region.iso", "default.xex", FakeXex(0x415608AB, 0x12345678, 0x00000100));
     EXPECT(Check(scratch / "other_region.iso") == GameSourceStatus::WrongVersion);
     {
-        // "Copy disc details": the game, its ids, the region from the security info, default.xex's size and SHA-256, the
+        // The disc's details: the game, its ids, the region from the security info, default.xex's size and SHA-256, the
         // image's size and the launcher's version; no path, no file name.
         std::vector<uint8_t> xex = FakeXex(0x415608AB, 0x12345678, 0x00000100);
         xex.resize(0x300);
@@ -3780,7 +3782,7 @@ static void SourceFailureChecks(const std::filesystem::path& scratch)
                                      ": a disc edition it doesn't know\n"
                                      "Game: " +
                                      std::string(FindGame("ssa")->name) +
-                                     "\nTitle ID: 415608AB\nMedia ID: 12345678\nVersion: 0.0.1.0\n"
+                                     " (ssa)\nTitle ID: 415608AB\nMedia ID: 12345678\nVersion: 0.0.1.0\n"
                                      "Region: 00FF0000 (Europe and Australia)\nLanguages: not known\n"
                                      "default.xex: 768 bytes, SHA-256 " +
                                      Sha256Hex(xex) +
@@ -3800,21 +3802,28 @@ static void SourceFailureChecks(const std::filesystem::path& scratch)
     EXPECT(Check(scratch / "modified.iso") == GameSourceStatus::Damaged);
 
     {
-        // "Find my edition": the kit's report, as printed; a builder error comes back as the reason; a kit that has the
-        // option says so.
-        const auto kit = InstallKitIn(LAUNCHER_FAKE_KIT);
-        EXPECT(kit && kit->editionReport);
-        const std::string image = (scratch / "other_region.iso").string();
-        EditionReport report = kit ? RunEditionReport(kit->builder, image) : EditionReport{};
-        EXPECT(report.ok && report.text.starts_with("Edition report (") &&
-               report.text.ends_with("supported release\n") && report.text.find('@') == std::string::npos);
-        TestSetEnv("FAKE_ARKEYAN_BUILDER_FAIL", "edition");
-        report = kit ? RunEditionReport(kit->builder, image) : EditionReport{};
-        TestUnsetEnv("FAKE_ARKEYAN_BUILDER_FAIL");
-        EXPECT(!report.ok && report.text == "not an Xbox 360 disc image, or the file is incomplete");
-        report = RunEditionReport(scratch / "no-builder", image);
-        EXPECT(!report.ok && !report.text.empty());
-        printf("Find my edition: the kit's report, its error, a missing builder\n");
+        // "Ask for this version": the form filled in with the summary, short enough for a browser's address. This disc's
+        // code can't be read: the file still says what its files are.
+        const GameInfo& game = *FindGame("ssa");
+        GameSourceCheck check = CheckGameSource((scratch / "other_edition.iso").string(), game);
+        const EditionFile file = MakeEditionFile((scratch / "other_edition.iso").string(), check.discDetails);
+        EXPECT(file.summary.starts_with(check.discDetails + "Disc files: 1 files, 768 bytes, SHA-256 ") &&
+               file.text == file.summary && file.text.find(scratch.string()) == std::string::npos);
+        EditionFileJob job; // the page's: the same file, taken once; nothing once cancelled
+        job.Start((scratch / "other_edition.iso").string(), check.discDetails);
+        std::optional<EditionFile> taken;
+        for (; !taken; taken = job.Take())
+            SDL_Delay(1);
+        EXPECT(taken->text == file.text && !job.Running() && !job.Take());
+        job.Start((scratch / "other_edition.iso").string(), check.discDetails);
+        job.Cancel();
+        for (taken.reset(); !taken; taken = job.Take())
+            SDL_Delay(1);
+        EXPECT(taken->text.empty());
+        const std::string url = EditionIssueUrl(game, file.summary);
+        EXPECT(url.find("/issues/new?template=new_disc_edition.yml&title=New%20disc%20edition") != std::string::npos);
+        EXPECT(url.find("&details=Arkeyan%20Launcher%20") != std::string::npos &&
+               url.find("Media%20ID%3A%2012345678%0A") != std::string::npos && url.size() < 2000);
     }
 }
 
@@ -4548,6 +4557,7 @@ static int RunChecks(int argc, char** argv)
     g_failures += SaveTransferChecks(scratch);
     g_failures += VfsChecks(scratch);
     g_failures += DiscCheckChecks(scratch);
+    g_failures += RunEditionFileTests();
     LoopingDiscStartChecks(scratch);
     g_failures += LuxImageChecks();
     g_failures += LevelNameChecks(scratch);

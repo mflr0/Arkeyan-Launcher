@@ -74,7 +74,7 @@ namespace launcher_ui
                 slot.disc = DiscState::Failed;
                 slot.check.status = GameSourceStatus::WrongGame;
             } },
-        { "unknown-release", "Unknown release", "Choose disc",
+        { "unknown-release", "Not supported yet", "Choose disc",
             [](GameSlot& slot) {
                 slot.disc = DiscState::Failed;
                 slot.check.status = GameSourceStatus::WrongVersion;
@@ -1267,6 +1267,18 @@ namespace launcher_ui
             "the shown game is back on its previous disc");
         PollSlots();
         expect(m_toasts.Items().size() == 1 && m_toasts.Items()[0].kind == ui::ToastKind::Error, "one message");
+        m_toasts.Clear();
+
+        // Another edition of a game that has no disc: its page keeps the reason and the button that asks for it.
+        const auto homeConfig = m_config;
+        m_config["giants"].erase("iso");
+        given("other-edition.iso", GameSourceStatus::WrongVersion, "");
+        PollSlots();
+        expect(m_s == &g && g.check.status == GameSourceStatus::WrongVersion && m_toasts.Items().empty(),
+            "a refused edition stays on its page");
+        m_config = homeConfig;
+        StartGameDisc();
+        g.verify.Join();
         m_toasts.Clear();
 
         // Another supported game's disc: it goes to that game, and Giants keeps its own.

@@ -510,6 +510,8 @@ namespace
             SETTINGS_EXPECT((CheatsOffered(id) & cheats::Multiplier) != 0);
         for (std::string_view id : { "giants", "trapteam", "racing", "" })
             SETTINGS_EXPECT((CheatsOffered(id) & cheats::Multiplier) == 0);
+        // Its adapter's three; the others come with the Xbox 360 game's hooks.
+        SETTINGS_EXPECT(CheatsOffered("superchargers_wiiu") == (cheats::Gold | cheats::Invincible | cheats::Gates));
         SETTINGS_EXPECT(HudEdgeOffered("ssa"));
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!HudEdgeOffered(id));

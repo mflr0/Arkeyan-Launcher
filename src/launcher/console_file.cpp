@@ -252,7 +252,7 @@ std::string NotPlayableText(const std::string& path)
     if (file->platform == GamePlatform::WiiU && WiiUGameOfFolder(path) != nullptr)
         return {}; // by its identifier: a dump may have no meta.xml
     if (file->platform == GamePlatform::WiiU && file->otherFormat)
-        return Tr("Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.");
+        return Tr("Choose the game's .wua or its decrypted folder, with code, content and meta inside.");
     if (file->game == nullptr)
         return Tf("The launcher can't play this {} game", ConsoleName(file->platform));
     for (const GameInfo& each : g_games)
