@@ -506,10 +506,13 @@ namespace
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "" })
             SETTINGS_EXPECT((CheatsOffered(id) & cheats::Revive) == 0);
         // The XP and gold multiplier where the game's hooks know the gains.
-        for (std::string_view id : { "ssa", "swapforce", "superchargers", "imaginators" })
+        for (std::string_view id : { "ssa", "giants", "swapforce", "trapteam", "superchargers", "imaginators" })
             SETTINGS_EXPECT((CheatsOffered(id) & cheats::Multiplier) != 0);
-        for (std::string_view id : { "giants", "trapteam", "racing", "" })
+        for (std::string_view id : { "racing", "" })
             SETTINGS_EXPECT((CheatsOffered(id) & cheats::Multiplier) == 0);
+        for (std::string_view id :
+            { "giants", "trapteam" }) // only the multiplier: the rest lives in the disc's scripts
+            SETTINGS_EXPECT(CheatsOffered(id) == cheats::Multiplier);
         SETTINGS_EXPECT(HudEdgeOffered("ssa"));
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!HudEdgeOffered(id));
