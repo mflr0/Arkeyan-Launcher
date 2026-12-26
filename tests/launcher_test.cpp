@@ -3188,8 +3188,8 @@ static void HideChecks(const std::filesystem::path& scratch)
             shots += line.find("launcher: shot") != std::string::npos;
         }
     }
-    EXPECT(shots == 11);
-    printf("Games shown: %d of 11 shots\n", shots);
+    EXPECT(shots == 12);
+    printf("Games shown: %d of 12 shots\n", shots);
 }
 
 static void PadWalkChecks(const std::filesystem::path& scratch, const std::string& iso)

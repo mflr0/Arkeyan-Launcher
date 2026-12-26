@@ -444,8 +444,8 @@ namespace launcher_ui
     // kit and both games' iso=): Spyro's Adventure ready, installing at 0, 50 and 100 %, Giants shown meanwhile (the other
     // game's line), ready, an update available, updating at 0, 50 and 100 %, then a build that fails. Each shot "<nn>-<state>"
     // is checked against the line the sidebar draws (m_testFailures).
-    // Settings > General > Games shown (ARKEYAN_LAUNCHER_TEST_HIDE), driven as a player would: switches tapped, one shown
-    // again with the pad (down to it, A); Update all counts only the games shown; the game on screen hidden moves to the
+    // Settings > General > Games shown (ARKEYAN_LAUNCHER_TEST_HIDE), driven as a player would: the dropdown opened by a tap,
+    // games ticked off in it, one shown again with the pad (the list closed: down to the dropdown, A, to the game, A); Update all counts only the games shown; the game on screen hidden moves to the
     // first game shown; the last game shown and a running game stay on. "restart": the next start keeps what was hidden.
     // Shots "hide-<step>-<name>".
     void App::TestHideScript(uint64_t now)
@@ -459,7 +459,7 @@ namespace launcher_ui
                 m_testFailures++;
             }
         };
-        // A switch's centre and ImGui id, as DrawGamesShown drew them; false until it was drawn.
+        // A dropdown row's (or the box's) centre and ImGui id, as DrawGamesShown drew them; false until it was drawn.
         auto drawn = [&](const std::string& key, ImVec2& p, unsigned& id) {
             const auto it = m_drawn.find(key);
             return it != m_drawn.end() && std::sscanf(it->second.c_str(), "%f,%f,%u", &p.x, &p.y, &id) == 3;
@@ -524,18 +524,22 @@ namespace launcher_ui
         case 0:
             m_testUiScale = m_uiScale = 1;
             SDL_SetWindowMinimumSize(m_window, 0, 0);
-            SDL_SetWindowSize(m_window, 1100, 1500); // every switch on screen
+            SDL_SetWindowSize(m_window, 1100, 1500); // the whole list on screen
             SelectGame(*FindGame("ssa"));
             m_page = Page::Settings;
             m_tab = SettingsTab::General;
             shoot("settings");
             break;
         case 1:
+            tap("box");
+            shoot("open");
+            break;
+        case 2:
             for (const LauncherGameEntry& entry : LauncherGameCatalog({}))
             {
                 ImVec2 p;
                 unsigned id = 0;
-                expect(drawn(std::string("shown:") + entry.id, p, id), std::string("a switch for ") + entry.id);
+                expect(drawn(std::string("shown:") + entry.id, p, id), std::string("a row for ") + entry.id);
             }
             m_gameUpdates.clear();
             for (const char* id : Fixtures) // three games built, each with an update
@@ -550,7 +554,7 @@ namespace launcher_ui
             tap("giants");
             shoot("giants-hidden");
             break;
-        case 2:
+        case 3:
             expect(hidden() == "giants", "a tap hides Giants");
             expect(sidebar().find("giants") == std::string::npos && sidebar().find("ssa") != std::string::npos,
                 "Giants leaves the sidebar (sidebar " + sidebar() + ")");
@@ -558,38 +562,41 @@ namespace launcher_ui
             tap("ssa"); // the game on screen
             shoot("shown-game-hidden");
             break;
-        case 3:
+        case 4:
             expect(hidden() == "ssa,giants", "a tap hides Spyro's Adventure");
             expect(m_s->game.id == std::string("swapforce"), "the window moves to the first game shown");
             SlotFor(*FindGame("swapforce")).disc = DiscState::Ready; // its disc check, once shown, found no disc
             expect(GamesToUpdate() == 1, "Update all: Swap Force alone");
             shoot("before-pad");
             break;
-        case 4: // the pad: down from the top of the page to Giants' switch, then A
+        case 5: // the pad: the list closed, down to the dropdown, A, up to Giants' row, A
         {
             ImVec2 p;
-            unsigned id = 0;
-            if (!drawn("shown:giants", p, id))
-                return;
+            unsigned box = 0, id = 0;
             const uint64_t move = m_testBegan++;
             if (move == 0)
             {
+                ImGui::ClosePopupToLevel(0, true);
+                m_drawn.erase("shown:giants"); // drawn again once the list is open
                 m_testPadInput = true;
                 GoTo(Page::Settings); // the focus on the page, as a pad player opening Settings has it
                 return;
             }
-            if (ImGui::GetFocusID() != id && move < 120)
+            const bool open = drawn("shown:giants", p, id);
+            if (!(open && ImGui::GetFocusID() == id) && move < 240)
             {
                 if (move % 3 == 0) // a press, then the move settles
-                    press(ImGuiKey_GamepadDpadDown);
+                    press(!open && drawn("shown:box", p, box) && ImGui::GetFocusID() == box ? ImGuiKey_GamepadFaceDown
+                          : open                                                            ? ImGuiKey_GamepadDpadUp
+                                                                                            : ImGuiKey_GamepadDpadDown);
                 return;
             }
-            expect(ImGui::GetFocusID() == id, "the D-pad reaches Giants' switch");
+            expect(open && ImGui::GetFocusID() == id, "the D-pad opens the dropdown and reaches Giants' row");
             press(ImGuiKey_GamepadFaceDown);
             shoot("pad-shown");
             break;
         }
-        case 5:
+        case 6:
             expect(hidden() == "ssa", "A shows Giants again");
             expect(sidebar().find("giants") != std::string::npos, "Giants is back in the sidebar");
             for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
@@ -597,15 +604,15 @@ namespace launcher_ui
                     tap(entry.id);
             shoot("one-left");
             break;
-        case 6:
+        case 7:
             expect(LauncherGameCatalog(m_config).size() == 1 && m_s->game.id == std::string("trapteam"),
                 "Trap Team alone, shown");
             expect(GamesToUpdate() == 0, "no game to update");
             tap("trapteam");
             shoot("last-locked");
             break;
-        case 7:
-            expect(FindEnabledGame("trapteam", m_config) != nullptr, "the last game's switch is locked");
+        case 8:
+            expect(FindEnabledGame("trapteam", m_config) != nullptr, "the last game's row is locked");
             tap("ssa");
             {
                 std::string error;
@@ -613,14 +620,14 @@ namespace launcher_ui
             }
             shoot("running");
             break;
-        case 8:
+        case 9:
             expect(FindEnabledGame("ssa", m_config) != nullptr && m_session.Running() == "ssa",
                 "Spyro's Adventure shown again, and running");
             tap("ssa");
             shoot("running-locked");
             break;
-        case 9:
-            expect(FindEnabledGame("ssa", m_config) != nullptr, "a running game's switch is locked");
+        case 10:
+            expect(FindEnabledGame("ssa", m_config) != nullptr, "a running game's row is locked");
             m_session.Stop(now);
             m_running = false;
             break;

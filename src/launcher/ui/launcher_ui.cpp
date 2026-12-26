@@ -3594,39 +3594,60 @@ namespace launcher_ui
         i18n::SetLanguage(i18n::Resolve(setting, system));
     }
 
-    // One switch per game, for the whole launcher (not the profile). The last game shown and the game running stay on.
+    // One dropdown, for the whole launcher (not the profile): every game with its check. The last game shown and the game
+    // running stay on; the list stays open while games are ticked.
     void App::DrawGamesShown()
     {
-        ui::SectionHeader(
-            Tr("Games shown"), Tr("A hidden game leaves the sidebar, Home and Update all. Its files stay."));
+        const std::vector<LauncherGameEntry> all = LauncherGameCatalog({});
+        const std::vector<LauncherGameEntry> shownGames = LauncherGameCatalog(m_config);
+        const bool lastShown = shownGames.size() == 1;
+        const bool running = !m_session.Running().empty();
+        std::string hint = Tr("A hidden game leaves the sidebar, Home and Update all. Its files stay.");
+        if (running)
+            hint += std::string(" ") + Tr("A game stays shown while it runs.");
+        if (lastShown)
+            hint += std::string(" ") + Tr("The last game shown stays.");
+        std::string preview = Tr("All games");
+        if (shownGames.size() < all.size())
+        {
+            preview.clear();
+            for (const LauncherGameEntry& entry : shownGames)
+                preview += (preview.empty() ? "" : ", ") + ShortGameName(entry.id);
+        }
         if (!ui::BeginSettings("##gamesshown"))
             return;
-        const std::vector<LauncherGameEntry> all = LauncherGameCatalog({});
-        const bool lastShown = LauncherGameCatalog(m_config).size() == 1;
-        for (const LauncherGameEntry& entry : all)
+        ui::SettingRow(Tr("Games shown"), hint.c_str());
+        if (!m_testHide.empty())
         {
-            bool shown = FindEnabledGame(entry.id, m_config) != nullptr;
-            const bool running = m_session.Running() == entry.id;
-            const char* locked = !shown      ? nullptr
-                                 : running   ? Tr("A game stays shown while it runs.")
-                                 : lastShown ? Tr("The last game shown stays.")
-                                             : nullptr;
-            ui::SettingRow(FullGameName(entry.id).c_str(), locked);
-            ImGui::PushID(entry.id);
-            const bool toggled = ui::Toggle("##shown", &shown, locked != nullptr);
-            if (!m_testHide.empty())
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            m_drawn["shown:box"] = fmt::format("{},{},{}", at.x + ImGui::GetContentRegionAvail().x / 2,
+                at.y + ui::height::Normal / 2, ImGui::GetID("##gamesshownselect"));
+        }
+        if (ui::BeginSelect("##gamesshownselect", preview.c_str()))
+        {
+            ImGui::PushItemFlag(ImGuiItemFlags_AutoClosePopups, false);
+            for (const LauncherGameEntry& entry : all)
             {
-                const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
-                m_drawn[std::string("shown:") + entry.id] =
-                    fmt::format("{},{},{}", (min.x + max.x) / 2, (min.y + max.y) / 2, ImGui::GetItemID());
+                const bool shown = FindEnabledGame(entry.id, m_config) != nullptr;
+                const bool locked = shown && (m_session.Running() == entry.id || lastShown);
+                ImGui::PushID(entry.id);
+                const bool picked = ui::SelectOption(FullGameName(entry.id).c_str(), shown, locked);
+                if (!m_testHide.empty())
+                {
+                    const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
+                    m_drawn[std::string("shown:") + entry.id] =
+                        fmt::format("{},{},{}", (min.x + max.x) / 2, (min.y + max.y) / 2, ImGui::GetItemID());
+                }
+                if (picked)
+                {
+                    Set("launcher", "hidden_games", HiddenGamesWith(m_config, entry.id, shown));
+                    if (shown && m_s->game.id == std::string_view(entry.id))
+                        SelectGame(*DefaultGame(m_config));
+                }
+                ImGui::PopID();
             }
-            if (toggled)
-            {
-                Set("launcher", "hidden_games", HiddenGamesWith(m_config, entry.id, !shown));
-                if (!shown && m_s->game.id == std::string_view(entry.id))
-                    SelectGame(*DefaultGame(m_config));
-            }
-            ImGui::PopID();
+            ImGui::PopItemFlag();
+            ui::EndSelect();
         }
         ui::EndSettings();
     }

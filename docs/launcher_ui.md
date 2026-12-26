@@ -1568,18 +1568,19 @@ All sound tests use `SDL_AUDIO_DRIVER=dummy` and disposable HOME and data paths.
 - Drag & drop ISO is supported through `SDL_EVENT_DROP_FILE`.
 - Verification progress is saved to `launcher.ini`; the SSA title/icon come from the player's own XEX.
 - The game catalog lives in `LauncherGameCatalog()`: every game but those the player hid.
-- **Games shown** (Settings > General, one switch per game, for the whole launcher, not per profile): a hidden game is
+- **Games shown** (Settings > General, one dropdown listing every game with its check, for the whole launcher, not per
+  profile; the list stays open while games are ticked, its box shows "All games" or the short names shown): a hidden game is
   listed in `[launcher] hidden_games=` (`giants,racing`). `FindEnabledGame` and `LauncherGameCatalog` leave it out, so it
   leaves the sidebar, Home (its card and "last played"), LB / RB, the start-up disc checks, a disc found or dropped for
   it, Update all (`UpdateAvailable`), the desktop shortcuts, `--game`, the profile's last game and Settings > Help's
   report. Its files, saves, figures and Collection stay; the games-folder move, Uninstall and the save transfer still
-  see it. The switch of the last game shown and of the game running is locked on; a list hiding every game (edited by
+  see it. The row of the last game shown and of the game running is locked on (dimmed, the reason in the setting's hint); a list hiding every game (edited by
   hand) hides none. Hiding the game shown selects `DefaultGame` (Spyro's Adventure, else the first game shown).
 - `ARKEYAN_LAUNCHER_TEST_HIDE=1` (with `ARKEYAN_LAUNCHER_SHOTS` and `ARKEYAN_LAUNCHER_RUNTIME` a stand-in game) drives the
-  Games shown switches as a player would (`App::TestHideScript`, shots `hide-<step>-<name>`): Giants hidden by a tap (the
-  sidebar and Update all follow), the game shown hidden (the window moves to the first game shown), Giants shown again
-  with the pad (D-pad down to its switch, A), every game but Trap Team hidden and its switch locked, then a running game's
-  switch locked. `ARKEYAN_LAUNCHER_TEST_HIDE=restart`, on the same settings, checks the next start keeps them.
+  Games shown dropdown as a player would (`App::TestHideScript`, shots `hide-<step>-<name>`): the list opened by a tap,
+  Giants hidden by a tap (the sidebar and Update all follow), the game shown hidden (the window moves to the first game
+  shown), Giants shown again with the pad (the list closed: D-pad down to the dropdown, A, up to its row, A), every game
+  but Trap Team hidden and its row locked, then a running game's row locked. `ARKEYAN_LAUNCHER_TEST_HIDE=restart`, on the same settings, checks the next start keeps them.
   `ArkeyanLauncherTest` runs both.
 - **Switching games is in place.** Choosing the other game in the sidebar keeps the window: the pages draw that game's state
   (`App::SelectGame`). Each game the player opens has a `GameSlot` for the session: its disc and check, art and icon, install
