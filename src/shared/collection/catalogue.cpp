@@ -350,7 +350,7 @@ namespace collection
         static const std::pair<const char*, uint32_t> Bases[] = { { "ssa", 0x3DBE5A }, { "giants", 0xF08A24 },
             { "swapforce", 0x2F8FE8 }, { "trapteam", 0xE0383E }, { "superchargers", 0x9AA3AE },
             { "imaginators", 0xE8B923 } };
-        const Game* origin = toy.category <= Category::Mini ? Origin(toy, variant) : nullptr;
+        const Game* origin = Origin(toy, variant);
         for (const auto& [id, color] : Bases)
             if (origin != nullptr && origin->id == id)
                 return color;

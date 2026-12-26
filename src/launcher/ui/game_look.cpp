@@ -306,7 +306,7 @@ namespace launcher_ui
                 }
                 FigureIconTexture& icon = found->second;
                 icon = FigureIconTexture{ texture, picture.generated, float(picture.width), float(picture.height),
-                    false, readyAt };
+                    picture.fillsEdge, false, readyAt };
             }
             else if (auto found = key.starts_with(ArtPictureKey)
                                       ? m_cachedArt.find(key.substr(std::string_view(ArtPictureKey).size()))

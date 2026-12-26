@@ -110,6 +110,7 @@ namespace launcher_ui
         SDL_Texture* texture = nullptr;
         bool generated = false;
         float width = 0, height = 0; // the picture's own size (an artwork is not square)
+        bool fillsEdge = false; // DecodedPicture::fillsEdge
         bool pending = true; // still being read (App::m_pictures): nothing is drawn in its place
         uint64_t readyAt = 0; // when it arrived, for its fade (FadeIn)
     };
@@ -160,7 +161,7 @@ namespace launcher_ui
         void DrawMedallion(ImDrawList* draw, const collection::Figure* figure, ImVec2 at, float side, bool swapper);
         // The same for a card from another list (the online room's): a swapper's two halves joined.
         void DrawMedallion(ImDrawList* draw, const collection::Card& card, ImVec2 at, float side);
-        void DrawBaseRing(ImDrawList* draw, const collection::Figure& figure, ImVec2 center, float radius);
+        static uint32_t BaseRing(const collection::Figure& figure);
         // Home's figure button: `game`'s first seat (player 1) in its medallion, `side` across, read as the portal card
         // reads it, `tooltip` under the pointer. True when pressed: the caller selects the game, then ChooseSeat.
         bool PlayerOneButton(const std::string& game, ImVec2 at, float side, const char* tooltip);
@@ -331,9 +332,10 @@ namespace launcher_ui
         void DrawBatchConfirm();
         void RunBatch(bool reset);
         // `villain`: the one a trap holds (HeldVillain), drawn small over the trap's picture (collection::TrapPicture);
-        // `picture`: a made creation's own (collection::CreationPicturePath), drawn instead of the toy's.
+        // `picture`: a made creation's own (collection::CreationPicturePath), drawn instead of the toy's; `ring`: the
+        // colour of the figure's base round it (BaseRing), 0 for none.
         void DrawIcon(ImDrawList* draw, const collection::Toy* toy, collection::VariantKind kind, ImVec2 at, float size,
-            bool large, uint16_t variant = 0, uint16_t villain = 0, const std::string& picture = {});
+            bool large, uint16_t variant = 0, uint16_t villain = 0, const std::string& picture = {}, uint32_t ring = 0);
         // The best picture of a toy (its variant's artwork when the game has one, else a portrait), fitted into the square
         // `box` at `at` and centred; the drawn icon when there is none.
         void DrawPicture(ImDrawList* draw, const collection::Toy* toy, collection::VariantKind kind, uint16_t variant,

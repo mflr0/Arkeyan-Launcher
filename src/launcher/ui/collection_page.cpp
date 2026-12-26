@@ -289,6 +289,7 @@ namespace launcher_ui
             std::memcpy(picture.rgba.data(), image.rgba.data(),
                 picture.rgba.size()); // R, G, B, A in memory on the little-endian systems we run on
             picture.width = image.width, picture.height = image.height;
+            picture.fillsEdge = collection::FillsEdge(image);
             return picture;
         }
 
@@ -324,6 +325,9 @@ namespace launcher_ui
                 picture.rgba = figures::GenerateIcon(toy, kind, Size);
                 picture.width = picture.height = Size;
                 picture.generated = true;
+                collection::Image drawn{ Size, Size, std::vector<uint32_t>(size_t(Size) * Size) };
+                std::memcpy(drawn.rgba.data(), picture.rgba.data(), picture.rgba.size());
+                picture.fillsEdge = collection::FillsEdge(drawn);
             }
             return picture;
         }
@@ -353,14 +357,25 @@ namespace launcher_ui
     }
 
     void CollectionPage::DrawIcon(ImDrawList* draw, const collection::Toy* toy, collection::VariantKind kind, ImVec2 at,
-        float size, bool large, uint16_t variant, uint16_t villain, const std::string& picture)
+        float size, bool large, uint16_t variant, uint16_t villain, const std::string& picture, uint32_t ring)
     {
         const FigureIconTexture& icon = Icon(toy, kind, large, variant, villain, picture);
+        auto drawRing = [&] {
+            if (ring != 0)
+                draw->AddCircle(ImVec2(at.x + size / 2, at.y + size / 2), size / 2 - ui::stroke::Selection / 2,
+                    ui::Col(ring), 0, ui::stroke::Selection);
+        };
+        // Behind a cut-out figure, so what passes the circle (Spyro's horns) stays over it; over a picture that would
+        // hide it.
+        if (icon.texture == nullptr || !icon.fillsEdge)
+            drawRing();
         if (icon.texture == nullptr) // not read yet: the card's own fill
             return;
         const float alpha = FadeIn(icon.readyAt);
         draw->AddImage(Ref(icon.texture), at, ImVec2(at.x + size, at.y + size), ImVec2(0, 0), ImVec2(1, 1),
             ui::Col(0xFFFFFF, alpha));
+        if (icon.fillsEdge)
+            drawRing();
         // A drawn icon gets the toy's initials, unless its family has a mark of its own (an item's potion...).
         if (!icon.generated || (toy != nullptr && collection::HasKindGlyph(toy->category)))
             return;
@@ -1853,20 +1868,16 @@ namespace launcher_ui
         if (!DrawSwapper(draw, card, inner, side - 2 * inset)) // the shelf card's portrait
         {
             DrawIcon(draw, figure->toy, figure->Kind(), inner, side - 2 * inset, false, figure->variant,
-                HeldVillain(*figure), collection::CreationPicturePath(*figure));
-            DrawBaseRing(draw, *figure, ImVec2(at.x + side / 2, at.y + side / 2), side / 2 - inset);
+                HeldVillain(*figure), collection::CreationPicturePath(*figure), BaseRing(*figure));
         }
         ui::InkEdge(draw, at, end, side / 2);
     }
 
-    // The colour of the figure's base (its game's, a swapper's top's) round its picture, inside `radius`: none for a toy
-    // that stands on no base.
-    void CollectionPage::DrawBaseRing(ImDrawList* draw, const Figure& figure, ImVec2 center, float radius)
+    // The colour of the figure's base (its game's, a swapper's top's) round its picture: 0 for a toy that stands on no
+    // base.
+    uint32_t CollectionPage::BaseRing(const Figure& figure)
     {
-        const uint32_t color =
-            figure.toy != nullptr ? collection::Catalogue::Get().BaseColor(*figure.toy, figure.variant) : 0;
-        if (color != 0)
-            draw->AddCircle(center, radius - ui::stroke::Selection / 2, ui::Col(color), 0, ui::stroke::Selection);
+        return figure.toy != nullptr ? collection::Catalogue::Get().BaseColor(*figure.toy, figure.variant) : 0;
     }
 
     bool CollectionPage::PlayerOneButton(const std::string& game, ImVec2 at, float side, const char* tooltip)
@@ -2655,14 +2666,13 @@ namespace launcher_ui
         if (const collection::Card card = CardOf(figure); !DrawSwapper(draw, card, picture, art))
         {
             DrawIcon(draw, figure.toy, figure.Kind(), picture, art, false, figure.variant, HeldVillain(figure),
-                collection::CreationPicturePath(figure));
+                collection::CreationPicturePath(figure), BaseRing(figure));
             { // the busts end flat: fade their foot into the card
                 const ImVec2 top(picture.x, picture.y + art - ui::space::L), foot(picture.x + art, picture.y + art + 1);
                 const ImU32 clear = ui::Col(hovered ? ui::color::Raised : ui::color::Surface, 0),
                             solid = ui::FigureCardFill(hovered);
                 draw->AddRectFilledMultiColor(top, foot, clear, clear, solid, solid);
             }
-            DrawBaseRing(draw, figure, ImVec2(picture.x + art / 2, picture.y + art / 2), art / 2);
             if (card.Swapper())
                 DrawBottom(draw, *card.second, ImVec2(picture.x + art * 0.62f, picture.y + art * 0.62f), art * 0.38f);
         }
