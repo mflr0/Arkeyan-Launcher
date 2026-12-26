@@ -2342,8 +2342,10 @@ void EditChecks()
         EXPECT(catalogue.BaseColor(*first("trapteam", collection::Category::Mini), 0) == 0xE0383E);
         EXPECT(catalogue.BaseColor(*first("superchargers", collection::Category::SuperCharger), 0) == 0x9AA3AE);
         EXPECT(catalogue.BaseColor(*first("imaginators", collection::Category::Sensei), 0) == 0xE8B923);
-        EXPECT(catalogue.BaseColor(*first("ssa", collection::Category::MagicItem), 0) == 0);
-        EXPECT(catalogue.BaseColor(*first("trapteam", collection::Category::Trap), 0) == 0);
+        EXPECT(catalogue.BaseColor(*first("ssa", collection::Category::MagicItem), 0) == 0x3DBE5A);
+        EXPECT(catalogue.BaseColor(*first("trapteam", collection::Category::Trap), 0) == 0xE0383E);
+        for (const collection::Toy& toy : catalogue.Toys())
+            EXPECT(catalogue.BaseColor(toy, 0) != 0); // vehicles, crystals, adventure pieces, trophies too
     }
     // A card's level line: the category title first, each piece in the launcher's language.
     {

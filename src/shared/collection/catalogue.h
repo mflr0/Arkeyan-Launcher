@@ -189,8 +189,8 @@ namespace collection
         // The game a toy's variant first came with: the toy's own game, or the later game whose year the variant id's
         // high nibble gives (1: 2012, Giants), as Read takes it. Null when the toy's game is not in the catalogue.
         const Game* Origin(const Toy& toy, uint16_t variant) const;
-        // The colour (0xRRGGBB) of the base a Skylander, mini or sidekick stands on: its Origin game's. 0 for any other
-        // toy (items, traps, vehicles, crystals) and a game with no base colour.
+        // The colour (0xRRGGBB) of a toy's game of origin (Origin), drawn round its picture whatever the toy (figures, items,
+        // traps, vehicles, crystals). 0 for a game with no base colour.
         uint32_t BaseColor(const Toy& toy, uint16_t variant) const;
 
         bool Accepts(const std::string& game, uint16_t type) const;

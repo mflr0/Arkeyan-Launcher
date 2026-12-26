@@ -294,9 +294,9 @@ Save, writes to the collection's dump and then to the toy.
   The untouched starters the game made on its own
   are left out (Manage > Tidy). A card: the picture, the name (the label, else the toy's name with the game's nickname:
   "Gill Grunt (Splash)"; the version is in it; round its picture, as round a seat's, a ring in the colour of the
-  figure's base, by the game it came with (`Catalogue::BaseColor`, from `Catalogue::Origin`: Spyro's Adventure green, Giants
-  orange, Swap Force blue, Trap Team red, SuperChargers engine grey, Imaginators gold; Skylanders, minis and sidekicks
-  only, a swapper's top's; none on a swapper's two halves joined from Swap Force's disc, so a swapper shown by its top's portrait
+  game the toy came with (`Catalogue::BaseColor`, from `Catalogue::Origin`: Spyro's Adventure green, Giants
+  orange, Swap Force blue, Trap Team red, SuperChargers engine grey, Imaginators gold; on every toy, items,
+  traps, vehicles and crystals too, a swapper's top's; none on a swapper's two halves joined from Swap Force's disc, so a swapper shown by its top's portrait
   (Swap Force not read, another game's picture chosen) has it); a made creation crystal puts its creation first, "Zapper (Air Angel
   Crystal)", `collection::CreationName`, and sorts by it; its picture is the game's portrait of the creation once the game made
   one, `collection::CreationPicturePath`), the level line for the portal's game with the type's title first
