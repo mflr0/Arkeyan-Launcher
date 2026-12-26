@@ -2407,7 +2407,8 @@ namespace launcher_ui
                 m_allGames = true;
             }
             for (const collection::Game& g : collection::Catalogue::Get().Games())
-                if (ui::SelectOption(
+                if ((!IsCtrGame(g.id) || CtrGamesShown()) &&
+                    ui::SelectOption(
                         ShortGameName(g.id).c_str(), shownGame ? g.id == m_model.gameId : m_filter.game == g.id))
                 {
                     // The shown game is the shelf's default, not a filter.

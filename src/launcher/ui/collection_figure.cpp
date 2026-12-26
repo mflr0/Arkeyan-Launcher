@@ -435,14 +435,18 @@ namespace launcher_ui
             }
         }
         std::string games;
-        int count = 0;
+        int count = 0, shown = 0;
         for (const collection::Game& game : collection::Catalogue::Get().Games())
+        {
+            if (IsCtrGame(game.id) && !CtrGamesShown())
+                continue;
+            shown++;
             if (f.toy != nullptr && collection::Catalogue::Get().Accepts(game.id, f.type))
                 games += (games.empty() ? "" : ", ") + ShortGameName(game.id), count++;
-        rows.push_back({ Tr("Plays in"), games.empty() ? std::string(Tr("No game this launcher knows"))
-                                         : count == int(collection::Catalogue::Get().Games().size())
-                                             ? std::string(Tr("every game"))
-                                             : games });
+        }
+        rows.push_back({ Tr("Plays in"), games.empty()    ? std::string(Tr("No game this launcher knows"))
+                                         : count == shown ? std::string(Tr("every game"))
+                                                          : games });
         // The toy in words; its ids, for a bug report, in the tooltip.
         std::map<size_t, std::string> tips;
         rows.push_back({ Tr("Toy"), f.toy != nullptr ? CategoryLabel(f.toy->category) + " · " + KindLabel(f.Kind())
@@ -471,8 +475,9 @@ namespace launcher_ui
 
     std::string CollectionPage::UpgradeGame(const Figure& f) const
     {
-        return UpgradeTextGame(
-            m_model.gameId, f.type, [this](std::string_view game) { return m_app.GameInstalled(game); });
+        // A 3DS dump gives no upgrade texts.
+        return UpgradeTextGame(m_model.gameId, f.type,
+            [this](std::string_view game) { return !IsCtrGame(game) && m_app.GameInstalled(game); });
     }
 
     // The sheet's upgrades: one list per group, each upgrade's name after a box (checked when it is bought; read only)

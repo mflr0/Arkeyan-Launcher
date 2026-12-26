@@ -1,5 +1,6 @@
 // See xenos_texture.h. The block formats follow the public BC1-BC3 description; the tiling is Xenia's (BSD-3).
 #include "xenos_texture.h"
+#include "etc1.h"
 #include <algorithm>
 #include <cstring>
 
@@ -154,6 +155,89 @@ namespace art
                 }
             }
         }
+        return true;
+    }
+
+    bool DecodeCtrTexture(
+        const uint8_t* data, size_t size, uint32_t format, uint32_t width, uint32_t height, Image& out)
+    {
+        out = {};
+        static constexpr uint32_t Bits[] = { 32, 24, 16, 16, 16, 16, 16, 8, 8, 8, 4, 4, 4, 8 };
+        if (format > 13 || width == 0 || height == 0 || width % 8 || height % 8 || width > 4096 || height > 4096 ||
+            size < size_t(width) * height * Bits[format] / 8)
+            return false;
+        out = { width, height, std::vector<uint32_t>(size_t(width) * height) };
+        const uint32_t tilesWide = width / 8;
+        if (format >= 12)
+        {
+            // Each 8x8 tile is four 4x4 blocks, left to right then top to bottom; ETC1A4 puts 4-bit alphas (column by
+            // column) before each block. Rebuilt as rows of big-endian blocks for DecodeEtc1.
+            const uint32_t stride = format == 13 ? 16 : 8, blocksWide = width / 4;
+            std::vector<uint8_t> blocks(size_t(blocksWide) * (height / 4) * 8);
+            for (uint32_t i = 0; i < width * height / 16; i++)
+            {
+                const uint32_t tile = i / 4, bx = tile % tilesWide * 2 + i % 2, by = tile / tilesWide * 2 + i % 4 / 2;
+                const uint8_t* block = data + size_t(i) * stride + (format == 13 ? 8 : 0);
+                for (int b = 0; b < 8; b++)
+                    blocks[(size_t(by) * blocksWide + bx) * 8 + b] = block[7 - b];
+            }
+            std::vector<uint8_t> rgba = DecodeEtc1(blocks.data(), uint32_t(blocks.size()), width, height);
+            if (rgba.size() < out.rgba.size() * 4)
+                return out = {}, false;
+            for (size_t i = 0; i < out.rgba.size(); i++)
+                out.rgba[i] = rgba[4 * i] | rgba[4 * i + 1] << 8 | rgba[4 * i + 2] << 16 | 0xFF000000u;
+            if (format == 13)
+                for (uint32_t i = 0; i < width * height / 16; i++)
+                {
+                    const uint32_t tile = i / 4, bx = tile % tilesWide * 2 + i % 2,
+                                   by = tile / tilesWide * 2 + i % 4 / 2;
+                    for (uint32_t t = 0; t < 16; t++)
+                    {
+                        const uint32_t alpha = (data[size_t(i) * 16 + t / 2] >> (t % 2 * 4)) & 15;
+                        uint32_t& texel = out.rgba[size_t(by * 4 + t % 4) * width + bx * 4 + t / 4];
+                        texel = (texel & 0x00FFFFFF) | alpha * 17 << 24;
+                    }
+                }
+            return true;
+        }
+        auto expand = [](uint32_t value, uint32_t bits) {
+            return bits == 4   ? value * 17
+                   : bits == 5 ? value << 3 | value >> 2
+                   : bits == 6 ? value << 2 | value >> 4
+                               : value * 255;
+        };
+        auto pack = [](uint32_t r, uint32_t g, uint32_t b, uint32_t a) { return r | g << 8 | b << 16 | a << 24; };
+        for (uint32_t y = 0; y < height; y++)
+            for (uint32_t x = 0; x < width; x++)
+            {
+                uint32_t index = (y / 8 * tilesWide + x / 8) * 64;
+                for (uint32_t bit = 0; bit < 3; bit++)
+                    index |= (x >> bit & 1) << (2 * bit) | (y >> bit & 1) << (2 * bit + 1);
+                const uint8_t* p = data + size_t(index) * Bits[format] / 8;
+                const uint32_t v = p[0] | (Bits[format] >= 16 ? uint32_t(p[1]) << 8 : 0);
+                const uint32_t nibble = format >= 10 ? (p[0] >> (index % 2 * 4)) & 15 : 0;
+                uint32_t texel = 0;
+                switch (format)
+                {
+                case 0: texel = pack(p[3], p[2], p[1], p[0]); break;
+                case 1: texel = pack(p[2], p[1], p[0], 255); break;
+                case 2:
+                    texel = pack(expand(v >> 11, 5), expand(v >> 6 & 31, 5), expand(v >> 1 & 31, 5), (v & 1) * 255);
+                    break;
+                case 3: texel = pack(expand(v >> 11, 5), expand(v >> 5 & 63, 6), expand(v & 31, 5), 255); break;
+                case 4:
+                    texel = pack(expand(v >> 12, 4), expand(v >> 8 & 15, 4), expand(v >> 4 & 15, 4), expand(v & 15, 4));
+                    break;
+                case 5: texel = pack(p[1], p[1], p[1], p[0]); break;
+                case 6: texel = pack(p[1], p[0], 0, 255); break;
+                case 7: texel = pack(p[0], p[0], p[0], 255); break;
+                case 8: texel = pack(255, 255, 255, p[0]); break;
+                case 9: texel = pack((p[0] >> 4) * 17, (p[0] >> 4) * 17, (p[0] >> 4) * 17, (p[0] & 15) * 17); break;
+                case 10: texel = pack(nibble * 17, nibble * 17, nibble * 17, 255); break;
+                default: texel = pack(255, 255, 255, nibble * 17); break;
+                }
+                out.rgba[size_t(y) * width + x] = texel;
+            }
         return true;
     }
 

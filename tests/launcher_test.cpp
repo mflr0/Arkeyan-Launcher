@@ -523,7 +523,7 @@ namespace
 
         EXPECT(fs::path(collection::Folder()) == folder);
         const collection::Catalogue& catalogue = collection::Catalogue::Get();
-        EXPECT(catalogue.Games().size() == 9 && catalogue.Accepts("battlegrounds", 2012) &&
+        EXPECT(catalogue.Games().size() == 14 && catalogue.Accepts("battlegrounds", 2012) &&
                !catalogue.Accepts("battlegrounds", 200) && catalogue.Accepts("lostislands", 450) &&
                !catalogue.Accepts("lostislands", 200) && catalogue.Accepts("ssa", 14) &&
                catalogue.FindGame("ssa")->seats.size() == 4);
@@ -1540,7 +1540,7 @@ static void StarterPackChecks()
     const collection::Catalogue& catalogue = collection::Catalogue::Get();
     for (const collection::Game& game : catalogue.Games())
     {
-        if (game.id == "racing" || game.id == "battlegrounds" || game.id == "lostislands")
+        if (game.id == "racing" || game.id == "battlegrounds" || game.id == "lostislands" || IsCtrGame(game.id))
             continue; // no starter pack of their own
         EXPECT(!game.starter.empty());
         for (const collection::StarterFigure& starter : game.starter)

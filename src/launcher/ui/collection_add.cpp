@@ -122,6 +122,8 @@ namespace launcher_ui
         ui::PushText(ui::TextStyle::Caption);
         for (const collection::Game& game : collection::Catalogue::Get().Games())
         {
+            if (IsCtrGame(game.id))
+                continue; // no toy needs a 3DS game
             Toy toy;
             toy.game = game.id;
             width = std::max(width, ImGui::CalcTextSize(AddToyRequirement(toy).c_str()).x);
@@ -179,7 +181,8 @@ namespace launcher_ui
         if (ui::BeginSelect("##addgame", ShortGameName(m_addGame).c_str(), gameOptions))
         {
             for (const collection::Game& game : catalogue.Games())
-                if (ui::SelectOption(ShortGameName(game.id).c_str(), game.id == m_addGame))
+                if ((!IsCtrGame(game.id) || CtrGamesShown()) &&
+                    ui::SelectOption(ShortGameName(game.id).c_str(), game.id == m_addGame))
                 {
                     m_addGame = game.id;
                     m_addToy = 0xFFFF;

@@ -13,6 +13,7 @@
 #include "shared/collection/save_backup.h"
 #include "launcher/ui/text_fit.h"
 #include "launcher/install_checklist.h"
+#include "shared/art/ctr_disc.h"
 #include "shared/art/game_art.h"
 #include "launcher/problem_report.h"
 #include "launcher/single_instance.h"
@@ -371,6 +372,20 @@ namespace launcher_ui
                 if (disc.Open(image.c_str()))
                     art.ExtractFromDisc(disc, metadata);
             }
+            if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Ctr)
+            {
+                // Its icon, logo and background, read from the dump's own files; the icon is the card's.
+                report(0.98f, Tr("Reading the game's pictures"));
+                art.Init(game.id);
+                disc::CtrTitle title;
+                if (std::string error; title.Open(image.c_str(), error))
+                {
+                    art.ExtractFrom(art::ReadFrom(title));
+                    std::ifstream icon(
+                        datadir::FromText(art::CachedPath(game.id, art::Role::TitleIcon)), std::ios::binary);
+                    metadata.iconPng.assign(std::istreambuf_iterator<char>(icon), std::istreambuf_iterator<char>());
+                }
+            }
             if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Android)
             {
                 report(0.98f, Tr("Reading the game's pictures"));
@@ -396,6 +411,13 @@ namespace launcher_ui
             return;
         stopScenes = false;
         scenes = std::thread([this, image, game] {
+            if (IsCtrGame(game))
+            {
+                disc::CtrTitle title;
+                if (std::string error; title.Open(image.c_str(), error))
+                    art::ExtractScenes(game, art::ReadFrom(title), &stopScenes);
+                return;
+            }
             DiscFileSystem disc;
             if (disc.Open(image.c_str()))
                 art::ExtractScenes(game, art::ReadFrom(disc), &stopScenes);
@@ -1264,8 +1286,7 @@ namespace launcher_ui
         StoreDiscLanguages(m_config, m_s->game.id, m_s->check.languages);
         if (!SaveConfig())
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
-        if (m_s->game.platform != GamePlatform::Ctr)
-            m_s->verify.StartScenes(m_s->discPath, m_s->game.id);
+        m_s->verify.StartScenes(m_s->discPath, m_s->game.id);
         m_s->disc = DiscState::Ready;
         WantDiscCheck();
         RefreshInstall();

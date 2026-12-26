@@ -304,7 +304,9 @@ namespace art::alchemy
         // SuperChargers' [V: shaders_xenon.pak, its 105 entries unpacked]: header 0x38, the name table's position (64-bit,
         // high word first) at 0x28 and size at 0x30, v10's 16-byte entries { ?, offset, size, mode }, chunks 0x800-aligned.
         // v10 little-endian is Battlegrounds' [V: its Android data file and the archives in it]: v11's layout, chunks
-        // 0x20-aligned (the header's word at 0x10).
+        // 0x20-aligned (the header's word at 0x10). v4 is the 3DS games' [V: every archive of the four 3DS Alchemy games]:
+        // little-endian, header 0x30, the name table's position at 0x18 and size at 0x1C, v8's 12-byte entries, chunks
+        // 0x800-aligned, every compressed one LZMA whatever its mode says, its u16 size big-endian.
         struct IgaLayout
         {
             uint32_t version;
@@ -317,8 +319,10 @@ namespace art::alchemy
             uint32_t offsetWord, sizeWord, modeWord; // the entry's words (4 bytes each) holding these
             uint32_t chunkAlign; // compressed chunks start at multiples of this
             bool verified;
+            bool lzmaOnly = false; // any compressed mode is LZMA, and a chunk's u16 size is big-endian
         };
         constexpr IgaLayout IgaLayouts[] = {
+            { 4, 0x30, 0x18, 0x1C, false, false, 12, 0, 1, 2, 0x800, true, true },
             { 8, 0x34, 0x1C, 0x20, false, false, 12, 0, 1, 2, 0x100, true },
             { 10, 0x38, 0x2C, 0x30, false, true, 16, 1, 2, 3, 0x800, true },
             { 10, 0x38, 0x28, 0x30, true, false, 16, 0, 2, 3, 0x20, true },
@@ -371,6 +375,7 @@ namespace art::alchemy
         archive.m_version = layout->version;
         archive.m_verified = layout->verified;
         archive.m_chunkAlign = layout->chunkAlign;
+        archive.m_lzmaOnly = layout->lzmaOnly;
         archive.m_entries.resize(count);
         for (uint32_t i = 0; i < count; i++)
         {
@@ -426,7 +431,7 @@ namespace art::alchemy
             return read(entry.offset, size);
         // The mode's top 4 bits are the compression: 2 is LZMA [V: v8], 1 raw deflate [V: Imaginators, most of its IGZ
         // files, the level textures among them]. Others (LZ4 [?]) are not decoded.
-        const uint32_t mode = entry.flags >> 28;
+        const uint32_t mode = m_lzmaOnly ? 2 : entry.flags >> 28;
         if (!m_verified && mode != 2 && mode != 1)
             return {};
 
@@ -446,7 +451,7 @@ namespace art::alchemy
             std::vector<uint8_t> head = read(p, 7);
             if (head.size() < 7)
                 return {};
-            size_t n = head[0] | (head[1] << 8);
+            size_t n = m_lzmaOnly ? size_t(head[0] << 8 | head[1]) : size_t(head[0] | (head[1] << 8));
             if (mode == 1 && n != 0)
             {
                 // [u16 n][n bytes of raw deflate] giving the chunk's bytes. The next chunk starts at a multiple of 16
@@ -522,7 +527,8 @@ namespace art::alchemy
     {
         // [Alchemy] What changes between IGZ versions, as far as pictures go. The file starts "IGZ\x01" and a BE32
         // version, then a table of sections (section 0 holds the object tables, the "fixups"; the others are memory
-        // pools). v6 is Giants' [V: every archive of its disc]. v7 is Swap Force's [V: its disc, 2026-10-27]: sections at
+        // pools). v5 is the 3DS games' [V: Giants 3DS, every archive]: v6's layout, little-endian, a memory handle's size
+        // in its low 24 bits. v6 is Giants' [V: every archive of its disc]. v7 is Swap Force's [V: its disc, 2026-10-27]: sections at
         // 0x14 as { ?, offset, size, alignment }, records named by a four-character tag stored byte-swapped ("TMET"
         // reads "TEMT") with a 16-byte header { tag, count, length, data start }, memory handles in TMHN as { kind << 24
         // | size, pool << 27 | offset }, a pointer's pool in its top 5 bits, igImage2's name an index in the strings
@@ -566,6 +572,8 @@ namespace art::alchemy
         }
         constexpr uint32_t None = 0xFFFFFFFF; // a table this version does not have
         constexpr IgzLayout IgzLayouts[] = {
+            { 5, 0x10, 0, 1, false, true, 12, 16, 20, { 0, 2, 5, 0xA, None, None }, 24, 24, false, 0x08, 0x30, 0x3C,
+                0x48, 0x60, 1, 4, 1, true },
             { 6, 0x10, 0, 1, false, true, 12, 16, 20, { 0, 2, 5, 0xA, None, None }, 24, 28, false, 0x08, 0x30, 0x3C,
                 0x48, 0x60, 1, 4, 1, true },
             { 7, 0x14, 1, 2, true, false, 4, 8, 12,
@@ -893,11 +901,28 @@ namespace art::alchemy
             FlipVertically(out);
             return true;
         }
+
+        // The 3DS games' pictures: the GPU's own formats, by their hash. [V] Giants 3DS, from the bytes per texel of its
+        // pictures and their mip levels: 749219C2 ETC1, EFA06A13 ETC1A4, 50FB8068 RGB8 (the logo), B75CBA0D RGBA8,
+        // A207E0D6 RGBA4 (the menus' pictures). Rows bottom first, as the GPU reads them: the right way up, unlike the
+        // consoles' Alchemy pictures.
+        bool DecodeCtrPicture(const IgzFile& file, const IgzFile::Picture& picture, Image& out)
+        {
+            static constexpr std::pair<uint32_t, uint32_t> Formats[] = { { 0x749219C2, 12 }, { 0xEFA06A13, 13 },
+                { 0x50FB8068, 1 }, { 0xB75CBA0D, 0 }, { 0xA207E0D6, 4 } };
+            for (const auto& [hash, format] : Formats)
+                if (hash == picture.format)
+                {
+                    std::vector<uint8_t> pixels = file.Pixels(picture);
+                    return DecodeCtrTexture(pixels.data(), pixels.size(), format, picture.width, picture.height, out);
+                }
+            return false;
+        }
     }
 
     bool DecodePicture(const IgzFile& file, const IgzFile::Picture& picture, Image& out)
     {
-        if (DecodePhonePicture(file, picture, out))
+        if (DecodePhonePicture(file, picture, out) || DecodeCtrPicture(file, picture, out))
             return true;
         Texture texture;
         if (!TextureFormatOf(picture.format, texture))

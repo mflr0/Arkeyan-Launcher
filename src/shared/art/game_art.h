@@ -103,6 +103,11 @@ namespace art
     // cropped to them. Meant for a picture shown much smaller than it is, which smooths its edge; empty when none is opaque.
     Image WithoutGlow(const Image& picture);
 
+    // [3DS] The manifest's "without_backdrop": a logo on a flat backdrop (the title model's texture: white in Giants, black
+    // in Spyro's Adventure) with the backdrop, the texels near the corner's colour joined to the edges, made transparent
+    // and the logo's rim faded, cut to what is left.
+    Image WithoutBackdrop(const Image& picture);
+
     // [Imaginators] The manifest's "feather": a picture of the logo on the game's own sky (the dashboard's tile, the sky of
     // its backdrop) fading out from an ellipse to its edges, so that it melts into the backdrop behind it.
     Image Feather(const Image& picture);

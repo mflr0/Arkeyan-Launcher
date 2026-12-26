@@ -244,6 +244,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/shared/disc/rvz.cpp
     src/shared/disc/sha1.cpp
     src/shared/disc/wii_disc.cpp
+    src/shared/disc/ctr.cpp
     src/shared/stb_impl.cpp
     src/shared/vfs.cpp
     src/shared/platform/platform_file.cpp

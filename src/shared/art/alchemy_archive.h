@@ -1,7 +1,8 @@
 #pragma once
 
 // [Alchemy] IGA archives (the .arc and .bld files) and the IGZ files inside them, as far as reading pictures and shaders
-// needs. One reader for every version, each a row of a table in the .cpp: IGA v8 and IGZ v6 (Giants) are verified on the
+// needs. One reader for every version, each a row of a table in the .cpp: IGA v4 and IGZ v5 (the 3DS games) are verified
+// on the 3DS dumps; IGA v8 and IGZ v6 (Giants) are verified on the
 // disc; IGA v10 and IGZ v7 (Swap Force, big-endian) are verified on its disc; IGA v11 is verified on Trap Team's; IGZ
 // v8 (Trap Team) is verified on its disc; v9 (the later games) follows public format descriptions [?] (games/swapforce/docs/art.md).
 // Formats: games/giants/docs/shaders.md (IGA, IGZ sections), games/giants/docs/art.md (IGZ objects and images),
@@ -66,6 +67,7 @@ namespace art::alchemy
         uint32_t m_version = 0;
         bool m_verified = false;
         uint32_t m_chunkAlign = 0x100;
+        bool m_lzmaOnly = false; // v4: every compressed entry is LZMA, its chunk sizes big-endian
         std::vector<Entry> m_entries;
     };
 
