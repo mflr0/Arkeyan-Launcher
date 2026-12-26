@@ -64,6 +64,11 @@ namespace LauncherTheme
     inline constexpr float WindowW = 1080, WindowH = 800, WindowMinW = 1024, WindowMinH = 680;
     inline constexpr float MinUiScale = 0.75f, MaxUiScale = 3.0f; // [launcher] ui_scale and the Ctrl +/- zoom
     inline constexpr float SidebarW = 270;
+    // The compact layout (phone_home.cpp): a window smaller than WindowMinW x WindowMinH has no sidebar. On Android the
+    // scale keeps at least CompactMinW x CompactMinH (a phone's text at a readable size); CompactBarH: its Back bar.
+    inline constexpr float CompactMinW = 640, CompactMinH = 480, CompactBarH = 56;
+    inline bool CompactLayout(ImVec2 display) { return display.x < WindowMinW || display.y < WindowMinH; }
+    inline float PageLeft() { return CompactLayout(ImGui::GetIO().DisplaySize) ? 0 : SidebarW; } // the page's left edge
     inline constexpr float SidebarGameRowMinH = 52; // a name and its state, with air around them
     inline constexpr float Pad = 24;
     inline constexpr float RadiusSmall = 10, RadiusLarge = 22;

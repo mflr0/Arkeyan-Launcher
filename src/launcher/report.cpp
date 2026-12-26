@@ -525,11 +525,11 @@ void launcher_report::AddSettingsFolders(Identity& identity, const std::filesyst
         key.erase(key.find_last_not_of(" \t") + 1);
         folder.erase(0, folder.find_first_not_of(" \t"));
         const size_t slash = folder.find_last_of("/\\"); // both spellings: a report can quote another system's path
-        if (slash == std::string::npos || (key != "iso" && key != "games" && key != "kit"))
+        if (slash == std::string::npos || (key != "iso" && key != "update" && key != "games" && key != "kit"))
             continue;
         if (key == "kit" && !identity.homeFolder.empty() && folder.starts_with(identity.homeFolder))
             continue; // already "~", and where in it helps
-        if (key == "iso")
+        if (key == "iso" || key == "update")
             folder.erase(slash);
         if (folder.size() > 3 && !HoldsHome(folder, identity)) // never a bare drive: "D:" would be all over the report
             identity.otherFolders.push_back(folder);

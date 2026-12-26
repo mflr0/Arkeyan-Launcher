@@ -15,7 +15,7 @@ part: the port (47640, changed only when another program uses it), UDP, what the
 virtual networks and tunnels for a router that cannot be opened. The settings live in `[<game>.online]` of
 `launcher.ini` (`mode`, `port`, `open_port`, `address`, `cross_platform`). The old room password is ignored and removed when the Online settings are saved.
 
-While a game is set to Host or Join, the sidebar shows `-o` after its version (`0.10.0-o`), as the game does in a
+While a game is set to Host or Join, the sidebar shows `-o` after its version (`360-0.10.0-o`), as the game does in a
 session. On the game page, PLAY then reads **HOST A ROOM** or **JOIN A ROOM**, and the **Online** button at the top right (once the game is installed) says which
 ("Online · Host"); its menu switches between Solo, Host and Join, or opens the Online tab. On Join, the menu also holds the **Room code**, the same field as the tab's (hidden until **Show**, with **Paste**). JOIN A ROOM without a room code opens that menu.
 
@@ -147,7 +147,7 @@ launch may replace a session pending recovery. A game's session save marker is c
 | `ARKEYAN_NETPLAY_FPS` | Host's frame rate |
 | `ARKEYAN_LANGUAGE`, `ARKEYAN_VOICE_LANGUAGE` | Host's languages, absent when using the game defaults |
 | `ARKEYAN_NIGHTMARE_FROM_START` | Host's choice, `1` or `0` |
-| `ARKEYAN_CHEATS` | Host's cheats the game offers (`gold,invincible,levels,gates`), or `none` |
+| `ARKEYAN_CHEATS` | Host's cheats the game offers (`gold,invincible,levels,gates,revive`), or `none` |
 | `ARKEYAN_NETPLAY_DETERMINISTIC` | `1` |
 | `ARKEYAN_NETPLAY_DELIVERY` | `frame` |
 | `ARKEYAN_NETPLAY_SCHEDULE` | `cooperative` |

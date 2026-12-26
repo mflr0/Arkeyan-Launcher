@@ -30,9 +30,13 @@ enum class GamePlatform
 {
     Xbox360,
     Wii,
+    WiiU,
     Android,
-    Ctr
+    PS3, // no kit builds a game from this one and the next yet (PlannedConsoles)
+    PS4,
+    N3DS
 };
+const char* ConsoleName(GamePlatform platform); // "Xbox 360", "Wii U": as the player reads it, in every language
 
 // The one release of a phone game the kit builds. The player gives an .xapk, which holds both files, or the .apk with the
 // data file beside it (android_package.h).
@@ -45,6 +49,15 @@ struct AndroidRelease
     const char* dataSha256;
 };
 
+// A version of a Wii U game the kit builds, known by its executable. The player gives the base game's .wua or decrypted folder
+// and, when they have it, the update's, whose executable then replaces the base's.
+struct WiiURelease
+{
+    const char* version; // shown to the player, e.g. "1.0"
+    const char* rpx; // the executable's place in the folders
+    const char* rpxSha256; // lowercase hex
+};
+
 struct GameInfo
 {
     const char* id; // settings file section
@@ -53,22 +66,29 @@ struct GameInfo
     const char* runtime; // current executable filename
     const char* legacyRuntime = nullptr; // accepted for existing installs
     GamePlatform platform = GamePlatform::Xbox360;
-    const char* discId = nullptr; // Wii release supported by the kit
+    const char* discId = nullptr; // Wii release supported by the kit; a Wii U game's title ID (16 hex digits)
     const AndroidRelease* android = nullptr; // Android only
+    std::span<const WiiURelease> wiiu = {}; // Wii U only: the base game's, then its updates'
+    // Another console's edition of that game: the player sees one game and picks the edition (ShownEdition). Each edition
+    // keeps its own disc, build, settings and saves.
+    const char* editionOf = nullptr;
 };
 
 // Runtime registry (launcher_games.cpp).
 extern const std::span<const GameInfo> g_games;
-// Cloud Patrol is in the game table and the sidebar only with ARKEYAN_LAUNCHER_CLOUD_PATROL set, until it plays whole.
-bool CloudPatrolShown();
-// The 3DS games are shown only with ARKEYAN_LAUNCHER_3DS set, never on Android.
+// The 3DS editions are in the game table only with ARKEYAN_LAUNCHER_3DS set, never on Android; else listed as coming later.
 bool CtrGamesShown();
 extern const char* const g_launcherName; // folder of the settings file in the user's data directory
 
 const GameInfo* FindGame(std::string_view id);
 
-// The text for what the player gives for that game, translated: `disc` for a console disc, `file` for a phone or 3DS dump. Both
-// are marked N_ by the caller.
+// The consoles whose version of that game will come: shown, never picked.
+std::span<const GamePlatform> PlannedConsoles(std::string_view id);
+// A game's version as the player reads it, its console first: "360-0.2.8", "WiiU-0.1.0"; empty for an unknown version.
+std::string VersionLabel(const GameInfo& game, const std::string& version);
+
+// The text for what the player gives for that game, translated: `disc` for a console game, `file` for a phone, a Wii U
+// game (its .wua, or its folder) or a 3DS game (its dump). They are marked N_ by the caller.
 const char* SourceText(const GameInfo& game, const char* disc, const char* file);
 
 enum class GameSourceStatus
@@ -89,13 +109,16 @@ struct GameSourceCheck
     GameSourceStatus status{};
     std::string message; // why the source can't be used, for the player
     std::string
-        xexSha256; // install identity (Ok only): default.xex SHA-256 on Xbox, "rvz-<disc id>" on Wii, "apk-<SHA-256>" on Android, "ctr-<id>" on 3DS
+        xexSha256; // install identity (Ok only): default.xex SHA-256 on Xbox, "rvz-<disc id>" on Wii, "apk-<SHA-256>" on Android,
+    // "wiiu-<SHA-256 of the executable>" on Wii U: another one with and without the update; "ctr-<id>" on 3DS
     std::string
         otherGame; // WrongGame, when the disc is another supported game: its id ("This disc is Spyro's Adventure")
     art::DiscLanguages languages; // the text and voice languages the disc holds (Ok only; empty lists: not known)
     // WrongVersion: what "Copy disc details" puts on the clipboard for a "New disc edition" issue (the game, its ids,
     // region and languages, default.xex's size and SHA-256, the image's size, the launcher's version; nothing else).
     std::string discDetails;
+    std::string version; // Wii U (Ok only): WiiURelease::version
+    std::string updateBeside; // Wii U, without an update: the folder of one found beside the game's, only ever proposed
 };
 
 std::string Sha256Hex(std::span<const uint8_t> data); // lowercase hex
@@ -106,9 +129,15 @@ std::string ReadRvzDiscId(std::span<const uint8_t> header);
 // (shared/collection/game_data.h). `progress`, when set, receives
 // a 0..1 fraction and a short description of the current step; it may be called from a worker thread.
 using GameSourceProgress = std::function<void(float, std::string_view)>;
-GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, const GameSourceProgress& progress = {});
+// `update`: a Wii U game's update folder, empty without one.
+GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, const GameSourceProgress& progress = {},
+    const std::string& update = {});
+// The Wii U game whose .wua or decrypted folder this is, or whose update's (`update` set); nullptr: none we know.
+const GameInfo* WiiUGameOfFolder(const std::string& path, bool* update = nullptr);
+// "Version 1.0", "Version 1.0 with the update {}": a checked Wii U game's.
+std::string WiiUVersionText(const GameInfo& game, const GameSourceCheck& check);
 
-// The games' files (.iso, .rvz, .xapk, .apk) directly in `folder` (not in its subfolders, no links), each with the game it holds: the
+// The games' files (.iso, .rvz, .wua, .xapk, .apk) and Wii U games' folders directly in `folder` (no links), each with the game it holds: the
 // first by name for each game. Files that hold no known game are left out. Reads each image's default.xex: a worker's job.
 struct FoundDisc
 {
@@ -129,8 +158,19 @@ TitleMetadata ReadTitleMetadata(const std::vector<uint8_t>& xex);
 // Settings file: "[section]" lines, "key=value" lines, '#' comment lines. Keys before any section go to "".
 using LauncherConfig = std::map<std::string, std::map<std::string, std::string>>;
 std::string LauncherConfigPath();
-// The game of that id when it is shown to the player (today every game of the table is).
+// The game of that id unless the player hid it (`[launcher] hidden_games=giants,racing`); a list hiding every game hides none.
 const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& config);
+// Every edition of that game shown to the player, the game itself alone when it has no other.
+std::vector<const GameInfo*> Editions(const GameInfo& game, const LauncherConfig& config);
+// The id of its first edition, the one the settings and the hidden games name: its own when it has no other.
+std::string_view FirstEdition(const GameInfo& game);
+// The one the launcher opens: the last picked ("[<game>] edition=", the first edition's section), else the one the player
+// gave a disc or a folder of.
+const GameInfo& ShownEdition(const GameInfo& game, const LauncherConfig& config);
+// The game shown when the one asked for is not: Spyro's Adventure, else the first game not hidden.
+const GameInfo* DefaultGame(const LauncherConfig& config);
+// The hidden_games list with `id` hidden or shown, the other games as they are.
+std::string HiddenGamesWith(const LauncherConfig& config, std::string_view id, bool hidden);
 LauncherConfig LoadLauncherConfig(const std::string& path);
 bool SaveLauncherConfig(const std::string& path, const LauncherConfig& config);
 // What a game changed in the settings file it was given (`after` against `before`, what it was given) put into `config`;

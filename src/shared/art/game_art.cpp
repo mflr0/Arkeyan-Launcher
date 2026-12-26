@@ -7,6 +7,7 @@
 #include "lux_images.h"
 #include "stfs.h"
 #include "pkz.h"
+#include "unity_assets.h"
 #include "../dir_list.h"
 #include "../collection/catalogue.h"
 #include "../collection/datadir.h"
@@ -389,6 +390,7 @@ namespace art
             uint32_t width = 0, height = 0; // "size": what it is drawn at, when its texture has other proportions
             std::string package, file; // ...or a JPEG or PNG file of an STFS package on the disc (stfs.h: `nxeart`)
             std::string pkz; // ...or [Wii] a texture of a .pkz package, `picture` its name (pkz.h)
+            std::string unity; // ...or [Unity] a texture of this serialized file, `picture` its name (unity_assets.h)
             uint64_t hash = 0; // [icons] ...or the entry's picture of this pack hash (ExtractHashedIcons)...
             int crop[4] = {}; // ...cut to x, y, width, height
             std::string tint; // [icons] "white", "glyph", "element", "black": Tint
@@ -446,6 +448,7 @@ namespace art
             // Imaginators' creation parts' names (game_text.cpp): the manifest's "parts" part as it is.
             collection::Json parts;
             collection::Json levels;
+            collection::Json awards;
             // The cards' corner icons, by key ("element_fire", "type_giant", "swap_climber"): one picture each.
             std::map<std::string, Source> icons;
             // [Alchemy] The hats' icons: materials, as the portraits' (Swap Force's collectibleicons.pak).
@@ -479,6 +482,7 @@ namespace art
             source.pkz = json["pkz"].AsString();
             for (size_t i = 0; i < 4 && i < json["crop"].Items().size(); i++)
                 source.crop[i] = int(json["crop"].Items()[i].AsInt());
+            source.unity = json["unity"].AsString();
             return source;
         }
 
@@ -530,6 +534,7 @@ namespace art
                     m.upgrades = json["upgrades"];
                     m.parts = json["parts"];
                     m.levels = json["levels"];
+                    m.awards = json["awards"];
                     for (const auto& [key, icon] : json["icons"].Members())
                     {
                         Source source = ReadSource(icon);
@@ -684,7 +689,12 @@ namespace art
                     return;
                 }
                 Image picture;
-                if (!source.pkz.empty())
+                if (!source.unity.empty())
+                {
+                    if (!unity::Picture(disc, source.unity, source.picture, picture))
+                        return;
+                }
+                else if (!source.pkz.empty())
                 {
                     if (!PkzPicture(ReadAll(disc, source.pkz), source.picture, picture))
                         return;
@@ -2030,6 +2040,13 @@ namespace art
     {
         const Manifest* where = FindManifest(game);
         return where != nullptr ? ReadLevelNamesFrom(where->levels, disc) : collection::Json::Object();
+    }
+
+    std::map<uint32_t, std::map<std::string, std::string>> ReadAwardNames(std::string_view game, const Disc& disc)
+    {
+        const Manifest* where = FindManifest(game);
+        return where != nullptr ? ReadAwardNamesFrom(where->awards, disc)
+                                : std::map<uint32_t, std::map<std::string, std::string>>();
     }
 
     Extraction Extract(std::string_view game, const Disc& disc, const std::vector<uint8_t>& titleIconPng, int parts)

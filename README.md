@@ -15,7 +15,7 @@
 **Play Skylanders natively on Windows PC, macOS, Linux, the Steam Deck and Android handhelds (arm64).** Arkeyan Launcher turns your own Xbox 360
 disc of *Spyro's Adventure*, *Giants*, *Swap Force*, *Trap Team*, *SuperChargers* or *Imaginators* into a real PC game, by
 static recompilation: no emulator, sharper than the console at up to 60 FPS, your figures on a virtual portal (or your
-real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii game *SuperChargers Racing* uses an RVZ disc image, and the phone games *Battlegrounds* and *Lost Islands* their Android package. Drop your disc image on
+real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii U edition of *SuperChargers* uses a `.wua` archive or its decrypted folder, the Wii game *SuperChargers Racing* an RVZ disc image, and the phone games *Battlegrounds* and *Lost Islands* their Android package. Drop your disc image on
 the window, click INSTALL, then PLAY. Formerly Skylauncher: it updates itself to this version.
 
 <p align="center"><a href="https://github.com/mflr0/Arkeyan-Launcher/releases/latest"><b>Download</b></a> ·
@@ -34,7 +34,7 @@ on your computer.
 
 - **Native games**, built once on your computer from your disc (2 to 4 minutes on an Apple Silicon Mac), at a higher resolution
   than the console's, at 30 or 60 FPS.
-- **AMD FSR 3** upscaling, a switch in the game's settings (frame generation comes later), **HD textures** made from your disc,
+- **AMD FSR 1 and FSR 3** upscaling, a choice in the game's settings (frame generation comes later), **HD textures** made from your disc,
   and **5.1 sound** when your speakers have six channels.
 - **No portal needed.** Your figures live in the **Toy Box**: put any of them on the virtual portal from the game (F6), swap
   in one press, create figures from the catalogue, choose the villain in a trap. A real Portal of Power works too,
@@ -46,7 +46,7 @@ on your computer.
 - **Two players on one computer**, each with a controller and a figure, real or virtual.
 - **Profiles**, each with its own Toy Box, saves, keys and achievements, and the games' **achievements** in the launcher.
 - **Discord Rich Presence**: your friends see the game, the level you are in, your Skylander and how long you have played
-  (Settings > Launcher > Discord to turn it off).
+  (Settings > General > Discord to turn it off).
 - **The launcher in eleven languages**: English, French, German, Spanish, Italian, Portuguese, Dutch, Swedish, Norwegian,
   Danish and Finnish.
 - **Each system's own graphics**: Direct3D 12 on Windows (or Vulkan, a choice in each game's settings), Metal on macOS,
@@ -63,6 +63,7 @@ Coming later: online co-op, frame generation, custom texture packs and Cloud Pat
 | Swap Force | ✅ | ✅ | ✅ | ✅ (first level) | The tutorial, the first area of the story and the two-player arenas; 158 of 195 zones in an automatic tour |
 | Trap Team | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The tutorial, the first chapters and the Academy, a villain captured and kept in its trap; 53 of 56 levels in an automatic tour |
 | SuperChargers | ✅ | ✅ | ✅ (Steam Deck) | ⚠️ not tested yet | The opening and the Academy, a vehicle on the portal |
+| SuperChargers (Wii U) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
 | SuperChargers Racing (Wii) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming: the game is not finished yet |
 | Imaginators | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The opening and the hub |
 | Battlegrounds (phone game) | ⚠️ not tested yet | ✅ | ⚠️ not tested yet | coming later | The tutorial, with the mouse or a controller; no figures yet |
@@ -82,7 +83,7 @@ Finished a game, or played one on Windows, Linux or Android? Please say so in an
 ones differ from model to model, and not all of them are known yet. If the launcher doesn't find yours, or finds it but
 can't use it, please open an [issue](https://github.com/mflr0/Arkeyan-Launcher/issues) with:
 - the console and game it came with, and the model number under its base;
-- what Settings > Controls > Portal of Power > **Test** shows (press **Copy** and paste it);
+- what Settings > Portal > **Test the portal** shows (press **Copy** and paste it);
 - on Windows, its **Hardware Ids** (Device Manager > the portal > Properties > Details); on Linux, the `lsusb` line.
 
 Known so far: `1430:0150` (Wii, Wii U, PlayStation, PC), `1430:1F17` (Xbox 360), `1430:09AA` (Xbox One, Trap Team).
@@ -129,7 +130,14 @@ its gameplay and real-disc installation still need testing:
 
 ## Supported discs
 
-The six main games use Xbox 360 discs (`.iso`). SuperChargers Racing uses a Wii disc (`.rvz`). Battlegrounds and Lost
+Give the launcher any game's file on any page: it recognises the game and its console by itself. A game for a console that is
+not ready yet (PS3, PS4, 3DS, most Wii and Wii U games) is named, and **Edition** on each game's page lists what is planned.
+
+The six main games use Xbox 360 discs (`.iso`). SuperChargers also has its Wii U edition: **Edition** switches between them
+if you have both. The Wii U edition uses a `.wua`
+archive or the game's decrypted folder (the one that holds `code`, `content` and `meta`), and the update's if you have it: the
+game plays with or without it, and you can add or remove it later. A `.wua` that holds both the game and its update always plays
+with it. SuperChargers Racing uses a Wii disc (`.rvz`). Battlegrounds and Lost
 Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
 
 | Game | Regions | Languages |
@@ -139,6 +147,7 @@ Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
 | Swap Force | USA, Australia, Europe | English, French, Spanish, Italian |
 | Trap Team | Europe, USA | English, German, French, Dutch |
 | SuperChargers | Europe | English, German, French, Dutch |
+| SuperChargers (Wii U) | Europe, 1.0 and update 97 | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | SuperChargers Racing (Wii) | Europe (`SKNP52`) | Not checked yet |
 | Imaginators | Europe, USA | French, Dutch |
 | Battlegrounds | Version 1.3.3 | English, French, German, Spanish, Italian |
@@ -156,7 +165,7 @@ Another edition whose game code is the same as a supported one (only the disc's 
    - **Linux:** `ArkeyanLauncher-x86_64.AppImage`, after `chmod +x`.
    - **Android:** `ArkeyanLauncher-android-arm64.apk`. Allow installs from unknown sources when Android asks, then
      grant all files access at the first start. To check the download, see [Checking the Android APK](#checking-the-android-apk).
-2. Select the game, then drop your `.iso` (`.rvz` for Racing, `.xapk` for Battlegrounds and Lost Islands) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
+2. Select the game, then drop your `.iso` (or the `.wua` or the game's folder for SuperChargers on Wii U, `.rvz` for Racing, `.xapk` for Battlegrounds and Lost Islands) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
 3. Click **INSTALL**. The game is built from your disc, once: a few minutes (2 to 4 on an Apple Silicon Mac, more on a
    slower computer).
 4. Click **PLAY**.
@@ -220,8 +229,8 @@ own, to keep beside the game (on a second monitor): put figures on, swap players
 once. Tick **Open with the game** in it to have it with every game. With a real portal plugged in, one player can play a real
 figure and the other a virtual one.
 
-To use a real portal (Wii, PlayStation, Xbox 360 or Xbox One), plug it in and choose it in Settings > Controls >
-Portal of Power. Then click **Test the portal**.
+To use a real portal (Wii, PlayStation, Xbox 360 or Xbox One), plug it in and choose it in Settings > Portal.
+Then click **Test the portal**.
 
 **Xbox 360 portal on Windows:** Windows has no driver that lets a program talk to it, so it needs Windows' own WinUSB
 driver, once (nothing to download): in Device Manager, right-click the portal ("Spyro Portal", or an unknown device),
@@ -245,7 +254,7 @@ commands** copies both), then plug the portal in again.
   settings, saves, figures and games then live in a `data` folder beside it, for the launcher and for every game it
   starts. Move the folder and everything comes along.
 - The launcher and the games share one settings file, `launcher.ini`.
-- **Language:** the launcher is available in eleven languages (Settings, Launcher tab); System default follows your system's
+- **Language:** the launcher is available in eleven languages (Settings, General tab); System default follows your system's
   language. A game's own text and voices come from your disc (Supported discs, above).
 - **Your saves are safe:** each save is written in one go, and the previous version is kept before it is replaced. To go
   back to one, open the game's settings (the gear next to PLAY) > Saves > Restore.
@@ -258,7 +267,7 @@ commands** copies both), then plug the portal in again.
   needed (read [How to report a bug](https://github.com/mflr0/Arkeyan-Launcher/issues?q=is%3Aissue+is%3Apinned) first).
   The launcher's **Report a bug** button writes a report (your system, settings and logs, with your user name and
   folders removed) to attach.
-- Settings (the gear) > Support > **Copy game log** copies the log to paste in the issue (or drop the `.txt` file into it).
+- Settings (the gear) > Help > **Copy game log** copies the log to paste in the issue (or drop the `.txt` file into it).
   **Open logs folder** shows the files.
 - Everything is in one "Arkeyan" folder: `%APPDATA%\Arkeyan\` on Windows, `~/Library/Application Support/Arkeyan/`
   on Mac, `~/.local/share/Arkeyan/` on Linux ("Skylanders" before 0.10.0, renamed at the first start). The logs are in its `logs/` folder and in each game's folder.

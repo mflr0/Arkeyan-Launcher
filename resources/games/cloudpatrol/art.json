@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "game": "cloudpatrol",
+  "engine": "unity",
+  "about": "Where Cloud Patrol keeps its logo, a sky and its title theme in its Android data file, a Unity 4 game's. Names only: they are read from the player's own copy. The logo is stored square and drawn twice as wide.",
+  "logo": { "unity": "assets/bin/Data/714689294234e448f8a78cd61409f04c", "picture": "SkylandersLogo_Green_Med", "size": [1024, 512] },
+  "background": { "unity": "assets/bin/Data/sharedassets76.assets", "picture": "Sky-Cloudy" },
+  "music": { "unity": "assets/bin/Data/sharedassets76.assets", "entry": "MU_AMB_PirateHunters_Title_01" }
+}

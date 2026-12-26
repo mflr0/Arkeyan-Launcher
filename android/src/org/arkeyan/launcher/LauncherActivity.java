@@ -10,6 +10,7 @@ import android.os.Environment;
 import android.provider.DocumentsContract;
 import android.system.ErrnoException;
 import android.system.Os;
+import android.view.View;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -57,6 +58,18 @@ public class LauncherActivity extends SDLActivity {
     protected void onResume() {
         super.onResume();
         InstallResult.resume(this);
+    }
+
+    // Back from another app (a game, the file picker, Home), SDL leaves the system bars shown over the window's top, where
+    // the phone layout's Back is: hidden again, as SDL's fullscreen window has them.
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus)
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN |
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
     }
 
     @Override

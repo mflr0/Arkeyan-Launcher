@@ -92,8 +92,8 @@ body:
     attributes:
       label: Game log
       description: |
-        Right after the problem: Settings > Support > **Copy game log**, then paste it here. For a problem in the launcher
-        itself: Settings > Support > **Report a problem** > Copy. Names and folders are removed for you.
+        Right after the problem: Settings > Help > **Copy game log**, then paste it here. For a problem in the launcher
+        itself: Settings > Help > **Report a problem** > Copy. Names and folders are removed for you.
         Too long for this box? Save it as a .txt file and drag the file into the box.
     validations:
       required: true

@@ -37,8 +37,7 @@ namespace launcher_ui
         if (other == nullptr || m_s->disc != DiscState::Failed)
             return;
         GameSlot& target = SlotFor(*other);
-        if (target.installer.Running() || target.kitDownload.Running() || target.copyJob.Running() ||
-            target.disc == DiscState::Verifying)
+        if (Installing(target) || target.copyJob.Running() || target.disc == DiscState::Verifying)
         {
             Toast(Tf("{} is busy: try again when it is done", other->name), ui::ToastKind::Error);
             return;
@@ -52,6 +51,7 @@ namespace launcher_ui
 
         target.started = true; // its own start (below) replaces the first-visit one
         SelectGame(*other);
+        CloseOnlineForDisc();
         m_s->copy = gamedata::Inspect(GameFileOf(m_s->game.id, "gamedata"));
         if (m_s->copy.state == gamedata::State::Complete)
         {
@@ -59,7 +59,12 @@ namespace launcher_ui
             Toast(Tf("{} already plays from its copied game data", other->name));
         }
         else
-            StartVerify(path); // remembered once it is verified
+        {
+            GiveSource(path); // remembered once it is verified
+            if (!SettingGet(m_config, m_s->game.id, "iso").empty())
+                m_homeDisc = m_s->discPath; // a bad file never takes the place of the one it had
+            Toast(Tf("Recognised: {}", other->name), ui::ToastKind::Success);
+        }
         GoTo(Page::Play);
     }
 
@@ -237,8 +242,15 @@ namespace launcher_ui
     {
         m_s->discChecked.reset();
         m_s->discCheckWanted = false;
-        if (m_s->disc != DiscState::Ready || m_s->game.platform == GamePlatform::Ctr)
+        if (m_s->disc != DiscState::Ready || m_s->game.platform == GamePlatform::N3DS)
             return;
+        if (m_s->game.platform == GamePlatform::WiiU)
+        {
+            // shortcut: its files are not read through, only its executable (CheckGameSource); compare them once a good
+            // copy's fingerprint is known.
+            m_s->discChecked = disccheck::Compare(m_s->game, m_s->check.xexSha256, {});
+            return;
+        }
         auto& section = m_config[m_s->game.id];
         const std::string stamp = disccheck::Stamp(m_s->discPath);
         if (again)
@@ -262,7 +274,7 @@ namespace launcher_ui
 
     bool App::DiscChecking(const GameSlot& slot)
     {
-        return slot.game.platform != GamePlatform::Ctr && slot.disc == DiscState::Ready && !slot.discChecked;
+        return slot.game.platform != GamePlatform::N3DS && slot.disc == DiscState::Ready && !slot.discChecked;
     }
 
     // One check at a time, none while a game runs (both read the disc) or a disc is verified: an install waiting for its
@@ -319,7 +331,7 @@ namespace launcher_ui
         if (!SaveConfig())
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
         if (DiscDamaged(*m_s))
-            Toast((m_s->game.platform == GamePlatform::Android || m_s->game.platform == GamePlatform::Ctr)
+            Toast((m_s->game.platform == GamePlatform::Android || m_s->game.platform == GamePlatform::N3DS)
                       ? Tf("The file of {} is damaged", m_s->game.name)
                       : Tf("The disc image of {} is damaged", m_s->game.name),
                 ui::ToastKind::Error);
@@ -346,6 +358,11 @@ namespace launcher_ui
         using disccheck::Verdict;
         if (m_s->disc != DiscState::Ready)
             return;
+        if (m_s->game.platform == GamePlatform::WiiU)
+        {
+            ui::StatusPill(ui::Status::Success, WiiUVersionText(m_s->game, m_s->check).c_str());
+            return;
+        }
         if (!m_s->discChecked)
         {
             const bool reading = m_s->discCheck.Running() && m_s->discCheck.Path() == m_s->discPath;
@@ -464,7 +481,7 @@ namespace launcher_ui
         }
         switch (m_testStep)
         {
-        case 0: // Giants was given SSA's disc: the check says so and names SSA
+        case 0: // Giants was given SSA's disc: the window goes to SSA, which gets it, and Giants forgets it
             m_page = Page::Play;
             if (m_testBegan == now)
             {
@@ -474,24 +491,12 @@ namespace launcher_ui
             }
             if (busy(g))
                 return;
-            expect(g.disc == DiscState::Failed && g.check.status == GameSourceStatus::WrongGame &&
-                       g.check.otherGame == "ssa",
-                "the check names the other game");
-            expect(SlotStatus(&g).state == SlotState::DiscWrong, "Wrong disc");
-            m_testStep++;
-            break;
-        case 1:
-            shoot("wrong-disc", GameSection::Disc);
-            m_page = Page::Play;
-            break;
-        case 2: // the button: SSA gets the disc, Giants forgets it
-            UseDiscForOtherGame();
             expect(m_s == &a && m_page == Page::Play && a.disc == DiscState::Verifying,
                 "the window went to SSA and checks the disc");
             expect(g.disc == DiscState::None && SettingGet(m_config, "giants", "iso").empty() &&
                        SlotStatus(&g).state == SlotState::NoDisc,
                 "Giants has no disc any more");
-            m_testStep++;
+            m_testStep = 3;
             break;
         case 3:
             if (busy(a))

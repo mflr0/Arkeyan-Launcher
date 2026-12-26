@@ -172,7 +172,8 @@ At the first visit to the page (`CollectionPage::Open`):
   Select's first row "Fits <seat>" (`m_addFits`, `SeatTakes`), chosen; "All types" and the single types below it widen
   it. Every opening resets the type: from a seat "Fits <seat>", from anywhere else All types. Check:
   `ArkeyanLauncherTest`'s `seat-add` review, the screenshot `70-add-for-trap-seat`.
-- **Dragging** (#181, as the game's Toy Box): the figure's picture follows the pointer, a little transparent; the seats
+- **Dragging** (#181, as the game's Toy Box): the figure's picture follows the pointer, a little transparent, at the
+  size of the card or seat it left and held where it was grabbed (#851); the seats
   that would refuse it are greyed out, with the rule of the toast a drop would show (`CollectionPage::Refusal`, shared
   with `PutOn`), and the seat under the pointer is outlined. A tile dragged onto an empty seat moves there; a player onto
   a taken player seat asks "Swap players?" (`CollectionModel::SwapSeats`; in the Toy Box window the game's `swap`); onto
@@ -272,8 +273,14 @@ Save, writes to the collection's dump and then to the toy.
   accents do not matter, English and French both always work, and one typo is tolerated in a word of 5 letters or more
   ("giatns"). A swapper is found by either half and stays one card.
 - **Sort** (`ShelfFilter::sort`, `CollectionPage::ChangeSort`): Game (the default), Recent, Element, Category, Name,
-  Level (highest first), Favorites. Saved for the launcher alone, with each profile's collection
+  Level (highest first), Favorites, Custom. Saved for the launcher alone, with each profile's collection
   (`collection::GetSort("launcher")`; the Toy Box has its own).
+- **Custom** (`collection::MoveBefore`, `CollectionPage::MoveCard`): the player's own order, one order for the launcher
+  and the Toy Box (`"order"` in each figure's `collection.json` entry); the cards without a place (new figures, imports)
+  last, in the Recent order. In Custom a card dragged onto another goes just before it (the gaps count as the card);
+  dropped off the cards, last. The sheet's **More > Move** (any sort: it switches to Custom) picks the card up for the
+  pad and keyboard: the arrows move the focus, which shows the carried card's picture, A puts it before the focused
+  card, B cancels.
 - **The shelf** (`CollectionModel::Shelf`, `collection::Shelf`): every figure once. Game, Element and Category cut it
   into titled sections (`ui::SectionHeader`: the title and the count; none foldable, none empty); the other sorts are one
   shelf, untitled. Game: newest to oldest; with a game in Works in (or "fits the game") that game's section first, a
@@ -286,10 +293,14 @@ Save, writes to the collection's dump and then to the toy.
   right click still opens its sheet. The saved `fold_foreign` setting has no effect on this shelf.
   The untouched starters the game made on its own
   are left out (Manage > Tidy). A card: the picture, the name (the label, else the toy's name with the game's nickname:
-  "Gill Grunt (Splash)"; the version is in it; a made creation crystal puts its creation first, "Zapper (Air Angel
+  "Gill Grunt (Splash)"; the version is in it; round its picture, as round a seat's, a ring in the colour of the
+  figure's base, by the game it came with (`Catalogue::BaseColor`, from `Catalogue::Origin`: Spyro's Adventure green, Giants
+  orange, Swap Force blue, Trap Team red, SuperChargers engine grey, Imaginators gold; Skylanders, minis and sidekicks
+  only, a swapper's top's; none on a swapper's two-half picture); a made creation crystal puts its creation first, "Zapper (Air Angel
   Crystal)", `collection::CreationName`, and sorts by it; its picture is the game's portrait of the creation once the game made
   one, `collection::CreationPicturePath`), the level line for the portal's game with the type's title first
-  ("Giant · Level 15", `collection::LevelText`; each piece translated), the element icon left of the name (a disc in the
+  ("Giant · Level 15", `collection::LevelText`; each piece translated), under it the figure's gold ("1,200 gold",
+  `GoldLabel`: a readable Skylander's, mini's or made crystal's, any game; a swapper's is its top's), the element icon left of the name (a disc in the
   element's colour until a disc gives the icons, `collection::ElementIconPath`; a swapper whose halves differ splits it
   from top right to bottom left, the top's element above, the bottom's below) and the type icon right of it when there
   is one (a swapper's bottom movement, a Giant, a Trap Master, a Sensei's or a made crystal's class: `TypeIconPath`,
@@ -306,7 +317,7 @@ Save, writes to the collection's dump and then to the toy.
   them), where it sits (a status pill "On Player 1 at the next start of Spyro's Adventure", "Not on the portal") or which
   game holds it (a warning pill); **three actions** in a row: **Put on the portal** (Secondary with a chevron; a menu of the seats: "(replaces
   Bash)", a check on its own seat, disabled where it doesn't fit; Take it off), **Edit**, **Favorite** (a star), and a
-  "More actions" icon: On the wheel, Duplicate, Back up now, Restore a backup... (opens Manage > Backups on this figure),
+  "More actions" icon: On the wheel, Move (the Custom sort), Duplicate, Back up now, Restore a backup... (opens Manage > Backups on this figure),
   Show in folder, then Reset to new... and Delete... (red menu rows: a danger dialog asks first, the focus on Cancel;
   backed up first; Delete goes to the trash; Reset to new is there for a figure with progress or a creation crystal, which
   goes back to blank, its factory signature kept, and is written to the toy at once when it is a real one on the portal); "Level 10 (15)" with "1,000 XP to level 11" at its right, a ProgressBar to

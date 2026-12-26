@@ -35,6 +35,7 @@
 #include "launcher/ui/theme/launcher_theme.h"
 #include "launcher/ui/collection_page.h"
 #include "launcher/ui/picture_loader.h"
+#include "launcher/ui/components/cards.h"
 #include "launcher/ui/components/components.h"
 #include "shared/collection/icons.h"
 #include "shared/collection/save_backup.h"
@@ -113,6 +114,15 @@ namespace launcher_ui
     inline constexpr Choice FsrQualityChoices[] = { { "native", N_("Native AA") }, { "quality", N_("Quality") },
         { "balanced", N_("Balanced") }, { "performance", N_("Performance") },
         { "ultra_performance", N_("Ultra Performance") } };
+    // [<game>.video] upscaler: none, AMD FSR 1 (spatial), FSR 3 (temporal); the runtime's values.
+    inline constexpr Choice UpscalerChoices[] = { { "off", N_("None") }, { "fsr1", "FSR 1" }, { "fsr3", "FSR 3" } };
+    // FSR 1 has no Native AA: its list starts at Quality, which a saved "native" shows as (what the game runs then).
+    inline std::span<const Choice> FsrQualityChoicesOf(std::string_view upscaler)
+    {
+        return upscaler == "fsr1" ? std::span<const Choice>(FsrQualityChoices).subspan(1) : FsrQualityChoices;
+    }
+    // The index of Quality, the default, in FsrQualityChoicesOf(upscaler).
+    inline int FsrQualityDefault(std::string_view upscaler) { return upscaler == "fsr1" ? 0 : 1; }
     // [<game>.video] gpu_backend, Windows only (the other systems have one graphics API): Direct3D 12 by default, the game
     // starts the other one when the chosen one cannot (docs/settings.md).
     inline constexpr Choice GpuBackendChoices[] = { { "d3d12", "Direct3D 12" }, { "vulkan", "Vulkan" } };
@@ -177,12 +187,13 @@ namespace launcher_ui
         std::vector<std::string> fewer;
         if (game == "swapforce")
             fewer = { "en", "fr" };
-        else if (game == "trapteam" || game == "superchargers")
+        else if (game == "trapteam" || game == "superchargers" || game == "superchargers_wiiu")
             fewer = { "en" };
         else if (game == "imaginators")
             fewer = { "fr" }; // its one known disc has no English
         std::span<const Choice> all = LanguageChoices;
-        if (game == "swapforce" || game == "trapteam" || game == "superchargers" || game == "imaginators")
+        if (game == "swapforce" || game == "trapteam" || game == "superchargers" || game == "superchargers_wiiu" ||
+            game == "imaginators")
             all = AllLanguageChoices;
         else if (game == "giants")
             all = GiantsLanguageChoices;
@@ -270,7 +281,7 @@ namespace launcher_ui
             return stage;
         }
         void Start(const std::string& image, const GameInfo& game, const std::filesystem::path& builder = {},
-            const std::string& kitVersion = {});
+            const std::string& kitVersion = {}, const std::string& update = {});
     };
 
     // "Test the portal": the runtime's --portal-probe, on a worker thread.
@@ -589,6 +600,9 @@ namespace launcher_ui
         void DrawBackdrop();
         void DrawSidebar();
         void DrawHome();
+        void DrawCompactHome(); // phone_home.cpp: Home with no sidebar (CompactLayout)
+        void DrawCompactBar(); // the Back bar over the other pages, in its place
+        ui::GameCardOptions GameCardOf(const LauncherGameEntry& entry, const SlotLine& line); // Home's card, no logo
         struct PlayState
         {
             const SlotLine& slot;
@@ -632,7 +646,7 @@ namespace launcher_ui
         std::string DrawPlayHeading(
             const PlayState& play, const ArtTexture* logo, ImVec2 titleAt, ImVec2 titleSize, ImVec2 at, float leftW);
         void DrawPlayAction(const PlayState& play, ImVec2 at, float leftW, const std::string& status);
-        void DrawPlayPickers(bool running, ImVec2 at, float width);
+        void DrawPlayPickers(bool running, ImVec2 at, float leftW);
         void DrawPlayHint(const PlayState& play, ImVec2 at, float leftW);
         void DrawPlayDiscError(float left, float leftW);
         void DrawPlayDiscActions(const PlayState& play, ImVec2 at, float leftW, float pillY);
@@ -664,6 +678,7 @@ namespace launcher_ui
         bool GamesFolderMissingFirst(std::function<void()> retry);
         void DrawGamesFolderMissing();
         void DrawLauncherLanguage(); // Settings > Launcher > Language
+        void DrawGamesShown(); // Settings > General > Games shown: [launcher] hidden_games
         void DrawFigurePictures(); // Settings > Launcher > Collection: which game's pictures the figures show
         void UpdateLanguage(); // each frame: the text follows [launcher] language, never the shown game's
         void DrawSupport(); // support_page.cpp: logs and the problem report
@@ -854,8 +869,9 @@ namespace launcher_ui
         // The game page's logo inside `size` at `at`, falling in on arrival (LogoDrop), with its shadow.
         void DrawHeroLogo(ImDrawList* draw, const ArtTexture& logo, ImVec2 at, ImVec2 size);
         // A game's cached picture (its logo, cropped; its background), at most `maxWidth` pixels wide, loaded once; nullptr
-        // before the game's disc was ever read. The sidebar and Home use them for games not yet shown too.
-        const ArtTexture* CachedArt(const char* game, LauncherAssets::Role role, int maxWidth);
+        // before the game's disc was ever read. The sidebar and Home use them for games not yet shown too. `editions`: an
+        // edition whose own was never read shows another edition's.
+        const ArtTexture* CachedArt(const char* game, LauncherAssets::Role role, int maxWidth, bool editions = true);
         void ForgetCachedArt(const char* game); // its disc was read again
         // Once a frame, before drawing: the pictures m_pictures finished, made textures within a small time budget (every
         // one, at once and without a fade, for the screenshot test: FinishPictures).
@@ -898,10 +914,11 @@ namespace launcher_ui
         bool NeedsInstall() const;
         bool NeedsInstall(const GameSlot& slot) const;
         bool GameInstalled(std::string_view id) const; // built, or the player's own runtime; never makes a slot
-        bool Installing() const
+        bool Installing() const { return Installing(*m_s); }
+        static bool Installing(const GameSlot& slot)
         {
-            return m_s->installer.Running() || m_s->kitDownload.Running() || m_s->installAfterCheck ||
-                   m_s->kitWaiting || m_s->buildWaiting || m_s->installPast.WaitingForApk();
+            return slot.installer.Running() || slot.kitDownload.Running() || slot.installAfterCheck ||
+                   slot.kitWaiting || slot.buildWaiting || slot.installPast.WaitingForApk();
         }
         void StartInstaller();
         void StartKitDownload();
@@ -959,6 +976,7 @@ namespace launcher_ui
         void UpdateUiScale(bool resize);
         GameSlot& SlotFor(const GameInfo& game);
         void SelectGame(const GameInfo& game); // the sidebar's switch: the window stays, its content is that game's
+        void RememberEdition(const GameInfo& game);
         void PollSlots();
         bool AnyInstalling() const;
         bool KitDownloadBusy(const GameSlot& self) const; // another game's tools download, or a kit's Repair
@@ -977,7 +995,30 @@ namespace launcher_ui
         void
         UseDiscForOtherGame(); // the disc check found the other supported game's disc: switch to it and set the disc
         void Browse();
-        std::string m_homeDisc; // a disc given on Home, until its check says whose it is
+        // The system's dialog for that edition of the shown game; `folder`: a Wii U game's folder, not its .wua.
+        void BrowseFor(const GameInfo& edition, bool folder);
+        bool RefuseConsoleFile(const std::string& path); // true, and says why, for a console's game not playable yet
+        bool AnyEditionTaken() const; // no edition of the shown game was given yet: its page takes any of them
+        bool EditionOn(GamePlatform platform) const; // the shown game has an edition for that console
+        // What the player has (an .iso, a .wua, a folder): a system dialog offers files or folders, never both.
+        enum class SourceAsk
+        {
+            None,
+            Game,
+            Update
+        };
+        void DrawSourceAsk();
+        SourceAsk m_sourceAsk = SourceAsk::None;
+        // What the player gave (a dialog, a dropped file) for the shown game: a Wii U game's update joins the base game
+        // already there, anything else is checked as the game itself.
+        void GiveSource(const std::string& path);
+        std::string UpdateFolder() const; // the shown Wii U game's update ([<game>] update=), empty without one
+        bool UpdateInside() const; // the game's .wua holds its update too: nothing to add or remove
+        void SetUpdateFolder(const std::string& path); // checked against the base game first; empty removes it
+        void BrowseUpdate();
+        void DrawGameUpdate(); // its row in the settings, under the game's folder
+        // A disc given on Home or on another game's page, until its check ends: the game goes back to its own one when it fails.
+        std::string m_homeDisc;
         // "Choose your discs" (Home, before any game is installed): the folder's images, read on a worker, each given to
         // its game. During the first launch (no game ever installed) a disc given then installs without INSTALL.
         DiscScanJob m_discScan;
@@ -1015,6 +1056,7 @@ namespace launcher_ui
         void TestUpdateScript(uint64_t now);
         void TestNavScript(uint64_t now);
         void TestSwitchScript(uint64_t now);
+        void TestHideScript(uint64_t now);
         void TestCopyScript(uint64_t now);
         void TestSidebarScript(uint64_t now);
         void TestKitScript(uint64_t now);
@@ -1360,7 +1402,13 @@ namespace launcher_ui
         uint64_t m_testBegan = 0;
         std::string m_testSha, m_testPath, m_testRuntime[2];
         bool m_testNav = false; // ARKEYAN_LAUNCHER_TEST_NAV: keyboard and pad navigation, keys sent to ImGui
+        int m_testSettled = -1; // the HIDE script's step whose frames were drawn
+        std::string
+            m_testHide; // ARKEYAN_LAUNCHER_TEST_HIDE: the Games shown switches by tap and pad ("restart": the second start)
+        bool m_testPhone = false; // ARKEYAN_LAUNCHER_TEST_PHONE: the compact layout at a phone's sizes
+        void TestPhoneScript(uint64_t now);
         bool m_testControllers = false; // open the controller menu (its screenshot)
+        bool m_testEditions = false; // open the edition menu
         std::optional<launcher_portal::Status>
             m_testPortal; // the portal screenshots' chip (ARKEYAN_LAUNCHER_TEST_SCREENS=portal)
         bool m_testButtons = false; // ARKEYAN_LAUNCHER_TEST_BUTTONS: the action button's states, both games

@@ -308,9 +308,19 @@ namespace achievements
     bool WriteCache(const std::filesystem::path& folder, std::string_view key, const std::vector<uint8_t>& xex)
     {
         std::vector<uint8_t> xdbf = ReadTitleXdbf(xex);
-        List english = Parse(xdbf.data(), xdbf.size(), 1, true);
-        if (english.items.empty())
+        std::map<std::string, List> languages;
+        for (const std::string_view code : CacheLanguages)
+            languages.emplace(code, Parse(xdbf.data(), xdbf.size(), XdbfLanguage(code), code == "en"));
+        return WriteCache(folder, key, languages);
+    }
+
+    bool WriteCache(
+        const std::filesystem::path& folder, std::string_view key, const std::map<std::string, List>& languages)
+    {
+        const auto found = languages.find("en");
+        if (found == languages.end() || found->second.items.empty())
             return false;
+        const List& english = found->second;
         std::error_code error;
         std::filesystem::create_directories(folder, error);
 
@@ -319,13 +329,10 @@ namespace achievements
         for (const Info& info : english.items)
             list << "A\t" << info.id << "\t" << info.gamerscore << "\t" << info.imageId << "\t" << (info.hidden ? 1 : 0)
                  << "\n";
-        for (const char* code : CacheLanguages)
-        {
-            List texts = Parse(xdbf.data(), xdbf.size(), XdbfLanguage(code), false);
+        for (const auto& [code, texts] : languages)
             for (const Info& info : texts.items)
                 list << "T\t" << code << "\t" << info.id << "\t" << OneLine(info.name) << "\t"
                      << OneLine(info.unlockedDescription) << "\t" << OneLine(info.lockedDescription) << "\n";
-        }
         for (const Info& info : english.items)
         {
             if (info.imagePng.empty())
@@ -397,5 +404,16 @@ namespace achievements
                     }
         }
         return list;
+    }
+
+    void AddRewards(List& list, const List& other)
+    {
+        for (Info& info : list.items)
+            for (const Info& same : other.items)
+                if (same.id == info.id)
+                {
+                    info.gamerscore = same.gamerscore;
+                    info.imageId = same.imageId;
+                }
     }
 }

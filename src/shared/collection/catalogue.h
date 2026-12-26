@@ -134,6 +134,8 @@ namespace collection
     struct Game
     {
         std::string id, name;
+        // Another console's edition of this game: every field the entry does not give is that game's. JSON: "edition_of".
+        std::string editionOf;
         int year = 0;
         std::vector<uint16_t> accepts; // toy types the game reads, in the game's order
         std::vector<std::string> acceptsGames; // ...or every toy that first came with these games
@@ -189,6 +191,9 @@ namespace collection
         // The game a toy's variant first came with: the toy's own game, or the later game whose year the variant id's
         // high nibble gives (1: 2012, Giants), as Read takes it. Null when the toy's game is not in the catalogue.
         const Game* Origin(const Toy& toy, uint16_t variant) const;
+        // The colour (0xRRGGBB) of the base a Skylander, mini or sidekick stands on: its Origin game's. 0 for any other
+        // toy (items, traps, vehicles, crystals) and a game with no base colour.
+        uint32_t BaseColor(const Toy& toy, uint16_t variant) const;
 
         bool Accepts(const std::string& game, uint16_t type) const;
         // The toys a game reads: its own order for `accepts`, then catalogue order.

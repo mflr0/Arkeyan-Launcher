@@ -28,6 +28,8 @@ namespace i18n
     // The translation of an English string, or the string itself. The pointer is valid until the language changes:
     // keep a std::string, not the pointer, past the frame.
     const char* Tr(const char* english);
+    // The same in that language, whichever the text is in.
+    const char* TrIn(std::string_view code, const char* english);
 
     // A formatted string: its translation, with `{}` or `{0}`, `{1}`... in place of the arguments (a language may put them in
     // another order, with the numbered form). A translation that doesn't fit the arguments is replaced by the English one.

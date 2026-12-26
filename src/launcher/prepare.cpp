@@ -70,7 +70,8 @@ namespace
         SaveLauncherConfig(configPath, config);
 
         GameInstaller installer;
-        if (!installer.Start(kit, disc, GameInstallFolder(xexSha256), false, GameDataFolder(game.id)))
+        if (!installer.Start(kit, disc, GameInstallFolder(xexSha256), false, GameDataFolder(game.id), false,
+                config[game.id]["update"]))
         {
             Say(OneLine(installer.Snapshot().error));
             return false;
@@ -186,7 +187,7 @@ int RunPrepare(const std::vector<std::pair<std::string, std::string>>& discs, bo
         };
 
         say(0, SourceText(game, N_("Checking the disc"), N_("Checking the file")));
-        const GameSourceCheck check = CheckGameSource(disc, game);
+        const GameSourceCheck check = CheckGameSource(disc, game, {}, config[game.id]["update"]);
         if (check.status != GameSourceStatus::Ok)
         {
             Say("wrong-input " + id + " " + OneLine(check.message));
@@ -213,7 +214,7 @@ int RunPrepare(const std::vector<std::pair<std::string, std::string>>& discs, bo
             return 1;
         }
         // A 3DS dump has no file system to fingerprint: Arkeyan-Builder checks its program's hash.
-        if (game.platform != GamePlatform::Ctr &&
+        if (game.platform != GamePlatform::N3DS &&
             !CheckDiscFiles(config, game, disc, check.xexSha256, [&](float fraction) {
                 say(0.1f * fraction, SourceText(game, N_("Checking the disc"), N_("Checking the file")));
             }))

@@ -39,7 +39,6 @@ Try your build in **portable mode**, never on your real data: an empty `portable
 next to the `.app`) keeps its settings, games, saves and figures in a `data` folder beside it
 ([docs/install.md](docs/install.md)). `ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1` stops it from looking for updates.
 `ARKEYAN_LAUNCHER_WINDOW_TITLE` replaces the window's title, to tell a test build from your own.
-`ARKEYAN_LAUNCHER_CLOUD_PATROL=1` shows Skylanders Cloud Patrol, hidden until it plays through (not on Android).
 
 ## Code
 - C++20, the style in `.clang-format` (4 spaces, braces on their own line, 120 columns). The checks cover it.

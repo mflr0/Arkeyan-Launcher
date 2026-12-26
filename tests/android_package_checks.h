@@ -124,5 +124,16 @@ inline void AndroidPackageChecks(const std::filesystem::path& scratch)
     // Its pictures: an archive inside the data file, found by the end of its path.
     const art::Disc files = androidpackage::ReadData(datadir::Text(root / "good.xapk"));
     EXPECT(files.size("archives\\Game.iga") == 0); // invented data holds no archive
+    // A Unity game's data file is a zip of its own, read in place inside the package.
+    zip(root / "unity.obb", { { "assets/bin/Data/level0", RandomBytes(300) }, { "assets/bin/Data/shared", other } }, 6);
+    std::ifstream obbIn(root / "unity.obb", std::ios::binary);
+    const std::vector<uint8_t> obb{ std::istreambuf_iterator<char>(obbIn), {} };
+    obbIn.close();
+    zip(root / "unity.xapk", { { "org.example.phone.apk", apk }, { dataEntry, obb } }, 0);
+    const art::Disc unity = androidpackage::ReadData(datadir::Text(root / "unity.xapk"));
+    std::vector<uint8_t> shared(other.size());
+    EXPECT(unity.size("assets/bin/Data/shared") == other.size() &&
+           unity.read("assets/bin/Data/shared", 0, shared.size(), shared.data()) && shared == other &&
+           unity.size("assets/bin/Data/absent") == 0);
     printf("Android packages: whole, compressed, paired, damaged, cut, other release and other app checked\n");
 }

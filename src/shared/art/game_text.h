@@ -10,6 +10,8 @@
 #include "game_art.h"
 #include "../collection/json.h"
 #include <filesystem>
+#include <map>
+#include <string>
 #include <string_view>
 
 namespace art
@@ -22,6 +24,12 @@ namespace art
     // Runtime level id -> { language code: display name }. Reads only; unresolved names have no entry.
     collection::Json ReadLevelNamesFrom(const collection::Json& manifest, const Disc& disc);
     collection::Json ReadLevelNames(std::string_view game, const Disc& disc);
+
+    // The names of the awards that are another console's achievements, by its achievement's number and by language: SuperChargers'
+    // Wii U edition lists the Xbox 360's (its manifest's "awards" part). Empty when the disc has none.
+    std::map<uint32_t, std::map<std::string, std::string>> ReadAwardNamesFrom(
+        const collection::Json& manifest, const Disc& disc);
+    std::map<uint32_t, std::map<std::string, std::string>> ReadAwardNames(std::string_view game, const Disc& disc);
 
     // Writes the versioned levels.json cache atomically, including an empty mapping when no names are available.
     bool ExtractLevelNames(

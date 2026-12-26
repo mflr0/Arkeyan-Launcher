@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstring>
 #include <ctime>
+#include <utility>
 #include <fmt/format.h>
 #include <imgui_internal.h> // the nav id of the search field
 
@@ -156,6 +157,15 @@ namespace launcher_ui
         return LevelPieces(collection::CardLevelText(card, game));
     }
 
+    std::string GoldLabel(const collection::Figure& figure)
+    {
+        const bool keeps = collection::HasProgress(figure) ||
+                           (figure.toy != nullptr && figure.toy->category == collection::Category::CreationCrystal);
+        if (!keeps || figure.state != figures::AreaState::Valid)
+            return {};
+        return Tf("{} gold", ui::FormatNumber(figure.stats.gold));
+    }
+
     std::string SignatureLabel(const collection::Figure& figure)
     {
         if (!figures::NeedsFactorySignature(figure.type))
@@ -189,6 +199,7 @@ namespace launcher_ui
         case collection::Sort::Element: return Tr("Element");
         case collection::Sort::Game: return Tr("Game");
         case collection::Sort::Favorites: return Tr("Favorites");
+        case collection::Sort::Custom: return Tr("Custom");
         default: return {};
         }
     }
@@ -739,8 +750,21 @@ namespace launcher_ui
             return;
         m_filter.sort = sort;
         m_shelfTop = true;
+        m_moving.clear();
         if (!collection::SetSort("launcher", collection::SortId(sort)))
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+    }
+
+    bool CollectionPage::Listed(const collection::Game& game) const
+    {
+        const GameInfo* info = FindGame(game.id);
+        return info == nullptr ? !IsCtrGame(game.id) : &ShownEdition(*info, m_app.m_config) == info;
+    }
+
+    void CollectionPage::MoveCard(const std::string& path, const std::string& before)
+    {
+        m_moveCard = path;
+        m_moveBefore = before;
     }
 
     void CollectionPage::Reload()
@@ -1340,6 +1364,10 @@ namespace launcher_ui
         {
             if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SKYSEAT"))
                 TakeOff(*static_cast<const size_t*>(payload->Data));
+            // Custom sort: a card dropped off the cards (the shelf's empty end) goes last.
+            if (m_filter.sort == collection::Sort::Custom && !m_selecting)
+                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SKYFIG"))
+                    MoveCard(static_cast<const char*>(payload->Data), {});
             ImGui::EndDragDropTarget();
         }
         if (m_selecting)
@@ -1461,13 +1489,14 @@ namespace launcher_ui
         ui::Text(ui::TextStyle::Body, Tr("On the portal for"), ui::color::InkSoft, -1);
         ui::SelectOptions games;
         for (const collection::Game& g : collection::Catalogue::Get().Games())
-            if (!SessionFile(g).empty())
+            if (Listed(g) && !SessionFile(g).empty())
                 games.width = std::max(games.width, ui::SelectWidth(ShortGameName(g.id).c_str()));
         ImGui::SetCursorScreenPos(ImVec2(ImGui::GetItemRectMax().x + ui::space::S, line));
         if (ui::BeginSelect("##portalgame", ShortGameName(m_model.gameId).c_str(), games))
         {
             for (const collection::Game& g : collection::Catalogue::Get().Games())
-                if (!SessionFile(g).empty() && ui::SelectOption(ShortGameName(g.id).c_str(), g.id == m_model.gameId))
+                if (Listed(g) && !SessionFile(g).empty() &&
+                    ui::SelectOption(ShortGameName(g.id).c_str(), g.id == m_model.gameId))
                     SelectPortalGame(g.id);
             ui::EndSelect();
         }
@@ -1831,7 +1860,18 @@ namespace launcher_ui
         if (!DrawSwapper(draw, card, inner, side - 2 * inset)) // the shelf card's portrait
             DrawIcon(draw, figure->toy, figure->Kind(), inner, side - 2 * inset, false, figure->variant,
                 HeldVillain(*figure), collection::CreationPicturePath(*figure));
+        DrawBaseRing(draw, *figure, ImVec2(at.x + side / 2, at.y + side / 2), side / 2 - inset);
         ui::InkEdge(draw, at, end, side / 2);
+    }
+
+    // The colour of the figure's base (its game's, a swapper's top's) round its picture, inside `radius`: none for a toy
+    // that stands on no base.
+    void CollectionPage::DrawBaseRing(ImDrawList* draw, const Figure& figure, ImVec2 center, float radius)
+    {
+        const uint32_t color =
+            figure.toy != nullptr ? collection::Catalogue::Get().BaseColor(*figure.toy, figure.variant) : 0;
+        if (color != 0)
+            draw->AddCircle(center, radius - ui::stroke::Selection / 2, ui::Col(color), 0, ui::stroke::Selection);
     }
 
     bool CollectionPage::PlayerOneButton(const std::string& game, ImVec2 at, float side, const char* tooltip)
@@ -1940,12 +1980,17 @@ namespace launcher_ui
         }
     }
 
-    void CollectionPage::DrawDragged(const Figure& figure)
+    ImVec2 GrabOffset(ImVec2 pointer, ImVec2 picture, float size)
+    {
+        return ImVec2(std::clamp(pointer.x - picture.x, 0.0f, size), std::clamp(pointer.y - picture.y, 0.0f, size));
+    }
+
+    void CollectionPage::DrawDragged(const Figure& figure, float size)
     {
         ImDrawList* draw = ImGui::GetForegroundDrawList();
         const ImVec2 pointer = ImGui::GetMousePos();
         const int first = draw->VtxBuffer.Size;
-        DrawSeatPicture(draw, figure, ImVec2(pointer.x - SeatPicture / 2, pointer.y - SeatPicture / 2), SeatPicture);
+        DrawSeatPicture(draw, figure, ImVec2(pointer.x - m_grab.x, pointer.y - m_grab.y), size);
         FadeVertices(draw, first, DraggedAlpha);
     }
 
@@ -2016,6 +2061,9 @@ namespace launcher_ui
             ImGui::SetNextItemAllowOverlap();
             if (ui::Hit("##seat", ImVec2(end.x - at.x, SeatHeight)))
                 Choose(m_choosing == int(i) ? -1 : int(i));
+            if (ImGui::IsItemActivated())
+                m_grab = GrabOffset(ImGui::GetMousePos(),
+                    ui::SeatLayout(at, end, SeatPad, SeatPicture, SeatHeight).picture, SeatPicture);
             if (m_focusSeat == int(i))
             {
                 ui::FocusLastItem(true);
@@ -2057,7 +2105,7 @@ namespace launcher_ui
                 size_t index = i;
                 ImGui::SetDragDropPayload("SKYSEAT", &index, sizeof(index));
                 if (figure != nullptr)
-                    DrawDragged(*figure);
+                    DrawDragged(*figure, SeatPicture);
                 ImGui::EndDragDropSource();
             }
             const bool menu = ImGui::IsItemClicked(ImGuiMouseButton_Right) && occupied;
@@ -2407,9 +2455,8 @@ namespace launcher_ui
                 m_allGames = true;
             }
             for (const collection::Game& g : collection::Catalogue::Get().Games())
-                if ((!IsCtrGame(g.id) || CtrGamesShown()) &&
-                    ui::SelectOption(
-                        ShortGameName(g.id).c_str(), shownGame ? g.id == m_model.gameId : m_filter.game == g.id))
+                if (Listed(g) && ui::SelectOption(ShortGameName(g.id).c_str(),
+                                     shownGame ? g.id == m_model.gameId : m_filter.game == g.id))
                 {
                     // The shown game is the shelf's default, not a filter.
                     m_filter.game = g.id == m_model.gameId ? std::string() : g.id;
@@ -2516,15 +2563,19 @@ namespace launcher_ui
     {
         const ImVec2 at = ImGui::GetCursorScreenPos();
         const float art = width - 2 * ui::space::S;
-        const float height = ui::space::S + art + ui::space::XS + 2 * ui::type::Caption + ui::space::XXS + ui::space::S;
+        const float height =
+            ui::space::S + art + ui::space::XS + 3 * ui::type::Caption + 2 * ui::space::XXS + ui::space::S;
         const bool busy = Busy(figure);
         ImGui::PushID(figure.path.c_str());
         ImGui::SetNextItemAllowOverlap(); // the star over its corner takes its own clicks
         const bool pressed = ui::Hit("##figure", ImVec2(width, height));
-        if (m_focusCard)
+        if (ImGui::IsItemActivated())
+            m_grab = GrabOffset(ImGui::GetMousePos(), ImVec2(at.x + ui::space::S, at.y + ui::space::S), art);
+        if (m_focusCard || m_focusPath == figure.path)
         {
             ui::FocusLastItem(true);
             m_focusCard = false;
+            m_focusPath.clear();
         }
         const ui::State state = ui::ItemState();
         const bool hovered = state.hovered, focused = ImGui::IsItemFocused();
@@ -2538,8 +2589,18 @@ namespace launcher_ui
         if (!m_selecting && ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceNoPreviewTooltip))
         {
             ImGui::SetDragDropPayload("SKYFIG", figure.path.c_str(), figure.path.size() + 1);
-            DrawDragged(figure);
+            DrawDragged(figure, art);
             ImGui::EndDragDropSource();
+        }
+        // Custom sort: a card dropped on this one goes just before it; the gaps count too, so a near miss is not "last".
+        if (m_filter.sort == collection::Sort::Custom && !m_selecting &&
+            ImGui::BeginDragDropTargetCustom(ImRect(ImVec2(at.x - ShelfGap / 2, at.y - ShelfGap / 2),
+                                                 ImVec2(at.x + width + ShelfGap / 2, at.y + height + ShelfGap / 2)),
+                ImGui::GetID("##before")))
+        {
+            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SKYFIG"))
+                MoveCard(static_cast<const char*>(payload->Data), figure.path);
+            ImGui::EndDragDropTarget();
         }
         // Under the pointer only, and not while the pad is moving the focus (the pointer rests on a card): the legend says what
         // the buttons do. Its text is made for that card only, not for every card on every frame.
@@ -2569,7 +2630,9 @@ namespace launcher_ui
         if (pressed)
         {
             m_selected = figure.path;
-            if (m_selecting)
+            if (!m_moving.empty())
+                MoveCard(std::exchange(m_moving, {}), figure.path);
+            else if (m_selecting)
                 Pick(PickKey(figure), ImGui::GetIO().KeyShift);
             else if (m_choosing < 0 && ImGui::GetIO().KeyCtrl) // Cmd on a Mac (ImGui swaps them)
                 StartSelecting(PickKey(figure));
@@ -2591,9 +2654,9 @@ namespace launcher_ui
         const bool selected = m_selected == figure.path && focused;
         ui::DrawFigureFrame(draw, at, end,
             { .raised = hovered,
-                .accent = seat >= 0 || picked,
+                .accent = seat >= 0 || picked || m_moving == figure.path,
                 .edged = selected || hovered,
-                .thick = seat >= 0 || selected || picked });
+                .thick = seat >= 0 || selected || picked || m_moving == figure.path });
         if (const collection::Card card = CardOf(figure); !DrawSwapper(draw, card, picture, art))
         {
             DrawIcon(draw, figure.toy, figure.Kind(), picture, art, false, figure.variant, HeldVillain(figure),
@@ -2604,9 +2667,15 @@ namespace launcher_ui
                             solid = ui::FigureCardFill(hovered);
                 draw->AddRectFilledMultiColor(top, foot, clear, clear, solid, solid);
             }
+            DrawBaseRing(draw, figure, ImVec2(picture.x + art / 2, picture.y + art / 2), art / 2);
             if (card.Swapper())
                 DrawBottom(draw, *card.second, ImVec2(picture.x + art * 0.62f, picture.y + art * 0.62f), art * 0.38f);
         }
+        // Move: the carried card's picture on the focused card, where A puts it.
+        if (focused && !m_moving.empty() && m_moving != figure.path)
+            if (const Figure* carried = m_model.Find(m_moving))
+                DrawIcon(draw, carried->toy, carried->Kind(), picture, art * 0.45f, false, carried->variant,
+                    HeldVillain(*carried), collection::CreationPicturePath(*carried));
 
         // The name (cut with "..." when it is long: the tooltip has it whole), then its level.
         const float room = width - 2 * ui::space::XS, textY = picture.y + art + ui::space::XS;
@@ -2733,6 +2802,10 @@ namespace launcher_ui
         if (!detail.empty())
             centred(ui::TextStyle::Caption, false, !dim && busy ? ui::color::Success : ui::color::Dim, detail,
                 textY + ui::type::Caption + ui::space::XXS);
+        // A swapper's gold is its top's, as its level.
+        if (const std::string gold = GoldLabel(figure); !gold.empty())
+            centred(
+                ui::TextStyle::Caption, false, ui::color::Dim, gold, textY + 2 * (ui::type::Caption + ui::space::XXS));
         return pressed;
     }
 
@@ -2806,6 +2879,8 @@ namespace launcher_ui
         if (OnlineSessionRunning() || m_app.m_online.launched)
         {
             m_toggleFavourite.clear();
+            m_moveCard.clear();
+            m_moving.clear();
             return;
         }
         if (!m_toggleFavourite.empty()) // a card's star clicked while the shelf was drawn
@@ -2814,6 +2889,26 @@ namespace launcher_ui
                 collection::SetFavourite(m_toggleFavourite, !figure->favourite);
             m_toggleFavourite.clear();
             Reload();
+        }
+        if (!m_moveCard.empty()) // a card dropped or placed while the shelf was drawn
+        {
+            const Figure* card = m_model.Find(m_moveCard);
+            const Figure* before = m_model.Find(m_moveBefore);
+            if (card == nullptr ||
+                !collection::MoveBefore(card->file, before != nullptr ? before->file : std::string(), m_model.gameId))
+                Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+            m_focusPath = std::exchange(m_moveCard, {});
+            Reload();
+        }
+        // Move (the sheet's More): the arrows carry the card, A puts it before the focused card (DrawCard), B cancels.
+        if (!m_moving.empty())
+        {
+            ui::PadAction(ui::PadButton::South, Tr("Put it here"));
+            ui::PadAction(ui::PadButton::East, Tr("Cancel"));
+            if (m_overlay == Overlay::None && !ImGui::IsAnyItemActive() &&
+                (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)))
+                m_focusPath = std::exchange(m_moving, {});
+            return;
         }
         // The pad's actions, declared every frame: their hints are the legend's (false under a dialog, a menu or a field).
         // X takes the focused seat's figure off (Delete), opens Add a figure for a focused empty seat, else starts select

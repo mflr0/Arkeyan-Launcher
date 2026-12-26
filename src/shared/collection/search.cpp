@@ -1,6 +1,7 @@
 #include "search.h"
 #include "../figures/figure_tag.h"
 #include <algorithm>
+#include <climits>
 #include <cstdlib>
 #include <cstring>
 #include <map>
@@ -320,7 +321,8 @@ namespace collection
 
     const char* SortId(Sort sort)
     {
-        static const char* const Ids[] = { "game", "recent", "element", "category", "name", "level", "favorites" };
+        static const char* const Ids[] = { "game", "recent", "element", "category", "name", "level", "favorites",
+            "custom" };
         static_assert(std::size(Ids) == size_t(Sort::Count));
         return sort < Sort::Count ? Ids[size_t(sort)] : Ids[size_t(DefaultSort)];
     }
@@ -335,8 +337,10 @@ namespace collection
 
     std::string SortLabel(Sort sort, bool french)
     {
-        static const char* const English[] = { "Game", "Recent", "Element", "Category", "Name", "Level", "Favorites" };
-        static const char* const France[] = { "Jeu", "Récents", "Élément", "Catégorie", "Nom", "Niveau", "Favoris" };
+        static const char* const English[] = { "Game", "Recent", "Element", "Category", "Name", "Level", "Favorites",
+            "Custom" };
+        static const char* const France[] = { "Jeu", "Récents", "Élément", "Catégorie", "Nom", "Niveau", "Favoris",
+            "Perso" };
         static_assert(std::size(English) == size_t(Sort::Count) && std::size(France) == size_t(Sort::Count));
         return sort < Sort::Count ? (french ? France : English)[size_t(sort)] : "";
     }
@@ -354,6 +358,14 @@ namespace collection
         std::vector<Section> sections = Group(list, GroupBy::Smart, OrderBy::Recent, game);
         if (sort == Sort::Recent)
             return sections;
+        if (sort == Sort::Custom) // the Recent order for the cards without a place: the sort is stable
+        {
+            auto place = [&](size_t i) { return list[i].order > 0 ? list[i].order : INT_MAX; };
+            for (Section& section : sections)
+                std::stable_sort(section.items.begin(), section.items.end(),
+                    [&](size_t a, size_t b) { return place(a) < place(b); });
+            return sections;
+        }
         // Group leaves an empty shelf out, and puts it first.
         if (sections.empty() || sections.front().kind != Section::Kind::Shelf)
             return sections;

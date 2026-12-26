@@ -73,6 +73,6 @@ jobs:
             await github.rest.issues.addLabels({ ...context.repo, issue_number: issue.number, labels: ['needs-info'] });
             await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body:
               "This report needs the game's log to be looked at. Right after the problem, open the launcher's Settings > " +
-              "Support > **Copy game log** and paste it into the issue (edit it and fill in the Game log field). For a " +
-              "portal, also paste Settings > Controls > Portal of Power > **Test**, then **Copy**. Names and folders are " +
+              "Help > **Copy game log** and paste it into the issue (edit it and fill in the Game log field). For a " +
+              "portal, also paste Settings > Portal > **Test the portal**, then **Copy**. Names and folders are " +
               "removed for you. Thanks!" });

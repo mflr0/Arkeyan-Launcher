@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -60,8 +61,14 @@ namespace achievements
     bool CacheIsCurrent(const std::filesystem::path& folder, std::string_view key);
     // Writes the cache from a default.xex. False when it holds no achievements or a file cannot be written.
     bool WriteCache(const std::filesystem::path& folder, std::string_view key, const std::vector<uint8_t>& xex);
+    // The same from the list in each language (its code), "en" first of all: the others only add their texts.
+    bool WriteCache(
+        const std::filesystem::path& folder, std::string_view key, const std::map<std::string, List>& languages);
     // The cached list in a language code (English where a text is missing); no pictures: see CachedImage. Empty when
     // there is no cache.
     List ReadCache(const std::filesystem::path& folder, std::string_view languageCode);
     std::filesystem::path CachedImage(const std::filesystem::path& folder, uint32_t imageId);
+
+    // Gives `list` the points and the pictures of `other`: the same achievements, by their numbers, on another console.
+    void AddRewards(List& list, const List& other);
 }

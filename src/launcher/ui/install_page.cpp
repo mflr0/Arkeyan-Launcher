@@ -127,7 +127,8 @@ namespace launcher_ui
 
     bool App::UpdateAvailable(const GameSlot& slot) const
     {
-        if (slot.disc != DiscState::Ready || slot.installed.runtime.empty() || slot.skipUpdate)
+        if (slot.disc != DiscState::Ready || slot.installed.runtime.empty() || slot.skipUpdate ||
+            FindEnabledGame(slot.game.id, m_config) == nullptr) // hidden: not in Update all
             return false;
         const GameUpdate* pending = PendingUpdate(slot);
         return pending != nullptr && GameNeedsRebuild(pending->version, slot.installed.gameVersion);
@@ -552,7 +553,7 @@ namespace launcher_ui
         }
         if (m_s->installer.Start(m_s->kit, m_s->discPath, GameInstallFolder(m_s->installSha),
                 HdTexturesOffered() && HdTexturesWanted(*m_s) && m_s->kit && m_s->kit->hdTextures,
-                GameDataFolder(m_s->game.id), !BuildsAllAtOnce() && BuildsRunning() > 0))
+                GameDataFolder(m_s->game.id), !BuildsAllAtOnce() && BuildsRunning() > 0, UpdateFolder()))
         {
             auto& section = m_config["install." + m_s->installSha];
             section["pid"] = std::to_string(m_s->installer.ProcessId());

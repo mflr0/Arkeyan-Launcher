@@ -405,7 +405,7 @@ namespace launcher_ui
                     Tf("plays as {}", reading.seen != nullptr ? reading.seen->name : f.toy->name) });
             std::string wheels;
             for (const collection::Game& g : collection::Catalogue::Get().Games())
-                if (!g.runtime.empty() && collection::OnWheel(g.id, f.file))
+                if (!g.runtime.empty() && Listed(g) && collection::OnWheel(g.id, f.file))
                     wheels += (wheels.empty() ? "" : ", ") + ShortGameName(g.id);
             if (!wheels.empty())
                 rows.push_back({ Tr("On the wheel"), wheels });
@@ -435,18 +435,20 @@ namespace launcher_ui
             }
         }
         std::string games;
-        int count = 0, shown = 0;
+        bool every = true;
         for (const collection::Game& game : collection::Catalogue::Get().Games())
         {
-            if (IsCtrGame(game.id) && !CtrGamesShown())
+            // An edition is named only for a figure its game's first edition refuses.
+            if (!game.editionOf.empty() && collection::Catalogue::Get().Accepts(game.editionOf, f.type))
                 continue;
-            shown++;
             if (f.toy != nullptr && collection::Catalogue::Get().Accepts(game.id, f.type))
-                games += (games.empty() ? "" : ", ") + ShortGameName(game.id), count++;
+                games += (games.empty() ? "" : ", ") + ShortGameName(game.id);
+            else
+                every = false;
         }
-        rows.push_back({ Tr("Plays in"), games.empty()    ? std::string(Tr("No game this launcher knows"))
-                                         : count == shown ? std::string(Tr("every game"))
-                                                          : games });
+        rows.push_back({ Tr("Plays in"), games.empty() ? std::string(Tr("No game this launcher knows"))
+                                         : every       ? std::string(Tr("every game"))
+                                                       : games });
         // The toy in words; its ids, for a bug report, in the tooltip.
         std::map<size_t, std::string> tips;
         rows.push_back({ Tr("Toy"), f.toy != nullptr ? CategoryLabel(f.toy->category) + " · " + KindLabel(f.Kind())
@@ -1015,7 +1017,8 @@ namespace launcher_ui
         // "On the wheel": the in-game quick swap wheel (hold Tab or View), per game that reads the figure.
         for (const collection::Game& g : collection::Catalogue::Get().Games())
         {
-            if (g.runtime.empty() || f.toy == nullptr || !collection::Catalogue::Get().Accepts(g.id, f.type) ||
+            if (g.runtime.empty() || !Listed(g) || f.toy == nullptr ||
+                !collection::Catalogue::Get().Accepts(g.id, f.type) ||
                 !(collection::HasProgress(f) || f.toy->category == collection::Category::CreationCrystal))
                 continue;
             const bool on = collection::OnWheel(g.id, f.file);
@@ -1027,6 +1030,15 @@ namespace launcher_ui
             }
         }
         ui::MenuSeparator();
+        // Its place in the Custom sort: picked up, the arrows carry it, A puts it down (HandleShortcuts).
+        if (ui::MenuItem(Tr("Move")))
+        {
+            ChangeSort(collection::Sort::Custom);
+            m_moving = m_focusPath = f.path;
+            m_overlay = Overlay::None;
+            ImGui::ClosePopupToLevel(0, true); // the sheet goes with its menu, as with its cross
+            Toast(Tr("Choose its new place"));
+        }
         if (ui::MenuItem(Tr("Duplicate")))
         {
             std::string error;
