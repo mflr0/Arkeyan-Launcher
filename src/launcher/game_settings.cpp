@@ -260,9 +260,9 @@ uint32_t CheatsOffered(std::string_view gameId)
     if (gameId == "ssa")
         return cheats::All;
     if (gameId == "swapforce")
-        return cheats::Gold | cheats::Invincible | cheats::Multiplier;
+        return cheats::Gold | cheats::Invincible | cheats::Revive | cheats::Multiplier;
     if (gameId == "superchargers" || gameId == "imaginators")
-        return cheats::Gold | cheats::Invincible | cheats::Gates | cheats::Multiplier;
+        return cheats::Gold | cheats::Invincible | cheats::Gates | cheats::Revive | cheats::Multiplier;
     if (gameId == "giants" || gameId == "trapteam")
         return cheats::Multiplier; // their gold, health and gates live in the disc's scripts, not hooked yet
     return 0;
