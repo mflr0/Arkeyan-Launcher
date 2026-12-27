@@ -337,6 +337,10 @@ namespace launcher_ui
         using online::Mismatch;
         using Action = OnlineHelp::Action;
         OnlineHelp help;
+        auto version = [](const online::Hello& hello) {
+            const GameInfo* game = FindGame(hello.gameId);
+            return game != nullptr ? VersionLabel(*game, hello.gameVersion) : hello.gameVersion;
+        };
         auto both = [&](const std::string& yours, const std::string& friends) {
             help.lines.push_back(Tf("You: {}", yours));
             help.lines.push_back(Tf("Your friend: {}", friends.empty() ? std::string("?") : friends));
@@ -364,7 +368,7 @@ namespace launcher_ui
                 break;
             case Mismatch::GameVersion:
                 help.title = Tr("Your game versions differ");
-                both(mine.gameVersion, theirs.gameVersion);
+                both(version(mine), version(theirs));
                 help.lines.push_back(
                     Tr("The one with the older version updates the game on its page, then you try again."));
                 help.action = Action::Update;

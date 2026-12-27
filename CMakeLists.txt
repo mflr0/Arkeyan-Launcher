@@ -154,7 +154,7 @@ add_library(imgui STATIC ${IMGUI_ROOT}/imgui.cpp ${IMGUI_ROOT}/imgui_draw.cpp ${
 target_include_directories(imgui PUBLIC ${IMGUI_ROOT} ${IMGUI_ROOT}/backends)
 target_link_libraries(imgui PUBLIC SDL3::SDL3-static)
 
-# zstd unpacks the groups of a Wii disc's RVZ image (src/shared/disc/rvz.cpp).
+# zstd unpacks the groups of a Wii disc's RVZ image (src/shared/disc/rvz.cpp) and a Wii U game's .wua (wua.cpp).
 set(ZSTD_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
 set(ZSTD_BUILD_SHARED OFF CACHE BOOL "" FORCE)
 set(ZSTD_BUILD_TESTS OFF CACHE BOOL "" FORCE)
@@ -164,6 +164,7 @@ add_subdirectory(lib/zstd/build/cmake EXCLUDE_FROM_ALL)
 add_library(ArkeyanLauncherCore STATIC
     src/launcher/launcher.cpp
     src/launcher/launcher_games.cpp
+    src/launcher/console_file.cpp
     src/launcher/online/lobby.cpp
     src/launcher/online/chacha20.cpp
     src/launcher/online/lobby_protocol.cpp
@@ -233,6 +234,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/shared/collection/search.cpp
     src/shared/collection/upgrades.cpp
     src/shared/art/alchemy_archive.cpp
+    src/shared/art/cafe_texture.cpp
     src/shared/art/disc_languages.cpp
     src/shared/art/etc1.cpp
     src/shared/art/game_art.cpp
@@ -246,6 +248,10 @@ add_library(ArkeyanLauncherCore STATIC
     src/shared/disc/rvz.cpp
     src/shared/disc/sha1.cpp
     src/shared/disc/wii_disc.cpp
+    src/shared/disc/wiiu_title.cpp
+    src/shared/disc/wua.cpp
+    src/shared/wiiu/surface/layout.cpp
+    src/shared/wiiu/surface/tiling.cpp
     src/shared/stb_impl.cpp
     src/shared/vfs.cpp
     src/shared/platform/platform_file.cpp

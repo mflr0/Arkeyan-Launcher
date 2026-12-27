@@ -189,6 +189,8 @@ namespace
         fs::create_symlink(tree.outside / "precious.txt", tree.root / "Collection" / "linked.sky", error);
         Put(tree.root / "SSA" / "copy-of-my-disc.RVZ", 5000);
         Put(tree.root / "SSA" / "copy-of-my-disc.iso", 5000); // a disc image in a game's folder: kept
+        Put(tree.root / "SSA" / "Wii U update" / "code" / "app.xml", 50); // a Wii U game's folder too, whole
+        Put(tree.root / "SSA" / "Wii U update" / "content" / "a.pak", 5000);
         Put(tree.root / "notes.txt", 12); // the player's, in the data folder: kept
 
         // The desktop shortcuts of each system, and a file of the player's with the same kind of name.
@@ -363,6 +365,8 @@ namespace
         UN_EXPECT(Has(tree.root / "Collection" / "notes-to-self.txt")); // not a figure: stays, and says so
         UN_EXPECT(Has(tree.root / "SSA" / "copy-of-my-disc.RVZ"));
         UN_EXPECT(Has(tree.root / "SSA" / "copy-of-my-disc.iso")); // a disc image stays, and so does its folder
+        UN_EXPECT(Has(tree.root / "SSA" / "Wii U update" / "code" / "app.xml") &&
+                  Has(tree.root / "SSA" / "Wii U update" / "content" / "a.pak"));
         UN_EXPECT(Has(tree.root / "notes.txt") && Has(tree.root)); // the player's file in the data folder
         UN_EXPECT(!Has(tree.root / "Giants" / "linked-folder")); // a link in a game's folder goes as a link...
         // ...one in the figure folder is left alone (Wine does not report its links as links: TestUnderWine).

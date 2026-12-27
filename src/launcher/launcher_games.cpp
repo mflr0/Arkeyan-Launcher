@@ -84,6 +84,12 @@ namespace
         "main.39758.com.activision.skylanders.cloudpatrol.obb",
         "915c6f1045c734bce1a5e159073017fad40071bd043a99a4b8e54e9459935a14" };
 
+    // SHA-256 of code/nova-cafe-fin.rpx (Europe): the base game's, then the update's (title version 97).
+    const WiiURelease SuperChargersWiiUReleases[] = {
+        { "1.0", "code/nova-cafe-fin.rpx", "8a3e09e72faa0829585d97a85e14ae3de18dd9a92a6610f68070e55a6dad7a69" },
+        { "97", "code/nova-cafe-fin.rpx", "7c6f6efc27feb997e96ef298f238204afe0b572193f94e4121f21d0f69eaead4" },
+    };
+
     // `runtime` is the executable the player kit builds for the game (its config/<id>/game.txt).
     const GameInfo Games[] = {
         { "ssa", GameName("ssa"), SpyrosAdventureReleases, "Skylanders Spyro's Adventure", "SSARecomp" },
@@ -91,6 +97,8 @@ namespace
         { "swapforce", GameName("swapforce"), SwapForceReleases, "Skylanders Swap Force", "SSFRecomp" },
         { "trapteam", GameName("trapteam"), TrapTeamReleases, "Skylanders Trap Team", "TTRecomp" },
         { "superchargers", GameName("superchargers"), SuperChargersReleases, "Skylanders SuperChargers" },
+        { "superchargers_wiiu", GameName("superchargers_wiiu"), {}, "Skylanders SuperChargers Wii U", nullptr,
+            GamePlatform::WiiU, "00050000101BFC00", nullptr, SuperChargersWiiUReleases, "superchargers" },
         { "racing", GameName("racing"), {}, "Skylanders SuperChargers Racing", nullptr, GamePlatform::Wii, "SKNP52" },
         { "imaginators", GameName("imaginators"), ImaginatorsReleases, "Skylanders Imaginators" },
         { "battlegrounds", GameName("battlegrounds"), {}, "Skylanders Battlegrounds", nullptr, GamePlatform::Android,
@@ -115,9 +123,51 @@ const GameInfo* FindGame(std::string_view id)
     return nullptr;
 }
 
+const char* ConsoleName(GamePlatform platform)
+{
+    switch (platform)
+    {
+    case GamePlatform::Xbox360: return "Xbox 360";
+    case GamePlatform::Wii: return "Wii";
+    case GamePlatform::WiiU: return "Wii U";
+    case GamePlatform::Android: return "Android";
+    case GamePlatform::PS3: return "PS3";
+    case GamePlatform::PS4: return "PS4";
+    case GamePlatform::N3DS: return "3DS";
+    }
+    return "";
+}
+
+std::string VersionLabel(const GameInfo& game, const std::string& version)
+{
+    const std::string console = game.platform == GamePlatform::Xbox360 ? "360"
+                                : game.platform == GamePlatform::WiiU  ? "WiiU"
+                                                                       : ConsoleName(game.platform);
+    return version.empty() ? version : console + "-" + version;
+}
+
+std::span<const GamePlatform> PlannedConsoles(std::string_view id)
+{
+    using enum GamePlatform;
+    static constexpr GamePlatform Early[] = { Wii, WiiU, PS3, N3DS }, Middle[] = { Wii, WiiU, PS3, PS4, N3DS },
+                                  SuperChargers[] = { PS3, PS4 }, Racing[] = { N3DS },
+                                  Imaginators[] = { WiiU, PS3, PS4 };
+    if (id == "ssa" || id == "giants")
+        return Early;
+    if (id == "swapforce" || id == "trapteam")
+        return Middle;
+    if (id == "superchargers")
+        return SuperChargers;
+    if (id == "racing")
+        return Racing;
+    if (id == "imaginators")
+        return Imaginators;
+    return {};
+}
+
 const char* SourceText(const GameInfo& game, const char* disc, const char* file)
 {
-    return Tr(game.platform == GamePlatform::Android ? file : disc);
+    return Tr(game.platform == GamePlatform::Android || game.platform == GamePlatform::WiiU ? file : disc);
 }
 
 namespace
@@ -138,17 +188,24 @@ namespace
 const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& config)
 {
     const GameInfo* game = FindGame(id);
+#if defined(__ANDROID__)
+    // The Android kit does not build the Wii U game: it is listed as coming later.
+    if (game != nullptr && game->platform == GamePlatform::WiiU)
+        return nullptr;
+#endif
     const auto launcher = config.find("launcher");
     if (game == nullptr || launcher == config.end() || !launcher->second.contains("hidden_games"))
         return game;
     const std::string& hidden = launcher->second.at("hidden_games");
-    if (!Listed(hidden, id))
+    if (!Listed(hidden, FirstEdition(*game)))
         return game;
     for (const GameInfo& other : g_games)
-        if (!Listed(hidden, other.id))
+        if (!Listed(hidden, FirstEdition(other)))
             return nullptr;
     return game; // every game hidden: none is
 }
+
+std::string_view FirstEdition(const GameInfo& game) { return game.editionOf != nullptr ? game.editionOf : game.id; }
 
 const GameInfo* DefaultGame(const LauncherConfig& config)
 {
@@ -156,15 +213,49 @@ const GameInfo* DefaultGame(const LauncherConfig& config)
         return ssa;
     for (const GameInfo& game : g_games)
         if (FindEnabledGame(game.id, config) != nullptr)
-            return &game;
+            return &ShownEdition(game, config);
     return FindGame("ssa");
 }
 
 std::string HiddenGamesWith(const LauncherConfig& config, std::string_view id, bool hidden)
 {
+    const GameInfo* asked = FindGame(id);
     std::string list;
     for (const GameInfo& game : g_games)
-        if (id == game.id ? hidden : FindEnabledGame(game.id, config) == nullptr)
+        if (game.editionOf == nullptr &&
+            (asked != nullptr && FirstEdition(*asked) == game.id ? hidden
+                                                                 : FindEnabledGame(game.id, config) == nullptr))
             list += (list.empty() ? "" : ",") + std::string(game.id);
     return list;
+}
+
+std::vector<const GameInfo*> Editions(const GameInfo& game, const LauncherConfig& config)
+{
+    std::vector<const GameInfo*> editions;
+    for (const GameInfo& each : g_games)
+        if (FirstEdition(each) == FirstEdition(game) && FindEnabledGame(each.id, config) != nullptr)
+            editions.push_back(&each);
+    return editions;
+}
+
+const GameInfo& ShownEdition(const GameInfo& game, const LauncherConfig& config)
+{
+    const std::vector<const GameInfo*> editions = Editions(game, config);
+    if (editions.size() < 2)
+        return editions.empty() ? game : *editions.front();
+    auto value = [&](const char* section, const char* key) -> std::string_view {
+        const auto keys = config.find(section);
+        if (keys == config.end())
+            return {};
+        const auto found = keys->second.find(key);
+        return found != keys->second.end() ? std::string_view(found->second) : std::string_view();
+    };
+    const std::string_view picked = value(editions.front()->id, "edition");
+    for (const GameInfo* each : editions)
+        if (picked == each->id)
+            return *each;
+    for (const GameInfo* each : editions)
+        if (!value(each->id, "iso").empty())
+            return *each;
+    return *editions.front();
 }

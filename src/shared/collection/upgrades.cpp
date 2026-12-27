@@ -303,8 +303,10 @@ namespace collection
     UpgradeTable Upgrades(const Toy& toy, const std::string& game, const std::string& language, int variant)
     {
         const bool vehicle = figures::IsVehicleType(toy.type);
-        // A vehicle's names are SuperChargers' (a vehicle has its garage only there).
+        // A vehicle's names are SuperChargers' (a vehicle has its garage only there), of either edition.
         std::shared_ptr<const Json> file = Load(UpgradeFile(vehicle ? std::string_view("superchargers") : game));
+        if (vehicle && file == nullptr)
+            file = Load(UpgradeFile("superchargers_wiiu"));
         const Json* entry = nullptr;
         if (file != nullptr)
             for (uint16_t type : { toy.type, BaseToy(toy.type) })

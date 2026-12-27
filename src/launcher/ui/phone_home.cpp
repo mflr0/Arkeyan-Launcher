@@ -19,7 +19,7 @@ namespace launcher_ui
             card.artDim = ArtDim;
         }
         card.fill = StyleOf(entry.id).fill; // until its disc is read
-        card.name = GameName(entry.id, GameNameForm::Short);
+        card.name = entry.name;
         card.state = line.text.c_str();
         card.status = StatusOf(line.state);
         card.stateIcon = IconOf(line.state);

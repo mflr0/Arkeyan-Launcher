@@ -412,6 +412,7 @@ namespace art
             // Imaginators' creation parts' names (game_text.cpp): the manifest's "parts" part as it is.
             collection::Json parts;
             collection::Json levels;
+            collection::Json awards;
             // The cards' corner icons, by key ("element_fire", "type_giant", "swap_climber"): one picture each.
             std::map<std::string, Source> icons;
             // [Alchemy] The hats' icons: materials, as the portraits' (Swap Force's collectibleicons.pak).
@@ -488,6 +489,7 @@ namespace art
                     m.upgrades = json["upgrades"];
                     m.parts = json["parts"];
                     m.levels = json["levels"];
+                    m.awards = json["awards"];
                     for (const auto& [key, icon] : json["icons"].Members())
                     {
                         Source source = ReadSource(icon);
@@ -1829,6 +1831,13 @@ namespace art
     {
         const Manifest* where = FindManifest(game);
         return where != nullptr ? ReadLevelNamesFrom(where->levels, disc) : collection::Json::Object();
+    }
+
+    std::map<uint32_t, std::map<std::string, std::string>> ReadAwardNames(std::string_view game, const Disc& disc)
+    {
+        const Manifest* where = FindManifest(game);
+        return where != nullptr ? ReadAwardNamesFrom(where->awards, disc)
+                                : std::map<uint32_t, std::map<std::string, std::string>>();
     }
 
     Extraction Extract(std::string_view game, const Disc& disc, const std::vector<uint8_t>& titleIconPng, int parts)

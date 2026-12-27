@@ -15,7 +15,7 @@
 **Play Skylanders natively on Windows PC, macOS, Linux, the Steam Deck and Android handhelds (arm64).** Arkeyan Launcher turns your own Xbox 360
 disc of *Spyro's Adventure*, *Giants*, *Swap Force*, *Trap Team*, *SuperChargers* or *Imaginators* into a real PC game, by
 static recompilation: no emulator, sharper than the console at up to 60 FPS, your figures on a virtual portal (or your
-real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii game *SuperChargers Racing* uses an RVZ disc image, and the phone games *Battlegrounds* and *Lost Islands* their Android package. Drop your disc image on
+real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii U edition of *SuperChargers* uses a `.wua` archive or its decrypted folder, the Wii game *SuperChargers Racing* an RVZ disc image, and the phone games *Battlegrounds* and *Lost Islands* their Android package. Drop your disc image on
 the window, click INSTALL, then PLAY. Formerly Skylauncher: it updates itself to this version.
 
 <p align="center"><a href="https://github.com/mflr0/Arkeyan-Launcher/releases/latest"><b>Download</b></a> ·
@@ -63,6 +63,7 @@ Coming later: online co-op, frame generation, custom texture packs and Cloud Pat
 | Swap Force | ✅ | ✅ | ✅ | ✅ (first level) | The tutorial, the first area of the story and the two-player arenas; 158 of 195 zones in an automatic tour |
 | Trap Team | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The tutorial, the first chapters and the Academy, a villain captured and kept in its trap; 53 of 56 levels in an automatic tour |
 | SuperChargers | ✅ | ✅ | ✅ (Steam Deck) | ⚠️ not tested yet | The opening and the Academy, a vehicle on the portal |
+| SuperChargers (Wii U) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
 | SuperChargers Racing (Wii) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming: the game is not finished yet |
 | Imaginators | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The opening and the hub |
 | Battlegrounds (phone game) | ⚠️ not tested yet | ✅ | ⚠️ not tested yet | coming later | The tutorial, with the mouse or a controller; no figures yet |
@@ -129,7 +130,14 @@ its gameplay and real-disc installation still need testing:
 
 ## Supported discs
 
-The six main games use Xbox 360 discs (`.iso`). SuperChargers Racing uses a Wii disc (`.rvz`). Battlegrounds and Lost
+Give the launcher any game's file on any page: it recognises the game and its console by itself. A game for a console that is
+not ready yet (PS3, PS4, 3DS, most Wii and Wii U games) is named, and **Edition** on each game's page lists what is planned.
+
+The six main games use Xbox 360 discs (`.iso`). SuperChargers also has its Wii U edition: **Edition** switches between them
+if you have both. The Wii U edition uses a `.wua`
+archive or the game's decrypted folder (the one that holds `code`, `content` and `meta`), and the update's if you have it: the
+game plays with or without it, and you can add or remove it later. A `.wua` that holds both the game and its update always plays
+with it. SuperChargers Racing uses a Wii disc (`.rvz`). Battlegrounds and Lost
 Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
 
 | Game | Regions | Languages |
@@ -139,6 +147,7 @@ Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
 | Swap Force | USA, Australia, Europe | English, French, Spanish, Italian |
 | Trap Team | Europe, USA | English, German, French, Dutch |
 | SuperChargers | Europe | English, German, French, Dutch |
+| SuperChargers (Wii U) | Europe, 1.0 and update 97 | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | SuperChargers Racing (Wii) | Europe (`SKNP52`) | Not checked yet |
 | Imaginators | Europe, USA | French, Dutch |
 | Battlegrounds | Version 1.3.3 | English, French, German, Spanish, Italian |
@@ -156,7 +165,7 @@ Another edition whose game code is the same as a supported one (only the disc's 
    - **Linux:** `ArkeyanLauncher-x86_64.AppImage`, after `chmod +x`.
    - **Android:** `ArkeyanLauncher-android-arm64.apk`. Allow installs from unknown sources when Android asks, then
      grant all files access at the first start. To check the download, see [Checking the Android APK](#checking-the-android-apk).
-2. Select the game, then drop your `.iso` (`.rvz` for Racing, `.xapk` for Battlegrounds and Lost Islands) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
+2. Select the game, then drop your `.iso` (or the `.wua` or the game's folder for SuperChargers on Wii U, `.rvz` for Racing, `.xapk` for Battlegrounds and Lost Islands) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
 3. Click **INSTALL**. The game is built from your disc, once: a few minutes (2 to 4 on an Apple Silicon Mac, more on a
    slower computer).
 4. Click **PLAY**.

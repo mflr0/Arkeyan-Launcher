@@ -316,6 +316,7 @@ Disc	Levy
 Disc checked	Levy tarkistettu
 Disc not found	Levyä ei löytynyt
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Kaksinkertaistaa pelin tekstuurit levyltäsi. Noin {} levytilaa, muutama minuutti.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Kaksinkertaistaa pelin tekstuurit sen kansiosta. Noin {} levytilaa, muutama minuutti.
 Down	Alas
 Downloading Arkeyan Launcher	Ladataan: Arkeyan Launcher
 Downloading the game tools	Ladataan pelityökaluja
@@ -1526,7 +1527,6 @@ Choose a Wii disc image (.rvz).	Valitse Wii-levykuva (.rvz).
 another game	toinen peli
 This disc edition isn't supported yet. Choose another edition.	Tätä versiota ei vielä tueta. Valitse toinen versio.
 Your own copy, as an .rvz	Oma kopiosi .rvz-muodossa
-Wii disc image (.rvz)	Wii-levykuva (.rvz)
 Xbox 360 disc image (.iso)	Xbox 360 -levykuva (.iso)
 Or drop your .rvz on this window. It stays on this device.	Tai pudota .rvz tähän ikkunaan. Se pysyy tällä laitteella.
 Search {} figure	Hae {} hahmosta
@@ -1680,7 +1680,6 @@ RecompLauncher makes the shortcuts.	RecompLauncher tekee pikakuvakkeet.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	Rakennus lataa kääntäjän kerran. Valitse "Download the compiler" ja tee asennus uudelleen.
 
 # A phone game, given as a file (.xapk)
-Android game (.xapk, .apk)	Android-peli (.xapk, .apk)
 Built from this file.	Rakennettu tästä tiedostosta.
 Can't read the file	Tiedostoa ei voi lukea
 Can't read the file. Check that it's on this device.	Tiedostoa ei voi lukea. Tarkista, että se on tällä laitteella.
@@ -1716,3 +1715,63 @@ This isn't the original version {} of {}: another version, or a modified one.	T�
 Mouse or controller	Hiiri tai ohjain
 Wrong file	Väärä tiedosto
 Your own copy, as an .xapk	Oma kopiosi .xapk-muodossa
+Version {}	Versio {}
+Version {} with update {}	Versio {} ja päivitys {}
+The update chosen is not this game's, or is for another region.	Valittu päivitys ei kuulu tähän peliin tai on eri alueelle.
+This version of the game isn't supported yet (version {}).	Tätä pelin versiota ei vielä tueta (versio {}).
+Update (optional)	Päivitys (valinnainen)
+None. The game plays without it.	Ei mitään. Peli toimii ilman sitä.
+Found beside the game: {}	Löytyi pelin vierestä: {}
+Use this update	Käytä tätä päivitystä
+Add the update...	Lisää päivitys...
+Change the update	Vaihda päivitys
+Remove the update	Poista päivitys
+Install the game	Asenna peli
+Choose your {} folder	Valitse pelin {} kansio
+Wii U archive (.wua)	Wii U -arkisto (.wua)
+Wii U decrypted folder	Purettu Wii U -kansio
+Choose your copy	Valitse kopiosi
+Choose the update	Valitse päivitys
+Included in the game's .wua.	Sisältyy pelin .wua-tiedostoon.
+Your own copy: WUA or decrypted folder	Oma kopiosi: WUA tai purettu kansio
+Your own copy: ISO, WUA or decrypted folder	Oma kopiosi: ISO, WUA tai purettu kansio
+Or drop your .wua or the game's folder on this window. It stays on this device.	Tai pudota .wua-tiedostosi tai pelin kansio tähän ikkunaan. Se pysyy tällä laitteella.
+Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Tai pudota .iso- tai .wua-tiedostosi tai Wii U -pelisi kansio tähän ikkunaan. Se pysyy tällä laitteella.
+The update isn't there. Choose it again, or remove the update.	Päivitystä ei löydy. Valitse se uudelleen tai poista päivitys.
+This is the update alone. Choose the base game first, then add the update.	Tämä on pelkkä päivitys. Valitse ensin peruspeli ja lisää sitten päivitys.
+The game or its update isn't there. Choose it again.	Peliä tai sen päivitystä ei löydy. Valitse se uudelleen.
+Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Valitse pelin .wua tai sen purettu kansio: se, jossa ovat code, content ja meta.
+Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Valitse päivityksen .wua tai sen purettu kansio: se, jossa ovat code, content ja meta.
+Edition	Versio
+Add the update (optional)	Lisää päivitys (valinnainen)
+Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Lisäämisen jälkeen peli on asennettava uudelleen. Ensimmäisellä kerralla päivitys aloittaa tallennustesi kopiosta; sen jälkeen sillä on omansa.
+Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Poistamisen jälkeen peli on asennettava uudelleen, ja se palaa ilman päivitystä tehtyihin tallennuksiin. Päivityksen kanssa tehdyt säilyvät ja palaavat, jos lisäät sen uudelleen.
+Update removed	Päivitys poistettu
+Update added	Päivitys lisätty
+Finish the level “{}”	Läpäise kenttä ”{}”
+Reach Portal Master rank {}	Saavuta portaalimestarin taso {}
+Earn {} gold emblems	Ansaitse {} kultaista tunnusta
+Finish the story on Nightmare difficulty	Läpäise tarina Painajainen-vaikeustasolla
+Earn every star of the land vehicles	Ansaitse kaikki maa-ajoneuvojen tähdet
+Defeat the Darkness	Voita Pimeys
+Defeat an enemy while supercharged	Voita vihollinen supercharged-tilassa
+Fit a mod to a vehicle	Asenna modi ajoneuvoon
+Fit {} different mods to one vehicle	Asenna {} eri modia samaan ajoneuvoon
+Collect {} vehicle mods	Kerää {} ajoneuvomodia
+Upgrade a vehicle completely	Päivitä ajoneuvo täysin
+Sound a vehicle's horn	Soita ajoneuvon torvea
+Finish a race	Aja kilpailu loppuun
+Win a race	Voita kilpailu
+Win a race on every difficulty	Voita kilpailu jokaisella vaikeustasolla
+Share a vehicle with another player	Jaa ajoneuvo toisen pelaajan kanssa
+Collect {} Skystones	Kerää {} Skystonea
+Win {} games of Skystones	Voita {} Skystones-peliä
+Show {} Legendary Treasures in the Academy at once	Pidä {} legendaarista aarretta yhtä aikaa esillä Akatemiassa
+Collect {} Legendary Treasures	Kerää {} legendaarista aarretta
+Open {} Live Wire locks	Avaa {} Live Wire -lukkoa
+Finish {} of Hugo's quests	Suorita {} Hugon tehtävää
+Finish {} of Tessa's quests	Suorita {} Tessan tehtävää
+Finish one of Buzz's driver quests	Suorita yksi Buzzin ajotehtävistä
+Recognised: {}	Tunnistettu: {}
+{} on {} isn't playable yet	{} ({}) ei ole vielä pelattavissa
+The launcher can't play this {} game	Launcher ei voi pelata tätä {}-peliä

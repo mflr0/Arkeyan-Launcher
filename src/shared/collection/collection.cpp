@@ -943,6 +943,7 @@ namespace collection
         const Game* info = catalogue.FindGame(game);
         if (info == nullptr)
             return false;
+        const Game* origin = info->editionOf.empty() ? info : catalogue.FindGame(info->editionOf);
         // A character is what one of the players' places takes: the seats say it per game (a sidekick sits on the
         // item's place in the game that brought them).
         auto playable = [&](Category category) {
@@ -955,7 +956,7 @@ namespace collection
         };
         return std::any_of(figures.begin(), figures.end(), [&](const Figure& figure) {
             return figure.toy != nullptr && playable(figure.toy->category) &&
-                   catalogue.Origin(*figure.toy, figure.variant) == info && !UntouchedStarter(figure);
+                   catalogue.Origin(*figure.toy, figure.variant) == origin && !UntouchedStarter(figure);
         });
     }
 

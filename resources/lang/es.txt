@@ -315,6 +315,7 @@ Disc	Disco
 Disc checked	Disco comprobado
 Disc not found	Disco no encontrado
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Duplica las texturas del juego desde tu disco. Unos {} de disco, unos minutos.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Duplica las texturas del juego desde su carpeta. Unos {} de disco, unos minutos.
 Down	Abajo
 Downloading Arkeyan Launcher	Descargando Arkeyan Launcher
 Downloading the game tools	Descargando las herramientas del juego
@@ -1525,7 +1526,6 @@ Choose a Wii disc image (.rvz).	Elija una imagen de disco de Wii (.rvz).
 another game	otro juego
 This disc edition isn't supported yet. Choose another edition.	Esta edición aún no es compatible. Elija otra edición.
 Your own copy, as an .rvz	Su propia copia en formato .rvz
-Wii disc image (.rvz)	Imagen de disco de Wii (.rvz)
 Xbox 360 disc image (.iso)	Imagen de disco de Xbox 360 (.iso)
 Or drop your .rvz on this window. It stays on this device.	O arrastre su .rvz a esta ventana. Se queda en este dispositivo.
 Search {} figure	Buscar en {} figura
@@ -1679,7 +1679,6 @@ RecompLauncher makes the shortcuts.	RecompLauncher crea los accesos directos.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	La compilación descarga un compilador una vez. Marca "Download the compiler" y vuelve a configurarlo.
 
 # A phone game, given as a file (.xapk)
-Android game (.xapk, .apk)	Juego de Android (.xapk, .apk)
 Built from this file.	Creado a partir de este archivo.
 Can't read the file	No se puede leer el archivo
 Can't read the file. Check that it's on this device.	No se puede leer el archivo. Comprueba que está en este dispositivo.
@@ -1715,3 +1714,63 @@ This isn't the original version {} of {}: another version, or a modified one.	Es
 Mouse or controller	Ratón o mando
 Wrong file	Archivo equivocado
 Your own copy, as an .xapk	Tu propia copia en formato .xapk
+Version {}	Versión {}
+Version {} with update {}	Versión {} con la actualización {}
+The update chosen is not this game's, or is for another region.	La actualización elegida no es de este juego o es de otra región.
+This version of the game isn't supported yet (version {}).	Esta versión del juego aún no es compatible (versión {}).
+Update (optional)	Actualización (opcional)
+None. The game plays without it.	Ninguna. El juego funciona sin ella.
+Found beside the game: {}	Encontrada junto al juego: {}
+Use this update	Usar esta actualización
+Add the update...	Añadir la actualización...
+Change the update	Cambiar la actualización
+Remove the update	Quitar la actualización
+Install the game	Instalar el juego
+Choose your {} folder	Elige tu carpeta de {}
+Wii U archive (.wua)	Archivo de Wii U (.wua)
+Wii U decrypted folder	Carpeta descifrada de Wii U
+Choose your copy	Elige tu copia
+Choose the update	Elige la actualización
+Included in the game's .wua.	Incluida en el .wua del juego.
+Your own copy: WUA or decrypted folder	Tu propia copia: WUA o carpeta descifrada
+Your own copy: ISO, WUA or decrypted folder	Tu propia copia: ISO, WUA o carpeta descifrada
+Or drop your .wua or the game's folder on this window. It stays on this device.	O arrastra tu .wua o la carpeta del juego a esta ventana. Se queda en este dispositivo.
+Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	O suelta tu .iso, tu .wua o la carpeta de tu juego de Wii U en esta ventana. Se queda en este dispositivo.
+The update isn't there. Choose it again, or remove the update.	La actualización no está. Elígela de nuevo o quítala.
+This is the update alone. Choose the base game first, then add the update.	Esto es solo la actualización. Elige primero el juego base y luego añade la actualización.
+The game or its update isn't there. Choose it again.	El juego o su actualización no está. Elígelo de nuevo.
+Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Elige el .wua del juego o su carpeta descifrada: la que contiene code, content y meta.
+Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Elige el .wua de la actualización o su carpeta descifrada: la que contiene code, content y meta.
+Edition	Edición
+Add the update (optional)	Añadir la actualización (opcional)
+Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Al añadirla hay que instalar el juego de nuevo. La primera vez, la actualización empieza con una copia de tus partidas; después guarda las suyas.
+Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Al quitarla hay que instalar el juego de nuevo, que vuelve a las partidas hechas sin la actualización. Las hechas con ella se conservan y vuelven si la añades otra vez.
+Update removed	Actualización quitada
+Update added	Actualización añadida
+Finish the level “{}”	Termina el nivel «{}»
+Reach Portal Master rank {}	Alcanza el rango {} de Maestro del Portal
+Earn {} gold emblems	Gana {} emblemas de oro
+Finish the story on Nightmare difficulty	Termina la historia en dificultad Pesadilla
+Earn every star of the land vehicles	Gana todas las estrellas de los vehículos de tierra
+Defeat the Darkness	Derrota a Tinieblas
+Defeat an enemy while supercharged	Derrota a un enemigo estando supercargado
+Fit a mod to a vehicle	Monta una modificación en un vehículo
+Fit {} different mods to one vehicle	Monta {} modificaciones distintas en un mismo vehículo
+Collect {} vehicle mods	Consigue {} modificaciones de vehículo
+Upgrade a vehicle completely	Mejora un vehículo al máximo
+Sound a vehicle's horn	Toca la bocina de un vehículo
+Finish a race	Termina una carrera
+Win a race	Gana una carrera
+Win a race on every difficulty	Gana una carrera en cada dificultad
+Share a vehicle with another player	Comparte un vehículo con otro jugador
+Collect {} Skystones	Consigue {} Skystones
+Win {} games of Skystones	Gana {} partidas de Skystones
+Show {} Legendary Treasures in the Academy at once	Expón {} Tesoros legendarios a la vez en la Academia
+Collect {} Legendary Treasures	Consigue {} Tesoros legendarios
+Open {} Live Wire locks	Abre {} cerraduras electrificadas
+Finish {} of Hugo's quests	Termina {} misiones de Hugo
+Finish {} of Tessa's quests	Termina {} misiones de Tessa
+Finish one of Buzz's driver quests	Termina una de las misiones de piloto de Buzz
+Recognised: {}	Reconocido: {}
+{} on {} isn't playable yet	{} de {} aún no se puede jugar
+The launcher can't play this {} game	El launcher no puede abrir este juego de {}

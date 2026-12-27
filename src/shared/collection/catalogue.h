@@ -134,6 +134,8 @@ namespace collection
     struct Game
     {
         std::string id, name;
+        // Another console's edition of this game: every field the entry does not give is that game's. JSON: "edition_of".
+        std::string editionOf;
         int year = 0;
         std::vector<uint16_t> accepts; // toy types the game reads, in the game's order
         std::vector<std::string> acceptsGames; // ...or every toy that first came with these games

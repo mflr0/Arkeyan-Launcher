@@ -68,7 +68,9 @@ namespace launcher_ui
         const ImVec2 head = ImGui::GetCursorScreenPos();
         const float headW = ImGui::GetContentRegionAvail().x;
         ui::SectionHeader(Tf("{} of {} unlocked", progress.unlocked, progress.rows.size()).c_str(), nullptr, false);
-        const std::string total = Tf("{} of {} G", progress.gamerscore, progress.totalGamerscore);
+        const bool points = progress.totalGamerscore > 0; // the Wii U edition alone has none
+        const std::string total =
+            points ? Tf("{} of {} G", progress.gamerscore, progress.totalGamerscore) : std::string();
         ui::PushText(ui::TextStyle::Caption);
         ui::DrawText(ImGui::GetWindowDrawList(),
             ImVec2(head.x + headW - ImGui::CalcTextSize(total.c_str()).x,
@@ -76,8 +78,8 @@ namespace launcher_ui
             ui::Col(ui::color::Dim), total.c_str());
         ui::PopText();
         ImGui::Dummy(ImVec2(0, ui::space::XXS));
-        ui::ProgressBar(
-            progress.totalGamerscore > 0 ? float(progress.gamerscore) / float(progress.totalGamerscore) : 0.0f);
+        ui::ProgressBar(points ? float(progress.gamerscore) / float(progress.totalGamerscore)
+                               : float(progress.unlocked) / float(progress.rows.size()));
 
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const float cardWidth = ImGui::GetContentRegionAvail().x;
@@ -106,8 +108,12 @@ namespace launcher_ui
                     ImVec2(at.x + Picture, pictureTop + Picture), icon->uv0, icon->uv1,
                     row.unlocked ? IM_COL32_WHITE : IM_COL32(90, 90, 98, 255), ui::radius::Control);
             else
+            {
                 draw->AddRectFilled(ImVec2(at.x, pictureTop), ImVec2(at.x + Picture, pictureTop + Picture),
                     ui::Col(ui::color::Inset), ui::radius::Control);
+                ui::DrawIcon(draw, ui::Icon::Trophy, ImVec2(at.x + Picture / 2, pictureTop + Picture / 2), Picture / 2,
+                    ui::Col(row.unlocked ? ui::color::AccentFill : ui::color::Dim));
+            }
             ui::PushText(ui::TextStyle::Body, true);
             ui::DrawText(draw, ImVec2(at.x + textX, top), ui::Col(row.unlocked ? ui::color::Ink : ui::color::Dim),
                 ui::Ellipsize(row.name.c_str(), textW).c_str());
@@ -119,7 +125,7 @@ namespace launcher_ui
             ui::PopText();
 
             // The score on the name's baseline, the day under it on the description's first line.
-            const std::string score = fmt::format("{} G", row.gamerscore);
+            const std::string score = points ? fmt::format("{} G", row.gamerscore) : std::string();
             const float right = at.x + cardWidth, baseline = top + ui::Baseline(ui::TextStyle::Body, true);
             ui::PushText(ui::TextStyle::Body, true);
             ui::DrawText(draw,
