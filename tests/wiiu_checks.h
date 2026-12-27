@@ -154,6 +154,8 @@ static void WiiUChecks(const std::filesystem::path& scratch)
     // SuperChargers is one entry: the edition picked, else the one the player gave, else the first.
     {
         const GameInfo& first = *FindGame("superchargers");
+        EXPECT(GameTitle(first) == "SuperChargers (Xbox 360)" && GameTitle(*known) == "SuperChargers (Wii U)");
+        EXPECT(GameTitle(*FindGame("racing")) == "SuperChargers Racing (Wii)");
         auto entry = [](const LauncherConfig& config) {
             std::string ids;
             for (const LauncherGameEntry& each : LauncherGameCatalog(config))

@@ -102,7 +102,7 @@ namespace launcher_ui
     void App::DrawGameSettings()
     {
         // A centred column, like the launcher's settings.
-        BeginSettingsPage("##gamesettingscolumn", Tr("Game settings"), ShortGameName(m_s->game.id).c_str(), true);
+        BeginSettingsPage("##gamesettingscolumn", Tr("Game settings"), GameTitle(m_s->game).c_str(), true);
 
         static const char* const Tabs[] = { N_("Picture"), N_("Controls"), N_("Sound and language"), N_("Manage"),
             N_("Extras"), N_("Online") };

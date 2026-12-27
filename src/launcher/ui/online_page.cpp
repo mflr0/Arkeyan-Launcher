@@ -1684,7 +1684,7 @@ namespace launcher_ui
         // CloseOnline resets it below while `status` is still read.
         const Status preview = room.preview ? *room.preview : Status{};
         const Status& status = room.preview ? preview : room.lobby.Get();
-        BeginSettingsPage("##onlinecolumn", Tr("Online room"), ShortGameName(m_s->game.id).c_str(), true, true);
+        BeginSettingsPage("##onlinecolumn", Tr("Online room"), GameTitle(m_s->game).c_str(), true, true);
         const bool idle = status.state == State::Idle || status.state == State::Ended;
         const bool connecting = status.state == State::Connecting || status.state == State::Greeting;
         if (!idle && !connecting && (status.host || status.haveSettings))

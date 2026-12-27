@@ -146,6 +146,11 @@ std::string VersionLabel(const GameInfo& game, const std::string& version)
     return version.empty() ? version : console + "-" + version;
 }
 
+std::string GameTitle(const GameInfo& game)
+{
+    return std::string(GameName(FirstEdition(game), GameNameForm::Short)) + " (" + ConsoleName(game.platform) + ")";
+}
+
 std::span<const GamePlatform> PlannedConsoles(std::string_view id)
 {
     using enum GamePlatform;

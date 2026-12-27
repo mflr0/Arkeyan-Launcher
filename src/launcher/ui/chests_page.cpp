@@ -39,7 +39,7 @@ namespace launcher_ui
         // One counter per kind, whatever set the counters last (a test, another game): the sliders index them by kind.
         if (m_chestCounts.size() != kinds.size())
             m_chestCounts.resize(kinds.size(), 0);
-        BeginSettingsPage("##chestscolumn", Tr("Imaginite chests"), ShortGameName(m_s->game.id).c_str(), true, true);
+        BeginSettingsPage("##chestscolumn", Tr("Imaginite chests"), GameTitle(m_s->game).c_str(), true, true);
         BeginCard("##chests", ImVec2(0, 0), ImGuiChildFlags_AutoResizeY);
         const bool open = chests.known && !chests.WaitingElsewhere();
         std::string subtitle;
