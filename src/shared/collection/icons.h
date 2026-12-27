@@ -126,6 +126,9 @@ namespace collection
     // inside that box, so it shows round like the other games' portraits; any other picture (a round portrait, a cut-out
     // figure) as it is.
     Image RoundTile(const Image& image);
+    // Whether the picture's own pixels cover most of its circle's edge (a disc or a square tile filling it), so a ring
+    // drawn behind it would not show; a cut-out figure's edge is mostly clear.
+    bool FillsEdge(const Image& image);
     // The two halves of a swapper joined, as the game's swap screen shows them: each half is drawn in place on one shared
     // square frame (the sizes differ between toys: both frames are brought to the larger one's size first), the top
     // composited over the bottom (straight alpha), the result cut to its visible box. No stacking, no rescaling of a half
