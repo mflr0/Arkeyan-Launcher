@@ -423,7 +423,9 @@ Phase B applies these on every screen it touches.
   its scrollbar's room on every tab and shows the bar only with something to scroll.
 - **Game names**: `GameName(id, GameNameForm::Full | Short)` (`game_names.h`) is the only source. The **full** name
   ("Skylanders: Giants") in titles, headers, Home's cards, messages, dialogs and file names; the **short** one ("Giants")
-  where room is tight: the sidebar's rows, chips, filters, a select's rows, the coming-later list, a logo's stand-in. All
+  where room is tight: the sidebar's rows, chips, filters, a select's rows, the coming-later list. A game's own pages,
+  and its logo's stand-in, open with the short name and its console, "Giants (Xbox 360)", "SuperChargers (Wii U)"
+  (`GameTitle`). All
   the cards of a row use the same form at the same size (`ui::FitSize` over the longest). No screen builds a name ("Skylanders:
   " + ...) or strips one.
 - **Casing**: sentence case in the source for every button, label, title and menu ("Show in folder", "Add a figure",

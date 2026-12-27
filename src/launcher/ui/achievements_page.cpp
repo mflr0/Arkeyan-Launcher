@@ -46,7 +46,7 @@ namespace launcher_ui
     {
         RefreshProgress();
         const GameProgress& progress = m_progress;
-        BeginSettingsPage("##achievementscolumn", Tr("Achievements"), ShortGameName(m_s->game.id).c_str(), true,
+        BeginSettingsPage("##achievementscolumn", Tr("Achievements"), GameTitle(m_s->game).c_str(), true,
             true); // the D-pad scrolls the list
         if (!ImGui::IsAnyItemActive())
         {

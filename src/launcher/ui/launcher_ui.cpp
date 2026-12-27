@@ -2766,7 +2766,7 @@ namespace launcher_ui
 
         // The next step: the game played last, an installed one or how to start, and its action.
         ui::HeroCardOptions hero;
-        std::string detail;
+        std::string title, detail;
         const ArtTexture* heroLogo = nullptr;
         if (next != nullptr)
         {
@@ -2799,7 +2799,8 @@ namespace launcher_ui
         else
         {
             hero.series = "Skylanders";
-            hero.name = GameName(next->game.id, GameNameForm::Short);
+            title = GameTitle(next->game);
+            hero.name = title.c_str();
             if (heroLogo != nullptr)
                 hero.logo = [&](ImVec2 at, ImVec2 box) { DrawLogo(draw, *heroLogo, at, box, 1, false); };
             if (played)
@@ -3043,10 +3044,11 @@ namespace launcher_ui
                                  : m_s->logo     ? &m_s->logo
                                                  : CachedArt(m_s->game.id, LauncherAssets::Role::Logo, 0);
         const float titleW = std::min(leftW, ui::hero::TitleWidth);
-        const char* shortName = GameName(m_s->game.id, GameNameForm::Short);
+        const std::string title = GameTitle(m_s->game);
         // A short page (a phone's) takes the title down to the room above the status, under the page's top.
-        const float titleH = std::min(logo != nullptr ? ui::hero::LogoHeight : ui::HeroHeadingHeight(titleW, shortName),
-            statusY - ui::space::M - position.y - ui::space::S);
+        const float titleH =
+            std::min(logo != nullptr ? ui::hero::LogoHeight : ui::HeroHeadingHeight(titleW, title.c_str()),
+                statusY - ui::space::M - position.y - ui::space::S);
         const ImVec2 titleAt(left, statusY - ui::space::M - titleH);
         if (m_testPhone)
             m_drawn["play-title"] = fmt::format("{},{}", titleAt.x, titleAt.y - position.y);
@@ -3100,14 +3102,14 @@ namespace launcher_ui
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const float left = at.x, statusY = at.y;
         const float titleW = titleSize.x, titleH = titleSize.y;
-        const char* shortName = GameName(m_s->game.id, GameNameForm::Short);
+        const std::string title = GameTitle(m_s->game);
         if (logo != nullptr)
         {
             const float logoW = std::min(leftW, titleH * logo->aspect);
             DrawHeroLogo(draw, *logo, titleAt, ImVec2(logoW, titleH));
         }
         else
-            ui::HeroHeading(draw, titleAt, ImVec2(titleW, titleH), "Skylanders", shortName);
+            ui::HeroHeading(draw, titleAt, ImVec2(titleW, titleH), "Skylanders", title.c_str());
 
         std::string status = play.running ? Tr("Playing now") : play.slot.text;
         if (play.running)

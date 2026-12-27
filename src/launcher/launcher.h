@@ -167,6 +167,8 @@ std::string_view FirstEdition(const GameInfo& game);
 const GameInfo& ShownEdition(const GameInfo& game, const LauncherConfig& config);
 // The game shown when the one asked for is not: Spyro's Adventure, else the first game not hidden.
 const GameInfo* DefaultGame(const LauncherConfig& config);
+// The name its own pages open with: the short one and the console, "SuperChargers (Xbox 360)".
+std::string GameTitle(const GameInfo& game);
 // The hidden_games list with `id` hidden or shown, the other games as they are.
 std::string HiddenGamesWith(const LauncherConfig& config, std::string_view id, bool hidden);
 LauncherConfig LoadLauncherConfig(const std::string& path);
