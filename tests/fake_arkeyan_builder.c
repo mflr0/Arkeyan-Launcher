@@ -9,7 +9,6 @@
  *   FAKE_ARKEYAN_BUILDER_HOLD=<seconds>  wait after the last step, before finishing (to look at a build at 100 %)
  * --hd-textures off|auto: as the real one, a last step "hdtextures" after the build, or alone (no --out) as the only step;
  *   FAKE_ARKEYAN_BUILDER_FAIL=hdtextures fails half way through it, and FAKE_ARKEYAN_BUILDER_HD_MARKER=<file> gets the mode it was asked for.
- * --edition-report <iso>: a fixed report (edition_report).
  * --capabilities --json: the real one's line; FAKE_ARKEYAN_BUILDER_CAPABILITIES=<line> prints that instead, "old" answers
  *   as a builder before 0.10.0 (usage, exit 2).
  * FAKE_ARKEYAN_BUILDER_ENV_MARKER=<file> gets the ARKEYAN_GAMES_DIR it was started with (an empty line when unset). */
@@ -46,7 +45,8 @@ static void step(const char* id, const char* title, int count)
         printf("@progress %d %d\n", i, count);
         if (i % 10 == 0)
             printf("@log %s: file %d of %d\n", id, i, count);
-        if (((fail != NULL && strcmp(fail, id) == 0) || (failStep != NULL && atoi(failStep) == g_step)) && i == count / 2)
+        if (((fail != NULL && strcmp(fail, id) == 0) || (failStep != NULL && atoi(failStep) == g_step)) &&
+            i == count / 2)
         {
             fflush(stdout);
             fprintf(stderr, "clang: error: something went wrong in item %d\n", i);
@@ -75,8 +75,8 @@ static int menu_music(const char* path)
     if (file == NULL)
         return 1;
     const unsigned frames = 800, bytes = frames * 4;
-    unsigned char head[44] = { 'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ', 16, 0, 0, 0, 1, 0, 2, 0,
-        0x40, 0x1F, 0, 0, 0, 0x7D, 0, 0, 4, 0, 16, 0, 'd', 'a', 't', 'a', 0, 0, 0, 0 };
+    unsigned char head[44] = { 'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ', 16, 0, 0, 0, 1,
+        0, 2, 0, 0x40, 0x1F, 0, 0, 0, 0x7D, 0, 0, 4, 0, 16, 0, 'd', 'a', 't', 'a', 0, 0, 0, 0 };
     unsigned total = 36 + bytes;
     memcpy(head + 4, &total, 4);
     memcpy(head + 40, &bytes, 4);
@@ -85,23 +85,6 @@ static int menu_music(const char* path)
         fputc(0, file);
     fclose(file);
     printf("@done %s\n", path);
-    return 0;
-}
-
-/* --edition-report <iso>: a report as the real one prints it (plain text, exit 0). FAKE_ARKEYAN_BUILDER_FAIL=edition: an
- * @error and exit 1, as for a disc it can't read. */
-static int edition_report(const char* iso)
-{
-    (void)iso;
-    const char* fail = getenv("FAKE_ARKEYAN_BUILDER_FAIL");
-    if (fail != NULL && strcmp(fail, "edition") == 0)
-    {
-        printf("@error not an Xbox 360 disc image, or the file is incomplete\n");
-        return 1;
-    }
-    printf("Edition report (Arkeyan-Builder fake)\nGame: Skylanders Spyro's Adventure (ssa)\nTitle ID: 415608AB\n"
-           "Media ID: 12345678\nVersion: 0.0.1.0\nSupported releases:\n- USA, Europe: different game code\n"
-           "Result: not supported yet: the game code differs from every supported release\n");
     return 0;
 }
 
@@ -159,7 +142,8 @@ int main(int argc, char** argv)
 #endif
         fclose(stdout);
         fclose(stderr);
-        for (int i = 0; i < 500; i++) SLEEP_MS(10);
+        for (int i = 0; i < 500; i++)
+            SLEEP_MS(10);
         return 1;
     }
     const char *iso = NULL, *out = NULL, *hd = NULL, *update = NULL;
@@ -175,8 +159,6 @@ int main(int argc, char** argv)
             hd = argv[++i];
         else if (strcmp(argv[i], "--menu-music") == 0)
             return menu_music(argv[i + 1]);
-        else if (strcmp(argv[i], "--edition-report") == 0)
-            return edition_report(argv[i + 1]);
     }
     if (getenv("FAKE_ARKEYAN_BUILDER_DELAY") != NULL)
         g_delay = (int)(atof(getenv("FAKE_ARKEYAN_BUILDER_DELAY")) * 1000);

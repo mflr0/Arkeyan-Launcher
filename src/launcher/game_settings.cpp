@@ -263,6 +263,8 @@ uint32_t CheatsOffered(std::string_view gameId)
         return cheats::Gold | cheats::Invincible | cheats::Revive | cheats::Multiplier;
     if (gameId == "superchargers" || gameId == "imaginators")
         return cheats::Gold | cheats::Invincible | cheats::Gates | cheats::Revive | cheats::Multiplier;
+    if (gameId == "superchargers_wiiu")
+        return cheats::Gold | cheats::Invincible | cheats::Gates;
     if (gameId == "giants" || gameId == "trapteam")
         return cheats::Multiplier; // their gold, health and gates live in the disc's scripts, not hooked yet
     return 0;

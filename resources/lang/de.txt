@@ -10,7 +10,6 @@ Android didn't install the update	Android hat das Update nicht installiert
 Android didn't install the update: {}	Android hat das Update nicht installiert: {}
 Android couldn't install the game: {}	Android konnte das Spiel nicht installieren: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nErlaube den Zugriff unter Systemeinstellungen > Datenschutz & Sicherheit > Dateien und Ordner.
-\n- {} (media ID {:08X}, version {})	\n- {} (Media-ID {:08X}, Version {})
  (replaces {})	 (ersetzt {})
  · {} already there	 · {} schon da
  · {} are toys you already have	 · {} sind Figuren, die du schon hast
@@ -387,15 +386,14 @@ Linux needs the portal's udev rule: see the README.	Linux braucht die udev-Regel
 Another program is using the portal: {}.	Ein anderes Programm nutzt das Portal: {}.
 This device has no portal interface.	Dieses Gerät hat keine Portal-Schnittstelle.
 Test result copied	Testergebnis kopiert
-Copy disc details	Disc-Details kopieren
-Disc details copied	Disc-Details kopiert
-Find my edition	Meine Edition finden
-Finding your edition…	Edition wird gesucht…
-Edition report copied	Editionsbericht kopiert
-Couldn't find the edition: {}	Edition nicht gefunden: {}
-These game tools can't find editions: update them	Diese Spielwerkzeuge finden keine Editionen: aktualisiere sie
+This {} disc doesn't work in the launcher yet.	Diese Disc von {} funktioniert noch nicht im Launcher.
+Not supported yet	Nicht unterstützt
+Languages of your disc: {}	Sprachen deiner Disc: {}
+Reading your disc… {}	Disc wird gelesen… {}
+You can ask for it on GitHub, with a file the launcher makes from your disc.	Du kannst sie auf GitHub anfragen, mit einer Datei, die der Launcher aus deiner Disc erstellt.
+Add {} to the GitHub form before you send it.	Füge {} zum GitHub-Formular hinzu, bevor du es abschickst.
+Ask for this version	Diese Version anfragen
 Comparing the game code with the supported releases	Spielcode wird mit den unterstützten Releases verglichen
-Couldn't download the game tools	Spielwerkzeuge konnten nicht geladen werden
 Frame rate limit	Bildratenlimit
 Frees {}. Saves and settings are kept.	Gibt {} frei. Spielstände und Einstellungen bleiben.
 Fullscreen	Vollbild
@@ -433,8 +431,6 @@ Drop an .iso here, or choose the folder with your discs.	Ziehe eine .iso hierher
 Choose your discs	Deine Discs wählen
 No game disc in that folder	Keine Spiel-Disc in diesem Ordner
 Discs found: {}	Discs gefunden: {}
-All games are installed	Alle Spiele sind installiert
-Games installed: {} of {}	Spiele installiert: {} von {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Spiele: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, Teile von Xenia. Das Figurenformat stammt aus Dolphin und RPCS3.
 Gentle	Sanft
 Giants	Giants
@@ -654,7 +650,7 @@ Opens the Toy Box when the game asks for a figure.	Öffnet die Toy Box, wenn das
 Keep a copy of real toys	Kopie echter Figuren behalten
 Play each toy later without it, and change its stats in the Toy Box.	Spiele jede Figur später ohne sie und ändere ihre Werte in der Toy Box.
 A copy of your real toy. Changes here go to the toy the next time it is placed.	Eine Kopie deiner echten Figur. Änderungen hier gehen auf die Figur, wenn du sie das nächste Mal aufstellst.
-Or drop your .iso on this window. It stays on this device.	Oder ziehe deine .iso auf dieses Fenster. Sie bleibt auf diesem Gerät.
+Or drop your .iso on this window.	Oder ziehe deine .iso auf dieses Fenster.
 Original resolution	Originalauflösung
 Other	Andere
 Other files in the figures folder stay.	Andere Dateien im Figurenordner bleiben.
@@ -904,7 +900,6 @@ This computer has no Desktop folder.	Dieser Computer hat keinen Desktop-Ordner.
 This copy holds your game. It is for your personal use only: do not share it.	Diese Kopie enthält dein Spiel. Sie ist nur für den persönlichen Gebrauch: Gib sie nicht weiter.
 This disc image is {}, not {}.	Dieses Disc-Abbild ist {}, nicht {}.
 This game has no folder.	Dieses Spiel hat keinen Ordner.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Das ist {}, aber diese Disc-Version wird noch nicht unterstützt (Media-ID {:08X}, Version {}).\n\nUnterstützt:{}
 This key is used by another action	Diese Taste wird von einer anderen Aktion benutzt
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Das sieht aus wie die {}-Disc von {}, ist aber beschädigt oder verändert. Kopiere die Disc erneut.
 This version of the game doesn't have the portal test yet. Update the game.	Diese Version des Spiels hat den Portaltest noch nicht. Aktualisiere das Spiel.
@@ -947,7 +942,6 @@ Uninstall	Deinstallieren
 Uninstall everything	Alles deinstallieren
 Uninstall everything...	Alles deinstallieren...
 Unknown	Unbekannt
-Unknown release	Unbekanntes Release
 Unknown toy {}	Unbekannte Figur {}
 Unknown toy {} (variant {:04X})	Unbekannte Figur {} (Variante {:04X})
 Unknown toys	Unbekannte Figuren
@@ -1525,7 +1519,7 @@ another game	ein anderes Spiel
 This disc edition isn't supported yet. Choose another edition.	Diese Ausgabe wird noch nicht unterstützt. Wählen Sie eine andere.
 Your own copy, as an .rvz	Ihre eigene Kopie als .rvz
 Xbox 360 disc image (.iso)	Xbox-360-Abbild (.iso)
-Or drop your .rvz on this window. It stays on this device.	Oder ziehen Sie Ihre .rvz in dieses Fenster. Sie bleibt auf diesem Gerät.
+Or drop your .rvz on this window.	Oder ziehen Sie Ihre .rvz in dieses Fenster.
 Search {} figure	{} Figur durchsuchen
 Search {} figures	{} Figuren durchsuchen
 Back to the common setting	Zurück zur gemeinsamen Einstellung
@@ -1610,8 +1604,7 @@ Floating: it appears where your thumb lands.	Schwebend: Er erscheint dort, wo de
 Floating	Schwebend
 Fixed	Fest
 Choose your .iso.	Wähle deine .iso.
-Choose your .iso. It stays on this device.	Wähle deine .iso. Sie bleibt auf diesem Gerät.
-Choose your .rvz. It stays on this device.	Wähle deine .rvz. Sie bleibt auf diesem Gerät.
+Choose your .rvz.	Wähle deine .rvz.
 No figures yet. Add one to start.	Noch keine Figuren. Füge eine hinzu, um zu beginnen.
 Select: tick	Auswählen: abhaken
 game menu	Spielmenü
@@ -1687,7 +1680,7 @@ Choose file	Datei wählen
 Choose the game's .xapk or .apk.	Wähle die .xapk oder .apk des Spiels.
 Choose the game's file first	Wähle zuerst die Datei des Spiels
 Choose the game's file first.	Wähle zuerst die Datei des Spiels.
-Choose your .xapk. It stays on this device.	Wähle deine .xapk. Sie bleibt auf diesem Gerät.
+Choose your .xapk.	Wähle deine .xapk.
 Choose your file	Wähle deine Datei
 Choose your {} file	Wähle deine Datei für {}
 Copy or download the file again, then choose it.	Kopiere die Datei neu oder lade sie neu herunter und wähle sie dann.
@@ -1698,7 +1691,7 @@ File not found	Datei nicht gefunden
 Game file	Spieldatei
 Needs your file	Braucht deine Datei
 Not a game file	Keine Spieldatei
-Or drop your .xapk on this window. It stays on this device.	Oder zieh deine .xapk in dieses Fenster. Sie bleibt auf diesem Gerät.
+Or drop your .xapk on this window.	Oder zieh deine .xapk in dieses Fenster.
 Reading the file	Datei wird gelesen
 The file isn't there. Choose it again.	Die Datei ist nicht mehr da. Wähle sie erneut.
 The file of {} is damaged	Die Datei von {} ist beschädigt
@@ -1714,10 +1707,10 @@ Wrong file	Falsche Datei
 Your own copy, as an .xapk	Deine eigene Kopie als .xapk
 Version {}	Version {}
 Version {} with update {}	Version {} mit Update {}
-The update chosen is not this game's, or is for another region.	Das gewählte Update gehört nicht zu diesem Spiel oder ist für eine andere Region.
+This update is for another game or another region.	Dieses Update ist für ein anderes Spiel oder eine andere Region.
 This version of the game isn't supported yet (version {}).	Diese Version des Spiels wird noch nicht unterstützt (Version {}).
 Update (optional)	Update (optional)
-None. The game plays without it.	Keins. Das Spiel läuft auch ohne.
+None (the game works without it)	Keins (das Spiel läuft auch ohne)
 Found beside the game: {}	Neben dem Spiel gefunden: {}
 Use this update	Dieses Update verwenden
 Add the update...	Update hinzufügen...
@@ -1732,17 +1725,17 @@ Choose the update	Wähle das Update
 Included in the game's .wua.	In der .wua des Spiels enthalten.
 Your own copy: WUA or decrypted folder	Deine eigene Kopie: WUA oder entschlüsselter Ordner
 Your own copy: ISO, WUA or decrypted folder	Deine eigene Kopie: ISO, WUA oder entschlüsselter Ordner
-Or drop your .wua or the game's folder on this window. It stays on this device.	Oder zieh deine .wua oder den Ordner des Spiels in dieses Fenster. Alles bleibt auf diesem Gerät.
-Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Oder ziehe deine .iso, deine .wua oder den Ordner deines Wii U-Spiels auf dieses Fenster. Alles bleibt auf diesem Gerät.
+Or drop your .wua or the game's folder on this window.	Oder zieh deine .wua oder den Ordner des Spiels in dieses Fenster.
+Or drop your .iso, your .wua or your Wii U game's folder on this window.	Oder ziehe deine .iso, deine .wua oder den Ordner deines Wii U-Spiels auf dieses Fenster.
 The update isn't there. Choose it again, or remove the update.	Das Update ist nicht da. Wähle es erneut oder entferne das Update.
-This is the update alone. Choose the base game first, then add the update.	Das ist nur das Update. Wähle zuerst das Basisspiel und füge dann das Update hinzu.
+This is only the update. Choose the game first.	Das ist nur das Update. Wähle zuerst das Spiel.
 The game or its update isn't there. Choose it again.	Das Spiel oder sein Update ist nicht da. Wähle es erneut.
-Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Wähle die .wua des Spiels oder seinen entschlüsselten Ordner: den mit code, content und meta.
-Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Wähle die .wua des Updates oder seinen entschlüsselten Ordner: den mit code, content und meta.
+Choose the game's .wua or its decrypted folder, with code, content and meta inside.	Wähle die .wua des Spiels oder seinen entschlüsselten Ordner mit code, content und meta.
+Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Wähle die .wua des Updates oder seinen entschlüsselten Ordner mit code, content und meta.
 Edition	Edition
 Add the update (optional)	Update hinzufügen (optional)
-Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Nach dem Hinzufügen muss das Spiel neu installiert werden. Beim ersten Mal beginnt das Update mit einer Kopie deiner Spielstände, danach behält es seine eigenen.
-Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Nach dem Entfernen muss das Spiel neu installiert werden und nutzt dann wieder die Spielstände ohne Update. Die mit Update bleiben erhalten und kommen zurück, wenn du es wieder hinzufügst.
+You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Das Spiel muss danach neu installiert werden. Das Update beginnt mit einer Kopie deiner Spielstände und hat dann eigene.
+You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Das Spiel muss danach neu installiert werden. Es nutzt dann wieder die Spielstände ohne Update, und die anderen kommen zurück, wenn du es wieder hinzufügst.
 Update removed	Update entfernt
 Update added	Update hinzugefügt
 Finish the level “{}”	Schließe das Level „{}“ ab

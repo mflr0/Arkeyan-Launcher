@@ -63,9 +63,9 @@ inline void HdTexturesChecks(const std::filesystem::path& scratch)
         TestSetEnv("FAKE_ARKEYAN_BUILDER_CAPABILITIES", answer);
         const auto told = InstallKitIn(asked);
         if (std::string_view(answer) == "old")
-            EXPECT(told && told->hdTextures && told->editionReport && told->gamesFolder);
+            EXPECT(told && told->hdTextures && told->gamesFolder);
         else
-            EXPECT(told && told->hdTextures && !told->editionReport && !told->gamesFolder);
+            EXPECT(told && told->hdTextures && !told->gamesFolder);
     }
     TestUnsetEnv("FAKE_ARKEYAN_BUILDER_CAPABILITIES");
 

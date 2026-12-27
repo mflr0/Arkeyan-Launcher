@@ -13,7 +13,6 @@ Android didn't install the update	Android installerte ikke oppdateringen
 Android didn't install the update: {}	Android installerte ikke oppdateringen: {}
 Android couldn't install the game: {}	Android kunne ikke installere spillet: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nGi tilgang i Systeminnstillinger > Personvern og sikkerhet > Filer og mapper.
-\n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, versjon {})
  (replaces {})	 (erstatter {})
  · {} already there	 · {} finnes allerede
  · {} are toys you already have	 · {} er figurer du allerede har
@@ -390,15 +389,14 @@ Linux needs the portal's udev rule: see the README.	Linux trenger portalens udev
 Another program is using the portal: {}.	Et annet program bruker portalen: {}.
 This device has no portal interface.	Denne enheten har ikke noe portalgrensesnitt.
 Test result copied	Testresultat kopiert
-Copy disc details	Kopier platedetaljer
-Disc details copied	Platedetaljer kopiert
-Find my edition	Finn utgaven min
-Finding your edition…	Leter etter utgaven din…
-Edition report copied	Utgaverapport kopiert
-Couldn't find the edition: {}	Fant ikke utgaven: {}
-These game tools can't find editions: update them	Disse spillverktøyene finner ikke utgaver: oppdater dem
+This {} disc doesn't work in the launcher yet.	Denne platen med {} virker ikke i launcheren ennå.
+Not supported yet	Støttes ikke ennå
+Languages of your disc: {}	Språk på platen din: {}
+Reading your disc… {}	Leser platen din… {}
+You can ask for it on GitHub, with a file the launcher makes from your disc.	Du kan be om den på GitHub med en fil som launcheren lager fra platen.
+Add {} to the GitHub form before you send it.	Legg til {} i GitHub-skjemaet før du sender det.
+Ask for this version	Be om denne versjonen
 Comparing the game code with the supported releases	Sammenligner spillkoden med støttede utgivelser
-Couldn't download the game tools	Kunne ikke laste ned spillverktøyene
 Frame rate limit	Bildefrekvensgrense
 Frees {}. Saves and settings are kept.	Frigjør {}. Lagringer og innstillinger beholdes.
 Fullscreen	Fullskjerm
@@ -436,8 +434,6 @@ Drop an .iso here, or choose the folder with your discs.	Slipp en .iso her, elle
 Choose your discs	Velg platene dine
 No game disc in that folder	Ingen spillplate i den mappen
 Discs found: {}	Plater funnet: {}
-All games are installed	Alle spill er installert
-Games installed: {} of {}	Spill installert: {} av {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Spill: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, deler av Xenia. Figurformatet er lært fra Dolphin og RPCS3.
 Gentle	Mild
 Giants	Giants
@@ -657,7 +653,7 @@ Opens the Toy Box when the game asks for a figure.	Åpner Toy Box når spillet b
 Keep a copy of real toys	Behold en kopi av ekte figurer
 Play each toy later without it, and change its stats in the Toy Box.	Spill senere med hver figur uten den, og endre statistikken i Toy Box.
 A copy of your real toy. Changes here go to the toy the next time it is placed.	En kopi av den ekte figuren din. Endringer her går til figuren neste gang den settes på.
-Or drop your .iso on this window. It stays on this device.	Eller slipp .iso-filen din på dette vinduet. Den blir på denne enheten.
+Or drop your .iso on this window.	Eller slipp .iso-filen din på dette vinduet.
 Original resolution	Opprinnelig oppløsning
 Other	Annet
 Other files in the figures folder stay.	Andre filer i figurmappen blir liggende.
@@ -907,7 +903,6 @@ This computer has no Desktop folder.	Denne datamaskinen har ingen skrivebordsmap
 This copy holds your game. It is for your personal use only: do not share it.	Denne kopien inneholder spillet ditt. Den er kun til personlig bruk: ikke del den.
 This disc image is {}, not {}.	Dette diskbildet er {}, ikke {}.
 This game has no folder.	Dette spillet har ingen mappe.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Dette er {}, men denne platens versjon støttes ikke ennå (media-ID {:08X}, versjon {}).\n\nStøttet:{}
 This key is used by another action	Denne tasten brukes av en annen handling
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Dette ser ut som {}-platen til {}, men den er skadet eller endret. Kopier platen på nytt.
 This version of the game doesn't have the portal test yet. Update the game.	Denne versjonen av spillet har ikke portaltesten ennå. Oppdater spillet.
@@ -950,7 +945,6 @@ Uninstall	Avinstaller
 Uninstall everything	Avinstaller alt
 Uninstall everything...	Avinstaller alt...
 Unknown	Ukjent
-Unknown release	Ukjent utgivelse
 Unknown toy {}	Ukjent figur {}
 Unknown toy {} (variant {:04X})	Ukjent figur {} (variant {:04X})
 Unknown toys	Ukjente figurer
@@ -1528,7 +1522,7 @@ another game	et annet spill
 This disc edition isn't supported yet. Choose another edition.	Denne utgaven støttes ikke ennå. Velg en annen utgave.
 Your own copy, as an .rvz	Din egen kopi som .rvz
 Xbox 360 disc image (.iso)	Xbox 360-platebilde (.iso)
-Or drop your .rvz on this window. It stays on this device.	Eller dra .rvz-filen til dette vinduet. Den blir på denne enheten.
+Or drop your .rvz on this window.	Eller dra .rvz-filen til dette vinduet.
 Search {} figure	Søk i {} figur
 Search {} figures	Søk i {} figurer
 Back to the common setting	Tilbake til den felles innstillingen
@@ -1613,8 +1607,7 @@ Floating: it appears where your thumb lands.	Flytende: vises der tommelen treffe
 Floating	Flytende
 Fixed	Fast
 Choose your .iso.	Velg .iso-filen din.
-Choose your .iso. It stays on this device.	Velg .iso-filen din. Den blir på denne enheten.
-Choose your .rvz. It stays on this device.	Velg .rvz-filen din. Den blir på denne enheten.
+Choose your .rvz.	Velg .rvz-filen din.
 No figures yet. Add one to start.	Ingen figurer ennå. Legg til en for å starte.
 Select: tick	Velg: huk av
 game menu	spillmeny
@@ -1690,7 +1683,7 @@ Choose file	Velg fil
 Choose the game's .xapk or .apk.	Velg spillets .xapk eller .apk.
 Choose the game's file first	Velg spillets fil først
 Choose the game's file first.	Velg spillets fil først.
-Choose your .xapk. It stays on this device.	Velg .xapk-filen din. Den blir på denne enheten.
+Choose your .xapk.	Velg .xapk-filen din.
 Choose your file	Velg filen din
 Choose your {} file	Velg filen din for {}
 Copy or download the file again, then choose it.	Kopier eller last ned filen på nytt, og velg den så.
@@ -1701,7 +1694,7 @@ File not found	Fant ikke filen
 Game file	Spillfil
 Needs your file	Krever filen din
 Not a game file	Ikke en spillfil
-Or drop your .xapk on this window. It stays on this device.	Eller slipp .xapk-filen din på dette vinduet. Den blir på denne enheten.
+Or drop your .xapk on this window.	Eller slipp .xapk-filen din på dette vinduet.
 Reading the file	Leser filen
 The file isn't there. Choose it again.	Filen er ikke der lenger. Velg den på nytt.
 The file of {} is damaged	Filen til {} er skadet
@@ -1717,10 +1710,10 @@ Wrong file	Feil fil
 Your own copy, as an .xapk	Din egen kopi som .xapk
 Version {}	Versjon {}
 Version {} with update {}	Versjon {} med oppdatering {}
-The update chosen is not this game's, or is for another region.	Den valgte oppdateringen hører ikke til dette spillet, eller er for en annen region.
+This update is for another game or another region.	Denne oppdateringen er for et annet spill eller en annen region.
 This version of the game isn't supported yet (version {}).	Denne versjonen av spillet støttes ikke ennå (versjon {}).
 Update (optional)	Oppdatering (valgfri)
-None. The game plays without it.	Ingen. Spillet fungerer uten den.
+None (the game works without it)	Ingen (spillet fungerer uten den)
 Found beside the game: {}	Funnet ved siden av spillet: {}
 Use this update	Bruk denne oppdateringen
 Add the update...	Legg til oppdateringen...
@@ -1735,17 +1728,17 @@ Choose the update	Velg oppdateringen
 Included in the game's .wua.	Følger med i spillets .wua.
 Your own copy: WUA or decrypted folder	Din egen kopi: WUA eller dekryptert mappe
 Your own copy: ISO, WUA or decrypted folder	Din egen kopi: ISO, WUA eller dekryptert mappe
-Or drop your .wua or the game's folder on this window. It stays on this device.	Eller slipp .wua-filen eller mappen til spillet i dette vinduet. Den blir på denne enheten.
-Or drop your .iso, your .wua or your Wii U game's folder on this window. It stays on this device.	Eller slipp .iso-filen, .wua-filen eller mappen til Wii U-spillet ditt på dette vinduet. Den blir på denne enheten.
+Or drop your .wua or the game's folder on this window.	Eller slipp .wua-filen eller mappen til spillet i dette vinduet.
+Or drop your .iso, your .wua or your Wii U game's folder on this window.	Eller slipp .iso-filen, .wua-filen eller mappen til Wii U-spillet ditt på dette vinduet.
 The update isn't there. Choose it again, or remove the update.	Oppdateringen er ikke der. Velg den på nytt, eller fjern oppdateringen.
-This is the update alone. Choose the base game first, then add the update.	Dette er bare oppdateringen. Velg først grunnspillet, og legg så til oppdateringen.
+This is only the update. Choose the game first.	Dette er bare oppdateringen. Velg spillet først.
 The game or its update isn't there. Choose it again.	Spillet eller oppdateringen er ikke der. Velg det på nytt.
-Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.	Velg spillets .wua eller den dekrypterte mappen: den som inneholder code, content og meta.
-Choose the update's .wua, or its decrypted folder: the one that holds code, content and meta.	Velg oppdateringens .wua eller den dekrypterte mappen: den som inneholder code, content og meta.
+Choose the game's .wua or its decrypted folder, with code, content and meta inside.	Velg spillets .wua eller den dekrypterte mappen med code, content og meta.
+Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Velg oppdateringens .wua eller den dekrypterte mappen med code, content og meta.
 Edition	Utgave
 Add the update (optional)	Legg til oppdateringen (valgfritt)
-Adding it asks to install the game again. The first time, the update starts from a copy of your saves; then it keeps its own.	Når du legger den til, må spillet installeres på nytt. Første gang starter oppdateringen med en kopi av lagringene dine; deretter har den sine egne.
-Removing it asks to install the game again, which then goes back to the saves made without the update. Those made with it are kept, and come back if you add it again.	Når du fjerner den, må spillet installeres på nytt og går tilbake til lagringene uten oppdateringen. De med oppdateringen beholdes og kommer tilbake hvis du legger den til igjen.
+You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Spillet må installeres på nytt. Oppdateringen starter med en kopi av lagringene dine og har deretter sine egne.
+You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Spillet må installeres på nytt. Det går tilbake til lagringene uten oppdateringen, og de andre kommer tilbake hvis du legger den til igjen.
 Update removed	Oppdateringen er fjernet
 Update added	Oppdateringen er lagt til
 Finish the level “{}”	Fullfør banen «{}»

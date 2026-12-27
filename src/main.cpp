@@ -2,6 +2,7 @@
 #include "shared/collection/datadir.h"
 #include "launcher/android_app.h"
 #include "launcher/disc_check.h"
+#include "launcher/edition_file.h"
 #include "launcher/game_install.h"
 #include "launcher/game_run.h"
 #include "launcher/game_settings.h"
@@ -47,6 +48,12 @@ int main(int argc, char** argv)
         }
         printf("%s  %llu files, %llu bytes\n", digest.sha256.c_str(), (unsigned long long)digest.files,
             (unsigned long long)digest.bytes);
+        return 0;
+    }
+    if (!arguments.editionFile.empty())
+    {
+        const std::string text = MakeEditionFile(arguments.editionFile, {}).text;
+        fwrite(text.data(), 1, text.size(), stdout);
         return 0;
     }
     if (arguments.prepare)

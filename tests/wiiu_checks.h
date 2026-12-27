@@ -54,7 +54,7 @@ static void WiiUChecks(const std::filesystem::path& scratch)
     EXPECT(updated.updateBeside.empty() && WiiUVersionText(game, updated).find("97") != std::string::npos);
     // The update alone, a wrong one, one that is gone, another region, no game.
     const GameSourceCheck updateAlone = CheckGameSource(text(update), game);
-    EXPECT(updateAlone.status == NotXboxDisc && updateAlone.message.find("base game") != std::string::npos);
+    EXPECT(updateAlone.status == NotXboxDisc && updateAlone.message.find("only the update") != std::string::npos);
     for (const fs::path& wrong : { other, base })
         EXPECT(CheckGameSource(text(base), game, {}, text(wrong)).status == WrongVersion);
     EXPECT(CheckGameSource(text(base), game, {}, text(root / "gone")).status == NotFound);

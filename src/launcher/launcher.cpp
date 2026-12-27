@@ -1,6 +1,7 @@
 #include "launcher/android_package.h"
 #include "launcher/launcher.h"
 #include "launcher/atomic_file.h"
+#include "launcher/edition_file.h"
 #include "launcher/env.h"
 #include "launcher/i18n.h"
 #include "launcher/sha256.h"
@@ -263,14 +264,14 @@ namespace
         case disc::WiiUProblem::None: break;
         case disc::WiiUProblem::Damaged: return { Damaged, Tr("This file is incomplete. Copy or download it again.") };
         case disc::WiiUProblem::UpdateAlone:
-            return { NotXboxDisc, Tr("This is the update alone. Choose the base game first, then add the update.") };
+            return { NotXboxDisc, Tr("This is only the update. Choose the game first.") };
         case disc::WiiUProblem::NotAnUpdate:
         case disc::WiiUProblem::OtherUpdate:
-            return { WrongVersion, Tr("The update chosen is not this game's, or is for another region.") };
+            return { WrongVersion, Tr("This update is for another game or another region.") };
         case disc::WiiUProblem::NotAFolder:
         case disc::WiiUProblem::NotAGame:
             return { NotXboxDisc,
-                Tr("Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.") };
+                Tr("Choose the game's .wua or its decrypted folder, with code, content and meta inside.") };
         }
         if (fmt::format("{:016X}", title.TitleId()) != game.discId)
         {
@@ -391,7 +392,7 @@ GameSourceCheck CheckGameSource(
     DiscFileSystem disc;
     if (!disc.Open(path.c_str()))
         return { NotXboxDisc,
-            wiiu    ? Tr("Choose the game's .wua, or its decrypted folder: the one that holds code, content and meta.")
+            wiiu    ? Tr("Choose the game's .wua or its decrypted folder, with code, content and meta inside.")
             : phone ? Tr("Choose the game's .xapk or .apk.")
             : game.platform == GamePlatform::Wii ? Tr("Choose a Wii disc image (.rvz).")
                                                  : Tr("Not an Xbox 360 disc image, or the file is incomplete.") };
@@ -489,16 +490,10 @@ GameSourceCheck CheckGameSource(
         }
     }
 
-    std::string supported;
-    for (const GameRelease& release : game.releases)
-        supported +=
-            Tf("\n- {} (media ID {:08X}, version {})", release.label, release.mediaId, FormatVersion(release.version));
-    GameSourceCheck check{ WrongVersion,
-        Tf("This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}",
-            game.name, execution->mediaId, FormatVersion(execution->version), supported) };
+    GameSourceCheck check{ WrongVersion, Tf("This {} disc doesn't work in the launcher yet.", game.name) };
     // For a "New disc edition" issue: ids, sizes and the executable's hash. No path, no name, no game bytes.
     const std::optional<uint32_t> region = ReadRegion(xex);
-    const art::DiscLanguages found = languages();
+    const art::DiscLanguages& found = check.languages = languages();
     auto join = [](const std::vector<std::string>& codes) {
         std::string text;
         for (const std::string& code : codes)
@@ -508,8 +503,8 @@ GameSourceCheck CheckGameSource(
     std::error_code sizeError;
     const uintmax_t discSize = copy ? 0 : std::filesystem::file_size(datadir::FromText(path), sizeError);
     check.discDetails = fmt::format("Arkeyan Launcher {}: a disc edition it doesn't know\n", LauncherVersion());
-    check.discDetails += fmt::format("Game: {}\nTitle ID: {:08X}\nMedia ID: {:08X}\nVersion: {}\n", game.name,
-        execution->titleId, execution->mediaId, FormatVersion(execution->version));
+    check.discDetails += fmt::format("Game: {} ({})\nTitle ID: {:08X}\nMedia ID: {:08X}\nVersion: {}\n", game.name,
+        game.id, execution->titleId, execution->mediaId, FormatVersion(execution->version));
     check.discDetails += fmt::format("Region: {}\n", region ? RegionText(*region) : "not known");
     check.discDetails += fmt::format(
         "Languages: {}\n", found.text.empty() && found.voice.empty()
@@ -526,6 +521,15 @@ GameSourceCheck CheckGameSource(
                          : sizeError ? std::string("Disc image: size not known\n")
                                      : fmt::format("Disc image: {} bytes\n", discSize);
     return check;
+}
+
+Image ReadDiscImage(const std::string& path)
+{
+    DiscFileSystem disc;
+    if (!disc.Open(path.c_str()))
+        return {};
+    const std::vector<uint8_t> xex = disc.ReadAll("default.xex");
+    return XexImageReadable(xex) ? Image::ParseImage(xex.data(), xex.size()) : Image{};
 }
 
 std::vector<FoundDisc> FindDiscs(const std::string& folder)
@@ -630,6 +634,8 @@ LauncherArguments ParseLauncherArguments(int argc, const char* const* argv)
             arguments.toybox = argv[++i];
         else if (argument == "--disc-digest" && i + 1 < argc)
             arguments.discDigest = argv[++i];
+        else if (argument == "--edition-file" && i + 1 < argc)
+            arguments.editionFile = argv[++i];
         else if (argument == "--prepare")
             arguments.prepare = true;
         else if (argument == "--download-compiler")

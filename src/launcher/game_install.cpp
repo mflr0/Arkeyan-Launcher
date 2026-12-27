@@ -80,7 +80,7 @@ namespace
 
     struct BuilderFeatures
     {
-        bool hdTextures = false, editionReport = false, gamesFolder = false;
+        bool hdTextures = false, gamesFolder = false;
     };
 
     // `Arkeyan-Builder --capabilities --json` (0.10.0 on): one line, {"protocol":1,"builder":"...","capabilities":[...]}.
@@ -120,7 +120,7 @@ namespace
         auto has = [&](std::string_view name) {
             return names.find(fmt::format("\"{}\"", name)) != std::string_view::npos;
         };
-        return BuilderFeatures{ has("hd_textures"), has("edition_report"), has("games_directory") };
+        return BuilderFeatures{ has("hd_textures"), has("games_directory") };
 #endif
     }
 
@@ -144,7 +144,6 @@ namespace
         else // a builder before 0.10.0: its usage line names every option it takes
         {
             features.hdTextures = BuilderKnows(builder, "--hd-textures");
-            features.editionReport = BuilderKnows(builder, "--edition-report");
             // A builder since 0.10.0 names only ARKEYAN_GAMES_DIR, an older one SKY_GAMES_DIR.
             features.gamesFolder = BuilderKnows(builder, "ARKEYAN_GAMES_DIR") || BuilderKnows(builder, "SKY_GAMES_DIR");
         }
@@ -213,7 +212,6 @@ namespace
         }
         const BuilderFeatures features = FeaturesOf(builder);
         kit.hdTextures = features.hdTextures;
-        kit.editionReport = features.editionReport;
         kit.gamesFolder = features.gamesFolder;
         if (kit.games.empty())
             kit.games.push_back("ssa"); // before 0.5.0 a kit builds Spyro's Adventure only and says nothing

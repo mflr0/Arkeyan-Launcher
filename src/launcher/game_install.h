@@ -32,7 +32,6 @@ struct InstallKit
     bool chosen = false; // ARKEYAN_LAUNCHER_KIT or "[launcher] kit=": the player's own, never replaced by the launcher
     bool hdTextures =
         false; // the builder knows --hd-textures (0.9.1 on): its file holds the option's name; an older kit does not
-    bool editionReport = false; // the builder knows --edition-report (0.9.5 on): "Find my edition"
     bool gamesFolder = false; // the builder and the games it builds read ARKEYAN_GAMES_DIR (0.9.9 on): the Games folder
 
     bool Builds(std::string_view gameId) const;
