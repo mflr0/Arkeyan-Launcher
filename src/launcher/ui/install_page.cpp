@@ -1153,7 +1153,10 @@ namespace launcher_ui
                 Toast(Tr("Log copied"), ui::ToastKind::Success);
             }
             else if ((failed || interrupted) && i == 2)
-                OpenFolder(GameDataFolder(m_s->game.id)); // the install's logs
+            {
+                if (!OpenFolder(GameDataFolder(m_s->game.id))) // the install's logs
+                    Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
+            }
             else if (running && i == actions.size() - 1)
                 CancelInstall();
             else

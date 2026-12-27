@@ -1352,7 +1352,8 @@ namespace launcher_ui
             if (hasFigures && ui::Button(figures, folder))
             {
                 SDL_CreateDirectory(m_s->collection->Folder().c_str());
-                OpenFolder(datadir::FromText(m_s->collection->Folder()));
+                if (!OpenFolder(datadir::FromText(m_s->collection->Folder())))
+                    Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
         });
         disclosure("##repair", Tr("Repair or uninstall"), GameSection::Repair, {}, [&] { DrawGameRepair(); });

@@ -52,8 +52,8 @@ card says "Choose your .iso. It stays on this device.", an empty Collection "No 
 controller shortcut being set cancels after 5 s without a press (there is no Escape key).
 
 Every **Open … folder** button opens the system Files app on that folder (`androidapp::OpenFolder`: a document URI
-from `DocumentIdFromPath`, since Android refuses a `file://` one). A folder in the app's own storage (no all files
-access) has none: the launcher says it couldn't open the folder.
+from `DocumentIdFromPath`, since Android refuses a `file://` one), before any other file manager, which may not read that
+URI. A folder in the app's own storage (no all files access) has none: the launcher says it couldn't open the folder.
 
 ## The log
 The launcher log (`logs/launcher.log` in the Arkeyan folder) starts with the desktop's version line, then:

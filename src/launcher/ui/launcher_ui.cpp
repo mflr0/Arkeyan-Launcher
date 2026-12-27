@@ -3840,7 +3840,8 @@ namespace launcher_ui
             {
                 std::error_code error;
                 std::filesystem::create_directories(LauncherDataFolder(), error);
-                OpenFolder(LauncherDataFolder());
+                if (!OpenFolder(LauncherDataFolder()))
+                    Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
             ui::EndSettings();
         }

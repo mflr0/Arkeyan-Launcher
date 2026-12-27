@@ -1064,7 +1064,8 @@ namespace launcher_ui
         if (ui::MenuItem(Tr("Show in folder"), { ui::Icon::Folder }))
         {
             std::string folder = collection::Folder();
-            OpenFolder(std::filesystem::path(std::u8string(folder.begin(), folder.end())));
+            if (!OpenFolder(std::filesystem::path(std::u8string(folder.begin(), folder.end()))))
+                Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
         }
         ui::MenuSeparator();
         if (CanReset(f) && ui::MenuItem(Tr("Reset to new..."), { ui::Icon::None, false, true, !writable }))

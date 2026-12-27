@@ -1466,7 +1466,8 @@ namespace launcher_ui
             if (ui::MenuItem(Tr("Show the collection folder"), { ui::Icon::Folder }))
             {
                 std::string folder = collection::Folder();
-                OpenFolder(std::filesystem::path(std::u8string(folder.begin(), folder.end())));
+                if (!OpenFolder(std::filesystem::path(std::u8string(folder.begin(), folder.end()))))
+                    Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
             // Here whatever the header's width.
             if (m_app.ToyboxWindow())
