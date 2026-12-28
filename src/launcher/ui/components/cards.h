@@ -21,6 +21,7 @@ namespace ui
         const char* name = nullptr; // the game's name, in the display face; none: `sentence`
         const char* sentence = "";
         std::function<void(ImVec2 at, ImVec2 size)> logo; // the disc's logo, in place of the series and the name
+        float logoAspect = 1; // its width over its height
         const char* detail = "";
         // A square `asideSide` across, drawn by the caller (Home's figure button): beside the words, over the action's
         // right end; at the action's left when the action is at the card's right.
