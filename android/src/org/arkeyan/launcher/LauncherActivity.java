@@ -1,5 +1,6 @@
 package org.arkeyan.launcher;
 
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
@@ -208,12 +209,16 @@ public class LauncherActivity extends SDLActivity {
     }
 
     // The Files app on a folder of the shared storage (a file:// URI is refused since Android 7), from its document ID.
+    // The system's own, which the disc picker belongs to: another file manager may not read the URI, and Android refuses to
+    // let this app grant it.
     public boolean openFolder(String documentId) {
         Uri folder = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", documentId);
+        ComponentName picker = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).resolveActivity(getPackageManager());
         try {
             startActivity(new Intent(Intent.ACTION_VIEW)
                 .setDataAndType(folder, DocumentsContract.Document.MIME_TYPE_DIR)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                .setPackage(picker != null ? picker.getPackageName() : null)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return true;
         } catch (RuntimeException e) {
             return false;

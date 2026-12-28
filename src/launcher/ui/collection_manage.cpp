@@ -294,7 +294,8 @@ namespace launcher_ui
         {
             SDL_CreateDirectory(collection::Folder().c_str());
             {
-                OpenFolder(datadir::FromText(collection::Folder()));
+                if (!OpenFolder(datadir::FromText(collection::Folder())))
+                    Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
         }
     }
