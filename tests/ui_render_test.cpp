@@ -362,7 +362,7 @@ int UiRenderChecks(const std::filesystem::path& scratch)
             "with room, Home's strips are half a card and its hero its greatest");
         // Home's hero, at 1x and on a scaled display: its shade grows lighter to the right with no light line where its
         // two parts meet (their smoothed edges did); the disc's logo goes on the right, past the action, when the action
-        // fits under the words, and the name in its place when the card is at its least.
+        // fits under the words, and in the name's place, clear of the action, when the card is at its least.
         for (const float density : { 1.0f, 1.25f })
         {
             io.DisplayFramebufferScale = ImVec2(density, density);
@@ -377,14 +377,19 @@ int UiRenderChecks(const std::filesystem::path& scratch)
             hero.heading = "One";
             hero.series = "Six";
             hero.name = "One";
-            ImVec2 logoAt(-1, -1);
+            hero.logoAspect = 2;
+            ImVec2 logoAt(-1, -1), logoSize;
             hero.logo = [&](ImVec2 where, ImVec2 box) {
                 logoAt = where;
+                logoSize = box;
                 ImGui::GetWindowDrawList()->AddRect(
                     where, ImVec2(where.x + box.x, where.y + box.y), ui::Col(GameColour));
             };
-            ui::HeroCard(ImVec2(at.x, 1000), ImVec2(size.x, ui::HeroCardMinHeight()), action, hero); // out of sight
-            expect(logoAt.x < 0, "a hero at its least shows the name, not the logo");
+            const ImVec2 least =
+                ui::HeroCard(ImVec2(at.x, 1000), ImVec2(size.x, ui::HeroCardMinHeight()), action, hero); // out of sight
+            expect(logoAt.x > at.x && logoAt.x + logoSize.x < least.x && logoAt.y > 1000 && logoSize.y > 28 &&
+                       logoAt.y + logoSize.y < 1000 + ui::HeroCardMinHeight(),
+                "a hero at its least shows the logo at its action's left");
             const ImVec2 actionAt = ui::HeroCard(at, size, action, hero);
             expect(logoAt.x >= actionAt.x + action.x, "the hero's logo is on the right, past its action");
             // Home's figure button: over the action's right end, clear of it; at its left when the action is at the right.

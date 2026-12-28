@@ -2802,7 +2802,10 @@ namespace launcher_ui
             title = GameTitle(next->game);
             hero.name = title.c_str();
             if (heroLogo != nullptr)
+            {
                 hero.logo = [&](ImVec2 at, ImVec2 box) { DrawLogo(draw, *heroLogo, at, box, 1, false); };
+                hero.logoAspect = heroLogo->aspect;
+            }
             if (played)
                 detail = Tf("{} played", FormatPlayTime(m_homePlay.totalSeconds)) + " \xC2\xB7 " +
                          Tf("Last played: {}", FormatLastPlayed(m_homePlay.lastEnd, int64_t(std::time(nullptr))));
