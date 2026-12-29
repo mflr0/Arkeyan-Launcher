@@ -879,7 +879,10 @@ namespace collection
     std::string UpgradeIconPath(const std::string& gameId, const std::string& icon)
     {
         const Game* game = Catalogue::Get().FindGame(gameId);
-        return game == nullptr || icon.empty() ? std::string() : FirstCached(*game, { "upgrades/" + icon });
+        if (game == nullptr || icon.empty())
+            return {};
+        std::string path = FirstCached(*game, { "upgrades/" + icon });
+        return path.empty() && !game->editionOf.empty() ? UpgradeIconPath(game->editionOf, icon) : path; // as Upgrades
     }
 
     namespace

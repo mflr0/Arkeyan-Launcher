@@ -191,9 +191,12 @@ namespace launcher_ui
         else if (const std::string_view first = FirstEdition(game);
             first == "trapteam" || first == "superchargers" || first == "imaginators")
             fewer = { "en" };
+        else if (game == "ssa_wiiu")
+            fewer = { "ja" };
         std::span<const Choice> all = LanguageChoices;
-        if (const std::string_view first = FirstEdition(game);
-            first == "swapforce" || first == "trapteam" || first == "superchargers" || first == "imaginators")
+        if (const std::string_view first = FirstEdition(game); game == "ssa_wiiu" || first == "swapforce" ||
+                                                               first == "trapteam" || first == "superchargers" ||
+                                                               first == "imaginators")
             all = AllLanguageChoices;
         else if (game == "giants")
             all = GiantsLanguageChoices;

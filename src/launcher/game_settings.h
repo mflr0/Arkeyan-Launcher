@@ -22,6 +22,7 @@ void SeedGameVideo(LauncherConfig& config, std::string_view gameId);
 // The frame rate a game gets when the player has saved none ("30" or "60"): the page shows it and PLAY writes it. The one place a
 // game's default is decided.
 const char* DefaultFrameRate(std::string_view gameId);
+bool MadeForSixty(std::string_view gameId); // its console shows it at 60, not 30
 // Whether the game reads fps_limit: SuperChargers Racing and Battlegrounds run at their own rate.
 bool FrameRateOffered(std::string_view gameId);
 // Whether the page offers FSR 3 frame generation for a game: the games' own rule (docs/settings.md): every game, not on

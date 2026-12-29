@@ -731,7 +731,7 @@ namespace launcher_ui
             {
                 w.indexAt = m_page == Page::Settings ? int(m_tab) : int(m_gameTab);
                 const int count = m_page == Page::Settings                   ? int(SettingsTab::Help) + 1
-                                  : m_s->game.platform == GamePlatform::WiiU ? int(GameTab::Manage) + 1
+                                  : m_s->game.platform == GamePlatform::WiiU ? int(GameTab::Extras) + 1
                                                                              : int(GameTab::Online) + 1;
                 w.stepDir = w.indexAt == count - 1 ? -1 : 1;
                 press(w.stepDir > 0 ? ImGuiKey_GamepadR2 : ImGuiKey_GamepadL2);

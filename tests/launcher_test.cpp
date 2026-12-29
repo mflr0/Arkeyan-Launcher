@@ -527,7 +527,7 @@ namespace
 
         EXPECT(fs::path(collection::Folder()) == folder);
         const collection::Catalogue& catalogue = collection::Catalogue::Get();
-        EXPECT(catalogue.Games().size() == 12 && catalogue.Accepts("battlegrounds", 2012) &&
+        EXPECT(catalogue.Games().size() == 13 && catalogue.Accepts("battlegrounds", 2012) &&
                !catalogue.Accepts("battlegrounds", 200) && catalogue.Accepts("lostislands", 450) &&
                !catalogue.Accepts("lostislands", 200) && catalogue.Accepts("cloudpatrol", 200) &&
                !catalogue.Accepts("cloudpatrol", 450) && catalogue.Accepts("ssa", 14) &&
@@ -3637,6 +3637,8 @@ int AchievementChecks()
     achievements::AddRewards(mixed, theirs);
     EXPECT(mixed.items[0].name == "Its name" && mixed.items[0].unlockedDescription == "Done");
     EXPECT(mixed.items[1].name == "Jail" && mixed.items[1].gamerscore == 20);
+    auto titles = AwardLists("ssa_wiiu", { { 14, { { "en", "Sergeant Major" } } } }, {});
+    EXPECT(titles["en"].items[0].unlockedDescription == "Use 8 different Skylanders");
     const auto cache = std::filesystem::temp_directory_path() / "arkeyan-awards-test";
     EXPECT(achievements::WriteCache(cache, "k", awards) && achievements::CacheIsCurrent(cache, "k"));
     list = achievements::ReadCache(cache, "fr");
@@ -3882,8 +3884,10 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
     EXPECT(game->platform == GamePlatform::Wii && game->releases.empty() &&
            std::string(game->runtime) == "Skylanders SuperChargers Racing" &&
            std::string(game->name) == "Skylanders: SuperChargers Racing" && std::string(game->discId) == "SKNP52");
-    EXPECT(std::string(g_games[4].id) == "superchargers" && std::string(g_games[5].id) == "superchargers_wiiu" &&
-           std::string(g_games[6].id) == "racing" && std::string(g_games[7].id) == "imaginators");
+    EXPECT(std::string(g_games[0].id) == "ssa" && std::string(g_games[1].id) == "ssa_wiiu" &&
+           std::string(g_games[5].id) == "superchargers" && std::string(g_games[6].id) == "superchargers_wiiu" &&
+           std::string(g_games[7].id) == "racing" && std::string(g_games[8].id) == "imaginators" &&
+           std::string(g_games[9].id) == "imaginators_wiiu");
     EXPECT(GameVideoSection("racing") == "racing.video" && datadir::GameFolderName("racing") == "Racing");
     EXPECT(LauncherTheme::StyleOf("racing").fill == LauncherTheme::SuperChargersStyle.fill);
     const auto& catalogue = collection::Catalogue::Get();
@@ -4205,8 +4209,11 @@ static int RunChecks(int argc, char** argv)
         EXPECT(SaveLauncherConfig(ini, config));
         launcher_ui::App app(*FindGame(id), ini, config);
         app.Run();
+        const bool tabs = FindGame(id)->platform == GamePlatform::WiiU;
         for (const char* page : { "-00-manage.png", "-01-disc.png", "-02-saves.png", "-03-repair.png" })
-            EXPECT(std::filesystem::is_regular_file(root / "shots" / ("tabs-" + id + page)));
+            EXPECT(tabs || std::filesystem::is_regular_file(root / "shots" / ("tabs-" + id + page)));
+        for (const char* page : { "-00-picture.png", "-04-extras.png", "-05-manage.png", "-08-repair.png" })
+            EXPECT(!tabs || std::filesystem::is_regular_file(root / "shots" / ("tabs-" + id + page)));
         return g_failures == 0 ? 0 : 1;
     }
     if (argc == 2 && std::string_view(argv[1]) == "--identity-runtime")
@@ -4667,7 +4674,7 @@ static int RunChecks(int argc, char** argv)
                cloud->enabled == battle->enabled && IsPhoneGame("cloudpatrol"));
     }
     const GameInfo* giants = FindGame("giants");
-    EXPECT(g_games.size() == 12 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
+    EXPECT(g_games.size() == 13 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
            giants->releases.size() == 1);
     const GameInfo* swapForce = FindGame("swapforce");
     EXPECT(swapForce != nullptr && std::string(swapForce->runtime) == "Skylanders Swap Force" &&
@@ -4825,7 +4832,7 @@ static int RunChecks(int argc, char** argv)
                 SDL_DestroyProcess(process);
             }
         }
-        for (const std::string id : { "superchargers_wiiu", "racing", "battlegrounds", "lostislands" })
+        for (const std::string id : { "ssa_wiiu", "superchargers_wiiu", "racing", "battlegrounds", "lostislands" })
         {
             const std::string root = (scratch / (id + "-pages")).string();
             const char* arguments[] = { argv[0], "--game-pages", root.c_str(), id.c_str(), nullptr };

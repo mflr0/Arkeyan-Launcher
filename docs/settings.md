@@ -49,7 +49,7 @@ launcher saves the file (a comment over a key that is removed goes with it).
 | `video` | `fullscreen` | `0`, `1` | Play in fullscreen | yes (the key is per game: see "Per-game video" below) |
 | `video` | `window_size` | `<width>x<height>`, absent (default) | The game window's size at start when not fullscreen (<game> settings > Video > Window size: Last used, 1280 x 720, 1600 x 900, 1920 x 1080, 2560 x 1440 or Custom, shown while Fullscreen is off). Absent (Last used): the size the window had when the game last closed, which the game writes itself to `[<game>.video] window_last` (not one of the per-game keys: the launcher never copies it), else 1280x720. The game keeps the window inside the screen and at least 640x360 (`WindowSizeOf` raises a smaller value the same way); the 3D resolution stays `resolution_scale`. A shape changed during play shows with bars until the next start | yes |
 | `video` | `resolution_scale` | `auto` (default), `1` to `10` | 3D rendered at this multiple of 1120x704; `auto` picks x1 on integrated GPUs. Any other value is shown as Auto by the page and not passed on by PLAY (`ResolutionScaleOf`) | yes |
-| `video` | `fps_limit` | `30`, `60` | Frame rate cap (the game is made for 30; 60 is experimental; since 0.9.4 nothing above 60: the page lists 30 and 60, a saved `display`, `120`, `144`, `240` or `0` shows as 60 and the game runs it as 60; with automatic fallback enabled, a computer that cannot hold 60 gets a steady 30). `display` is the display's refresh rate up to 60 and is 60 for now; it is a choice, no game's default. A game with no saved frame rate gets 60 (Giants, Swap Force) or 30 (SSA, until its 60 at scale 2 is merged), the value its page shows (`DefaultFrameRate`); PLAY writes it, and a saved value is never changed. Another number goes down to the rate below it. **Giants stops at 60**: its page lists `display`, 30 and 60, and a higher value saved for it (`[giants.video]`) becomes 60 once (`[launcher] giants_cap=1`) | yes |
+| `video` | `fps_limit` | `30`, `60` | Frame rate cap (the game is made for 30; 60 is experimental; since 0.9.4 nothing above 60: the page lists 30 and 60, a saved `display`, `120`, `144`, `240` or `0` shows as 60 and the game runs it as 60; with automatic fallback enabled, a computer that cannot hold 60 gets a steady 30). `display` is the display's refresh rate up to 60 and is 60 for now; it is a choice, no game's default. A game with no saved frame rate gets 60 (Giants, Swap Force, and Spyro's Adventure on Wii U, made for 60: `MadeForSixty`) or 30 (SSA, until its 60 at scale 2 is merged), the value its page shows (`DefaultFrameRate`); PLAY writes it, and a saved value is never changed. Another number goes down to the rate below it. **Giants stops at 60**: its page lists `display`, 30 and 60, and a higher value saved for it (`[giants.video]`) becomes 60 once (`[launcher] giants_cap=1`) | yes |
 | `launcher` | `frame_rates` | `1` | Written once by `MigrateFrameRates`: older versions ran `fps_limit` 0, 120, 144 and 240 as 60, so a file without this key has them changed to 60 in `[video]` and `[<game>.video]` at the first load; a choice made afterwards stays | no |
 | `launcher` | `frame_rates_cap` | `1` | Written once by `MigrateFrameRates` (0.9.4, which offers 30 and 60 only): `fps_limit` 0, 120, 144, 240 and `display` become 60 in `[video]` and `[<game>.video]` | no |
 | `launcher` | `defender_notice` | `1` | Written once the Windows Defender notice has been shown (Windows only; before the first install, game update or launcher update; `src/launcher/ui/defender_notice.cpp`): it is not shown again | no |
@@ -365,17 +365,17 @@ file passed as `ARKEYAN_SETTINGS`: `[<game>.video] fullscreen` (F11 or Alt+Enter
 Saves live in the game's folder, `saves/device/`. Both read figures, from a real portal or the virtual one
 (`saves/portal.txt`). See [install.md](install.md#battlegrounds-and-lost-islands-android).
 
-## SuperChargers and Imaginators (Wii U)
+## The Wii U editions
 
 `[superchargers] edition=` is the edition the launcher's one SuperChargers entry opens, `superchargers` or
 `superchargers_wiiu`; absent, the one with an `iso=`, else the Xbox 360 one. `[imaginators] edition=` is the same, with
-`imaginators` and `imaginators_wiiu`. The games do not read it.
+`imaginators` and `imaginators_wiiu`, and `[ssa] edition=` with `ssa` and `ssa_wiiu`. The games do not read it.
 
 `[superchargers_wiiu]` and `[imaginators_wiiu] iso=` is the game's `.wua` or decrypted folder and `update=` its update's, absent without one or when the
 game's `.wua` holds it. The game starts
 without arguments and reads them, and the same video, audio, language and `[<game>.input]` keys as an Xbox 360 game, from the
-file passed as `ARKEYAN_SETTINGS`. There is no FSR 3, frame generation, Extras or Online tab for it. See
-[install.md](install.md#superchargers-and-imaginators-wii-u).
+file passed as `ARKEYAN_SETTINGS`. There is no FSR 3, frame generation or Online tab for it. `[ssa_wiiu]` has the same keys, without `update=`; its `language=`
+is its F3 menu's, the game's texts being Japanese. See [install.md](install.md#superchargers-and-imaginators-wii-u).
 
 ## SuperChargers Racing (Wii)
 

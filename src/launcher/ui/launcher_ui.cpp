@@ -3492,7 +3492,9 @@ namespace launcher_ui
         {
             // The update is the player's choice: said here, added or removed in the game's settings.
             const float rowY = ImGui::GetCursorScreenPos().y;
-            const std::string version = WiiUVersionText(m_s->game, m_s->check);
+            std::string version = WiiUVersionText(m_s->game, m_s->check);
+            if (JapaneseOnly(m_s->game))
+                version += std::string(" · ") + Tr("In Japanese only");
             ImGui::SetCursorScreenPos(
                 ImVec2(left, std::round(rowY + ui::height::Small / 2 - ui::CapMiddle(ui::TextStyle::Caption))));
             ui::Text(ui::TextStyle::Caption, version.c_str(), ui::color::InkSoft);
@@ -3501,7 +3503,7 @@ namespace launcher_ui
             // A version nobody tried: its update stays in the settings, and asking for it takes the place.
             if (m_s->check.untested)
                 DrawAskEdition({ .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small, .overArt = true });
-            else if (UpdateInside())
+            else if (UpdateInside() || !HasUpdate(m_s->game))
                 ImGui::Dummy(ImVec2(0, ui::height::Small));
             else if (ui::Button(!UpdateFolder().empty()       ? Tr("Change the update")
                                 : UpdateAddsLevels(m_s->game) ? Tr("Add the update (two more levels)")

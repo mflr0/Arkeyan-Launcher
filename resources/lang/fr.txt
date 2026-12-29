@@ -397,6 +397,7 @@ Korean	Coréen
 Chinese	Chinois
 These game tools can't build {}	Ces outils ne permettent pas de créer {}
 Made for 30 FPS; 60 is experimental.	Conçu pour 30 FPS ; 60 est expérimental.
+Made for 60 FPS; 30 is for a slower device.	Conçu pour 60 FPS ; 30 convient à un appareil plus lent.
 Choose the disc image first	Choisissez d'abord l'image disque
 Menus, subtitles and on-screen text.	Menus, sous-titres et textes à l'écran.
 Spoken lines and cutscenes.	Voix et cinématiques.
@@ -1757,6 +1758,7 @@ Wii U decrypted folder	Dossier Wii U déchiffré
 Choose your copy	Choisissez votre copie
 Choose the update	Choisissez la mise à jour
 Included in the game's .wua.	Incluse dans le .wua du jeu.
+In Japanese only	En japonais uniquement
 Your own copy: WUA or decrypted folder	Votre propre copie : WUA ou dossier déchiffré
 Your own copy: ISO, WUA or decrypted folder	Votre propre copie : ISO, WUA ou dossier déchiffré
 Or drop your .wua or the game's folder on this window.	Ou déposez votre .wua ou le dossier du jeu sur cette fenêtre.
@@ -1773,6 +1775,20 @@ You'll have to install the game again. The update starts from a copy of your sav
 You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Il faudra réinstaller le jeu. Il reprendra les sauvegardes faites sans la mise à jour, et les autres reviendront si vous la remettez.
 Update removed	Mise à jour retirée
 Update added	Mise à jour ajoutée
+Use a Skylander of every element	Utilisez un Skylander de chaque élément
+Use a Skylander that isn't in the starter pack	Utilisez un Skylander absent du starter pack
+Find every story scroll	Trouvez tous les parchemins d'histoire
+Use {} different Skylanders	Utilisez {} Skylanders différents
+Win every Heroic Challenge with the same Skylander	Gagnez tous les Défis héroïques avec le même Skylander
+Collect {} hats	Récupérez {} chapeaux
+Earn all the other titles	Gagnez tous les autres titres
+Use every Skylander	Utilisez tous les Skylanders
+Find the Soul Gems of the starter pack's Skylanders	Trouvez les Gemmes d'âme des Skylanders du starter pack
+Finish every level completely	Terminez tous les niveaux à 100 %
+Find every Soul Gem	Trouvez toutes les Gemmes d'âme
+Find {} story scrolls	Trouvez {} parchemins d'histoire
+Collect every Legendary Treasure	Récupérez tous les Trésors légendaires
+Collect every hat	Récupérez tous les chapeaux
 Finish the level “{}”	Terminez le niveau « {} »
 Reach Portal Master rank {}	Atteignez le rang {} de Maître du Portail
 Earn {} gold emblems	Gagnez {} emblèmes en or

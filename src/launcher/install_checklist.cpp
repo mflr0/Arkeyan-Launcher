@@ -63,7 +63,7 @@ namespace
 
 InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t now, std::string_view game)
 {
-    const std::string_view first = FirstEdition(game);
+    const std::string_view first = game == "ssa_wiiu" ? "giants" : FirstEdition(game); // one engine
     const size_t column = first == "ssa"             ? 0
                           : first == "giants"        ? 1
                           : first == "swapforce"     ? 2

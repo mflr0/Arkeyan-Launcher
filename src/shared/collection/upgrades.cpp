@@ -317,6 +317,10 @@ namespace collection
         std::shared_ptr<const Json> file = Load(UpgradeFile(vehicle ? std::string_view("superchargers") : game));
         if (vehicle && file == nullptr)
             file = Load(UpgradeFile("superchargers_wiiu"));
+        // An edition whose own texts are not read (Spyro's Adventure on Wii U: Japanese alone) has the original's upgrades.
+        if (const Game* info = Catalogue::Get().FindGame(game);
+            file == nullptr && info != nullptr && !info->editionOf.empty())
+            file = Load(UpgradeFile(info->editionOf));
         const Json* entry = nullptr;
         if (file != nullptr)
             for (uint16_t type : { toy.type, BaseToy(toy.type) })

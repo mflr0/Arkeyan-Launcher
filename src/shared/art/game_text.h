@@ -26,7 +26,8 @@ namespace art
     collection::Json ReadLevelNames(std::string_view game, const Disc& disc);
 
     // The names of the awards that are another console's achievements, by its achievement's number and by language: SuperChargers'
-    // Wii U edition lists the Xbox 360's (its manifest's "awards" part). Empty when the disc has none.
+    // Wii U edition lists the Xbox 360's (its manifest's "awards" part). Or the titles a game gives by its scripts, by their
+    // number plus one (Spyro's Adventure's Wii U edition). Empty when the disc has none.
     std::map<uint32_t, std::map<std::string, std::string>> ReadAwardNamesFrom(
         const collection::Json& manifest, const Disc& disc);
     std::map<uint32_t, std::map<std::string, std::string>> ReadAwardNames(std::string_view game, const Disc& disc);

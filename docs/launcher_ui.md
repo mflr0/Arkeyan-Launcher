@@ -1002,6 +1002,8 @@ read from the player's own disc.
   points are the Xbox 360 edition's, once that disc was read too (`achievements::AddRewards`); before, a trophy in place of the picture, no score,
   and the bar counts the achievements. Imaginators' awards have the developers' names ("Level_508"): what each asks is its name, until the
   Xbox 360 edition's disc gives the real one.
+- **Spyro's Adventure's Wii U edition** has the game's own 19 titles ("Captain") as achievements, numbered 1 to 19: English names from
+  the disc's text keys, what each asks in `AwardLists` too, no points, a trophy for a picture.
 - **What was unlocked and the play time** are written by the game runtime, not the launcher (`achievements.txt`, `playtime.txt`:
   `docs/settings.md`, "Progress files"). `src/launcher/game_progress.{h,cpp}` joins them with the cached list in the launcher's language (English
   where a language has no text) and formats the play time line. The page reads them again every 1.5 s, so a game running beside the launcher shows
@@ -1661,11 +1663,11 @@ its version (a new line in the games' table, with `editionOf`).
 A version is shown with its console in front, `360-0.2.8`, `WiiU-0.1.0`, `Wii-0.1.0`, `Android-0.1.0` (`VersionLabel`): the
 sidebar, an update's offer, Discord, two friends' versions that differ. What is stored, sent or compared stays `0.2.8`.
 
-## SuperChargers and Imaginators (Wii U)
+## The Wii U editions
 
-Each is **one entry** (sidebar, Home, LB / RB) for its two editions, Xbox 360 and Wii U (`GameInfo::editionOf`). What goes by game
-(its colours, keys, chests, install steps) is the first edition's: `FirstEdition(id)`.
-**Edition**, beside Controller on its page, switches between them; hidden while the game runs, like Controller. The page,
+Spyro's Adventure, SuperChargers and Imaginators are **one entry** each (sidebar, Home, LB / RB) for their two editions, Xbox 360 and Wii U
+(`GameInfo::editionOf`). What goes by game (its colours, keys, chests, install steps) is the first edition's: `FirstEdition(id)`.
+**Edition**, beside Controller on the page, switches between them; hidden while the game runs, like Controller. The page,
 the settings, the build, the saves and the Toy Box are the shown edition's. An edition whose own files were never read shows the other's backdrop and logo
 (`App::CachedArt`). The collection's lists of games name the shown edition only.
 What the Wii U edition needs is called a **file**, as a phone game's (`SourceText`): a `.wua`, or the game's folder. Choosing it, or
@@ -1675,8 +1677,9 @@ Its Play page shows the version under the pickers ("Version 1.0", "Version 1.0 w
 `.wua` holds its update), which opens Manage, Game file. A region or an update no kit was made with shows "Version 1.0, never
 tested" and **Ask for this version** there instead: it can be installed, and its file sent whether it works or not. There, "Update (optional)" says which one is
 used, offers one found beside the game, and has Add, Change and Remove; once the version changed, **Install the game** is under
-them. Its settings have the Picture, Controls, Sound and language and Manage tabs. See
-[install.md](install.md#superchargers-and-imaginators-wii-u).
+them. A game with no update to add (`HasUpdate`, Spyro's Adventure) has none of this; its version line says "In Japanese only"
+(`JapaneseOnly`), as the three steps do before a file is chosen. The settings have every tab but Online. See
+[install.md](install.md#spyros-adventure-wii-u).
 
 ## SuperChargers Racing
 

@@ -546,6 +546,7 @@ Looking for the disc image	Leder efter diskaftrykket
 Looks for updates at each start.	Søger efter opdateringer ved hver start.
 Low	Lav
 Made for 30 FPS; 60 is experimental.	Lavet til 30 FPS; 60 er eksperimentelt.
+Made for 60 FPS; 30 is for a slower device.	Lavet til 60 FPS; 30 er til en langsommere enhed.
 Magic	Magi
 Magic Items	Magiske genstande
 2nd Skylander	2. Skylander
@@ -1727,6 +1728,7 @@ Wii U decrypted folder	Dekrypteret Wii U-mappe
 Choose your copy	Vælg din kopi
 Choose the update	Vælg opdateringen
 Included in the game's .wua.	Med i spillets .wua.
+In Japanese only	Kun på japansk
 Your own copy: WUA or decrypted folder	Din egen kopi: WUA eller dekrypteret mappe
 Your own copy: ISO, WUA or decrypted folder	Din egen kopi: ISO, WUA eller dekrypteret mappe
 Or drop your .wua or the game's folder on this window.	Eller træk din .wua eller spillets mappe til dette vindue.
@@ -1743,6 +1745,20 @@ You'll have to install the game again. The update starts from a copy of your sav
 You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Spillet skal installeres igen. Det går tilbage til de gemte spil uden opdateringen, og de andre kommer tilbage, hvis du tilføjer den igen.
 Update removed	Opdateringen er fjernet
 Update added	Opdateringen er tilføjet
+Use a Skylander of every element	Brug en Skylander af hvert element
+Use a Skylander that isn't in the starter pack	Brug en Skylander, der ikke er i startpakken
+Find every story scroll	Find alle historieruller
+Use {} different Skylanders	Brug {} forskellige Skylanders
+Win every Heroic Challenge with the same Skylander	Vind alle helteudfordringer med den samme Skylander
+Collect {} hats	Saml {} hatte
+Earn all the other titles	Få alle de andre titler
+Use every Skylander	Brug alle Skylanders
+Find the Soul Gems of the starter pack's Skylanders	Find sjælejuvelerne til startpakkens Skylanders
+Finish every level completely	Gennemfør alle baner helt
+Find every Soul Gem	Find alle sjælejuveler
+Find {} story scrolls	Find {} historieruller
+Collect every Legendary Treasure	Saml alle legendariske skatte
+Collect every hat	Saml alle hatte
 Finish the level “{}”	Gennemfør banen “{}”
 Reach Portal Master rank {}	Nå portalmesterrang {}
 Earn {} gold emblems	Vind {} guldemblemer

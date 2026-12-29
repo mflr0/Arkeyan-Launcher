@@ -13,6 +13,16 @@ static void WiiUChecks(const std::filesystem::path& scratch)
     EXPECT(LauncherTheme::StyleOf("superchargers_wiiu").fill == LauncherTheme::SuperChargersStyle.fill);
     EXPECT(!GameKeys("superchargers_wiiu").empty() && FrameRateOffered("superchargers_wiiu"));
 
+    const GameInfo* spyro = FindGame("ssa_wiiu");
+    EXPECT(spyro != nullptr && std::string(spyro->editionOf) == "ssa" && !HasUpdate(*spyro) && JapaneseOnly(*spyro));
+    EXPECT(
+        HasUpdate(*known) && !JapaneseOnly(*known) && !HasUpdate(*FindGame("ssa")) && !JapaneseOnly(*FindGame("ssa")));
+    // Its titles are numbered 1 to 19: not the Xbox 360 edition's achievements of those numbers.
+    EXPECT(!SharesAchievements(*spyro) && SharesAchievements(*known) &&
+           SharesAchievements(*FindGame("imaginators_wiiu")) && !SharesAchievements(*FindGame("ssa")));
+    EXPECT(datadir::GameFolderName("ssa_wiiu") == "SSAWiiU" && !GameKeys("ssa_wiiu").empty());
+    EXPECT(LauncherTheme::StyleOf("ssa_wiiu").fill == LauncherTheme::SpyrosAdventureStyle.fill);
+
     const fs::path root = scratch / fs::path(u8"Wii U é");
     fs::remove_all(root);
     auto title = [](const fs::path& folder, const std::string& id, const std::string& version,
@@ -239,7 +249,7 @@ static void WiiUChecks(const std::filesystem::path& scratch)
     }
 
     // A game is one entry: the edition picked, else the one the player gave, else the first.
-    for (const char* id : { "superchargers", "imaginators" })
+    for (const char* id : { "ssa", "superchargers", "imaginators" })
     {
         const GameInfo& first = *FindGame(id);
         const GameInfo* known = FindGame(std::string(id) + "_wiiu");

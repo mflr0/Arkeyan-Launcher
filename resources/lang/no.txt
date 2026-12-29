@@ -547,6 +547,7 @@ Looking for the disc image	Leter etter diskbildet
 Looks for updates at each start.	Ser etter oppdateringer ved hver oppstart.
 Low	Lav
 Made for 30 FPS; 60 is experimental.	Laget for 30 FPS; 60 er eksperimentelt.
+Made for 60 FPS; 30 is for a slower device.	Laget for 60 FPS; 30 er for en tregere enhet.
 Magic	Magi
 Magic Items	Magiske gjenstander
 2nd Skylander	2. Skylander
@@ -1728,6 +1729,7 @@ Wii U decrypted folder	Dekryptert Wii U-mappe
 Choose your copy	Velg kopien din
 Choose the update	Velg oppdateringen
 Included in the game's .wua.	Følger med i spillets .wua.
+In Japanese only	Bare på japansk
 Your own copy: WUA or decrypted folder	Din egen kopi: WUA eller dekryptert mappe
 Your own copy: ISO, WUA or decrypted folder	Din egen kopi: ISO, WUA eller dekryptert mappe
 Or drop your .wua or the game's folder on this window.	Eller slipp .wua-filen eller mappen til spillet i dette vinduet.
@@ -1744,6 +1746,20 @@ You'll have to install the game again. The update starts from a copy of your sav
 You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Spillet må installeres på nytt. Det går tilbake til lagringene uten oppdateringen, og de andre kommer tilbake hvis du legger den til igjen.
 Update removed	Oppdateringen er fjernet
 Update added	Oppdateringen er lagt til
+Use a Skylander of every element	Bruk en Skylander av hvert element
+Use a Skylander that isn't in the starter pack	Bruk en Skylander som ikke er i startpakken
+Find every story scroll	Finn alle historierullene
+Use {} different Skylanders	Bruk {} forskjellige Skylanders
+Win every Heroic Challenge with the same Skylander	Vinn alle helteutfordringene med samme Skylander
+Collect {} hats	Samle {} hatter
+Earn all the other titles	Få alle de andre titlene
+Use every Skylander	Bruk alle Skylanders
+Find the Soul Gems of the starter pack's Skylanders	Finn sjelesteinene til Skylanders i startpakken
+Finish every level completely	Fullfør alle nivåene helt
+Find every Soul Gem	Finn alle sjelesteinene
+Find {} story scrolls	Finn {} historieruller
+Collect every Legendary Treasure	Samle alle legendariske skatter
+Collect every hat	Samle alle hattene
 Finish the level “{}”	Fullfør banen «{}»
 Reach Portal Master rank {}	Nå portalmesterrang {}
 Earn {} gold emblems	Vinn {} gullemblemer
