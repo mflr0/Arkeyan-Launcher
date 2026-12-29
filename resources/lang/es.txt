@@ -268,6 +268,7 @@ Couldn't move the gold: 	No se pudo mover el oro:
  · {} gold in the bank	 · {} de oro en el banco
 Couldn't save the download: {}	No se pudo guardar la descarga: {}
 Couldn't save the name	No se pudo guardar el nombre
+Couldn't copy the game log	No se pudo copiar el registro del juego
 Couldn't save the report	No se pudo guardar el informe
 Couldn't save the settings	No se pudieron guardar los ajustes
 Couldn't show the game window.	No se pudo mostrar la ventana del juego.

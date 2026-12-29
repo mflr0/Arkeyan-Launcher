@@ -39,6 +39,10 @@ says "Last run: Giants, Today 09:12" (looked up again every second). The game's 
 tell an old run from the one just played (issue #20). Tests: `tests/shell_test.cpp` (the capture, an older game log, the
 newest game of several, an older launcher's capture).
 
+The capture can be read while the game runs: on Windows `OpenCapture` opens it shared for reading, which SDL's own file
+streams are not. Both copy buttons go through `CopyGameLog`: a log that is empty or can't be read leaves the clipboard as
+it was and shows "Couldn't copy the game log" (issue #936). Test: `tests/game_session_checks.h`.
+
 ## Report a problem
 
 **Report a problem** builds one text file and shows it in a window before anything else (Close, Escape or the pad's B

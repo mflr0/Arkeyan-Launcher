@@ -269,6 +269,7 @@ Couldn't move the gold: 	Kullan siirto epäonnistui:
  · {} gold in the bank	 · {} kultaa pankissa
 Couldn't save the download: {}	Latauksen tallennus ei onnistunut: {}
 Couldn't save the name	Nimen tallennus ei onnistunut
+Couldn't copy the game log	Pelin lokin kopiointi ei onnistunut
 Couldn't save the report	Raportin tallennus ei onnistunut
 Couldn't save the settings	Asetusten tallennus ei onnistunut
 Couldn't show the game window.	Pelin ikkunaa ei voitu näyttää.

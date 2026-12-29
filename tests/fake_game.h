@@ -3,6 +3,7 @@
 // Re-exec the test binary in this mode to exercise process ownership without a game or a compiler at test time.
 #include "shared/collection/save_backup.h"
 #include <SDL3/SDL.h>
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <cstring>
@@ -72,6 +73,8 @@ namespace fake_game
         std::signal(SIGTERM, stubborn ? SIG_IGN : Terminate);
         const unsigned long pid = static_cast<unsigned long>(getpid());
 #endif
+        std::printf("fake game running\n");
+        std::fflush(stdout);
         if (const char* ready = std::getenv("ARKEYAN_FAKE_GAME_READY"))
             std::ofstream(ready) << pid;
         bool ended = false;

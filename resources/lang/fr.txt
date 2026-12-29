@@ -133,6 +133,7 @@ Couldn't remove the copy: {}	Impossible de supprimer la copie : {}
 Couldn't restart: start Arkeyan Launcher again	Redémarrage impossible : relancez Arkeyan Launcher
 Couldn't restore the backup: {}	Impossible de restaurer la sauvegarde : {}
 Couldn't save the download: {}	Impossible d'enregistrer le téléchargement : {}
+Couldn't copy the game log	Impossible de copier le journal du jeu
 Couldn't save the report	Impossible d'enregistrer le rapport
 Couldn't save the settings	Impossible d'enregistrer les réglages
 Couldn't start the game: {}	Impossible de lancer le jeu : {}

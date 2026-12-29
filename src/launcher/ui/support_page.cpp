@@ -310,9 +310,10 @@ namespace launcher_ui
         copy.disabled = !any;
         if (ui::Button(Tr("Copy game log"), copy))
         {
-            SDL_SetClipboardText(
-                launcher_report::Anonymous(GameLogText(), launcher_report::CurrentIdentity("")).c_str());
-            Toast(Tr("Game log copied"), ui::ToastKind::Success);
+            if (CopyGameLog())
+                Toast(Tr("Game log copied"), ui::ToastKind::Success);
+            else
+                Toast(Tr("Couldn't copy the game log"), ui::ToastKind::Error);
         }
         ui::SettingRow(Tr("Logs folder"), nullptr);
         ui::ButtonOptions open;

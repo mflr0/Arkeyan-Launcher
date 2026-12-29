@@ -16,6 +16,10 @@ namespace launcher_report
 launcher_report::Sources CurrentReportSources(
     const std::string& configPath, const LauncherConfig& config, const std::string& gameId, const std::string& iso);
 
+// Copies the last run's log (GameLogText) without the player's names. False, the clipboard left as it was, when there is
+// none or it can't be read.
+bool CopyGameLog();
+
 struct SavedReport
 {
     std::filesystem::path file; // empty: not saved

@@ -269,6 +269,7 @@ Couldn't move the gold: 	Kunde inte flytta guldet:
  · {} gold in the bank	 · {} guld i banken
 Couldn't save the download: {}	Kunde inte spara nedladdningen: {}
 Couldn't save the name	Kunde inte spara namnet
+Couldn't copy the game log	Kunde inte kopiera spelloggen
 Couldn't save the report	Kunde inte spara rapporten
 Couldn't save the settings	Kunde inte spara inställningarna
 Couldn't show the game window.	Kunde inte visa spelfönstret.
