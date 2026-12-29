@@ -1820,3 +1820,11 @@ Equip an Imaginator with ultimate gear only	Varusta Imaginator vain ylivoimaisil
 Recognised: {}	Tunnistettu: {}
 {} on {} isn't playable yet	{} ({}) ei ole vielä pelattavissa
 The launcher can't play this {} game	Launcher ei voi pelata tätä {}-peliä
+
+# Before an install: the graphics card.
+The game can't run on this device	Peli ei toimi tällä laitteella
+It needs a graphics card with DirectX 12 or Vulkan.	Se tarvitsee näytönohjaimen, joka tukee DirectX 12:ta tai Vulkania.
+Graphics card: {}	Näytönohjain: {}
+If your card supports it, update its driver.	Jos näytönohjaimesi tukee niitä, päivitä sen ajuri.
+You can still install the game and export it to another device.	Voit silti asentaa pelin ja viedä sen toiseen laitteeseen.
+Install anyway	Asenna silti

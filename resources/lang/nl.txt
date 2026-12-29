@@ -1819,3 +1819,11 @@ Equip an Imaginator with ultimate gear only	Rust een Imaginator uit met alleen u
 Recognised: {}	Herkend: {}
 {} on {} isn't playable yet	{} voor {} is nog niet speelbaar
 The launcher can't play this {} game	De launcher kan dit {}-spel niet spelen
+
+# Before an install: the graphics card.
+The game can't run on this device	Het spel werkt niet op dit apparaat
+It needs a graphics card with DirectX 12 or Vulkan.	Het heeft een videokaart met DirectX 12 of Vulkan nodig.
+Graphics card: {}	Videokaart: {}
+If your card supports it, update its driver.	Als je kaart dit ondersteunt, werk dan het stuurprogramma bij.
+You can still install the game and export it to another device.	Je kunt het spel toch installeren en naar een ander apparaat exporteren.
+Install anyway	Toch installeren

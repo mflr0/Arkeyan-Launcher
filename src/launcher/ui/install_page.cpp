@@ -248,6 +248,8 @@ namespace launcher_ui
         }
         if (NeedsInstall(*m_s) && DiscDamaged(*m_s)) // the button is greyed: a damaged image is never installed
             return;
+        if (NeedsInstall(*m_s) && GpuWarningFirst([this] { StartInstall(); }))
+            return;
         m_s->installSha = m_s->check.xexSha256;
         m_s->installKitVersion = m_s->kit ? m_s->kit->version : std::string();
         m_s->installView = true;
@@ -1235,7 +1237,8 @@ namespace launcher_ui
                     StartVerify(m_testDrop);
                 if (m_s->disc == DiscState::Ready)
                     StartInstall();
-                if (m_s->installView || m_defenderNoticeOpen) // ARKEYAN_LAUNCHER_TEST_DEFENDER: the notice's shot
+                // ARKEYAN_LAUNCHER_TEST_DEFENDER, ARKEYAN_LAUNCHER_TEST_GPU: the dialog's shot
+                if (m_s->installView || m_defenderNoticeOpen || m_gpuWarningOpen)
                     m_testAt = now + 3000;
             }
             else if (m_s->installer.Running() || m_s->installView)

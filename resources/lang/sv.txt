@@ -1820,3 +1820,11 @@ Equip an Imaginator with ultimate gear only	Utrusta en Imaginator med enbart ult
 Recognised: {}	Igenkänt: {}
 {} on {} isn't playable yet	{} till {} är inte spelbart än
 The launcher can't play this {} game	Launchern kan inte spela det här {}-spelet
+
+# Before an install: the graphics card.
+The game can't run on this device	Spelet kan inte köras på den här enheten
+It needs a graphics card with DirectX 12 or Vulkan.	Det kräver ett grafikkort med DirectX 12 eller Vulkan.
+Graphics card: {}	Grafikkort: {}
+If your card supports it, update its driver.	Om ditt kort stöder det, uppdatera drivrutinen.
+You can still install the game and export it to another device.	Du kan ändå installera spelet och exportera det till en annan enhet.
+Install anyway	Installera ändå
