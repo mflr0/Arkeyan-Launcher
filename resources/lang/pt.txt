@@ -1537,6 +1537,8 @@ Save the report	Guardar o relatório
 Open GitHub	Abrir o GitHub
 Anonymous: your names are removed.	Anónimo: os teus nomes são removidos.
 Attach the saved report to the issue.	Junta o relatório guardado ao issue.
+Or join the Discord	Ou entrar no Discord
+Post in #bug-reports, with the saved report.	Escreve em #bug-reports, com o relatório guardado.
 See what the report contains	Ver o que o relatório contém
 General	Geral
 Help	Ajuda

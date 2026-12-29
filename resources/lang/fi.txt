@@ -1538,6 +1538,8 @@ Save the report	Tallenna raportti
 Open GitHub	Avaa GitHub
 Anonymous: your names are removed.	Nimetön: nimesi poistetaan.
 Attach the saved report to the issue.	Liitä tallennettu raportti issueen.
+Or join the Discord	Tai liity Discordiin
+Post in #bug-reports, with the saved report.	Kirjoita kanavalle #bug-reports ja liitä tallennettu raportti.
 See what the report contains	Katso, mitä raportti sisältää
 General	Yleiset
 Help	Ohje

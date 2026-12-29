@@ -1537,6 +1537,8 @@ Save the report	Rapport opslaan
 Open GitHub	GitHub openen
 Anonymous: your names are removed.	Anoniem: je namen worden verwijderd.
 Attach the saved report to the issue.	Voeg het opgeslagen rapport toe aan de issue.
+Or join the Discord	Of lid worden van de Discord
+Post in #bug-reports, with the saved report.	Plaats een bericht in #bug-reports, met het opgeslagen rapport.
 See what the report contains	Bekijk wat het rapport bevat
 General	Algemeen
 Help	Help

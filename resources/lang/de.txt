@@ -1535,6 +1535,8 @@ Save the report	Bericht speichern
 Open GitHub	GitHub öffnen
 Anonymous: your names are removed.	Anonym: Deine Namen werden entfernt.
 Attach the saved report to the issue.	Den gespeicherten Bericht an das Issue anhängen.
+Or join the Discord	Oder Discord beitreten
+Post in #bug-reports, with the saved report.	Mit dem gespeicherten Bericht in #bug-reports posten.
 See what the report contains	Inhalt des Berichts ansehen
 General	Allgemein
 Help	Hilfe

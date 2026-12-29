@@ -1537,6 +1537,8 @@ Save the report	Gem rapporten
 Open GitHub	Åbn GitHub
 Anonymous: your names are removed.	Anonymt: dine navne fjernes.
 Attach the saved report to the issue.	Vedhæft den gemte rapport til issuet.
+Or join the Discord	Eller deltag på Discord
+Post in #bug-reports, with the saved report.	Skriv i #bug-reports, med den gemte rapport.
 See what the report contains	Se, hvad rapporten indeholder
 General	Generelt
 Help	Hjælp

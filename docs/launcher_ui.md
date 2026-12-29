@@ -449,7 +449,7 @@ Phase B applies these on every screen it touches.
   | Meaning | Icon | Kind |
   |---|---|---|
   | Opens a folder of the system ("Show in folder", "Open logs folder", "Game files", "Logs") | `Folder` | Secondary |
-  | Opens a web page ("Open GitHub", "GitHub", "Licenses", "Release page") | `External` | Secondary / Ghost |
+  | Opens a web page ("Open GitHub", "GitHub", "Licenses", "Discord", "Release page") | `External` | Secondary / Ghost |
   | Takes something out of the launcher ("Export for ...", "Export everything...", "Export first") | `ArrowUp` | Secondary |
   | Brings something in ("Import files...") | `Download` | Primary / Secondary |
   | Installs a game | `Download`; updates (the page's action, "Update all") `Update` | Primary |

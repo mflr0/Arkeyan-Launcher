@@ -1538,6 +1538,8 @@ Save the report	Spara rapporten
 Open GitHub	Öppna GitHub
 Anonymous: your names are removed.	Anonymt: dina namn tas bort.
 Attach the saved report to the issue.	Bifoga den sparade rapporten i ärendet.
+Or join the Discord	Eller gå med i Discord
+Post in #bug-reports, with the saved report.	Skriv i #bug-reports, med den sparade rapporten.
 See what the report contains	Se vad rapporten innehåller
 General	Allmänt
 Help	Hjälp

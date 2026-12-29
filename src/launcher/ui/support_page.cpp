@@ -137,6 +137,9 @@ namespace launcher_ui
             send.icon = ui::Icon::External;
             if (ui::Button(Tr("Open GitHub"), send) && game != nullptr)
                 OpenProblemIssue(*game, m_reportFile);
+            ui::SettingRow(Tr("Or join the Discord"), Tr("Post in #bug-reports, with the saved report."));
+            if (ui::Button(Tr("Discord"), { .icon = ui::Icon::External }))
+                SDL_OpenURL(discordpresence::DiscordUrl);
             ui::EndSettings();
         }
         if (!m_reportFile.empty())

@@ -1567,6 +1567,8 @@ Save the report	Enregistrer le rapport
 Open GitHub	Ouvrir GitHub
 Anonymous: your names are removed.	Anonyme : vos noms sont retirés.
 Attach the saved report to the issue.	Joignez le rapport enregistré à l'issue GitHub.
+Or join the Discord	Ou rejoindre le Discord
+Post in #bug-reports, with the saved report.	Écrivez dans #bug-reports, avec le rapport enregistré.
 See what the report contains	Voir ce que contient le rapport
 General	Général
 Help	Aide
