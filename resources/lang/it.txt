@@ -1830,7 +1830,6 @@ R button	Pulsante R
 Change screens	Cambia schermo
 Touch the bottom screen	Tocca lo schermo inferiore
 Select button	Pulsante Select
-Start button	Pulsante Start
 Your own copy: decrypted 3DS file	La tua copia: file 3DS decifrato
 Your own copy: ISO or decrypted 3DS file	La tua copia: ISO o file 3DS decifrato
 Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	File 3DS decifrato (.3ds, .cci, .cia, .cxi)

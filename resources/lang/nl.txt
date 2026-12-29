@@ -1830,7 +1830,6 @@ R button	R-knop
 Change screens	Van scherm wisselen
 Touch the bottom screen	Onderste scherm aanraken
 Select button	Select-knop
-Start button	Start-knop
 Your own copy: decrypted 3DS file	Je eigen kopie: ontsleuteld 3DS-bestand
 Your own copy: ISO or decrypted 3DS file	Je eigen kopie: ISO of ontsleuteld 3DS-bestand
 Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Ontsleuteld 3DS-bestand (.3ds, .cci, .cia, .cxi)

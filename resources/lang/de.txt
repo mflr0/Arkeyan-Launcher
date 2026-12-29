@@ -1828,7 +1828,6 @@ R button	R-Taste
 Change screens	Bildschirme wechseln
 Touch the bottom screen	Unteren Bildschirm berühren
 Select button	Select-Taste
-Start button	Start-Taste
 Your own copy: decrypted 3DS file	Deine eigene Kopie: entschlüsselte 3DS-Datei
 Your own copy: ISO or decrypted 3DS file	Deine eigene Kopie: ISO oder entschlüsselte 3DS-Datei
 Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Entschlüsselte 3DS-Datei (.3ds, .cci, .cia, .cxi)

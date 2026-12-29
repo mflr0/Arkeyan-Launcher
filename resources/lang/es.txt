@@ -1830,7 +1830,6 @@ R button	Botón R
 Change screens	Cambiar de pantalla
 Touch the bottom screen	Tocar la pantalla inferior
 Select button	Botón Select
-Start button	Botón Start
 Your own copy: decrypted 3DS file	Tu propia copia: archivo de 3DS descifrado
 Your own copy: ISO or decrypted 3DS file	Tu propia copia: ISO o archivo de 3DS descifrado
 Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Archivo de 3DS descifrado (.3ds, .cci, .cia, .cxi)

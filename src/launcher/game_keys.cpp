@@ -57,7 +57,7 @@ namespace
         { "lt", N_("Change screens"), "LT", SDL_SCANCODE_1 },
         { "rt", N_("Touch the bottom screen"), "RT", SDL_SCANCODE_3 },
         { "back", N_("Select button"), "Back", SDL_SCANCODE_BACKSPACE },
-        { "start", N_("Start button"), "Start", SDL_SCANCODE_RETURN },
+        { "start", N_("Pause"), "Start", SDL_SCANCODE_RETURN },
     };
     constexpr GameKey Giants[] = {
         MOVE_ROWS,

@@ -1831,7 +1831,6 @@ R button	R-knapp
 Change screens	Byt skärm
 Touch the bottom screen	Tryck på den nedre skärmen
 Select button	Select-knapp
-Start button	Start-knapp
 Your own copy: decrypted 3DS file	Din egen kopia: dekrypterad 3DS-fil
 Your own copy: ISO or decrypted 3DS file	Din egen kopia: ISO eller dekrypterad 3DS-fil
 Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Dekrypterad 3DS-fil (.3ds, .cci, .cia, .cxi)

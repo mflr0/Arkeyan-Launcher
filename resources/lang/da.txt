@@ -1830,7 +1830,6 @@ R button	R-knap
 Change screens	Skift skærm
 Touch the bottom screen	Tryk på den nederste skærm
 Select button	Select-knap
-Start button	Start-knap
 Your own copy: decrypted 3DS file	Din egen kopi: dekrypteret 3DS-fil
 Your own copy: ISO or decrypted 3DS file	Din egen kopi: ISO eller dekrypteret 3DS-fil
 Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Dekrypteret 3DS-fil (.3ds, .cci, .cia, .cxi)

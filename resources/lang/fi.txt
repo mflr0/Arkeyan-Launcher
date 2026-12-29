@@ -1831,7 +1831,6 @@ R button	R-painike
 Change screens	Vaihda näyttöä
 Touch the bottom screen	Kosketa alanäyttöä
 Select button	Select-painike
-Start button	Start-painike
 Your own copy: decrypted 3DS file	Oma kopiosi: purettu 3DS-tiedosto
 Your own copy: ISO or decrypted 3DS file	Oma kopiosi: ISO tai purettu 3DS-tiedosto
 Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Purettu 3DS-tiedosto (.3ds, .cci, .cia, .cxi)
