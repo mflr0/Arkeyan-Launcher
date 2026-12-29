@@ -1,9 +1,9 @@
 #pragma once
 
 // [Alchemy] IGA archives (the .arc and .bld files) and the IGZ files inside them, as far as reading pictures and shaders
-// needs. One reader for every version, each a row of a table in the .cpp: IGA v4 and IGZ v5 (the 3DS games) are verified
-// on the 3DS dumps; IGA v8 and IGZ v6 (Giants) are verified on the
-// disc; IGA v10 and IGZ v7 (Swap Force, big-endian) are verified on its disc; IGA v11 is verified on Trap Team's; IGZ
+// needs. One reader for every version, each a row of a table in the .cpp: IGA v8 and IGZ v6 (Giants) are verified on the
+// disc; IGA v4 and IGZ v5 (Spyro's Adventure on the Wii, the 3DS games) are verified on its disc and on their dumps; IGA
+// v10 and IGZ v7 (Swap Force, big-endian) are verified on its disc; IGA v11 is verified on Trap Team's; IGZ
 // v8 (Trap Team) is verified on its disc; v9 (the later games) follows public format descriptions [?] (games/swapforce/docs/art.md).
 // Formats: games/giants/docs/shaders.md (IGA, IGZ sections), games/giants/docs/art.md (IGZ objects and images),
 // docs/runtime/host/game_art.md (the versions). Shared by the runtime, Arkeyan-Builder and Arkeyan Launcher.
@@ -53,6 +53,8 @@ namespace art::alchemy
         std::vector<uint8_t> Read(size_t index, size_t size = 0) const;
         // Where an entry stored as it is starts in the archive (an archive inside the archive); nullopt: compressed.
         std::optional<uint64_t> StoredAt(size_t index) const;
+        // Where the archive's table has this entry (v4, v8: its offset, size and mode, 4 bytes each).
+        uint64_t EntryAt(size_t index) const { return m_entriesAt + m_entrySize * uint64_t(index); }
         // The first entry whose name contains `part` (any case), if any.
         std::optional<size_t> Find(const std::string& part) const;
 
@@ -67,7 +69,9 @@ namespace art::alchemy
         uint32_t m_version = 0;
         bool m_verified = false;
         uint32_t m_chunkAlign = 0x100;
-        bool m_lzmaOnly = false; // v4: every compressed entry is LZMA, its chunk sizes big-endian
+        bool m_bigEndianChunks = false;
+        uint64_t m_entriesAt = 0;
+        uint32_t m_entrySize = 0;
         std::vector<Entry> m_entries;
     };
 
@@ -91,6 +95,8 @@ namespace art::alchemy
         std::vector<Picture> Pictures() const;
         // The picture's pixel bytes as stored (tiled, big-endian words); empty if they can't be found.
         std::vector<uint8_t> Pixels(const Picture& picture) const;
+        // Where those bytes start in the file.
+        std::optional<uint64_t> PixelsAt(const Picture& picture) const;
 
         const std::vector<uint8_t>& Bytes() const { return m_bytes; }
 
@@ -106,6 +112,13 @@ namespace art::alchemy
         // Word `index` (a u32 in the file's byte order) of the object at a file offset.
         uint32_t Word(uint64_t object, int index) const { return Be32(object + 4 * uint64_t(index)); }
         uint32_t Be32(uint64_t at) const;
+        struct Section
+        {
+            uint64_t at, size;
+            uint64_t entry; // where the header has the two, 4 bytes each
+        };
+        // The file's sections. A pointer's pool n is section n + 1.
+        const std::vector<Section>& Sections() const { return m_sections; }
         // A serialized pointer to a file offset; nullopt when it points nowhere.
         std::optional<uint64_t> Pointer(uint32_t value) const;
         // The NUL-terminated text at a file offset (at most 512 bytes).
@@ -122,11 +135,12 @@ namespace art::alchemy
             size_t start = 0, end = 0; // file offsets of the record's data
         };
         const Fixup* FindFixup(uint32_t type) const;
+        std::optional<std::pair<uint64_t, uint32_t>> PixelRange(const Picture& picture) const; // start, size
 
         bool m_littleEndian = false;
         size_t m_layout = 0; // the version's row in the .cpp's table
         std::vector<uint8_t> m_bytes;
-        std::vector<uint64_t> m_pools; // file offsets of sections 1.. (a pointer's pool n is section n + 1)
+        std::vector<Section> m_sections;
         std::vector<std::pair<uint32_t, Fixup>> m_fixups;
         std::vector<std::pair<uint32_t, Fixup>> m_records; // every record by its stored tag (RecordWords)
         std::vector<std::string> m_types;

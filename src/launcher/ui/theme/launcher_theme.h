@@ -70,6 +70,8 @@ namespace LauncherTheme
     inline bool CompactLayout(ImVec2 display) { return display.x < WindowMinW || display.y < WindowMinH; }
     inline float PageLeft() { return CompactLayout(ImGui::GetIO().DisplaySize) ? 0 : SidebarW; } // the page's left edge
     inline constexpr float SidebarGameRowMinH = 52; // a name and its state, with air around them
+    inline constexpr size_t TasksShown =
+        2; // rows in the sidebar's block of work in progress; more: its heading counts them
     inline constexpr float Pad = 24;
     inline constexpr float RadiusSmall = 10, RadiusLarge = 22;
 

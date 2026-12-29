@@ -2,6 +2,7 @@
 
 #include "shared/platform/platform.h"
 #include <cstdint>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -10,6 +11,7 @@
 
 namespace disc
 {
+    class LayeredFile;
     class WiiDisc;
     class WuaArchive;
 }
@@ -29,6 +31,7 @@ public:
         std::string name; // as on the disc (paths are looked up in lowercase)
         std::string host; // folder mode: the file's path on the host (opened for each read: no handle is kept)
         std::shared_ptr<const disc::WuaArchive> archive = nullptr; // a .wua's file: `offset` is in its stream
+        std::shared_ptr<disc::LayeredFile> layered = nullptr; // with AddLayer's parts; `size` is what it became
     };
 
     DiscFileSystem();
@@ -42,6 +45,8 @@ public:
     // A Wii U game's decrypted folder and its update's (null or empty: none), whose files win: what is in content/, its
     // paths from there ("archives/a.pak"). Open takes the base folder alone.
     bool OpenWiiU(const char* base, const char* update);
+    // Lays a file of parts over the game's files (disc/layer.h). False with `error` set, and nothing changed.
+    bool AddLayer(const std::filesystem::path& path, uint32_t version, std::string& error);
     bool FromFolder() const { return m_folder; }
     const disc::WiiDisc* Wii() const { return m_wii.get(); } // the Wii disc, when Open took one
 
@@ -68,6 +73,7 @@ private:
     std::unique_ptr<disc::WiiDisc> m_wii;
 
     void Reset();
+    uint32_t ReadOwn(const Entry& entry, uint64_t position, void* buffer, uint32_t size) const;
     bool IndexFolder(const std::string& path);
     bool OpenFolder(const char* path);
     bool OpenWii(const char* path);

@@ -446,6 +446,7 @@ Glow in the Dark	Glow in the Dark
 Gold	Guld
 Greek	Græsk
 Use HD textures	Brug HD-teksturer
+HD textures {}	HD-teksturer {}
 HD textures ready	HD-teksturerne er klar
 HD textures removed	HD-teksturerne er fjernet
 HD textures stopped	HD-teksturerne stoppet
@@ -842,7 +843,6 @@ Testing...	Tester...
 Texture filtering	Teksturfiltrering
 That's a folder: choose the disc image (.iso).	Det er en mappe: Vælg diskaftrykket (.iso).
 The 3D scene at the console's size.	3D-scenen i konsollens størrelse.
-The HD textures stopped before they were made.	HD-teksturerne stoppede, før de blev lavet.
 The HD textures weren't made.	HD-teksturerne blev ikke lavet.
 The address isn't a secure one (https)	Adressen er ikke sikker (https)
 The answer has no release in it	Svaret indeholder ingen udgivelse
@@ -1867,3 +1867,37 @@ Graphics card: {}	Grafikkort: {}
 If your card supports it, update its driver.	Hvis dit kort understøtter det, så opdater driveren.
 You can still install the game and export it to another device.	Du kan stadig installere spillet og eksportere det til en anden enhed.
 Install anyway	Installér alligevel
+
+# The languages of another disc
+More languages (optional)	Flere sprog (valgfrit)
+Adding the languages. You can keep using the launcher; the game waits.	Tilføjer sprogene. Du kan fortsætte med at bruge launcheren; spillet venter.
+Removing the languages.	Fjerner sprogene.
+The game is in Japanese. Your Wii disc of Spyro's Adventure adds its languages: the texts, the voices and the movies.	Spillet er på japansk. Din Wii-disk med Spyro's Adventure tilføjer sine sprog: teksterne, stemmerne og filmene.
+Added from your Wii disc: {}	Tilføjet fra din Wii-disk: {}
+Added when the game is installed: {}	Tilføjes, når spillet installeres: {}
+Remove the languages	Fjern sprogene
+Choose the Wii disc...	Vælg Wii-disken...
+The game goes back to Japanese. Your disc is not touched.	Spillet bliver på japansk igen. Din disk ændres ikke.
+Your own copy, as an .rvz. It takes a minute or two and 1 GB of disk.	Din egen kopi som .rvz. Det tager et til to minutter og 1 GB plads.
+Wii disc	Wii-disk
+This isn't the Wii disc of Spyro's Adventure.	Dette er ikke Wii-disken med Spyro's Adventure.
+Couldn't read this disc. Choose the .rvz of your Wii disc of Spyro's Adventure.	Denne disk kunne ikke læses. Vælg .rvz-filen til din Wii-disk med Spyro's Adventure.
+Languages added	Sprogene er tilføjet
+Languages removed	Sprogene er fjernet
+In progress	I gang
+You can play when it ends	Du kan spille, når det er færdigt
+Waiting	Venter
+Installed	Installeret
+Leave the online room first.	Forlad onlinerummet først.
+Something is still in progress	Noget er stadig i gang
+Quitting stops it.	Det stopper, hvis du afslutter.
+Languages {}	Sprog {}
+Languages stopped	Sprogene blev stoppet
+The languages weren't added.	Sprogene blev ikke tilføjet.
+Wait for the languages to finish	Vent på, at sprogene bliver færdige
+The game is installed, but the languages weren't added. Try again in its settings.	Spillet er installeret, men sprogene blev ikke tilføjet. Prøv igen i spillets indstillinger.
+Add languages (optional)	Tilføj sprog (valgfrit)
+In Japanese. Your Wii disc can add other languages.	På japansk. Din Wii-disk kan tilføje andre sprog.
+Adding the languages	Tilføjer sprogene
+These game tools can't add languages. Update them first.	Disse spilværktøjer kan ikke tilføje sprog. Opdater dem først.
+The game tools stopped before the end.	Spilværktøjerne stoppede før slutningen.

@@ -34,6 +34,9 @@ namespace art
     DiscLanguages LanguagesOnDisc(
         std::string_view game, const std::vector<std::string>& files, const ArchiveNames& archive = {});
 
+    // The settings code of a language as the engines name it, in lower case ("french"); null: not one.
+    const char* LanguageCode(std::string_view name);
+
     // The lists as stored in a settings file: codes joined by commas ("en,fr"), and back. Splitting skips empty parts.
     std::string JoinLanguages(const std::vector<std::string>& codes);
     std::vector<std::string> SplitLanguages(std::string_view text);

@@ -1557,6 +1557,11 @@ namespace
         // Japanese alone: the launcher's language, for the game's F3 menu.
         SETTINGS_EXPECT(GameLanguageToPass("", { "ja" }, true, "fr") == "fr" &&
                         GameLanguageToPass("", { "ja" }, false, "fr").empty());
+        // Languages added to a Japanese game: Japanese only for who chose it.
+        const std::vector<std::string> added = { "en", "de", "fr", "ja" };
+        SETTINGS_EXPECT(
+            GameLanguageToPass("", added, true, "fr") == "fr" && GameLanguageToPass("", added, true, "sv") == "en" &&
+            GameLanguageToPass("ja", added, true, "fr") == "ja" && GameLanguageToPass("", added, false, "de") == "de");
         art::DiscLanguages back = StoredDiscLanguages(config, "swapforce");
         SETTINGS_EXPECT(back.text == europe.text && back.voice == europe.voice);
         // It survives the settings file.

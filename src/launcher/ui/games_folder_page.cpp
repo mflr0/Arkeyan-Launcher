@@ -21,7 +21,7 @@ namespace launcher_ui
 
     bool App::GamesBusy() const
     {
-        if (AnyInstalling() || AnyVerifying() || AnyHdTextures() || !m_session.Running().empty())
+        if (AnyInstalling() || AnyVerifying() || AnyHdTextures() || AnyLanguagesJob() || !m_session.Running().empty())
             return true;
         for (const GameInfo& game : g_games)
             if (GameIsRunning(FoldersOf(game.id)))

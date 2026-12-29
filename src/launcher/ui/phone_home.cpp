@@ -79,7 +79,7 @@ namespace launcher_ui
             if (m_testPhone)
                 m_drawn[std::string("phone-right:") + entry.id] = fmt::format("{},0", at.x + cardSize.x);
             ImGui::PopID();
-            const SlotLine line = SlotStatus(&SlotFor(*FindGame(entry.id)));
+            const SlotLine line = GameLine(SlotFor(*FindGame(entry.id)));
             ui::GameCardOptions card = GameCardOf(entry, line);
             card.logo = [&](ImVec2 logoAt, ImVec2 logoSize) { DrawGameMark(draw, entry, logoAt, logoSize); };
             ui::DrawGameCard(at, cardSize, state, card);

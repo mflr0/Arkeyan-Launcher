@@ -306,9 +306,9 @@ namespace art::alchemy
         // SuperChargers' [V: shaders_xenon.pak, its 105 entries unpacked]: header 0x38, the name table's position (64-bit,
         // high word first) at 0x28 and size at 0x30, v10's 16-byte entries { ?, offset, size, mode }, chunks 0x800-aligned.
         // v10 little-endian is Battlegrounds' [V: its Android data file and the archives in it]: v11's layout, chunks
-        // 0x20-aligned (the header's word at 0x10). v4 is the 3DS games' [V: every archive of the four 3DS Alchemy games]:
-        // little-endian, header 0x30, the name table's position at 0x18 and size at 0x1C, v8's 12-byte entries, chunks
-        // 0x800-aligned, every compressed one LZMA whatever its mode says, its u16 size big-endian.
+        // 0x20-aligned (the header's word at 0x10). v4 is Spyro's Adventure's on the Wii and the four 3DS Alchemy games' [V:
+        // every archive of its disc, of their dumps]: v8 with a header 4 bytes shorter, its chunks' sizes big-endian, all of
+        // them LZMA whatever the mode says (1 on the Wii).
         struct IgaLayout
         {
             uint32_t version;
@@ -322,15 +322,15 @@ namespace art::alchemy
             uint32_t
                 chunkAlign; // compressed chunks start at multiples of this, when the header has no such word (0x10)
             bool verified;
-            bool lzmaOnly = false; // any compressed mode is LZMA, and a chunk's u16 size is big-endian
+            bool bigEndianChunks = false; // a chunk's own size
         };
         constexpr IgaLayout IgaLayouts[] = {
-            { 4, 0x30, 0x18, 0x1C, false, false, 12, 0, 1, 2, 0x800, true, true },
             { 8, 0x34, 0x1C, 0x20, false, false, 12, 0, 1, 2, 0x100, true },
             { 10, 0x38, 0x2C, 0x30, false, true, 16, 1, 2, 3, 0x800, true },
             { 10, 0x38, 0x28, 0x30, true, false, 16, 0, 2, 3, 0x20, true },
             { 11, 0x38, 0x28, 0x30, true, false, 16, 0, 2, 3, 0x100, true },
             { 11, 0x38, 0x28, 0x30, true, true, 16, 1, 2, 3, 0x800, true },
+            { 4, 0x30, 0x18, 0x1C, false, false, 12, 0, 1, 2, 0x800, true, true },
         };
     }
 
@@ -377,11 +377,13 @@ namespace art::alchemy
         archive.m_length = length;
         archive.m_version = layout->version;
         archive.m_verified = layout->verified;
+        archive.m_bigEndianChunks = layout->bigEndianChunks;
         // The archive says its own (Spyro's Adventure on the Wii U: v8 with 0x800).
         const uint32_t align = u32(header + 0x10);
         archive.m_chunkAlign = std::has_single_bit(align) && align <= 0x8000 ? align : layout->chunkAlign;
-        archive.m_lzmaOnly = layout->lzmaOnly;
         archive.m_entries.resize(count);
+        archive.m_entriesAt = layout->header + 4 * uint64_t(count);
+        archive.m_entrySize = layout->entrySize;
         for (uint32_t i = 0; i < count; i++)
         {
             const uint8_t* entry = &tables[4 * size_t(count) + layout->entrySize * size_t(i)];
@@ -435,13 +437,13 @@ namespace art::alchemy
         if (entry.flags == 0xFFFFFFFF)
             return read(entry.offset, size);
         // The mode's top 4 bits are the compression: 2 is LZMA [V: v8], 1 raw deflate [V: Imaginators, most of its IGZ
-        // files, the level textures among them]. Others (LZ4 [?]) are not decoded.
-        const uint32_t mode = m_lzmaOnly ? 2 : entry.flags >> 28;
+        // files, the level textures among them]. Others (LZ4 [?]) are not decoded. v4 has LZMA alone [V].
+        const uint32_t mode = m_version == 4 ? 2 : entry.flags >> 28;
         if (!m_verified && mode != 2 && mode != 1)
             return {};
 
         // Chunked: 0x8000 bytes of output per chunk, each chunk at an aligned offset (0x100; v10: 0x800),
-        // [u16 n, little-endian in every version][LZMA props][n bytes] or stored (a chunk that doesn't start with the props).
+        // [u16 n, little-endian but in v4][LZMA props][n bytes] or stored (a chunk that doesn't start with the props).
         const uint64_t align = m_chunkAlign - 1;
         std::vector<uint8_t> out;
         out.reserve(size);
@@ -456,7 +458,7 @@ namespace art::alchemy
             std::vector<uint8_t> head = read(p, 7);
             if (head.size() < 7)
                 return {};
-            size_t n = m_lzmaOnly ? size_t(head[0] << 8 | head[1]) : size_t(head[0] | (head[1] << 8));
+            size_t n = m_bigEndianChunks ? head[0] << 8 | head[1] : head[0] | head[1] << 8;
             if (mode == 1 && n != 0)
             {
                 // [u16 n][n bytes of raw deflate] giving the chunk's bytes. The next chunk starts at a multiple of 16
@@ -532,8 +534,7 @@ namespace art::alchemy
     {
         // [Alchemy] What changes between IGZ versions, as far as pictures go. The file starts "IGZ\x01" and a BE32
         // version, then a table of sections (section 0 holds the object tables, the "fixups"; the others are memory
-        // pools). v5 is the 3DS games' [V: Giants 3DS, every archive]: v6's layout, little-endian, a memory handle's size
-        // in its low 24 bits. v6 is Giants' [V: every archive of its disc]. v7 is Swap Force's [V: its disc, 2026-10-27]: sections at
+        // pools). v6 is Giants' [V: every archive of its disc]. v7 is Swap Force's [V: its disc, 2026-10-27]: sections at
         // 0x14 as { ?, offset, size, alignment }, records named by a four-character tag stored byte-swapped ("TMET"
         // reads "TEMT") with a 16-byte header { tag, count, length, data start }, memory handles in TMHN as { kind << 24
         // | size, pool << 27 | offset }, a pointer's pool in its top 5 bits, igImage2's name an index in the strings
@@ -542,7 +543,9 @@ namespace art::alchemy
         // 2026-11-04]: v8's layout (sections at 0x14, tags stored byte-swapped, TMHN, names padded to 2 bytes) with two
         // changes: a packed object distance is the distance itself (v6-v8: minus 4), igImage2's size, format and handle
         // are 4 bytes later (+0x34, +0x40, +0x4C), and the dependencies' strings are not padded. The public descriptions' v9 (tags not swapped, sections at 0x10,
-        // RHND) was not what its disc holds.
+        // RHND) was not what its disc holds. v5 is Spyro's Adventure's on the Wii [V: every archive of its disc]: v6 with a
+        // shorter igImage2 and a memory handle's kind in its top 8 bits. The 3DS games' v5 [V: Giants 3DS, every archive]
+        // is little-endian and has v6's igImage2.
         struct IgzLayout
         {
             uint32_t version;
@@ -560,6 +563,7 @@ namespace art::alchemy
             uint32_t objectGap; // bytes added to each packed object distance (v6-v8 store the distance minus 4)
             uint32_t dependencyAlign; // the dependencies' strings are padded to a multiple of this
             bool verified;
+            bool littleEndian = false; // for little-endian files alone: v5 has two layouts
         };
         enum Table
         {
@@ -577,8 +581,6 @@ namespace art::alchemy
         }
         constexpr uint32_t None = 0xFFFFFFFF; // a table this version does not have
         constexpr IgzLayout IgzLayouts[] = {
-            { 5, 0x10, 0, 1, false, true, 12, 16, 20, { 0, 2, 5, 0xA, None, None }, 24, 24, false, 0x08, 0x30, 0x3C,
-                0x48, 0x60, 1, 4, 1, true },
             { 6, 0x10, 0, 1, false, true, 12, 16, 20, { 0, 2, 5, 0xA, None, None }, 24, 28, false, 0x08, 0x30, 0x3C,
                 0x48, 0x60, 1, 4, 1, true },
             { 7, 0x14, 1, 2, true, false, 4, 8, 12,
@@ -593,6 +595,10 @@ namespace art::alchemy
                 { Swapped("TMET"), Swapped("EXID"), Swapped("RVTB"), Swapped("TMHN"), Swapped("TSTR"),
                     Swapped("TDEP") },
                 27, 24, true, 0x08, 0x34, 0x40, 0x4C, 0x60, 2, 0, 1, true },
+            { 5, 0x10, 0, 1, false, true, 12, 16, 20, { 0, 2, 5, 0xA, None, None }, 24, 24, false, 0x08, 0x0C, 0x18,
+                0x24, 0x28, 1, 4, 1, true },
+            { 5, 0x10, 0, 1, false, true, 12, 16, 20, { 0, 2, 5, 0xA, None, None }, 24, 24, false, 0x08, 0x30, 0x3C,
+                0x48, 0x60, 1, 4, 1, true, true },
         };
 
         // The NUL-terminated strings of a record, `count` of them.
@@ -638,7 +644,7 @@ namespace art::alchemy
         auto u32 = [&file](const uint8_t* p) { return file.m_littleEndian ? Le32(p) : ReadBe32(p); };
         file.m_layout = SIZE_MAX;
         for (size_t i = 0; i < std::size(IgzLayouts); i++)
-            if (IgzLayouts[i].version == u32(&bytes[4]))
+            if (IgzLayouts[i].version == u32(&bytes[4]) && (file.m_littleEndian || !IgzLayouts[i].littleEndian))
                 file.m_layout = i;
         if (file.m_layout == SIZE_MAX)
             return std::nullopt;
@@ -646,23 +652,21 @@ namespace art::alchemy
         file.m_bytes = std::move(bytes);
         const std::vector<uint8_t>& b = file.m_bytes;
         // Sections (at 0x10, v7 0x14), 16 bytes each, until an empty one.
-        std::vector<std::pair<uint64_t, uint64_t>> sections;
+        std::vector<Section>& sections = file.m_sections;
         for (uint32_t i = 0; i < 16; i++)
         {
             const uint32_t entry = layout.sectionTable + 16 * i;
             uint32_t offset = u32(&b[entry + 4 * layout.sectionOffset]), size = u32(&b[entry + 4 * layout.sectionSize]);
             if (offset == 0 || size == 0)
                 break;
-            sections.emplace_back(offset, size);
+            sections.push_back({ offset, size, entry + 4 * layout.sectionOffset });
         }
-        if (sections.size() < 2 || sections[0].first + sections[0].second > b.size() || sections[0].second < 0x1C)
+        if (sections.size() < 2 || sections[0].at + sections[0].size > b.size() || sections[0].size < 0x1C)
             return std::nullopt;
-        for (size_t i = 1; i < sections.size(); i++)
-            file.m_pools.push_back(sections[i].first);
 
         // Section 0: (v6: its own header, its length at +0x0C), then records { id, ..., count, length, data start }, the
         // data start counted from the record.
-        size_t base = size_t(sections[0].first), end = base + size_t(sections[0].second);
+        size_t base = size_t(sections[0].at), end = base + size_t(sections[0].size);
         const uint32_t header = layout.startAt + 4;
         for (size_t p = base + (layout.ownHeader ? u32(&b[base + 0x0C]) : 0); p + header <= end;)
         {
@@ -700,9 +704,9 @@ namespace art::alchemy
         // A serialized pointer: its pool in the top bits (v6: 8; pool n is section n + 1), the offset in the pool below.
         const uint32_t shift = IgzLayouts[m_layout].poolShift;
         uint32_t pool = value >> shift;
-        if (pool >= m_pools.size())
+        if (pool + 1 >= m_sections.size())
             return std::nullopt;
-        return m_pools[pool] + (value & ((1u << shift) - 1));
+        return m_sections[pool + 1].at + (value & ((1u << shift) - 1));
     }
 
     std::string IgzFile::String(uint64_t at) const
@@ -806,20 +810,35 @@ namespace art::alchemy
         return out;
     }
 
-    std::vector<uint8_t> IgzFile::Pixels(const Picture& picture) const
+    std::optional<std::pair<uint64_t, uint32_t>> IgzFile::PixelRange(const Picture& picture) const
     {
         // The pixels are a memory handle: { u32 size | flags << 28 (v7: kind << 24), u32 pointer }, by index.
         const Fixup* handles = FindFixup(Handles);
         const IgzLayout& layout = IgzLayouts[m_layout];
         uint32_t handle = Be32(picture.object + layout.imageHandle);
         if (handles == nullptr || handle >= handles->count)
-            return {};
+            return std::nullopt;
         uint64_t record = handles->start + 8 * uint64_t(handle);
         uint32_t size = Be32(record) & ((1u << layout.handleSizeBits) - 1);
         auto at = Pointer(Be32(record + 4));
         if (!at || size == 0 || *at + size > m_bytes.size())
+            return std::nullopt;
+        return std::pair(*at, size);
+    }
+
+    std::vector<uint8_t> IgzFile::Pixels(const Picture& picture) const
+    {
+        const auto range = PixelRange(picture);
+        if (!range)
             return {};
-        return std::vector<uint8_t>(m_bytes.begin() + ptrdiff_t(*at), m_bytes.begin() + ptrdiff_t(*at + size));
+        const auto start = m_bytes.begin() + ptrdiff_t(range->first);
+        return std::vector<uint8_t>(start, start + ptrdiff_t(range->second));
+    }
+
+    std::optional<uint64_t> IgzFile::PixelsAt(const Picture& picture) const
+    {
+        const auto range = PixelRange(picture);
+        return range ? std::optional(range->first) : std::nullopt;
     }
 
     std::vector<std::string> IgzFile::Dependencies() const

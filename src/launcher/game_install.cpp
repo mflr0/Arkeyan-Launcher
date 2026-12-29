@@ -80,7 +80,7 @@ namespace
 
     struct BuilderFeatures
     {
-        bool hdTextures = false, gamesFolder = false;
+        bool hdTextures = false, gamesFolder = false, languages = false;
     };
 
     // `Arkeyan-Builder --capabilities --json` (0.10.0 on): one line, {"protocol":1,"builder":"...","capabilities":[...]}.
@@ -120,7 +120,7 @@ namespace
         auto has = [&](std::string_view name) {
             return names.find(fmt::format("\"{}\"", name)) != std::string_view::npos;
         };
-        return BuilderFeatures{ has("hd_textures"), has("games_directory") };
+        return BuilderFeatures{ has("hd_textures"), has("games_directory"), has("languages") };
 #endif
     }
 
@@ -144,6 +144,7 @@ namespace
         else // a builder before 0.10.0: its usage line names every option it takes
         {
             features.hdTextures = BuilderKnows(builder, "--hd-textures");
+            features.languages = BuilderKnows(builder, "--languages");
             // A builder since 0.10.0 names only ARKEYAN_GAMES_DIR, an older one SKY_GAMES_DIR.
             features.gamesFolder = BuilderKnows(builder, "ARKEYAN_GAMES_DIR") || BuilderKnows(builder, "SKY_GAMES_DIR");
         }
@@ -212,6 +213,7 @@ namespace
         }
         const BuilderFeatures features = FeaturesOf(builder);
         kit.hdTextures = features.hdTextures;
+        kit.languages = features.languages;
         kit.gamesFolder = features.gamesFolder;
         if (kit.games.empty())
             kit.games.push_back("ssa"); // before 0.5.0 a kit builds Spyro's Adventure only and says nothing
@@ -692,33 +694,41 @@ GameInstaller::~GameInstaller()
 
 bool GameInstaller::Start(const std::optional<InstallKit>& kit, const std::string& iso,
     const std::filesystem::path& out, bool hdTextures, const std::filesystem::path& logFolder, bool shared,
-    const std::string& update)
+    const std::string& update, const std::string& languages)
 {
-    return Launch(kit, iso, out, hdTextures ? "auto" : nullptr, false, logFolder, false, shared, update);
+    return Launch(kit, iso, out, hdTextures ? "auto" : nullptr, false, logFolder, false, shared, update, languages);
 }
 
 bool GameInstaller::StartHdTextures(const std::optional<InstallKit>& kit, const std::string& iso,
     const std::filesystem::path& logFolder, bool on, bool olderBuild, bool shared, const std::string& update)
 {
-    return Launch(kit, iso, logFolder, on ? "auto" : "off", true, logFolder, olderBuild, shared, update);
+    return Launch(kit, iso, logFolder, on ? "auto" : "off", true, logFolder, olderBuild, shared, update, {});
 }
 
-// `hdTextures`: the --hd-textures mode to pass, else none. `hdOnly`: that step alone, `out` being the game's data folder.
+bool GameInstaller::StartLanguages(const std::optional<InstallKit>& kit, const std::string& iso,
+    const std::filesystem::path& logFolder, const std::string& disc, bool shared, const std::string& update)
+{
+    return Launch(kit, iso, logFolder, nullptr, true, logFolder, false, shared, update, disc.empty() ? "off" : disc);
+}
+
+// `hdTextures`: the --hd-textures mode to pass, else none. `languages`: the --languages disc (or "off"), else none.
+// `stepOnly`: that step alone, `out` being the game's data folder.
 // `olderBuild`: the step alone for a game built before the games folder, whose pack stays in the data folder.
 bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::string& iso,
-    const std::filesystem::path& out, const char* hdTextures, bool hdOnly, const std::filesystem::path& logFolder,
-    bool olderBuild, bool shared, const std::string& update)
+    const std::filesystem::path& out, const char* hdTextures, bool stepOnly, const std::filesystem::path& logFolder,
+    bool olderBuild, bool shared, const std::string& update, const std::string& languages)
 {
     if (m_running)
         return false;
     Join(); // the one that ended
     m_cancelled = false;
-    m_hdOnly = hdOnly;
+    m_stepOnly = stepOnly;
     {
         std::lock_guard lock(m_mutex);
         m_progress = {};
         m_progress.state = InstallProgress::State::Running;
-        m_progress.hdTextures = hdTextures != nullptr && !hdOnly;
+        m_progress.hdTextures = hdTextures != nullptr && !stepOnly;
+        m_progress.languages = !languages.empty() && !stepOnly;
         // Arkeyan-Builder's own default: a compiler per GB of memory past the first 2, at most one per thread.
         m_progress.threads = std::max(1u, std::thread::hardware_concurrency());
         const int memoryGb = SDL_GetSystemRAM() / 1024;
@@ -742,6 +752,8 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
             Tr("Game kit not found. Put the skylanders-kit folder next to Arkeyan Launcher, then press Retry."));
     if (hdTextures != nullptr && !kit->hdTextures)
         return fail(Tr("These game tools can't make the HD textures. Update them first."));
+    if (!languages.empty() && !kit->languages)
+        return fail(Tr("These game tools can't add languages. Update them first."));
     // An unplugged drive: its folder would be made again on the system's disk, and the game built there unseen.
     if (GamesFolderMissing() && !olderBuild)
         return fail(GamesFolderMissingMessage());
@@ -752,11 +764,11 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
         std::filesystem::create_directories(logs, error);
     if (error)
         return fail(Tf("Couldn't create the game folder: {}", error.message()));
-    m_logFile = logs / (hdOnly ? "hd-textures.log" : "install.log");
+    m_logFile = logs / (!stepOnly ? "install.log" : hdTextures != nullptr ? "hd-textures.log" : "languages.log");
     m_out = out;
     m_logFolder = logs;
     m_kitFolder = kit->folder;
-    if (!hdOnly)
+    if (!stepOnly)
         std::filesystem::rename(m_logFile, logs / "install.prev.log", error); // one previous log
     std::ofstream(m_logFile, std::ios::trunc);
 
@@ -764,11 +776,13 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
     std::vector<const char*> arguments{ program.c_str(), "--iso", iso.c_str() };
     if (!update.empty())
         arguments.insert(arguments.end(), { "--update", update.c_str() });
-    if (!hdOnly) // alone, the step finds the game's folder as the games do
+    if (!stepOnly) // alone, the step finds the game's folder as the games do
         arguments.insert(arguments.end(), { "--out", outText.c_str() });
     arguments.insert(arguments.end(), { "--kit", kitText.c_str() });
     if (hdTextures != nullptr)
         arguments.insert(arguments.end(), { "--hd-textures", hdTextures });
+    if (!languages.empty())
+        arguments.insert(arguments.end(), { "--languages", languages.c_str() });
     const char* jobs = LauncherEnv("ARKEYAN_LAUNCHER_BUILD_JOBS"); // else Arkeyan-Builder picks
     std::string sharedJobs;
     if ((jobs == nullptr || *jobs == 0) && shared)
@@ -783,12 +797,12 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
 #if defined(_WIN32)
     // The compiler is downloaded into the data folder (an older SSABuild would use %LOCALAPPDATA%).
     std::string toolchainText = Utf8(LauncherDataFolder() / "toolchains");
-    if (!hdOnly)
+    if (!stepOnly)
         arguments.insert(arguments.end(), { "--toolchain", toolchainText.c_str() });
 #endif
 #if defined(__ANDROID__)
     const std::string apkKey = androidapp::ApkKeyFile();
-    if (!hdOnly)
+    if (!stepOnly)
         arguments.insert(arguments.end(), { "--apk-key", apkKey.c_str() });
 #endif
     arguments.push_back(nullptr);
@@ -960,7 +974,7 @@ void GameInstaller::Read()
             if (!error.empty())
                 fail(error);
         }
-        else if (androidError.empty() && !m_hdOnly && line.starts_with("@done ") && line.ends_with(".apk"))
+        else if (androidError.empty() && !m_stepOnly && line.starts_with("@done ") && line.ends_with(".apk"))
         {
             if (!m_cancelled)
             {
@@ -1036,7 +1050,7 @@ void GameInstaller::Read()
         std::lock_guard lock(m_mutex);
         succeeded = !m_cancelled && exitCode == 0 && !m_progress.runtime.empty();
     }
-    if (succeeded && !m_hdOnly)
+    if (succeeded && !m_stepOnly)
     {
         CleanAfterInstall(m_out, m_logFolder);
         MarkGameLayout(m_logFolder);
@@ -1056,8 +1070,8 @@ void GameInstaller::Read()
         if (progress.error.empty())
             progress.error = exitCode != 0
                                  ? Tf("The installer stopped with exit code {}.", exitCode)
-                                 : std::string(Tr(m_hdOnly ? N_("The HD textures stopped before they were made.")
-                                                           : N_("The installer stopped before the game was built.")));
+                                 : std::string(Tr(m_stepOnly ? N_("The game tools stopped before the end.")
+                                                             : N_("The installer stopped before the game was built.")));
     }
     m_pid = 0;
     m_running = false;

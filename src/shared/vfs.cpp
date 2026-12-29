@@ -1,4 +1,5 @@
 #include "shared/vfs.h"
+#include "shared/disc/layer.h"
 #include "shared/disc/wii_disc.h"
 #include "shared/disc/wiiu_title.h"
 #include "shared/disc/wua.h"
@@ -279,12 +280,41 @@ std::vector<std::pair<std::string, const DiscFileSystem::Entry*>> DiscFileSystem
     return files;
 }
 
+bool DiscFileSystem::AddLayer(const std::filesystem::path& path, uint32_t version, std::string& error)
+{
+    std::vector<Entry*> laid;
+    const auto find = [&](const std::string& name) -> disc::LayeredFile* {
+        const auto it = m_entries.find(Normalize(name));
+        if (it == m_entries.end() || it->second.directory)
+            return nullptr;
+        if (it->second.layered == nullptr)
+            it->second.layered = std::make_shared<disc::LayeredFile>(it->second.size);
+        laid.push_back(&it->second);
+        return it->second.layered.get();
+    };
+    if (!disc::ReadLayer(path, version, find, error))
+        return false;
+    for (Entry* entry : laid)
+        entry->size = entry->layered->Size();
+    return true;
+}
+
 uint32_t DiscFileSystem::Read(const Entry& entry, uint64_t position, void* buffer, uint32_t size) const
 {
     if (position >= entry.size)
         return 0;
 
     size = uint32_t(std::min<uint64_t>(size, entry.size - position));
+    if (entry.layered == nullptr)
+        return ReadOwn(entry, position, buffer, size);
+    const int64_t read = entry.layered->Read(static_cast<uint8_t*>(buffer), size, position,
+        [&](uint8_t* into, uint32_t bytes, uint64_t at) { return int64_t(ReadOwn(entry, at, into, bytes)); });
+    return uint32_t(std::max<int64_t>(read, 0));
+}
+
+// The game's own bytes, inside the file.
+uint32_t DiscFileSystem::ReadOwn(const Entry& entry, uint64_t position, void* buffer, uint32_t size) const
+{
     if (entry.archive != nullptr)
         return entry.archive->Read(entry.offset + position, buffer, size) ? size : 0;
     if (m_wii != nullptr)

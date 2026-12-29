@@ -306,6 +306,9 @@ std::string GameLanguageToPass(
         return std::string(unsaved);
     if (saved.empty() && std::find(held.begin(), held.end(), unsaved) != held.end())
         saved = std::string(unsaved);
+    // Languages added to a Japanese game: the launcher's is not one of them, and Japanese is for who asks for it.
+    if (firstHeld && saved.empty() && held.size() > 1 && std::find(held.begin(), held.end(), "ja") != held.end())
+        return held.front();
     if (saved.empty() || held.empty() || std::find(held.begin(), held.end(), saved) != held.end())
         return saved;
     return firstHeld ? held.front() : std::string();

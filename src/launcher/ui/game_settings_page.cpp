@@ -126,6 +126,7 @@ namespace launcher_ui
             DrawGameSound();
             ui::SectionHeader(Tr("Language"));
             DrawGameLanguage();
+            DrawAddedLanguages();
             break;
         case GameTab::Manage:
             if (single)
@@ -1395,7 +1396,8 @@ namespace launcher_ui
         if (!m_s->dataSizesLoaded)
             RefreshDataSizes();
         const GameFolders folders = FoldersOf(m_s->game.id);
-        const bool busy = Installing() || m_s->hdJob.Running() || m_s->portableJob.Running(),
+        const bool busy = Installing() || m_s->hdJob.Running() || m_s->languagesJob.Running() ||
+                          m_s->portableJob.Running(),
                    running = GameIsRunning(folders) || m_session.Running() == m_s->game.id;
         // Red only where saves or the game are lost.
         auto hold = [](ui::ButtonKind kind, const char* tooltip, bool disabled) {
@@ -1449,6 +1451,8 @@ namespace launcher_ui
                 Tr(strings::Uninstall), ui::ButtonKind::Danger, Tr(strings::UninstallHint), busy || running || !built))
         {
             RunUninstall(UninstallGame(folders, m_config));
+            if (JapaneseOnly(m_s->game))
+                RefreshAddedLanguages();
 #if defined(__ANDROID__)
             // Its app too, or its icon stays: Android asks the player first.
             if (const std::string app = std::string("org.arkeyan.game.") + m_s->game.id;

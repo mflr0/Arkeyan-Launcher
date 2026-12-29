@@ -59,14 +59,6 @@ namespace art
                    text.compare(text.size() - suffix.size(), suffix.size(), suffix) == 0;
         }
 
-        const char* TrapTeamCode(std::string_view name)
-        {
-            for (const Folder& known : TrapTeamNames)
-                if (name == known.name)
-                    return known.code;
-            return nullptr;
-        }
-
         // The text languages of Trap Team's packs: the archive's entries "<LANGUAGE>.pak".
         std::set<std::string> TrapTeamText(const std::vector<std::string>& entries)
         {
@@ -76,7 +68,7 @@ namespace art
                 std::string name = Normal(entry);
                 if (!EndsWith(name, ".pak"))
                     continue;
-                if (const char* code = TrapTeamCode(std::string_view(name).substr(0, name.size() - 4)))
+                if (const char* code = LanguageCode(std::string_view(name).substr(0, name.size() - 4)))
                     codes.insert(code);
             }
             return codes;
@@ -104,7 +96,7 @@ namespace art
                 {
                     if (!EndsWith(parts[i], ".wav"))
                         continue;
-                    if (const char* code = TrapTeamCode(parts[i - 1]))
+                    if (const char* code = LanguageCode(parts[i - 1]))
                         localized.insert(code), any = true;
                     else if (StartsWith(parts[i], "vo_"))
                         any = true;
@@ -202,6 +194,14 @@ namespace art
         result.text = InOrder(text);
         result.voice = InOrder(voice);
         return result;
+    }
+
+    const char* LanguageCode(std::string_view name)
+    {
+        for (const Folder& language : TrapTeamNames)
+            if (name == language.name)
+                return language.code;
+        return nullptr;
     }
 
     std::string JoinLanguages(const std::vector<std::string>& codes)

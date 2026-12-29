@@ -1567,6 +1567,7 @@ namespace launcher_ui
                     m_session.Start("ssa", { ssa.installed.runtime, {}, {} }, "--fake-game", error);
                 }
                 expect(m_session.Ours() && m_session.Running() == "ssa", "the fake game starts");
+                expect(!BuildMayStartNow(), "a build of any game waits for its end");
                 shoot("control-started");
                 return;
             case 1:
@@ -1602,6 +1603,7 @@ namespace launcher_ui
                 expect(m_drawn["sidebar:ssa"] == "Ready to play" && m_drawn["hero-main"] == "PLAY",
                     "the page and sidebar return to ready");
                 expect(SlotStatus(&giants).buttonEnabled, "other games can start again");
+                expect(BuildMayStartNow(), "and a build too");
                 expect(!m_drawn.count("stopped"), "a requested stop has no crash dialog");
                 shoot("control-ready");
                 return;
@@ -1763,6 +1765,11 @@ namespace launcher_ui
         if (m_testHdTex)
         {
             TestHdTexturesScript(now);
+            return;
+        }
+        if (m_testLanguages)
+        {
+            TestLanguagesScript(now);
             return;
         }
         if (m_testHero)

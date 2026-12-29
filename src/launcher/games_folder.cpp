@@ -82,7 +82,7 @@ namespace gamesfolder
         }
 
         // What belongs to the built game in a game's data folder (InstalledGameFiles, integrity.cpp, has the same list),
-        // the build's work folder, and the two that follow the games folder.
+        // the build's work folder, and the three that follow the games folder.
         constexpr const char* BuiltNames[] = { "THIRD_PARTY_NOTICES.md", "game_icon.png", "game_icon.ico",
             "game_icon.icns", "game.desktop", "fonts", "files.sha256", "arkeyan-work", "ssabuild-work" };
 
@@ -299,7 +299,7 @@ namespace gamesfolder
                 names = RuntimeNames(config, game, source);
                 names.insert(names.end(), std::begin(BuiltNames), std::end(BuiltNames));
                 if (!OlderBuildIn(config, source))
-                    names.insert(names.end(), { "textures-hd", "gamedata" });
+                    names.insert(names.end(), { "textures-hd", "gamedata", "languages" });
             }
             else
                 for (const fs::directory_entry& entry : ListDirectory(source, error))

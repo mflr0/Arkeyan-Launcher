@@ -843,6 +843,7 @@ disagree; the page's other lines (the disc's status, the install card, the game 
 | State | Sidebar and Home line | Icon | Main button |
 |---|---|---|---|
 | the kit being downloaded (the first step of an install or an update) | `Downloading tools 42 %` | the turning loader, blue | INSTALLING... (off) |
+| a build waiting for its turn (a place, the end of the game running or of the online room) | Waiting | a pause, blue | INSTALLING... or UPDATING... (off) |
 | installing; its last step | `Installing 42 %`; `Finishing 97 %` | the turning loader, blue | INSTALLING... (off) |
 | updating a build; its last step | `Updating 42 %`; `Finishing 97 %` | the turning loader, blue | UPDATING... (off) |
 | the disc being checked; a remembered disc whose turn in the start-up checks has not come | Checking your disc | the turning loader, blue | CHECKING... (off) |
@@ -858,7 +859,9 @@ disagree; the page's other lines (the disc's status, the install card, the game 
 | the image check found the image damaged (docs/install.md, "Image check"); built or not | Disc image damaged | a crossed circle, red | INSTALL (off); PLAY or UPDATE if built |
 | a verified disc, no build yet; its image check still to finish (INSTALL then waits for it) | Ready to install; Checking the disc | a download, blue | INSTALL |
 | the release has a newer version of the game than the one built (the release's games line), not set aside with "Play without updating" | Update available | an arrow in a circle, blue | UPDATE |
+| languages, HD textures or a copy of the disc being made for a built game | `Languages 42 %`; `HD textures 42 %`; Copying... | the turning loader, blue | PLAY (off, but for a copy) |
 | verified disc and built (or an own runtime) | Ready to play | a checked circle, green | PLAY |
+| the same while a game is built or gets its languages or HD textures (`PlayBlocked`) | Installed; the page says what to wait for | a checked circle, green; a pause on the page | PLAY (off) |
 | the game is running (started here, or found running: "A game running") | Running | a play triangle, green | RUNNING (off) |
 
 A disc that fails shows why under the pickers (`check.message`, in red). **Not supported yet** (another edition of the
@@ -1000,7 +1003,8 @@ read from the player's own disc.
 - **A Wii U edition** has the same achievements as awards of the game: the check reads their numbers and names, in the game's languages
   (`art::ReadAwardNames`; `art.json`, "awards"). `AwardLists` (`game_progress.cpp`) adds what each asks, in our own words (`resources/lang`). Its pictures and
   points are the Xbox 360 edition's, once that disc was read too (`achievements::AddRewards`); before, a trophy in place of the picture, no score,
-  and the bar counts the achievements. Imaginators' awards have the developers' names ("Level_508"): what each asks is its name, until the
+  and the bar counts the achievements. A game that got languages from another disc has the names of its levels and awards in each of them too
+  (`languages/names.json`, written with the layers; `AddedNames`): its own are in Japanese alone. Imaginators' awards have the developers' names ("Level_508"): what each asks is its name, until the
   Xbox 360 edition's disc gives the real one.
 - **Spyro's Adventure's Wii U edition** has the game's own 19 titles ("Captain") as achievements, numbered 1 to 19: English names from
   the disc's text keys, what each asks in `AwardLists` too, no points, a trophy for a picture.
@@ -1532,6 +1536,9 @@ and Swap Force's Extras tab with Nightmare from the start on (`game-swapforce`).
 stand-in executable, opens its Picture tab at the bottom, flips the Use HD textures switch as a click would and shoots `hdtex-<game>-1-off`,
 `-2-running` and `-3-done` (`-3-failed`, or `-3-stopped` with `ARKEYAN_LAUNCHER_TEST_HDTEX_CANCEL=1`); each outcome is checked ("ok hdtex: ...", "FAIL hdtex: ...").
 With the tests' fake kit (`build/fake-kit`, `FAKE_ARKEYAN_BUILDER_FAIL=hdtextures` for a failure) or a real one. A kit that does not know the option ends after `-1-off`.
+`ARKEYAN_LAUNCHER_TEST_LANGUAGES=<Wii disc>` (with `ARKEYAN_LAUNCHER_TEST_DROP=<Spyro's Adventure for Wii U>`, a real kit, scratch data) records the
+game as built, has a wrong file refused, adds the disc's languages, checks the lists, then removes them: `languages-1-play`, `-2-refused`, `-3-running`, `-3b-other-edition` to `-3e-page` (the Xbox 360 edition picked meanwhile, its **Edition** menu, Home, then back), `-4-added`,
+`-5-play`, `-6-removed`, each outcome checked ("ok languages: ...", "FAIL languages: ...").
 `ARKEYAN_LAUNCHER_TEST_UPDATE=1` with `ARKEYAN_LAUNCHER_UPDATE_URL=file://<fake latest.json>` shows the update screens (`20-` to `24-`).
 `ArkeyanLauncherTest --no-disc <absolute scratch dir>` runs only the checks that need no disc image (the unit parts; `tools/ci/run.sh` runs it on
 the three systems); the full run is `ArkeyanLauncherTest <disc> <scratch dir>`.
@@ -1664,6 +1671,19 @@ choice is asked first only if one of them takes a folder (Wii U); otherwise one 
 file says which edition it is (`GiveSource`).
 A version is shown with its console in front, `360-0.2.8`, `WiiU-0.1.0`, `Wii-0.1.0`, `Android-0.1.0`, `3DS-0.1.0` (`VersionLabel`): the
 sidebar, an update's offer, Discord, two friends' versions that differ. What is stored, sent or compared stays `0.2.8`.
+On Discord a Wii U edition is its game: the same name and logo, the version alone (`GameLogoUrl`, `UpdatePresence`).
+
+**Work in the background** (an install, an update, HD textures, languages, a copy of the disc):
+- The sidebar has a block over the Collection on every page, **In progress**: the game, its console, the work, how far, with the bar
+  (`App::DrawTasks`, `WorkingSlots`). Two rows at most, those that wait last; the heading counts them when there are more. A row
+  opens the page that has the Stop button (`OpenTask`). Nothing runs: no block. The game rows keep their place and height when it
+  comes or goes, the list only gets shorter.
+- The game's row and its Home card show it too, also when its other edition was picked meanwhile: "Wii U · 42%" (`GameLine`), as
+  does that edition's line in the **Edition** menu.
+- **No game starts while one is built** or gets its HD textures or languages, whatever the game (`PlayBlocked`): PLAY is grey on every
+  page and on Home, with "Wait for the installation to finish" beside it. The other way round, such work waits until the game
+  running, or the online room, is closed (`BuildMayStartNow`). Downloading the tools and copying a disc block nothing.
+- Closing the launcher during any of it asks first (`RequestQuit`).
 
 ## The Wii U editions
 
@@ -1680,7 +1700,8 @@ Its Play page shows the version under the pickers ("Version 1.0", "Version 1.0 w
 tested" and **Ask for this version** there instead: it can be installed, and its file sent whether it works or not. There, "Update (optional)" says which one is
 used, offers one found beside the game, and has Add, Change and Remove; once the version changed, **Install the game** is under
 them. A game with no update to add (`HasUpdate`, Spyro's Adventure) has none of this; its version line says "In Japanese only"
-(`JapaneseOnly`), as the three steps do before a file is chosen. The settings have every tab but Online. See
+(`JapaneseOnly`) with **Add languages (optional)** beside it, until a Wii disc has added some. That button opens Sound and language, whose
+last section, **More languages (optional)**, asks for the disc, shows the work and removes the languages (`DrawAddedLanguages`). The settings have every tab but Online. See
 [install.md](install.md#spyros-adventure-wii-u).
 
 ## The 3DS editions

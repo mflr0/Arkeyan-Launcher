@@ -3,6 +3,7 @@
 #include "launcher/atomic_file.h"
 #include "launcher/edition_file.h"
 #include "launcher/env.h"
+#include "launcher/game_install.h"
 #include "launcher/i18n.h"
 #include "launcher/sha256.h"
 #include "launcher/updater.h"
@@ -11,6 +12,8 @@
 #include "shared/art/alchemy_archive.h"
 #include "shared/collection/game_data.h"
 #include "shared/disc/ctr.h"
+#include "shared/disc/languages.h"
+#include "shared/disc/wii_disc.h"
 #include "shared/disc/wiiu_title.h"
 #include "shared/disc/wua.h"
 #include "shared/wiiu/loader/rpx.h"
@@ -413,7 +416,7 @@ namespace
             std::vector<std::string> names;
             for (const auto& entry : files.Files())
                 names.push_back(entry.first);
-            check.languages = art::LanguagesOnDisc(game.id, names, {});
+            check.languages = WithAddedLanguages(game, art::LanguagesOnDisc(game.id, names, {}));
         }
         if (!title.HasUpdate())
             check.updateBeside =
@@ -1036,6 +1039,28 @@ void UnsetGameVariable(const char* currentName)
 {
     for (const std::string& name : AllNamesOf(currentName))
         SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), name.c_str()), SDL_unsetenv_unsafe(name.c_str());
+}
+
+LanguagesDisc CheckLanguagesDisc(const std::string& path)
+{
+    DiscFileSystem disc;
+    if (!disc.Open(path.c_str()))
+        return LanguagesDisc::Unreadable;
+    return disc.Wii() != nullptr && disc.Wii()->GameId().starts_with("SSP") ? LanguagesDisc::Right
+                                                                            : LanguagesDisc::Other;
+}
+
+art::DiscLanguages WithAddedLanguages(const GameInfo& game, art::DiscLanguages own)
+{
+    if (!JapaneseOnly(game))
+        return own;
+    disc::AddedLanguages added = disc::FindLanguages(GameFileOf(game.id, "languages"));
+    for (auto [list, more] : { std::pair(&own.text, &added.text), std::pair(&own.voice, &added.voice) })
+    {
+        std::stable_partition(more->begin(), more->end(), [](const std::string& code) { return code == "en"; });
+        list->insert(list->begin(), more->begin(), more->end());
+    }
+    return own;
 }
 
 void StoreDiscLanguages(LauncherConfig& config, std::string_view game, const art::DiscLanguages& languages)

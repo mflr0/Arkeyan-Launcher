@@ -472,7 +472,7 @@ DataResult UninstallGame(const GameFolders& folders, LauncherConfig& config)
     }
     std::vector<fs::path> discs;
     for (const auto& [section, values] : config)
-        for (const char* key : { "iso", "update" })
+        for (const char* key : { "iso", "update", "languages_disc" })
             if (auto iso = values.find(key); iso != values.end() && !iso->second.empty())
                 discs.push_back(datadir::FromText(iso->second));
     std::error_code error;

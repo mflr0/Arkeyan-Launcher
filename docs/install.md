@@ -66,7 +66,7 @@ file for `--hd-textures` (its usage line, kit 0.9.1 and later) and `ARKEYAN_GAME
 `SKY_GAMES_DIR`. On Android the builder ships with the launcher and only the search is used. With an older kit the
 install does not ask for the HD textures and the row is disabled. On a game already built the switch runs the step alone (`GameInstaller::StartHdTextures`, no `--out`; log
 `<game folder>/hd-textures.log`, never `install.log`; none of an install's housekeeping). If that step fails, the build is reported as failed (Retry redoes only what is left); turning the switch off in the game's settings lets the next try finish
-without it. Remove game deletes `textures-hd/` with the build (it is not among the folders kept, `game_settings.cpp`), the switch keeps its value, and
+without it. Remove game deletes `textures-hd/` and `languages/` with the build (they are not among the folders kept, `game_settings.cpp`), the switch keeps its value, and
 the next install makes the pack again. [V] by `HdTexturesChecks` (`tests/hd_textures_checks.h`, the fake builder) and `ARKEYAN_LAUNCHER_TEST_HDTEX` (`docs/launcher_ui.md`).
 
 Cancel stops only the process the launcher started: SIGTERM then SIGKILL after 3 s on macOS and Linux; on Windows
@@ -85,6 +85,8 @@ another build it gets half the compilers. Removing the pack and the tools downlo
 [V] `ARKEYAN_LAUNCHER_TEST_KIT=updates` steps 17-18.
 Settings > General > **Update every game at once** (`[update] all_at_once=1`, off by default) lifts the limit: every
 build starts at once with all its compilers. "Update all" follows the same limit (docs/updates.md).
+A build never runs beside a game: it waits for the game's end the same way, and PLAY waits for the builds (docs/launcher_ui.md,
+"Work in the background").
 
 ## Games
 
@@ -103,7 +105,7 @@ title from the file's own header, never from its name, and refuses what no kit b
 | PS3 | a disc image, a folder (`PS3_GAME`), a `.pkg` | `PARAM.SFO`; a `.pkg` encrypts it: the console alone is named |
 | PS4 | a `.pkg`, a folder | `param.sfo` |
 | 3DS | `.3ds`, `.cci`, `.cxi`, `.cia` | the icon's titles; an encrypted file names no game. The five games are played ([3DS games](#3ds-games)) |
-| Wii | `.iso`, `.wbfs`, `.rvz` | the disc's header. Racing is played, from an `.rvz` only |
+| Wii | `.iso`, `.wbfs`, `.rvz` | the disc's header. Racing is played, from an `.rvz` only; Spyro's Adventure's `.rvz` adds its languages to the Wii U edition |
 | Wii U | a `.wua`, a decrypted folder; a `.wud` or `.wux` is encrypted and refused | `meta/meta.xml` |
 
 The Wii, Wii U and 3DS ones were tried on real files. The PS3 and PS4 ones only on files made for the tests:
@@ -116,6 +118,27 @@ The Wii, Wii U and 3DS ones were tried on real files. The PS3 and PS4 ones only 
   `WiiURelease` list) hides everything about one.
 - It came out in Japan only, in Japanese (`JapaneseOnly`): the steps on its page and the line under its version say so before the
   install. The game's language is then passed as the launcher's own, for its F3 menu (`GameLanguageToPass`).
+- **More languages** (0.10.2, `languages_page.cpp`, [#200](https://github.com/mflr0/Arkeyan-Launcher/issues/200)): the player's own
+  **Wii disc** of the game (`.rvz`, a game ID starting with `SSP`: `CheckLanguagesDisc`) adds the languages it holds, texts,
+  voices and movies. It is optional and asked for in the game's settings, Sound and language (its page's **Add languages (optional)**
+  opens them); dropping the disc on the window works too. `[ssa_wiiu] languages_disc=` remembers it.
+  - On an installed game the kit's step runs alone (`GameInstaller::StartLanguages`, `Arkeyan-Builder --languages <disc>`, log
+    `<game folder>/languages.log`): a minute or two, about 1 GB in the game's `languages/`. **Remove the languages** passes `off`.
+    Before the game is installed the disc is only remembered, and the install ends with a row more, **Adding the
+    languages** (`languages`). If that step fails, the game is installed all the same and the launcher says so.
+    A disc dropped while the game's file is checked waits for the check's end (`languagesWaiting`).
+  - The game has to know how to read them: a build records `[install.<sha256>] languages=1` when its kit's builder has the
+    `languages` capability. Without it nothing is added, the page asks for a reinstall, and the reinstall uses the disc.
+  - The builder writes in `languages.new`, then swaps it with `languages/`. What a stop, a failure or a closed launcher left of it
+    is deleted (`CleanLanguages`: when the step ends, and at the game's next check).
+  - The game's files and the disc are never changed. What is made stays on the player's computer: the kit holds no text,
+    voice or picture of the game.
+  - The game's lists then hold these languages, English first and Japanese last (`WithAddedLanguages`, read from the
+    folder at each check). With nothing chosen, the launcher's language is used if it is there, else English.
+  - PLAY waits while the step runs. Remove game deletes the folder and keeps the disc's path, so the next install adds
+    them again. The builder must know the option (`languages` in `--capabilities`, `InstallKit::languages`).
+  - Checked by `LanguagesChecks` (`tests/languages_checks.h`, the fake builder) and
+    `ARKEYAN_LAUNCHER_TEST_LANGUAGES` (`docs/launcher_ui.md`).
 
 ### SuperChargers and Imaginators (Wii U)
 
@@ -295,13 +318,13 @@ by an older kit, which knows only "Skylanders", uses it too.
 | `kit/<release tag>/` | the kits the launcher downloaded |
 | `toolchains/` | the compiler Arkeyan-Builder downloads (Windows) |
 | `logs/` | `arkeyan-game.log` (+ `.prev.log`; `skylauncher-game.log` before 0.10.0) and `migration.log` |
-| `SSA/` | the built game (`Skylanders Spyro's Adventure.app` / `Skylanders Spyro's Adventure.exe`, `game_icon.*`, `fonts/`, `files.sha256`), `textures-hd/` and `gamedata/` unless the Games folder is set; `install.log` + `install.prev.log`, `install-logs/`, `layout.txt`, and its data: `saves/`, `saves-backup/`, `pipelines.bin`, `portal.txt`, `achievements.txt`, `playtime.txt`, `figures/`, `portraits/`, `launcher-cache/`, `textures/`, `textures-dump/`, `SSARecomp.log` (+ `.prev.log`). Giants has its own folder, `Giants/`, with the same layout (`Skylanders Giants.app` / `Skylanders Giants.exe`). |
+| `SSA/` | the built game (`Skylanders Spyro's Adventure.app` / `Skylanders Spyro's Adventure.exe`, `game_icon.*`, `fonts/`, `files.sha256`), `textures-hd/`, `languages/` and `gamedata/` unless the Games folder is set; `install.log` + `install.prev.log`, `install-logs/`, `layout.txt`, and its data: `saves/`, `saves-backup/`, `pipelines.bin`, `portal.txt`, `achievements.txt`, `playtime.txt`, `figures/`, `portraits/`, `launcher-cache/`, `textures/`, `textures-dump/`, `SSARecomp.log` (+ `.prev.log`). Giants has its own folder, `Giants/`, with the same layout (`Skylanders Giants.app` / `Skylanders Giants.exe`). |
 
 ### Games folder
 
 Settings > Launcher > **Games folder** (`[launcher] games=`, hidden in portable mode) puts the big rebuildable files of every
 game on another drive: `<games folder>/<Game>` holds the built game (what `--out` builds: the runtime or its `.app`, the
-icons, `THIRD_PARTY_NOTICES.md`, `fonts/`, `files.sha256`, the build's work folder), `textures-hd/` and `gamedata/`.
+icons, `THIRD_PARTY_NOTICES.md`, `fonts/`, `files.sha256`, the build's work folder), `textures-hd/`, `languages/` and `gamedata/`.
 Everything else stays in `<data>/<Game>` (table above): saves, settings, figures, portraits, logs, `install.log`,
 `install-logs/`, `layout.txt`, `textures/`, `textures-dump/`; the kits and `launcher.ini` stay in the data folder. Empty is
 today's layout. The launcher sets `ARKEYAN_GAMES_DIR` for itself, Arkeyan-Builder and the games it starts
@@ -398,7 +421,7 @@ Restore uses) and **disabled while the game installs**. The sizes shown next to 
 | --- | --- | --- |
 | **Clear caches** (plain button) | `pipelines.bin` (shader cache), `launcher-cache/` (the disc's art), `portraits/`, the game's `*.log` | everything else: the saves too |
 | **Delete saves and data** (held a second) | the saves (`saves/`, or `ARKEYAN_SAVE_DIR`), `saves-backup/`, `portal.txt` (the seats of the next session), `achievements.txt` and `playtime.txt` (the unlocked achievements and the play time: they go with the saves), and the caches above | the built game, the disc image, the settings in `launcher.ini`, `textures/`, `figures/`, the shared figure collection |
-| **Remove game** (held a second) | the built game (the game’s `.app` or `.exe`, its libraries and shaders), `install.log` and `install-logs/`, `pipelines.bin`, the game's logs, `textures-hd/`, in the data folder and in the Games folder (whose `<Game>` folder goes once empty); and `[install.<sha256>]` in `launcher.ini`, so the Play page offers INSTALL again | the saves and their backups, `portal.txt`, `achievements.txt`, `playtime.txt`, `textures/`, `figures/`, `launcher-cache/`, `portraits/`, the disc image (any `.iso`, `.xiso` or `.rvz`, or the file the settings name, and a folder holding one), the settings |
+| **Remove game** (held a second) | the built game (the game’s `.app` or `.exe`, its libraries and shaders), `install.log` and `install-logs/`, `pipelines.bin`, the game's logs, `textures-hd/`, `languages/`, in the data folder and in the Games folder (whose `<Game>` folder goes once empty); and `[install.<sha256>]` in `launcher.ini`, so the Play page offers INSTALL again | the saves and their backups, `portal.txt`, `achievements.txt`, `playtime.txt`, `textures/`, `figures/`, `launcher-cache/`, `portraits/`, the disc image (any `.iso`, `.xiso` or `.rvz`, or the file the settings name, and a folder holding one), the settings |
 | **Reinstall** (held a second) | nothing is deleted: Arkeyan-Builder builds again (incremental) | all of it |
 
 After an uninstall the disc is still known, so INSTALL builds the game again and the saves are where they were. To remove
@@ -417,7 +440,7 @@ a **plan** that only measures, then the run), the window is `ui/uninstall_page.c
 
 | Goes | What it is |
 | --- | --- |
-| Games | each game's folder (`SSA/`, `Giants/`, `SwapForce/`) but the player's data below: the built game, its install logs, `layout.txt`, the shortcut icon; and each game's folder in the Games folder (the built game, `textures-hd/`) |
+| Games | each game's folder (`SSA/`, `Giants/`, `SwapForce/`) but the player's data below: the built game, its install logs, `layout.txt`, the shortcut icon; and each game's folder in the Games folder (the built game, `textures-hd/`, `languages/`) |
 | Game data copies | `<Game>/gamedata/`, in the data folder or the Games folder |
 | Game tools | `kit/` and `toolchains/` |
 | Caches and logs | `pipelines.bin`, `launcher-cache/`, `portraits/`, the games' `*.log`, `logs/` |

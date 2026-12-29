@@ -108,6 +108,8 @@ namespace
         RecordInstalledGame(config, xexSha256, progress.runtime, kit.version, kit.GameVersion(game.id));
         if (kit.gamesFolder)
             config[section]["games_folder"] = "1";
+        if (kit.languages)
+            config[section]["languages"] = "1";
         if (std::string error;
             !WriteInstalledGameList(GameInstallFolder(xexSha256), datadir::FromText(progress.runtime), error))
             fprintf(stderr, "launcher: --prepare: %s\n", error.c_str());

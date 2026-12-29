@@ -1,7 +1,10 @@
 #include "launcher/game_progress.h"
+#include "launcher/game_install.h"
 #include "launcher/i18n.h"
 #include "launcher/launcher.h"
 #include "shared/art/game_art.h"
+#include "shared/collection/save_backup.h"
+#include <cstdlib>
 #include <ctime>
 #include <fmt/format.h>
 #include <span>
@@ -243,10 +246,49 @@ GameProgress BuildProgress(const achievements::List& list, const std::vector<pro
     return result;
 }
 
+collection::Json AddedNames(std::string_view game)
+{
+    collection::Json names;
+    std::string error;
+    if (!collection::Json::Parse(savebackup::ReadFile(GameFileOf(game, "languages") / "names.json"), names, error))
+        return {};
+    return names;
+}
+
+namespace
+{
+    // The list's names in the languages added to the game, English for one that was not: its own are in its one language.
+    void TakeAddedNames(achievements::List& list, std::string_view game, std::string_view language)
+    {
+        const collection::Json added = AddedNames(game);
+        std::map<uint32_t, std::map<std::string, std::string>> names;
+        for (const auto& [id, byLanguage] : added["awards"].Members())
+        {
+            std::string name = byLanguage[std::string(language)].AsString();
+            if (name.empty())
+                name = byLanguage["en"].AsString();
+            names[uint32_t(std::strtoul(id.c_str(), nullptr, 10))][std::string(language)] = std::move(name);
+        }
+        const auto lists = AwardLists(game, names, added["levels"]);
+        const auto found = lists.find(std::string(language));
+        if (found == lists.end())
+            return;
+        for (achievements::Info& info : list.items)
+            for (const achievements::Info& named : found->second.items)
+                if (named.id == info.id && !named.name.empty())
+                {
+                    info.name = named.name;
+                    if (!named.unlockedDescription.empty())
+                        info.unlockedDescription = named.unlockedDescription;
+                }
+    }
+}
+
 GameProgress ReadGameProgress(std::string_view game, std::string_view language)
 {
     std::filesystem::path images = AchievementCacheFolder(game);
     achievements::List list = achievements::ReadCache(images, language);
+    TakeAddedNames(list, game, language);
     if (const GameInfo* info = FindGame(game); info != nullptr && SharesAchievements(*info))
     {
         images = AchievementCacheFolder(info->editionOf);

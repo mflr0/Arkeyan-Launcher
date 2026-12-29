@@ -32,6 +32,7 @@ struct InstallKit
     bool chosen = false; // ARKEYAN_LAUNCHER_KIT or "[launcher] kit=": the player's own, never replaced by the launcher
     bool hdTextures =
         false; // the builder knows --hd-textures (0.9.1 on): its file holds the option's name; an older kit does not
+    bool languages = false; // the builder knows --languages (0.10.2 on)
     bool gamesFolder = false; // the builder and the games it builds read ARKEYAN_GAMES_DIR (0.9.9 on): the Games folder
 
     bool Builds(std::string_view gameId) const;
@@ -175,6 +176,7 @@ struct InstallProgress
     bool moviesIncomplete = false;
     std::string action; // the current step's last @log line
     bool hdTextures = false; // the build was asked for the HD textures: their step is expected after the others
+    bool languages = false; // the same for another disc's languages
     unsigned threads = 0, jobs = 0; // this machine's threads and compilers, for the time left; 0: the table's machine
     bool rebuild =
         false; // the game folder holds an earlier build, whose steps may be up to date: no time from the table
@@ -209,16 +211,22 @@ public:
     // `logFolder`: where install.log, install-logs/ and layout.txt go (the game's data folder); empty: `out`.
     // Refused, with nothing created, while the games folder is missing (GamesFolderMissing).
     // `shared`: another build runs, this one gets SharedBuildJobs (unless ARKEYAN_LAUNCHER_BUILD_JOBS says).
-    // `update`: a Wii U game's update folder (--update), empty without one.
+    // `update`: a Wii U game's update folder (--update), empty without one. `languages`: a disc whose languages are added
+    // at the end (--languages), empty without one.
     bool Start(const std::optional<InstallKit>& kit, const std::string& iso, const std::filesystem::path& out,
         bool hdTextures = false, const std::filesystem::path& logFolder = {}, bool shared = false,
-        const std::string& update = {});
+        const std::string& update = {}, const std::string& languages = {});
     // The HD texture step alone, for a game already built (no --out): `on` makes the pack, else removes it. Its log is
     // logFolder/hd-textures.log (the game's data folder), never the install's. Fails to start with a reason when the kit is
     // too old for it. `olderBuild`: a game built before the games folder, whose pack stays in the data folder. `shared`, `update`:
     // as Start's.
     bool StartHdTextures(const std::optional<InstallKit>& kit, const std::string& iso,
         const std::filesystem::path& logFolder, bool on, bool olderBuild = false, bool shared = false,
+        const std::string& update = {});
+    // The languages step alone, for a game already built: adds those of `disc`, or removes the added ones when it is empty.
+    // Its log is logFolder/languages.log. The rest as StartHdTextures.
+    bool StartLanguages(const std::optional<InstallKit>& kit, const std::string& iso,
+        const std::filesystem::path& logFolder, const std::string& disc, bool shared = false,
         const std::string& update = {});
     // Stops Arkeyan-Builder, the process this installer started, and on Windows the processes it started in turn. Returns at
     // once; the state becomes Cancelled when Arkeyan-Builder has exited.
@@ -232,8 +240,8 @@ public:
 
 private:
     bool Launch(const std::optional<InstallKit>& kit, const std::string& iso, const std::filesystem::path& out,
-        const char* hdTextures, bool hdOnly, const std::filesystem::path& logFolder, bool olderBuild, bool shared,
-        const std::string& update = {});
+        const char* hdTextures, bool stepOnly, const std::filesystem::path& logFolder, bool olderBuild, bool shared,
+        const std::string& update, const std::string& languages);
     void Read();
     void Join();
     // Arkeyan-Builder's process: SDL's, or on Android (where SDL has none) the launcher's own (android_app.h).
@@ -245,7 +253,7 @@ private:
     InstallProgress m_progress;
     std::thread m_thread;
     std::atomic<bool> m_running{ false }, m_cancelled{ false };
-    bool m_hdOnly = false; // the HD texture step alone: none of an install's housekeeping applies
+    bool m_stepOnly = false; // the HD textures or the languages alone: none of an install's housekeeping applies
     std::atomic<uint64_t> m_cancelledAt{ 0 };
     SDL_Process* m_process = nullptr;
     std::mutex m_processMutex; // WaitBuilder() and KillBuilder()

@@ -245,6 +245,8 @@ add_library(ArkeyanLauncherCore STATIC
     src/shared/art/pkz.cpp
     src/shared/art/unity_assets.cpp
     src/shared/wii/gx_texture.cpp
+    src/shared/disc/languages.cpp
+    src/shared/disc/layer.cpp
     src/shared/disc/rvz.cpp
     src/shared/disc/sha1.cpp
     src/shared/disc/wii_disc.cpp
@@ -292,6 +294,7 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/ui/game_settings_page.cpp
     src/launcher/ui/controls_page.cpp
     src/launcher/ui/hd_textures_page.cpp
+    src/launcher/ui/languages_page.cpp
     src/launcher/ui/games_folder_page.cpp
     src/launcher/ui/game_data_page.cpp
     src/launcher/report.cpp

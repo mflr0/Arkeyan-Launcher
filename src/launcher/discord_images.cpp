@@ -1,4 +1,5 @@
 #include "launcher/discord_presence.h"
+#include "launcher/launcher.h"
 #include <algorithm>
 #include <array>
 #include <utility>
@@ -437,8 +438,9 @@ namespace discordpresence
 
     std::string GameLogoUrl(std::string_view gameId)
     {
+        const std::string_view game = FirstEdition(gameId);
         for (const auto& [id, url] : GameLogos)
-            if (id == gameId)
+            if (id == game)
                 return std::string(url);
         return {};
     }

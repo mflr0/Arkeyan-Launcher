@@ -143,7 +143,7 @@ not ready yet (PS3, PS4, most Wii and Wii U games) is named, and **Edition** on 
 The six main games use Xbox 360 discs (`.iso`). Spyro's Adventure, SuperChargers and Imaginators also have their Wii U edition:
 **Edition** switches between the two if you have both. A Wii U edition uses a `.wua`
 archive or the game's decrypted folder (the one that holds `code`, `content` and `meta`). Spyro's Adventure came out on Wii U in
-Japan only: its texts and voices are in Japanese. SuperChargers and Imaginators take their update too if you have it: the
+Japan only, in Japanese. If you also have the Wii disc (`.rvz`), the launcher adds its languages to the game: texts, voices and movies. SuperChargers and Imaginators take their update too if you have it: the
 game plays with or without it, and you can add or remove it later. Imaginators' adds two levels. A `.wua` that holds both the game and its update always plays
 with it. Only the European versions of these two were tried. Another region's, or another update, can be installed too, but the launcher says it was
 never tested, and **Ask for this version** sends us what we need to support it (no game file). SuperChargers Racing uses a Wii disc (`.rvz`).
@@ -155,7 +155,7 @@ Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
 | Game | Regions | Languages |
 |---|---|---|
 | Spyro's Adventure | USA, Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish |
-| Spyro's Adventure (Wii U) | Japan, 1.0 | Japanese |
+| Spyro's Adventure (Wii U) | Japan, 1.0 | Japanese, and those of your Wii disc |
 | Spyro's Adventure (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish: chosen in the game |
 | Giants | USA, Europe | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | Giants (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
