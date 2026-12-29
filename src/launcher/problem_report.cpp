@@ -83,6 +83,13 @@ launcher_report::Sources CurrentReportSources(
     return sources;
 }
 
+bool CopyGameLog()
+{
+    const std::string log = GameLogText();
+    return !log.empty() &&
+           SDL_SetClipboardText(launcher_report::Anonymous(log, launcher_report::CurrentIdentity("")).c_str());
+}
+
 SavedReport SaveProblemReportText(const std::string& text, bool show, const std::string& name)
 {
     SavedReport saved;
@@ -121,8 +128,7 @@ void ShowGameStopped(const GameInfo& game, int exitCode, const std::string& conf
             return;
         if (pressed == 1)
         {
-            SDL_SetClipboardText(
-                launcher_report::Anonymous(GameLogText(), launcher_report::CurrentIdentity("")).c_str());
+            CopyGameLog();
             continue;
         }
         ReportGameStopped(game, exitCode, configPath, config, iso);

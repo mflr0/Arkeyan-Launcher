@@ -268,6 +268,7 @@ Couldn't move the gold: 	Kunne ikke flytte guldet:
  · {} gold in the bank	 · {} guld i banken
 Couldn't save the download: {}	Kunne ikke gemme overførslen: {}
 Couldn't save the name	Kunne ikke gemme navnet
+Couldn't copy the game log	Kunne ikke kopiere spillets log
 Couldn't save the report	Kunne ikke gemme rapporten
 Couldn't save the settings	Kunne ikke gemme indstillingerne
 Couldn't show the game window.	Kunne ikke vise spilvinduet.

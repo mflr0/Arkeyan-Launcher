@@ -268,6 +268,7 @@ Couldn't move the gold: 	Kon het goud niet verplaatsen:
  · {} gold in the bank	 · {} goud in de bank
 Couldn't save the download: {}	Download opslaan is mislukt: {}
 Couldn't save the name	Naam opslaan is mislukt
+Couldn't copy the game log	Spellog kopiëren is mislukt
 Couldn't save the report	Rapport opslaan is mislukt
 Couldn't save the settings	Instellingen opslaan is mislukt
 Couldn't show the game window.	Kan het spelvenster niet tonen.

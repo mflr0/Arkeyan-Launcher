@@ -266,6 +266,7 @@ Couldn't move the gold: 	Gold nicht verschoben:
  · {} gold in the bank	 · {} Gold in der Bank
 Couldn't save the download: {}	Download konnte nicht gespeichert werden: {}
 Couldn't save the name	Name konnte nicht gespeichert werden
+Couldn't copy the game log	Spiel-Log konnte nicht kopiert werden
 Couldn't save the report	Bericht konnte nicht gespeichert werden
 Couldn't save the settings	Einstellungen konnten nicht gespeichert werden
 Couldn't show the game window.	Spielfenster konnte nicht angezeigt werden.

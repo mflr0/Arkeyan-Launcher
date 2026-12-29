@@ -268,6 +268,7 @@ Couldn't move the gold: 	Impossibile spostare l'oro:
  · {} gold in the bank	 · {} oro in banca
 Couldn't save the download: {}	Impossibile salvare il download: {}
 Couldn't save the name	Impossibile salvare il nome
+Couldn't copy the game log	Impossibile copiare il registro del gioco
 Couldn't save the report	Impossibile salvare il rapporto
 Couldn't save the settings	Impossibile salvare le impostazioni
 Couldn't show the game window.	Impossibile mostrare la finestra del gioco.

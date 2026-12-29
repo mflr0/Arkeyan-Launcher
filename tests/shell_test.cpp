@@ -10,6 +10,7 @@
 #include "launcher/install_checklist.h"
 #include "launcher/launcher.h"
 #include "launcher/portal_toys_client.h"
+#include "launcher/problem_report.h"
 #include "shared/figures/figure_tag.h"
 #include "launcher/report.h"
 #include "launcher/updater.h"
