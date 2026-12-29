@@ -547,6 +547,7 @@ Looking for the disc image	Letar efter skivavbilden
 Looks for updates at each start.	Söker efter uppdateringar vid varje start.
 Low	Låg
 Made for 30 FPS; 60 is experimental.	Gjort för 30 FPS; 60 är experimentellt.
+Made for 60 FPS; 30 is for a slower device.	Gjort för 60 FPS; 30 är för en långsammare enhet.
 Magic	Magi
 Magic Items	Magiska föremål
 2nd Skylander	2:a Skylander
@@ -1728,6 +1729,7 @@ Wii U decrypted folder	Dekrypterad Wii U-mapp
 Choose your copy	Välj din kopia
 Choose the update	Välj uppdateringen
 Included in the game's .wua.	Ingår i spelets .wua.
+In Japanese only	Endast på japanska
 Your own copy: WUA or decrypted folder	Din egen kopia: WUA eller dekrypterad mapp
 Your own copy: ISO, WUA or decrypted folder	Din egen kopia: ISO, WUA eller dekrypterad mapp
 Or drop your .wua or the game's folder on this window.	Eller släpp din .wua eller spelets mapp i det här fönstret.
@@ -1744,6 +1746,20 @@ You'll have to install the game again. The update starts from a copy of your sav
 You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Spelet måste installeras igen. Det går tillbaka till sparfilerna utan uppdateringen, och de andra kommer tillbaka om du lägger till den igen.
 Update removed	Uppdateringen har tagits bort
 Update added	Uppdateringen har lagts till
+Use a Skylander of every element	Använd en Skylander av varje element
+Use a Skylander that isn't in the starter pack	Använd en Skylander som inte finns i startpaketet
+Find every story scroll	Hitta alla berättelserullar
+Use {} different Skylanders	Använd {} olika Skylanders
+Win every Heroic Challenge with the same Skylander	Vinn alla hjälteutmaningar med samma Skylander
+Collect {} hats	Samla {} hattar
+Earn all the other titles	Få alla andra titlar
+Use every Skylander	Använd alla Skylanders
+Find the Soul Gems of the starter pack's Skylanders	Hitta själsjuvelerna till startpaketets Skylanders
+Finish every level completely	Klara alla banor helt
+Find every Soul Gem	Hitta alla själsjuveler
+Find {} story scrolls	Hitta {} berättelserullar
+Collect every Legendary Treasure	Samla alla legendariska skatter
+Collect every hat	Samla alla hattar
 Finish the level “{}”	Klara banan ”{}”
 Reach Portal Master rank {}	Nå portalmästarrang {}
 Earn {} gold emblems	Vinn {} guldemblem

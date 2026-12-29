@@ -544,6 +544,7 @@ Looking for the disc image	Disc-Abbild wird gesucht
 Looks for updates at each start.	Sucht bei jedem Start nach Updates.
 Low	Niedrig
 Made for 30 FPS; 60 is experimental.	Für 30 FPS gemacht; 60 ist experimentell.
+Made for 60 FPS; 30 is for a slower device.	Für 60 FPS gemacht; 30 ist für ein langsameres Gerät.
 Magic	Magie
 Magic Items	Magische Gegenstände
 2nd Skylander	2. Skylander
@@ -1725,6 +1726,7 @@ Wii U decrypted folder	Entschlüsselter Wii U-Ordner
 Choose your copy	Wähle deine Kopie
 Choose the update	Wähle das Update
 Included in the game's .wua.	In der .wua des Spiels enthalten.
+In Japanese only	Nur auf Japanisch
 Your own copy: WUA or decrypted folder	Deine eigene Kopie: WUA oder entschlüsselter Ordner
 Your own copy: ISO, WUA or decrypted folder	Deine eigene Kopie: ISO, WUA oder entschlüsselter Ordner
 Or drop your .wua or the game's folder on this window.	Oder zieh deine .wua oder den Ordner des Spiels in dieses Fenster.
@@ -1741,6 +1743,20 @@ You'll have to install the game again. The update starts from a copy of your sav
 You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Das Spiel muss danach neu installiert werden. Es nutzt dann wieder die Spielstände ohne Update, und die anderen kommen zurück, wenn du es wieder hinzufügst.
 Update removed	Update entfernt
 Update added	Update hinzugefügt
+Use a Skylander of every element	Benutze einen Skylander jedes Elements
+Use a Skylander that isn't in the starter pack	Benutze einen Skylander, der nicht im Starterpaket ist
+Find every story scroll	Finde alle Geschichtsrollen
+Use {} different Skylanders	Benutze {} verschiedene Skylanders
+Win every Heroic Challenge with the same Skylander	Gewinne alle Heldenherausforderungen mit demselben Skylander
+Collect {} hats	Sammle {} Hüte
+Earn all the other titles	Verdiene alle anderen Titel
+Use every Skylander	Benutze alle Skylanders
+Find the Soul Gems of the starter pack's Skylanders	Finde die Seelensteine der Skylanders aus dem Starterpaket
+Finish every level completely	Schließe alle Level vollständig ab
+Find every Soul Gem	Finde alle Seelensteine
+Find {} story scrolls	Finde {} Geschichtsrollen
+Collect every Legendary Treasure	Sammle alle Legendären Schätze
+Collect every hat	Sammle alle Hüte
 Finish the level “{}”	Schließe das Level „{}“ ab
 Reach Portal Master rank {}	Erreiche Portalmeister-Rang {}
 Earn {} gold emblems	Verdiene {} goldene Embleme

@@ -84,6 +84,11 @@ namespace
         "main.39758.com.activision.skylanders.cloudpatrol.obb",
         "915c6f1045c734bce1a5e159073017fad40071bd043a99a4b8e54e9459935a14" };
 
+    // SHA-256 of code/tfbGame_cafe.rpx: the title came out in Japan alone, and has no update.
+    const WiiURelease SpyrosAdventureWiiUReleases[] = {
+        { "1.0", "code/tfbGame_cafe.rpx", "8be8316c9b0518779339c0248abb1dde7baf2c2428eafe6e25ead83e91ec7dd3" },
+    };
+
     // SHA-256 of code/nova-cafe-fin.rpx (Europe): the base game's, then the update's (title version 97).
     const WiiURelease SuperChargersWiiUReleases[] = {
         { "1.0", "code/nova-cafe-fin.rpx", "8a3e09e72faa0829585d97a85e14ae3de18dd9a92a6610f68070e55a6dad7a69" },
@@ -99,6 +104,8 @@ namespace
     // `runtime` is the executable the player kit builds for the game (its config/<id>/game.txt).
     const GameInfo Games[] = {
         { "ssa", GameName("ssa"), SpyrosAdventureReleases, "Skylanders Spyro's Adventure", "SSARecomp" },
+        { "ssa_wiiu", GameName("ssa_wiiu"), {}, "Skylanders Spyro's Adventure Wii U", nullptr, GamePlatform::WiiU,
+            "0005000010142D00", nullptr, SpyrosAdventureWiiUReleases, "ssa", "AS7" },
         { "giants", GameName("giants"), GiantsReleases, "Skylanders Giants", "SGRecomp" },
         { "swapforce", GameName("swapforce"), SwapForceReleases, "Skylanders Swap Force", "SSFRecomp" },
         { "trapteam", GameName("trapteam"), TrapTeamReleases, "Skylanders Trap Team", "TTRecomp" },
@@ -162,10 +169,13 @@ std::string GameTitle(const GameInfo& game)
 std::span<const GamePlatform> PlannedConsoles(std::string_view id)
 {
     using enum GamePlatform;
-    static constexpr GamePlatform Early[] = { Wii, WiiU, PS3, N3DS }, Middle[] = { Wii, WiiU, PS3, PS4, N3DS },
-                                  PlayStation[] = { PS3, PS4 }, Racing[] = { N3DS };
-    if (id == "ssa" || id == "giants")
-        return Early;
+    static constexpr GamePlatform SpyrosAdventure[] = { Wii, PS3, N3DS }, Giants[] = { Wii, WiiU, PS3, N3DS },
+                                  Middle[] = { Wii, WiiU, PS3, PS4, N3DS }, PlayStation[] = { PS3, PS4 },
+                                  Racing[] = { N3DS };
+    if (id == "ssa")
+        return SpyrosAdventure;
+    if (id == "giants")
+        return Giants;
     if (id == "swapforce" || id == "trapteam")
         return Middle;
     if (id == "superchargers" || id == "imaginators")
@@ -176,6 +186,15 @@ std::span<const GamePlatform> PlannedConsoles(std::string_view id)
 }
 
 bool UpdateAddsLevels(const GameInfo& game) { return std::string_view(game.id) == "imaginators_wiiu"; }
+
+bool HasUpdate(const GameInfo& game) { return game.wiiu.size() > 1; }
+
+bool JapaneseOnly(const GameInfo& game) { return std::string_view(game.id) == "ssa_wiiu"; }
+
+bool SharesAchievements(const GameInfo& game)
+{
+    return game.editionOf != nullptr && std::string_view(game.id) != "ssa_wiiu";
+}
 
 const char* SourceText(const GameInfo& game, const char* disc, const char* file)
 {

@@ -38,7 +38,8 @@ namespace
         return DaysFromCivil(local.tm_year + 1900, local.tm_mon + 1, local.tm_mday);
     }
 
-    // What an achievement of SuperChargers asks; `value`: the number in the text, or the id of the level whose name is.
+    // What an achievement of a Wii U game asks: SuperChargers' (60 to 111), Spyro's Adventure's titles (1 to 19); `value`:
+    // the number in the text, or the id of the level whose name is.
     struct Task
     {
         uint32_t id;
@@ -48,7 +49,27 @@ namespace
     constexpr const char* FinishLevel = N_("Finish the level “{}”");
     constexpr const char* ReachRank = N_("Reach Portal Master rank {}");
     constexpr const char* EarnEmblems = N_("Earn {} gold emblems");
+    constexpr const char* UseSkylanders = N_("Use {} different Skylanders");
     constexpr Task Tasks[] = {
+        { 1, N_("Use a Skylander of every element") },
+        { 2, N_("Use a Skylander that isn't in the starter pack") },
+        { 3, N_("Find every story scroll") },
+        { 4, UseSkylanders, "12" },
+        { 5, N_("Win every Heroic Challenge with the same Skylander") },
+        { 6, N_("Collect {} hats"), "10" },
+        { 7, UseSkylanders, "24" },
+        { 8, UseSkylanders, "16" },
+        { 9, N_("Earn all the other titles") },
+        { 10, N_("Use every Skylander") },
+        { 11, N_("Find the Soul Gems of the starter pack's Skylanders") },
+        { 12, N_("Finish the story") },
+        { 13, N_("Collect {} Legendary Treasures"), "10" },
+        { 14, UseSkylanders, "8" },
+        { 15, N_("Finish every level completely") },
+        { 16, N_("Find every Soul Gem") },
+        { 17, N_("Find {} story scrolls"), "10" },
+        { 18, N_("Collect every Legendary Treasure") },
+        { 19, N_("Collect every hat") },
         { 60, N_("Finish the story on Nightmare difficulty") },
         { 64, FinishLevel, "intro1/intro1" },
         { 71, FinishLevel, "sky1/sky1" },
@@ -226,7 +247,7 @@ GameProgress ReadGameProgress(std::string_view game, std::string_view language)
 {
     std::filesystem::path images = AchievementCacheFolder(game);
     achievements::List list = achievements::ReadCache(images, language);
-    if (const GameInfo* info = FindGame(game); info != nullptr && info->editionOf != nullptr)
+    if (const GameInfo* info = FindGame(game); info != nullptr && SharesAchievements(*info))
     {
         images = AchievementCacheFolder(info->editionOf);
         achievements::AddRewards(list, achievements::ReadCache(images, language));

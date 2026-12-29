@@ -89,9 +89,9 @@ build starts at once with all its compilers. "Update all" follows the same limit
 ## Games
 
 The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers
-Racing, Imaginators, Battlegrounds and Lost Islands, in that order. SuperChargers has two editions, picked on its page or by
-what the player gives. The six Xbox 360 games use `.iso` images; the Wii U edition
-a `.wua` archive or its decrypted folder; Racing a Wii `.rvz` image; the phone games their Android package.
+Racing, Imaginators, Battlegrounds and Lost Islands, in that order. Spyro's Adventure and SuperChargers have two editions, picked on their page or by
+what the player gives. The six Xbox 360 games use `.iso` images; the Wii U editions
+a `.wua` archive or their decrypted folder; Racing a Wii `.rvz` image; the phone games their Android package.
 
 ### Other consoles
 
@@ -109,6 +109,14 @@ title from the file's own header, never from its name, and refuses what no kit b
 The Wii and Wii U ones were tried on real files. The PS3, PS4 and 3DS ones only on files made for the tests:
 `ArkeyanLauncherTest --which-console <file>` says what a real one is recognised as.
 
+### Spyro's Adventure (Wii U)
+
+- Game ID and settings section: `ssa_wiiu`; built executable: `Skylanders Spyro's Adventure Wii U` (plus `.app` or `.exe`). Given,
+  checked and installed as the two others' (below), but the title has no update: `HasUpdate` (one entry in its
+  `WiiURelease` list) hides everything about one.
+- It came out in Japan only, in Japanese (`JapaneseOnly`): the steps on its page and the line under its version say so before the
+  install. The game's language is then passed as the launcher's own, for its F3 menu (`GameLanguageToPass`).
+
 ### SuperChargers and Imaginators (Wii U)
 
 - Game IDs and settings sections: `superchargers_wiiu`, `imaginators_wiiu`; built executables: `Skylanders SuperChargers Wii U`,
@@ -125,7 +133,7 @@ The Wii and Wii U ones were tried on real files. The PS3, PS4 and 3DS ones only 
 - **A region or an update nobody tried.** The game is known by its title ID or by the first three characters of its product code
   (`meta/meta.xml`, `WUP-P-BS5P`: `GameInfo::product`), the same in every region. An executable no `WiiURelease` lists is accepted
   when it can be read whole (`ReadRpx`), with `GameSourceCheck::untested`: the page says "Version 1.0, never tested" and has
-  **Ask for this version** in place of "Add the update" ([launcher_ui.md](launcher_ui.md#superchargers-and-imaginators-wii-u)). The port's hooks go by
+  **Ask for this version** in place of "Add the update" ([launcher_ui.md](launcher_ui.md#the-wii-u-editions)). The port's hooks go by
   name, so it is tried as it is. The builder refuses one that lacks a name it needs: the install card then says "This version isn't
   supported yet." and has **Ask for this version** in place of Retry (`UnsupportedVersion`, `install_checklist.cpp`).
 - **The update is optional.** It is added, changed or removed on the game's page ("Add the update (optional)"; Imaginators' says it

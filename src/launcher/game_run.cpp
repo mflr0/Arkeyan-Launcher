@@ -272,6 +272,9 @@ GameRunResult RunGame(
 std::string GameLanguageToPass(
     std::string saved, const std::vector<std::string>& held, bool firstHeld, std::string_view unsaved)
 {
+    // Japanese alone: the texts are the game's, but its F3 menu is ours, and has the launcher's languages.
+    if (firstHeld && held.size() == 1 && held.front() == "ja")
+        return std::string(unsaved);
     if (saved.empty() && std::find(held.begin(), held.end(), unsaved) != held.end())
         saved = std::string(unsaved);
     if (saved.empty() || held.empty() || std::find(held.begin(), held.end(), saved) != held.end())

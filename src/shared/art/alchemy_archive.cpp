@@ -8,6 +8,7 @@
 #include "etc1.h"
 #include "lux_images.h"
 #include <algorithm>
+#include <bit>
 #include <cctype>
 #include <cstring>
 
@@ -316,7 +317,8 @@ namespace art::alchemy
             bool bigEndian; // every header and table field (not the chunks' u16 sizes)
             uint32_t entrySize; // bytes per entry
             uint32_t offsetWord, sizeWord, modeWord; // the entry's words (4 bytes each) holding these
-            uint32_t chunkAlign; // compressed chunks start at multiples of this
+            uint32_t
+                chunkAlign; // compressed chunks start at multiples of this, when the header has no such word (0x10)
             bool verified;
         };
         constexpr IgaLayout IgaLayouts[] = {
@@ -371,7 +373,9 @@ namespace art::alchemy
         archive.m_length = length;
         archive.m_version = layout->version;
         archive.m_verified = layout->verified;
-        archive.m_chunkAlign = layout->chunkAlign;
+        // The archive says its own (Spyro's Adventure on the Wii U: v8 with 0x800).
+        const uint32_t align = u32(header + 0x10);
+        archive.m_chunkAlign = std::has_single_bit(align) && align <= 0x8000 ? align : layout->chunkAlign;
         archive.m_entries.resize(count);
         for (uint32_t i = 0; i < count; i++)
         {
@@ -778,12 +782,11 @@ namespace art::alchemy
             uint32_t size = Be32(object + ImageWidth);
             picture.width = m_littleEndian ? size & 0xFFFF : size >> 16; // two 16-bit fields
             picture.height = m_littleEndian ? size >> 16 : size & 0xFFFF;
-            if (layout.nameIsString)
-            {
-                if (uint32_t index = Be32(object + ImageName); index < m_strings.size())
-                    picture.name = m_strings[index];
-            }
-            else if (auto name = Pointer(Be32(object + ImageName)); name && Be32(object + ImageName) != 0)
+            // [V] The .bld files of Spyro's Adventure (Wii U, v7) name their pictures by pointer, as v6: past any index.
+            const uint32_t named = Be32(object + ImageName);
+            if (layout.nameIsString && named < m_strings.size())
+                picture.name = m_strings[named];
+            else if (auto name = Pointer(named); name && named != 0)
                 picture.name = String(*name);
             // The format: 0x80000000 | an index in the external ids, whose first word is the format name's hash.
             uint32_t format = Be32(object + ImageFormat);

@@ -113,7 +113,7 @@ namespace launcher_ui
             m_gameTab = GameTab::Manage;
         else
         {
-            const int tabs = wiiu ? int(GameTab::Manage) + 1 : int(std::size(Tabs)); // no extras nor online play yet
+            const int tabs = wiiu ? int(GameTab::Extras) + 1 : int(std::size(Tabs)); // no online play yet
             int tab = std::min(int(m_gameTab), tabs - 1);
             DrawTabBar(Tabs, tabs, &tab);
             m_gameTab = GameTab(tab);
@@ -297,7 +297,9 @@ namespace launcher_ui
 
     bool App::DrawFrameRate(const char* video)
     {
-        ui::SettingRow(Tr("Frame rate limit"), Tr("Made for 30 FPS; 60 is experimental."));
+        ui::SettingRow(Tr("Frame rate limit"), MadeForSixty(m_s->game.id)
+                                                   ? Tr("Made for 60 FPS; 30 is for a slower device.")
+                                                   : Tr("Made for 30 FPS; 60 is experimental."));
         const std::span<const Choice> fpsChoices = FrameRateChoices(m_s->game.id);
         int fpsDefault = 0;
         for (size_t i = 0; i < fpsChoices.size(); i++)
@@ -667,7 +669,7 @@ namespace launcher_ui
     // installed again for its new version, and the saves stay.
     void App::DrawGameUpdate()
     {
-        if (m_s->game.platform != GamePlatform::WiiU || m_s->discPath.empty())
+        if (!HasUpdate(m_s->game) || m_s->discPath.empty())
             return;
         const std::string update = UpdateFolder(), beside = m_s->check.updateBeside;
         ui::SectionHeader(Tr("Update (optional)"));

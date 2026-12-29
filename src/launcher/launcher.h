@@ -87,6 +87,13 @@ std::span<const GamePlatform> PlannedConsoles(std::string_view id);
 // A game's version as the player reads it, its console first: "360-0.2.8", "WiiU-0.1.0"; empty for an unknown version.
 std::string VersionLabel(const GameInfo& game, const std::string& version);
 
+// A Wii U game that has an update to add.
+bool HasUpdate(const GameInfo& game);
+// Its texts and voices are in Japanese, whatever the launcher's language: said before the player installs it.
+bool JapaneseOnly(const GameInfo& game);
+// Its achievements have the Xbox 360 edition's numbers, so its points and pictures too (Spyro's Adventure's are its titles).
+bool SharesAchievements(const GameInfo& game);
+
 // The text for what the player gives for that game, translated: `disc` for a console game, `file` for a phone or a Wii U
 // game (its .wua, or its folder). They are marked N_ by the caller.
 const char* SourceText(const GameInfo& game, const char* disc, const char* file);

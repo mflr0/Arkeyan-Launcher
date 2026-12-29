@@ -547,6 +547,7 @@ Looking for the disc image	Etsitään levykuvaa
 Looks for updates at each start.	Etsii päivityksiä jokaisessa käynnistyksessä.
 Low	Matala
 Made for 30 FPS; 60 is experimental.	Tehty 30 FPS:lle; 60 on kokeellinen.
+Made for 60 FPS; 30 is for a slower device.	Tehty 60 FPS:lle; 30 on hitaammalle laitteelle.
 Magic	Taikuus
 Magic Items	Taikaesineet
 2nd Skylander	2. Skylander
@@ -1728,6 +1729,7 @@ Wii U decrypted folder	Purettu Wii U -kansio
 Choose your copy	Valitse kopiosi
 Choose the update	Valitse päivitys
 Included in the game's .wua.	Sisältyy pelin .wua-tiedostoon.
+In Japanese only	Vain japaniksi
 Your own copy: WUA or decrypted folder	Oma kopiosi: WUA tai purettu kansio
 Your own copy: ISO, WUA or decrypted folder	Oma kopiosi: ISO, WUA tai purettu kansio
 Or drop your .wua or the game's folder on this window.	Tai pudota .wua-tiedostosi tai pelin kansio tähän ikkunaan.
@@ -1744,6 +1746,20 @@ You'll have to install the game again. The update starts from a copy of your sav
 You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Peli on asennettava uudelleen. Se palaa ilman päivitystä tehtyihin tallennuksiin, ja muut palaavat, jos lisäät päivityksen uudelleen.
 Update removed	Päivitys poistettu
 Update added	Päivitys lisätty
+Use a Skylander of every element	Käytä jokaisen elementin Skylanderia
+Use a Skylander that isn't in the starter pack	Käytä Skylanderia, joka ei kuulu aloituspakettiin
+Find every story scroll	Löydä kaikki tarinakääröt
+Use {} different Skylanders	Käytä {} eri Skylanderia
+Win every Heroic Challenge with the same Skylander	Voita kaikki sankarihaasteet samalla Skylanderilla
+Collect {} hats	Kerää {} hattua
+Earn all the other titles	Ansaitse kaikki muut arvonimet
+Use every Skylander	Käytä kaikkia Skylandereita
+Find the Soul Gems of the starter pack's Skylanders	Löydä aloituspaketin Skylanderien sielukivet
+Finish every level completely	Läpäise kaikki kentät täydellisesti
+Find every Soul Gem	Löydä kaikki sielukivet
+Find {} story scrolls	Löydä {} tarinakääröä
+Collect every Legendary Treasure	Kerää kaikki legendaariset aarteet
+Collect every hat	Kerää kaikki hatut
 Finish the level “{}”	Läpäise kenttä ”{}”
 Reach Portal Master rank {}	Saavuta portaalimestarin taso {}
 Earn {} gold emblems	Ansaitse {} kultaista tunnusta

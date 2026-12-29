@@ -546,6 +546,7 @@ Looking for the disc image	Ricerca dell'immagine disco
 Looks for updates at each start.	Cerca aggiornamenti a ogni avvio.
 Low	Basso
 Made for 30 FPS; 60 is experimental.	Pensato per 30 FPS; 60 è sperimentale.
+Made for 60 FPS; 30 is for a slower device.	Pensato per 60 FPS; 30 è per un dispositivo più lento.
 Magic	Magia
 Magic Items	Oggetti magici
 2nd Skylander	2° Skylander
@@ -1727,6 +1728,7 @@ Wii U decrypted folder	Cartella Wii U decrittata
 Choose your copy	Scegli la tua copia
 Choose the update	Scegli l'aggiornamento
 Included in the game's .wua.	Inclusa nel file .wua del gioco.
+In Japanese only	Solo in giapponese
 Your own copy: WUA or decrypted folder	La tua copia: WUA o cartella decrittata
 Your own copy: ISO, WUA or decrypted folder	La tua copia: ISO, WUA o cartella decrittata
 Or drop your .wua or the game's folder on this window.	Oppure trascina il tuo .wua o la cartella del gioco in questa finestra.
@@ -1743,6 +1745,20 @@ You'll have to install the game again. The update starts from a copy of your sav
 You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Dovrai installare di nuovo il gioco. Tornerà ai salvataggi fatti senza l'aggiornamento, e gli altri tornano se lo aggiungi di nuovo.
 Update removed	Aggiornamento rimosso
 Update added	Aggiornamento aggiunto
+Use a Skylander of every element	Usa uno Skylander di ogni elemento
+Use a Skylander that isn't in the starter pack	Usa uno Skylander che non è nel pacchetto base
+Find every story scroll	Trova tutte le pergamene della storia
+Use {} different Skylanders	Usa {} Skylander diversi
+Win every Heroic Challenge with the same Skylander	Vinci tutte le Sfide eroiche con lo stesso Skylander
+Collect {} hats	Raccogli {} cappelli
+Earn all the other titles	Ottieni tutti gli altri titoli
+Use every Skylander	Usa tutti gli Skylander
+Find the Soul Gems of the starter pack's Skylanders	Trova le Gemme dell'anima degli Skylander del pacchetto base
+Finish every level completely	Completa ogni livello al massimo
+Find every Soul Gem	Trova tutte le Gemme dell'anima
+Find {} story scrolls	Trova {} pergamene della storia
+Collect every Legendary Treasure	Raccogli tutti i Tesori leggendari
+Collect every hat	Raccogli tutti i cappelli
 Finish the level “{}”	Completa il livello “{}”
 Reach Portal Master rank {}	Raggiungi il grado {} di Padrone dei Portali
 Earn {} gold emblems	Ottieni {} emblemi d'oro

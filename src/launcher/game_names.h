@@ -22,6 +22,7 @@ struct GameNames
 // The Skylanders games, the console ones in release order.
 inline constexpr GameNames g_gameNames[] = {
     { "ssa", "Skylanders: Spyro's Adventure", "Spyro's Adventure" },
+    { "ssa_wiiu", "Skylanders: Spyro's Adventure (Wii U)", "Spyro's Adventure (Wii U)" },
     { "giants", "Skylanders: Giants", "Giants" },
     { "swapforce", "Skylanders: Swap Force", "Swap Force" },
     { "trapteam", "Skylanders: Trap Team", "Trap Team" },

@@ -15,7 +15,7 @@
 **Play Skylanders natively on Windows PC, macOS, Linux, the Steam Deck and Android handhelds (arm64).** Arkeyan Launcher turns your own Xbox 360
 disc of *Spyro's Adventure*, *Giants*, *Swap Force*, *Trap Team*, *SuperChargers* or *Imaginators* into a real PC game, by
 static recompilation: no emulator, sharper than the console at up to 60 FPS, your figures on a virtual portal (or your
-real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii U editions of *SuperChargers* and *Imaginators* use a `.wua` archive or their decrypted folder, the Wii game *SuperChargers Racing* an RVZ disc image, and the phone games *Battlegrounds* and *Lost Islands* their Android package. Drop your disc image on
+real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii U editions of *Spyro's Adventure* (sold in Japan, in Japanese), *SuperChargers* and *Imaginators* use a `.wua` archive or their decrypted folder, the Wii game *SuperChargers Racing* an RVZ disc image, and the phone games *Battlegrounds* and *Lost Islands* their Android package. Drop your disc image on
 the window, click INSTALL, then PLAY. Formerly Skylauncher: it updates itself to this version.
 
 <p align="center"><a href="https://github.com/mflr0/Arkeyan-Launcher/releases/latest"><b>Download</b></a> ·
@@ -59,6 +59,7 @@ Coming later: online co-op, frame generation, custom texture packs and Cloud Pat
 | Game | Mac | Windows | Linux | Android | Played so far |
 |---|---|---|---|---|---|
 | Spyro's Adventure | ✅ | ✅ | ✅ | ✅ (up to Dark Water Cove) | 27 story levels and the Ruins played with a hero; bosses and Heroic Challenges not all confirmed |
+| Spyro's Adventure (Wii U) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
 | Giants | ✅ | ✅ | ✅ | ✅ (first level) | Chapter 1, and 78 of its 91 levels in an automatic tour; a real portal on Linux |
 | Swap Force | ✅ | ✅ | ✅ | ✅ (first level) | The tutorial, the first area of the story and the two-player arenas; 158 of 195 zones in an automatic tour |
 | Trap Team | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The tutorial, the first chapters and the Academy, a villain captured and kept in its trap; 53 of 56 levels in an automatic tour |
@@ -134,17 +135,19 @@ its gameplay and real-disc installation still need testing:
 Give the launcher any game's file on any page: it recognises the game and its console by itself. A game for a console that is
 not ready yet (PS3, PS4, 3DS, most Wii and Wii U games) is named, and **Edition** on each game's page lists what is planned.
 
-The six main games use Xbox 360 discs (`.iso`). SuperChargers and Imaginators also have their Wii U edition: **Edition** switches between them
-if you have both. A Wii U edition uses a `.wua`
-archive or the game's decrypted folder (the one that holds `code`, `content` and `meta`), and the update's if you have it: the
+The six main games use Xbox 360 discs (`.iso`). Spyro's Adventure, SuperChargers and Imaginators also have their Wii U edition:
+**Edition** switches between the two if you have both. A Wii U edition uses a `.wua`
+archive or the game's decrypted folder (the one that holds `code`, `content` and `meta`). Spyro's Adventure came out on Wii U in
+Japan only: its texts and voices are in Japanese. SuperChargers and Imaginators take their update too if you have it: the
 game plays with or without it, and you can add or remove it later. Imaginators' adds two levels. A `.wua` that holds both the game and its update always plays
-with it. Only the European versions were tried. Another region's, or another update, can be installed too, but the launcher says it was
+with it. Only the European versions of these two were tried. Another region's, or another update, can be installed too, but the launcher says it was
 never tested, and **Ask for this version** sends us what we need to support it (no game file). SuperChargers Racing uses a Wii disc (`.rvz`). Battlegrounds and Lost
 Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
 
 | Game | Regions | Languages |
 |---|---|---|
 | Spyro's Adventure | USA, Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish |
+| Spyro's Adventure (Wii U) | Japan, 1.0 | Japanese |
 | Giants | USA, Europe | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | Swap Force | USA, Australia, Europe | English, French, Spanish, Italian |
 | Trap Team | Europe, USA | English, German, French, Dutch |

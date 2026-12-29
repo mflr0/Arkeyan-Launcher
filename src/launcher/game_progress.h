@@ -47,8 +47,8 @@ std::map<std::string, achievements::List> AwardLists(std::string_view game,
 GameProgress BuildProgress(const achievements::List& list, const std::vector<progress::Unlock>& unlocks,
     const std::filesystem::path& imageFolder);
 
-// The cached list in `language` (the launcher's language code) with the game's unlocks and play time. The Wii U edition's
-// have the Xbox 360's points and pictures once that disc was read too.
+// The cached list in `language` (the launcher's language code) with the game's unlocks and play time. A Wii U
+// edition's have the Xbox 360's points and pictures once that disc was read too, if they are the same (SharesAchievements).
 GameProgress ReadGameProgress(std::string_view game, std::string_view language);
 
 // "12 h 34", "34 min", "less than a minute".

@@ -36,6 +36,15 @@ namespace
         { "right_left", N_("Same"), N_("R stick left"), SDL_SCANCODE_J },
         { "right_right", N_("Same"), N_("R stick right"), SDL_SCANCODE_L },
     };
+    constexpr GameKey SsaWiiU[] = {
+        MOVE_ROWS,
+        { "a", N_("1st Power / Accept"), "A", SDL_SCANCODE_SPACE, "Mouse Left" },
+        { "x", N_("2nd Power"), "X", SDL_SCANCODE_C, "Mouse Right" },
+        { "y", N_("Use / Talk"), "Y", SDL_SCANCODE_V },
+        { "b", N_("Special Power / Back"), "B", SDL_SCANCODE_X },
+        { "back", N_("Skylander Info"), "Back", SDL_SCANCODE_BACKSPACE },
+        { "start", N_("Pause"), "Start", SDL_SCANCODE_RETURN },
+    };
     constexpr GameKey Giants[] = {
         MOVE_ROWS,
         { "a", N_("Attack 1 / Accept"), "A", SDL_SCANCODE_SPACE, "Mouse Left" },
@@ -207,6 +216,8 @@ namespace
 
 std::span<const GameKey> GameKeys(std::string_view gameId)
 {
+    if (gameId == "ssa_wiiu") // another engine than the Xbox 360 edition's
+        return SsaWiiU;
     gameId = FirstEdition(gameId);
     if (gameId == "ssa")
         return Ssa;

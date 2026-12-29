@@ -130,6 +130,7 @@ namespace
                             std::string(launcher_ui::FrameRateChoices(id)[1].value) == "60");
         }
         // Of the phone games, Lost Islands has both rates, made for 30.
+        SETTINGS_EXPECT(MadeForSixty("ssa_wiiu") && std::string(DefaultFrameRate("ssa_wiiu")) == "60");
         SETTINGS_EXPECT(FrameRateOffered("lostislands") && std::string(DefaultFrameRate("lostislands")) == "30");
         SETTINGS_EXPECT(!FrameRateOffered("battlegrounds") && !FrameRateOffered("racing"));
         // A file from 0.9.3 (both earlier passes done) with a rate above 60 chosen since, "display" or no limit: 60, once.
@@ -517,6 +518,7 @@ namespace
             SETTINGS_EXPECT(CheatsOffered(id) == cheats::Multiplier);
         // Its adapter's three; the others come with the Xbox 360 game's hooks.
         SETTINGS_EXPECT(CheatsOffered("superchargers_wiiu") == (cheats::Gold | cheats::Invincible | cheats::Gates));
+        SETTINGS_EXPECT(CheatsOffered("ssa_wiiu") == (cheats::All & ~cheats::Levels));
         SETTINGS_EXPECT(HudEdgeOffered("ssa"));
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!HudEdgeOffered(id));
@@ -664,8 +666,8 @@ namespace
                     return key;
             return GameKeys(game)[0];
         };
-        const char* const games[] = { "ssa", "giants", "swapforce", "trapteam", "superchargers", "superchargers_wiiu",
-            "imaginators", "imaginators_wiiu" };
+        const char* const games[] = { "ssa", "ssa_wiiu", "giants", "swapforce", "trapteam", "superchargers",
+            "superchargers_wiiu", "imaginators", "imaginators_wiiu" };
 
         // "All games": the actions every game has (the moves, Back, Pause), the same words in each but Back's, which the
         // Controls tab calls "Stats / Info".
@@ -1551,6 +1553,9 @@ namespace
             GameLanguageToPass("en", enFr, true, "fr") == "en" && GameLanguageToPass("de", frNl, true, "en") == "fr");
         SETTINGS_EXPECT(
             GameLanguageToPass("de", frNl, false, "en").empty() && GameLanguageToPass("de", {}, true, "en") == "de");
+        // Japanese alone: the launcher's language, for the game's F3 menu.
+        SETTINGS_EXPECT(GameLanguageToPass("", { "ja" }, true, "fr") == "fr" &&
+                        GameLanguageToPass("", { "ja" }, false, "fr").empty());
         art::DiscLanguages back = StoredDiscLanguages(config, "swapforce");
         SETTINGS_EXPECT(back.text == europe.text && back.voice == europe.voice);
         // It survives the settings file.

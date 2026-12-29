@@ -402,6 +402,9 @@ namespace launcher_ui
                                 : AnyEditionTaken() ? Tr("Your own copy: ISO, WUA or decrypted folder")
                                                     : Tr("Your own copy, as an .iso"),
             install.c_str(), phone ? Tr("Mouse or controller") : Tr("Controller, keyboard, real or virtual portal") };
+        const std::string japanese = std::string(notes[2]) + "\n" + Tr("In Japanese only");
+        if (JapaneseOnly(m_s->game))
+            notes[2] = japanese.c_str();
         for (int i = 0; i < 3; i++)
             ui::GuideStep(i + 1, titles[i], notes[i], ImGui::GetContentRegionAvail().x, i == 0);
         ui::EndCard();
