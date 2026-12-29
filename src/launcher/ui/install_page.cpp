@@ -70,6 +70,7 @@ namespace launcher_ui
         m_s->kit = FindInstallKit(m_config, m_s->game.id, WantedKitTag(*m_s));
         m_s->installed = FindInstalledGame(m_config, m_s->check.xexSha256);
         m_s->ownRuntime = FindRuntime(m_s->game, m_config);
+        CleanLanguages(); // of an earlier session, closed in the middle
 
         // An install of an earlier session that never finished (the launcher was closed, or it failed): shown again, with
         // its steps read back from its log, so the player can resume it. It shows on its own game's page; the page shown
@@ -221,6 +222,11 @@ namespace launcher_ui
             Toast(Tr("Wait for the HD textures to finish"), ui::ToastKind::Error);
             return;
         }
+        if (m_s->languagesJob.Running())
+        {
+            Toast(Tr("Wait for the languages to finish"), ui::ToastKind::Error);
+            return;
+        }
         if (KitChangingFirst())
             return;
         if (KitDownloadBusy(*m_s))
@@ -361,8 +367,29 @@ namespace launcher_ui
     {
         int count = 0;
         for (const auto& slot : m_slots)
-            count += (slot->installer.Running() ? 1 : 0) + (slot->hdJob.Running() ? 1 : 0);
+            count += (slot->installer.Running() ? 1 : 0) + (slot->hdJob.Running() ? 1 : 0) +
+                     (slot->languagesJob.Running() ? 1 : 0);
         return count;
+    }
+
+    const char* App::PlayBlocked() const
+    {
+        const char* reason = nullptr;
+        for (const auto& slot : m_slots)
+        {
+            if (slot->installer.Running())
+                return Tr("Wait for the installation to finish");
+            if (slot->hdJob.Running())
+                reason = Tr("Wait for the HD textures to finish");
+            else if (slot->languagesJob.Running())
+                reason = Tr("Wait for the languages to finish");
+        }
+        return reason;
+    }
+
+    bool App::BuildMayStartNow() const
+    {
+        return m_session.Running().empty() && !RoomOpen() && BuildMayStart(BuildsRunning(), BuildsAllAtOnce());
     }
 
     bool App::BuildsAllAtOnce() const { return SettingGet(m_config, "update", "all_at_once", "0") == "1"; }
@@ -446,7 +473,7 @@ namespace launcher_ui
 
     void App::StartInstaller()
     {
-        if (!BuildMayStart(BuildsRunning(), BuildsAllAtOnce()))
+        if (!BuildMayStartNow())
         {
             m_s->buildWaiting = true; // PollInstall starts it when a place frees
             m_s->waitStep = { "wait", "Waiting for another game to finish", SDL_GetTicks(), 0 };
@@ -459,9 +486,11 @@ namespace launcher_ui
             m_s->installView = m_s->kitUsed = false;
             return;
         }
+        const std::string languages = LanguagesToInstall();
+        m_s->languagesAsked = !languages.empty();
         if (m_s->installer.Start(m_s->kit, m_s->discPath, GameInstallFolder(m_s->installSha),
                 HdTexturesOffered() && HdTexturesWanted(*m_s) && m_s->kit && m_s->kit->hdTextures,
-                GameDataFolder(m_s->game.id), !BuildsAllAtOnce() && BuildsRunning() > 0, UpdateFolder()))
+                GameDataFolder(m_s->game.id), !BuildsAllAtOnce() && BuildsRunning() > 0, UpdateFolder(), languages))
         {
             auto& section = m_config["install." + m_s->installSha];
             section["pid"] = std::to_string(m_s->installer.ProcessId());
@@ -598,8 +627,7 @@ namespace launcher_ui
         }
         if (m_s->buildWaiting)
         {
-            // A game started while it waited keeps its build until it is closed.
-            if (BuildMayStart(BuildsRunning(), BuildsAllAtOnce()) && m_session.Running() != m_s->game.id)
+            if (BuildMayStartNow())
                 StartInstaller();
             return;
         }
@@ -660,8 +688,11 @@ namespace launcher_ui
             // A build that reads the games folder: a later move takes its HD textures and game data along.
             if (m_s->kit && m_s->kit->gamesFolder)
                 m_config["install." + m_s->installSha]["games_folder"] = "1";
+            if (m_s->kit && m_s->kit->languages)
+                m_config["install." + m_s->installSha]["languages"] = "1";
             SetInstallState(m_s->installSha, nullptr);
-            if (!AnyInstalling() && !AnyHdTextures()) // else the older kits go after a later install
+            if (!AnyInstalling() && !AnyHdTextures() &&
+                !AnyLanguagesJob()) // else the older kits go after a later install
                 RemoveOlderKits(m_s->installer.KitFolder());
             // What the install wrote, for the file check at the next starts.
             m_integrity.WriteGameList(GameInstallFolder(m_s->installSha), datadir::FromText(progress.runtime));
@@ -673,6 +704,16 @@ namespace launcher_ui
                     ui::ToastKind::Warning);
             else
                 Toast(Tr("Game installed: press PLAY"), ui::ToastKind::Success);
+            if (JapaneseOnly(m_s->game))
+            {
+                RefreshAddedLanguages();
+                if (m_s->languagesAsked && !LanguagesAdded())
+                {
+                    Set(m_s->game.id, "languages_disc", "");
+                    Toast(Tr("The game is installed, but the languages weren't added. Try again in its settings."),
+                        ui::ToastKind::Error);
+                }
+            }
             m_s->installView = false;
             RefreshInstall();
         }
@@ -681,10 +722,14 @@ namespace launcher_ui
             SetInstallState(m_s->installSha, nullptr);
             m_s->installView = false;
             Toast(Tr("Installation canceled"), ui::ToastKind::Info);
+            CleanLanguages();
         }
         else if (progress.state == InstallProgress::State::Failed &&
                  SettingGet(m_config, "install." + m_s->installSha, "state") != "failed")
+        {
             SetInstallState(m_s->installSha, "failed");
+            CleanLanguages();
+        }
     }
 
     // The progress card: a checklist of Arkeyan-Builder's steps (waiting, running with a spinner, done with a tick and its time,

@@ -51,6 +51,8 @@ namespace
         { "hdtextures", N_("Making the HD textures"), Scale::Threads,
             { 120, 120, 120, 120, 120, 120,
                 120 } }, // only when asked for (Game settings > Video > Use HD textures): about 2 to 3 minutes
+        { "languages", N_("Adding the languages"), Scale::None,
+            { 45, 45, 45, 45, 45, 45, 45 } }, // only with another disc's languages
     };
     constexpr float UnknownSeconds = 4;
 
@@ -96,6 +98,8 @@ InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t 
         if (!progress.hdTextures && std::string_view(step.id) == "hdtextures" &&
             std::none_of(progress.steps.begin(), progress.steps.end(),
                 [](const InstallProgress::Step& s) { return s.id == "hdtextures"; }))
+            continue;
+        if (!progress.languages && std::string_view(step.id) == "languages" && !has("languages"))
             continue;
         const char* title = !phone && !wiiu                        ? step.title
                             : std::string_view(step.id) == "check" ? N_("Checking the file")

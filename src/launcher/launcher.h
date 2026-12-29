@@ -89,8 +89,18 @@ std::string VersionLabel(const GameInfo& game, const std::string& version);
 
 // A Wii U game that has an update to add.
 bool HasUpdate(const GameInfo& game);
-// Its texts and voices are in Japanese, whatever the launcher's language: said before the player installs it.
+// Its texts and voices are in Japanese, whatever the launcher's language: said before the player installs it. The disc of
+// the game's Wii edition adds its own languages (docs/install.md, "More languages").
 bool JapaneseOnly(const GameInfo& game);
+enum class LanguagesDisc
+{
+    Right,
+    Other, // another game's, or another console's
+    Unreadable
+};
+LanguagesDisc CheckLanguagesDisc(const std::string& path);
+// What the game holds with the languages added to it (disc/languages.h), English first.
+art::DiscLanguages WithAddedLanguages(const GameInfo& game, art::DiscLanguages own);
 // Its achievements have the Xbox 360 edition's numbers, so its points and pictures too (Spyro's Adventure's are its titles).
 bool SharesAchievements(const GameInfo& game);
 

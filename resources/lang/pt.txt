@@ -446,6 +446,7 @@ Glow in the Dark	Brilha no Escuro
 Gold	Ouro
 Greek	Grego
 Use HD textures	Usar texturas HD
+HD textures {}	Texturas HD {}
 HD textures ready	Texturas HD prontas
 HD textures removed	Texturas HD removidas
 HD textures stopped	Texturas HD interrompidas
@@ -842,7 +843,6 @@ Testing...	A testar...
 Texture filtering	Filtragem de texturas
 That's a folder: choose the disc image (.iso).	Isto é uma pasta: escolhe a imagem do disco (.iso).
 The 3D scene at the console's size.	A cena 3D no tamanho da consola.
-The HD textures stopped before they were made.	As texturas HD pararam antes de serem criadas.
 The HD textures weren't made.	As texturas HD não foram criadas.
 The address isn't a secure one (https)	O endereço não é seguro (https)
 The answer has no release in it	A resposta não tem nenhuma versão
@@ -1827,3 +1827,37 @@ Graphics card: {}	Placa gráfica: {}
 If your card supports it, update its driver.	Se a tua placa for compatível, atualiza o controlador.
 You can still install the game and export it to another device.	Podes instalar o jogo na mesma e exportá-lo para outro dispositivo.
 Install anyway	Instalar mesmo assim
+
+# The languages of another disc
+More languages (optional)	Mais idiomas (opcional)
+Adding the languages. You can keep using the launcher; the game waits.	A adicionar os idiomas. Podes continuar a usar o launcher; o jogo espera.
+Removing the languages.	A remover os idiomas.
+The game is in Japanese. Your Wii disc of Spyro's Adventure adds its languages: the texts, the voices and the movies.	O jogo está em japonês. O teu disco Wii de Spyro's Adventure adiciona os seus idiomas: os textos, as vozes e os vídeos.
+Added from your Wii disc: {}	Adicionados a partir do teu disco Wii: {}
+Added when the game is installed: {}	Adicionados quando o jogo for instalado: {}
+Remove the languages	Remover os idiomas
+Choose the Wii disc...	Escolher o disco Wii...
+The game goes back to Japanese. Your disc is not touched.	O jogo volta a ficar em japonês. O teu disco não é alterado.
+Your own copy, as an .rvz. It takes a minute or two and 1 GB of disk.	A tua própria cópia em .rvz. Demora um ou dois minutos e ocupa 1 GB.
+Wii disc	Disco Wii
+This isn't the Wii disc of Spyro's Adventure.	Este não é o disco Wii de Spyro's Adventure.
+Couldn't read this disc. Choose the .rvz of your Wii disc of Spyro's Adventure.	Não foi possível ler este disco. Escolhe o .rvz do teu disco Wii de Spyro's Adventure.
+Languages added	Idiomas adicionados
+Languages removed	Idiomas removidos
+In progress	Em curso
+You can play when it ends	Podes jogar quando terminar
+Waiting	Em espera
+Installed	Instalado
+Leave the online room first.	Sai primeiro da sala online.
+Something is still in progress	Ainda há algo em curso
+Quitting stops it.	Se saíres, para.
+Languages {}	Idiomas {}
+Languages stopped	Idiomas parados
+The languages weren't added.	Os idiomas não foram adicionados.
+Wait for the languages to finish	Espera que os idiomas terminem
+The game is installed, but the languages weren't added. Try again in its settings.	O jogo está instalado, mas os idiomas não foram adicionados. Tenta novamente nas definições do jogo.
+Add languages (optional)	Adicionar idiomas (opcional)
+In Japanese. Your Wii disc can add other languages.	Em japonês. O teu disco Wii pode adicionar outros idiomas.
+Adding the languages	A adicionar os idiomas
+These game tools can't add languages. Update them first.	Estas ferramentas de jogo não conseguem adicionar idiomas. Atualiza-as primeiro.
+The game tools stopped before the end.	As ferramentas de jogo pararam antes do fim.
