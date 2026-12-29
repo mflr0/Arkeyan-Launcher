@@ -6,7 +6,7 @@
 <a href="https://github.com/mflr0/Arkeyan-Launcher/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/mflr0/Arkeyan-Launcher"></a>
 <a href="https://github.com/mflr0/Arkeyan-Launcher/milestone/6"><img alt="Next version" src="https://img.shields.io/github/milestones/progress-percent/mflr0/Arkeyan-Launcher/6?label=0.9.9"></a>
 <img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-blue">
-<a href="https://discord.gg/UMQY4SAS3F"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white"></a>
+<a href="https://discord.gg/ZUvxZyydnp"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white"></a>
 <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/mflr0/Arkeyan-Launcher"></a>
 </p>
 
@@ -19,7 +19,7 @@ real Portal of Power), any controller, the keyboard or the mouse, and two player
 the window, click INSTALL, then PLAY. Formerly Skylauncher: it updates itself to this version.
 
 <p align="center"><a href="https://github.com/mflr0/Arkeyan-Launcher/releases/latest"><b>Download</b></a> ·
-<a href="https://discord.gg/UMQY4SAS3F"><b>Join the Discord</b></a> ·
+<a href="https://discord.gg/ZUvxZyydnp"><b>Join the Discord</b></a> ·
 <a href="#get-help">Get help</a> ·
 <a href="#wanted-uiux-designers">UI/UX designers wanted</a></p>
 
@@ -74,7 +74,7 @@ Finished a game, or played one on Windows, Linux or Android? Please say so in an
 [issue](https://github.com/mflr0/Arkeyan-Launcher/issues): it is how this table gets filled.
 
 **Testers wanted**, above all on Linux, on the Steam Deck, with Xbox portals, and with Imaginators on Windows. Join the
-[Discord](https://discord.gg/UMQY4SAS3F) to help test new versions before they ship.
+[Discord](https://discord.gg/ZUvxZyydnp) to help test new versions before they ship.
 
 **Your portal can help.** Portals for the Wii, Wii U, PlayStation and PC all work the same way; the Xbox 360 and Xbox One
 ones differ from model to model, and not all of them are known yet. If the launcher doesn't find yours, or finds it but
@@ -247,7 +247,7 @@ commands** copies both), then plug the portal in again.
 
 ## Get help
 
-- **Ask on the [Discord](https://discord.gg/UMQY4SAS3F)**: players and the author answer there, and new versions are tested
+- **Ask on the [Discord](https://discord.gg/ZUvxZyydnp)**: players and the author answer there, and new versions are tested
   there before they ship.
 - **Report a bug** with an [issue](https://github.com/mflr0/Arkeyan-Launcher/issues/new/choose): the forms ask for what is
   needed (read [How to report a bug](https://github.com/mflr0/Arkeyan-Launcher/issues?q=is%3Aissue+is%3Apinned) first).
@@ -378,7 +378,7 @@ the [code of conduct](CODE_OF_CONDUCT.md).
 The launcher works; now it should feel like Skylanders. We are looking for **UI/UX designers** to help rethink the Toy
 Box (how you pick, swap and create figures, in the game and in its own window) and to give the launcher a style that
 belongs to the Skylanders universe. Say hello on the
-[Discord](https://discord.gg/UMQY4SAS3F) or in an [issue](https://github.com/mflr0/Arkeyan-Launcher/issues).
+[Discord](https://discord.gg/ZUvxZyydnp) or in an [issue](https://github.com/mflr0/Arkeyan-Launcher/issues).
 
 ## Contributing
 
@@ -391,7 +391,7 @@ Designed by [dorydev](https://github.com/dorydev), made by [mflr0](https://githu
 [Suolumi](https://github.com/Suolumi), UI/UX by [Guumelia](https://github.com/Guumelia).
 
 Thank you to everyone who contributes to this project, and to the testers on the
-[Discord](https://discord.gg/UMQY4SAS3F): every report, log and test on real hardware makes it better.
+[Discord](https://discord.gg/ZUvxZyydnp): every report, log and test on real hardware makes it better.
 
 Thank you to [pitredaniel9-create](https://github.com/pitredaniel9-create) for testing the whole Android
 port.
