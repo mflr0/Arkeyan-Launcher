@@ -1812,3 +1812,11 @@ Equip an Imaginator with ultimate gear only	Rüste einen Imaginator nur mit ulti
 Recognised: {}	Erkannt: {}
 {} on {} isn't playable yet	{} für {} ist noch nicht spielbar
 The launcher can't play this {} game	Der Launcher kann dieses {}-Spiel nicht starten
+
+# Before an install: the graphics card.
+The game can't run on this device	Das Spiel läuft auf diesem Gerät nicht
+It needs a graphics card with DirectX 12 or Vulkan.	Es braucht eine Grafikkarte mit DirectX 12 oder Vulkan.
+Graphics card: {}	Grafikkarte: {}
+If your card supports it, update its driver.	Wenn deine Karte das unterstützt, aktualisiere ihren Treiber.
+You can still install the game and export it to another device.	Du kannst das Spiel trotzdem installieren und auf ein anderes Gerät exportieren.
+Install anyway	Trotzdem installieren

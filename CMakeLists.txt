@@ -306,6 +306,8 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/ui/support_page.cpp
     src/launcher/ui/update_page.cpp
     src/launcher/ui/defender_notice.cpp
+    src/launcher/ui/gpu_warning.cpp
+    src/launcher/gpu_check.cpp
     src/launcher/ui/game_stopped.cpp)
 # src/shared too: the files shared with the forge include each other from its runtime/ root (disc/, wii/).
 target_include_directories(ArkeyanLauncherCore PUBLIC src src/shared PRIVATE lib/stb lib/miniz)
@@ -316,6 +318,8 @@ if(APPLE)
     target_link_libraries(ArkeyanLauncherCore PUBLIC "-framework CoreGraphics" "-framework CoreFoundation" "-framework IOKit")
 endif()
 if(WIN32)
+    set_source_files_properties(src/launcher/gpu_check.cpp PROPERTIES INCLUDE_DIRECTORIES
+        ${CMAKE_SOURCE_DIR}/lib/SDL/src/video/khronos) # vulkan_core.h
     target_link_libraries(ArkeyanLauncherCore PUBLIC ole32 uuid) # the desktop shortcut (IShellLink)
     target_link_libraries(ArkeyanLauncherCore PUBLIC ws2_32) # the Toy Box window's link to the game (src/shared/toybox_socket.cpp)
     target_link_libraries(ArkeyanLauncherCore PUBLIC bcrypt) # the online secrets (src/shared/secure_random.cpp)

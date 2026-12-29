@@ -5341,6 +5341,8 @@ int main(int argc, char** argv)
     setvbuf(stdout, nullptr, _IONBF, 0);
     // The Windows Defender notice would hold every scripted install and update on Windows (defender_notice.cpp).
     SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_NO_DEFENDER_NOTICE", "1", true);
+    // The graphics card check starts the launcher again: this program is not it (gpu_warning.cpp).
+    SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_NO_GPU_CHECK", "1", true);
     try
     {
         return RunChecks(argc, argv);

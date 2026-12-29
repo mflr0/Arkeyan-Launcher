@@ -7,6 +7,7 @@
 #include "launcher/game_install.h"
 #include "launcher/game_run.h"
 #include "launcher/game_settings.h"
+#include "launcher/gpu_check.h"
 #include "launcher/install_checklist.h"
 #include "launcher/launcher.h"
 #include "launcher/portal_toys_client.h"
@@ -56,6 +57,18 @@ namespace
         for (const auto& [line, at] : lines)
             progress.Apply(line, at);
         return progress;
+    }
+
+    void GpuCheckChecks()
+    {
+        const gpucheck::Result none = gpucheck::Parse("card Card A\r\ncard Card B\r\ncard Card A\r\ngpu none\r\n");
+        SHELL_EXPECT(!none.runs && none.cards == (std::vector<std::string>{ "Card A", "Card B" }));
+        SHELL_EXPECT(gpucheck::Parse("card Card A\ngpu ok\n").runs);
+        SHELL_EXPECT(!gpucheck::Parse("a driver's own line\ngpu none\n").runs);
+        // No answer, or one cut short by a driver that crashed: never held against the card.
+        SHELL_EXPECT(gpucheck::Parse("").runs && gpucheck::Parse("card Card A\n").runs);
+        SHELL_EXPECT(gpucheck::Parse("card Card A\ngpu no").runs);
+        SHELL_EXPECT(gpucheck::Run("no-such-launcher").runs); // a check that can't start
     }
 
     void ChecklistChecks(const std::filesystem::path& scratch)
@@ -2209,6 +2222,7 @@ int ShellChecks(const std::filesystem::path& scratch)
             SDL_GetTicks() - started < 4500 && installer.Snapshot().state == InstallProgress::State::Cancelled);
         TestUnsetEnv("FAKE_ARKEYAN_BUILDER_CLOSE_OUTPUT");
     }
+    GpuCheckChecks();
     ChecklistChecks(scratch);
     GameRunChecks(scratch);
     GameSessionChecks(scratch);

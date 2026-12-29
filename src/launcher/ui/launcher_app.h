@@ -20,6 +20,7 @@
 #include "launcher/game_keys.h"
 #include "launcher/game_run.h"
 #include "launcher/game_settings.h"
+#include "launcher/gpu_check.h"
 #include "launcher/i18n.h"
 #include "launcher/integrity.h"
 #include "launcher/updater.h"
@@ -43,6 +44,7 @@
 #include <atomic>
 #include <filesystem>
 #include <functional>
+#include <future>
 #include <imgui.h>
 #include <map>
 #include <memory>
@@ -810,6 +812,11 @@ namespace launcher_ui
         // defender_notice.cpp: once, on Windows, before the first install or update; true while it holds `then` back.
         bool DefenderNoticeFirst(std::function<void()> then);
         void DrawDefenderNotice();
+        // gpu_warning.cpp: before a game's install, when it can't run on this device; true while it holds `then` back.
+        // The check runs in the background from the moment a page shows INSTALL (StartGpuCheck).
+        void StartGpuCheck();
+        bool GpuWarningFirst(std::function<void()> then);
+        void DrawGpuWarning();
         void DrawGameStopped();
         // integrity_page.cpp: the file check at start (integrity.h), its dialog and Repair.
         void StartIntegrityCheck();
@@ -1185,6 +1192,11 @@ namespace launcher_ui
         bool m_downgradeOpen = false;
         bool m_defenderNoticeOpen = false;
         std::function<void()> m_defenderThen; // what the player asked for, run on Continue
+        std::future<gpucheck::Result> m_gpuCheck;
+        std::optional<gpucheck::Result> m_gpuResult;
+        bool m_gpuWarningOpen = false;
+        std::function<void()> m_gpuThen; // run on Install anyway
+        bool m_gpuAccepted = false; // the player said Install anyway
         gamesfolder::Mover m_gamesMove;
         bool m_gamesMissingOpen = false;
         std::function<void()> m_gamesMissingThen; // Play or Install, asked again on Retry
