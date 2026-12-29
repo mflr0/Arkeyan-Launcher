@@ -545,6 +545,14 @@ namespace
                    catalogue.Accepts("superchargers", 3440) && catalogue.Accepts("imaginators", 3470) &&
                    !catalogue.Accepts("trapteam", 3440));
         }
+        // Sorted by game, Spyro's Adventure's four minis are in its section, Giants' own (Barkley) in Giants'.
+        for (const auto& [type, game] : { std::pair(505, "ssa"), std::pair(514, "ssa"), std::pair(519, "ssa"),
+                 std::pair(526, "ssa"), std::pair(540, "giants") })
+        {
+            const collection::Toy* mini = catalogue.Find(uint16_t(type));
+            const collection::Game* origin = mini ? catalogue.Origin(*mini, 0) : nullptr;
+            EXPECT(origin != nullptr && origin->id == game);
+        }
 
         // SuperChargers and Imaginators take a trap on its own seat, and refuse the Wii-only toys: Clown Cruiser, Barrel
         // Blaster and their drivers.
