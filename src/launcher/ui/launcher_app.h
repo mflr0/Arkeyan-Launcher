@@ -89,6 +89,15 @@ namespace launcher_ui
 
     inline constexpr Choice AspectChoices[] = { { "auto", N_("Auto (follows the window)") },
         { "fill", N_("Fill (covers a taller screen)") }, { "16:9", N_("16:9 (with bars)") } };
+    // The 3DS games': their host knows no Fill, and 16:9 there is the console's own shape.
+    inline constexpr Choice CtrAspectChoices[] = { { "auto", N_("Auto (follows the window)"), "fill" },
+        { "16:9", N_("Original (with bars)") } };
+    // [<game>.video] of the 3DS games: where the console's second screen goes (docs/settings.md).
+    inline constexpr Choice CtrScreensChoices[] = { { "inset", N_("In a corner") },
+        { "swapped", N_("Large, the top screen in a corner") }, { "top", N_("Hidden") } };
+    inline constexpr Choice CtrCornerChoices[] = { { "bottom_right", N_("Bottom right") },
+        { "bottom_left", N_("Bottom left") }, { "top_right", N_("Top right") }, { "top_left", N_("Top left") } };
+    inline constexpr int CtrInsetMin = 10, CtrInsetMax = 50, CtrInsetDefault = 25; // % of the window's height
     inline constexpr Choice ScaleChoices[] = { { "auto", N_("Auto") }, { "1", "x1" }, { "2", "x2" }, { "3", "x3" },
         { "4", "x4" }, { "5", "x5" }, { "6", "x6" }, { "7", "x7" }, { "8", "x8" }, { "9", "x9" }, { "10", "x10" } };
     inline constexpr Choice GlyphChoices[] = { { "auto", N_("Automatic") }, { "xbox360", "Xbox 360" },
@@ -188,15 +197,17 @@ namespace launcher_ui
             fewer = { "en", "fr" };
         else if (game == "imaginators")
             fewer = { "fr" }; // its one known disc has no English
+        else if (IsCtrGame(game))
+            fewer = { "en" };
         else if (const std::string_view first = FirstEdition(game);
             first == "trapteam" || first == "superchargers" || first == "imaginators")
             fewer = { "en" };
         else if (game == "ssa_wiiu")
             fewer = { "ja" };
         std::span<const Choice> all = LanguageChoices;
-        if (const std::string_view first = FirstEdition(game); game == "ssa_wiiu" || first == "swapforce" ||
-                                                               first == "trapteam" || first == "superchargers" ||
-                                                               first == "imaginators")
+        if (const std::string_view first = FirstEdition(game); game == "ssa_wiiu" || IsCtrGame(game) ||
+                                                               first == "swapforce" || first == "trapteam" ||
+                                                               first == "superchargers" || first == "imaginators")
             all = AllLanguageChoices;
         else if (game == "giants")
             all = GiantsLanguageChoices;
@@ -379,6 +390,18 @@ namespace launcher_ui
         Extras, // the tweaks and the cheats
         Online
     };
+    // The tabs of a game's settings, the first ones of GameTab: none for a Wii or a phone game, which has few settings on one
+    // page. No online play yet on the Wii U; nothing in Extras on the 3DS.
+    inline int GameTabCount(const GameInfo& game)
+    {
+        switch (game.platform)
+        {
+        case GamePlatform::Xbox360: return int(GameTab::Online) + 1;
+        case GamePlatform::WiiU: return int(GameTab::Extras) + 1;
+        case GamePlatform::N3DS: return int(GameTab::Extras);
+        default: return 0;
+        }
+    }
     // The part of a game tab a link opens: one of Controls' two pages, or one of Manage's folded rows.
     enum class GameSection
     {
@@ -721,6 +744,7 @@ namespace launcher_ui
         const ArtTexture* AchievementIcon(const std::filesystem::path& image);
         void DrawGameVideo();
         bool DrawFrameRate(const char* video); // the Frame rate limit row; true at 60
+        void DrawBottomScreen(const char* video); // a 3DS game's
         void DrawWindowSize(const char* video); // the Video tab's Window size row, and Custom's width and height
         void DrawGameSound();
         void DrawGameKeyboard();
@@ -1001,6 +1025,7 @@ namespace launcher_ui
         void BrowseFor(const GameInfo& edition, bool folder);
         bool RefuseConsoleFile(const std::string& path); // true, and says why, for a console's game not playable yet
         bool AnyEditionTaken() const; // no edition of the shown game was given yet: its page takes any of them
+        bool EditionOn(GamePlatform platform) const; // the shown game has an edition for that console
         // What the player has (an .iso, a .wua, a folder): a system dialog offers files or folders, never both.
         enum class SourceAsk
         {

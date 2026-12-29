@@ -15,7 +15,7 @@
 **Play Skylanders natively on Windows PC, macOS, Linux, the Steam Deck and Android handhelds (arm64).** Arkeyan Launcher turns your own Xbox 360
 disc of *Spyro's Adventure*, *Giants*, *Swap Force*, *Trap Team*, *SuperChargers* or *Imaginators* into a real PC game, by
 static recompilation: no emulator, sharper than the console at up to 60 FPS, your figures on a virtual portal (or your
-real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii U editions of *Spyro's Adventure* (sold in Japan, in Japanese), *SuperChargers* and *Imaginators* use a `.wua` archive or their decrypted folder, the Wii game *SuperChargers Racing* an RVZ disc image, and the phone games *Battlegrounds* and *Lost Islands* their Android package. Drop your disc image on
+real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii U editions of *Spyro's Adventure* (sold in Japan, in Japanese), *SuperChargers* and *Imaginators* use a `.wua` archive or their decrypted folder, the Wii game *SuperChargers Racing* an RVZ disc image, the 3DS editions of five games a decrypted 3DS file, and the phone games *Battlegrounds* and *Lost Islands* their Android package. Drop your disc image on
 the window, click INSTALL, then PLAY. Formerly Skylauncher: it updates itself to this version.
 
 <p align="center"><a href="https://github.com/mflr0/Arkeyan-Launcher/releases/latest"><b>Download</b></a> ·
@@ -60,12 +60,17 @@ Coming later: online co-op, frame generation, custom texture packs and Cloud Pat
 |---|---|---|---|---|---|
 | Spyro's Adventure | ✅ | ✅ | ✅ | ✅ (up to Dark Water Cove) | 27 story levels and the Ruins played with a hero; bosses and Heroic Challenges not all confirmed |
 | Spyro's Adventure (Wii U) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
+| Spyro's Adventure (3DS) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
 | Giants | ✅ | ✅ | ✅ | ✅ (first level) | Chapter 1, and 78 of its 91 levels in an automatic tour; a real portal on Linux |
+| Giants (3DS) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
 | Swap Force | ✅ | ✅ | ✅ | ✅ (first level) | The tutorial, the first area of the story and the two-player arenas; 158 of 195 zones in an automatic tour |
+| Swap Force (3DS) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
 | Trap Team | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The tutorial, the first chapters and the Academy, a villain captured and kept in its trap; 53 of 56 levels in an automatic tour |
+| Trap Team (3DS) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
 | SuperChargers | ✅ | ✅ | ✅ (Steam Deck) | ⚠️ not tested yet | The opening and the Academy, a vehicle on the portal |
 | SuperChargers (Wii U) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
 | SuperChargers Racing (Wii) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming: the game is not finished yet |
+| SuperChargers Racing (3DS) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
 | Imaginators | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The opening and the hub |
 | Imaginators (Wii U) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
 | Battlegrounds (phone game) | ⚠️ not tested yet | ✅ | ⚠️ not tested yet | coming later | The tutorial, with the mouse or a controller; no figures yet |
@@ -133,7 +138,7 @@ its gameplay and real-disc installation still need testing:
 ## Supported discs
 
 Give the launcher any game's file on any page: it recognises the game and its console by itself. A game for a console that is
-not ready yet (PS3, PS4, 3DS, most Wii and Wii U games) is named, and **Edition** on each game's page lists what is planned.
+not ready yet (PS3, PS4, most Wii and Wii U games) is named, and **Edition** on each game's page lists what is planned.
 
 The six main games use Xbox 360 discs (`.iso`). Spyro's Adventure, SuperChargers and Imaginators also have their Wii U edition:
 **Edition** switches between the two if you have both. A Wii U edition uses a `.wua`
@@ -141,19 +146,27 @@ archive or the game's decrypted folder (the one that holds `code`, `content` and
 Japan only: its texts and voices are in Japanese. SuperChargers and Imaginators take their update too if you have it: the
 game plays with or without it, and you can add or remove it later. Imaginators' adds two levels. A `.wua` that holds both the game and its update always plays
 with it. Only the European versions of these two were tried. Another region's, or another update, can be installed too, but the launcher says it was
-never tested, and **Ask for this version** sends us what we need to support it (no game file). SuperChargers Racing uses a Wii disc (`.rvz`). Battlegrounds and Lost
+never tested, and **Ask for this version** sends us what we need to support it (no game file). SuperChargers Racing uses a Wii disc (`.rvz`).
+Spyro's Adventure, Giants, Swap Force, Trap Team and SuperChargers Racing also have their 3DS edition. It uses your own
+decrypted copy (`.3ds`, `.cci`, `.cia` or `.cxi`), which stays where it is: the game reads it there each time, so keep it.
+Another region than Europe is marked as never tested, too. Battlegrounds and Lost
 Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
 
 | Game | Regions | Languages |
 |---|---|---|
 | Spyro's Adventure | USA, Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish |
 | Spyro's Adventure (Wii U) | Japan, 1.0 | Japanese |
+| Spyro's Adventure (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
 | Giants | USA, Europe | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
+| Giants (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
 | Swap Force | USA, Australia, Europe | English, French, Spanish, Italian |
+| Swap Force (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
 | Trap Team | Europe, USA | English, German, French, Dutch |
+| Trap Team (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
 | SuperChargers | Europe | English, German, French, Dutch |
 | SuperChargers (Wii U) | Europe, 1.0 and update 97 | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | SuperChargers Racing (Wii) | Europe (`SKNP52`) | Not checked yet |
+| SuperChargers Racing (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
 | Imaginators | Europe, USA | French, Dutch |
 | Imaginators (Wii U) | Europe, 1.0 and update 16 | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | Battlegrounds | Version 1.3.3 | English, French, German, Spanish, Italian |
@@ -171,7 +184,7 @@ Another edition whose game code is the same as a supported one (only the disc's 
    - **Linux:** `ArkeyanLauncher-x86_64.AppImage`, after `chmod +x`.
    - **Android:** `ArkeyanLauncher-android-arm64.apk`. Allow installs from unknown sources when Android asks, then
      grant all files access at the first start. To check the download, see [Checking the Android APK](#checking-the-android-apk).
-2. Select the game, then drop your `.iso` (or the `.wua` or the game's folder for a Wii U edition, `.rvz` for Racing, `.xapk` for Battlegrounds and Lost Islands) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
+2. Select the game, then drop your `.iso` (or the `.wua` or the game's folder for a Wii U edition, `.3ds` for a 3DS edition, `.rvz` for Racing, `.xapk` for Battlegrounds and Lost Islands) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
 3. Click **INSTALL**. The game is built from your disc, once: a few minutes (2 to 4 on an Apple Silicon Mac, more on a
    slower computer).
 4. Click **PLAY**.

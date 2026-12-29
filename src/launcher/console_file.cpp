@@ -154,13 +154,16 @@ namespace
             if (!icon.Has(0, "SMDH") || icon.data.size() < 0x2008)
                 return {};
             std::string titles;
-            for (size_t at = 8; at < 0x2008; at += 0x200) // the short title, 64 UTF-16 characters
-                if (char* text =
-                        SDL_iconv_string("UTF-8", "UTF-16LE", reinterpret_cast<const char*>(&icon.data[at]), 0x80))
-                {
-                    titles += text;
-                    SDL_free(text);
-                }
+            // The short title (64 UTF-16 characters), then the long one (128): a short "Skylanders" names no game.
+            for (size_t at = 8; at < 0x2008; at += 0x200)
+                for (const auto [offset, size] : { std::pair{ 0, 0x80 }, { 0x80, 0x100 } })
+                    if (char* text = SDL_iconv_string(
+                            "UTF-8", "UTF-16LE", reinterpret_cast<const char*>(&icon.data[at + offset]), size))
+                    {
+                        titles += text;
+                        titles += '\n';
+                        SDL_free(text);
+                    }
             return titles;
         }
         return {};
@@ -253,10 +256,14 @@ std::string NotPlayableText(const std::string& path)
         return {}; // by its identifier: a dump may have no meta.xml
     if (file->platform == GamePlatform::WiiU && file->otherFormat)
         return Tr("Choose the game's .wua or its decrypted folder, with code, content and meta inside.");
+    std::string problem;
+    if (file->platform == GamePlatform::N3DS && FindEnabledGame("ssa_3ds", {}) != nullptr &&
+        (CtrGameOfFile(path, &problem) != nullptr || !problem.empty()))
+        return problem;
     if (file->game == nullptr)
         return Tf("The launcher can't play this {} game", ConsoleName(file->platform));
     for (const GameInfo& each : g_games)
-        if (each.platform == file->platform &&
+        if (each.platform == file->platform && FindEnabledGame(each.id, {}) != nullptr &&
             (&each == file->game || (each.editionOf != nullptr && FindGame(each.editionOf) == file->game)))
         {
             if (file->otherFormat)

@@ -136,6 +136,7 @@ inline bool IsPhoneGame(std::string_view gameId)
 {
     return gameId == "battlegrounds" || gameId == "lostislands" || gameId == "cloudpatrol";
 }
+inline bool IsCtrGame(std::string_view gameId) { return gameId.ends_with("_3ds"); }
 inline int InstallMinutesFor(std::string_view gameId)
 {
     return gameId == "giants" ? GiantsInstallMinutes : IsPhoneGame(gameId) ? 4 : InstallMinutes;

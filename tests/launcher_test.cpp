@@ -527,7 +527,7 @@ namespace
 
         EXPECT(fs::path(collection::Folder()) == folder);
         const collection::Catalogue& catalogue = collection::Catalogue::Get();
-        EXPECT(catalogue.Games().size() == 13 && catalogue.Accepts("battlegrounds", 2012) &&
+        EXPECT(catalogue.Games().size() == 18 && catalogue.Accepts("battlegrounds", 2012) &&
                !catalogue.Accepts("battlegrounds", 200) && catalogue.Accepts("lostislands", 450) &&
                !catalogue.Accepts("lostislands", 200) && catalogue.Accepts("cloudpatrol", 200) &&
                !catalogue.Accepts("cloudpatrol", 450) && catalogue.Accepts("ssa", 14) &&
@@ -1564,7 +1564,8 @@ static void StarterPackChecks()
     const collection::Catalogue& catalogue = collection::Catalogue::Get();
     for (const collection::Game& game : catalogue.Games())
     {
-        if (game.id == "racing" || game.id == "battlegrounds" || game.id == "lostislands" || game.id == "cloudpatrol")
+        if (game.id == "racing" || game.id == "battlegrounds" || game.id == "lostislands" || game.id == "cloudpatrol" ||
+            IsCtrGame(game.id))
             continue; // no starter pack of their own
         EXPECT(!game.starter.empty());
         for (const collection::StarterFigure& starter : game.starter)
@@ -4097,8 +4098,21 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
         TestUnsetEnv("ARKEYAN_DATA");
 }
 
+#include "ctr_checks.h"
+
 static int RunChecks(int argc, char** argv)
 {
+    if (const char* game = std::getenv("ARKEYAN_CTR_LAUNCH_CHECK"))
+    {
+        const char* settings = std::getenv("ARKEYAN_SETTINGS");
+        return argc == 1 && settings != nullptr && LoadLauncherConfig(settings)[game]["iso"] == "synthetic.3ds" ? 0 : 2;
+    }
+    if (argc == 3 && std::string_view(argv[1]) == "--ctr")
+    {
+        CtrChecks(std::filesystem::absolute(argv[2]), std::filesystem::absolute(argv[0]).string());
+        printf("3DS checks: %d failures\n", g_failures);
+        return g_failures == 0 ? 0 : 1;
+    }
     if (const char* expected = std::getenv("ARKEYAN_RACING_LAUNCH_CHECK"))
     {
         const char* settings = std::getenv("ARKEYAN_SETTINGS");
@@ -4209,11 +4223,12 @@ static int RunChecks(int argc, char** argv)
         EXPECT(SaveLauncherConfig(ini, config));
         launcher_ui::App app(*FindGame(id), ini, config);
         app.Run();
-        const bool tabs = FindGame(id)->platform == GamePlatform::WiiU;
+        const bool ctr = IsCtrGame(id), tabs = ctr || FindGame(id)->platform == GamePlatform::WiiU;
         for (const char* page : { "-00-manage.png", "-01-disc.png", "-02-saves.png", "-03-repair.png" })
             EXPECT(tabs || std::filesystem::is_regular_file(root / "shots" / ("tabs-" + id + page)));
         for (const char* page : { "-00-picture.png", "-04-extras.png", "-05-manage.png", "-08-repair.png" })
-            EXPECT(!tabs || std::filesystem::is_regular_file(root / "shots" / ("tabs-" + id + page)));
+            EXPECT(!tabs || std::filesystem::is_regular_file(root / "shots" / ("tabs-" + id + page)) !=
+                                (ctr && std::string_view(page) == "-04-extras.png")); // a 3DS game has no Extras
         return g_failures == 0 ? 0 : 1;
     }
     if (argc == 2 && std::string_view(argv[1]) == "--identity-runtime")
@@ -4556,6 +4571,7 @@ static int RunChecks(int argc, char** argv)
     EditChecks();
     UpgradeSheetChecks(scratch);
     PortalChecks(scratch);
+    CtrChecks(scratch / "ctr", std::filesystem::absolute(argv[0]).string());
     RacingChecks(scratch, std::filesystem::absolute(argv[0]).string());
     AndroidPackageChecks(scratch);
     WiiUChecks(scratch);
@@ -4674,7 +4690,7 @@ static int RunChecks(int argc, char** argv)
                cloud->enabled == battle->enabled && IsPhoneGame("cloudpatrol"));
     }
     const GameInfo* giants = FindGame("giants");
-    EXPECT(g_games.size() == 13 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
+    EXPECT(g_games.size() == 18 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
            giants->releases.size() == 1);
     const GameInfo* swapForce = FindGame("swapforce");
     EXPECT(swapForce != nullptr && std::string(swapForce->runtime) == "Skylanders Swap Force" &&
@@ -4832,7 +4848,8 @@ static int RunChecks(int argc, char** argv)
                 SDL_DestroyProcess(process);
             }
         }
-        for (const std::string id : { "ssa_wiiu", "superchargers_wiiu", "racing", "battlegrounds", "lostislands" })
+        for (const std::string id :
+            { "ssa_wiiu", "superchargers_wiiu", "ssa_3ds", "racing", "battlegrounds", "lostislands" })
         {
             const std::string root = (scratch / (id + "-pages")).string();
             const char* arguments[] = { argv[0], "--game-pages", root.c_str(), id.c_str(), nullptr };

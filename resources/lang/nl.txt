@@ -1814,3 +1814,44 @@ Equip an Imaginator with ultimate gear only	Rust een Imaginator uit met alleen u
 Recognised: {}	Herkend: {}
 {} on {} isn't playable yet	{} voor {} is nog niet speelbaar
 The launcher can't play this {} game	De launcher kan dit {}-spel niet spelen
+
+This 3DS file is encrypted. Choose a decrypted copy.	Dit 3DS-bestand is versleuteld. Kies een ontsleutelde kopie.
+Choose the game's decrypted 3DS file (.3ds, .cci, .cia or .cxi).	Kies het ontsleutelde 3DS-bestand van het spel (.3ds, .cci, .cia of .cxi).
+Another region	Andere regio
+Europe	Europa
+North America	Noord-Amerika
+Japan	Japan
+A button (right)	A-knop (rechts)
+B button (bottom)	B-knop (onder)
+X button (top)	X-knop (boven)
+Y button (left)	Y-knop (links)
+L button	L-knop
+R button	R-knop
+Change screens	Van scherm wisselen
+Touch the bottom screen	Onderste scherm aanraken
+Select button	Select-knop
+Start button	Start-knop
+Your own copy: decrypted 3DS file	Je eigen kopie: ontsleuteld 3DS-bestand
+Your own copy: ISO or decrypted 3DS file	Je eigen kopie: ISO of ontsleuteld 3DS-bestand
+Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Ontsleuteld 3DS-bestand (.3ds, .cci, .cia, .cxi)
+Or drop your 3DS file on this window.	Of sleep je 3DS-bestand naar dit venster.
+Or drop your .iso or your 3DS file on this window.	Of sleep je .iso of je 3DS-bestand naar dit venster.
+Auto shows more when the window is wide.	Auto toont meer als het venster breed is.
+Original (with bars)	Origineel (met balken)
+Bottom screen	Onderste scherm
+Show it	Tonen
+In the game, Change screens switches it.	In het spel wissel je met Van scherm wisselen.
+In a corner	In een hoek
+Large, the top screen in a corner	Groot, het bovenste in een hoek
+Hidden	Verborgen
+Position	Positie
+The corner of the small screen.	De hoek van het kleine scherm.
+Bottom right	Rechtsonder
+Bottom left	Linksonder
+Top right	Rechtsboven
+Top left	Linksboven
+The small screen's height, in % of the window's.	De hoogte van het kleine scherm, in % van het venster.
+Or drop your .rvz or your 3DS file on this window.	Of sleep je .rvz of je 3DS-bestand naar dit venster.
+Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.	Of sleep je .iso, je .wua, de map van je Wii U-spel of je 3DS-bestand naar dit venster.
+Your own copy: RVZ or decrypted 3DS file	Je eigen kopie: RVZ of ontsleuteld 3DS-bestand
+Your own copy: ISO, WUA, decrypted folder or 3DS file	Je eigen kopie: ISO, WUA, ontsleutelde map of 3DS-bestand

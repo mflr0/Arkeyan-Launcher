@@ -8,9 +8,9 @@ body:
       value: |
         On the game's page, under your disc's name or the message about it, click **Ask for this version** (**Find my edition** before
         0.10.2). The launcher fills in the report below and makes a text file with sizes, addresses and hashes from your
-        disc or Wii U file. If you could install and play it, tell us how it went. Add that file under the report. We need it to support a disc we don't have.
+        disc, Wii U file or 3DS file. If you could install and play it, tell us how it went. Add that file under the report. We need it to support a disc we don't have.
 
-        **Never attach the disc image (ISO, WUA) or any file from the game.**
+        **Never attach the disc image (ISO, WUA, 3DS) or any file from the game.**
   - type: textarea
     id: details
     attributes:
@@ -30,7 +30,7 @@ body:
     id: disc
     attributes:
       label: Where the disc comes from
-      description: The country it was bought in, and what its box says (for example "Xbox 360, PAL, Germany" or "Wii U, North America").
+      description: The country it was bought in, and what its box says (for example "Xbox 360, PAL, Germany" or "3DS, North America").
     validations:
       required: false
   - type: dropdown

@@ -297,7 +297,8 @@ GameLaunch PrepareGameLaunch(
     }
     // The video settings of this game are what the runtime reads from [video] (game_settings.h); its keys it reads from
     // [input] and the game's own [<game>.input] (game_keys.h).
-    if (game.platform == GamePlatform::Xbox360 || game.platform == GamePlatform::WiiU)
+    if (game.platform == GamePlatform::Xbox360 || game.platform == GamePlatform::WiiU ||
+        game.platform == GamePlatform::N3DS)
     {
         ApplyGameVideo(config, game.id);
         MigrateInput(config);

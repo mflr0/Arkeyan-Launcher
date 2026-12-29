@@ -1815,3 +1815,44 @@ Equip an Imaginator with ultimate gear only	Utstyr en Imaginator med bare ultima
 Recognised: {}	Gjenkjent: {}
 {} on {} isn't playable yet	{} til {} er ikke spillbart ennå
 The launcher can't play this {} game	Launcheren kan ikke spille dette {}-spillet
+
+This 3DS file is encrypted. Choose a decrypted copy.	Denne 3DS-filen er kryptert. Velg en dekryptert kopi.
+Choose the game's decrypted 3DS file (.3ds, .cci, .cia or .cxi).	Velg spillets dekrypterte 3DS-fil (.3ds, .cci, .cia eller .cxi).
+Another region	En annen region
+Europe	Europa
+North America	Nord-Amerika
+Japan	Japan
+A button (right)	A-knapp (høyre)
+B button (bottom)	B-knapp (nederst)
+X button (top)	X-knapp (øverst)
+Y button (left)	Y-knapp (venstre)
+L button	L-knapp
+R button	R-knapp
+Change screens	Bytt skjerm
+Touch the bottom screen	Trykk på den nederste skjermen
+Select button	Select-knapp
+Start button	Start-knapp
+Your own copy: decrypted 3DS file	Din egen kopi: dekryptert 3DS-fil
+Your own copy: ISO or decrypted 3DS file	Din egen kopi: ISO eller dekryptert 3DS-fil
+Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Dekryptert 3DS-fil (.3ds, .cci, .cia, .cxi)
+Or drop your 3DS file on this window.	Eller slipp 3DS-filen din på dette vinduet.
+Or drop your .iso or your 3DS file on this window.	Eller slipp .iso-filen eller 3DS-filen din på dette vinduet.
+Auto shows more when the window is wide.	Auto viser mer når vinduet er bredt.
+Original (with bars)	Original (med striper)
+Bottom screen	Nederste skjerm
+Show it	Vis den
+In the game, Change screens switches it.	I spillet bytter Bytt skjerm den.
+In a corner	I et hjørne
+Large, the top screen in a corner	Stor, den øverste i et hjørne
+Hidden	Skjult
+Position	Plassering
+The corner of the small screen.	Hjørnet til den lille skjermen.
+Bottom right	Nederst til høyre
+Bottom left	Nederst til venstre
+Top right	Øverst til høyre
+Top left	Øverst til venstre
+The small screen's height, in % of the window's.	Høyden på den lille skjermen i % av vinduets.
+Or drop your .rvz or your 3DS file on this window.	Eller slipp .rvz-filen eller 3DS-filen din på dette vinduet.
+Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.	Eller slipp .iso-filen, .wua-filen, mappen til Wii U-spillet eller 3DS-filen din på dette vinduet.
+Your own copy: RVZ or decrypted 3DS file	Din egen kopi: RVZ eller dekryptert 3DS-fil
+Your own copy: ISO, WUA, decrypted folder or 3DS file	Din egen kopi: ISO, WUA, dekryptert mappe eller 3DS-fil

@@ -1850,9 +1850,8 @@ namespace launcher_ui
                         SDL_SetWindowSize(m_window, w, h);
                 }
             const GameInfo* game = FindGame(m_testGameTabs.c_str());
-            const bool tabs =
-                game != nullptr && (game->platform == GamePlatform::Xbox360 || game->platform == GamePlatform::WiiU);
-            const int first = tabs ? 0 : 5; // Manage's shots only
+            const int tabs = game != nullptr ? GameTabCount(*game) : 0;
+            const int first = tabs > 0 ? 0 : 5; // Manage's shots only
             if (game == nullptr || m_testStep >= int(std::size(Tabs)) - first)
             {
                 m_running = false;
@@ -1867,6 +1866,11 @@ namespace launcher_ui
             }
             m_page = Page::GameSettings;
             const TabShot& shot = Tabs[m_testStep + first];
+            if (tabs > 0 && int(shot.tab) >= tabs)
+            {
+                m_testStep++;
+                return;
+            }
             ShowGameTab(shot.tab, shot.section);
             m_testShot = fmt::format("tabs-{}-{:02}-{}", m_testGameTabs, m_testStep, shot.name);
             m_testAt = now + 600;

@@ -56,12 +56,12 @@ static void WiiUChecks(const std::filesystem::path& scratch)
     EXPECT(alone.status == Ok && alone.xexSha256 == "wiiu-" + first && alone.version == "1.0");
     EXPECT(datadir::FromText(alone.updateBeside) == update);
     EXPECT(!disccheck::Damaged(disccheck::Compare(game, alone.xexSha256, {}).verdict)); // else Install stays greyed
-    EXPECT(WiiUVersionText(game, alone).find("97") == std::string::npos);
+    EXPECT(VersionText(game, alone).find("97") == std::string::npos);
     EXPECT(CheckGameSource(text(base / "content"), game).xexSha256 == alone.xexSha256); // a folder inside
     // With the update: another build, and its version said.
     const GameSourceCheck updated = CheckGameSource(text(base), game, {}, text(update));
     EXPECT(updated.status == Ok && updated.xexSha256 == "wiiu-" + second && updated.version == "97");
-    EXPECT(updated.updateBeside.empty() && WiiUVersionText(game, updated).find("97") != std::string::npos);
+    EXPECT(updated.updateBeside.empty() && VersionText(game, updated).find("97") != std::string::npos);
     // The update alone, a wrong one, one that is gone, another region, no game.
     const GameSourceCheck updateAlone = CheckGameSource(text(update), game);
     EXPECT(updateAlone.status == NotXboxDisc && updateAlone.message.find("only the update") != std::string::npos);
@@ -113,7 +113,7 @@ static void WiiUChecks(const std::filesystem::path& scratch)
         product(america, "BS5E");
         const GameSourceCheck untested = CheckGameSource(text(america), *known);
         EXPECT(untested.status == Ok && untested.untested && untested.xexSha256 == "wiiu-" + hash(whole));
-        EXPECT(untested.version == "1.0" && WiiUVersionText(*known, untested) == "Version 1.0, never tested");
+        EXPECT(untested.version == "1.0" && VersionText(*known, untested) == "Version 1.0, never tested");
         for (const char* part :
             { "Skylanders: SuperChargers (Wii U) (superchargers_wiiu)", "BS5E (North America)", "00050000101BFD00" })
             EXPECT(untested.discDetails.find(part) != std::string::npos);
@@ -264,8 +264,9 @@ static void WiiUChecks(const std::filesystem::path& scratch)
             return ids;
         };
         LauncherConfig given;
-        EXPECT(Editions(*known, given).size() == 2 && Editions(first, given) == Editions(*known, given));
-        EXPECT(Editions(*FindGame("giants"), given).size() == 1);
+        EXPECT(Editions(*known, given).size() == (first.id == std::string_view("ssa") ? 3 : 2) &&
+               Editions(first, given) == Editions(*known, given));
+        EXPECT(Editions(*FindGame("giants"), given).size() == 2);
         EXPECT(entry(given) == first.id && &ShownEdition(*known, given) == &first);
         given[known->id]["iso"] = text(base);
         EXPECT(entry(given) == known->id && &ShownEdition(first, given) == known);

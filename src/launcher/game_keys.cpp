@@ -45,6 +45,20 @@ namespace
         { "back", N_("Skylander Info"), "Back", SDL_SCANCODE_BACKSPACE },
         { "start", N_("Pause"), "Start", SDL_SCANCODE_RETURN },
     };
+    // Every 3DS game: the console's buttons, at the same places on the pad (its B is the bottom one).
+    constexpr GameKey Ctr[] = {
+        MOVE_ROWS,
+        { "b", N_("A button (right)"), "B", SDL_SCANCODE_X },
+        { "a", N_("B button (bottom)"), "A", SDL_SCANCODE_SPACE },
+        { "y", N_("X button (top)"), "Y", SDL_SCANCODE_V },
+        { "x", N_("Y button (left)"), "X", SDL_SCANCODE_C },
+        { "lb", N_("L button"), "LB", SDL_SCANCODE_Q },
+        { "rb", N_("R button"), "RB", SDL_SCANCODE_E },
+        { "lt", N_("Change screens"), "LT", SDL_SCANCODE_1 },
+        { "rt", N_("Touch the bottom screen"), "RT", SDL_SCANCODE_3 },
+        { "back", N_("Select button"), "Back", SDL_SCANCODE_BACKSPACE },
+        { "start", N_("Start button"), "Start", SDL_SCANCODE_RETURN },
+    };
     constexpr GameKey Giants[] = {
         MOVE_ROWS,
         { "a", N_("Attack 1 / Accept"), "A", SDL_SCANCODE_SPACE, "Mouse Left" },
@@ -218,6 +232,8 @@ std::span<const GameKey> GameKeys(std::string_view gameId)
 {
     if (gameId == "ssa_wiiu") // another engine than the Xbox 360 edition's
         return SsaWiiU;
+    if (gameId.ends_with("_3ds"))
+        return Ctr;
     gameId = FirstEdition(gameId);
     if (gameId == "ssa")
         return Ssa;
