@@ -400,7 +400,7 @@ Save, writes to the collection's dump and then to the toy.
   ("Series · Giants", `Catalogue::Origin`; a same-tag edition, the toy's own game); the search also matches
   the versions' names ("polar" finds Whirlwind, with Polar Whirlwind chosen).
   The picture of the sheet and of each version row is `collection::BestPicturePath` (the variant's own artwork when the
-  game has one; Giants: 99, about 1000x960), fitted into its box by `CollectionPage::DrawPicture`; the shelf's cards
+  game has one; Giants: 99, about 1000x960; Swap Force's is its collection icon, 192 px), fitted into its box by `CollectionPage::DrawPicture`; the shelf's cards
   keep the round portraits. Shot `41-giants-variant-sheet` shows a Series 2 Eruptor.
 - **Chevrons** are drawn, never typed: a Button's `trailing` icon (`ui::Icon::ChevronDown` / `ChevronUp`: Details, Put on the
   portal, Manage, Filters) and the Selects' own.

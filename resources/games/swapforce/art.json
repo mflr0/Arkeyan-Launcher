@@ -20,8 +20,6 @@
     { "archive": "archives/collectibleicons.pak", "folder": "materialinstances\\haticon_ufo_materials" } ] },
   "hats": { "materials": [ { "archive": "archives/collectibleicons.pak", "folder": "materialinstances\\haticon_" } ] },
   "artworks": { "materials": [
-    { "archive": "archives/faceoffportraitsimages.pak", "folder": "materialinstances\\portrait_faceoff\\",
-      "ending": "_fullscreen_materials.igz" },
     { "archive": "archives/characterillustrations.pak", "folder": "materialinstances\\wiiportraits\\", "ending": "body_wii_material.igz" },
     { "archive": "archives/characterillustrations.pak", "folder": "materialinstances\\wiiportraits\\", "ending": "top_wii_material.igz" },
     { "archive": "archives/characterillustrations.pak", "folder": "materialinstances\\wiiportraits\\", "ending": "legs_wii_material.igz" },

@@ -446,6 +446,19 @@ namespace
             fs::remove(lower);
             EXPECT(same(collection::HalfPicturePath(*top), whole) && same(collection::HalfPicturePath(*bottom), whole));
             fs::remove(whole);
+            // Not a swapper: the large picture is Swap Force's complete collection icon, not the half-length face-off
+            // portrait an older version left in the cache.
+            if (const auto* zook = catalogue.Find(25); zook != nullptr)
+            {
+                std::string faceOff = write("swapforce", "artworks/zook_fullscreen_materials", 0xFF0000FFu);
+                EXPECT(collection::BestPicturePath("swapforce", *zook).empty());
+                std::string icon = write("swapforce", "collection_zook_normal", 0xFF00FF00u);
+                EXPECT(same(collection::BestPicturePath("swapforce", *zook), icon));
+                fs::remove(icon);
+                fs::remove(faceOff);
+            }
+            else
+                EXPECT(!"no Zook in the catalogue");
             // A Magic Trap holding Chompy Mage: the trap's picture with the villain's at its bottom, centred.
             if (const auto* trap = catalogue.Find(210); trap != nullptr)
             {
