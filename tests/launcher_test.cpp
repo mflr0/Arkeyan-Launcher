@@ -527,7 +527,7 @@ namespace
 
         EXPECT(fs::path(collection::Folder()) == folder);
         const collection::Catalogue& catalogue = collection::Catalogue::Get();
-        EXPECT(catalogue.Games().size() == 11 && catalogue.Accepts("battlegrounds", 2012) &&
+        EXPECT(catalogue.Games().size() == 12 && catalogue.Accepts("battlegrounds", 2012) &&
                !catalogue.Accepts("battlegrounds", 200) && catalogue.Accepts("lostislands", 450) &&
                !catalogue.Accepts("lostislands", 200) && catalogue.Accepts("cloudpatrol", 200) &&
                !catalogue.Accepts("cloudpatrol", 450) && catalogue.Accepts("ssa", 14) &&
@@ -3609,14 +3609,34 @@ int AchievementChecks()
     level.Set("en", "Prologue");
     level.Set("fr", "Prologue français");
     levels.Set("intro1/intro1", level);
-    auto awards =
-        AwardLists({ { 64, { { "en", "Jail" }, { "fr", "Prison" } } }, { 87, { { "en", "Dime" } } } }, levels);
+    auto awards = AwardLists("superchargers_wiiu",
+        { { 64, { { "en", "Jail" }, { "fr", "Prison" } } }, { 87, { { "en", "Dime" } } } }, levels);
     EXPECT(awards.size() == i18n::Languages().size() && awards["fr"].items.size() == 2 &&
            awards["fr"].items[0].name == "Prison" && awards["fr"].items[1].name.empty());
     EXPECT(awards["en"].items[0].unlockedDescription == "Finish the level “Prologue”" &&
            awards["fr"].items[0].unlockedDescription.find("Prologue français") != std::string::npos &&
            awards["nl"].items[0].unlockedDescription.find("Prologue") != std::string::npos &&
            awards["en"].items[1].unlockedDescription == "Reach Portal Master rank 10");
+    // Imaginators: the same numbers, its own tasks; its names are not for players, but the adventures'.
+    level = {};
+    level.Set("en", "Sky Fortress");
+    levels.Set("2016/level_503/level_503", level);
+    const auto its = AwardLists("imaginators_wiiu",
+        { { 75, { { "en", "Level 503" } } }, { 82, { { "en", "Battlefield Blitz" } } },
+            { 93, { { "en", "503_Challenge" } } }, { 108, { { "en", "CollectStars10" } } } },
+        levels);
+    const std::vector<achievements::Info>& own = its.at("en").items;
+    EXPECT(own[0].name == "Finish the level “Sky Fortress”" && own[0].unlockedDescription.empty());
+    EXPECT(own[1].name == "Finish 3 adventures in “Battlefield Blitz”" && own[3].name == "Earn 10 level stars");
+    EXPECT(own[2].name == "Sky Fortress: destroy every crate of the cargo ship with the wrecking ball");
+    // Once the Xbox 360 edition was read, it gives its names and texts too, but not to one that has its own.
+    achievements::List mixed, theirs;
+    mixed.items = { own[0], awards.at("en").items[0] };
+    theirs.items = { { .id = 75, .name = "Its name", .unlockedDescription = "Done", .gamerscore = 10 },
+        { .id = 64, .name = "Another", .gamerscore = 20 } };
+    achievements::AddRewards(mixed, theirs);
+    EXPECT(mixed.items[0].name == "Its name" && mixed.items[0].unlockedDescription == "Done");
+    EXPECT(mixed.items[1].name == "Jail" && mixed.items[1].gamerscore == 20);
     const auto cache = std::filesystem::temp_directory_path() / "arkeyan-awards-test";
     EXPECT(achievements::WriteCache(cache, "k", awards) && achievements::CacheIsCurrent(cache, "k"));
     list = achievements::ReadCache(cache, "fr");
@@ -4647,7 +4667,7 @@ static int RunChecks(int argc, char** argv)
                cloud->enabled == battle->enabled && IsPhoneGame("cloudpatrol"));
     }
     const GameInfo* giants = FindGame("giants");
-    EXPECT(g_games.size() == 11 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
+    EXPECT(g_games.size() == 12 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
            giants->releases.size() == 1);
     const GameInfo* swapForce = FindGame("swapforce");
     EXPECT(swapForce != nullptr && std::string(swapForce->runtime) == "Skylanders Swap Force" &&

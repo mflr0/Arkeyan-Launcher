@@ -414,6 +414,12 @@ namespace achievements
                 {
                     info.gamerscore = same.gamerscore;
                     info.imageId = same.imageId;
+                    if (info.unlockedDescription.empty() && !same.name.empty())
+                    {
+                        info.name = same.name;
+                        info.unlockedDescription = same.unlockedDescription;
+                        info.lockedDescription = same.lockedDescription;
+                    }
                 }
     }
 }

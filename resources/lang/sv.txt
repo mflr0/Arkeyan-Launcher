@@ -249,6 +249,7 @@ Couldn't put it back	Kunde inte lägga tillbaka
 Couldn't put the kit in place: {}	Kunde inte lägga kitet på plats: {}
 Couldn't put the new {} in place: {}	Kunde inte lägga den nya versionen av {} på plats: {}
 Couldn't put the new {} in place, and the old one is left as {}: {}	Kunde inte lägga den nya versionen av {} på plats, och den gamla ligger kvar som {}: {}
+This version isn't supported yet.	Den här versionen stöds inte ännu.
 Couldn't read the disc image. Check that it's complete.	Kunde inte läsa skivavbilden. Kontrollera att den är komplett.
 Couldn't read this image	Kunde inte läsa den här bilden
 Couldn't remove the copy: {}	Kunde inte ta bort kopian: {}
@@ -1710,10 +1711,11 @@ Wrong file	Fel fil
 Your own copy, as an .xapk	Din egen kopia som .xapk
 Version {}	Version {}
 Version {} with update {}	Version {} med uppdatering {}
+{}, never tested	{}, aldrig testad
 This update is for another game or another region.	Den här uppdateringen är för ett annat spel eller en annan region.
-This version of the game isn't supported yet (version {}).	Den här versionen av spelet stöds inte än (version {}).
 Update (optional)	Uppdatering (valfri)
 None (the game works without it)	Ingen (spelet fungerar utan den)
+None. The game works without it, but the update adds two levels.	Ingen. Spelet fungerar utan den, men uppdateringen lägger till två banor.
 Found beside the game: {}	Hittades bredvid spelet: {}
 Use this update	Använd den här uppdateringen
 Add the update...	Lägg till uppdateringen...
@@ -1737,6 +1739,7 @@ Choose the game's .wua or its decrypted folder, with code, content and meta insi
 Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Välj uppdateringens .wua eller dess dekrypterade mapp med code, content och meta.
 Edition	Utgåva
 Add the update (optional)	Lägg till uppdateringen (valfritt)
+Add the update (two more levels)	Lägg till uppdateringen (två banor till)
 You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Spelet måste installeras igen. Uppdateringen börjar med en kopia av dina sparfiler och har sedan sina egna.
 You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Spelet måste installeras igen. Det går tillbaka till sparfilerna utan uppdateringen, och de andra kommer tillbaka om du lägger till den igen.
 Update removed	Uppdateringen har tagits bort
@@ -1765,6 +1768,34 @@ Open {} Live Wire locks	Öppna {} Live Wire-lås
 Finish {} of Hugo's quests	Slutför {} av Hugos uppdrag
 Finish {} of Tessa's quests	Slutför {} av Tessas uppdrag
 Finish one of Buzz's driver quests	Slutför ett av Buzz föraruppdrag
+Finish 3 adventures in “{}”	Klara 3 äventyr i ”{}”
+Open a first Sensei Realm	Öppna ett första Sensei-rike
+{}: win the Gong Challenge without being hit	{}: vinn gongutmaningen utan att bli träffad
+{}: send Eruptor down the river alone on a raft	{}: låt Eruptor åka nedför floden ensam på en flotte
+{}: blow up 15 barrels and crates	{}: spräng 15 tunnor och lådor
+{}: eat 5 bunches of bananas	{}: ät 5 bananklasar
+{}: destroy every crate of the cargo ship with the wrecking ball	{}: förstör alla lådor på lastskeppet med rivningskulan
+{}: knock down 9 trees with fizzy bottles	{}: fäll 9 träd med läskflaskor
+{}: score more than 4000 points in the cake video game	{}: få mer än 4000 poäng i tårtspelet
+{}: visit every island on the way down from the temple	{}: besök varje ö på vägen ner från templet
+{}: destroy 25 falling boulders	{}: förstör 25 fallande stenblock
+{}: break the scoreboard of Kaos's game show	{}: spräng poängtavlan i Kaos frågesport
+Finish the story	Klara berättelsen
+Take a selfie in the Hall of Selfies	Ta en selfie i selfiehallen
+Earn the 3 stars of a level	Få de 3 stjärnorna på en bana
+Win 10 Troll Radio challenges	Vinn 10 utmaningar i Troll Radio
+Solve 10 lock puzzles	Lös 10 låspussel
+Win 10 Creation Clash matches	Vinn 10 matcher i Creation Clash
+Win 3 Battle Gong challenges	Vinn 3 utmaningar i Battle Gong
+Go down a rabbit hole on the M.A.P.	Gå ner i ett kaninhål på kartan
+Earn {} level stars	Få {} banstjärnor
+Take a Sensei to level 20	Ta en Sensei till nivå 20
+Open a Sensei Shrine	Öppna en Sensei-helgedom
+Open 50 Imaginite Chests	Öppna 50 Imaginite-kistor
+Give an Imaginator a rare weapon	Ge en Imaginator ett sällsynt vapen
+Give an Imaginator an epic weapon	Ge en Imaginator ett episkt vapen
+Give an Imaginator an ultimate weapon	Ge en Imaginator ett ultimat vapen
+Equip an Imaginator with ultimate gear only	Utrusta en Imaginator med enbart ultimat utrustning
 Recognised: {}	Igenkänt: {}
 {} on {} isn't playable yet	{} till {} är inte spelbart än
 The launcher can't play this {} game	Launchern kan inte spela det här {}-spelet

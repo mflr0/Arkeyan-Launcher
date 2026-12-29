@@ -249,6 +249,7 @@ Couldn't put it back	Palautus ei onnistunut
 Couldn't put the kit in place: {}	Kitin asettaminen paikalleen ei onnistunut: {}
 Couldn't put the new {} in place: {}	Uuden kohteen ({}) asettaminen paikalleen ei onnistunut: {}
 Couldn't put the new {} in place, and the old one is left as {}: {}	Uuden kohteen ({}) asettaminen paikalleen ei onnistunut, ja vanha on nyt nimellä {}: {}
+This version isn't supported yet.	Tätä versiota ei tueta vielä.
 Couldn't read the disc image. Check that it's complete.	Levykuvaa ei voitu lukea. Tarkista, että se on kokonainen.
 Couldn't read this image	Tätä kuvaa ei voitu lukea
 Couldn't remove the copy: {}	Kopion poisto ei onnistunut: {}
@@ -1710,10 +1711,11 @@ Wrong file	Väärä tiedosto
 Your own copy, as an .xapk	Oma kopiosi .xapk-muodossa
 Version {}	Versio {}
 Version {} with update {}	Versio {} ja päivitys {}
+{}, never tested	{}, ei koskaan testattu
 This update is for another game or another region.	Tämä päivitys on toiselle pelille tai alueelle.
-This version of the game isn't supported yet (version {}).	Tätä pelin versiota ei vielä tueta (versio {}).
 Update (optional)	Päivitys (valinnainen)
 None (the game works without it)	Ei mitään (peli toimii ilman sitä)
+None. The game works without it, but the update adds two levels.	Ei mitään. Peli toimii ilman sitä, mutta päivitys lisää kaksi tasoa.
 Found beside the game: {}	Löytyi pelin vierestä: {}
 Use this update	Käytä tätä päivitystä
 Add the update...	Lisää päivitys...
@@ -1737,6 +1739,7 @@ Choose the game's .wua or its decrypted folder, with code, content and meta insi
 Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Valitse päivityksen .wua tai sen purettu kansio, jossa ovat code, content ja meta.
 Edition	Versio
 Add the update (optional)	Lisää päivitys (valinnainen)
+Add the update (two more levels)	Lisää päivitys (kaksi tasoa lisää)
 You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Peli on asennettava uudelleen. Päivitys aloittaa tallennustesi kopiosta, ja sen jälkeen sillä on omansa.
 You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Peli on asennettava uudelleen. Se palaa ilman päivitystä tehtyihin tallennuksiin, ja muut palaavat, jos lisäät päivityksen uudelleen.
 Update removed	Päivitys poistettu
@@ -1765,6 +1768,34 @@ Open {} Live Wire locks	Avaa {} Live Wire -lukkoa
 Finish {} of Hugo's quests	Suorita {} Hugon tehtävää
 Finish {} of Tessa's quests	Suorita {} Tessan tehtävää
 Finish one of Buzz's driver quests	Suorita yksi Buzzin ajotehtävistä
+Finish 3 adventures in “{}”	Suorita 3 seikkailua: ”{}”
+Open a first Sensei Realm	Avaa ensimmäinen Sensei-valtakunta
+{}: win the Gong Challenge without being hit	{}: voita gongihaaste ottamatta osumaa
+{}: send Eruptor down the river alone on a raft	{}: anna Eruptorin laskea joki yksin lautalla
+{}: blow up 15 barrels and crates	{}: räjäytä 15 tynnyriä ja laatikkoa
+{}: eat 5 bunches of bananas	{}: syö 5 banaaniterttua
+{}: destroy every crate of the cargo ship with the wrecking ball	{}: tuhoa kaikki rahtilaivan laatikot purkukuulalla
+{}: knock down 9 trees with fizzy bottles	{}: kaada 9 puuta limupulloilla
+{}: score more than 4000 points in the cake video game	{}: saa yli 4000 pistettä kakkuvideopelissä
+{}: visit every island on the way down from the temple	{}: käy jokaisella saarella matkalla alas temppelistä
+{}: destroy 25 falling boulders	{}: tuhoa 25 putoavaa lohkaretta
+{}: break the scoreboard of Kaos's game show	{}: riko Kaosin visailun pistetaulu
+Finish the story	Pelaa tarina läpi
+Take a selfie in the Hall of Selfies	Ota selfie selfiehallissa
+Earn the 3 stars of a level	Ansaitse tason 3 tähteä
+Win 10 Troll Radio challenges	Voita 10 Troll Radio -haastetta
+Solve 10 lock puzzles	Ratkaise 10 lukkopulmaa
+Win 10 Creation Clash matches	Voita 10 Creation Clash -ottelua
+Win 3 Battle Gong challenges	Voita 3 Battle Gong -haastetta
+Go down a rabbit hole on the M.A.P.	Mene kartalla kaninkoloon
+Earn {} level stars	Ansaitse {} tasotähteä
+Take a Sensei to level 20	Nosta Sensei tasolle 20
+Open a Sensei Shrine	Avaa Sensei-pyhäkkö
+Open 50 Imaginite Chests	Avaa 50 Imaginite-arkkua
+Give an Imaginator a rare weapon	Anna Imaginatorille harvinainen ase
+Give an Imaginator an epic weapon	Anna Imaginatorille eeppinen ase
+Give an Imaginator an ultimate weapon	Anna Imaginatorille ylivoimainen ase
+Equip an Imaginator with ultimate gear only	Varusta Imaginator vain ylivoimaisilla varusteilla
 Recognised: {}	Tunnistettu: {}
 {} on {} isn't playable yet	{} ({}) ei ole vielä pelattavissa
 The launcher can't play this {} game	Launcher ei voi pelata tätä {}-peliä

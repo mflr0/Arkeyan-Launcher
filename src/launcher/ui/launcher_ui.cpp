@@ -389,7 +389,8 @@ namespace launcher_ui
                     {
                         const art::Disc files = art::ReadFrom(disc);
                         achievements::WriteCache(folder, result.xexSha256,
-                            AwardLists(art::ReadAwardNames(game.id, files), art::ReadLevelNames(game.id, files)));
+                            AwardLists(
+                                game.id, art::ReadAwardNames(game.id, files), art::ReadLevelNames(game.id, files)));
                     }
                 }
                 if (game.platform == GamePlatform::WiiU)
@@ -3348,16 +3349,30 @@ namespace launcher_ui
             ImGui::SetCursorScreenPos(ImVec2(left, ImGui::GetCursorScreenPos().y));
             ui::Text(style, more.c_str(), ui::color::InkSoft, leftW);
             ImGui::SetCursorScreenPos(ImVec2(left, ImGui::GetCursorScreenPos().y));
-            const bool reading = m_s->editionJob.Running();
-            const std::string label =
-                (reading ? Tf("Reading your disc… {}", ui::FormatPercent(m_s->editionJob.Fraction()))
-                         : std::string(Tr("Ask for this version"))) +
-                "##ask";
-            if (ui::Button(label.c_str(),
-                    { .kind = ui::ButtonKind::Primary, .icon = ui::Icon::External, .loading = reading }) &&
-                !reading)
-                m_s->editionJob.Start(m_s->discPath, m_s->check.discDetails);
+            DrawAskEdition({ .kind = ui::ButtonKind::Primary, .icon = ui::Icon::External });
         }
+    }
+
+    std::string App::AskEditionLabel() const
+    {
+        return (!m_s->editionJob.Running() ? std::string(Tr("Ask for this version"))
+                   : m_s->game.platform == GamePlatform::WiiU
+                       ? std::string(Tr("Reading the file"))
+                       : Tf("Reading your disc… {}", ui::FormatPercent(m_s->editionJob.Fraction()))) +
+               "##ask";
+    }
+
+    void App::AskEdition()
+    {
+        if (!m_s->editionJob.Running())
+            m_s->editionJob.Start(m_s->discPath, m_s->check.discDetails, UpdateFolder());
+    }
+
+    void App::DrawAskEdition(ui::ButtonOptions options)
+    {
+        options.loading = m_s->editionJob.Running();
+        if (ui::Button(AskEditionLabel().c_str(), options))
+            AskEdition();
     }
 
     // The disc is read: the file is saved and its folder shown, and the form opens, filled in, to drop it in.
@@ -3374,6 +3389,8 @@ namespace launcher_ui
             return;
         }
         m_s->editionFile = datadir::Text(saved.file.filename());
+        if (m_s->check.untested) // its page keeps its own texts
+            Toast(Tf("Add {} to the GitHub form before you send it.", m_s->editionFile));
         SDL_SetClipboardText(file->summary.c_str()); // a form that opens empty can still be filled in
         SDL_OpenURL(EditionIssueUrl(m_s->game, file->summary).c_str());
     }
@@ -3481,9 +3498,14 @@ namespace launcher_ui
             ui::Text(ui::TextStyle::Caption, version.c_str(), ui::color::InkSoft);
             ImGui::SetCursorScreenPos(
                 ImVec2(left + ui::TextSize(ui::TextStyle::Caption, version.c_str()).x + ui::space::XS, rowY));
-            if (UpdateInside())
+            // A version nobody tried: its update stays in the settings, and asking for it takes the place.
+            if (m_s->check.untested)
+                DrawAskEdition({ .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small, .overArt = true });
+            else if (UpdateInside())
                 ImGui::Dummy(ImVec2(0, ui::height::Small));
-            else if (ui::Button(UpdateFolder().empty() ? Tr("Add the update (optional)") : Tr("Change the update"),
+            else if (ui::Button(!UpdateFolder().empty()       ? Tr("Change the update")
+                                : UpdateAddsLevels(m_s->game) ? Tr("Add the update (two more levels)")
+                                                              : Tr("Add the update (optional)"),
                          { .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small, .overArt = true }))
             {
                 GoTo(Page::GameSettings);
@@ -4549,31 +4571,29 @@ std::vector<LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& config)
 {
     // The names are game_names.h's (the short one: the sidebar's rows).
     // A tile is its game's colour (its GameStyle's).
-    // An edition of SuperChargers takes the game's one entry, under the game's name.
-    static constexpr auto Catalog = [](const char* superchargers) {
-        return std::to_array<LauncherGameEntry>({
-            { "ssa", GameName("ssa", GameNameForm::Short), LauncherTheme::SpyrosAdventureStyle.fill, true },
-            { "giants", GameName("giants", GameNameForm::Short), LauncherTheme::GiantsStyle.fill, true },
-            { "swapforce", GameName("swapforce", GameNameForm::Short), LauncherTheme::SwapForceStyle.fill, true },
-            { "trapteam", GameName("trapteam", GameNameForm::Short), LauncherTheme::TrapTeamStyle.fill, true },
-            { superchargers, GameName("superchargers", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill,
-                true },
-            { "racing", GameName("racing", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill, true },
-            { "imaginators", GameName("imaginators", GameNameForm::Short), LauncherTheme::ImaginatorsStyle.fill, true },
-            { "battlegrounds", GameName("battlegrounds", GameNameForm::Short), LauncherTheme::BattlegroundsStyle.fill,
-                true },
-            { "lostislands", GameName("lostislands", GameNameForm::Short), LauncherTheme::LostIslandsStyle.fill, true },
-            { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), LauncherTheme::CloudPatrolStyle.fill, true },
-        });
-    };
-    static const auto xbox360 = Catalog("superchargers"), wiiu = Catalog("superchargers_wiiu");
+    static constexpr auto Games = std::to_array<LauncherGameEntry>({
+        { "ssa", GameName("ssa", GameNameForm::Short), LauncherTheme::SpyrosAdventureStyle.fill, true },
+        { "giants", GameName("giants", GameNameForm::Short), LauncherTheme::GiantsStyle.fill, true },
+        { "swapforce", GameName("swapforce", GameNameForm::Short), LauncherTheme::SwapForceStyle.fill, true },
+        { "trapteam", GameName("trapteam", GameNameForm::Short), LauncherTheme::TrapTeamStyle.fill, true },
+        { "superchargers", GameName("superchargers", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill,
+            true },
+        { "racing", GameName("racing", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill, true },
+        { "imaginators", GameName("imaginators", GameNameForm::Short), LauncherTheme::ImaginatorsStyle.fill, true },
+        { "battlegrounds", GameName("battlegrounds", GameNameForm::Short), LauncherTheme::BattlegroundsStyle.fill,
+            true },
+        { "lostislands", GameName("lostislands", GameNameForm::Short), LauncherTheme::LostIslandsStyle.fill, true },
+        { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), LauncherTheme::CloudPatrolStyle.fill, true },
+    });
     // The console games, then the phone games, but those the player hid (FindEnabledGame); an old
     // experimental_superchargers line is ignored.
     std::vector<LauncherGameEntry> shown;
-    for (const LauncherGameEntry& entry :
-        ShownEdition(*FindGame("superchargers"), config).platform == GamePlatform::WiiU ? wiiu : xbox360)
+    for (LauncherGameEntry entry : Games)
+    {
+        entry.id = ShownEdition(*FindGame(entry.id), config).id; // under the game's one name
         if (FindEnabledGame(entry.id, config) != nullptr)
             shown.push_back(entry);
+    }
     return shown;
 }
 

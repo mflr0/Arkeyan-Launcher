@@ -665,7 +665,7 @@ namespace
             return GameKeys(game)[0];
         };
         const char* const games[] = { "ssa", "giants", "swapforce", "trapteam", "superchargers", "superchargers_wiiu",
-            "imaginators" };
+            "imaginators", "imaginators_wiiu" };
 
         // "All games": the actions every game has (the moves, Back, Pause), the same words in each but Back's, which the
         // Controls tab calls "Stats / Info".

@@ -186,13 +186,14 @@ namespace launcher_ui
         std::vector<std::string> fewer;
         if (game == "swapforce")
             fewer = { "en", "fr" };
-        else if (game == "trapteam" || game == "superchargers" || game == "superchargers_wiiu")
-            fewer = { "en" };
         else if (game == "imaginators")
             fewer = { "fr" }; // its one known disc has no English
+        else if (const std::string_view first = FirstEdition(game);
+            first == "trapteam" || first == "superchargers" || first == "imaginators")
+            fewer = { "en" };
         std::span<const Choice> all = LanguageChoices;
-        if (game == "swapforce" || game == "trapteam" || game == "superchargers" || game == "superchargers_wiiu" ||
-            game == "imaginators")
+        if (const std::string_view first = FirstEdition(game);
+            first == "swapforce" || first == "trapteam" || first == "superchargers" || first == "imaginators")
             all = AllLanguageChoices;
         else if (game == "giants")
             all = GiantsLanguageChoices;
@@ -645,6 +646,10 @@ namespace launcher_ui
         void DrawPlayPickers(bool running, ImVec2 at, float leftW);
         void DrawPlayHint(const PlayState& play, ImVec2 at, float leftW);
         void DrawPlayDiscError(float left, float leftW);
+        // "Ask for this version": its label, then what it does.
+        std::string AskEditionLabel() const;
+        void AskEdition();
+        void DrawAskEdition(ui::ButtonOptions options);
         std::string EditionText() const;
         void FinishEditionFile();
         void DrawPlayDiscActions(const PlayState& play, ImVec2 at, float leftW, float pillY);
@@ -945,7 +950,7 @@ namespace launcher_ui
         bool BuildsAllAtOnce() const; // Settings > General: no limit on builds at once
         struct InstallAction
         {
-            const char* label;
+            std::string label;
             ui::ButtonOptions options;
             ImVec2 offset;
         };

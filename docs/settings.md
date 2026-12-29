@@ -37,11 +37,11 @@ launcher saves the file (a comment over a key that is removed goes with it).
 | `giants` | `language`, `voice_language` | `en` `fr` `de` `es` `es-419` `it` `nl` `pt` `sv` `no` `da` `fi` | Text and voice language (the disc's twelve) | yes |
 | `swapforce` | `language`, `voice_language` | `en` `fr` (USA, Australia disc) or `es` `it` (Europe disc) | Text and voice language (the disc's two); any language of the list in "Languages a disc holds" below that its disc has | yes |
 | `trapteam` | `language` | the codes of the disc (the English and German disc: `en` `de`; the French and Dutch disc: `fr` `nl`; the list below) | Text **and voice** language: Trap Team's language packs hold both, so the Language tab has one choice (a `voice_language` is ignored) | yes |
-| `swapforce`, `trapteam`, `imaginators` | `nightmare_from_start` | `0` (default), `1` | The Nightmare difficulty is offered before the story is beaten; the save is not changed (the game's settings > Game > Difficulty). The other games have no locked difficulty | yes |
+| `swapforce`, `trapteam`, `imaginators`, `imaginators_wiiu` | `nightmare_from_start` | `0` (default), `1` | The Nightmare difficulty is offered before the story is beaten; the save is not changed (the game's settings > Game > Difficulty). The other games have no locked difficulty | yes |
 | `ssa` | `share_pickups` | `1` (default), `0` | Gold, experience and food one player picks up go to every player, the full amount each, as from Swap Force on (the game's settings > Extras > Mods; `0`: only the player who picks them up, as the original game). Always on in online play | yes |
 | `ssa` | `four_players` | `0` (default), `1` | Players 3 and 4 on this computer, each with their own controller and figure (Extras > Mods) | yes |
 | `ssa` | `hud_edge` | `0` (default) to `100` | The players' panels from their own place (`0`) toward the corners of the screen, flush at `100` (Extras > Mods, with a small picture; also the game's F3 menu, in game). Off in online play | yes |
-| `ssa`, `swapforce`, `superchargers`, `imaginators` | `cheats` | `none` (default), or a list of `gold` `invincible` `levels` `gates` `revive` | The cheats in force (the game's settings > Extras > Cheats; also the game's F3 menu, in game): infinite gold, invincible heroes, every level open (Spyro's Adventure), every elemental gate open (Spyro's Adventure, SuperChargers, Imaginators), revive on the portal (Spyro's Adventure, Swap Force, SuperChargers, Imaginators: a Skylander out of health, taken off the portal and put back, plays again with its full health). Only those the game offers are shown and kept; the save is not changed, except by infinite gold (the gold is set to its cap, 65000, and the figures keep it). Online, the host's apply | yes |
+| `ssa`, `swapforce`, `superchargers`, `superchargers_wiiu`, `imaginators`, `imaginators_wiiu` | `cheats` | `none` (default), or a list of `gold` `invincible` `levels` `gates` `revive` | The cheats in force (the game's settings > Extras > Cheats; also the game's F3 menu, in game): infinite gold, invincible heroes, every level open (Spyro's Adventure), every elemental gate open (Spyro's Adventure, SuperChargers, Imaginators), revive on the portal (Spyro's Adventure, Swap Force, SuperChargers, Imaginators: a Skylander out of health, taken off the portal and put back, plays again with its full health). Only those the game offers are shown and kept; the save is not changed, except by infinite gold (the gold is set to its cap, 65000, and the figures keep it). Online, the host's apply | yes |
 | every game but Racing | `cheat_multiplier` | `1` (default, off), `2`, `5` or `10` | XP and gold (the game's settings > Extras > Cheats, x1 to x10; also the game's F3 menu): every gain of experience and gold is multiplied, never a purchase. The figures keep what it gives. Local only: off in an online game | yes |
 | each game | `hd_textures` | `0` (default), `1` | The HD textures ("Use HD textures" in <game> settings > Video > Textures; every game since 0.9.4, before only Swap Force, Trap Team, SuperChargers and Imaginators), made from the player's disc by the kit's `Arkeyan-Builder --hd-textures auto` into `<game data>/textures-hd/` (2.2 to 4.8 GB: Spyro's Adventure 2.3, Giants 4.8; a few minutes; `docs/tools/hd_textures.md` in the forge). Flipped on a built game: the step runs alone at once (progress and Stop in <game> settings > Video, under Textures); flipped off: `--hd-textures off` removes the folder. On when the game is installed or updated: the build adds the step. A failed or stopped run puts it back to `0` and removes the half-made folder. Off for a kit that does not know the option (before 0.9.1). The game reads this key itself: it alone decides whether `textures-hd/` is used (`texture_packs` has no say in it since 0.9.4) | no |
 | each game | `last_scene` | name of a scene | The background scene of the last start (`docs/launcher_ui.md` "Disc art"): the next start picks another when the game has two or more | n/a |
@@ -365,16 +365,17 @@ file passed as `ARKEYAN_SETTINGS`: `[<game>.video] fullscreen` (F11 or Alt+Enter
 Saves live in the game's folder, `saves/device/`. Both read figures, from a real portal or the virtual one
 (`saves/portal.txt`). See [install.md](install.md#battlegrounds-and-lost-islands-android).
 
-## SuperChargers (Wii U)
+## SuperChargers and Imaginators (Wii U)
 
 `[superchargers] edition=` is the edition the launcher's one SuperChargers entry opens, `superchargers` or
-`superchargers_wiiu`; absent, the one with an `iso=`, else the Xbox 360 one. The games do not read it.
+`superchargers_wiiu`; absent, the one with an `iso=`, else the Xbox 360 one. `[imaginators] edition=` is the same, with
+`imaginators` and `imaginators_wiiu`. The games do not read it.
 
-`[superchargers_wiiu] iso=` is the game's `.wua` or decrypted folder and `update=` its update's, absent without one or when the
+`[superchargers_wiiu]` and `[imaginators_wiiu] iso=` is the game's `.wua` or decrypted folder and `update=` its update's, absent without one or when the
 game's `.wua` holds it. The game starts
 without arguments and reads them, and the same video, audio, language and `[<game>.input]` keys as an Xbox 360 game, from the
 file passed as `ARKEYAN_SETTINGS`. There is no FSR 3, frame generation, Extras or Online tab for it. See
-[install.md](install.md#superchargers-wii-u).
+[install.md](install.md#superchargers-and-imaginators-wii-u).
 
 ## SuperChargers Racing (Wii)
 

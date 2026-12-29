@@ -63,13 +63,14 @@ namespace
 
 InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t now, std::string_view game)
 {
-    const size_t column = game == "ssa"                                             ? 0
-                          : game == "giants"                                        ? 1
-                          : game == "swapforce"                                     ? 2
-                          : game == "trapteam"                                      ? 3
-                          : game == "superchargers" || game == "superchargers_wiiu" ? 4
-                          : game == "imaginators"                                   ? 5
-                                                                                    : 6;
+    const std::string_view first = FirstEdition(game);
+    const size_t column = first == "ssa"             ? 0
+                          : first == "giants"        ? 1
+                          : first == "swapforce"     ? 2
+                          : first == "trapteam"      ? 3
+                          : first == "superchargers" ? 4
+                          : first == "imaginators"   ? 5
+                                                     : 6;
     const float threads = progress.threads > 0 ? float(progress.threads) : TableThreads,
                 jobs = progress.jobs > 0 ? float(progress.jobs) : TableJobs;
     const GameInfo* info = FindGame(game);
@@ -262,12 +263,19 @@ bool MissingMetalToolchain(const InstallProgress& progress)
            progress.error.find("MetalToolchain") != std::string::npos;
 }
 
+bool UnsupportedVersion(const InstallProgress& progress)
+{
+    return progress.error.find("this version of the game is not supported yet") != std::string::npos;
+}
+
 std::string InstallFailureHeadline(const InstallChecklist& list, const InstallProgress& progress, std::string_view game)
 {
     const GameInfo* info = FindGame(game);
     const bool phone = info != nullptr && info->platform == GamePlatform::Android;
     if (MissingMetalToolchain(progress))
         return Tr("Xcode's Metal shader compiler isn't installed yet.");
+    if (UnsupportedVersion(progress))
+        return Tr("This version isn't supported yet.");
     auto has = [&](const char* text) {
         std::string lower = progress.error;
         for (char& c : lower)

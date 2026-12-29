@@ -71,7 +71,22 @@ namespace disc
             return first != last && parsed.ec == std::errc{} && parsed.ptr == last;
         }
 
-        constexpr uint64_t MaxAppSize = 1u << 20; // code/app.xml
+        constexpr uint64_t MaxAppSize = 1u << 20; // code/app.xml, meta/meta.xml
+
+        // The product of meta.xml's <product_code ...>WUP-P-ABCE</product_code>.
+        std::string ReadProduct(const std::string& xml)
+        {
+            const size_t open = xml.find("<product_code ");
+            const size_t begin = open == std::string::npos ? open : xml.find('>', open);
+            const size_t end = begin == std::string::npos ? begin : xml.find('<', begin);
+            if (end == std::string::npos || end - begin < 6 || xml[end - 5] != '-')
+                return {};
+            const std::string product = xml.substr(end - 4, 4);
+            for (const char c : product)
+                if (!(c >= 'A' && c <= 'Z') && !(c >= '0' && c <= '9'))
+                    return {};
+            return product;
+        }
 
         bool ReadApp(const std::string& xml, WiiUFolder& out)
         {
@@ -87,6 +102,17 @@ namespace disc
             std::ifstream file(path, std::ios::binary);
             bytes.assign(std::istreambuf_iterator<char>(file), {});
             return file.is_open() && !file.bad();
+        }
+    }
+
+    const char* WiiURegion(std::string_view product)
+    {
+        switch (product.empty() ? 0 : product.back())
+        {
+        case 'E': return "North America";
+        case 'P': return "Europe";
+        case 'J': return "Japan";
+        default: return "";
         }
     }
 
@@ -125,6 +151,9 @@ namespace disc
             const fs::path content = FindUnder(folder, "content");
             if (content.empty() || !fs::is_directory(content, error))
                 return false;
+            const fs::path meta = FindUnder(folder, "meta/meta.xml");
+            if (!meta.empty() && fs::file_size(meta, error) <= MaxAppSize && !error && ReadHostFile(meta, xml))
+                out.product = ReadProduct(xml);
             problem = WiiUProblem::None;
             return true;
         }
@@ -155,6 +184,13 @@ namespace disc
                 if (!archive->Read(app->offset, xml.data(), xml.size()) || !ReadApp(xml, title) || content == nullptr ||
                     !content->directory)
                     continue;
+                const WuaArchive::File* meta = archive->Find(name + "/meta/meta.xml");
+                if (meta != nullptr && !meta->directory && meta->size <= MaxAppSize)
+                {
+                    xml.resize(meta->size);
+                    if (archive->Read(meta->offset, xml.data(), xml.size()))
+                        title.product = ReadProduct(xml);
+                }
                 const auto wanted = [update](
                                         const WiiUFolder& read) { return update ? read.IsUpdate() : read.IsGame(); };
                 const auto rank = [&](const WiiUFolder& read) {

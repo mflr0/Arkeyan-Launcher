@@ -249,6 +249,7 @@ Couldn't put it back	Kunne ikke legge den tilbake
 Couldn't put the kit in place: {}	Kunne ikke legge pakken på plass: {}
 Couldn't put the new {} in place: {}	Kunne ikke legge den nye {} på plass: {}
 Couldn't put the new {} in place, and the old one is left as {}: {}	Kunne ikke legge den nye {} på plass, og den gamle ligger nå som {}: {}
+This version isn't supported yet.	Denne versjonen støttes ikke ennå.
 Couldn't read the disc image. Check that it's complete.	Kunne ikke lese diskbildet. Sjekk at det er komplett.
 Couldn't read this image	Kunne ikke lese dette bildet
 Couldn't remove the copy: {}	Kunne ikke fjerne kopien: {}
@@ -1710,10 +1711,11 @@ Wrong file	Feil fil
 Your own copy, as an .xapk	Din egen kopi som .xapk
 Version {}	Versjon {}
 Version {} with update {}	Versjon {} med oppdatering {}
+{}, never tested	{}, aldri testet
 This update is for another game or another region.	Denne oppdateringen er for et annet spill eller en annen region.
-This version of the game isn't supported yet (version {}).	Denne versjonen av spillet støttes ikke ennå (versjon {}).
 Update (optional)	Oppdatering (valgfri)
 None (the game works without it)	Ingen (spillet fungerer uten den)
+None. The game works without it, but the update adds two levels.	Ingen. Spillet fungerer uten den, men oppdateringen legger til to nivåer.
 Found beside the game: {}	Funnet ved siden av spillet: {}
 Use this update	Bruk denne oppdateringen
 Add the update...	Legg til oppdateringen...
@@ -1737,6 +1739,7 @@ Choose the game's .wua or its decrypted folder, with code, content and meta insi
 Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Velg oppdateringens .wua eller den dekrypterte mappen med code, content og meta.
 Edition	Utgave
 Add the update (optional)	Legg til oppdateringen (valgfritt)
+Add the update (two more levels)	Legg til oppdateringen (to nivåer til)
 You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Spillet må installeres på nytt. Oppdateringen starter med en kopi av lagringene dine og har deretter sine egne.
 You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Spillet må installeres på nytt. Det går tilbake til lagringene uten oppdateringen, og de andre kommer tilbake hvis du legger den til igjen.
 Update removed	Oppdateringen er fjernet
@@ -1765,6 +1768,34 @@ Open {} Live Wire locks	Åpne {} Live Wire-låser
 Finish {} of Hugo's quests	Fullfør {} av Hugos oppdrag
 Finish {} of Tessa's quests	Fullfør {} av Tessas oppdrag
 Finish one of Buzz's driver quests	Fullfør et av Buzz' føreroppdrag
+Finish 3 adventures in “{}”	Fullfør 3 eventyr i «{}»
+Open a first Sensei Realm	Åpne et første Sensei-rike
+{}: win the Gong Challenge without being hit	{}: vinn gongutfordringen uten å bli truffet
+{}: send Eruptor down the river alone on a raft	{}: la Eruptor seile alene ned elven på en flåte
+{}: blow up 15 barrels and crates	{}: spreng 15 tønner og kasser
+{}: eat 5 bunches of bananas	{}: spis 5 bananklaser
+{}: destroy every crate of the cargo ship with the wrecking ball	{}: ødelegg alle kassene på lasteskipet med rivningskulen
+{}: knock down 9 trees with fizzy bottles	{}: fell 9 trær med brusflasker
+{}: score more than 4000 points in the cake video game	{}: få mer enn 4000 poeng i kakespillet
+{}: visit every island on the way down from the temple	{}: besøk alle øyene på vei ned fra tempelet
+{}: destroy 25 falling boulders	{}: ødelegg 25 fallende steinblokker
+{}: break the scoreboard of Kaos's game show	{}: spreng poengtavlen i Kaos' spørreprogram
+Finish the story	Fullfør historien
+Take a selfie in the Hall of Selfies	Ta en selfie i selfiehallen
+Earn the 3 stars of a level	Få de 3 stjernene på et nivå
+Win 10 Troll Radio challenges	Vinn 10 utfordringer i Troll Radio
+Solve 10 lock puzzles	Løs 10 låsegåter
+Win 10 Creation Clash matches	Vinn 10 kamper i Creation Clash
+Win 3 Battle Gong challenges	Vinn 3 utfordringer i Battle Gong
+Go down a rabbit hole on the M.A.P.	Gå ned i et kaninhull på kartet
+Earn {} level stars	Få {} nivåstjerner
+Take a Sensei to level 20	Få en Sensei opp på nivå 20
+Open a Sensei Shrine	Åpne en Sensei-helligdom
+Open 50 Imaginite Chests	Åpne 50 Imaginite-kister
+Give an Imaginator a rare weapon	Gi en Imaginator et sjeldent våpen
+Give an Imaginator an epic weapon	Gi en Imaginator et episk våpen
+Give an Imaginator an ultimate weapon	Gi en Imaginator et ultimat våpen
+Equip an Imaginator with ultimate gear only	Utstyr en Imaginator med bare ultimat utstyr
 Recognised: {}	Gjenkjent: {}
 {} on {} isn't playable yet	{} til {} er ikke spillbart ennå
 The launcher can't play this {} game	Launcheren kan ikke spille dette {}-spillet

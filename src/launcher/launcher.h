@@ -72,6 +72,8 @@ struct GameInfo
     // Another console's edition of that game: the player sees one game and picks the edition (ShownEdition). Each edition
     // keeps its own disc, build, settings and saves.
     const char* editionOf = nullptr;
+    // Wii U: the three characters its product code has in every region ("BS5"). Another region's title ID is another one.
+    const char* product = nullptr;
 };
 
 // Runtime registry (launcher_games.cpp).
@@ -112,10 +114,13 @@ struct GameSourceCheck
     std::string
         otherGame; // WrongGame, when the disc is another supported game: its id ("This disc is Spyro's Adventure")
     art::DiscLanguages languages; // the text and voice languages the disc holds (empty lists: not known)
-    // WrongVersion: how a "New disc edition" issue starts, before what edition_file.h reads (the game, its ids,
+    // WrongVersion or `untested`: how a "New disc edition" issue starts, before what edition_file.h reads (the game, its ids,
     // region and languages, default.xex's size and SHA-256, the image's size, the launcher's version; nothing else).
     std::string discDetails;
     std::string version; // Wii U (Ok only): WiiURelease::version
+    // Wii U (Ok only): a version or a region no kit was made with. Its hooks go by name, so it is tried; the builder refuses
+    // the one that lacks some.
+    bool untested = false;
     std::string updateBeside; // Wii U, without an update: the folder of one found beside the game's, only ever proposed
 };
 
@@ -130,9 +135,11 @@ using GameSourceProgress = std::function<void(float, std::string_view)>;
 // `update`: a Wii U game's update folder, empty without one.
 GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, const GameSourceProgress& progress = {},
     const std::string& update = {});
-// The Wii U game whose .wua or decrypted folder this is, or whose update's (`update` set); nullptr: none we know.
+// The Wii U game whose .wua or decrypted folder this is, or whose update's (`update` set), whatever its region; nullptr:
+// none we know.
 const GameInfo* WiiUGameOfFolder(const std::string& path, bool* update = nullptr);
-// "Version 1.0", "Version 1.0 with the update {}": a checked Wii U game's.
+bool UpdateAddsLevels(const GameInfo& game); // Wii U: what the player misses without the update
+// "Version 1.0", "Version 1.0 with update 97", "Version 1.0, never tested": a checked Wii U game's.
 std::string WiiUVersionText(const GameInfo& game, const GameSourceCheck& check);
 
 // The games' files (.iso, .rvz, .wua, .xapk, .apk) and Wii U games' folders directly in `folder` (no links), each with the game it holds: the
@@ -162,6 +169,7 @@ const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& confi
 std::vector<const GameInfo*> Editions(const GameInfo& game, const LauncherConfig& config);
 // The id of its first edition, the one the settings and the hidden games name: its own when it has no other.
 std::string_view FirstEdition(const GameInfo& game);
+std::string_view FirstEdition(std::string_view id); // of a game's id; any other id is its own
 // The one the launcher opens: the last picked ("[<game>] edition=", the first edition's section), else the one the player
 // gave a disc or a folder of.
 const GameInfo& ShownEdition(const GameInfo& game, const LauncherConfig& config);

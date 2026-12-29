@@ -906,7 +906,10 @@ namespace launcher_ui
                 if (!progress.error.empty() && progress.error != headline)
                     ui::Text(ui::TextStyle::Caption, progress.error.c_str(), ui::color::InkSoft);
                 ui::Text(ui::TextStyle::Caption,
-                    list.current < 0 ? Tr("Retry to start the installation.") : Tr("Retry to continue from this step."),
+                    UnsupportedVersion(progress)
+                        ? Tr("You can ask for it on GitHub, with a file the launcher makes from your disc.")
+                    : list.current < 0 ? Tr("Retry to start the installation.")
+                                       : Tr("Retry to continue from this step."),
                     ui::color::InkSoft);
             }
         }
@@ -926,8 +929,12 @@ namespace launcher_ui
         const bool interrupted = progress.state == State::Interrupted;
         if (failed || interrupted)
         {
-            actions.push_back({ failed ? Tr("Retry") : Tr("Resume"),
-                { .kind = ui::ButtonKind::Primary, .disabled = m_s->installPastPid != 0 }, {} });
+            if (UnsupportedVersion(progress))
+                actions.push_back({ AskEditionLabel(),
+                    { .kind = ui::ButtonKind::Primary, .loading = m_s->editionJob.Running() }, {} });
+            else
+                actions.push_back({ failed ? Tr("Retry") : Tr("Resume"),
+                    { .kind = ui::ButtonKind::Primary, .disabled = m_s->installPastPid != 0 }, {} });
             actions.push_back({ Tr("Copy log"), {}, {} });
             actions.push_back({ Tr("Logs"), { .icon = ui::Icon::Folder, .tooltip = Tr("Open logs folder") }, {} });
         }
@@ -939,11 +946,11 @@ namespace launcher_ui
         for (size_t i = 0; i < actions.size(); i++)
         {
             InstallAction& action = actions[i];
-            const float w = ui::ButtonWidth(action.label, action.options);
+            const float w = ui::ButtonWidth(action.label.c_str(), action.options);
             // A ghost label keeps a neighbouring button on its row, so its inset never reads as a new left edge.
             const float together =
                 i + 2 == actions.size() && actions.back().options.kind == ui::ButtonKind::Ghost
-                    ? w + ui::space::S + ui::ButtonWidth(actions.back().label, actions.back().options)
+                    ? w + ui::space::S + ui::ButtonWidth(actions.back().label.c_str(), actions.back().options)
                     : w;
             if (actionX > 0 && actionX + together > width)
             {
@@ -1035,7 +1042,7 @@ namespace launcher_ui
         {
             const InstallAction& action = actions[i];
             ImGui::SetCursorScreenPos(ImVec2(left + action.offset.x, buttonsAt.y + action.offset.y));
-            const bool hit = ui::Button(action.label, action.options);
+            const bool hit = ui::Button(action.label.c_str(), action.options);
             if (!action.options.disabled)
                 TakeFocus(FocusTo::Page);
             const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
@@ -1045,7 +1052,7 @@ namespace launcher_ui
             if (!hit)
                 continue;
             if ((failed || interrupted) && i == 0)
-                StartInstall();
+                UnsupportedVersion(progress) ? AskEdition() : StartInstall();
             else if ((failed || interrupted) && i == 1)
             {
                 std::string text;

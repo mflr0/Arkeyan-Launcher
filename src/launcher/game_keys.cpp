@@ -1,5 +1,6 @@
 #include "launcher/game_keys.h"
 #include "launcher/i18n.h"
+#include "launcher/launcher.h"
 #include <array>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_mouse.h>
@@ -206,6 +207,7 @@ namespace
 
 std::span<const GameKey> GameKeys(std::string_view gameId)
 {
+    gameId = FirstEdition(gameId);
     if (gameId == "ssa")
         return Ssa;
     if (gameId == "giants")
@@ -214,7 +216,7 @@ std::span<const GameKey> GameKeys(std::string_view gameId)
         return SwapForce;
     if (gameId == "trapteam")
         return TrapTeam;
-    if (gameId == "superchargers" || gameId == "superchargers_wiiu")
+    if (gameId == "superchargers")
         return SuperChargers;
     if (gameId == "imaginators")
         return Imaginators;

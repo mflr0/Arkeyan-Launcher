@@ -15,11 +15,14 @@ namespace disc
 {
     class WuaArchive;
 
-    // What code/app.xml says of one folder.
+    // What code/app.xml and meta/meta.xml say of one folder.
     struct WiiUFolder
     {
         uint64_t titleId = 0; // 00050000xxxxxxxx a game, 0005000Exxxxxxxx its update
         uint32_t version = 0; // title_version
+        // Of WUP-P-<product>: three characters for the game, the same in every region, then the region's ('E', 'P', 'J').
+        // Empty when meta.xml is missing or does not say.
+        std::string product;
         bool IsGame() const { return uint32_t(titleId >> 32) == 0x00050000; }
         bool IsUpdate() const { return uint32_t(titleId >> 32) == 0x0005000E; }
     };
@@ -27,12 +30,12 @@ namespace disc
     enum class WiiUProblem
     {
         None,
-        NotAFolder,   // no code/app.xml: not a decrypted Wii U title
-        Damaged,      // app.xml without a title ID, no content/, or an archive that cannot be read
-        UpdateAlone,  // the update given as the base game
-        NotAGame,     // neither a game nor an update (a system title, an add-on)
-        NotAnUpdate,  // the second folder is not an update
-        OtherUpdate,  // an update, of another game or region
+        NotAFolder, // no code/app.xml: not a decrypted Wii U title
+        Damaged, // app.xml without a title ID, no content/, or an archive that cannot be read
+        UpdateAlone, // the update given as the base game
+        NotAGame, // neither a game nor an update (a system title, an add-on)
+        NotAnUpdate, // the second folder is not an update
+        OtherUpdate, // an update, of another game or region
     };
     const char* WiiUProblemText(WiiUProblem problem); // English, for a log; the launcher words its own
 
@@ -44,6 +47,8 @@ namespace disc
     // The base game beside its update, or the update beside its base (the folders and archives next to `folder`); empty:
     // none.
     std::filesystem::path FindWiiUFolderBeside(const std::filesystem::path& folder, uint64_t titleId);
+    // "North America", "Europe", "Japan": a product's last letter; "" for another.
+    const char* WiiURegion(std::string_view product);
     constexpr uint64_t WiiUUpdateOf(uint64_t titleId) { return (titleId & 0xFFFFFFFFull) | 0x0005000E00000000ull; }
     constexpr uint64_t WiiUGameOf(uint64_t titleId) { return (titleId & 0xFFFFFFFFull) | 0x0005000000000000ull; }
 
@@ -64,6 +69,7 @@ namespace disc
         uint64_t TitleId() const { return m_game.titleId; }
         bool HasUpdate() const { return !m_update.path.empty(); }
         uint32_t Version() const { return HasUpdate() ? m_patch.version : m_game.version; }
+        const std::string& Product() const { return m_game.product; }
         const std::filesystem::path& Base() const { return m_base.path; }
         const std::filesystem::path& Update() const { return m_update.path; } // empty without one
         // The host file for a path of the title ("code/game.rpx", "content/a.pak", any case), the update's copy first;

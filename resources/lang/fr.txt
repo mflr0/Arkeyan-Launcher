@@ -370,6 +370,7 @@ Game data damaged: using the disc image.	Données du jeu endommagées : l'image
 Game data damaged: using the disc image	Données du jeu endommagées : l'image disque est utilisée
 Game data damaged: {}	Données du jeu endommagées : {}
 Copy stopped: {}. Press the button to carry on.	Copie arrêtée : {}. Appuyez sur le bouton pour reprendre.
+This version isn't supported yet.	Cette version n'est pas encore prise en charge.
 Couldn't read the disc image. Check that it's complete.	Lecture de l'image disque impossible. Vérifiez qu'elle est complète.
 The download failed: {}	Le téléchargement a échoué : {}
 The download holds no launcher app	Le téléchargement ne contient aucune application du launcher
@@ -1739,10 +1740,11 @@ Wrong file	Mauvais fichier
 Your own copy, as an .xapk	Votre propre copie, en .xapk
 Version {}	Version {}
 Version {} with update {}	Version {} avec la mise à jour {}
+{}, never tested	{}, jamais testée
 This update is for another game or another region.	Cette mise à jour est celle d'un autre jeu ou d'une autre région.
-This version of the game isn't supported yet (version {}).	Cette version du jeu n'est pas encore prise en charge (version {}).
 Update (optional)	Mise à jour (facultative)
 None (the game works without it)	Aucune (le jeu marche sans)
+None. The game works without it, but the update adds two levels.	Aucune. Le jeu marche sans, mais la mise à jour ajoute deux niveaux.
 Found beside the game: {}	Trouvée à côté du jeu : {}
 Use this update	Utiliser cette mise à jour
 Add the update...	Ajouter la mise à jour...
@@ -1766,6 +1768,7 @@ Choose the game's .wua or its decrypted folder, with code, content and meta insi
 Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Choisissez le .wua de la mise à jour ou son dossier déchiffré, avec code, content et meta dedans.
 Edition	Édition
 Add the update (optional)	Ajouter la mise à jour (facultatif)
+Add the update (two more levels)	Ajouter la mise à jour (deux niveaux de plus)
 You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Il faudra réinstaller le jeu. La mise à jour part d'une copie de vos sauvegardes, puis garde les siennes.
 You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Il faudra réinstaller le jeu. Il reprendra les sauvegardes faites sans la mise à jour, et les autres reviendront si vous la remettez.
 Update removed	Mise à jour retirée
@@ -1794,6 +1797,34 @@ Open {} Live Wire locks	Ouvrez {} Verrous électriques
 Finish {} of Hugo's quests	Terminez {} quêtes de Hugo
 Finish {} of Tessa's quests	Terminez {} quêtes de Tessa
 Finish one of Buzz's driver quests	Terminez une des quêtes de pilote de Buzz
+Finish 3 adventures in “{}”	Terminez 3 aventures dans « {} »
+Open a first Sensei Realm	Ouvrez un premier Royaume Sensei
+{}: win the Gong Challenge without being hit	{} : gagnez le défi du gong sans être touché
+{}: send Eruptor down the river alone on a raft	{} : laissez Eruptor descendre la rivière seul sur un radeau
+{}: blow up 15 barrels and crates	{} : faites exploser 15 tonneaux et caisses
+{}: eat 5 bunches of bananas	{} : mangez 5 régimes de bananes
+{}: destroy every crate of the cargo ship with the wrecking ball	{} : détruisez toutes les caisses du cargo avec la boule de démolition
+{}: knock down 9 trees with fizzy bottles	{} : abattez 9 arbres avec des bouteilles de soda
+{}: score more than 4000 points in the cake video game	{} : dépassez 4000 points au jeu vidéo des gâteaux
+{}: visit every island on the way down from the temple	{} : passez par toutes les îles en redescendant du temple
+{}: destroy 25 falling boulders	{} : détruisez 25 rochers qui tombent
+{}: break the scoreboard of Kaos's game show	{} : cassez le tableau des scores du jeu télévisé de Kaos
+Finish the story	Terminez l'histoire
+Take a selfie in the Hall of Selfies	Prenez un selfie dans la salle des selfies
+Earn the 3 stars of a level	Gagnez les 3 étoiles d'un niveau
+Win 10 Troll Radio challenges	Gagnez 10 défis de Troll Radio
+Solve 10 lock puzzles	Résolvez 10 casse-tête de serrure
+Win 10 Creation Clash matches	Gagnez 10 matchs de Creation Clash
+Win 3 Battle Gong challenges	Gagnez 3 défis de Battle Gong
+Go down a rabbit hole on the M.A.P.	Descendez dans un terrier de lapin sur la C.A.R.T.E.
+Earn {} level stars	Gagnez {} étoiles de niveau
+Take a Sensei to level 20	Amenez un Sensei au niveau 20
+Open a Sensei Shrine	Ouvrez un sanctuaire Sensei
+Open 50 Imaginite Chests	Ouvrez 50 coffres d'Imaginite
+Give an Imaginator a rare weapon	Donnez une arme rare à un Imaginator
+Give an Imaginator an epic weapon	Donnez une arme épique à un Imaginator
+Give an Imaginator an ultimate weapon	Donnez une arme ultime à un Imaginator
+Equip an Imaginator with ultimate gear only	Équipez un Imaginator uniquement d'objets ultimes
 Recognised: {}	Reconnu : {}
 {} on {} isn't playable yet	{} sur {} n'est pas encore jouable
 The launcher can't play this {} game	Le launcher ne prend pas ce jeu {}

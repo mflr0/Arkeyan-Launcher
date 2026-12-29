@@ -677,9 +677,11 @@ namespace launcher_ui
             return;
         }
         if (update.empty())
-            ui::Text(ui::TextStyle::Body, beside.empty()
-                                              ? Tr("None (the game works without it)")
-                                              : Tf("Found beside the game: {}", DiscFileName(beside)).c_str());
+            ui::Text(ui::TextStyle::Body,
+                beside.empty() ? UpdateAddsLevels(m_s->game)
+                                     ? Tr("None. The game works without it, but the update adds two levels.")
+                                     : Tr("None (the game works without it)")
+                               : Tf("Found beside the game: {}", DiscFileName(beside)).c_str());
         else
             ui::Text(ui::TextStyle::Body, DiscFileName(update).c_str());
         ImGui::Dummy(ImVec2(0, ui::space::XXS));

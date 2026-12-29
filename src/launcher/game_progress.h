@@ -37,10 +37,10 @@ struct GameProgress
 // The folder of a game's cached achievements (a game_art cache folder).
 std::filesystem::path AchievementCacheFolder(std::string_view game);
 
-// SuperChargers' Wii U edition keeps the names of the Xbox 360's achievements, by their number (art::ReadAwardNames), but
-// neither their texts nor their pictures and points: the list in each of the launcher's languages, with what each asks in
-// our own words. `levels`: the levels' names (art::ReadLevelNames).
-std::map<std::string, achievements::List> AwardLists(
+// A Wii U edition keeps the names of the Xbox 360's achievements, by their number (art::ReadAwardNames), but neither their
+// texts nor their pictures and points: the list in each of the launcher's languages, with what each asks in our own words.
+// Imaginators' names are the developers' own: what each asks is its name. `levels`: the levels' names (art::ReadLevelNames).
+std::map<std::string, achievements::List> AwardLists(std::string_view game,
     const std::map<uint32_t, std::map<std::string, std::string>>& names, const collection::Json& levels);
 
 // Rows from a list and the unlocks, in the list's order; the texts are those of the list already (its language).

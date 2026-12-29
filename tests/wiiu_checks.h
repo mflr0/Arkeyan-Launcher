@@ -61,9 +61,80 @@ static void WiiUChecks(const std::filesystem::path& scratch)
     EXPECT(CheckGameSource(text(region), game).status == WrongGame);
     EXPECT(CheckGameSource(text(root), game).status == NotXboxDisc);
     EXPECT(CheckGameSource(text(root / "gone"), game).status == NotFound);
-    // The real table does not know these executables: the details name what a report needs.
-    const GameSourceCheck unknown = CheckGameSource(text(base), *known);
-    EXPECT(unknown.status == WrongVersion && unknown.discDetails.find(first) != std::string::npos);
+    // A version the table does not know: refused when it is no whole executable, tried when it is.
+    EXPECT(CheckGameSource(text(base), *known).status == Damaged);
+    {
+        // The smallest one: code, two functions' names and a compiler's label.
+        auto be = [](uint32_t value, int count) {
+            std::string bytes;
+            while (count-- > 0)
+                bytes += char(value >> (8 * count));
+            return bytes;
+        };
+        const std::string code = be(0x4E800020, 4) + be(0x4E800020, 4),
+                          names = std::string("\0first__Fv\0second\0..label\0", 26);
+        std::string symbols(16, '\0'), sections;
+        for (const auto& [name, at] : { std::pair(1, 0), std::pair(11, 4), std::pair(18, 4) })
+            symbols += be(uint32_t(name), 4) + be(uint32_t(0x02000020 + at), 4) + be(4, 4) + be(0x12000001, 4);
+        uint32_t offset = 52 + 4 * 40;
+        sections = std::string(40, '\0');
+        for (const auto& [type, flags, data, link] :
+            { std::tuple(1u, 6u, code, 0u), std::tuple(2u, 0u, symbols, 3u), std::tuple(3u, 0u, names, 0u) })
+        {
+            sections += be(0, 4) + be(type, 4) + be(flags, 4) + be(type == 1 ? 0x02000020 : 0, 4) + be(offset, 4) +
+                        be(uint32_t(data.size()), 4) + be(link, 4) + be(0, 12);
+            offset += uint32_t(data.size());
+        }
+        const std::string whole = std::string("\x7F"
+                                              "ELF\1\2\1\xCA\xFE",
+                                      9) +
+                                  std::string(7, '\0') + be(0xFE010014, 4) + be(1, 4) + be(0x02000020, 4) + be(0, 4) +
+                                  be(52, 4) + be(0, 4) + be(52, 2) + be(0, 4) + be(40, 2) + be(4, 2) + be(3, 2) +
+                                  sections + code + symbols + names;
+        auto product = [](const fs::path& folder, const std::string& code) {
+            std::ofstream(folder / "meta" / "meta.xml", std::ios::binary)
+                << "<menu>\n  <product_code type=\"string\" length=\"32\">WUP-P-" << code
+                << "</product_code>\n</menu>\n";
+        };
+        // Another region: its own title ID, the game's product code.
+        const fs::path america = root / "america" / "Game", patch = root / "america" / "Update";
+        title(america, "00050000101BFD00", "0000", whole);
+        title(patch, "0005000E101BFD00", "0050", whole + "later");
+        product(america, "BS5E");
+        const GameSourceCheck untested = CheckGameSource(text(america), *known);
+        EXPECT(untested.status == Ok && untested.untested && untested.xexSha256 == "wiiu-" + hash(whole));
+        EXPECT(untested.version == "1.0" && WiiUVersionText(*known, untested) == "Version 1.0, never tested");
+        for (const char* part :
+            { "Skylanders: SuperChargers (Wii U) (superchargers_wiiu)", "BS5E (North America)", "00050000101BFD00" })
+            EXPECT(untested.discDetails.find(part) != std::string::npos);
+        const GameSourceCheck patched = CheckGameSource(text(america), *known, {}, text(patch));
+        EXPECT(patched.status == Ok && patched.untested && patched.version == "80");
+        EXPECT(patched.discDetails.find("Version: 80 (update)") != std::string::npos);
+        EXPECT(NotPlayableText(text(america)).empty());
+        EXPECT(!alone.untested && alone.discDetails.empty());
+        const fs::path same = root / "america" / "same code";
+        title(same, "00050000101BFD00", "0000", "first");
+        product(same, "BS5E");
+        EXPECT(CheckGameSource(text(same), game).status == Ok && !CheckGameSource(text(same), game).untested);
+
+        // "Ask for this version": each executable and what a hook could name in it, hashed.
+        const EditionFile file = MakeEditionFile(text(america), untested.discDetails, text(patch));
+        EXPECT(file.summary.starts_with(untested.discDetails));
+        EXPECT(file.summary.find("\nExecutable: " + fmt::format("{}", whole.size()) + " bytes, SHA-256 " +
+                                 hash(whole)) != std::string::npos);
+        EXPECT(file.summary.find("\nExecutable of the update: ") != std::string::npos);
+        // zlib.crc32(b"first__Fv"), of b"second"; "..label" is no name a hook takes.
+        EXPECT(file.text.find("\nExecutable, CRC-32 of its 2 names:\n170ce581b61f1169\n") != std::string::npos);
+        EXPECT(file.text.find("first__Fv") == std::string::npos && file.text.find("america") == std::string::npos);
+        const EditionFile without = MakeEditionFile(text(america), untested.discDetails);
+        EXPECT(without.text.find("of the update") == std::string::npos);
+
+        // The product code says which game it is, to the other one's page too.
+        product(america, "BL6E");
+        const GameSourceCheck imaginators = CheckGameSource(text(america), *known);
+        EXPECT(imaginators.status == WrongGame && imaginators.otherGame == "imaginators_wiiu");
+        fs::remove_all(root / "america");
+    }
 
     // Whose folder it is, for another game's page, a drop and a folder of games.
     bool isUpdate = false;
@@ -151,15 +222,34 @@ static void WiiUChecks(const std::filesystem::path& scratch)
         fs::remove(base / "content" / "disc.iso");
     }
 
-    // SuperChargers is one entry: the edition picked, else the one the player gave, else the first.
+    // Imaginators, its other edition: the first one's look, keys, chests and cheats, its own update.
     {
-        const GameInfo& first = *FindGame("superchargers");
-        EXPECT(GameTitle(first) == "SuperChargers (Xbox 360)" && GameTitle(*known) == "SuperChargers (Wii U)");
+        const GameInfo* wiiu = FindGame("imaginators_wiiu");
+        EXPECT(wiiu != nullptr && wiiu->platform == GamePlatform::WiiU && wiiu->wiiu.size() == 2);
+        EXPECT(datadir::GameFolderName("imaginators_wiiu") == "ImaginatorsWiiU");
+        EXPECT(LauncherTheme::StyleOf("imaginators_wiiu").fill == LauncherTheme::ImaginatorsStyle.fill);
+        EXPECT(LauncherTheme::StyleOf(nullptr).fill == LauncherTheme::Accent);
+        EXPECT(GameKeys("imaginators_wiiu").data() == GameKeys("imaginators").data());
+        EXPECT(ChestsOffered("imaginators_wiiu") && ChestKinds("imaginators_wiiu").size() == 9);
+        EXPECT(CheatsOffered("imaginators_wiiu") == CheatsOffered("imaginators"));
+        EXPECT(NightmareFromStartOffered("imaginators_wiiu") && !NightmareFromStartOffered("superchargers_wiiu"));
+        EXPECT(wiiu != nullptr && UpdateAddsLevels(*wiiu) && !UpdateAddsLevels(*known));
+        EXPECT(std::ranges::find(PlannedConsoles("imaginators"), GamePlatform::WiiU) ==
+               PlannedConsoles("imaginators").end());
+    }
+
+    // A game is one entry: the edition picked, else the one the player gave, else the first.
+    for (const char* id : { "superchargers", "imaginators" })
+    {
+        const GameInfo& first = *FindGame(id);
+        const GameInfo* known = FindGame(std::string(id) + "_wiiu");
+        const std::string name = GameName(id, GameNameForm::Short);
+        EXPECT(GameTitle(first) == name + " (Xbox 360)" && GameTitle(*known) == name + " (Wii U)");
         EXPECT(GameTitle(*FindGame("racing")) == "SuperChargers Racing (Wii)");
-        auto entry = [](const LauncherConfig& config) {
+        auto entry = [&](const LauncherConfig& config) {
             std::string ids;
             for (const LauncherGameEntry& each : LauncherGameCatalog(config))
-                if (std::string_view(each.name) == GameName("superchargers", GameNameForm::Short))
+                if (each.name == name)
                     ids += each.id;
             return ids;
         };
