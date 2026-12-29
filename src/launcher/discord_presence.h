@@ -19,7 +19,7 @@ namespace discordpresence
     // ("giants"), uploaded once (Discord crops a wide picture to a square); every other picture is an address.
     inline constexpr char ApplicationId[] = "1570426097903083671";
     inline constexpr char RepositoryUrl[] = "https://github.com/mflr0/Arkeyan-Launcher";
-    inline constexpr char DiscordUrl[] = "https://discord.gg/UMQY4SAS3F";
+    inline constexpr char DiscordUrl[] = "https://discord.gg/ZUvxZyydnp";
     // The launcher's icon (this repository's PNG of the README's logo), alone in the launcher and in place of a missing
     // logo or picture.
     inline constexpr char LauncherIconUrl[] =
