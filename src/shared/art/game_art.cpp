@@ -432,9 +432,10 @@ namespace art
             std::vector<Materials>
                 portraitStreams; // [Alchemy] instead: streamed pictures (one IGZ per entry), by folder
             // [3DS] "by_type": each toy's portrait written as <type>.png (TypedPortraits); `portraitArchives`, the prefix
-            // of the toys' own archives; `portraitEnding`, what follows a toy's name in a picture's name.
+            // of the toys' own archives, `halfArchives` the other one some swapper halves have theirs in;
+            // `portraitEnding`, what follows a toy's name in a picture's name.
             bool typedPortraits = false;
-            std::string portraitArchives, portraitEnding;
+            std::string portraitArchives, halfArchives, portraitEnding;
             std::vector<std::string> pictures;
             bool images = false;
             std::string folder;
@@ -509,10 +510,9 @@ namespace art
                     for (const collection::Json& group : json["scenes"].Items())
                     {
                         SceneGroup scenes{ group["stream"].AsString(), group["archive"].AsString(), {},
-                            group["package"].AsString(), group["pkz"].AsString() };
+                            group["package"].AsString(), group["pkz"].AsString(), group["entry"].AsString(), {} };
                         for (const collection::Json& name : group["names"].Items())
                             scenes.names.push_back(name.AsString());
-                        scenes.entry = group["entry"].AsString();
                         for (size_t i = 0; i < 4 && i < group["crop"].Items().size(); i++)
                             scenes.crop[i] = int(group["crop"].Items()[i].AsInt());
                         m.scenes.push_back(std::move(scenes));
@@ -526,6 +526,7 @@ namespace art
                     m.portraitStreams = ReadMaterials(json["portraits"]["streams"]);
                     m.typedPortraits = json["portraits"]["by_type"].AsBool();
                     m.portraitArchives = json["portraits"]["archives"].AsString();
+                    m.halfArchives = json["portraits"]["half_archives"].AsString();
                     m.portraitEnding = json["portraits"]["ending"].AsString();
                     m.artworks = ReadSource(json["artworks"]);
                     m.artworksFolder = json["artworks"]["folder"].AsString();
@@ -1167,7 +1168,10 @@ namespace art
         // plain portrait); the shortest picture under `folder` in each toy's own archive (`archives`: "<prefix><type>_
         // <name>.bld", the shortest such name of a type, its plain toy's); or the pictures under `folder` of one entry,
         // the toy's name between `folder` and `ending`. Square textures only (a swapper's halves are not), cut to what
-        // they show.
+        // they show. A swapper's half is a strip twice as wide as high: it is put where it sits in the whole square
+        // (the top's at the top), not cut, so that the two halves join (JoinHalves); a whole swapper's picture is no half.
+        // A bottom's strip starts with an empty margin (16 to 29 rows of 128) that the top covers: it is put 40 rows
+        // higher, which leaves no gap at any of the 16 swappers' waists.
         int TypedPortraits(const Manifest& m, const Disc& disc, const std::filesystem::path& folder)
         {
             if (int present = CountPngs(folder); present > 0)
@@ -1184,9 +1188,24 @@ namespace art
                     if ((key & 0xFFFF) == 0)
                         types.emplace(NameKey(name), uint16_t(key >> 16));
             }
-            auto save = [&folder](uint16_t type, const Image& image) {
+            auto save = [&folder, &catalogue](uint16_t type, const Image& image) {
                 const std::filesystem::path file = folder / (std::to_string(type) + ".png");
-                if (image.width == image.height && !image.rgba.empty() && !Exists(file))
+                const collection::Toy* toy = catalogue.Find(type);
+                const bool top = toy != nullptr && toy->category == collection::Category::SwapTop;
+                if (image.rgba.empty() || Exists(file))
+                    return;
+                if (top || (toy != nullptr && toy->category == collection::Category::SwapBottom))
+                {
+                    if (image.width != 2 * image.height)
+                        return;
+                    Image whole;
+                    whole.width = whole.height = image.width;
+                    whole.rgba.assign(size_t(image.width) * image.width, 0);
+                    std::copy(image.rgba.begin(), image.rgba.end(),
+                        whole.rgba.begin() + (top ? 0 : std::ptrdiff_t(image.width) * (image.height * 11 / 16)));
+                    SavePng(whole, file);
+                }
+                else if (image.width == image.height)
                     SavePng(Visible(image), file); // SSA's card sits in a corner of its square
             };
             const std::string under = Lower(m.folder), ending = Lower(m.portraitEnding);
@@ -1199,24 +1218,24 @@ namespace art
                     });
             else if (!m.portraitArchives.empty() && disc.files)
             {
-                const std::string prefix = Lower(m.portraitArchives);
                 std::map<uint16_t, std::string> archives;
-                for (const std::string& path : disc.files())
-                {
-                    const std::string lower = Lower(path);
-                    size_t digits = prefix.size();
-                    while (digits < lower.size() && std::isdigit(static_cast<unsigned char>(lower[digits])))
-                        digits++;
-                    if (!lower.starts_with(prefix) || digits == prefix.size() || digits - prefix.size() > 5 ||
-                        lower[digits] != '_' || !lower.ends_with(".bld"))
-                        continue;
-                    const unsigned long type = std::stoul(lower.substr(prefix.size(), digits - prefix.size()));
-                    if (type > 0xFFFF)
-                        continue;
-                    std::string& kept = archives[uint16_t(type)];
-                    if (kept.empty() || path.size() < kept.size())
-                        kept = path;
-                }
+                for (const std::string& prefix : { Lower(m.portraitArchives), Lower(m.halfArchives) })
+                    for (const std::string& path : prefix.empty() ? std::vector<std::string>{} : disc.files())
+                    {
+                        const std::string lower = Lower(path);
+                        size_t digits = prefix.size();
+                        while (digits < lower.size() && std::isdigit(static_cast<unsigned char>(lower[digits])))
+                            digits++;
+                        if (!lower.starts_with(prefix) || digits == prefix.size() || digits - prefix.size() > 5 ||
+                            lower[digits] != '_' || !lower.ends_with(".bld"))
+                            continue;
+                        const unsigned long type = std::stoul(lower.substr(prefix.size(), digits - prefix.size()));
+                        if (type > 0xFFFF)
+                            continue;
+                        std::string& kept = archives[uint16_t(type)];
+                        if (kept.empty() || path.size() < kept.size())
+                            kept = path;
+                    }
                 for (const auto& [type, path] : archives)
                 {
                     auto archive = OpenArchive(disc, path);

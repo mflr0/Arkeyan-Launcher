@@ -19,7 +19,7 @@
     {"id": "trapteam3ds", "name": "Skylanders: Trap Team (3DS)", "edition_of": "trapteam", "year": 2014, "accepts_games": ["ssa", "giants", "swapforce", "trapteam"], "seats": [{"id": "p1", "player": 1, "accepts": ["core", "giant", "mini", "swap_top", "swap_bottom", "trap_master", "supercharger", "sensei", "creation_crystal", "trap", "magic_item", "trophy", "adventure"]}]},
     {"id": "racing3ds", "name": "Skylanders: SuperChargers Racing (3DS)", "edition_of": "racing", "year": 2015, "accepts_games": ["ssa", "giants", "swapforce", "trapteam", "superchargers"], "seats": [{"id": "p1", "player": 1, "accepts": ["core", "giant", "mini", "swap_top", "swap_bottom", "trap_master", "supercharger", "sensei", "creation_crystal", "vehicle", "magic_item", "trophy", "trap"]}]}
   ],
-  "typed_portraits": ["ssa3ds", "giants3ds", "swapforce3ds", "trapteam3ds", "racing3ds"],
+  "typed_portraits": ["racing3ds", "trapteam3ds", "swapforce3ds", "giants3ds", "ssa3ds"],
   "hat_icons": {
     "1": "haticon_combat_materials",
     "2": "haticon_napoleon_materials",

@@ -132,6 +132,16 @@ static void ConsoleFileChecks(const std::filesystem::path& scratch)
     const std::string n3ds = given("a.3ds", cartridge);
     EXPECT(is(n3ds, N3DS, "racing") && NotPlayableText(n3ds) == "SuperChargers Racing on 3DS isn't playable yet");
     EXPECT(is(given("a.cxi", program), N3DS, "racing") && is(given("a.cia", installable), N3DS, "racing"));
+    // Spyro's Adventure: its short title is only "Skylanders", its long one names the game.
+    Data spyro = program;
+    auto utf16 = [&](size_t at, std::string_view value) {
+        std::fill_n(spyro.begin() + ptrdiff_t(at), 0x80, '\0');
+        for (size_t i = 0; i < value.size(); i++)
+            text(spyro, at + i * 2, value.substr(i, 1));
+    };
+    utf16(0x640 + 8 + 0x200, "Skylanders");
+    utf16(0x640 + 8 + 0x200 + 0x80, "Skylanders\nSpyro's Adventure");
+    EXPECT(is(given("spyro.cxi", spyro), N3DS, "ssa"));
     text(cartridge, 0x4410, "\x9A\x01\x02\x03");
     EXPECT(is(given("encrypted.3ds", cartridge), N3DS, nullptr));
 

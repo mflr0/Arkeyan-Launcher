@@ -154,13 +154,16 @@ namespace
             if (!icon.Has(0, "SMDH") || icon.data.size() < 0x2008)
                 return {};
             std::string titles;
-            for (size_t at = 8; at < 0x2008; at += 0x200) // the short title, 64 UTF-16 characters
-                if (char* text =
-                        SDL_iconv_string("UTF-8", "UTF-16LE", reinterpret_cast<const char*>(&icon.data[at]), 0x80))
-                {
-                    titles += text;
-                    SDL_free(text);
-                }
+            // The short title (64 UTF-16 characters), then the long one (128): a short "Skylanders" names no game.
+            for (size_t at = 8; at < 0x2008; at += 0x200)
+                for (const auto [offset, size] : { std::pair{ 0, 0x80 }, { 0x80, 0x100 } })
+                    if (char* text = SDL_iconv_string(
+                            "UTF-8", "UTF-16LE", reinterpret_cast<const char*>(&icon.data[at + offset]), size))
+                    {
+                        titles += text;
+                        titles += '\n';
+                        SDL_free(text);
+                    }
             return titles;
         }
         return {};

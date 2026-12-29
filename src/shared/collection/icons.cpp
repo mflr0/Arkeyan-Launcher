@@ -900,7 +900,8 @@ namespace collection
             std::string own; // the card's own picture
         };
 
-        // A plain toy's portrait as the games of "typed_portraits" keep it, <type>.png (the 3DS games': art/game_art.h).
+        // A plain toy's portrait as the games of "typed_portraits" keep it, <type>.png (the 3DS games': art/game_art.h),
+        // from the first of those games that has one.
         std::string TypedPortrait(uint16_t type)
         {
             for (const std::string& id : Catalogue::Get().TypedPortraitGames())
@@ -1008,10 +1009,11 @@ namespace collection
                     return path;
             if (std::string path = PictureIn(toy, variant, kind, large, order.games); !path.empty())
                 return path;
-            if (kind == PictureKind::JoinedHalf)
-                return {};
+            // A 3DS half is one to join too: its strip sits where it does in the whole square (art/game_art.h).
             if (std::string path = TypedPortrait(toy.type); !path.empty())
                 return path;
+            if (kind == PictureKind::JoinedHalf)
+                return {};
             for (const Game* game : order.games)
                 if (std::string path = GameKindPicturePath(game->id, toy.category); !path.empty())
                     return path;

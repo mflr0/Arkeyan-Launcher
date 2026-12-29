@@ -6,7 +6,7 @@
   "title_icon": "exefs/icon",
   "logo": { "archive": "permanent/bootstrap.bld", "entry": "level.bld", "picture": "logo/textures/skylanders4_logofull.png" },
   "background": { "archive": "permanent/bootstrap.bld", "entry": "level.bld", "picture": "final/topscreencloudbg.png", "crop": [0, 16, 400, 240] },
-  "portraits": { "archives": "character/", "entry": "level.bld", "folder": "characterportraits/portrait_", "by_type": true },
+  "portraits": { "archives": "character/", "half_archives": "section/", "entry": "level.bld", "folder": "characterportraits/portrait_", "by_type": true },
   "scenes": [
     { "archive": "loading_screen/LoadingScreens_W00H01.bld", "entry": "level.bld", "names": [ "final/w00h01_fc.png" ], "crop": [ 0, 16, 320, 240 ] },
     { "archive": "loading_screen/LoadingScreens_W00L01.bld", "entry": "level.bld", "names": [ "final/w00l01_fc.png" ], "crop": [ 0, 16, 320, 240 ] },
