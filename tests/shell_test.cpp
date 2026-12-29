@@ -212,6 +212,15 @@ namespace
         list = MakeInstallChecklist(failed, 3000);
         SHELL_EXPECT(MissingMetalToolchain(failed));
         SHELL_EXPECT(InstallFailureHeadline(list, failed) == "Xcode's Metal shader compiler isn't installed yet.");
+        // A Wii U version nobody tried, without all the port needs: the file is good, a retry changes nothing.
+        SHELL_EXPECT(!UnsupportedVersion(failed));
+        failed = Feed({ { "@step disc Reading the game's folders", 1000 },
+            { "@error this version of the game is not supported yet: it lacks 1 of the functions the port needs (x)",
+                2000 } });
+        failed.state = InstallProgress::State::Failed;
+        list = MakeInstallChecklist(failed, 3000);
+        SHELL_EXPECT(UnsupportedVersion(failed));
+        SHELL_EXPECT(InstallFailureHeadline(list, failed) == "This version isn't supported yet.");
 
         {
             // Discord Rich Presence: images by art asset key only (nothing fetched from the web), text escaped and cut at

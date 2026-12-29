@@ -248,6 +248,7 @@ Couldn't put it back	Não foi possível repor
 Couldn't put the kit in place: {}	Não foi possível colocar o kit no sítio: {}
 Couldn't put the new {} in place: {}	Não foi possível colocar o novo {} no sítio: {}
 Couldn't put the new {} in place, and the old one is left as {}: {}	Não foi possível colocar o novo {} no sítio, e o antigo ficou como {}: {}
+This version isn't supported yet.	Esta versão ainda não é compatível.
 Couldn't read the disc image. Check that it's complete.	Não foi possível ler a imagem do disco. Verifica se está completa.
 Couldn't read this image	Não foi possível ler esta imagem
 Couldn't remove the copy: {}	Não foi possível remover a cópia: {}
@@ -1709,10 +1710,11 @@ Wrong file	Ficheiro errado
 Your own copy, as an .xapk	A tua própria cópia, em .xapk
 Version {}	Versão {}
 Version {} with update {}	Versão {} com a atualização {}
+{}, never tested	{}, nunca testada
 This update is for another game or another region.	Esta atualização é de outro jogo ou de outra região.
-This version of the game isn't supported yet (version {}).	Esta versão do jogo ainda não é suportada (versão {}).
 Update (optional)	Atualização (opcional)
 None (the game works without it)	Nenhuma (o jogo funciona sem ela)
+None. The game works without it, but the update adds two levels.	Nenhuma. O jogo funciona sem ela, mas a atualização acrescenta dois níveis.
 Found beside the game: {}	Encontrada junto do jogo: {}
 Use this update	Usar esta atualização
 Add the update...	Adicionar a atualização...
@@ -1736,6 +1738,7 @@ Choose the game's .wua or its decrypted folder, with code, content and meta insi
 Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Escolhe o .wua da atualização ou a sua pasta desencriptada, com code, content e meta.
 Edition	Edição
 Add the update (optional)	Adicionar a atualização (opcional)
+Add the update (two more levels)	Adicionar a atualização (mais dois níveis)
 You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Vai ser preciso instalar o jogo de novo. A atualização começa com uma cópia dos teus jogos guardados e depois mantém os dela.
 You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Vai ser preciso instalar o jogo de novo. Ele volta aos jogos guardados feitos sem a atualização, e os outros voltam se a adicionares outra vez.
 Update removed	Atualização removida
@@ -1764,6 +1767,34 @@ Open {} Live Wire locks	Abre {} fechaduras elétricas
 Finish {} of Hugo's quests	Termina {} missões do Hugo
 Finish {} of Tessa's quests	Termina {} missões da Tessa
 Finish one of Buzz's driver quests	Termina uma das missões de piloto do Buzz
+Finish 3 adventures in “{}”	Conclua 3 aventuras em “{}”
+Open a first Sensei Realm	Abra um primeiro Reino Sensei
+{}: win the Gong Challenge without being hit	{}: vença o desafio do gongo sem ser atingido
+{}: send Eruptor down the river alone on a raft	{}: deixe o Eruptor descer o rio sozinho numa jangada
+{}: blow up 15 barrels and crates	{}: faça explodir 15 barris e caixas
+{}: eat 5 bunches of bananas	{}: coma 5 cachos de bananas
+{}: destroy every crate of the cargo ship with the wrecking ball	{}: destrua todas as caixas do cargueiro com a bola de demolição
+{}: knock down 9 trees with fizzy bottles	{}: derrube 9 árvores com garrafas de refrigerante
+{}: score more than 4000 points in the cake video game	{}: passe de 4000 pontos no videojogo dos bolos
+{}: visit every island on the way down from the temple	{}: visite todas as ilhas ao descer do templo
+{}: destroy 25 falling boulders	{}: destrua 25 pedregulhos que caem
+{}: break the scoreboard of Kaos's game show	{}: rebente o marcador do concurso do Kaos
+Finish the story	Conclua a história
+Take a selfie in the Hall of Selfies	Tire uma selfie na sala das selfies
+Earn the 3 stars of a level	Ganhe as 3 estrelas de um nível
+Win 10 Troll Radio challenges	Vença 10 desafios da Troll Radio
+Solve 10 lock puzzles	Resolva 10 quebra-cabeças de fechadura
+Win 10 Creation Clash matches	Vença 10 partidas de Creation Clash
+Win 3 Battle Gong challenges	Vença 3 desafios de Battle Gong
+Go down a rabbit hole on the M.A.P.	Desça por uma toca de coelho no mapa
+Earn {} level stars	Ganhe {} estrelas de nível
+Take a Sensei to level 20	Leve um Sensei ao nível 20
+Open a Sensei Shrine	Abra um santuário Sensei
+Open 50 Imaginite Chests	Abra 50 baús de Imaginite
+Give an Imaginator a rare weapon	Dê uma arma rara a um Imaginator
+Give an Imaginator an epic weapon	Dê uma arma épica a um Imaginator
+Give an Imaginator an ultimate weapon	Dê uma arma suprema a um Imaginator
+Equip an Imaginator with ultimate gear only	Equipe um Imaginator só com equipamento supremo
 Recognised: {}	Reconhecido: {}
 {} on {} isn't playable yet	{} da {} ainda não é jogável
 The launcher can't play this {} game	O launcher não consegue abrir este jogo {}

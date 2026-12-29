@@ -25,24 +25,24 @@ namespace LauncherTheme
     const GameStyle& StyleOf(const char* game)
     {
         static constexpr GameStyle Launcher = { Accent, AccentInk };
-        if (game != nullptr && strcmp(game, "ssa") == 0)
+        const std::string_view id = FirstEdition(std::string_view(game != nullptr ? game : ""));
+        if (id == "ssa")
             return SpyrosAdventureStyle;
-        if (game != nullptr && strcmp(game, "giants") == 0)
+        if (id == "giants")
             return GiantsStyle;
-        if (game != nullptr && strcmp(game, "swapforce") == 0)
+        if (id == "swapforce")
             return SwapForceStyle;
-        if (game != nullptr && strcmp(game, "trapteam") == 0)
+        if (id == "trapteam")
             return TrapTeamStyle;
-        if (game != nullptr && (strcmp(game, "superchargers") == 0 || strcmp(game, "superchargers_wiiu") == 0 ||
-                                   strcmp(game, "racing") == 0))
+        if (id == "superchargers" || id == "racing")
             return SuperChargersStyle;
-        if (game != nullptr && strcmp(game, "imaginators") == 0)
+        if (id == "imaginators")
             return ImaginatorsStyle;
-        if (game != nullptr && strcmp(game, "battlegrounds") == 0)
+        if (id == "battlegrounds")
             return BattlegroundsStyle;
-        if (game != nullptr && strcmp(game, "lostislands") == 0)
+        if (id == "lostislands")
             return LostIslandsStyle;
-        if (game != nullptr && strcmp(game, "cloudpatrol") == 0)
+        if (id == "cloudpatrol")
             return CloudPatrolStyle;
         return Launcher;
     }

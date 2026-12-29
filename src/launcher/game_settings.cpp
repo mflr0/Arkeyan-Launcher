@@ -1,5 +1,6 @@
 #include "launcher/game_settings.h"
 #include "launcher/i18n.h"
+#include "launcher/launcher.h"
 #include "launcher/game_install.h"
 #include "shared/cheats.h"
 #include "shared/dir_list.h"
@@ -214,7 +215,8 @@ void SeedGameVideo(LauncherConfig& config, std::string_view gameId)
         for (const char* key : VideoKeys)
             if (auto value = shared->second.find(key); value != shared->second.end())
                 config[section][key] = value->second;
-    if (gameId == "trapteam" || gameId == "superchargers" || gameId == "superchargers_wiiu" || gameId == "imaginators")
+    const std::string_view first = FirstEdition(gameId);
+    if (first == "trapteam" || first == "superchargers" || first == "imaginators")
         config[section]["fps_limit"] = "30";
 }
 
@@ -244,7 +246,7 @@ const char* DefaultFrameRate(std::string_view gameId)
 
 bool NightmareFromStartOffered(std::string_view gameId)
 {
-    return gameId == "swapforce" || gameId == "trapteam" || gameId == "imaginators";
+    return gameId == "swapforce" || gameId == "trapteam" || FirstEdition(gameId) == "imaginators";
 }
 
 bool FrameRateOffered(std::string_view gameId) { return gameId != "racing" && gameId != "battlegrounds"; }
@@ -261,7 +263,7 @@ uint32_t CheatsOffered(std::string_view gameId)
         return cheats::All;
     if (gameId == "swapforce")
         return cheats::Gold | cheats::Invincible | cheats::Revive | cheats::Multiplier;
-    if (gameId == "superchargers" || gameId == "imaginators")
+    if (gameId == "superchargers" || FirstEdition(gameId) == "imaginators")
         return cheats::Gold | cheats::Invincible | cheats::Gates | cheats::Revive | cheats::Multiplier;
     if (gameId == "superchargers_wiiu")
         return cheats::Gold | cheats::Invincible | cheats::Gates;

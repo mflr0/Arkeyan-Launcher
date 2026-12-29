@@ -90,6 +90,12 @@ namespace
         { "97", "code/nova-cafe-fin.rpx", "7c6f6efc27feb997e96ef298f238204afe0b572193f94e4121f21d0f69eaead4" },
     };
 
+    // ... and Imaginators' (Europe): the base game's, then the update's (title version 16).
+    const WiiURelease ImaginatorsWiiUReleases[] = {
+        { "1.0", "code/nova-cafe-fin.rpx", "3d4470c5d662a12d02ded65b1ec5ca607e16e8c7794039ec1ba7d9f7011ca74b" },
+        { "16", "code/nova-cafe-fin.rpx", "f60b8ebc30f5ad4ccf2aaef4bedb2f3b66f653fc72cc6963e9d51865a0d7d18b" },
+    };
+
     // `runtime` is the executable the player kit builds for the game (its config/<id>/game.txt).
     const GameInfo Games[] = {
         { "ssa", GameName("ssa"), SpyrosAdventureReleases, "Skylanders Spyro's Adventure", "SSARecomp" },
@@ -98,9 +104,11 @@ namespace
         { "trapteam", GameName("trapteam"), TrapTeamReleases, "Skylanders Trap Team", "TTRecomp" },
         { "superchargers", GameName("superchargers"), SuperChargersReleases, "Skylanders SuperChargers" },
         { "superchargers_wiiu", GameName("superchargers_wiiu"), {}, "Skylanders SuperChargers Wii U", nullptr,
-            GamePlatform::WiiU, "00050000101BFC00", nullptr, SuperChargersWiiUReleases, "superchargers" },
+            GamePlatform::WiiU, "00050000101BFC00", nullptr, SuperChargersWiiUReleases, "superchargers", "BS5" },
         { "racing", GameName("racing"), {}, "Skylanders SuperChargers Racing", nullptr, GamePlatform::Wii, "SKNP52" },
         { "imaginators", GameName("imaginators"), ImaginatorsReleases, "Skylanders Imaginators" },
+        { "imaginators_wiiu", GameName("imaginators_wiiu"), {}, "Skylanders Imaginators Wii U", nullptr,
+            GamePlatform::WiiU, "00050000101FB100", nullptr, ImaginatorsWiiUReleases, "imaginators", "BL6" },
         { "battlegrounds", GameName("battlegrounds"), {}, "Skylanders Battlegrounds", nullptr, GamePlatform::Android,
             nullptr, &BattlegroundsRelease },
         { "lostislands", GameName("lostislands"), {}, "Skylanders Lost Islands", nullptr, GamePlatform::Android,
@@ -155,20 +163,19 @@ std::span<const GamePlatform> PlannedConsoles(std::string_view id)
 {
     using enum GamePlatform;
     static constexpr GamePlatform Early[] = { Wii, WiiU, PS3, N3DS }, Middle[] = { Wii, WiiU, PS3, PS4, N3DS },
-                                  SuperChargers[] = { PS3, PS4 }, Racing[] = { N3DS },
-                                  Imaginators[] = { WiiU, PS3, PS4 };
+                                  PlayStation[] = { PS3, PS4 }, Racing[] = { N3DS };
     if (id == "ssa" || id == "giants")
         return Early;
     if (id == "swapforce" || id == "trapteam")
         return Middle;
-    if (id == "superchargers")
-        return SuperChargers;
+    if (id == "superchargers" || id == "imaginators")
+        return PlayStation;
     if (id == "racing")
         return Racing;
-    if (id == "imaginators")
-        return Imaginators;
     return {};
 }
+
+bool UpdateAddsLevels(const GameInfo& game) { return std::string_view(game.id) == "imaginators_wiiu"; }
 
 const char* SourceText(const GameInfo& game, const char* disc, const char* file)
 {
@@ -211,6 +218,12 @@ const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& confi
 }
 
 std::string_view FirstEdition(const GameInfo& game) { return game.editionOf != nullptr ? game.editionOf : game.id; }
+
+std::string_view FirstEdition(std::string_view id)
+{
+    const GameInfo* game = FindGame(id);
+    return game != nullptr ? FirstEdition(*game) : id;
+}
 
 const GameInfo* DefaultGame(const LauncherConfig& config)
 {

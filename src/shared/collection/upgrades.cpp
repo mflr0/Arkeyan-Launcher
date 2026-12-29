@@ -185,9 +185,19 @@ namespace collection
         return data.empty() ? data : data / "parts.json";
     }
 
+    namespace
+    {
+        // What was read of the crystals' upgrades, from either edition of the one game that has them.
+        std::shared_ptr<const Json> CrystalFile()
+        {
+            const auto file = Load(UpgradeFile("imaginators"));
+            return file != nullptr ? file : Load(UpgradeFile("imaginators_wiiu"));
+        }
+    }
+
     std::string CrystalUpgradeName(int battleClass, int bit, const std::string& language)
     {
-        const auto file = Load(UpgradeFile("imaginators"));
+        const auto file = CrystalFile();
         if (file == nullptr || bit < 0)
             return {};
         const auto& names = (*file)["crystal_names"][std::to_string(battleClass)].Items();
@@ -277,7 +287,7 @@ namespace collection
 
     std::string CrystalUpgradeIcon(int battleClass, Element element, int bit)
     {
-        std::shared_ptr<const Json> file = Load(UpgradeFile("imaginators"));
+        const std::shared_ptr<const Json> file = CrystalFile();
         if (file == nullptr || bit < 0)
             return {};
         const bool elemental = bit < figures::CrystalUpgradeGroups[0].count;

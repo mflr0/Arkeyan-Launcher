@@ -19,7 +19,7 @@ namespace launcher_ui
             const double gigabytes = game == "giants"      ? 4.8
                                      : game == "ssa"       ? 2.3
                                      : game == "swapforce" ? 2.2
-                                     : game == "superchargers" || game == "superchargers_wiiu"
+                                     : FirstEdition(game) == "superchargers"
                                          ? 2.6
                                          : 3.0; // Imaginators 3.0; Trap Team the same until measured
             return uint64_t(gigabytes * double(1ull << 30));
@@ -32,9 +32,9 @@ namespace launcher_ui
     {
         if (!androidapp::GpuReadsBcTextures())
             return false;
-        const std::string_view id = m_s->game.id;
+        const std::string_view id = FirstEdition(m_s->game);
         return id == "ssa" || id == "giants" || id == "swapforce" || id == "trapteam" || id == "superchargers" ||
-               id == "superchargers_wiiu" || id == "imaginators";
+               id == "imaginators";
     }
 
     bool App::HdTexturesWanted(const GameSlot& slot) const

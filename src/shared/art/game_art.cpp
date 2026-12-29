@@ -671,6 +671,13 @@ namespace art
                     out = TitleCut(picture);
                 else if (source.compose == "without_glow")
                     out = WithoutGlow(picture);
+                else if (source.compose ==
+                         "opaque") // its transparency is a mask of the game's screen, not the picture's
+                {
+                    for (uint32_t& texel : picture.rgba)
+                        texel |= 0xFF000000u;
+                    out = std::move(picture);
+                }
                 else if (source.compose.empty())
                     out = std::move(picture);
                 else

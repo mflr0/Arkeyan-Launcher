@@ -109,26 +109,33 @@ title from the file's own header, never from its name, and refuses what no kit b
 The Wii and Wii U ones were tried on real files. The PS3, PS4 and 3DS ones only on files made for the tests:
 `ArkeyanLauncherTest --which-console <file>` says what a real one is recognised as.
 
-### SuperChargers (Wii U)
+### SuperChargers and Imaginators (Wii U)
 
-- Game ID and settings section: `superchargers_wiiu`; built executable: `Skylanders SuperChargers Wii U` (plus `.app` or
-  `.exe`).
+- Game IDs and settings sections: `superchargers_wiiu`, `imaginators_wiiu`; built executables: `Skylanders SuperChargers Wii U`,
+  `Skylanders Imaginators Wii U` (plus `.app` or `.exe`).
 - The player gives the game's **decrypted folder**, the one that holds `code`, `content` and `meta` (a folder or a file
   inside it works too), or its **`.wua`** archive, and, if they have it, the **update's**, in either form. Nothing is copied or
-  unpacked: the game reads both where they are. `[superchargers_wiiu] iso=` is the game's, `update=` the update's.
+  unpacked: the game reads both where they are. `[<game>] iso=` is the game's, `update=` the update's.
 - A `.wua` (`shared/disc/wua.h`) may hold the game and its update together. Then the update is always used, there is no
   `update=`, and nothing is offered to add or remove it (`App::UpdateInside`).
 - `CheckGameSource(path, game, progress, update)` reads the title ID from `code/app.xml` (`shared/disc/wiiu_title.h`) and
   compares the SHA-256 of the executable, the update's when there is one, with `WiiURelease` in
   `src/launcher/launcher_games.cpp`. The install identity is `wiiu-<that SHA-256>`: the game with and without its update are two
   builds. The update alone, one of another game or region, and one that is gone each have their own message.
-- **The update is optional.** It is added, changed or removed on the game's page ("Add the update (optional)") and in the
+- **A region or an update nobody tried.** The game is known by its title ID or by the first three characters of its product code
+  (`meta/meta.xml`, `WUP-P-BS5P`: `GameInfo::product`), the same in every region. An executable no `WiiURelease` lists is accepted
+  when it can be read whole (`ReadRpx`), with `GameSourceCheck::untested`: the page says "Version 1.0, never tested" and has
+  **Ask for this version** in place of "Add the update" ([launcher_ui.md](launcher_ui.md#superchargers-and-imaginators-wii-u)). The port's hooks go by
+  name, so it is tried as it is. The builder refuses one that lacks a name it needs: the install card then says "This version isn't
+  supported yet." and has **Ask for this version** in place of Retry (`UnsupportedVersion`, `install_checklist.cpp`).
+- **The update is optional.** It is added, changed or removed on the game's page ("Add the update (optional)"; Imaginators' says it
+  adds two levels, `UpdateAddsLevels`) and in the
   settings, Manage, Game file. An update found beside the game's is offered there with "Use this update", never used
   without a press. Any change checks the files again, then the game asks for INSTALL: `RecordInstalledGame` keeps one
   record per built executable, so the other version's build is never started by mistake. Dropping the update on the
   page of a game already checked adds it.
 - **Saves.** The game without the update shows the update's saves as damaged, so each version has its own folder,
-  `<saves>/v1` and `<saves>/v97`; the update's first start copies the first one. The settings say so before the update is added
+  `<saves>/v1` and `<saves>/v97` (Imaginators: `v16`); the update's first start copies the first one. The settings say so before the update is added
   or removed. The launcher works on `<saves>` as a whole: backups, Restore, Export, Import and Uninstall cover both folders,
   and changing the version touches none.
 - INSTALL and the **Use HD textures** switch pass `--iso <folder>` and `--update <folder>` to the builder. The game's logo, scenes and portraits are read from

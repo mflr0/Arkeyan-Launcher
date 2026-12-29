@@ -884,7 +884,9 @@ the player again. Addresses, sizes and hashes only: no path, no name, no byte of
 
 The forge's `tools/editions/from_report.py <file> --ours <our disc's file>` compares it with a supported disc's, which
 `ArkeyanLauncher --edition-file <disc>` prints: the same functions at the same places need one release entry; otherwise it
-finds each hooked address on the player's disc. A Wii U, Wii or phone game has the summary alone. Tests: the WrongVersion case
+finds each hooked address on the player's disc. A Wii or phone game has the summary alone. A Wii U game's hooks go by name: its
+file has, for the game's executable and the update's, the size, the SHA-256 and the CRC-32 of every name a hook could take (about 2 MB
+each), and `from_report.py <file>` says which hooks each lacks. Tests: the WrongVersion case
 of `tests/launcher_test.cpp` compares the whole details, `tests/edition_file_test.cpp` maps invented code. A Wii disc
 (SuperChargers Racing) has four lines of details, from the disc header the RVZ keeps uncompressed: the launcher's version,
 the game, the disc ID and its revision (test: `RacingChecks`).
@@ -995,10 +997,11 @@ read from the player's own disc.
   changes (older launchers' caches have no list: the next disc check makes it). Code: `src/shared/collection/achievements.{h,cpp}` (also
   the runtime's reader: `tools/sync_launcher.sh`); counts per disc are in ArkeyanRuntime's `docs/runtime/xbox360/xam.md` (SSA 38, Giants 45,
   Swap Force 39, 1000 G each). "Clear caches" removes it; the next disc check makes it again.
-- **SuperChargers' Wii U edition** has the same achievements as awards of the game: the check reads their numbers and names, in the game's languages
+- **A Wii U edition** has the same achievements as awards of the game: the check reads their numbers and names, in the game's languages
   (`art::ReadAwardNames`; `art.json`, "awards"). `AwardLists` (`game_progress.cpp`) adds what each asks, in our own words (`resources/lang`). Its pictures and
   points are the Xbox 360 edition's, once that disc was read too (`achievements::AddRewards`); before, a trophy in place of the picture, no score,
-  and the bar counts the achievements.
+  and the bar counts the achievements. Imaginators' awards have the developers' names ("Level_508"): what each asks is its name, until the
+  Xbox 360 edition's disc gives the real one.
 - **What was unlocked and the play time** are written by the game runtime, not the launcher (`achievements.txt`, `playtime.txt`:
   `docs/settings.md`, "Progress files"). `src/launcher/game_progress.{h,cpp}` joins them with the cached list in the launcher's language (English
   where a language has no text) and formats the play time line. The page reads them again every 1.5 s, so a game running beside the launcher shows
@@ -1658,19 +1661,22 @@ its version (a new line in the games' table, with `editionOf`).
 A version is shown with its console in front, `360-0.2.8`, `WiiU-0.1.0`, `Wii-0.1.0`, `Android-0.1.0` (`VersionLabel`): the
 sidebar, an update's offer, Discord, two friends' versions that differ. What is stored, sent or compared stays `0.2.8`.
 
-## SuperChargers (Wii U)
+## SuperChargers and Imaginators (Wii U)
 
-SuperChargers is **one entry** (sidebar, Home, LB / RB) for its two editions, Xbox 360 and Wii U (`GameInfo::editionOf`).
+Each is **one entry** (sidebar, Home, LB / RB) for its two editions, Xbox 360 and Wii U (`GameInfo::editionOf`). What goes by game
+(its colours, keys, chests, install steps) is the first edition's: `FirstEdition(id)`.
 **Edition**, beside Controller on its page, switches between them; hidden while the game runs, like Controller. The page,
 the settings, the build, the saves and the Toy Box are the shown edition's. An edition whose own files were never read shows the other's backdrop and logo
 (`App::CachedArt`). The collection's lists of games name the shown edition only.
 What the Wii U edition needs is called a **file**, as a phone game's (`SourceText`): a `.wua`, or the game's folder. Choosing it, or
 its update, first asks which of the two (`DrawSourceAsk`), beside the `.iso` when no edition was given yet.
 Its Play page shows the version under the pickers ("Version 1.0", "Version 1.0 with update 97") with **Add the update
-(optional)** or **Change the update** beside it (neither when the game's `.wua` holds its update), which opens Manage, Game file. There, "Update (optional)" says which one is
+(optional)**, for Imaginators **Add the update (two more levels)**, or **Change the update** beside it (neither when the game's
+`.wua` holds its update), which opens Manage, Game file. A region or an update no kit was made with shows "Version 1.0, never
+tested" and **Ask for this version** there instead: it can be installed, and its file sent whether it works or not. There, "Update (optional)" says which one is
 used, offers one found beside the game, and has Add, Change and Remove; once the version changed, **Install the game** is under
 them. Its settings have the Picture, Controls, Sound and language and Manage tabs. See
-[install.md](install.md#superchargers-wii-u).
+[install.md](install.md#superchargers-and-imaginators-wii-u).
 
 ## SuperChargers Racing
 

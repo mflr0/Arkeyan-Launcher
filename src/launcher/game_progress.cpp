@@ -4,6 +4,8 @@
 #include "shared/art/game_art.h"
 #include <ctime>
 #include <fmt/format.h>
+#include <span>
+#include <utility>
 
 namespace
 {
@@ -88,11 +90,62 @@ namespace
         { 110, N_("Finish {} of Tessa's quests"), "10" },
         { 111, N_("Finish one of Buzz's driver quests") },
     };
+
+    // Imaginators' Wii U edition: the same numbers mean something else, and its names are the developers' ("Level_508"), so
+    // what each asks is its name too. Three keep the name of their adventures.
+    constexpr const char* FinishAdventures = N_("Finish 3 adventures in “{}”");
+    constexpr const char* EarnStars = N_("Earn {} level stars");
+    constexpr Task ImaginatorsTasks[] = {
+        { 60, FinishLevel, "2016/level_508/level_508" },
+        { 64, FinishLevel, "2016/level_504/level_504" },
+        { 71, FinishLevel, "2016/level_509/level_509" },
+        { 74, FinishLevel, "2016/level_501/level_501" },
+        { 75, FinishLevel, "2016/level_503/level_503" },
+        { 76, FinishLevel, "2016/level_502/level_502" },
+        { 77, FinishLevel, "2016/level_500/level_500" },
+        { 78, FinishLevel, "2016/level_506/level_506" },
+        { 79, FinishLevel, "2016/level_505/level_505" },
+        { 80, FinishLevel, "2016/level_510/level_510" },
+        { 81, FinishAdventures },
+        { 82, FinishAdventures },
+        { 83, FinishAdventures },
+        { 88, N_("Open a first Sensei Realm") },
+        { 89, N_("{}: win the Gong Challenge without being hit"), "2016/level_508/level_508" },
+        { 90, N_("{}: send Eruptor down the river alone on a raft"), "2016/level_504/level_504" },
+        { 91, N_("{}: blow up 15 barrels and crates"), "2016/level_509/level_509" },
+        { 92, N_("{}: eat 5 bunches of bananas"), "2016/level_501/level_501" },
+        { 93, N_("{}: destroy every crate of the cargo ship with the wrecking ball"), "2016/level_503/level_503" },
+        { 94, N_("{}: knock down 9 trees with fizzy bottles"), "2016/level_502/level_502" },
+        { 95, N_("{}: score more than 4000 points in the cake video game"), "2016/level_500/level_500" },
+        { 96, N_("{}: visit every island on the way down from the temple"), "2016/level_506/level_506" },
+        { 97, N_("{}: destroy 25 falling boulders"), "2016/level_505/level_505" },
+        { 98, N_("{}: break the scoreboard of Kaos's game show"), "2016/level_510/level_510" },
+        { 99, N_("Finish the story") },
+        { 100, N_("Take a selfie in the Hall of Selfies") },
+        { 101, N_("Earn the 3 stars of a level") },
+        { 102, N_("Win 10 Troll Radio challenges") },
+        { 103, N_("Solve 10 lock puzzles") },
+        { 104, N_("Win 10 Creation Clash matches") },
+        { 105, N_("Win 3 Battle Gong challenges") },
+        { 106, N_("Go down a rabbit hole on the M.A.P.") },
+        { 107, EarnStars, "5" },
+        { 108, EarnStars, "10" },
+        { 109, EarnStars, "20" },
+        { 110, N_("Take a Sensei to level 20") },
+        { 111, N_("Open a Sensei Shrine") },
+        { 115, N_("Open 50 Imaginite Chests") },
+        { 116, N_("Give an Imaginator a rare weapon") },
+        { 117, N_("Give an Imaginator an epic weapon") },
+        { 118, N_("Give an Imaginator an ultimate weapon") },
+        { 119, N_("Equip an Imaginator with ultimate gear only") },
+    };
 }
 
-std::map<std::string, achievements::List> AwardLists(
+std::map<std::string, achievements::List> AwardLists(std::string_view game,
     const std::map<uint32_t, std::map<std::string, std::string>>& names, const collection::Json& levels)
 {
+    const bool imaginators = FirstEdition(game) == "imaginators";
+    const std::span<const Task> tasks = imaginators ? std::span<const Task>(ImaginatorsTasks) : Tasks;
     std::map<std::string, achievements::List> lists;
     for (const i18n::Language& language : i18n::Languages())
         for (const auto& [id, byLanguage] : names)
@@ -100,11 +153,13 @@ std::map<std::string, achievements::List> AwardLists(
             achievements::Info info{ .id = id };
             if (const auto name = byLanguage.find(language.code); name != byLanguage.end())
                 info.name = name->second;
-            for (const Task& task : Tasks)
+            for (const Task& task : tasks)
                 if (task.id == id)
                 {
                     std::string value = task.value;
-                    if (task.text == FinishLevel)
+                    if (task.text == FinishAdventures)
+                        value = info.name;
+                    else if (value.find('/') != std::string::npos)
                     {
                         const collection::Json& level = levels[value];
                         value = level[language.code].AsString();
@@ -114,6 +169,8 @@ std::map<std::string, achievements::List> AwardLists(
                     std::string& text = info.unlockedDescription = i18n::TrIn(language.code, task.text);
                     if (const size_t at = text.find("{}"); at != std::string::npos)
                         text.replace(at, 2, value);
+                    if (imaginators)
+                        info.name = std::exchange(text, {});
                 }
             lists[language.code].items.push_back(std::move(info));
         }

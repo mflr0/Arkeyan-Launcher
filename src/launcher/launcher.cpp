@@ -12,6 +12,7 @@
 #include "shared/collection/game_data.h"
 #include "shared/disc/wiiu_title.h"
 #include "shared/disc/wua.h"
+#include "shared/wiiu/loader/rpx.h"
 #include "shared/vfs.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -232,7 +233,8 @@ const GameInfo* WiiUGameOfFolder(const std::string& path, bool* update)
         return nullptr;
     const std::string id = fmt::format("{:016X}", disc::WiiUGameOf(folder.titleId));
     for (const GameInfo& game : g_games)
-        if (game.platform == GamePlatform::WiiU && id == game.discId)
+        if (game.platform == GamePlatform::WiiU &&
+            (id == game.discId || (game.product != nullptr && folder.product.starts_with(game.product))))
         {
             if (update != nullptr)
                 *update = folder.IsUpdate();
@@ -244,8 +246,10 @@ const GameInfo* WiiUGameOfFolder(const std::string& path, bool* update)
 std::string WiiUVersionText(const GameInfo& game, const GameSourceCheck& check)
 {
     const std::string base = game.wiiu.front().version;
-    return check.version.empty() || check.version == base ? Tf("Version {}", base)
-                                                          : Tf("Version {} with update {}", base, check.version);
+    const std::string version = check.version.empty() || check.version == base
+                                    ? Tf("Version {}", base)
+                                    : Tf("Version {} with update {}", base, check.version);
+    return check.untested ? Tf("{}, never tested", version) : version;
 }
 
 namespace
@@ -273,9 +277,9 @@ namespace
             return { NotXboxDisc,
                 Tr("Choose the game's .wua or its decrypted folder, with code, content and meta inside.") };
         }
-        if (fmt::format("{:016X}", title.TitleId()) != game.discId)
+        const GameInfo* other = WiiUGameOfFolder(path);
+        if (other == nullptr || std::string_view(other->id) != game.id)
         {
-            const GameInfo* other = WiiUGameOfFolder(path);
             return { WrongGame,
                 Tf("This file is {}, not {}.",
                     other != nullptr ? std::string(other->name)
@@ -293,18 +297,24 @@ namespace
         const std::string sha256 = Sha256Hex(bytes);
         const auto release = std::find_if(
             game.wiiu.begin(), game.wiiu.end(), [&](const WiiURelease& known) { return sha256 == known.rpxSha256; });
-        if (release == game.wiiu.end())
-        {
-            GameSourceCheck check{ WrongVersion,
-                Tf("This version of the game isn't supported yet (version {}).", title.Version()) };
-            check.discDetails = fmt::format("Arkeyan Launcher {}: a Wii U edition it doesn't know\nGame: {}\n"
-                                            "Title ID: {:016X}\nVersion: {}{}\nExecutable: {} bytes, SHA-256 {}\n",
-                LauncherVersion(), game.name, title.TitleId(), title.Version(), title.HasUpdate() ? " (update)" : "",
-                bytes.size(), sha256);
-            return check;
-        }
         GameSourceCheck check{ Ok, {}, "wiiu-" + sha256 };
-        check.version = release->version;
+        if (release != game.wiiu.end())
+            check.version = release->version;
+        else
+        {
+            wiiu::loader::Rpx read;
+            std::string why;
+            if (!wiiu::loader::ReadRpx(bytes.data(), bytes.size(), read, why))
+                return { Damaged, Tr("This file is incomplete. Copy or download it again.") };
+            check.untested = true;
+            check.version = title.HasUpdate() ? fmt::format("{}", title.Version()) : game.wiiu.front().version;
+            const std::string region = disc::WiiURegion(title.Product());
+            check.discDetails = fmt::format("Arkeyan Launcher {}: a Wii U edition it doesn't know\nGame: {} ({})\n"
+                                            "Product: {}{}\nTitle ID: {:016X}\nVersion: {}{}\n",
+                LauncherVersion(), game.name, game.id, title.Product().empty() ? "not known" : title.Product(),
+                region.empty() ? "" : " (" + region + ")", title.TitleId(), title.Version(),
+                title.HasUpdate() ? " (update)" : "");
+        }
         DiscFileSystem files;
         if (files.Open(path.c_str()))
         {
@@ -663,7 +673,8 @@ const char* LauncherUsage()
            "               superchargers (SuperChargers), superchargers_wiiu (its Wii U edition), racing "
            "(SuperChargers "
            "Racing),\n"
-           "               imaginators (Imaginators), battlegrounds (Battlegrounds)\n"
+           "               imaginators (Imaginators), imaginators_wiiu (its Wii U edition), battlegrounds "
+           "(Battlegrounds)\n"
            "               or lostislands (Lost Islands)\n"
            "  --play       start the game as soon as its disc is checked (what a desktop shortcut runs)\n"
            "  --toybox <id> the Toy Box window of that game while it runs (the launcher opens it)\n"

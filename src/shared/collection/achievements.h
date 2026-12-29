@@ -69,6 +69,7 @@ namespace achievements
     List ReadCache(const std::filesystem::path& folder, std::string_view languageCode);
     std::filesystem::path CachedImage(const std::filesystem::path& folder, uint32_t imageId);
 
-    // Gives `list` the points and the pictures of `other`: the same achievements, by their numbers, on another console.
+    // Gives `list` the points and the pictures of `other`: the same achievements, by their numbers, on another console. One
+    // without a text of its own takes its name and texts too.
     void AddRewards(List& list, const List& other);
 }

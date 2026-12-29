@@ -1,16 +1,16 @@
 name: New disc edition
-description: Your disc is refused as an edition the launcher doesn't know yet.
+description: The launcher doesn't know your disc's edition yet, or says it was never tested.
 title: "New disc edition: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        On the game's page, under the message about your disc, click **Ask for this version** (**Find my edition** before
+        On the game's page, under your disc's name or the message about it, click **Ask for this version** (**Find my edition** before
         0.10.2). The launcher fills in the report below and makes a text file with sizes, addresses and hashes from your
-        disc. Add that file under the report. We need it to support a disc we don't have.
+        disc or Wii U file. If you could install and play it, tell us how it went. Add that file under the report. We need it to support a disc we don't have.
 
-        **Never attach the disc image (ISO) or any file from the game.**
+        **Never attach the disc image (ISO, WUA) or any file from the game.**
   - type: textarea
     id: details
     attributes:
@@ -30,7 +30,7 @@ body:
     id: disc
     attributes:
       label: Where the disc comes from
-      description: The country it was bought in, and what its box says (for example "Xbox 360, PAL, Germany").
+      description: The country it was bought in, and what its box says (for example "Xbox 360, PAL, Germany" or "Wii U, North America").
     validations:
       required: false
   - type: dropdown

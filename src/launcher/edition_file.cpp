@@ -1,11 +1,22 @@
 #include "launcher/edition_file.h"
+#include "launcher/launcher.h"
 #include "launcher/sha256.h"
+#include "shared/collection/datadir.h"
+#include "shared/disc/wiiu_title.h"
+#include "shared/wiiu/loader/rpx.h"
 #include <algorithm>
 #include <fmt/format.h>
 #include <image.h>
+#include <iterator>
 #include <map>
 #include <set>
 #include <vector>
+#define MINIZ_HEADER_FILE_ONLY
+#define MINIZ_NO_STDIO
+#define MINIZ_NO_TIME
+#define MINIZ_NO_ARCHIVE_APIS
+#define MINIZ_NO_ZLIB_COMPATIBLE_NAMES
+#include <miniz.c>
 
 namespace
 {
@@ -186,10 +197,60 @@ CodeMap MapCode(const Image& image)
     return map;
 }
 
-EditionFile MakeEditionFile(const std::string& path, const std::string& details, std::atomic<uint64_t>* done,
-    std::atomic<uint64_t>* total, const std::atomic<bool>* cancel)
+namespace
+{
+    // An executable's line for the summary, and the CRC-32 of every name a hook could take.
+    void AddExecutable(EditionFile& file, std::string& names, const disc::WiiUTitle& title, const char* rpx)
+    {
+        const char* which = title.HasUpdate() ? "Executable of the update" : "Executable";
+        std::string bytes;
+        if (!title.Read(rpx, bytes))
+            return;
+        const auto* data = reinterpret_cast<const uint8_t*>(bytes.data());
+        file.summary +=
+            fmt::format("{}: {} bytes, SHA-256 {}\n", which, bytes.size(), Sha256Hex({ data, bytes.size() }));
+        wiiu::loader::Rpx read;
+        std::string error;
+        if (!wiiu::loader::ReadRpx(data, bytes.size(), read, error))
+            return;
+        std::set<uint32_t> sums;
+        for (const wiiu::loader::Symbol& symbol : read.symbols)
+        {
+            const std::string_view name = read.Name(symbol);
+            if (symbol.section != 0 && symbol.section < read.sections.size() && !name.empty() &&
+                std::ranges::all_of(
+                    name,
+                    [](char c) {
+                        return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_';
+                    }))
+                sums.insert(
+                    uint32_t(mz_crc32(MZ_CRC32_INIT, reinterpret_cast<const uint8_t*>(name.data()), name.size())));
+        }
+        names += fmt::format("{}, CRC-32 of its {} names:\n", which, sums.size());
+        size_t column = 0;
+        for (const uint32_t sum : sums)
+            fmt::format_to(
+                std::back_inserter(names), "{:08x}{}", sum, ++column % 16 == 0 || column == sums.size() ? "\n" : "");
+    }
+}
+
+EditionFile MakeEditionFile(const std::string& path, const std::string& details, const std::string& update,
+    std::atomic<uint64_t>* done, std::atomic<uint64_t>* total, const std::atomic<bool>* cancel)
 {
     EditionFile file{ details, {} };
+    if (const GameInfo* game = WiiUGameOfFolder(path))
+    {
+        // The game's executable (its .wua's update's when it holds one), then the update's.
+        std::string names;
+        const std::filesystem::path base = datadir::FromText(path);
+        disc::WiiUTitle title;
+        if (title.Open(base, {}) == disc::WiiUProblem::None)
+            AddExecutable(file, names, title, game->wiiu.front().rpx);
+        if (!update.empty() && title.Open(base, datadir::FromText(update)) == disc::WiiUProblem::None)
+            AddExecutable(file, names, title, game->wiiu.front().rpx);
+        file.text = file.summary + names;
+        return file;
+    }
     const disccheck::Digest digest = disccheck::ComputeDigest(path, done, total, cancel);
     using Outcome = disccheck::Digest::Outcome;
     if (digest.outcome == Outcome::Cancelled)
@@ -212,14 +273,14 @@ EditionFileJob::~EditionFileJob()
         m_thread.join();
 }
 
-void EditionFileJob::Start(const std::string& path, const std::string& details)
+void EditionFileJob::Start(const std::string& path, const std::string& details, const std::string& update)
 {
     if (Running())
         return;
     m_done = m_cancel = false;
     m_bytes = m_total = 0;
-    m_thread = std::thread([this, path, details] {
-        m_result = MakeEditionFile(path, details, &m_bytes, &m_total, &m_cancel);
+    m_thread = std::thread([this, path, details, update] {
+        m_result = MakeEditionFile(path, details, update, &m_bytes, &m_total, &m_cancel);
         m_done = true;
     });
 }
