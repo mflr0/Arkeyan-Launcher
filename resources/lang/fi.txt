@@ -1269,8 +1269,9 @@ Swap wheel	Vaihtopyörä
 Game menu	Pelivalikko
 Hold to open the swap wheel.	Avaa vaihtopyörä pitämällä painettuna.
 Press a button, or wait to cancel.	Paina painiketta tai peru odottamalla.
-Press two buttons in order, or wait to cancel.	Paina kahta painiketta järjestyksessä tai peru odottamalla.
-Press the second button, or wait to cancel.	Paina toista painiketta tai peru odottamalla.
+Press two buttons in order or one twice, or wait to cancel.	Paina kahta painiketta järjestyksessä tai samaa kahdesti, tai peru odottamalla.
+Press a second button, or the same one to use it alone.	Paina toista painiketta, tai samaa käyttääksesi sitä yksin.
+Game Bar and Steam can open with this button too: turn it off in their settings	Myös Game Bar ja Steam voivat avautua tällä painikkeella: poista se käytöstä niiden asetuksista
 This button is used by another action	Toinen toiminto käyttää tätä painiketta
 Hold to reset the controller buttons for all games.	Palauta kaikkien pelien ohjainpainikkeet pitämällä painettuna.
 Toy Box in the game: {}, or {} on a controller.	Toy Box pelissä: {} tai {} ohjaimella.

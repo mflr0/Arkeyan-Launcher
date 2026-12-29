@@ -567,10 +567,11 @@ headed Keyboard and Controller (`ui::BeginSettings` with a second width), a row 
 list; a dash where a side has none), never dimmed. The Toy Box keys are key caps in settings rows, two columns at the
 row's right: the keyboard's and physical controller pickers named for the pad in use or chosen, else Xbox's. The rows: the
 Toy Box's four actions with a key (Open the Toy Box, Add a figure, Clear the figures, Take off your Skylander), then Swap wheel and Game menu. Swap wheel
-captures one held button; Open the Toy Box and Game menu capture two different buttons in order. Escape cancels, and
+captures one held button; the others capture two buttons in order, or the same one twice to use it alone. The Home (Xbox,
+PS) button counts too, and choosing it shows a notice: Game Bar and Steam can open with it. Escape cancels, and
 so does 5 s without a press (restarted by the first of two buttons): with no keyboard, every button is the binding.
 Add, clear and take off keep a controller dash; Game menu shows its fixed F3 key. A controller shortcut used by a game's
-action is marked red, except the default Back/View, Back/View + Y and Back/View + Start buttons. The section ends with a
+action is marked red, except the default Back/View (not alone), Back/View + Y and Back/View + Start buttons. The section ends with a
 hold Reset to defaults for the global controller buttons, rumble and shortcuts. The Controller page shows an unchanged button by its own name ("A").
 Save backups are ListRows (when, files, size) with a Danger hold "Restore" beside each; the update check's last time and the
 backups' times use `FormatWhen`. The problem report is `ui::BeginModal(Large)`: settings rows (the Game select, 1 Save the report,

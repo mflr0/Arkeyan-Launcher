@@ -828,6 +828,7 @@ namespace launcher_ui
             case SDL_GAMEPAD_BUTTON_DPAD_DOWN: button = 13; break;
             case SDL_GAMEPAD_BUTTON_DPAD_LEFT: button = 14; break;
             case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: button = 15; break;
+            case SDL_GAMEPAD_BUTTON_GUIDE: button = PadHome; break;
             default: break;
             }
         }
@@ -847,13 +848,18 @@ namespace launcher_ui
                 m_toyboxPadFirst = button;
                 m_toyboxPadUntil = SDL_GetTicks() + PadCaptureMs;
             }
-            else if (button != m_toyboxPadFirst)
+            else
             {
+                // The same button twice: that button alone.
                 SetToyboxPad(m_config, *m_toyboxPadCapturing,
-                    m_toyboxPadFirst < 0 ? std::array<int, 2>{ button, -1 }
-                                         : std::array<int, 2>{ m_toyboxPadFirst, button });
+                    m_toyboxPadFirst < 0 || button == m_toyboxPadFirst
+                        ? std::array<int, 2>{ button, -1 }
+                        : std::array<int, 2>{ m_toyboxPadFirst, button });
                 if (!SaveConfig())
                     Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+                else if (button == PadHome || m_toyboxPadFirst == PadHome)
+                    Toast(Tr("Game Bar and Steam can open with this button too: turn it off in their settings"),
+                        ui::ToastKind::Warning);
                 m_toyboxPadCapturing = nullptr;
             }
         }
@@ -867,18 +873,15 @@ namespace launcher_ui
         const auto pads = ToyboxPads();
         if (ui::BeginSettings("##toyboxkeys", KeyColumn, PadColumn))
         {
-            // Physical shortcuts stay independent of the games' button remaps. The Toy Box's three actions first, then
+            // Physical shortcuts stay independent of the games' button remaps. The Toy Box's four actions first, then
             // the swap wheel and the game menu, which have no key of their own here.
-            for (int row = 0; row < 5; row++)
+            constexpr size_t Shown[] = { 1, 3, 4, 5, 0, 2 };
+            for (size_t row = 0; row < std::size(Shown); row++)
             {
-                const ToyboxPad* pad = row == 0   ? &pads[1]
-                                       : row == 1 ? &pads[3]
-                                       : row == 2 ? &pads[4]
-                                       : row == 3 ? &pads[0]
-                                                  : &pads[2];
-                const ToyboxKey* key = row <= 2 ? &keys[size_t(row)] : nullptr;
+                const ToyboxPad* pad = &pads[Shown[row]];
+                const ToyboxKey* key = row < keys.size() ? &keys[row] : nullptr;
                 const char* label = key != nullptr ? key->label : pad->label;
-                ui::SettingRow(Tr(label), row == 3 ? Tr("Hold to open the swap wheel.") : nullptr);
+                ui::SettingRow(Tr(label), pad == &pads[0] ? Tr("Hold to open the swap wheel.") : nullptr);
                 if (key != nullptr)
                 {
                     ui::KeyButtonOptions options;
@@ -900,7 +903,7 @@ namespace launcher_ui
                     else if (hit == Hit::Clear)
                         Set("input", key->line, NoKey);
                 }
-                else if (row == 4)
+                else if (pad == &pads[2])
                 {
                     ui::AlignRight(ui::KeyButtonWidth("F3"));
                     ImGui::BeginDisabled();
@@ -913,9 +916,10 @@ namespace launcher_ui
                 ui::KeyButtonOptions options;
                 options.capturing = m_toyboxPadCapturing == pad;
                 options.conflict = ToyboxPadConflict(m_config, *pad);
-                options.tooltip = options.conflict    ? Tr("This button is used by another action")
-                                  : pad->buttons == 1 ? Tr("Press a button, or wait to cancel.")
-                                                      : Tr("Press two buttons in order, or wait to cancel.");
+                options.tooltip = options.conflict ? Tr("This button is used by another action")
+                                  : pad->buttons == 1
+                                      ? Tr("Press a button, or wait to cancel.")
+                                      : Tr("Press two buttons in order or one twice, or wait to cancel.");
                 std::string name = ToyboxPadName(m_config, *pad, PadFamilyNow());
                 if (name.empty())
                     name = Dash;
@@ -949,9 +953,10 @@ namespace launcher_ui
                 Tf("Press a key for \"{}\" (Escape cancels)", Tr(m_toyboxCapturing->label)).c_str(), ui::color::Ink);
         if (m_toyboxPadCapturing != nullptr)
             ui::Text(ui::TextStyle::Caption,
-                Tr(m_toyboxPadFirst >= 0                 ? N_("Press the second button, or wait to cancel.")
-                    : m_toyboxPadCapturing->buttons == 1 ? N_("Press a button, or wait to cancel.")
-                                                         : N_("Press two buttons in order, or wait to cancel.")),
+                Tr(m_toyboxPadFirst >= 0 ? N_("Press a second button, or the same one to use it alone.")
+                    : m_toyboxPadCapturing->buttons == 1
+                        ? N_("Press a button, or wait to cancel.")
+                        : N_("Press two buttons in order or one twice, or wait to cancel.")),
                 ui::color::Ink);
     }
 }
