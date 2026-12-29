@@ -2660,7 +2660,7 @@ namespace launcher_ui
     void App::DrawHome()
     {
         constexpr const char* Project = "https://github.com/mflr0/Arkeyan-Launcher";
-        constexpr const char* Discord = "https://discord.gg/UMQY4SAS3F";
+        constexpr const char* Discord = "https://discord.gg/ZUvxZyydnp";
         const ImVec2 size = ImGui::GetIO().DisplaySize;
         if (CompactLayout(size))
         {

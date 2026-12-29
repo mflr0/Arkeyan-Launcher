@@ -1,7 +1,7 @@
 # Contributing to Arkeyan Launcher
 
 Thanks for wanting to help! This page says what is welcome, how to send it, and what a pull request needs before it can
-be merged. Questions: the [Discord](https://discord.gg/UMQY4SAS3F) or an [issue](https://github.com/mflr0/Arkeyan-Launcher/issues).
+be merged. Questions: the [Discord](https://discord.gg/ZUvxZyydnp) or an [issue](https://github.com/mflr0/Arkeyan-Launcher/issues).
 
 ## What you can contribute
 - **The launcher**: code, bug fixes, tests, docs, and **translations** (`resources/lang/`).
