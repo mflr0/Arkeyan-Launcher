@@ -1537,6 +1537,8 @@ Save the report	Salva il rapporto
 Open GitHub	Apri GitHub
 Anonymous: your names are removed.	Anonimo: i tuoi nomi vengono rimossi.
 Attach the saved report to the issue.	Allega il rapporto salvato alla issue.
+Or join the Discord	Oppure unisciti al Discord
+Post in #bug-reports, with the saved report.	Scrivi in #bug-reports, con il rapporto salvato.
 See what the report contains	Vedi cosa contiene il rapporto
 General	Generali
 Help	Aiuto

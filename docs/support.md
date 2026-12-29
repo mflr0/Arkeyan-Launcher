@@ -44,7 +44,9 @@ newest game of several, an older launcher's capture).
 **Report a problem** builds one text file and shows it in a window before anything else (Close, Escape or the pad's B
 close it). The window has **Save to Desktop** (the file goes to the Desktop, or to the logs folder when the Desktop cannot be
 written, and the folder opens in the file manager), **Save as...** (the extension is `.txt`, the name
-`ArkeyanLauncher-report-<yyyymmdd-hhmmss>.txt`) and **Copy**; nothing is uploaded.
+`ArkeyanLauncher-report-<yyyymmdd-hhmmss>.txt`) and **Copy**; nothing is uploaded. Under its steps (1. Save the report,
+2. Open GitHub), **Or join the Discord** opens the Discord server's invite, to post in #bug-reports instead; the Credits
+of Settings > Help have the same **Discord** button beside GitHub and Licenses.
 
 The file is the one the game writes from its own F3 menu (Report a problem), with the same sections: the header has the launcher,
 kit and game build versions, then from the last game log the OS (its first `[system]` line: version and machine; the

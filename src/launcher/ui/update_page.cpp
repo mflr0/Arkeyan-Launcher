@@ -598,6 +598,9 @@ namespace launcher_ui
         ImGui::SameLine(0, ui::space::S);
         if (ui::Button(Tr("Licenses"), web))
             SDL_OpenURL((std::string(Project) + "/blob/main/THIRD_PARTY_NOTICES.md").c_str());
+        ImGui::SameLine(0, ui::space::S);
+        if (ui::Button(Tr("Discord"), web))
+            SDL_OpenURL(discordpresence::DiscordUrl);
         ImGui::Dummy(ImVec2(0, ui::space::XS));
         ui::Text(ui::TextStyle::Caption,
             Tr("Skylanders, Spyro and Activision are trademarks of Activision Publishing, Inc. This project is not "
