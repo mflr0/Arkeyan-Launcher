@@ -215,7 +215,7 @@ void SeedGameVideo(LauncherConfig& config, std::string_view gameId)
         for (const char* key : VideoKeys)
             if (auto value = shared->second.find(key); value != shared->second.end())
                 config[section][key] = value->second;
-    const std::string_view first = FirstEdition(gameId);
+    const std::string_view first = MadeForSixty(gameId) ? gameId : FirstEdition(gameId);
     if (first == "trapteam" || first == "superchargers" || first == "imaginators")
         config[section]["fps_limit"] = "30";
 }
@@ -244,14 +244,17 @@ const char* DefaultFrameRate(std::string_view gameId)
     return gameId == "giants" || gameId == "swapforce" || MadeForSixty(gameId) ? "60" : "30";
 }
 
-bool MadeForSixty(std::string_view gameId) { return gameId == "ssa_wiiu"; }
+bool MadeForSixty(std::string_view gameId) { return gameId == "ssa_wiiu" || IsCtrGame(gameId); }
 
 bool NightmareFromStartOffered(std::string_view gameId)
 {
     return gameId == "swapforce" || gameId == "trapteam" || FirstEdition(gameId) == "imaginators";
 }
 
-bool FrameRateOffered(std::string_view gameId) { return gameId != "racing" && gameId != "battlegrounds"; }
+bool FrameRateOffered(std::string_view gameId)
+{
+    return !IsCtrGame(gameId) && gameId != "racing" && gameId != "battlegrounds";
+}
 
 bool SharePickupsOffered(std::string_view gameId) { return gameId == "ssa"; }
 

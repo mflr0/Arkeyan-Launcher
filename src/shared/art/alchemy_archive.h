@@ -2,7 +2,8 @@
 
 // [Alchemy] IGA archives (the .arc and .bld files) and the IGZ files inside them, as far as reading pictures and shaders
 // needs. One reader for every version, each a row of a table in the .cpp: IGA v8 and IGZ v6 (Giants) are verified on the
-// disc; IGA v4 and IGZ v5 (Spyro's Adventure on the Wii) are verified on its disc; IGA v10 and IGZ v7 (Swap Force, big-endian) are verified on its disc; IGA v11 is verified on Trap Team's; IGZ
+// disc; IGA v4 and IGZ v5 (Spyro's Adventure on the Wii, the 3DS games) are verified on its disc and on their dumps; IGA
+// v10 and IGZ v7 (Swap Force, big-endian) are verified on its disc; IGA v11 is verified on Trap Team's; IGZ
 // v8 (Trap Team) is verified on its disc; v9 (the later games) follows public format descriptions [?] (games/swapforce/docs/art.md).
 // Formats: games/giants/docs/shaders.md (IGA, IGZ sections), games/giants/docs/art.md (IGZ objects and images),
 // docs/runtime/host/game_art.md (the versions). Shared by the runtime, Arkeyan-Builder and Arkeyan Launcher.

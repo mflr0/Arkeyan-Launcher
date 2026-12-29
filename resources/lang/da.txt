@@ -1820,6 +1820,46 @@ Recognised: {}	Genkendt: {}
 {} on {} isn't playable yet	{} til {} kan ikke spilles endnu
 The launcher can't play this {} game	Launcheren kan ikke spille dette {}-spil
 
+This 3DS file is encrypted. Choose a decrypted copy.	Denne 3DS-fil er krypteret. Vælg en dekrypteret kopi.
+Choose the game's decrypted 3DS file (.3ds, .cci, .cia or .cxi).	Vælg spillets dekrypterede 3DS-fil (.3ds, .cci, .cia eller .cxi).
+Another region	En anden region
+Europe	Europa
+North America	Nordamerika
+Japan	Japan
+A button (right)	A-knap (højre)
+B button (bottom)	B-knap (nederst)
+X button (top)	X-knap (øverst)
+Y button (left)	Y-knap (venstre)
+L button	L-knap
+R button	R-knap
+Change screens	Skift skærm
+Touch the bottom screen	Tryk på den nederste skærm
+Select button	Select-knap
+Your own copy: decrypted 3DS file	Din egen kopi: dekrypteret 3DS-fil
+Your own copy: ISO or decrypted 3DS file	Din egen kopi: ISO eller dekrypteret 3DS-fil
+Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Dekrypteret 3DS-fil (.3ds, .cci, .cia, .cxi)
+Or drop your 3DS file on this window.	Eller slip din 3DS-fil på dette vindue.
+Or drop your .iso or your 3DS file on this window.	Eller slip din .iso eller din 3DS-fil på dette vindue.
+Auto shows more when the window is wide.	Auto viser mere, når vinduet er bredt.
+Original (with bars)	Original (med bjælker)
+Bottom screen	Nederste skærm
+Show it	Vis den
+In the game, Change screens switches it.	I spillet skifter Skift skærm den.
+In a corner	I et hjørne
+Large, the top screen in a corner	Stor, den øverste skærm i et hjørne
+Hidden	Skjult
+Position	Placering
+The corner of the small screen.	Den lille skærms hjørne.
+Bottom right	Nederst til højre
+Bottom left	Nederst til venstre
+Top right	Øverst til højre
+Top left	Øverst til venstre
+The small screen's height, in % of the window's.	Den lille skærms højde i % af vinduets.
+Or drop your .rvz or your 3DS file on this window.	Eller slip din .rvz eller din 3DS-fil på dette vindue.
+Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.	Eller slip din .iso, din .wua, dit Wii U-spils mappe eller din 3DS-fil på dette vindue.
+Your own copy: RVZ or decrypted 3DS file	Din egen kopi: RVZ eller dekrypteret 3DS-fil
+Your own copy: ISO, WUA, decrypted folder or 3DS file	Din egen kopi: ISO, WUA, dekrypteret mappe eller 3DS-fil
+
 # Before an install: the graphics card.
 The game can't run on this device	Spillet kan ikke køre på denne enhed
 It needs a graphics card with DirectX 12 or Vulkan.	Det kræver et grafikkort med DirectX 12 eller Vulkan.

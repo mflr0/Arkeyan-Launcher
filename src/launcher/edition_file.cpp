@@ -251,6 +251,11 @@ EditionFile MakeEditionFile(const std::string& path, const std::string& details,
         file.text = file.summary + names;
         return file;
     }
+    if (CtrGameOfFile(path) != nullptr) // the details hold its program's fingerprint
+    {
+        file.text = file.summary;
+        return file;
+    }
     const disccheck::Digest digest = disccheck::ComputeDigest(path, done, total, cancel);
     using Outcome = disccheck::Digest::Outcome;
     if (digest.outcome == Outcome::Cancelled)

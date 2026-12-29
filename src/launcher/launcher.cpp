@@ -11,6 +11,7 @@
 #include "shared/collection/datadir.h"
 #include "shared/art/alchemy_archive.h"
 #include "shared/collection/game_data.h"
+#include "shared/disc/ctr.h"
 #include "shared/disc/languages.h"
 #include "shared/disc/wii_disc.h"
 #include "shared/disc/wiiu_title.h"
@@ -246,8 +247,99 @@ const GameInfo* WiiUGameOfFolder(const std::string& path, bool* update)
     return nullptr;
 }
 
-std::string WiiUVersionText(const GameInfo& game, const GameSourceCheck& check)
+namespace
 {
+    // What Arkeyan-Builder takes, too: a file under another name is not one.
+    bool IsCtrFileName(const std::string& path)
+    {
+        std::string extension = datadir::Text(datadir::FromText(path).extension());
+        std::transform(extension.begin(), extension.end(), extension.begin(),
+            [](unsigned char c) { return char(std::tolower(c)); });
+        return extension == ".3ds" || extension == ".cci" || extension == ".cia" || extension == ".cxi";
+    }
+
+    // What the reader (shared/disc/ctr.cpp) says, for the player.
+    std::string CtrProblem(std::string_view error)
+    {
+        if (error.starts_with("encrypted"))
+            return Tr("This 3DS file is encrypted. Choose a decrypted copy.");
+        if (error.starts_with("not a 3DS file"))
+            return Tr("Choose the game's decrypted 3DS file (.3ds, .cci, .cia or .cxi).");
+        return Tr("This file is incomplete. Copy or download it again.");
+    }
+
+    const GameInfo* CtrGameOf(const disc::CtrTitle& title)
+    {
+        const std::string& code = title.ProductCode(); // "CTR-P-ASPP": the media, the game, the region
+        for (const GameInfo& game : g_games)
+            if (game.platform == GamePlatform::N3DS && code.size() == 10 && code.compare(6, 3, game.product) == 0)
+                return &game;
+        return nullptr;
+    }
+
+    GameSourceCheck CheckCtr(
+        const std::string& path, const GameInfo& game, const std::function<void(float, std::string_view)>& report)
+    {
+        using enum GameSourceStatus;
+        report(0.03f, Tr("Checking the file"));
+        SDL_PathInfo info;
+        if (!SDL_GetPathInfo(path.c_str(), &info))
+            return { NotFound, Tr("The file isn't there. Choose it again.") };
+        if (info.type != SDL_PATHTYPE_FILE || !IsCtrFileName(path))
+            return { NotXboxDisc, CtrProblem("not a 3DS file") };
+        disc::CtrTitle title;
+        std::string error;
+        if (!title.Open(path.c_str(), error))
+            return { error.starts_with("damaged") ? Damaged : NotXboxDisc, CtrProblem(error) };
+        const GameInfo* other = CtrGameOf(title);
+        if (other == nullptr || std::string_view(other->id) != game.id)
+            return { WrongGame,
+                Tf("This file is {}, not {}.",
+                    other != nullptr ? std::string(other->name)
+                                     : Tf("another game (title ID {:08X})", uint32_t(title.ProgramId())),
+                    game.name),
+                {}, other != nullptr ? other->id : "" };
+        std::vector<uint8_t> code;
+        if (!title.Code(code, error))
+            return { Damaged, CtrProblem(error) };
+        report(0.80f, Tr("Comparing with the supported releases"));
+        const std::string sha256 = Sha256Hex(code);
+        GameSourceCheck check{ Ok, {}, "ctr-" + sha256 };
+        // The console's own languages, which its file does not list: the game reads one it lacks as English.
+        check.languages.text = check.languages.voice = { "en", "fr", "de", "es", "it", "nl", "pt" };
+        check.version = disc::WiiURegion(title.ProductCode()); // the same last letters
+        check.untested = sha256 != game.ctrCodeSha256;
+        if (check.untested)
+            check.discDetails = fmt::format("Arkeyan Launcher {}: a 3DS edition it doesn't know\nGame: {} ({})\n"
+                                            "Product: {}{}\nTitle ID: {:016X}\n.code: {} bytes, SHA-256 {}\n",
+                LauncherVersion(), game.name, game.id, title.ProductCode(),
+                check.version.empty() ? "" : " (" + check.version + ")", title.ProgramId(), code.size(), sha256);
+        report(1.0f, Tr("Verified"));
+        return check;
+    }
+}
+
+const GameInfo* CtrGameOfFile(const std::string& path, std::string* problem)
+{
+    disc::CtrTitle title;
+    std::string error;
+    if (title.Open(path.c_str(), error))
+        return CtrGameOf(title);
+    if (problem != nullptr && !error.starts_with("not a 3DS file"))
+        *problem = CtrProblem(error);
+    return nullptr;
+}
+
+std::string VersionText(const GameInfo& game, const GameSourceCheck& check)
+{
+    if (game.platform == GamePlatform::N3DS)
+    {
+        const std::string region = Tr(check.version == "Europe"          ? N_("Europe")
+                                      : check.version == "North America" ? N_("North America")
+                                      : check.version == "Japan"         ? N_("Japan")
+                                                                         : N_("Another region"));
+        return check.untested ? Tf("{}, never tested", region) : region;
+    }
     const std::string base = game.wiiu.front().version;
     const std::string version = check.version.empty() || check.version == base
                                     ? Tf("Version {}", base)
@@ -343,6 +435,8 @@ GameSourceCheck CheckGameSource(
             progress(fraction, step);
     };
 
+    if (game.platform == GamePlatform::N3DS || IsCtrFileName(path))
+        return CheckCtr(path, game, report);
     const bool phone = game.platform == GamePlatform::Android, wiiu = game.platform == GamePlatform::WiiU;
     report(0.03f, phone || wiiu ? Tr("Checking the file") : Tr("Looking for the disc image"));
     SDL_PathInfo info;
@@ -565,7 +659,8 @@ std::vector<FoundDisc> FindDiscs(const std::string& folder)
         std::string extension = datadir::Text(entry.path().extension());
         std::transform(extension.begin(), extension.end(), extension.begin(),
             [](unsigned char c) { return char(std::tolower(c)); });
-        if ((extension == ".iso" || extension == ".rvz" || androidpackage::IsPackageName(extension)) &&
+        if ((extension == ".iso" || extension == ".rvz" || IsCtrFileName(datadir::Text(entry.path())) ||
+                androidpackage::IsPackageName(extension)) &&
             !entry.is_symlink(error) && entry.is_regular_file(error))
             images.push_back(entry.path());
     }
@@ -679,7 +774,8 @@ const char* LauncherUsage()
            "Racing),\n"
            "               imaginators (Imaginators), imaginators_wiiu (its Wii U edition), battlegrounds "
            "(Battlegrounds)\n"
-           "               or lostislands (Lost Islands)\n"
+           "               or lostislands (Lost Islands); ssa_3ds, giants_3ds, swapforce_3ds, trapteam_3ds and\n"
+           "               racing_3ds are 3DS editions\n"
            "  --play       start the game as soon as its disc is checked (what a desktop shortcut runs)\n"
            "  --toybox <id> the Toy Box window of that game while it runs (the launcher opens it)\n"
            "  --prepare --disc-<id>=<disc>  build those games from their discs with no window, then exit "

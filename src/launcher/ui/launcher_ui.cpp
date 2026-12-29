@@ -14,6 +14,7 @@
 #include "shared/collection/save_backup.h"
 #include "launcher/ui/text_fit.h"
 #include "launcher/install_checklist.h"
+#include "shared/art/ctr_disc.h"
 #include "shared/art/game_art.h"
 #include "shared/art/game_text.h"
 #include "launcher/problem_report.h"
@@ -176,6 +177,9 @@ namespace launcher_ui
         return texture;
     }
 
+    // The checked game's version is said on its page: a Wii U game's, and any nobody tried.
+    bool ShowsVersion(const GameSlot& slot) { return slot.game.platform == GamePlatform::WiiU || slot.check.untested; }
+
     ImTextureRef Ref(SDL_Texture* texture) { return ImTextureRef(ImTextureID(intptr_t(texture))); }
 
     // Every dialog takes any game's file: what it holds says which game's page gets it (GiveSource).
@@ -211,9 +215,10 @@ namespace launcher_ui
         SDL_SetPointerProperty(
             properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, const_cast<SDL_DialogFileFilter*>(filters));
         SDL_SetNumberProperty(properties, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, 1);
-        std::string title = prompt != nullptr                        ? prompt
-                            : game.platform == GamePlatform::Android ? Tf("Choose your {} file", game.name)
-                                                                     : Tf("Choose your {} disc image", game.name);
+        std::string title = prompt != nullptr ? prompt
+                            : (game.platform == GamePlatform::Android || game.platform == GamePlatform::N3DS)
+                                ? Tf("Choose your {} file", game.name)
+                                : Tf("Choose your {} disc image", game.name);
         SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, title.c_str());
         SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
         if (!previous.empty())
@@ -398,6 +403,20 @@ namespace launcher_ui
                 if (game.platform == GamePlatform::WiiU)
                     gamemusic::Extract(game.id, image, builder, kitVersion);
             }
+            if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::N3DS)
+            {
+                // Its icon, logo and background, read from the dump's own files; the icon is the card's.
+                report(0.98f, Tr("Reading the game's pictures"));
+                art.Init(game.id);
+                disc::CtrTitle title;
+                if (std::string error; title.Open(image.c_str(), error))
+                {
+                    art.ExtractFrom(art::ReadFrom(title));
+                    std::ifstream icon(
+                        datadir::FromText(art::CachedPath(game.id, art::Role::TitleIcon)), std::ios::binary);
+                    metadata.iconPng.assign(std::istreambuf_iterator<char>(icon), std::istreambuf_iterator<char>());
+                }
+            }
             if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Android)
             {
                 report(0.98f, Tr("Reading the game's pictures"));
@@ -423,6 +442,13 @@ namespace launcher_ui
             return;
         stopScenes = false;
         scenes = std::thread([this, image, game] {
+            if (IsCtrGame(game))
+            {
+                disc::CtrTitle title;
+                if (std::string error; title.Open(image.c_str(), error))
+                    art::ExtractScenes(game, art::ReadFrom(title), &stopScenes);
+                return;
+            }
             DiscFileSystem disc;
             if (disc.Open(image.c_str()))
                 art::ExtractScenes(game, art::ReadFrom(disc), &stopScenes);
@@ -1884,7 +1910,8 @@ namespace launcher_ui
 
     void App::Browse()
     {
-        if (AnyEditionTaken() || m_s->game.platform == GamePlatform::WiiU)
+        // One dialog takes files or folders, never both: asked first only when a folder can be the answer.
+        if ((AnyEditionTaken() && EditionOn(GamePlatform::WiiU)) || m_s->game.platform == GamePlatform::WiiU)
             m_sourceAsk = SourceAsk::Game;
         else
             BrowseFor(m_s->game, false);
@@ -1896,6 +1923,12 @@ namespace launcher_ui
         return editions.size() > 1 && std::ranges::all_of(editions, [&](const GameInfo* each) {
             return SettingGet(m_config, each->id, "iso").empty();
         });
+    }
+
+    bool App::EditionOn(GamePlatform platform) const
+    {
+        return std::ranges::any_of(
+            Editions(m_s->game, m_config), [&](const GameInfo* each) { return each->platform == platform; });
     }
 
     void App::BrowseFor(const GameInfo& edition, bool folder)
@@ -1942,6 +1975,8 @@ namespace launcher_ui
                     offer(each, Tr("Wii U archive (.wua)"), ui::Icon::Disc, false);
                     offer(each, Tr("Wii U decrypted folder"), ui::Icon::Folder, true);
                 }
+                else if (each->platform == GamePlatform::N3DS)
+                    offer(each, Tr("Decrypted 3DS file (.3ds, .cci, .cia, .cxi)"), ui::Icon::Disc, false);
                 else
                     offer(each, Tr("Xbox 360 disc image (.iso)"), ui::Icon::Disc, false);
             ImGui::Dummy(ImVec2(0, ui::space::S));
@@ -1995,13 +2030,33 @@ namespace launcher_ui
         // The Xbox 360 edition reads no .wua and no folder but its copied data: what is wrong with another one is the Wii U
         // edition's to say.
         if (std::error_code error;
-            AnyEditionTaken() &&
+            AnyEditionTaken() && EditionOn(GamePlatform::WiiU) &&
             (disc::WuaArchive::IsWua(datadir::FromText(path)) ||
                 (std::filesystem::is_directory(datadir::FromText(path), error) &&
                     !std::filesystem::exists(datadir::FromText(path) / gamedata::ManifestName, error))))
         {
-            SelectGame(*Editions(m_s->game, m_config).back());
+            const std::vector<const GameInfo*> editions = Editions(m_s->game, m_config);
+            SelectGame(**std::ranges::find(editions, GamePlatform::WiiU, &GameInfo::platform));
             if (Installing()) // from the file it has
+            {
+                Toast(Tr("Wait for the installation to finish"));
+                return;
+            }
+        }
+        // A 3DS game's file goes to its game's 3DS edition, and any other file from a 3DS edition to its game's first one.
+        const GameInfo* edition = CtrGameOfFile(path);
+        if (edition != nullptr)
+            edition = FindEnabledGame(edition->id, m_config);
+        else if (const std::optional<ConsoleFile> file = ReadConsoleFile(path);
+            m_s->game.platform == GamePlatform::N3DS && !(file && file->platform == GamePlatform::N3DS))
+            edition = FindGame(FirstEdition(m_s->game));
+        if (edition != nullptr && edition != &m_s->game)
+        {
+            if (FirstEdition(*edition) != FirstEdition(m_s->game))
+                Toast(Tf("Recognised: {}", GameName(FirstEdition(*edition).data(), GameNameForm::Short)),
+                    ui::ToastKind::Success);
+            SelectGame(*edition);
+            if (Installing())
             {
                 Toast(Tr("Wait for the installation to finish"));
                 return;
@@ -3554,7 +3609,7 @@ namespace launcher_ui
     std::string App::AskEditionLabel() const
     {
         return (!m_s->editionJob.Running() ? std::string(Tr("Ask for this version"))
-                   : m_s->game.platform == GamePlatform::WiiU
+                   : m_s->game.platform == GamePlatform::WiiU || m_s->game.platform == GamePlatform::N3DS
                        ? std::string(Tr("Reading the file"))
                        : Tf("Reading your disc… {}", ui::FormatPercent(m_s->editionJob.Fraction()))) +
                "##ask";
@@ -3621,11 +3676,18 @@ namespace launcher_ui
                 : m_s->game.platform == GamePlatform::Android ? Tr("Choose your .xapk.")
                                                               : Tr("Choose your .iso."),
 #else
-                m_s->game.platform == GamePlatform::Wii ? Tr("Or drop your .rvz on this window.")
+                m_s->game.platform == GamePlatform::Wii
+                    ? (AnyEditionTaken() ? Tr("Or drop your .rvz or your 3DS file on this window.")
+                                         : Tr("Or drop your .rvz on this window."))
                 : m_s->game.platform == GamePlatform::WiiU
                     ? Tr("Or drop your .wua or the game's folder on this window.")
                 : m_s->game.platform == GamePlatform::Android ? Tr("Or drop your .xapk on this window.")
-                : AnyEditionTaken() ? Tr("Or drop your .iso, your .wua or your Wii U game's folder on this window.")
+                : m_s->game.platform == GamePlatform::N3DS    ? Tr("Or drop your 3DS file on this window.")
+                : AnyEditionTaken() && EditionOn(GamePlatform::WiiU) && EditionOn(GamePlatform::N3DS)
+                    ? Tr("Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.")
+                : AnyEditionTaken() && EditionOn(GamePlatform::WiiU)
+                    ? Tr("Or drop your .iso, your .wua or your Wii U game's folder on this window.")
+                : AnyEditionTaken() ? Tr("Or drop your .iso or your 3DS file on this window.")
                                     : Tr("Or drop your .iso on this window."),
 #endif
                 ui::color::InkSoft, leftW);
@@ -3686,11 +3748,11 @@ namespace launcher_ui
                     m_s->installView = false;
             }
         }
-        else if (play.ready && !play.running && !play.detailed && m_s->game.platform == GamePlatform::WiiU)
+        else if (play.ready && !play.running && !play.detailed && ShowsVersion(*m_s))
         {
             // The update is the player's choice: said here, added or removed in the game's settings.
             const float rowY = ImGui::GetCursorScreenPos().y;
-            std::string version = WiiUVersionText(m_s->game, m_s->check);
+            std::string version = VersionText(m_s->game, m_s->check);
             const bool japanese = JapaneseOnly(m_s->game) && !LanguagesAdded();
             if (japanese)
                 version += std::string(" · ") + Tr("In Japanese only");
@@ -3742,7 +3804,7 @@ namespace launcher_ui
         if (play.ready && !play.detailed && !play.installing && !play.running && (play.install || DiscDamaged(*m_s)))
         {
             // Under a Wii U game's version and its update's button (DrawPlayHint).
-            const float under = m_s->game.platform == GamePlatform::WiiU ? ui::height::Small : 0;
+            const float under = ShowsVersion(*m_s) ? ui::height::Small : 0;
             ImGui::SetCursorScreenPos(ImVec2(left, pillY + PickerH + ui::space::M + under));
             if (DiscDamaged(*m_s))
                 ui::Text(ui::TextStyle::Caption,

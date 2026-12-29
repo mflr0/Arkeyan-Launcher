@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "game": "ssa_3ds",
+  "engine": "alchemy",
+  "about": "Where Spyro's Adventure 3DS keeps its pictures in the 3DS game's files (docs/runtime/host/game_art.md). Names only: the pictures are read from the player's own dump.",
+  "title_icon": "exefs/icon",
+  "logo": { "archive": "level/Title.bld", "entry": "level.bld", "picture": "logo/textures/skylanders_logo_fc.png", "compose": "without_backdrop" },
+  "background": { "archive": "permanent/bootstrap.bld", "entry": "level.bld", "picture": "sprites/loadscreen-generic-top.png", "crop": [0, 16, 400, 240] },
+  "portraits": { "archive": "level/_3ds_HUB.bld", "entry": "level.bld", "folder": "characterviewer/sprites/skylander_", "ending": "_have.png", "by_type": true }
+}

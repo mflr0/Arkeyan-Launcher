@@ -4,6 +4,10 @@
 .DS_Store
 # Anything read from a game disc stays on the player's machine.
 *.iso
+*.3ds
+*.cci
+*.cia
+*.cxi
 *.xex
 launcher-cache/
 /build-win64/

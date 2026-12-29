@@ -137,11 +137,13 @@ inline bool IsPhoneGame(std::string_view gameId)
 {
     return gameId == "battlegrounds" || gameId == "lostislands" || gameId == "cloudpatrol";
 }
+inline bool IsCtrGame(std::string_view gameId) { return gameId.ends_with("_3ds"); }
 inline int InstallMinutesFor(std::string_view gameId)
 {
-    return gameId == "giants" ? GiantsInstallMinutes : IsPhoneGame(gameId) ? 4 : InstallMinutes;
+    return gameId == "giants" ? GiantsInstallMinutes : IsPhoneGame(gameId) ? 4 : IsCtrGame(gameId) ? 5 : InstallMinutes;
 }
-inline int InstallGigabytesFor(std::string_view gameId) { return IsPhoneGame(gameId) ? 2 : 6; }
+// A 3DS game's build takes 0.3 GB, beside the compiler.
+inline int InstallGigabytesFor(std::string_view gameId) { return IsPhoneGame(gameId) ? 2 : IsCtrGame(gameId) ? 1 : 6; }
 
 // What Arkeyan-Builder has said so far.
 struct InstallProgress

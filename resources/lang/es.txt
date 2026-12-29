@@ -1820,6 +1820,46 @@ Recognised: {}	Reconocido: {}
 {} on {} isn't playable yet	{} de {} aún no se puede jugar
 The launcher can't play this {} game	El launcher no puede abrir este juego de {}
 
+This 3DS file is encrypted. Choose a decrypted copy.	Este archivo de 3DS está cifrado. Elige una copia descifrada.
+Choose the game's decrypted 3DS file (.3ds, .cci, .cia or .cxi).	Elige el archivo de 3DS descifrado del juego (.3ds, .cci, .cia o .cxi).
+Another region	Otra región
+Europe	Europa
+North America	Norteamérica
+Japan	Japón
+A button (right)	Botón A (derecha)
+B button (bottom)	Botón B (abajo)
+X button (top)	Botón X (arriba)
+Y button (left)	Botón Y (izquierda)
+L button	Botón L
+R button	Botón R
+Change screens	Cambiar de pantalla
+Touch the bottom screen	Tocar la pantalla inferior
+Select button	Botón Select
+Your own copy: decrypted 3DS file	Tu propia copia: archivo de 3DS descifrado
+Your own copy: ISO or decrypted 3DS file	Tu propia copia: ISO o archivo de 3DS descifrado
+Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Archivo de 3DS descifrado (.3ds, .cci, .cia, .cxi)
+Or drop your 3DS file on this window.	O suelta tu archivo de 3DS en esta ventana.
+Or drop your .iso or your 3DS file on this window.	O suelta tu .iso o tu archivo de 3DS en esta ventana.
+Auto shows more when the window is wide.	Auto muestra más si la ventana es ancha.
+Original (with bars)	Original (con barras)
+Bottom screen	Pantalla inferior
+Show it	Mostrarla
+In the game, Change screens switches it.	En el juego, Cambiar de pantalla lo cambia.
+In a corner	En una esquina
+Large, the top screen in a corner	Grande, la superior en una esquina
+Hidden	Oculta
+Position	Posición
+The corner of the small screen.	La esquina de la pantalla pequeña.
+Bottom right	Abajo a la derecha
+Bottom left	Abajo a la izquierda
+Top right	Arriba a la derecha
+Top left	Arriba a la izquierda
+The small screen's height, in % of the window's.	La altura de la pantalla pequeña, en % de la ventana.
+Or drop your .rvz or your 3DS file on this window.	O suelta tu .rvz o tu archivo de 3DS en esta ventana.
+Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.	O suelta tu .iso, tu .wua, la carpeta de tu juego de Wii U o tu archivo de 3DS en esta ventana.
+Your own copy: RVZ or decrypted 3DS file	Tu propia copia: RVZ o archivo de 3DS descifrado
+Your own copy: ISO, WUA, decrypted folder or 3DS file	Tu propia copia: ISO, WUA, carpeta descifrada o archivo de 3DS
+
 # Before an install: the graphics card.
 The game can't run on this device	El juego no puede funcionar en este dispositivo
 It needs a graphics card with DirectX 12 or Vulkan.	Necesita una tarjeta gráfica con DirectX 12 o Vulkan.

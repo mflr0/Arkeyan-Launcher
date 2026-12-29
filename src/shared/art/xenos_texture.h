@@ -52,6 +52,12 @@ namespace art
     // One BC1/BC2/BC3 block (little-endian words, after the byte swap) to 4x4 RGBA texels, row by row.
     void DecodeBlock(const uint8_t* block, TextureFormat format, uint32_t texels[16]);
 
+    // A 3DS GPU texture, its format the GPU's number (0 RGBA8, 1 RGB8, 2 RGBA5551, 3 RGB565, 4 RGBA4, 5 LA8, 6 HILO8, 7 L8,
+    // 8 A8, 9 LA4, 10 L4, 11 A4, 12 ETC1, 13 ETC1A4): 8x8 tiles, the texels of a tile in Morton order, each ETC block a
+    // little-endian word. Rows as stored. False, and `out` empty, if the data is too short or the size not whole tiles.
+    bool DecodeCtrTexture(
+        const uint8_t* data, size_t size, uint32_t format, uint32_t width, uint32_t height, Image& out);
+
     // Alchemy (Giants) stores its UI and portrait pictures upside down: rows reversed.
     void FlipVertically(Image& image);
 }

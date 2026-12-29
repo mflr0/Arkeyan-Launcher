@@ -887,7 +887,7 @@ the player again. Addresses, sizes and hashes only: no path, no name, no byte of
 
 The forge's `tools/editions/from_report.py <file> --ours <our disc's file>` compares it with a supported disc's, which
 `ArkeyanLauncher --edition-file <disc>` prints: the same functions at the same places need one release entry; otherwise it
-finds each hooked address on the player's disc. A Wii or phone game has the summary alone. A Wii U game's hooks go by name: its
+finds each hooked address on the player's disc. A Wii, phone or 3DS game has the summary alone. A Wii U game's hooks go by name: its
 file has, for the game's executable and the update's, the size, the SHA-256 and the CRC-32 of every name a hook could take (about 2 MB
 each), and `from_report.py <file>` says which hooks each lacks. Tests: the WrongVersion case
 of `tests/launcher_test.cpp` compares the whole details, `tests/edition_file_test.cpp` maps invented code. A Wii disc
@@ -1666,8 +1666,10 @@ logo and background come from the player's file. See [install.md](install.md#bat
 
 Every console game's page has **Edition**, with the consoles still to come greyed out ("PS3 · Coming later"):
 `PlannedConsoles` in `launcher_games.cpp`, the consoles with an open issue. A console leaves that list when a kit builds
-its version (a new line in the games' table, with `editionOf`).
-A version is shown with its console in front, `360-0.2.8`, `WiiU-0.1.0`, `Wii-0.1.0`, `Android-0.1.0` (`VersionLabel`): the
+its version (a new line in the games' table, with `editionOf`). When no edition of the game was given yet, a
+choice is asked first only if one of them takes a folder (Wii U); otherwise one dialog takes every kind of file and the
+file says which edition it is (`GiveSource`).
+A version is shown with its console in front, `360-0.2.8`, `WiiU-0.1.0`, `Wii-0.1.0`, `Android-0.1.0`, `3DS-0.1.0` (`VersionLabel`): the
 sidebar, an update's offer, Discord, two friends' versions that differ. What is stored, sent or compared stays `0.2.8`.
 On Discord a Wii U edition is its game: the same name and logo, the version alone (`GameLogoUrl`, `UpdatePresence`).
 
@@ -1701,6 +1703,15 @@ them. A game with no update to add (`HasUpdate`, Spyro's Adventure) has none of 
 (`JapaneseOnly`) with **Add languages (optional)** beside it, until a Wii disc has added some. That button opens Sound and language, whose
 last section, **More languages (optional)**, asks for the disc, shows the work and removes the languages (`DrawAddedLanguages`). The settings have every tab but Online. See
 [install.md](install.md#spyros-adventure-wii-u).
+
+## The 3DS editions
+
+Spyro's Adventure, Giants, Swap Force, Trap Team and SuperChargers Racing have one, as above. What it needs is a **file**.
+Its Play page is the first edition's; a file of another region or version shows "North America, never tested" and **Ask for this
+version** under the pickers. The settings have four tabs (`GameTabCount`): Picture, Controls, Sound and language, Manage. There is no cheat, achievement, online
+play or HD texture, and no frame rate row: the games run at 60. **Bottom screen**, in Picture, places the console's second screen: in a corner,
+large with the top screen in the corner, or hidden; then its corner and its size ([settings.md](settings.md#the-3ds-editions)).
+The keys are the console's buttons, at the same places on a pad. See [install.md](install.md#3ds-games).
 
 ## SuperChargers Racing
 

@@ -380,6 +380,21 @@ file passed as `ARKEYAN_SETTINGS`. There is no FSR 3, frame generation or Online
 is in Japanese, and its `language=` its F3 menu's, until `languages_disc=`, the player's Wii disc of it, has added others: then
 `language=` and `voice_language=` choose among them, `ja` included. See [install.md](install.md#spyros-adventure-wii-u).
 
+## The 3DS editions
+
+`[<game>] edition=` may name `ssa_3ds`, `giants_3ds`, `swapforce_3ds`, `trapteam_3ds` or `racing_3ds`. `[<id>] iso=` is the
+player's decrypted 3DS file, which the game reads there at each start. `[<id>] language=` is the console's (`en`, `fr`, `de`, `es`, `it`, `nl`,
+`pt`). The game also reads the video, audio and `[<id>.input]` keys above that its settings page shows; there is no `fps_limit`, `upscaler` or
+`hd_textures`. Its own keys are in `[<id>.video]`:
+
+| Key | Values | Meaning |
+|---|---|---|
+| `screens` | `inset` (default), `swapped`, `top` | The bottom screen in a corner; the bottom screen large and the top one in the corner; the top screen alone. The game writes it too (**Change screens**) |
+| `inset_corner` | `bottom_right` (default), `bottom_left`, `top_right`, `top_left` | The corner |
+| `inset_size` | `10` to `50` (default `25`) | The small screen's height, in % of the window's |
+
+See [install.md](install.md#3ds-games).
+
 ## SuperChargers Racing (Wii)
 
 `[racing] iso=` remembers the original `.rvz` image. Racing's app starts without arguments and reads that section from

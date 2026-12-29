@@ -606,9 +606,8 @@ namespace launcher_ui
                 };
                 if (!has(ui::PadButton::South, Tr("Select")) || !has(ui::PadButton::East))
                     fail("the legend must include Select and the current back action");
-                const bool tabs = m_page == Page::Settings ||
-                                  (m_page == Page::GameSettings && (m_s->game.platform == GamePlatform::Xbox360 ||
-                                                                       m_s->game.platform == GamePlatform::WiiU));
+                const bool tabs =
+                    m_page == Page::Settings || (m_page == Page::GameSettings && GameTabCount(m_s->game) > 0);
                 const bool modal = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
                 const bool pairedTabs = std::any_of(hints.begin(), hints.end(), [](const ui::Context::TestHint& hint) {
                     return hint.button == int(ui::PadButton::LeftTrigger) && hint.label == Tr("Tabs") && hint.withNext;
@@ -724,15 +723,11 @@ namespace launcher_ui
             w.phase = 2;
             return;
         case 5: // LT / RT tab shortcuts, then B
-            if ((m_page == Page::Settings ||
-                    (m_page == Page::GameSettings &&
-                        (m_s->game.platform == GamePlatform::Xbox360 || m_s->game.platform == GamePlatform::WiiU))) &&
+            if ((m_page == Page::Settings || (m_page == Page::GameSettings && GameTabCount(m_s->game) > 0)) &&
                 !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel))
             {
                 w.indexAt = m_page == Page::Settings ? int(m_tab) : int(m_gameTab);
-                const int count = m_page == Page::Settings                   ? int(SettingsTab::Help) + 1
-                                  : m_s->game.platform == GamePlatform::WiiU ? int(GameTab::Extras) + 1
-                                                                             : int(GameTab::Online) + 1;
+                const int count = m_page == Page::Settings ? int(SettingsTab::Help) + 1 : GameTabCount(m_s->game);
                 w.stepDir = w.indexAt == count - 1 ? -1 : 1;
                 press(w.stepDir > 0 ? ImGuiKey_GamepadR2 : ImGuiKey_GamepadL2);
                 w.phase = 11;

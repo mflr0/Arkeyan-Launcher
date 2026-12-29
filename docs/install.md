@@ -16,7 +16,7 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
    game disc in that folder".
    Nothing installs by itself: each game waits for its **INSTALL**.
 2. No game built for that disc, and no runtime set up by hand (below): **INSTALL** replaces PLAY, with one line
-   saying the game is built from the disc, about 10 minutes and 6 GB, and internet is needed once for the compiler
+   saying the game is built from the disc, about 10 minutes and 6 GB (a 3DS game: 5 minutes and 1 GB), and internet is needed once for the compiler
    (`InstallMinutes`, `InstallGigabytes` in `game_install.h`).
 3. With no kit (below), a kit from an older release than the launcher's, or a kit that does not build this disc's game
    (`games=` in its `kit.txt`; a kit without it builds Spyro's Adventure only), INSTALL first downloads the kit of the
@@ -91,9 +91,9 @@ A build never runs beside a game: it waits for the game's end the same way, and 
 ## Games
 
 The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers
-Racing, Imaginators, Battlegrounds and Lost Islands, in that order. Spyro's Adventure and SuperChargers have two editions, picked on their page or by
+Racing, Imaginators, Battlegrounds and Lost Islands, in that order. Most have several editions (Xbox 360, Wii, Wii U, 3DS), picked on their page or by
 what the player gives. The six Xbox 360 games use `.iso` images; the Wii U editions
-a `.wua` archive or their decrypted folder; Racing a Wii `.rvz` image; the phone games their Android package.
+a `.wua` archive or their decrypted folder; the 3DS editions a decrypted 3DS file; Racing a Wii `.rvz` image; the phone games their Android package.
 
 ### Other consoles
 
@@ -104,11 +104,11 @@ title from the file's own header, never from its name, and refuses what no kit b
 |---|---|---|
 | PS3 | a disc image, a folder (`PS3_GAME`), a `.pkg` | `PARAM.SFO`; a `.pkg` encrypts it: the console alone is named |
 | PS4 | a `.pkg`, a folder | `param.sfo` |
-| 3DS | `.3ds`, `.cci`, `.cxi`, `.cia` | the icon's titles; an encrypted file names no game |
+| 3DS | `.3ds`, `.cci`, `.cxi`, `.cia` | the icon's titles; an encrypted file names no game. The five games are played ([3DS games](#3ds-games)) |
 | Wii | `.iso`, `.wbfs`, `.rvz` | the disc's header. Racing is played, from an `.rvz` only; Spyro's Adventure's `.rvz` adds its languages to the Wii U edition |
 | Wii U | a `.wua`, a decrypted folder; a `.wud` or `.wux` is encrypted and refused | `meta/meta.xml` |
 
-The Wii and Wii U ones were tried on real files. The PS3, PS4 and 3DS ones only on files made for the tests:
+The Wii, Wii U and 3DS ones were tried on real files. The PS3 and PS4 ones only on files made for the tests:
 `ArkeyanLauncherTest --which-console <file>` says what a real one is recognised as.
 
 ### Spyro's Adventure (Wii U)
@@ -661,3 +661,30 @@ ninja -C build-win64 ArkeyanLauncher
 
 `build-win64/ArkeyanLauncher.exe` is a single file (fonts built in; only system DLLs and the UCRT, which Windows 10 and
 11 include). Releases are built with clang-cl (`tools/ci/windows.Dockerfile`).
+
+## 3DS games
+
+Spyro's Adventure, Giants, Swap Force, Trap Team and SuperChargers Racing each have a 3DS **edition**, picked in
+**Edition** on that game's page ([launcher_ui.md](launcher_ui.md#the-3ds-editions)). Not on Android. Each edition keeps its
+own build, settings, saves and data folder (`SSA3DS`, `Giants3DS`, `SwapForce3DS`, `TrapTeam3DS`, `Racing3DS`).
+
+| Game id and settings section | European product | Built executable |
+|---|---|---|
+| `ssa_3ds` | CTR-P-ASPP | Skylanders Spyro's Adventure (3DS) |
+| `giants_3ds` | CTR-P-AG6P | Skylanders Giants (3DS) |
+| `swapforce_3ds` | CTR-P-BSFP | Skylanders Swap Force (3DS) |
+| `trapteam_3ds` | CTR-P-BS9P | Skylanders Trap Team (3DS) |
+| `racing_3ds` | CTR-P-BL5P | Skylanders SuperChargers Racing (3DS) |
+
+- The player gives a decrypted `.3ds`, `.cci`, `.cia` or `.cxi`, on any game's page: the file says which game it is
+  (`CtrGameOfFile`) and the launcher switches to that 3DS edition. The launcher never copies it: `[<id>] iso=` is its
+  path, for the builder (`--iso`) and for the game.
+- `CheckGameSource` reads it with `shared/disc/ctr.h`: the product code's three middle characters name the game, its last
+  one the region. The install identity is `ctr-<SHA-256 of the program>` (`.code`, decompressed).
+- An encrypted file is refused, and the message says so. So are a damaged one and another game's.
+- A program that is not the European one (`GameInfo::ctrCodeSha256`) is `untested`: it can be installed, the page says
+  "never tested", and **Ask for this version** gives its product code, its title ID and its program's size and SHA-256. The
+  kit's builder has the last word: when it refuses the edition, the install page says so.
+- The file does not say which languages it holds: the launcher lists the console's European ones. Spyro's Adventure,
+  Trap Team and SuperChargers Racing ask for theirs, among ten, at their first start.
+- Tests: `CtrChecks` (`tests/ctr_checks.h`, invented files), alone with `ArkeyanLauncherTest --ctr <scratch folder>`.

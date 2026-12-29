@@ -1821,6 +1821,46 @@ Recognised: {}	Tunnistettu: {}
 {} on {} isn't playable yet	{} ({}) ei ole vielä pelattavissa
 The launcher can't play this {} game	Launcher ei voi pelata tätä {}-peliä
 
+This 3DS file is encrypted. Choose a decrypted copy.	Tämä 3DS-tiedosto on salattu. Valitse purettu kopio.
+Choose the game's decrypted 3DS file (.3ds, .cci, .cia or .cxi).	Valitse pelin purettu 3DS-tiedosto (.3ds, .cci, .cia tai .cxi).
+Another region	Muu alue
+Europe	Eurooppa
+North America	Pohjois-Amerikka
+Japan	Japani
+A button (right)	A-painike (oikea)
+B button (bottom)	B-painike (alin)
+X button (top)	X-painike (ylin)
+Y button (left)	Y-painike (vasen)
+L button	L-painike
+R button	R-painike
+Change screens	Vaihda näyttöä
+Touch the bottom screen	Kosketa alanäyttöä
+Select button	Select-painike
+Your own copy: decrypted 3DS file	Oma kopiosi: purettu 3DS-tiedosto
+Your own copy: ISO or decrypted 3DS file	Oma kopiosi: ISO tai purettu 3DS-tiedosto
+Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Purettu 3DS-tiedosto (.3ds, .cci, .cia, .cxi)
+Or drop your 3DS file on this window.	Tai pudota 3DS-tiedostosi tähän ikkunaan.
+Or drop your .iso or your 3DS file on this window.	Tai pudota .iso- tai 3DS-tiedostosi tähän ikkunaan.
+Auto shows more when the window is wide.	Automaattinen näyttää enemmän, kun ikkuna on leveä.
+Original (with bars)	Alkuperäinen (palkeilla)
+Bottom screen	Alanäyttö
+Show it	Näytä
+In the game, Change screens switches it.	Pelissä sen vaihtaa Vaihda näyttöä.
+In a corner	Kulmassa
+Large, the top screen in a corner	Suurena, ylänäyttö kulmassa
+Hidden	Piilotettu
+Position	Sijainti
+The corner of the small screen.	Pienen näytön kulma.
+Bottom right	Alhaalla oikealla
+Bottom left	Alhaalla vasemmalla
+Top right	Ylhäällä oikealla
+Top left	Ylhäällä vasemmalla
+The small screen's height, in % of the window's.	Pienen näytön korkeus prosentteina ikkunasta.
+Or drop your .rvz or your 3DS file on this window.	Tai pudota .rvz- tai 3DS-tiedostosi tähän ikkunaan.
+Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.	Tai pudota .iso-, .wua- tai 3DS-tiedostosi tai Wii U -pelisi kansio tähän ikkunaan.
+Your own copy: RVZ or decrypted 3DS file	Oma kopiosi: RVZ tai purettu 3DS-tiedosto
+Your own copy: ISO, WUA, decrypted folder or 3DS file	Oma kopiosi: ISO, WUA, purettu kansio tai 3DS-tiedosto
+
 # Before an install: the graphics card.
 The game can't run on this device	Peli ei toimi tällä laitteella
 It needs a graphics card with DirectX 12 or Vulkan.	Se tarvitsee näytönohjaimen, joka tukee DirectX 12:ta tai Vulkania.

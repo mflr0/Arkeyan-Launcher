@@ -66,14 +66,16 @@ struct GameInfo
     const char* runtime; // current executable filename
     const char* legacyRuntime = nullptr; // accepted for existing installs
     GamePlatform platform = GamePlatform::Xbox360;
-    const char* discId = nullptr; // Wii release supported by the kit; a Wii U game's title ID (16 hex digits)
+    const char* discId =
+        nullptr; // Wii release supported by the kit; a Wii U game's title ID (16 hex digits); a 3DS game's product code
     const AndroidRelease* android = nullptr; // Android only
     std::span<const WiiURelease> wiiu = {}; // Wii U only: the base game's, then its updates'
     // Another console's edition of that game: the player sees one game and picks the edition (ShownEdition). Each edition
     // keeps its own disc, build, settings and saves.
     const char* editionOf = nullptr;
-    // Wii U: the three characters its product code has in every region ("BS5"). Another region's title ID is another one.
+    // Wii U, 3DS: the three characters its product code has in every region ("BS5"). Another region's title ID is another one.
     const char* product = nullptr;
+    const char* ctrCodeSha256 = nullptr; // 3DS only: its program's (.code, decompressed), lowercase hex
 };
 
 // Runtime registry (launcher_games.cpp).
@@ -104,8 +106,8 @@ art::DiscLanguages WithAddedLanguages(const GameInfo& game, art::DiscLanguages o
 // Its achievements have the Xbox 360 edition's numbers, so its points and pictures too (Spyro's Adventure's are its titles).
 bool SharesAchievements(const GameInfo& game);
 
-// The text for what the player gives for that game, translated: `disc` for a console game, `file` for a phone or a Wii U
-// game (its .wua, or its folder). They are marked N_ by the caller.
+// The text for what the player gives for that game, translated: `disc` for a console game, `file` for a phone, a Wii U
+// (its .wua, or its folder) or a 3DS game. They are marked N_ by the caller.
 const char* SourceText(const GameInfo& game, const char* disc, const char* file);
 
 enum class GameSourceStatus
@@ -127,7 +129,7 @@ struct GameSourceCheck
     std::string message; // why the source can't be used, for the player
     std::string
         xexSha256; // install identity (Ok only): default.xex SHA-256 on Xbox, "rvz-<disc id>" on Wii, "apk-<SHA-256>" on Android,
-    // "wiiu-<SHA-256 of the executable>" on Wii U: another one with and without the update
+    // "wiiu-<SHA-256 of the executable>" on Wii U: another one with and without the update; "ctr-<SHA-256 of the program>" on 3DS
     std::string
         otherGame; // WrongGame, when the disc is another supported game: its id ("This disc is Spyro's Adventure")
     art::DiscLanguages languages; // the text and voice languages the disc holds (empty lists: not known)
@@ -135,7 +137,7 @@ struct GameSourceCheck
     // region and languages, default.xex's size and SHA-256, the image's size, the launcher's version; nothing else).
     std::string discDetails;
     std::string version; // Wii U (Ok only): WiiURelease::version
-    // Wii U (Ok only): a version or a region no kit was made with. Its hooks go by name, so it is tried; the builder refuses
+    // Wii U and 3DS (Ok only): a version or a region no kit was made with. Its hooks go by name, so it is tried; the builder refuses
     // the one that lacks some.
     bool untested = false;
     std::string updateBeside; // Wii U, without an update: the folder of one found beside the game's, only ever proposed
@@ -156,10 +158,14 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
 // none we know.
 const GameInfo* WiiUGameOfFolder(const std::string& path, bool* update = nullptr);
 bool UpdateAddsLevels(const GameInfo& game); // Wii U: what the player misses without the update
-// "Version 1.0", "Version 1.0 with update 97", "Version 1.0, never tested": a checked Wii U game's.
-std::string WiiUVersionText(const GameInfo& game, const GameSourceCheck& check);
+// The 3DS game whose file this is, whatever its region; nullptr: none we know, or one that can't be read (`problem`, translated,
+// says why when it is a 3DS game's file).
+const GameInfo* CtrGameOfFile(const std::string& path, std::string* problem = nullptr);
+// "Version 1.0", "Version 1.0 with update 97", "Version 1.0, never tested": a checked Wii U game's. A 3DS game's is its
+// region: "Europe", "North America, never tested".
+std::string VersionText(const GameInfo& game, const GameSourceCheck& check);
 
-// The games' files (.iso, .rvz, .wua, .xapk, .apk) and Wii U games' folders directly in `folder` (no links), each with the game it holds: the
+// The games' files (.iso, .rvz, .wua, .3ds, .cci, .cia, .cxi, .xapk, .apk) and Wii U games' folders directly in `folder` (no links), each with the game it holds: the
 // first by name for each game. Files that hold no known game are left out. Reads each image's default.xex: a worker's job.
 struct FoundDisc
 {

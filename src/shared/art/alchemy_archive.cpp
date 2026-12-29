@@ -306,8 +306,9 @@ namespace art::alchemy
         // SuperChargers' [V: shaders_xenon.pak, its 105 entries unpacked]: header 0x38, the name table's position (64-bit,
         // high word first) at 0x28 and size at 0x30, v10's 16-byte entries { ?, offset, size, mode }, chunks 0x800-aligned.
         // v10 little-endian is Battlegrounds' [V: its Android data file and the archives in it]: v11's layout, chunks
-        // 0x20-aligned (the header's word at 0x10). v4 is Spyro's Adventure's on the Wii [V: every archive of its disc]: v8
-        // with a header 4 bytes shorter, its chunks' sizes big-endian and LZMA as mode 1.
+        // 0x20-aligned (the header's word at 0x10). v4 is Spyro's Adventure's on the Wii and the four 3DS Alchemy games' [V:
+        // every archive of its disc, of their dumps]: v8 with a header 4 bytes shorter, its chunks' sizes big-endian, all of
+        // them LZMA whatever the mode says (1 on the Wii).
         struct IgaLayout
         {
             uint32_t version;
@@ -436,8 +437,8 @@ namespace art::alchemy
         if (entry.flags == 0xFFFFFFFF)
             return read(entry.offset, size);
         // The mode's top 4 bits are the compression: 2 is LZMA [V: v8], 1 raw deflate [V: Imaginators, most of its IGZ
-        // files, the level textures among them]. Others (LZ4 [?]) are not decoded. v4 has LZMA alone, as 1 [V].
-        const uint32_t mode = m_version == 4 && entry.flags >> 28 == 1 ? 2 : entry.flags >> 28;
+        // files, the level textures among them]. Others (LZ4 [?]) are not decoded. v4 has LZMA alone [V].
+        const uint32_t mode = m_version == 4 ? 2 : entry.flags >> 28;
         if (!m_verified && mode != 2 && mode != 1)
             return {};
 
@@ -543,7 +544,8 @@ namespace art::alchemy
         // changes: a packed object distance is the distance itself (v6-v8: minus 4), igImage2's size, format and handle
         // are 4 bytes later (+0x34, +0x40, +0x4C), and the dependencies' strings are not padded. The public descriptions' v9 (tags not swapped, sections at 0x10,
         // RHND) was not what its disc holds. v5 is Spyro's Adventure's on the Wii [V: every archive of its disc]: v6 with a
-        // shorter igImage2 and a memory handle's kind in its top 8 bits.
+        // shorter igImage2 and a memory handle's kind in its top 8 bits. The 3DS games' v5 [V: Giants 3DS, every archive]
+        // is little-endian and has v6's igImage2.
         struct IgzLayout
         {
             uint32_t version;
@@ -561,6 +563,7 @@ namespace art::alchemy
             uint32_t objectGap; // bytes added to each packed object distance (v6-v8 store the distance minus 4)
             uint32_t dependencyAlign; // the dependencies' strings are padded to a multiple of this
             bool verified;
+            bool littleEndian = false; // for little-endian files alone: v5 has two layouts
         };
         enum Table
         {
@@ -594,6 +597,8 @@ namespace art::alchemy
                 27, 24, true, 0x08, 0x34, 0x40, 0x4C, 0x60, 2, 0, 1, true },
             { 5, 0x10, 0, 1, false, true, 12, 16, 20, { 0, 2, 5, 0xA, None, None }, 24, 24, false, 0x08, 0x0C, 0x18,
                 0x24, 0x28, 1, 4, 1, true },
+            { 5, 0x10, 0, 1, false, true, 12, 16, 20, { 0, 2, 5, 0xA, None, None }, 24, 24, false, 0x08, 0x30, 0x3C,
+                0x48, 0x60, 1, 4, 1, true, true },
         };
 
         // The NUL-terminated strings of a record, `count` of them.
@@ -639,7 +644,7 @@ namespace art::alchemy
         auto u32 = [&file](const uint8_t* p) { return file.m_littleEndian ? Le32(p) : ReadBe32(p); };
         file.m_layout = SIZE_MAX;
         for (size_t i = 0; i < std::size(IgzLayouts); i++)
-            if (IgzLayouts[i].version == u32(&bytes[4]))
+            if (IgzLayouts[i].version == u32(&bytes[4]) && (file.m_littleEndian || !IgzLayouts[i].littleEndian))
                 file.m_layout = i;
         if (file.m_layout == SIZE_MAX)
             return std::nullopt;
@@ -919,11 +924,28 @@ namespace art::alchemy
             FlipVertically(out);
             return true;
         }
+
+        // The 3DS games' pictures: the GPU's own formats, by their hash. [V] Giants 3DS, from the bytes per texel of its
+        // pictures and their mip levels: 749219C2 ETC1, EFA06A13 ETC1A4, 50FB8068 RGB8 (the logo), B75CBA0D RGBA8,
+        // A207E0D6 RGBA4 (the menus' pictures). Rows bottom first, as the GPU reads them: the right way up, unlike the
+        // consoles' Alchemy pictures.
+        bool DecodeCtrPicture(const IgzFile& file, const IgzFile::Picture& picture, Image& out)
+        {
+            static constexpr std::pair<uint32_t, uint32_t> Formats[] = { { 0x749219C2, 12 }, { 0xEFA06A13, 13 },
+                { 0x50FB8068, 1 }, { 0xB75CBA0D, 0 }, { 0xA207E0D6, 4 } };
+            for (const auto& [hash, format] : Formats)
+                if (hash == picture.format)
+                {
+                    std::vector<uint8_t> pixels = file.Pixels(picture);
+                    return DecodeCtrTexture(pixels.data(), pixels.size(), format, picture.width, picture.height, out);
+                }
+            return false;
+        }
     }
 
     bool DecodePicture(const IgzFile& file, const IgzFile::Picture& picture, Image& out)
     {
-        if (DecodePhonePicture(file, picture, out))
+        if (DecodePhonePicture(file, picture, out) || DecodeCtrPicture(file, picture, out))
             return true;
         if (DecodeCafeTexture(picture.format, picture.width, picture.height, file.Pixels(picture), out))
         {

@@ -1,6 +1,6 @@
 #pragma once
 
-// A game given for a console the launcher cannot play yet (PS3, PS4, 3DS, and most Wii and Wii U games): which console
+// A game given for a console the launcher cannot play yet (PS3, PS4, and most Wii and Wii U games) or for a 3DS: which console
 // and which game, read from the file's own header, never from its name. The formats: docs/install.md, "Other consoles".
 #include "launcher/launcher.h"
 #include <optional>

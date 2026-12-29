@@ -31,7 +31,8 @@ namespace launcher_ui
     // from their level and UI files. Not on a GPU without BC textures: the games ignore them there.
     bool App::HdTexturesOffered() const
     {
-        if (!androidapp::GpuReadsBcTextures())
+        // The builder makes none for a 3DS game.
+        if (!androidapp::GpuReadsBcTextures() || m_s->game.platform == GamePlatform::N3DS)
             return false;
         const std::string_view id = FirstEdition(m_s->game);
         return id == "ssa" || id == "giants" || id == "swapforce" || id == "trapteam" || id == "superchargers" ||

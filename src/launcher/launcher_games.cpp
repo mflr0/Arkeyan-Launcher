@@ -101,6 +101,13 @@ namespace
         { "16", "code/nova-cafe-fin.rpx", "f60b8ebc30f5ad4ccf2aaef4bedb2f3b66f653fc72cc6963e9d51865a0d7d18b" },
     };
 
+    // SHA-256 of each 3DS game's program (.code, decompressed; Europe).
+    constexpr char SpyrosAdventure3dsCode[] = "60bbc10fbe0f7d23a64fda80a56b63f2e393f0c3de4427ab56bd2ee61a8e5b07";
+    constexpr char Giants3dsCode[] = "06b57a5fd53255c2683775f03d6982b5186b25ad9803fd9e1ffa2362a6127b99";
+    constexpr char SwapForce3dsCode[] = "3d31eddc755ab151276d4b5ab2dee0d99e4011ebeb969b967a19986ad69e5bdd";
+    constexpr char TrapTeam3dsCode[] = "3fe7ae31bcbcb889206eaa230e74f65dc5856ed205c35030e11141cbba802c8c";
+    constexpr char Racing3dsCode[] = "14cf03fc1593a0aadc302c6af695f77dbe320990431fbdbe3cab15dfa8909f8e";
+
     // `runtime` is the executable the player kit builds for the game (its config/<id>/game.txt).
     const GameInfo Games[] = {
         { "ssa", GameName("ssa"), SpyrosAdventureReleases, "Skylanders Spyro's Adventure", "SSARecomp" },
@@ -122,6 +129,16 @@ namespace
             nullptr, &LostIslandsRelease },
         { "cloudpatrol", GameName("cloudpatrol"), {}, "Skylanders Cloud Patrol", nullptr, GamePlatform::Android,
             nullptr, &CloudPatrolRelease },
+        { "ssa_3ds", GameName("ssa_3ds"), {}, "Skylanders Spyro's Adventure (3DS)", nullptr, GamePlatform::N3DS,
+            "CTR-P-ASPP", nullptr, {}, "ssa", "ASP", SpyrosAdventure3dsCode },
+        { "giants_3ds", GameName("giants_3ds"), {}, "Skylanders Giants (3DS)", nullptr, GamePlatform::N3DS,
+            "CTR-P-AG6P", nullptr, {}, "giants", "AG6", Giants3dsCode },
+        { "swapforce_3ds", GameName("swapforce_3ds"), {}, "Skylanders Swap Force (3DS)", nullptr, GamePlatform::N3DS,
+            "CTR-P-BSFP", nullptr, {}, "swapforce", "BSF", SwapForce3dsCode },
+        { "trapteam_3ds", GameName("trapteam_3ds"), {}, "Skylanders Trap Team (3DS)", nullptr, GamePlatform::N3DS,
+            "CTR-P-BS9P", nullptr, {}, "trapteam", "BS9", TrapTeam3dsCode },
+        { "racing_3ds", GameName("racing_3ds"), {}, "Skylanders SuperChargers Racing (3DS)", nullptr,
+            GamePlatform::N3DS, "CTR-P-BL5P", nullptr, {}, "racing", "BL5", Racing3dsCode },
     };
 }
 
@@ -169,9 +186,8 @@ std::string GameTitle(const GameInfo& game)
 std::span<const GamePlatform> PlannedConsoles(std::string_view id)
 {
     using enum GamePlatform;
-    static constexpr GamePlatform SpyrosAdventure[] = { Wii, PS3, N3DS }, Giants[] = { Wii, WiiU, PS3, N3DS },
-                                  Middle[] = { Wii, WiiU, PS3, PS4, N3DS }, PlayStation[] = { PS3, PS4 },
-                                  Racing[] = { N3DS };
+    static constexpr GamePlatform SpyrosAdventure[] = { Wii, PS3 }, Giants[] = { Wii, WiiU, PS3 },
+                                  Middle[] = { Wii, WiiU, PS3, PS4 }, PlayStation[] = { PS3, PS4 };
     if (id == "ssa")
         return SpyrosAdventure;
     if (id == "giants")
@@ -180,8 +196,6 @@ std::span<const GamePlatform> PlannedConsoles(std::string_view id)
         return Middle;
     if (id == "superchargers" || id == "imaginators")
         return PlayStation;
-    if (id == "racing")
-        return Racing;
     return {};
 }
 
@@ -193,12 +207,15 @@ bool JapaneseOnly(const GameInfo& game) { return std::string_view(game.id) == "s
 
 bool SharesAchievements(const GameInfo& game)
 {
-    return game.editionOf != nullptr && std::string_view(game.id) != "ssa_wiiu";
+    return game.platform == GamePlatform::WiiU && std::string_view(game.id) != "ssa_wiiu";
 }
 
 const char* SourceText(const GameInfo& game, const char* disc, const char* file)
 {
-    return Tr(game.platform == GamePlatform::Android || game.platform == GamePlatform::WiiU ? file : disc);
+    return Tr(game.platform == GamePlatform::Android || game.platform == GamePlatform::WiiU ||
+                      game.platform == GamePlatform::N3DS
+                  ? file
+                  : disc);
 }
 
 namespace
@@ -220,8 +237,8 @@ const GameInfo* FindEnabledGame(std::string_view id, const LauncherConfig& confi
 {
     const GameInfo* game = FindGame(id);
 #if defined(__ANDROID__)
-    // The Android kit does not build the Wii U game: it is listed as coming later.
-    if (game != nullptr && game->platform == GamePlatform::WiiU)
+    // The Android kit builds no Wii U and no 3DS game: they are listed as coming later.
+    if (game != nullptr && (game->platform == GamePlatform::WiiU || game->platform == GamePlatform::N3DS))
         return nullptr;
 #endif
     const auto launcher = config.find("launcher");

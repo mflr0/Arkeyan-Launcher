@@ -395,13 +395,19 @@ namespace launcher_ui
         const std::string install =
             Tf("About {} min, {} GB", InstallMinutesFor(m_s->game.id), InstallGigabytesFor(m_s->game.id));
         const bool phone = m_s->game.platform == GamePlatform::Android;
-        const char* notes[] = { m_s->game.platform == GamePlatform::Wii ? Tr("Your own copy, as an .rvz")
-                                : m_s->game.platform == GamePlatform::WiiU
-                                    ? Tr("Your own copy: WUA or decrypted folder")
-                                : phone             ? Tr("Your own copy, as an .xapk")
-                                : AnyEditionTaken() ? Tr("Your own copy: ISO, WUA or decrypted folder")
-                                                    : Tr("Your own copy, as an .iso"),
-            install.c_str(), phone ? Tr("Mouse or controller") : Tr("Controller, keyboard, real or virtual portal") };
+        const char* notes[] = {
+            m_s->game.platform == GamePlatform::Wii
+                ? (AnyEditionTaken() ? Tr("Your own copy: RVZ or decrypted 3DS file") : Tr("Your own copy, as an .rvz"))
+            : m_s->game.platform == GamePlatform::WiiU ? Tr("Your own copy: WUA or decrypted folder")
+            : m_s->game.platform == GamePlatform::N3DS ? Tr("Your own copy: decrypted 3DS file")
+            : phone                                    ? Tr("Your own copy, as an .xapk")
+            : AnyEditionTaken() && EditionOn(GamePlatform::WiiU) && EditionOn(GamePlatform::N3DS)
+                ? Tr("Your own copy: ISO, WUA, decrypted folder or 3DS file")
+            : AnyEditionTaken() && EditionOn(GamePlatform::WiiU) ? Tr("Your own copy: ISO, WUA or decrypted folder")
+            : AnyEditionTaken()                                  ? Tr("Your own copy: ISO or decrypted 3DS file")
+                                                                 : Tr("Your own copy, as an .iso"),
+            install.c_str(), phone ? Tr("Mouse or controller") : Tr("Controller, keyboard, real or virtual portal")
+        };
         const std::string japanese =
             std::string(notes[2]) + "\n" + Tr("In Japanese. Your Wii disc can add other languages.");
         if (JapaneseOnly(m_s->game))
@@ -425,9 +431,10 @@ namespace launcher_ui
         ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + ui::type::Title + ui::space::S));
         ui::ProgressBar(list.overall, width);
         ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetItemRectMax().y + ui::space::S));
-        const bool phone = m_s->game.platform == GamePlatform::Android; // no shaders to translate
-        const char* steps[] = { phone ? Tr("File checked") : Tr("Disc checked"), Tr("Code"), Tr("Shaders"),
-            Tr("Ready") };
+        const bool phone = m_s->game.platform == GamePlatform::Android ||
+                           m_s->game.platform == GamePlatform::N3DS; // no shaders to translate
+        const char* steps[] = { SourceText(m_s->game, N_("Disc checked"), N_("File checked")), Tr("Code"),
+            Tr("Shaders"), Tr("Ready") };
         int current = 0;
         if (list.current >= 0)
         {

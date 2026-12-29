@@ -567,8 +567,12 @@ namespace launcher_ui
 
         // The mouse: a switch (off by default); once on, a button or the wheel for any action, attacks on the clicks by default.
         // Moving the mouse does nothing in the game.
-        ui::SectionHeader(Tr("Mouse"), Tr("Left click: attack 1. Right click: attack 2. The game keeps the pointer."));
-        if (ui::BeginSettings("##mouse"))
+        // In a 3DS game it is the finger on the bottom screen.
+        const bool ctr = IsCtrGame(game);
+        if (!ctr)
+            ui::SectionHeader(
+                Tr("Mouse"), Tr("Left click: attack 1. Right click: attack 2. The game keeps the pointer."));
+        if (!ctr && ui::BeginSettings("##mouse"))
         {
             ui::SettingRow(Tr("Use the mouse"), nullptr);
             bool on = GameMouseOn(m_config, game);

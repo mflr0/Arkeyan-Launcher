@@ -244,7 +244,7 @@ namespace launcher_ui
         m_s->discCheckWanted = false;
         if (m_s->disc != DiscState::Ready)
             return;
-        if (m_s->game.platform == GamePlatform::WiiU)
+        if (m_s->game.platform == GamePlatform::WiiU || m_s->game.platform == GamePlatform::N3DS)
         {
             // shortcut: its files are not read through, only its executable (CheckGameSource); compare them once a good
             // copy's fingerprint is known.
@@ -354,9 +354,9 @@ namespace launcher_ui
         using disccheck::Verdict;
         if (m_s->disc != DiscState::Ready)
             return;
-        if (m_s->game.platform == GamePlatform::WiiU)
+        if (m_s->game.platform == GamePlatform::WiiU || m_s->game.platform == GamePlatform::N3DS)
         {
-            ui::StatusPill(ui::Status::Success, WiiUVersionText(m_s->game, m_s->check).c_str());
+            ui::StatusPill(ui::Status::Success, VersionText(m_s->game, m_s->check).c_str());
             return;
         }
         if (!m_s->discChecked)

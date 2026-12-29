@@ -207,6 +207,9 @@ namespace collection
         // The hat's icon, as the discs that have it name its material ("haticon_pirate_materials", lower case: the file
         // art::HatFolder holds), empty when none has one. JSON "hat_icons": number to name.
         std::string HatIcon(uint16_t hat) const;
+        // The games, not in `games`, whose portraits folder holds a plain toy's portrait as <type>.png (art/game_art.h:
+        // the 3DS games'), looked in after every game's own pictures. JSON "typed_portraits": the game ids.
+        const std::vector<std::string>& TypedPortraitGames() const { return m_typedPortraits; }
 
         // What a game makes of a figure (docs/runtime/host/collection.md, "What each game reads"): whether it reads the toy,
         // and which variant it sees. A game tells apart only the decorations of its own years or before (Spyro's
@@ -230,6 +233,7 @@ namespace collection
         std::vector<Game> m_games;
         std::map<uint16_t, std::map<std::string, std::string>> m_hatNames;
         std::map<uint16_t, std::string> m_hatIcons;
+        std::vector<std::string> m_typedPortraits;
     };
 
     // A toy's "base" entry is its standard figure under the id it is sold with (Jet-Vac 0x1000, Scratch 0x2000, Legendary

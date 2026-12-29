@@ -293,6 +293,9 @@ namespace collection
 
         m_hatNames = std::move(hatNames);
         ReadMap(root["hat_icons"], m_hatIcons);
+        m_typedPortraits.clear();
+        for (const Json& id : root["typed_portraits"].Items())
+            m_typedPortraits.push_back(id.AsString());
         for (Toy& toy : toys)
         {
             auto same =

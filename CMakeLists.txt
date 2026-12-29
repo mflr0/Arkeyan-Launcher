@@ -255,6 +255,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/shared/wiiu/loader/rpx.cpp
     src/shared/wiiu/surface/layout.cpp
     src/shared/wiiu/surface/tiling.cpp
+    src/shared/disc/ctr.cpp
     src/shared/stb_impl.cpp
     src/shared/vfs.cpp
     src/shared/platform/platform_file.cpp

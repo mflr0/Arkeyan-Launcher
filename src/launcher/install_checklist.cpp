@@ -77,7 +77,8 @@ InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t 
                 jobs = progress.jobs > 0 ? float(progress.jobs) : TableJobs;
     const GameInfo* info = FindGame(game);
     const bool phone = info != nullptr && info->platform == GamePlatform::Android,
-               wiiu = info != nullptr && info->platform == GamePlatform::WiiU;
+               wiiu = info != nullptr && info->platform == GamePlatform::WiiU,
+               ctr = info != nullptr && info->platform == GamePlatform::N3DS;
     InstallChecklist list;
     std::vector<float> weights;
     auto has = [&](std::string_view id) {
@@ -90,8 +91,8 @@ InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t 
         if ((!downloadedKit && std::string_view(step.id) == "kit") ||
             (!checkedDisc && std::string_view(step.id) == "check") || (!waited && std::string_view(step.id) == "wait"))
             continue;
-        // A phone game's shaders stay as they are, and it has no movie to convert.
-        if (phone && (std::string_view(step.id) == "shaders" || std::string_view(step.id) == "movies"))
+        // A phone or a 3DS game's shaders stay as they are, and it has no movie to convert.
+        if ((phone || ctr) && (std::string_view(step.id) == "shaders" || std::string_view(step.id) == "movies"))
             continue;
         if (wiiu && std::string_view(step.id) == "movies") // its movies' shaders are with the others
             continue;
@@ -101,7 +102,7 @@ InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t 
             continue;
         if (!progress.languages && std::string_view(step.id) == "languages" && !has("languages"))
             continue;
-        const char* title = !phone && !wiiu                        ? step.title
+        const char* title = !phone && !wiiu && !ctr                ? step.title
                             : std::string_view(step.id) == "check" ? N_("Checking the file")
                             : std::string_view(step.id) == "disc"  ? N_("Reading the file")
                                                                    : step.title;
@@ -269,13 +270,15 @@ bool MissingMetalToolchain(const InstallProgress& progress)
 
 bool UnsupportedVersion(const InstallProgress& progress)
 {
-    return progress.error.find("this version of the game is not supported yet") != std::string::npos;
+    return progress.error.find("this version of the game is not supported yet") != std::string::npos ||
+           progress.error.find("this 3DS game is not supported") != std::string::npos;
 }
 
 std::string InstallFailureHeadline(const InstallChecklist& list, const InstallProgress& progress, std::string_view game)
 {
     const GameInfo* info = FindGame(game);
-    const bool phone = info != nullptr && info->platform == GamePlatform::Android;
+    const bool file =
+        info != nullptr && (info->platform == GamePlatform::Android || info->platform == GamePlatform::N3DS);
     if (MissingMetalToolchain(progress))
         return Tr("Xcode's Metal shader compiler isn't installed yet.");
     if (UnsupportedVersion(progress))
@@ -287,7 +290,7 @@ std::string InstallFailureHeadline(const InstallChecklist& list, const InstallPr
         return lower.find(text) != std::string::npos;
     };
     if (list.current >= 0 && list.rows[size_t(list.current)].id == "check")
-        return phone ? Tr("This file is damaged.") : Tr("The disc image is damaged.");
+        return file ? Tr("This file is damaged.") : Tr("The disc image is damaged.");
     if (progress.startFailed || has("kit wasn't found") || has("couldn't start"))
         return Tr("The installer couldn't start.");
     if (has("space") || has("no room") || has("disk full"))
@@ -302,8 +305,8 @@ std::string InstallFailureHeadline(const InstallChecklist& list, const InstallPr
         (step == "toolchain" && (has("download") || has("curl") || has("http") || has("sha-256") || has("checksum"))))
         return Tr("Couldn't download the compiler. Check your connection.");
     if (step == "disc")
-        return phone ? Tr("This file is incomplete. Copy or download it again.")
-                     : Tr("Couldn't read the disc image. Check that it's complete.");
+        return file ? Tr("This file is incomplete. Copy or download it again.")
+                    : Tr("Couldn't read the disc image. Check that it's complete.");
     if (list.current >= 0)
     {
         std::string title = list.rows[size_t(list.current)].title;

@@ -16,6 +16,7 @@ namespace art::lux
     constexpr size_t InflateLimit = size_t(512) << 20;
     bool Inflate(const uint8_t* data, size_t size, std::vector<uint8_t>& out, size_t limit = InflateLimit);
     // The same without the zlib header: raw deflate (RFC 1951), as Alchemy's archives chunk it (alchemy_archive.cpp).
+    // On a stream cut short, false with `out` holding what was decoded before the cut.
     bool InflateRaw(const uint8_t* data, size_t size, std::vector<uint8_t>& out, size_t limit = InflateLimit);
     // "strm" file: 'strm', BE32 file size, BE32 1, BE32 1, BE32 record count, then one zlib stream -> its contents.
     bool UnpackStream(const std::vector<uint8_t>& file, std::vector<uint8_t>& out);

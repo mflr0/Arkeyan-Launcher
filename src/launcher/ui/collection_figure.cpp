@@ -477,8 +477,9 @@ namespace launcher_ui
 
     std::string CollectionPage::UpgradeGame(const Figure& f) const
     {
-        return UpgradeTextGame(
-            m_model.gameId, f.type, [this](std::string_view game) { return m_app.GameInstalled(game); });
+        // A 3DS dump gives no upgrade texts.
+        return UpgradeTextGame(m_model.gameId, f.type,
+            [this](std::string_view game) { return !IsCtrGame(game) && m_app.GameInstalled(game); });
     }
 
     // The sheet's upgrades: one list per group, each upgrade's name after a box (checked when it is bought; read only)

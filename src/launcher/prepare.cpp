@@ -215,7 +215,8 @@ int RunPrepare(const std::vector<std::pair<std::string, std::string>>& discs, bo
             Say(Tr("The build downloads a compiler once. Tick \"Download the compiler\" and set up again."));
             return 1;
         }
-        if (!CheckDiscFiles(config, game, disc, check.xexSha256, [&](float fraction) {
+        if (game.platform != GamePlatform::N3DS && // its program was compared when it was checked
+            !CheckDiscFiles(config, game, disc, check.xexSha256, [&](float fraction) {
                 say(0.1f * fraction, SourceText(game, N_("Checking the disc"), N_("Checking the file")));
             }))
         {

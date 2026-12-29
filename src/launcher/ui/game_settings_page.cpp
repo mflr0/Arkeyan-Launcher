@@ -106,14 +106,12 @@ namespace launcher_ui
 
         static const char* const Tabs[] = { N_("Picture"), N_("Controls"), N_("Sound and language"), N_("Manage"),
             N_("Extras"), N_("Online") };
-        // A Wii or phone game has few settings: one page, no tabs.
-        const bool wiiu = m_s->game.platform == GamePlatform::WiiU;
-        const bool single = m_s->game.platform != GamePlatform::Xbox360 && !wiiu;
+        const int tabs = GameTabCount(m_s->game);
+        const bool single = tabs == 0;
         if (single)
             m_gameTab = GameTab::Manage;
         else
         {
-            const int tabs = wiiu ? int(GameTab::Extras) + 1 : int(std::size(Tabs)); // no online play yet
             int tab = std::min(int(m_gameTab), tabs - 1);
             DrawTabBar(Tabs, tabs, &tab);
             m_gameTab = GameTab(tab);
@@ -319,8 +317,29 @@ namespace launcher_ui
         return std::string_view(fpsChoices[size_t(fps)].value) == "60";
     }
 
+    // The 3DS's second screen: the game changes the first row too (its Change screens button).
+    void App::DrawBottomScreen(const char* video)
+    {
+        ui::SectionHeader(Tr("Bottom screen"));
+        if (!ui::BeginSettings("##bottomscreen"))
+            return;
+        ui::SettingRow(Tr("Show it"), Tr("In the game, Change screens switches it."));
+        SettingSelect("##screens", video, "screens", CtrScreensChoices, 0);
+        if (SettingGet(m_config, video, "screens") != "top")
+        {
+            ui::SettingRow(Tr("Position"), Tr("The corner of the small screen."));
+            SettingSelect("##insetcorner", video, "inset_corner", CtrCornerChoices, 0);
+            ui::SettingRow(Tr("Size"), Tr("The small screen's height, in % of the window's."));
+            int size = std::clamp(SettingInt(m_config, video, "inset_size", CtrInsetDefault), CtrInsetMin, CtrInsetMax);
+            if (ui::Slider("##insetsize", &size, CtrInsetMin, CtrInsetMax, { .step = 5 }))
+                Set(video, "inset_size", std::to_string(size));
+        }
+        ui::EndSettings();
+    }
+
     void App::DrawGameVideo()
     {
+        const bool ctr = m_s->game.platform == GamePlatform::N3DS;
         const std::string videoSection = GameVideoSection(m_s->game.id);
         const char* video = videoSection.c_str();
         auto toggle = [&](const char* id, const char* key, const char* fallback) {
@@ -339,10 +358,12 @@ namespace launcher_ui
                 DrawWindowSize(video);
 
             ui::SettingRow(
-                Tr("Widescreen"), Tr("Auto shows more when wide; Fill covers a taller screen; 16:9 adds bars."));
-            SettingSelect("##aspect", video, "aspect", AspectChoices, 0);
+                Tr("Widescreen"), ctr ? Tr("Auto shows more when the window is wide.")
+                                      : Tr("Auto shows more when wide; Fill covers a taller screen; 16:9 adds bars."));
+            SettingSelect("##aspect", video, "aspect",
+                ctr ? std::span<const Choice>(CtrAspectChoices) : std::span<const Choice>(AspectChoices), 0);
 
-            if (DrawFrameRate(video) && m_s->game.platform != GamePlatform::WiiU)
+            if (FrameRateOffered(m_s->game.id) && DrawFrameRate(video) && m_s->game.platform != GamePlatform::WiiU)
             {
                 ui::SettingRow(
                     Tr("Drop to 30 FPS when needed"), Tr("Off: your rate stays, even if the picture stutters."));
@@ -418,6 +439,9 @@ namespace launcher_ui
                 }
             ui::EndSettings();
         }
+
+        if (ctr)
+            DrawBottomScreen(video);
 
         // What the 3D scene is drawn at, and how it is smoothed.
         ui::SectionHeader(Tr("Image quality"));
@@ -503,7 +527,7 @@ namespace launcher_ui
         if (!ui::BeginSettings("##sound"))
             return;
         const std::string audioSection = std::string(m_s->game.id) + ".audio";
-        const bool single = m_s->game.platform != GamePlatform::Xbox360 && m_s->game.platform != GamePlatform::WiiU;
+        const bool single = GameTabCount(m_s->game) == 0;
         // Their hosts have no F3 menu.
         const std::string volumeHint = Tf("The game's volume ({} in game).", ui::Ctx().gameMenu);
         ui::SettingRow(Tr("Volume"), single ? nullptr : volumeHint.c_str());
@@ -558,10 +582,10 @@ namespace launcher_ui
     {
         if (!ui::BeginSettings("##language"))
             return;
-        // Trap Team's voices come with the text (its language packs hold both), a Wii game's with the console's, a phone game's with its:
+        // Trap Team's voices come with the text (its language packs hold both), a Wii or 3DS game's with the console's, a phone game's with its:
         // one choice for the two.
-        const bool together = m_s->game.id == std::string_view("trapteam") ||
-                              (m_s->game.platform != GamePlatform::Xbox360 && m_s->game.platform != GamePlatform::WiiU);
+        const bool together = m_s->game.id == std::string_view("trapteam") || GameTabCount(m_s->game) == 0 ||
+                              m_s->game.platform == GamePlatform::N3DS;
         ui::SettingRow(Tr(together ? strings::GameLanguage : strings::GameText),
             Tr(together ? strings::GameLanguageHint : strings::GameTextHint));
         // Nothing chosen: the launcher's own language when the disc holds it, as the game is then started in it (game_run.cpp).
@@ -726,7 +750,8 @@ namespace launcher_ui
     // Reads the verified disc again (its kept result forgotten): after the drive had trouble, or a copy was repaired.
     void App::DrawCheckAgain()
     {
-        if (m_s->disc != DiscState::Ready || m_s->game.platform == GamePlatform::WiiU)
+        if (m_s->disc != DiscState::Ready || m_s->game.platform == GamePlatform::WiiU ||
+            m_s->game.platform == GamePlatform::N3DS)
             return;
         ImGui::Dummy(ImVec2(0, ui::space::XXS));
         ui::ButtonOptions again;
@@ -1289,7 +1314,7 @@ namespace launcher_ui
             case DiscState::Verifying: state = m_s->verify.Stage() + "..."; break;
             case DiscState::Failed: state = SlotStatus(m_s).text; break;
             case DiscState::Ready:
-                state = m_s->game.platform == GamePlatform::WiiU ? WiiUVersionText(m_s->game, m_s->check)
+                state = m_s->game.platform == GamePlatform::WiiU ? VersionText(m_s->game, m_s->check)
                         : DiscDamaged(*m_s)                      ? std::string(Tr("Damaged copy"))
                         : m_s->fromCopy                          ? std::string(Tr("No disc image needed."))
                                                                  : DiscFileName(m_s->discPath);
