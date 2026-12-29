@@ -337,6 +337,8 @@ Edit profile	Profiel bewerken
 Element	Element
 Empty	Leeg
 Empty: the toy's name	Leeg: de naam van het poppetje
+Empty the trap	Trap leegmaken
+{} also holds villains not shown here. They will go too.	{} bevat ook schurken die hier niet te zien zijn. Die verdwijnen ook.
 Name in the lists	Naam in de lijsten
 Eon's Elite	Eon's Elite
 Erase	Wissen

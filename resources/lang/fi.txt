@@ -338,6 +338,8 @@ Edit profile	Muokkaa profiilia
 Element	Elementti
 Empty	Tyhjä
 Empty: the toy's name	Tyhjä: lelun nimi
+Empty the trap	Tyhjennä ansa
+{} also holds villains not shown here. They will go too.	{} sisältää myös pahiksia, joita ei näytetä tässä. Nekin katoavat.
 Name in the lists	Nimi listoissa
 Eon's Elite	Eonin eliitti
 Erase	Pyyhi

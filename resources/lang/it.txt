@@ -337,6 +337,8 @@ Edit profile	Modifica profilo
 Element	Elemento
 Empty	Vuoto
 Empty: the toy's name	Vuoto: il nome del giocattolo
+Empty the trap	Svuota la trappola
+{} also holds villains not shown here. They will go too.	{} contiene anche cattivi non mostrati qui. Spariranno anche loro.
 Name in the lists	Nome negli elenchi
 Eon's Elite	Eon's Elite
 Erase	Cancella

@@ -646,6 +646,21 @@ namespace
             EXPECT(collection::Delete(made) && collection::Trash().size() == 1 &&
                    collection::DeleteForGood(collection::Trash().front().id));
         }
+        {
+            // A trap's villain set to None: every villain goes, the hidden ones too, and the backup brings them back.
+            const std::string trap = collection::Create(211, 0x3002);
+            collection::Figure held;
+            EXPECT(collection::SetTrapVillain(trap, 19, true) && !collection::HoldsHiddenVillains(trap));
+            EXPECT(collection::SetTrapVillain(trap, 9, false) && collection::HoldsHiddenVillains(trap));
+            EXPECT(collection::SetTrapVillain(trap, 0, false) && collection::Read(trap, held) &&
+                   held.state == figures::AreaState::Blank && held.stats.villain == 0 && held.type == 211 &&
+                   held.variant == 0x3002 && !collection::HoldsHiddenVillains(trap));
+            EXPECT(collection::Restore(trap, collection::Backups(trap).front()) && collection::Read(trap, held) &&
+                   held.stats.villain == 9 && collection::HoldsHiddenVillains(trap));
+            EXPECT(collection::SetTrapVillain(trap, 0, false) && collection::SetTrapVillain(trap, 19, false) &&
+                   collection::Read(trap, held) && held.stats.villain == 19 && !held.stats.villainEvolved);
+            EXPECT(collection::Delete(trap) && collection::DeleteForGood(collection::Trash().front().id));
+        }
         EXPECT(!collection::Backups(gill).empty());
         std::string backup = collection::Backup(gill);
         EXPECT(!backup.empty() && collection::Backups(gill).size() >= 2);
