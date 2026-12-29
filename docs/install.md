@@ -654,6 +654,6 @@ own build, settings, saves and data folder (`SSA3DS`, `Giants3DS`, `SwapForce3DS
 - A program that is not the European one (`GameInfo::ctrCodeSha256`) is `untested`: it can be installed, the page says
   "never tested", and **Ask for this version** gives its product code, its title ID and its program's size and SHA-256. The
   kit's builder has the last word: when it refuses the edition, the install page says so.
-- The file does not say which languages it holds: the launcher lists the console's European ones, and the game falls back
-  to English.
+- The file does not say which languages it holds: the launcher lists the console's European ones. Spyro's Adventure,
+  Trap Team and SuperChargers Racing ask for theirs, among ten, at their first start.
 - Tests: `CtrChecks` (`tests/ctr_checks.h`, invented files), alone with `ArkeyanLauncherTest --ctr <scratch folder>`.

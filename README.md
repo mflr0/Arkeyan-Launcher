@@ -162,11 +162,11 @@ Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
 | Swap Force | USA, Australia, Europe | English, French, Spanish, Italian |
 | Swap Force (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
 | Trap Team | Europe, USA | English, German, French, Dutch |
-| Trap Team (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
+| Trap Team (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish: chosen in the game |
 | SuperChargers | Europe | English, German, French, Dutch |
 | SuperChargers (Wii U) | Europe, 1.0 and update 97 | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | SuperChargers Racing (Wii) | Europe (`SKNP52`) | Not checked yet |
-| SuperChargers Racing (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
+| SuperChargers Racing (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish: chosen in the game |
 | Imaginators | Europe, USA | French, Dutch |
 | Imaginators (Wii U) | Europe, 1.0 and update 16 | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | Battlegrounds | Version 1.3.3 | English, French, German, Spanish, Italian |
