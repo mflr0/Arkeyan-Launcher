@@ -19,6 +19,7 @@
 #include "launcher/ui/theme/launcher_theme.h"
 #include "shared/vfs.h"
 #include <SDL3/SDL.h>
+#include <imgui_internal.h> // the queued taps
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -73,7 +74,7 @@ namespace launcher_ui
                 slot.disc = DiscState::Failed;
                 slot.check.status = GameSourceStatus::WrongGame;
             } },
-        { "unknown-release", "Unknown release", "Choose disc",
+        { "unknown-release", "Not supported yet", "Choose disc",
             [](GameSlot& slot) {
                 slot.disc = DiscState::Failed;
                 slot.check.status = GameSourceStatus::WrongVersion;
@@ -444,6 +445,198 @@ namespace launcher_ui
     // kit and both games' iso=): Spyro's Adventure ready, installing at 0, 50 and 100 %, Giants shown meanwhile (the other
     // game's line), ready, an update available, updating at 0, 50 and 100 %, then a build that fails. Each shot "<nn>-<state>"
     // is checked against the line the sidebar draws (m_testFailures).
+    // Settings > General > Games shown (ARKEYAN_LAUNCHER_TEST_HIDE), driven as a player would: the dropdown opened by a tap,
+    // games ticked off in it, one shown again with the pad (the list closed: down to the dropdown, A, to the game, A); Update all counts only the games shown; the game on screen hidden moves to the
+    // first game shown; the last game shown and a running game stay on. "restart": the next start keeps what was hidden.
+    // Shots "hide-<step>-<name>".
+    void App::TestHideScript(uint64_t now)
+    {
+        ImGuiIO& io = ImGui::GetIO();
+        auto expect = [&](bool ok, const std::string& what) {
+            if (!ok)
+            {
+                fprintf(stderr, "FAIL hide step %d: %s (hidden_games \"%s\")\n", m_testStep, what.c_str(),
+                    SettingGet(m_config, "launcher", "hidden_games").c_str());
+                m_testFailures++;
+            }
+        };
+        // A dropdown row's (or the box's) centre and ImGui id, as DrawGamesShown drew them; false until it was drawn.
+        auto drawn = [&](const std::string& key, ImVec2& p, unsigned& id) {
+            const auto it = m_drawn.find(key);
+            return it != m_drawn.end() && std::sscanf(it->second.c_str(), "%f,%f,%u", &p.x, &p.y, &id) == 3;
+        };
+        auto tap = [&](const char* game) {
+            ImVec2 p(-1, -1);
+            unsigned id = 0;
+            drawn(std::string("shown:") + game, p, id);
+            expect(p.x >= 0 && p.x < io.DisplaySize.x && p.y >= 0 && p.y < io.DisplaySize.y,
+                std::string("on screen: ") + game);
+            io.AddMousePosEvent(p.x, p.y);
+            io.AddMouseButtonEvent(ImGuiMouseButton_Left, true);
+            io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
+            io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+        };
+        auto press = [&](ImGuiKey key) {
+            io.AddKeyEvent(key, true);
+            io.AddKeyEvent(key, false);
+        };
+        auto shoot = [&](const char* name) {
+            m_testShot = fmt::format("hide-{:02}-{}", m_testStep, name);
+            m_testAt = now + 800;
+        };
+        auto hidden = [&] { return SettingGet(m_config, "launcher", "hidden_games"); };
+        auto sidebar = [&] {
+            std::string ids;
+            for (const auto& [key, text] : m_drawn)
+                if (key.rfind("sidebar:", 0) == 0)
+                    ids += (ids.empty() ? "" : ",") + key.substr(8);
+            return ids;
+        };
+        if (m_testSettled != m_testStep) // each step looks at frames drawn after the last one's taps
+        {
+            if (!ImGui::GetCurrentContext()->InputEventsQueue.empty()) // about three frames a tap: slow in software
+                return;
+            m_testSettled = m_testStep;
+            m_drawn.clear();
+            m_testAt = 0;
+            return;
+        }
+        if (m_testHide == "restart")
+        {
+            switch (m_testStep)
+            {
+            case 0:
+                m_page = Page::Home;
+                shoot("restart-home");
+                break;
+            case 1:
+                expect(sidebar() == "ssa,trapteam" && LauncherGameCatalog(m_config).size() == 2,
+                    "after a restart only Spyro's Adventure and Trap Team are shown (sidebar " + sidebar() + ")");
+                expect(m_s->game.id == std::string("trapteam"), "the launcher opens on the game last shown");
+                m_page = Page::Settings;
+                m_tab = SettingsTab::General;
+                shoot("restart-settings");
+                break;
+            default: m_running = false;
+            }
+            return;
+        }
+        static const char* const Fixtures[] = { "ssa", "giants", "swapforce" };
+        switch (m_testStep)
+        {
+        case 0:
+            m_testUiScale = m_uiScale = 1;
+            SDL_SetWindowMinimumSize(m_window, 0, 0);
+            SDL_SetWindowSize(m_window, 1100, 1500); // the whole list on screen
+            SelectGame(*FindGame("ssa"));
+            m_page = Page::Settings;
+            m_tab = SettingsTab::General;
+            shoot("settings");
+            break;
+        case 1:
+            tap("box");
+            shoot("open");
+            break;
+        case 2:
+            for (const LauncherGameEntry& entry : LauncherGameCatalog({}))
+            {
+                ImVec2 p;
+                unsigned id = 0;
+                expect(drawn(std::string("shown:") + entry.id, p, id), std::string("a row for ") + entry.id);
+            }
+            m_gameUpdates.clear();
+            for (const char* id : Fixtures) // three games built, each with an update
+            {
+                GameSlot& slot = SlotFor(*FindGame(id));
+                slot.disc = DiscState::Ready;
+                slot.installed.runtime = "fixture";
+                slot.installed.gameVersion = "0.0.1";
+                m_gameUpdates.push_back({ id, "1.0.0", "v1.0.0" });
+            }
+            expect(GamesToUpdate() == 3, "three games to update");
+            tap("giants");
+            shoot("giants-hidden");
+            break;
+        case 3:
+            expect(hidden() == "giants", "a tap hides Giants");
+            expect(sidebar().find("giants") == std::string::npos && sidebar().find("ssa") != std::string::npos,
+                "Giants leaves the sidebar (sidebar " + sidebar() + ")");
+            expect(GamesToUpdate() == 2, "Update all leaves Giants out");
+            tap("ssa"); // the game on screen
+            shoot("shown-game-hidden");
+            break;
+        case 4:
+            expect(hidden() == "ssa,giants", "a tap hides Spyro's Adventure");
+            expect(m_s->game.id == std::string("swapforce"), "the window moves to the first game shown");
+            SlotFor(*FindGame("swapforce")).disc = DiscState::Ready; // its disc check, once shown, found no disc
+            expect(GamesToUpdate() == 1, "Update all: Swap Force alone");
+            shoot("before-pad");
+            break;
+        case 5: // the pad: the list closed, down to the dropdown, A, up to Giants' row, A
+        {
+            ImVec2 p;
+            unsigned box = 0, id = 0;
+            const uint64_t move = m_testBegan++;
+            if (move == 0)
+            {
+                ImGui::ClosePopupToLevel(0, true);
+                m_drawn.erase("shown:giants"); // drawn again once the list is open
+                m_testPadInput = true;
+                GoTo(Page::Settings); // the focus on the page, as a pad player opening Settings has it
+                return;
+            }
+            const bool open = drawn("shown:giants", p, id);
+            if (!(open && ImGui::GetFocusID() == id) && move < 240)
+            {
+                if (move % 3 == 0) // a press, then the move settles
+                    press(!open && drawn("shown:box", p, box) && ImGui::GetFocusID() == box ? ImGuiKey_GamepadFaceDown
+                          : open                                                            ? ImGuiKey_GamepadDpadUp
+                                                                                            : ImGuiKey_GamepadDpadDown);
+                return;
+            }
+            expect(open && ImGui::GetFocusID() == id, "the D-pad opens the dropdown and reaches Giants' row");
+            press(ImGuiKey_GamepadFaceDown);
+            shoot("pad-shown");
+            break;
+        }
+        case 6:
+            expect(hidden() == "ssa", "A shows Giants again");
+            expect(sidebar().find("giants") != std::string::npos, "Giants is back in the sidebar");
+            for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
+                if (std::string_view(entry.id) != "trapteam")
+                    tap(entry.id);
+            shoot("one-left");
+            break;
+        case 7:
+            expect(LauncherGameCatalog(m_config).size() == 1 && m_s->game.id == std::string("trapteam"),
+                "Trap Team alone, shown");
+            expect(GamesToUpdate() == 0, "no game to update");
+            tap("trapteam");
+            shoot("last-locked");
+            break;
+        case 8:
+            expect(FindEnabledGame("trapteam", m_config) != nullptr, "the last game's row is locked");
+            tap("ssa");
+            {
+                std::string error;
+                m_session.Start("ssa", { LauncherEnv("ARKEYAN_LAUNCHER_RUNTIME"), {}, {} }, "--fake-game", error);
+            }
+            shoot("running");
+            break;
+        case 9:
+            expect(FindEnabledGame("ssa", m_config) != nullptr && m_session.Running() == "ssa",
+                "Spyro's Adventure shown again, and running");
+            tap("ssa");
+            shoot("running-locked");
+            break;
+        case 10:
+            expect(FindEnabledGame("ssa", m_config) != nullptr, "a running game's row is locked");
+            m_session.Stop(now);
+            m_running = false;
+            break;
+        }
+    }
+
     void App::TestSidebarScript(uint64_t now)
     {
         const GameInfo& ssa = *FindGame("ssa");
@@ -863,8 +1056,8 @@ namespace launcher_ui
             {}, // 40: the game page
             { ImGuiKey_Escape, ImGuiKey_Escape }, // 41: B: Home; B again: the ring on the game's row in the sidebar
             { ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow,
-                ImGuiKey_DownArrow, ImGuiKey_DownArrow,
-                ImGuiKey_DownArrow }, // 42: down: past the six other games and Coming later
+                ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow,
+                ImGuiKey_DownArrow }, // 42: down: past the eight other games
             { ImGuiKey_Space }, // 43: A: Collection, the ring on Add a figure
             { ImGuiKey_GamepadFaceUp }, // 44: Y: the search box takes the keyboard
             { ImGuiKey_Escape }, // 45: B: out of the search
@@ -877,8 +1070,8 @@ namespace launcher_ui
                 ImGuiKey_GamepadFaceRight }, // 51: B, B: closed, back to Home; B: the game's row
             // (a frame late: in the next step, downs would move the grid)
             { ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow,
-                ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_Space,
-                ImGuiKey_GamepadR2 }, // 52: down to Settings, A, RT: Settings > Controls
+                ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow, ImGuiKey_DownArrow,
+                ImGuiKey_Space, ImGuiKey_GamepadR2 }, // 52: down to Settings, A, RT: Settings > Controls
             { ImGuiKey_Escape }, // 53: Escape: back to Home
         };
         // Where each step's keys must have led (checked when the next step begins): the sidebar's rows, the collection, the
@@ -1083,6 +1276,18 @@ namespace launcher_ui
         expect(m_toasts.Items().size() == 1 && m_toasts.Items()[0].kind == ui::ToastKind::Error, "one message");
         m_toasts.Clear();
 
+        // Another edition of a game that has no disc: its page keeps the reason and the button that asks for it.
+        const auto homeConfig = m_config;
+        m_config["giants"].erase("iso");
+        given("other-edition.iso", GameSourceStatus::WrongVersion, "");
+        PollSlots();
+        expect(m_s == &g && g.check.status == GameSourceStatus::WrongVersion && m_toasts.Items().empty(),
+            "a refused edition stays on its page");
+        m_config = homeConfig;
+        StartGameDisc();
+        g.verify.Join();
+        m_toasts.Clear();
+
         // Another supported game's disc: it goes to that game, and Giants keeps its own.
         if (a.disc == DiscState::Verifying) // a busy game refuses the disc
         {
@@ -1094,6 +1299,42 @@ namespace launcher_ui
         PollSlots();
         expect(m_s == &a && m_page == Page::Play && (a.discPath == other || a.fromCopy), "the disc went to SSA");
         expect(g.discPath == beforePath, "Giants kept its disc");
+        m_toasts.Clear();
+
+        // The same on a page: a game whose install waits keeps its disc, and one that had a disc goes back to it when the
+        // file given fails.
+        const auto keptConfig = m_config;
+        m_config["ssa"]["iso"] = "ssa-had-this.iso";
+        auto switched = [&](GameSourceStatus status) {
+            a.verify.Join();
+            SelectGame(*giants);
+            m_homeDisc.clear();
+            a.disc = DiscState::Ready;
+            a.discPath = "ssa-had-this.iso";
+            a.copy = {};
+            given("other-game.iso", GameSourceStatus::WrongGame, "ssa");
+            m_homeDisc.clear();
+            UseDiscForOtherGame();
+            if (m_s != &a)
+                return;
+            a.verify.Join();
+            a.disc = DiscState::Failed;
+            a.check = {};
+            a.check.status = status;
+            a.check.message = "another edition";
+            PollSlots();
+        };
+        a.installAfterCheck = true;
+        switched(GameSourceStatus::WrongVersion);
+        expect(m_s == &g && a.discPath == "ssa-had-this.iso", "a waiting install keeps its disc");
+        a.installAfterCheck = false;
+        m_toasts.Clear();
+        switched(GameSourceStatus::WrongVersion);
+        expect(m_s == &a && (a.discPath == "ssa-had-this.iso" || a.fromCopy), "SSA is back on the disc it had");
+        expect(!m_toasts.Items().empty() && (a.fromCopy || m_toasts.Items().back().text == "another edition"),
+            "the reason is said");
+        a.verify.Join();
+        m_config = keptConfig;
         m_toasts.Clear();
 
         // Captures: each one pending, then the page changes, then the game.
@@ -1326,6 +1567,7 @@ namespace launcher_ui
                     m_session.Start("ssa", { ssa.installed.runtime, {}, {} }, "--fake-game", error);
                 }
                 expect(m_session.Ours() && m_session.Running() == "ssa", "the fake game starts");
+                expect(!BuildMayStartNow(), "a build of any game waits for its end");
                 shoot("control-started");
                 return;
             case 1:
@@ -1361,6 +1603,7 @@ namespace launcher_ui
                 expect(m_drawn["sidebar:ssa"] == "Ready to play" && m_drawn["hero-main"] == "PLAY",
                     "the page and sidebar return to ready");
                 expect(SlotStatus(&giants).buttonEnabled, "other games can start again");
+                expect(BuildMayStartNow(), "and a build too");
                 expect(!m_drawn.count("stopped"), "a requested stop has no crash dialog");
                 shoot("control-ready");
                 return;
@@ -1451,7 +1694,8 @@ namespace launcher_ui
         if (m_testExperimental)
         {
             // A later game (ARKEYAN_LAUNCHER_TEST_EXPERIMENTAL=<id>, "1": SuperChargers): Home, its page with its disc
-            // (ARKEYAN_LAUNCHER_TEST_DROP) verified first, in the game's own look, then Home again with its card.
+            // (ARKEYAN_LAUNCHER_TEST_DROP) verified first, in the game's own look, then Home again with its card. A game with several
+            // editions: the disc's own is shown, then the edition menu opened and its other row chosen with the keyboard.
             const GameInfo* game = FindGame(m_testExperimentalGame);
             uint64_t settle = 400;
             switch (game != nullptr ? m_testStep : 99)
@@ -1461,7 +1705,8 @@ namespace launcher_ui
                 m_testShot = m_testExperimentalGame + "-01-home";
                 break;
             case 1:
-                SelectGame(*game);
+                if (&m_s->game != &ShownEdition(*game, m_config)) // the disc given may be its other edition's
+                    SelectGame(*game);
                 m_page = Page::Play;
                 if (!m_testDrop.empty())
                 {
@@ -1477,6 +1722,41 @@ namespace launcher_ui
                 m_page = Page::Home;
                 m_testShot = m_testExperimentalGame + "-03-home";
                 break;
+            case 3:
+                if (Editions(*game, m_config).size() < 2 && PlannedConsoles(game->id).empty())
+                    break;
+                m_page = Page::Play;
+                m_testEditions = true;
+                m_testShot = m_testExperimentalGame + "-04-editions";
+                break;
+            case 4:
+            case 5:
+                if (Editions(*game, m_config).size() < 2)
+                    break;
+                for (const bool down : { true, false })
+                    ImGui::GetIO().AddKeyEvent(m_testStep == 5       ? ImGuiKey_Enter
+                                               : m_s->game.editionOf ? ImGuiKey_UpArrow
+                                                                     : ImGuiKey_DownArrow,
+                        down);
+                if (m_testStep == 5)
+                    m_testShot = m_testExperimentalGame + "-05-other-edition";
+                break;
+            case 6: // every edition shows the pictures of the one whose disc was read
+                for (const auto role : { LauncherAssets::Role::HeroBackground, LauncherAssets::Role::Logo })
+                {
+                    size_t shown = 0;
+                    const std::vector<const GameInfo*> editions = Editions(*game, m_config);
+                    for (const GameInfo* each : editions)
+                        shown +=
+                            CachedArt(each->id, role, role == LauncherAssets::Role::Logo ? 0 : BackdropArtW) != nullptr;
+                    if (shown != (m_testDrop.empty() ? shown : editions.size()))
+                    {
+                        fprintf(
+                            stderr, "FAIL editions: %zu of %zu show picture %d\n", shown, editions.size(), int(role));
+                        m_testFailures++;
+                    }
+                }
+                break;
             default: m_running = false; return;
             }
             m_testAt = now + settle;
@@ -1485,6 +1765,11 @@ namespace launcher_ui
         if (m_testHdTex)
         {
             TestHdTexturesScript(now);
+            return;
+        }
+        if (m_testLanguages)
+        {
+            TestLanguagesScript(now);
             return;
         }
         if (m_testHero)
@@ -1572,7 +1857,9 @@ namespace launcher_ui
                         SDL_SetWindowSize(m_window, w, h);
                 }
             const GameInfo* game = FindGame(m_testGameTabs.c_str());
-            const int first = game != nullptr && game->platform == GamePlatform::Wii ? 5 : 0; // Manage's shots only
+            const bool tabs =
+                game != nullptr && (game->platform == GamePlatform::Xbox360 || game->platform == GamePlatform::WiiU);
+            const int first = tabs ? 0 : 5; // Manage's shots only
             if (game == nullptr || m_testStep >= int(std::size(Tabs)) - first)
             {
                 m_running = false;
@@ -1701,6 +1988,16 @@ namespace launcher_ui
         if (m_testNav)
         {
             TestNavScript(now);
+            return;
+        }
+        if (!m_testHide.empty())
+        {
+            TestHideScript(now);
+            return;
+        }
+        if (m_testPhone)
+        {
+            TestPhoneScript(now);
             return;
         }
         if (m_testSidebar)

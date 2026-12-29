@@ -1,9 +1,11 @@
 // The launcher window (Dear ImGui on SDL_Renderer): a sidebar of games, then the Home, Play and Settings pages and the
 // launcher's widgets. The collection's pages are in collection_page.cpp; the class is declared in launcher_app.h.
 // Every choice is written to launcher.ini, which the game runtime reads (docs/settings.md lists the keys).
+#include "launcher/android_package.h"
 #include "launcher/ui/launcher_ui.h"
 #include "launcher/shortcut.h"
 #include "launcher/android_app.h"
+#include "launcher/console_file.h"
 #include "launcher/env.h"
 #include "launcher/game_names.h"
 #include "launcher/online/session_launch.h"
@@ -13,11 +15,14 @@
 #include "launcher/ui/text_fit.h"
 #include "launcher/install_checklist.h"
 #include "shared/art/game_art.h"
+#include "shared/art/game_text.h"
 #include "launcher/problem_report.h"
 #include "launcher/single_instance.h"
 #include "launcher/ui/launcher_app.h"
 #include "launcher/ui/components/cards.h"
 #include "shared/collection/datadir.h"
+#include "shared/disc/wiiu_title.h"
+#include "shared/disc/wua.h"
 #include "shared/embedded_fonts.h"
 #include "assets/launcher_assets.h"
 #include "launcher/ui/theme/launcher_theme.h"
@@ -42,6 +47,7 @@
 #include <stb_image.h>
 #include <stb_image_write.h>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace launcher_ui
@@ -63,6 +69,7 @@ namespace launcher_ui
         namespace strings
         {
             constexpr const char* ChooseDisc = N_("Choose disc");
+            constexpr const char* ChooseFile = N_("Choose file");
             constexpr const char* DiscGone = N_("The disc image isn't there. Choose it again.");
             constexpr const char* LauncherLanguageHint = N_("\"System default\" follows your system.");
             constexpr const char* DataFolderHint = N_("Settings, saves, figures and builds.");
@@ -74,6 +81,8 @@ namespace launcher_ui
             constexpr const char* QuitTitle = N_("The game is still installing");
             constexpr const char* QuitText = N_("The install stops and can resume later.");
             constexpr const char* KeepInstalling = N_("Keep installing");
+            constexpr const char* QuitWorkTitle = N_("Something is still in progress");
+            constexpr const char* QuitWorkText = N_("Quitting stops it.");
             constexpr const char* Quit = N_("Quit");
         }
     }
@@ -169,6 +178,20 @@ namespace launcher_ui
 
     ImTextureRef Ref(SDL_Texture* texture) { return ImTextureRef(ImTextureID(intptr_t(texture))); }
 
+    // Every dialog takes any game's file: what it holds says which game's page gets it (GiveSource).
+    const char* const GameFileTypes = "iso;rvz;wua;xapk;apk;wbfs;wux;wud;pkg;3ds;cci;cxi;cia";
+
+    // A Wii U game or its update: its .wua, or its folder.
+    std::string ChooseWiiUDialog(SDL_Window* window, const char* title, const std::string& previous, bool folder)
+    {
+        const SDL_DialogFileFilter filters[] = { { Tr("Games"), GameFileTypes } };
+        const std::vector<std::string> chosen =
+            ChooseFiles(window, folder ? SDL_FILEDIALOG_OPENFOLDER : SDL_FILEDIALOG_OPENFILE, title,
+                folder ? std::span<const SDL_DialogFileFilter>() : filters, false,
+                previous.empty() ? nullptr : previous.c_str());
+        return chosen.empty() ? std::string() : chosen.front();
+    }
+
     std::string ChooseIsoDialog(
         SDL_Window* window, const GameInfo& game, const std::string& previous, const char* prompt = nullptr)
     {
@@ -176,10 +199,7 @@ namespace launcher_ui
         // Android's picker filters by MIME type, and has none for these images: every file is offered.
         const SDL_DialogFileFilter filters[] = { { "", "*" } };
 #else
-        const SDL_DialogFileFilter filters[] = {
-            game.platform == GamePlatform::Wii ? SDL_DialogFileFilter{ Tr("Wii disc image (.rvz)"), "rvz" }
-                                               : SDL_DialogFileFilter{ Tr("Xbox 360 disc image (.iso)"), "iso" }
-        };
+        const SDL_DialogFileFilter filters[] = { { Tr("Games"), GameFileTypes } };
 #endif
         struct Result
         {
@@ -191,7 +211,9 @@ namespace launcher_ui
         SDL_SetPointerProperty(
             properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, const_cast<SDL_DialogFileFilter*>(filters));
         SDL_SetNumberProperty(properties, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, 1);
-        std::string title = prompt != nullptr ? prompt : Tf("Choose your {} disc image", game.name);
+        std::string title = prompt != nullptr                        ? prompt
+                            : game.platform == GamePlatform::Android ? Tf("Choose your {} file", game.name)
+                                                                     : Tf("Choose your {} disc image", game.name);
         SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, title.c_str());
         SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
         if (!previous.empty())
@@ -308,25 +330,25 @@ namespace launcher_ui
     // ---- Disc verification on a worker thread --------------------------------------------------------------------
 
     void VerifyJob::Start(const std::string& image, const GameInfo& game, const std::filesystem::path& builder,
-        const std::string& kitVersion)
+        const std::string& kitVersion, const std::string& update)
     {
         Join();
         done = false;
         progress = 0;
         {
             std::lock_guard lock(mutex);
-            stage = Tr("Opening the disc image");
+            stage = SourceText(game, N_("Opening the disc image"), N_("Checking the file"));
             check = {};
             meta = {};
             assets = {};
         }
-        thread = std::thread([this, image, &game, builder, kitVersion] {
+        thread = std::thread([this, image, &game, builder, kitVersion, update] {
             auto report = [this](float fraction, std::string_view text) {
                 progress = fraction;
                 std::lock_guard lock(mutex);
                 stage.assign(text);
             };
-            GameSourceCheck result = CheckGameSource(image, game, report);
+            GameSourceCheck result = CheckGameSource(image, game, report, update);
             TitleMetadata metadata;
             LauncherAssets::Provider art;
             if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Xbox360)
@@ -352,14 +374,36 @@ namespace launcher_ui
                     gamemusic::Extract(game.id, image, builder, kitVersion);
                 }
             }
-            if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Wii)
+            if (result.status == GameSourceStatus::Ok &&
+                (game.platform == GamePlatform::Wii || game.platform == GamePlatform::WiiU))
             {
-                // Its logo, read from the RVZ as an Xbox disc's: before any kit is there.
+                // Its logo, read from its files as an Xbox disc's: before any kit is there.
                 report(0.98f, Tr("Reading the game's pictures"));
                 DiscFileSystem disc;
                 art.Init(game.id);
                 if (disc.Open(image.c_str()))
+                {
                     art.ExtractFromDisc(disc, metadata);
+                    // The achievements its Xbox 360 edition has: their names (game_progress.h).
+                    if (const std::filesystem::path folder = AchievementCacheFolder(game.id);
+                        game.platform == GamePlatform::WiiU && !folder.empty() &&
+                        !achievements::CacheIsCurrent(folder, result.xexSha256))
+                    {
+                        const art::Disc files = art::ReadFrom(disc);
+                        achievements::WriteCache(folder, result.xexSha256,
+                            AwardLists(
+                                game.id, art::ReadAwardNames(game.id, files), art::ReadLevelNames(game.id, files)));
+                    }
+                }
+                if (game.platform == GamePlatform::WiiU)
+                    gamemusic::Extract(game.id, image, builder, kitVersion);
+            }
+            if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Android)
+            {
+                report(0.98f, Tr("Reading the game's pictures"));
+                art.Init(game.id);
+                art.ExtractFrom(androidpackage::ReadData(image));
+                gamemusic::Extract(game.id, image, builder, kitVersion);
             }
             {
                 std::lock_guard lock(mutex);
@@ -397,9 +441,6 @@ namespace launcher_ui
             directories.emplace_back(std::string(base) + "fonts");
             directories.emplace_back(std::string(base) + "../Resources/fonts");
         }
-#ifdef ARKEYAN_SOURCE_FONT_DIR
-        directories.emplace_back(ARKEYAN_SOURCE_FONT_DIR);
-#endif
         bool found = false;
         for (const std::string& directory : directories)
             if (ReadWholeFile(directory + "/Outfit-Regular.ttf", m_fontData[0]) &&
@@ -524,7 +565,10 @@ namespace launcher_ui
             m_testUpdate = LauncherEnv("ARKEYAN_LAUNCHER_TEST_UPDATE") != nullptr;
             m_testCollection = LauncherEnv("ARKEYAN_LAUNCHER_TEST_COLLECTION") != nullptr;
             m_testNav = LauncherEnv("ARKEYAN_LAUNCHER_TEST_NAV") != nullptr;
+            m_testPhone = LauncherEnv("ARKEYAN_LAUNCHER_TEST_PHONE") != nullptr;
             m_testSwitch = LauncherEnv("ARKEYAN_LAUNCHER_TEST_SWITCH") != nullptr;
+            if (const char* hide = LauncherEnv("ARKEYAN_LAUNCHER_TEST_HIDE"))
+                m_testHide = hide;
             if (const char* game = LauncherEnv("ARKEYAN_LAUNCHER_TEST_EXPERIMENTAL"))
                 m_testExperimentalGame = std::string_view(game) == "1" ? "superchargers" : game;
             else if (LauncherEnv("ARKEYAN_LAUNCHER_TEST_TRAPTEAM") != nullptr)
@@ -540,6 +584,7 @@ namespace launcher_ui
             m_testUninstall = LauncherEnv("ARKEYAN_LAUNCHER_TEST_UNINSTALL") != nullptr;
             m_testLogo = LauncherEnv("ARKEYAN_LAUNCHER_TEST_LOGO") != nullptr;
             m_testHdTex = LauncherEnv("ARKEYAN_LAUNCHER_TEST_HDTEX") != nullptr;
+            m_testLanguages = LauncherEnv("ARKEYAN_LAUNCHER_TEST_LANGUAGES") != nullptr;
             m_testKeys = LauncherEnv("ARKEYAN_LAUNCHER_TEST_KEYS") != nullptr;
             if (const char* game = LauncherEnv("ARKEYAN_LAUNCHER_TEST_GAMETABS"))
                 m_testGameTabs = game;
@@ -600,7 +645,8 @@ namespace launcher_ui
           })
     {
         LoadProfiles(); // before anything reads the settings: the active profile's keys and languages
-        m_s = &SlotFor(FindEnabledGame(game.id, config) != nullptr ? game : *FindGame("ssa"));
+        m_s = &SlotFor(FindEnabledGame(game.id, config) != nullptr ? game : *DefaultGame(config));
+        RememberEdition(m_s->game);
         SetActiveGame(m_s->game.id);
         m_autoPlay = options.play;
         m_quitAfterPlay = options.play && ManagedByRecompLauncher();
@@ -648,6 +694,7 @@ namespace launcher_ui
         m_s = &SlotFor(game);
         SeedGameVideo(m_config, game.id);
         SetActiveGame(game.id);
+        RememberEdition(game);
         Set("launcher", "game", game.id);
         if (!m_s->started)
         {
@@ -658,11 +705,17 @@ namespace launcher_ui
         m_busyFrames = 2;
     }
 
+    // The game's one entry opens that edition from now on.
+    void App::RememberEdition(const GameInfo& game)
+    {
+        if (const auto editions = Editions(game, m_config); editions.size() > 1)
+            m_config[editions.front()->id]["edition"] = game.id;
+    }
+
     bool App::AnyInstalling() const
     {
         for (const auto& slot : m_slots)
-            if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck ||
-                slot->kitWaiting || slot->buildWaiting || slot->installPast.WaitingForApk())
+            if (Installing(*slot))
                 return true;
         return false;
     }
@@ -684,6 +737,8 @@ namespace launcher_ui
             Toast(Tr("Wait for the installation to finish"), ui::ToastKind::Error);
         else if (AnyHdTextures())
             Toast(Tr("Wait for the HD textures to finish"), ui::ToastKind::Error);
+        else if (AnyLanguagesJob())
+            Toast(Tr("Wait for the languages to finish"), ui::ToastKind::Error);
         else
             return false;
         return true;
@@ -735,12 +790,16 @@ namespace launcher_ui
     void App::PollSlots()
     {
         GameSlot* shown = m_s;
+        bool checked = false;
         for (auto& slot : m_slots)
         {
             m_s = slot.get();
             SetActiveGame(m_s->game.id);
             if (m_s->disc == DiscState::Verifying && m_s->verify.done)
+            {
                 FinishVerify();
+                checked = checked || m_s == shown;
+            }
             if (m_s->copyJob.Done())
                 FinishCopy();
             if (m_s->discCheck.Done())
@@ -748,12 +807,16 @@ namespace launcher_ui
             if (m_s->portableJob.Done())
                 FinishPortableExport();
             FinishHdTextures();
+            FinishLanguages();
+            FinishEditionFile();
             PollInstall();
-            PollEditionReport();
         }
         m_s = shown;
         SetActiveGame(m_s->game.id);
         RunDiscChecks();
+        // Another game's file, or another edition's: the window goes to the one it holds without asking.
+        if (checked && m_s->disc == DiscState::Failed && m_s->check.status == GameSourceStatus::WrongGame)
+            UseDiscForOtherGame();
         // A disc given on Home names no game: the one it holds is taken without asking.
         if (!m_homeDisc.empty())
         {
@@ -768,10 +831,17 @@ namespace launcher_ui
                     UseDiscForOtherGame();
                 else if (m_s->disc == DiscState::Failed)
                 {
-                    // The player never chose this game for that file: it goes back to the disc it had.
-                    Toast(Tr("That file is not a disc the launcher can use"), ui::ToastKind::Error);
-                    if (SettingGet(m_config, m_s->game.id, "iso") != given)
-                        StartGameDisc();
+                    // The player never chose this game for that file: it goes back to the disc it had. With none, its page
+                    // stays on an edition it can't use: why, and how to ask for it.
+                    const bool edition = m_s->check.status == GameSourceStatus::WrongVersion;
+                    const std::string iso = SettingGet(m_config, m_s->game.id, "iso");
+                    if (!edition || !PickGameSource(m_s->game, iso).path.empty())
+                    {
+                        Toast(edition ? m_s->check.message : Tr("That file is not a disc the launcher can use"),
+                            ui::ToastKind::Error);
+                        if (iso != given)
+                            StartGameDisc();
+                    }
                 }
             }
         }
@@ -855,15 +925,11 @@ namespace launcher_ui
         }
         if (m_shots.empty())
         {
-            // The first launch: no game was ever installed, or set up by hand.
-            m_firstSetup = SettingGet(m_config, "launcher", "runtime").empty() &&
-                           std::none_of(m_config.begin(), m_config.end(),
-                               [](const auto& section) { return section.first.starts_with("install."); });
             m_s->started = true;
             StartGameDisc();
-            for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
-                if (entry.enabled && FindGame(entry.id) != nullptr && std::string_view(entry.id) != m_s->game.id)
-                    m_discQueue.push_back(entry.id);
+            for (const GameInfo& each : g_games)
+                if (FindEnabledGame(each.id, m_config) != nullptr && &each != &m_s->game)
+                    m_discQueue.push_back(each.id);
         }
         if (m_shots.empty() && LauncherEnv("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK") == nullptr)
         {
@@ -938,8 +1004,8 @@ namespace launcher_ui
         }
         // Something moves: a check, an install's spinner, an update's bar, a held button, a text cursor, a drag, a component's
         // own motion (a spinner, a sliding toggle).
-        if (AnyVerifying() || AnyInstalling() || AnyHdTextures() || m_updates.Busy() || m_gamesMove.Running() ||
-            ImGui::IsAnyItemActive() || ui::Ctx().animating)
+        if (AnyVerifying() || AnyInstalling() || AnyHdTextures() || AnyLanguagesJob() || m_updates.Busy() ||
+            m_gamesMove.Running() || ImGui::IsAnyItemActive() || ui::Ctx().animating)
             return 0;
         // ImGui takes one move or button change of its input queue a frame (taps stay clicks): draw until it is empty.
         if (!ImGui::GetCurrentContext()->InputEventsQueue.empty())
@@ -966,6 +1032,15 @@ namespace launcher_ui
 
     void App::HandleEvent(const SDL_Event& event)
     {
+        if ((event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) && event.key.key == SDLK_AC_BACK)
+        {
+            // Android's Back (the button or the gesture) is Escape: one step back, or a dialog closed.
+            SDL_Event escape = event;
+            escape.key.key = SDLK_ESCAPE;
+            escape.key.scancode = SDL_SCANCODE_ESCAPE;
+            HandleEvent(escape);
+            return;
+        }
         m_busyFrames = 3;
         if (CaptureToyboxPad(event))
             return;
@@ -1112,15 +1187,14 @@ namespace launcher_ui
                 GoTo(Page::Collection);
             else if (event.drop.data != nullptr && Installing())
                 Toast(Tr("Wait for the installation to finish"));
-            else if (event.drop.data != nullptr)
+            else if (event.drop.data != nullptr && !RefuseConsoleFile(event.drop.data))
             {
-                m_homeDisc = m_page == Page::Home ? event.drop.data : "";
-                if (m_firstSetup)
-                    m_autoInstall.insert(event.drop.data);
+                const bool home = m_page == Page::Home;
                 CloseOnlineForDisc();
                 CancelCaptures();
                 m_page = Page::Play;
-                StartVerify(event.drop.data);
+                GiveSource(event.drop.data);
+                m_homeDisc = home ? m_s->discPath : "";
             }
             break;
         case SDL_EVENT_GAMEPAD_ADDED:
@@ -1146,8 +1220,13 @@ namespace launcher_ui
         SDL_Rect usable{};
         bool bounded =
             SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(m_window), &usable) && usable.w > 0 && usable.h > 40;
+#if defined(__ANDROID__)
+        const float fitW = CompactMinW, fitH = CompactMinH; // a phone takes the compact layout, not tiny text
+#else
+        const float fitW = WindowMinW, fitH = WindowMinH;
+#endif
         if (bounded)
-            scale = std::min({ scale, usable.w / WindowMinW, (usable.h - 40) / WindowMinH });
+            scale = std::min({ scale, usable.w / fitW, (usable.h - 40) / fitH });
         if (m_testUiScale > 0) // the button test's 150 % and 200 % (the offscreen display is small)
             scale = m_testUiScale;
         float previous = m_uiScale;
@@ -1161,8 +1240,9 @@ namespace launcher_ui
         }
 
         const bool toybox = ToyboxWindow(); // its own minimum (toybox_window.cpp): it sits beside the game
-        SDL_SetWindowMinimumSize(
-            m_window, int((toybox ? 640 : WindowMinW) * m_uiScale), int((toybox ? 480 : WindowMinH) * m_uiScale));
+        if (!m_testPhone) // the phone test's window is under the desktop's minimum
+            SDL_SetWindowMinimumSize(
+                m_window, int((toybox ? 640 : WindowMinW) * m_uiScale), int((toybox ? 480 : WindowMinH) * m_uiScale));
         if (resize && !(SDL_GetWindowFlags(m_window) & SDL_WINDOW_FULLSCREEN))
         {
             int w = int(WindowW * m_uiScale), h = int(WindowH * m_uiScale);
@@ -1194,9 +1274,10 @@ namespace launcher_ui
         m_s->discPath = path;
         m_s->discChecked.reset(); // the new disc gets its own check once verified
         m_s->discCheckWanted = false;
+        m_s->editionJob.Cancel();
+        m_s->editionFile.clear();
         if (m_s->discCheck.Running() && m_s->discCheck.Path() != path)
             m_s->discCheck.Cancel();
-        m_s->editionText.clear();
         m_s->discSize = 0;
         m_s->fromCopy =
             m_s->copy.state == gamedata::State::Complete && path == datadir::Text(GameFileOf(m_s->game.id, "gamedata"));
@@ -1210,8 +1291,8 @@ namespace launcher_ui
         m_s->icon = nullptr;
         m_s->logo.Destroy();
         const std::optional<InstallKit> kit = FindInstallKit(m_config, m_s->game.id);
-        m_s->verify.Start(
-            path, m_s->game, kit ? kit->builder : std::filesystem::path(), kit ? kit->version : std::string());
+        m_s->verify.Start(path, m_s->game, kit ? kit->builder : std::filesystem::path(),
+            kit ? kit->version : std::string(), UpdateFolder());
     }
 
     void App::FinishVerify()
@@ -1254,8 +1335,6 @@ namespace launcher_ui
         m_s->disc = DiscState::Ready;
         WantDiscCheck();
         RefreshInstall();
-        if (m_autoInstall.erase(m_s->discPath) != 0 && NeedsInstall(*m_s))
-            QueueInstall(m_s->game.id);
     }
 
     // Each game found gets its image as a remembered disc, checked one after the other (CheckQueuedDiscs). A game that
@@ -1273,8 +1352,6 @@ namespace launcher_ui
                 slot.installer.Running() || slot.kitDownload.Running() || slot.copyJob.Running())
                 continue;
             m_config[game->id]["iso"] = disc.path;
-            if (m_firstSetup)
-                m_autoInstall.insert(disc.path);
             slot.started = false;
             slot.discQueued = true;
             if (std::find(m_discQueue.begin(), m_discQueue.end(), disc.game) == m_discQueue.end())
@@ -1316,11 +1393,20 @@ namespace launcher_ui
             return false;
         }
         SDL_PathInfo info;
-        if (SDL_GetPathInfo(m_s->discPath.c_str(), &info) && info.type == SDL_PATHTYPE_FILE)
+        if (m_s->game.platform == GamePlatform::WiiU)
+        {
+            disc::WiiUTitle title;
+            if (title.Open(datadir::FromText(m_s->discPath), datadir::FromText(UpdateFolder())) ==
+                disc::WiiUProblem::None)
+                return true;
+        }
+        else if (SDL_GetPathInfo(m_s->discPath.c_str(), &info) && info.type == SDL_PATHTYPE_FILE)
             return true;
         m_s->disc = DiscState::Failed;
         m_s->check.status = GameSourceStatus::NotFound;
-        m_s->check.message = Tr(strings::DiscGone);
+        m_s->check.message = UpdateFolder().empty() ? SourceText(m_s->game, strings::DiscGone,
+                                                          N_("The file isn't there. Choose it again."))
+                                                    : Tr("The game or its update isn't there. Choose it again.");
         m_s->installView = m_s->kitUsed = false;
         CloseOnlineForDisc();
         GoTo(Page::Play);
@@ -1342,6 +1428,12 @@ namespace launcher_ui
         if (GamesFolderMissingFirst([this] { PlayNow(); }))
         {
             m_launchPending = false;
+            return;
+        }
+        if (const char* blocked = PlayBlocked())
+        {
+            m_launchPending = false;
+            Toast(blocked, ui::ToastKind::Error);
             return;
         }
         if (!DiscStillThere())
@@ -1509,13 +1601,15 @@ namespace launcher_ui
         if (nowMs < m_presenceAt && nowMs < m_presencePortalAt)
             return;
 
-        const char* name = GameName(running);
+        // A game's editions show as the one game they are: its name, its logo, no console.
+        const char* name = GameName(FirstEdition(running));
         activity.details = name != nullptr ? name : running;
         activity.namedByDetails = true;
         std::string version;
         for (const std::unique_ptr<GameSlot>& slot : m_slots)
             if (running == slot->game.id)
-                version = slot->installed.gameVersion;
+                version = slot->game.editionOf != nullptr ? slot->installed.gameVersion
+                                                          : VersionLabel(slot->game, slot->installed.gameVersion);
         if (nowMs >= m_presenceAt)
         {
             m_presenceAt = nowMs + AchievementsMs;
@@ -1541,8 +1635,11 @@ namespace launcher_ui
             const discordpresence::GameStatus& status = m_gameStatus;
             if (status.known)
             {
-                const std::string levelName = discordpresence::LevelName(
-                    savebackup::ReadFile(datadir::Game(running) / "levels.json"), status.level, i18n::Current());
+                std::string levelName =
+                    discordpresence::LevelName(AddedNames(running).Dump(), status.level, i18n::Current());
+                if (levelName.empty())
+                    levelName = discordpresence::LevelName(
+                        savebackup::ReadFile(datadir::Game(running) / "levels.json"), status.level, i18n::Current());
                 m_presenceLevel = !levelName.empty()     ? levelName
                                   : status.menu          ? Tr("In the menus")
                                   : status.level.empty() ? std::string()
@@ -1583,8 +1680,7 @@ namespace launcher_ui
         activity.largeImage = discordpresence::GameLogoUrl(running);
         if (activity.largeImage.empty())
             activity.largeImage = discordpresence::LauncherIconUrl;
-        for (const std::string& part :
-            { m_presenceAchievements, m_presencePlayTime, version.empty() ? "" : "v" + version })
+        for (const std::string& part : { m_presenceAchievements, m_presencePlayTime, version })
             if (!part.empty())
                 activity.largeText += (activity.largeText.empty() ? "" : " \xC2\xB7 ") + part;
         if (activity.largeText.empty())
@@ -1618,7 +1714,9 @@ namespace launcher_ui
         const char* mode = SDL_getenv("ARKEYAN_PORTAL");
         const bool fake = mode != nullptr && std::string(mode) == "fake-real";
         const bool plugged = fake || (m_portal.Current().connected && m_shots.empty());
-        const bool wanted = plugged && !runtime.empty() && m_session.Running().empty() && !m_online.launched &&
+        // An active portal keeps streaming (a wireless one's battery): only for the Collection page, or a save to end.
+        const bool used = m_page == Page::Collection || m_s->collection->WritingToys();
+        const bool wanted = plugged && used && !runtime.empty() && m_session.Running().empty() && !m_online.launched &&
                             !OnlineSessionRunning() && m_probe.done && nowMs >= m_portalToysAfterMs;
         const portaltoys::State state = m_portalToys.Current();
         if (m_portalToys.Running() && state.statusSeen && !m_portalToysAnswered)
@@ -1651,7 +1749,9 @@ namespace launcher_ui
             m_portalToys.Stop();
         }
         if (m_portalToys.Running() && (!wanted || m_portalToys.Runtime() != runtime))
-            m_portalToys.Stop(!plugged ? "portal unplugged" : "portal needed elsewhere");
+            m_portalToys.Stop(!plugged ? "portal unplugged"
+                              : !used  ? "not on the Collection page"
+                                       : "portal needed elsewhere");
         if (wanted && !m_portalToys.Running() && runtime != m_portalToysRefused)
         {
             m_portalToysStartMs = nowMs;
@@ -1714,12 +1814,14 @@ namespace launcher_ui
             why = Tr("Wait for the installation to finish");
         else if (m_s->hdJob.Running())
             why = Tr("Wait for the HD textures to finish");
+        else if (m_s->languagesJob.Running())
+            why = Tr("Wait for the languages to finish");
         else if (m_s->copyJob.Running())
             why = Tr("Wait for the copy to finish");
         else if (m_s->portableJob.Running())
             why = Tr("Wait for the export to finish");
         else if (m_s->disc != DiscState::Ready)
-            why = Tr("Choose the disc image first");
+            why = SourceText(m_s->game, N_("Choose the disc image first"), N_("Choose the game's file first"));
         else if (NeedsInstall())
             why = Tr("Press INSTALL first");
         if (why.empty())
@@ -1782,15 +1884,185 @@ namespace launcher_ui
 
     void App::Browse()
     {
-        std::string path = ChooseIsoDialog(
-            m_window, m_s->game, m_s->discPath.empty() ? SettingGet(m_config, m_s->game.id, "iso") : m_s->discPath);
-        if (!path.empty())
+        if (AnyEditionTaken() || m_s->game.platform == GamePlatform::WiiU)
+            m_sourceAsk = SourceAsk::Game;
+        else
+            BrowseFor(m_s->game, false);
+    }
+
+    bool App::AnyEditionTaken() const
+    {
+        const std::vector<const GameInfo*> editions = Editions(m_s->game, m_config);
+        return editions.size() > 1 && std::ranges::all_of(editions, [&](const GameInfo* each) {
+            return SettingGet(m_config, each->id, "iso").empty();
+        });
+    }
+
+    void App::BrowseFor(const GameInfo& edition, bool folder)
+    {
+        const bool shown = &edition == &m_s->game;
+        const std::string previous =
+            shown && !m_s->discPath.empty() ? m_s->discPath : SettingGet(m_config, edition.id, "iso");
+        const std::string path =
+            edition.platform == GamePlatform::WiiU
+                ? ChooseWiiUDialog(m_window,
+                      (folder ? Tf("Choose your {} folder", edition.name) : Tf("Choose your {} file", edition.name))
+                          .c_str(),
+                      previous, folder)
+                : ChooseIsoDialog(m_window, edition, previous);
+        if (path.empty() || RefuseConsoleFile(path))
+            return;
+        if (!shown)
+            SelectGame(edition);
+        GiveSource(path);
+    }
+
+    void App::DrawSourceAsk()
+    {
+        if (m_sourceAsk == SourceAsk::None)
+            return;
+        const bool update = m_sourceAsk == SourceAsk::Update;
+        const std::vector<const GameInfo*> editions =
+            !update && AnyEditionTaken() ? Editions(m_s->game, m_config) : std::vector<const GameInfo*>{ &m_s->game };
+        const GameInfo* chosen = nullptr;
+        bool open = true, folder = false;
+        if (ui::BeginModal(
+                "##sourceask", update ? Tr("Choose the update") : Tr("Choose your copy"), &open, ui::ModalSize::Small))
         {
-            if (m_firstSetup)
-                m_autoInstall.insert(path);
-            StartVerify(path);
+            auto offer = [&](const GameInfo* edition, const char* label, ui::Icon icon, bool asFolder) {
+                if (ui::Button(label, { .icon = icon, .width = -1 }))
+                {
+                    chosen = edition;
+                    folder = asFolder;
+                }
+            };
+            for (const GameInfo* each : editions)
+                if (each->platform == GamePlatform::WiiU)
+                {
+                    offer(each, Tr("Wii U archive (.wua)"), ui::Icon::Disc, false);
+                    offer(each, Tr("Wii U decrypted folder"), ui::Icon::Folder, true);
+                }
+                else
+                    offer(each, Tr("Xbox 360 disc image (.iso)"), ui::Icon::Disc, false);
+            ImGui::Dummy(ImVec2(0, ui::space::S));
+            ui::ModalActions(&open, nullptr, Tr("Cancel"));
+            ui::EndModal();
+        }
+        if (!open || chosen != nullptr)
+            m_sourceAsk = SourceAsk::None;
+        if (chosen != nullptr && !update)
+            BrowseFor(*chosen, folder);
+        else if (chosen != nullptr)
+        {
+            const std::string path = ChooseWiiUDialog(
+                m_window, Tr("Choose the update"), UpdateFolder().empty() ? m_s->discPath : UpdateFolder(), folder);
+            if (!path.empty())
+                SetUpdateFolder(path);
         }
     }
+
+    // A game for a console the launcher cannot play yet is named, and nothing changes.
+    bool App::RefuseConsoleFile(const std::string& path)
+    {
+        const std::string why = NotPlayableText(path);
+        if (!why.empty())
+            Toast(why, ui::ToastKind::Error);
+        return !why.empty();
+    }
+
+    void App::GiveSource(const std::string& path)
+    {
+        bool update = false;
+        const GameInfo* game = WiiUGameOfFolder(path, &update);
+        if (game != nullptr && update && m_s->game.id == std::string_view(game->id) &&
+            !SettingGet(m_config, m_s->game.id, "iso").empty())
+        {
+            SetUpdateFolder(path);
+            return;
+        }
+        // The disc that adds its languages to the shown game, once that game has its own file: never taken for that file.
+        if (JapaneseOnly(m_s->game) &&
+            (m_s->disc == DiscState::Verifying || !SettingGet(m_config, m_s->game.id, "iso").empty()) &&
+            CheckLanguagesDisc(path) == LanguagesDisc::Right)
+        {
+            if (Installing() || m_s->languagesJob.Running())
+                Toast(Installing() ? Tr("Wait for the installation to finish") : Tr("Wait for the languages to finish"),
+                    ui::ToastKind::Error);
+            else
+                SetLanguagesDisc(path);
+            return;
+        }
+        // The Xbox 360 edition reads no .wua and no folder but its copied data: what is wrong with another one is the Wii U
+        // edition's to say.
+        if (std::error_code error;
+            AnyEditionTaken() &&
+            (disc::WuaArchive::IsWua(datadir::FromText(path)) ||
+                (std::filesystem::is_directory(datadir::FromText(path), error) &&
+                    !std::filesystem::exists(datadir::FromText(path) / gamedata::ManifestName, error))))
+        {
+            SelectGame(*Editions(m_s->game, m_config).back());
+            if (Installing()) // from the file it has
+            {
+                Toast(Tr("Wait for the installation to finish"));
+                return;
+            }
+        }
+        // The game's .wua, or its own folder whichever of its files or folders was given.
+        const std::filesystem::path folder = disc::WiiUTitleFolder(datadir::FromText(path));
+        const std::string source = folder.empty() ? path : datadir::Text(folder);
+        StartVerify(source);
+    }
+
+    // ---- A Wii U game's update ------------------------------------------------------------------------------------
+
+    std::string App::UpdateFolder() const
+    {
+        return m_s->game.platform == GamePlatform::WiiU ? SettingGet(m_config, m_s->game.id, "update") : std::string();
+    }
+
+    bool App::UpdateInside() const
+    {
+        return m_s->game.platform == GamePlatform::WiiU && UpdateFolder().empty() && !m_s->check.version.empty() &&
+               m_s->check.version != m_s->game.wiiu.front().version;
+    }
+
+    // The build and the saves are not touched: the game asks to be installed again for the version it now has.
+    void App::SetUpdateFolder(const std::string& path)
+    {
+        const std::string base =
+            m_s->disc == DiscState::Ready ? m_s->discPath : SettingGet(m_config, m_s->game.id, "iso", m_s->discPath);
+        std::string folder;
+        if (!path.empty())
+        {
+            disc::WiiUTitle title;
+            folder = datadir::Text(disc::WiiUTitleFolder(datadir::FromText(path)));
+            const disc::WiiUProblem problem = folder.empty()
+                                                  ? disc::WiiUProblem::NotAFolder
+                                                  : title.Open(datadir::FromText(base), datadir::FromText(folder));
+            if (problem != disc::WiiUProblem::None)
+            {
+                Toast(problem == disc::WiiUProblem::NotAFolder || problem == disc::WiiUProblem::Damaged
+                          ? Tr("Choose the update's .wua or its decrypted folder, with code, content and meta inside.")
+                          : Tr("This update is for another game or another region."),
+                    ui::ToastKind::Error);
+                return;
+            }
+        }
+        if (folder == UpdateFolder())
+            return;
+        if (folder.empty())
+            m_config[m_s->game.id].erase("update");
+        else
+            m_config[m_s->game.id]["update"] = folder;
+        if (!SaveConfig())
+            Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+        else
+            Toast(folder.empty() ? Tr("Update removed") : Tr("Update added"), ui::ToastKind::Success);
+        if (!base.empty())
+            StartVerify(base);
+    }
+
+    void App::BrowseUpdate() { m_sourceAsk = SourceAsk::Update; }
 
     // `why` (at start, a pad added or removed) logs one line per pad: a report then says which pads the launcher saw.
     void App::RefreshGamepads(const char* why)
@@ -1957,7 +2229,7 @@ namespace launcher_ui
         {
             float w, h;
             SDL_GetTextureSize(background, &w, &h);
-            ImVec2 page(SidebarW, 0), pageSize(size.x - SidebarW, size.y);
+            ImVec2 page(PageLeft(), 0), pageSize(size.x - PageLeft(), size.y);
             float scale = std::max(pageSize.x / w, pageSize.y / h), u = pageSize.x / (w * scale),
                   v = pageSize.y / (h * scale);
             // The software renderer overflows its fixed-point texture coordinates on a page-sized triangle.
@@ -1996,7 +2268,7 @@ namespace launcher_ui
             draw->AddCircleFilled(ImVec2(star.x * size.x, star.y * size.y * 0.85f), star.z,
                 IM_COL32(255, 255, 255, int(150 * twinkle)), 8);
         }
-        const ImVec2 page(SidebarW, 0);
+        const ImVec2 page(PageLeft(), 0);
         draw->AddRectFilledMultiColor(page, size, ui::Col(ui::color::Scrim, 0.5f), ui::Col(ui::color::Scrim, 0),
             ui::Col(ui::color::Scrim, 0), ui::Col(ui::color::Scrim, 0.5f));
         draw->AddRectFilledMultiColor(page, size, ui::Col(ui::color::Scrim, 0), ui::Col(ui::color::Scrim, 0),
@@ -2031,6 +2303,132 @@ namespace launcher_ui
             result.button = Tf("{} is running", GameName(running, GameNameForm::Short));
             result.buttonEnabled = false;
         }
+        else if (PlayBlocked() != nullptr && slot->disc == DiscState::Ready && !NeedsInstall(*slot) &&
+                 !UpdateAvailable(*slot)) // INSTALL and UPDATE take their turn
+        {
+            result.buttonEnabled = false;
+            if (result.state == SlotState::Ready)
+                result.text = Tr("Installed"); // not "Ready to play"
+        }
+        return result;
+    }
+
+    GameSlot* App::WorkingEdition(const GameInfo& shown)
+    {
+        for (const auto& slot : m_slots)
+            if (&slot->game != &shown && FirstEdition(slot->game) == FirstEdition(shown) &&
+                SlotLineOf(slot.get()).progress >= 0)
+                return slot.get();
+        return nullptr;
+    }
+
+    std::vector<GameSlot*> App::WorkingSlots()
+    {
+        std::vector<GameSlot*> working;
+        for (const auto& slot : m_slots)
+            if (SlotLineOf(slot.get()).progress >= 0)
+                working.push_back(slot.get());
+        std::stable_partition(working.begin(), working.end(),
+            [&](GameSlot* slot) { return SlotLineOf(slot).state != SlotState::Waiting; });
+        return working;
+    }
+
+    float App::TasksHeight(size_t tasks) const
+    {
+        if (tasks == 0)
+            return 0;
+        const float caption = ui::type::Caption + ui::space::XS;
+        const float rows = float(std::min(tasks, TasksShown));
+        return 2 * ui::space::S + caption + rows * (SidebarGameRowMinH + ui::space::XXS) - ui::space::XXS +
+               (PlayBlocked() != nullptr ? caption : 0);
+    }
+
+    void App::DrawTasks(const std::vector<GameSlot*>& tasks)
+    {
+        // Its rows are as wide as the sidebar's others, words on the same edge: the card goes round them.
+        const ImVec2 min = ImGui::GetCursorScreenPos(),
+                     max(min.x + SidebarW - 2 * ui::space::S, min.y + TasksHeight(tasks.size())),
+                     cardMin(min.x - ui::space::XXS, min.y), cardMax(max.x + ui::space::XXS, max.y);
+        ImDrawList* draw = ImGui::GetWindowDrawList();
+        const float radius = ui::radius::Control + ui::space::XXS;
+        draw->AddRectFilled(cardMin, cardMax, ui::Col(ui::color::Raised), radius);
+        draw->AddRect(cardMin, cardMax, ui::Col(ui::color::Hairline), radius, 0, ui::stroke::Hairline);
+        auto caption = [&](float y, const std::string& text) {
+            ui::PushText(ui::TextStyle::Caption);
+            ui::DrawText(draw, ImVec2(min.x + ui::space::S, y), ui::Col(ui::color::InkSoft), text.c_str());
+            ui::PopText();
+        };
+        std::string heading = Tr("In progress");
+        if (tasks.size() > TasksShown)
+            heading += " · " + std::to_string(tasks.size());
+        caption(min.y + ui::space::S, heading);
+        float y = min.y + ui::space::S + ui::type::Caption + ui::space::XS;
+        for (GameSlot* slot : std::span(tasks).first(std::min(tasks.size(), TasksShown)))
+        {
+            ImGui::SetCursorScreenPos(ImVec2(min.x, y));
+            y += SidebarGameRowMinH + ui::space::XXS;
+            const SlotLine line = SlotLineOf(slot);
+            std::string text = line.text;
+            if (Editions(slot->game, m_config).size() > 1)
+            {
+                // Its console, unless the percentage would be cut ("Téléchargement des outils 42 %").
+                const std::string named = std::string(ConsoleName(slot->game.platform)) + " · " + text;
+                if (ui::TextSize(ui::TextStyle::Caption, named.c_str()).x <=
+                    max.x - min.x - 2 * ui::space::S - ui::icon::Small - ui::space::XXS)
+                    text = named;
+            }
+            const ui::Status status = StatusOf(line.state);
+            ui::ListRowOptions options;
+            options.subtitle = text.c_str();
+            options.status = &status;
+            options.statusIcon = IconOf(line.state);
+            options.progress = line.progress;
+            options.progressColor = StyleOf(slot->game.id).fill; // as its row in the list
+            options.width = max.x - min.x;
+            options.exactHeight = SidebarGameRowMinH;
+            if (m_testLanguages)
+                m_drawn[std::string("task:") + slot->game.id] = text;
+            const std::string title =
+                fmt::format("{}##task{}", GameName(FirstEdition(slot->game), GameNameForm::Short), slot->game.id);
+            if (ui::ListRow(title.c_str(), options) && !m_uninstalled)
+                OpenTask(*slot);
+        }
+        if (PlayBlocked() != nullptr)
+            caption(max.y - ui::space::S - ui::type::Caption, Tr("You can play when it ends"));
+    }
+
+    void App::OpenTask(GameSlot& slot)
+    {
+        if (&slot != m_s)
+            SelectGame(slot.game);
+        if (Installing(slot))
+        {
+            GoTo(Page::Play);
+            return;
+        }
+        GoTo(Page::GameSettings);
+        if (slot.languagesJob.Running())
+            ShowGameTab(GameTab::Sound);
+        else if (slot.hdJob.Running())
+            ShowGameTab(GameTab::Picture);
+        else
+            ShowGameTab(GameTab::Manage, GameSection::Disc);
+    }
+
+    App::SlotLine App::GameLine(GameSlot& slot)
+    {
+        SlotLine result = SlotStatus(&slot);
+        if (result.progress >= 0 || result.state == SlotState::Running)
+            return result;
+        if (GameSlot* other = WorkingEdition(slot.game))
+        {
+            const SlotLine work = SlotLineOf(other);
+            result.text = std::string(ConsoleName(other->game.platform)) + " · " +
+                          (work.state == SlotState::Waiting ? work.text : ui::FormatPercent(work.progress));
+            result.state = work.state;
+            result.dot = work.dot;
+            result.progress = work.progress;
+        }
         return result;
     }
 
@@ -2040,9 +2438,12 @@ namespace launcher_ui
         using S = SlotState;
         auto line = [](S state, const char* text, unsigned dot, const char* button, bool enabled = true,
                         float progress = -1) { return SlotLine{ text, dot, progress, state, button, enabled }; };
+        auto say = [slot](const char* disc, const char* file) { return SourceText(slot->game, disc, file); };
+        const char* const choose = say(strings::ChooseDisc, strings::ChooseFile);
         const bool built = !slot->installed.runtime.empty();
-        if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck || slot->kitWaiting ||
-            slot->buildWaiting)
+        if (slot->buildWaiting)
+            return line(S::Waiting, Tr("Waiting"), Accent, built ? Tr("UPDATING...") : Tr("INSTALLING..."), false, 0);
+        if (slot->installer.Running() || slot->kitDownload.Running() || slot->installAfterCheck || slot->kitWaiting)
         {
             InstallProgress snapshot = InstallSnapshot(*slot);
             InstallChecklist list = MakeInstallChecklist(snapshot, SDL_GetTicks(), slot->game.id);
@@ -2059,33 +2460,46 @@ namespace launcher_ui
             return result;
         }
         if (slot->disc == DiscState::Verifying || (!slot->started && slot->discQueued))
-            return line(S::Checking, Tr("Checking your disc"), Accent, Tr("CHECKING..."), false, -1);
+            return line(S::Checking, say(N_("Checking your disc"), N_("Checking your file")), Accent, Tr("CHECKING..."),
+                false, -1);
         if (slot->disc == DiscState::None)
         {
             if (slot->copy.state == gamedata::State::Damaged)
-                return line(S::DataDamaged, Tr("Game data damaged"), Danger, Tr(strings::ChooseDisc));
-            return line(S::NoDisc, Tr("Needs your disc"), Accent, Tr(strings::ChooseDisc));
+                return line(S::DataDamaged, Tr("Game data damaged"), Danger, choose);
+            return line(S::NoDisc, say(N_("Needs your disc"), N_("Needs your file")), Accent, choose);
         }
         if (slot->disc == DiscState::Failed)
         {
             if (slot->copy.state == gamedata::State::Damaged &&
                 slot->discPath == datadir::Text(GameFileOf(slot->game.id, "gamedata")))
-                return line(S::DataDamaged, Tr("Game data damaged"), Danger, Tr(strings::ChooseDisc));
+                return line(S::DataDamaged, Tr("Game data damaged"), Danger, choose);
             switch (slot->check.status)
             {
             case GameSourceStatus::NotFound:
-                return line(S::DiscGone, Tr("Disc not found"), Danger, Tr(strings::ChooseDisc));
+                return line(S::DiscGone, say(N_("Disc not found"), N_("File not found")), Danger, choose);
             case GameSourceStatus::Unreadable:
-                return line(S::DiscUnreadable, Tr("Can't read the disc"), Danger, Tr(strings::ChooseDisc));
+                return line(
+                    S::DiscUnreadable, say(N_("Can't read the disc"), N_("Can't read the file")), Danger, choose);
             case GameSourceStatus::WrongGame:
-                return line(S::DiscWrong, Tr("Wrong disc"), Danger, Tr(strings::ChooseDisc));
-            case GameSourceStatus::WrongVersion:
-                return line(S::DiscUnknown, Tr("Unknown release"), Danger, Tr(strings::ChooseDisc));
-            default: return line(S::DiscNotGame, Tr("Not a game disc"), Danger, Tr(strings::ChooseDisc));
+                return line(S::DiscWrong, say(N_("Wrong disc"), N_("Wrong file")), Danger, choose);
+            case GameSourceStatus::WrongVersion: return line(S::DiscUnknown, Tr("Not supported yet"), Danger, choose);
+            default: return line(S::DiscNotGame, say(N_("Not a game disc"), N_("Not a game file")), Danger, choose);
             }
         }
         // A verified disc. The page's button is INSTALL until the game is built, PLAY after.
         const char* button = NeedsInstall(*slot) ? Tr("INSTALL") : UpdateAvailable(*slot) ? Tr("UPDATE") : Tr("PLAY");
+        // The work on a game already there: it can still be pressed, the button says why it waits.
+        for (const auto& [job, text] :
+            { std::pair{ &slot->languagesJob, N_("Languages {}") }, std::pair{ &slot->hdJob, N_("HD textures {}") } })
+            if (job->Running())
+            {
+                const InstallProgress progress = job->Snapshot();
+                const float done =
+                    progress.total == 0 ? 0 : std::min(float(double(progress.done) / double(progress.total)), 1.0f);
+                return line(S::Updating, Tf(text, ui::FormatPercent(done)).c_str(), Accent, button, true, done);
+            }
+        if (slot->copyJob.Running())
+            return line(S::Updating, Tr("Copying..."), Accent, button, true, std::max(slot->copyJob.Fraction(), 0.0f));
         if (slot->installView)
         {
             InstallProgress::State state = InstallSnapshot(*slot).state;
@@ -2096,9 +2510,11 @@ namespace launcher_ui
         }
         // The image check: a damaged image is never installed; a built game still plays, with the warning.
         if (DiscDamaged(*slot))
-            return line(S::DiscDamaged, Tr("Disc image damaged"), Danger, button, !NeedsInstall(*slot));
+            return line(S::DiscDamaged, say(N_("Disc image damaged"), N_("File damaged")), Danger, button,
+                !NeedsInstall(*slot));
         if (NeedsInstall(*slot))
-            return line(S::ReadyToInstall, DiscChecking(*slot) ? Tr("Checking the disc") : Tr("Ready to install"),
+            return line(S::ReadyToInstall,
+                DiscChecking(*slot) ? say(N_("Checking the disc"), N_("Checking the file")) : Tr("Ready to install"),
                 Accent, button);
         if (UpdateAvailable(*slot))
             return line(S::UpdateAvailable, Tr("Update available"), Accent, button);
@@ -2127,6 +2543,7 @@ namespace launcher_ui
         case S::Updating:
         case S::Finishing: return ui::Status::Busy;
         case S::NoDisc:
+        case S::Waiting:
         case S::Interrupted:
         case S::ReadyToInstall:
         case S::UpdateAvailable: return ui::Status::Info;
@@ -2144,6 +2561,7 @@ namespace launcher_ui
         case S::NoDisc: return ui::Icon::Disc;
         case S::ReadyToInstall: return ui::Icon::Download;
         case S::UpdateAvailable: return ui::Icon::Update;
+        case S::Waiting:
         case S::Interrupted: return ui::Icon::Pause;
         case S::Running: return ui::Icon::Play;
         default: return ui::IconOf(StatusOf(state));
@@ -2172,10 +2590,10 @@ namespace launcher_ui
             ui::InkEdge(draw, min, max, ui::radius::Control);
         const float letterSize = std::round(side / 3);
         ImGui::PushFont(ui::Ctx().fonts.title, letterSize);
-        // The first letters of its words, two at most (SA, G, SF, SR); one word: its capitals (SC).
+        // The first letters of its words, two at most (SA, G, SF, SR, SW); one word: its capitals (SC).
         char letters[3] = {};
         for (const char* c = entry.name; *c != 0 && letters[1] == 0; c++)
-            if (c == entry.name || c[-1] == ' ')
+            if (*c != '(' && (c == entry.name || c[-1] == ' ' || c[-1] == '('))
                 letters[letters[0] == 0 ? 0 : 1] = *c;
         if (letters[1] == 0 && std::strchr(entry.name, ' ') == nullptr)
             for (const char* c = entry.name + 1; *c != 0 && letters[1] == 0; c++)
@@ -2246,24 +2664,28 @@ namespace launcher_ui
 
         // The games scroll in their own list between the header and the footer (Collection, Settings), which never move.
         const float footer = 2 * ui::height::Normal + ui::space::XXS;
+        const std::vector<GameSlot*> tasks = WorkingSlots();
+        const float tasksH = tasks.empty() ? 0 : TasksHeight(tasks.size()) + ui::space::S;
         float listH;
         {
             const ImVec2 listAt = ImGui::GetCursorScreenPos();
-            listH = std::max(ui::height::Large,
-                ImGui::GetWindowPos().y + ImGui::GetWindowHeight() - ui::space::L - footer - ui::space::S - listAt.y);
-            ImGui::BeginChild("##games", ImVec2(SidebarW - 2 * ui::space::S, listH), ImGuiChildFlags_NavFlattened,
-                ImGuiWindowFlags_NoScrollbar);
+            listH = std::max(ui::height::Large, ImGui::GetWindowPos().y + ImGui::GetWindowHeight() - ui::space::L -
+                                                    footer - ui::space::S - tasksH - listAt.y);
+            ImGui::BeginChild("##games", ImVec2(SidebarW - 2 * ui::space::S, listH), ImGuiChildFlags_NavFlattened);
         }
-        // The games: only those with a runtime can be selected. The ones not out yet fold into one row under them.
+        // The games: only those with a runtime can be selected. Home names the ones not out yet.
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, ui::space::XXS));
-        std::vector<const LauncherGameEntry*> shown, later;
-        for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
-            (entry.enabled && FindGame(entry.id) != nullptr ? shown : later).push_back(&entry);
-        // In the smallest window the games' rows give up a few points each, so Coming later is never half under the edge.
-        const size_t rowCount = shown.size() + (later.empty() ? 0 : 1);
-        const float rowsH = listH - (later.empty() ? 0.0f : ui::height::Normal) - float(rowCount) * ui::space::XXS;
-        const float gameRowH = std::clamp(std::floor(rowsH / float(std::max<size_t>(shown.size(), 1))),
-            ui::height::Normal + ui::space::XXS, ui::height::Large);
+        std::vector<const LauncherGameEntry*> shown;
+        const std::vector<LauncherGameEntry> catalog = LauncherGameCatalog(m_config);
+        for (const LauncherGameEntry& entry : catalog)
+            if (entry.enabled && FindGame(entry.id) != nullptr)
+                shown.push_back(&entry);
+        // The rows share the list's height, but never squeeze their two lines: a small window scrolls them instead.
+        // As high with the work in progress below as without: the rows stay where they are.
+        const float gameRowH =
+            std::clamp(std::floor((listH + tasksH) / float(std::max<size_t>(shown.size(), 1))) - ui::space::XXS,
+                SidebarGameRowMinH, ui::height::Large);
+        const bool listResized = std::exchange(m_sidebarTasksH, tasksH) != tasksH;
         for (const LauncherGameEntry* game : shown)
         {
             const LauncherGameEntry& entry = *game;
@@ -2274,19 +2696,19 @@ namespace launcher_ui
             const bool selected =
                 (m_page == Page::Play || GameSubPage(m_page)) && std::string_view(entry.id) == m_s->game.id;
             // "-o" while the game is set to play online (Host or Join in its Online tab), as the game shows it then.
-            const std::string version = online::VersionLabel(
-                GameVersion(*slot), online::ReadGameOnline(m_config, entry.id).mode != online::Mode::Solo);
-            SlotLine line = SlotStatus(slot);
+            const std::string version = online::VersionLabel(VersionLabel(slot->game, GameVersion(*slot)),
+                online::ReadGameOnline(m_config, entry.id).mode != online::Mode::Solo);
+            SlotLine line = GameLine(*slot);
             const ui::Status status = StatusOf(line.state);
             // Fits the column at the smallest window too: the row cuts its lines with "..." rather than run over the edge.
             // Under the name, the state: its icon and its words on one line, on the name's left edge.
             ui::ListRowOptions options;
-            options.subtitle = line.text.c_str();
+            // No room for both: a game ready to play shows its version, its icon says the rest.
+            options.subtitle = line.state == SlotState::Ready && !version.empty() ? version.c_str() : line.text.c_str();
             options.status = &status;
             options.statusIcon = IconOf(line.state);
             options.leadWidth = GameLogoW;
             options.exactHeight = gameRowH;
-            options.note = version.empty() ? nullptr : version.c_str();
             options.selected = selected;
             options.selectedColor = ReadableAccent(entry.id, 3.0f); // the game's colour, bright enough on the sidebar
             options.progress = line.progress;
@@ -2299,50 +2721,31 @@ namespace launcher_ui
                     SelectGame(*FindGame(entry.id));
                 GoTo(Page::Play);
             }
+            // Opened from Home or with LB / RB, or the list just got shorter over it.
+            if (selected && (std::exchange(m_sidebarGame, entry.id) != entry.id || listResized))
+                ImGui::ScrollToItem(ImGuiScrollFlags_KeepVisibleEdgeY);
+            if (selected && m_testPadWalk)
+                m_drawn["sidebar-selected"] =
+                    ImGui::GetCurrentWindow()->InnerRect.Contains(ImGui::GetCurrentContext()->LastItemData.Rect)
+                        ? "whole"
+                        : "cut";
             if (std::string_view(entry.id) == m_s->game.id &&
                 (m_page == Page::Play || m_page == Page::Home || GameSubPage(m_page)))
                 TakeFocus(FocusTo::Sidebar);
-            if (m_testSidebar || m_testRunning)
+            if (m_testSidebar || m_testRunning || m_testPhone || !m_testHide.empty())
                 m_drawn[std::string("sidebar:") + entry.id] = line.text;
             ImGui::PopID();
         }
-        if (!later.empty())
-        {
-            // One compact row; opened, the games to come are listed under it, quietly (the list scrolls to them).
-            ImGuiStorage* storage = ImGui::GetStateStorage();
-            const ImGuiID openKey = ImGui::GetID("##coming-later");
-            const bool open = storage->GetBool(openKey, false);
-            const std::string count = std::to_string(later.size());
-            ui::ListRowOptions options;
-            options.trailing = count.c_str();
-            options.icon = open ? ui::Icon::ChevronDown : ui::Icon::ChevronRight;
-            options.leadWidth = GameLogoW;
-            options.dim = true;
-            if (ui::ListRow(Tr("Coming later"), options))
-            {
-                storage->SetBool(openKey, !open);
-                if (!open)
-                    ImGui::SetScrollHereY(0.0f); // the opened row at the top, the games under it in view
-            }
-            if (open)
-                for (const LauncherGameEntry* entry : later)
-                {
-                    ui::ListRowOptions game;
-                    game.disabled = true;
-                    game.dim = true;
-                    game.imageWidth = ui::height::Small;
-                    game.leadWidth = GameLogoW;
-                    game.image = [&](ImDrawList* list, ImVec2 at, ImVec2 box) {
-                        DrawGameMark(list, *entry, at, ImVec2(ui::height::Small, std::min(box.y, ui::height::Small)));
-                    };
-                    ui::ListRow(entry->name, game);
-                }
-        }
         ImGui::PopStyleVar();
-        if (m_testPadWalk) // folded, every game and Coming later show without scrolling
-            m_drawn["sidebar-fit"] = ImGui::GetScrollMaxY() > 0.5f ? "cut" : "whole";
         ImGui::EndChild();
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, ui::space::XXS));
+        if (!tasks.empty())
+        {
+            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
+            ImGui::SetCursorPosY(ImGui::GetWindowHeight() - ui::space::L - footer - tasksH);
+            DrawTasks(tasks);
+            ImGui::PopStyleVar();
+        }
 
         // The collection, then Settings, at the bottom of the sidebar; selected while their page is shown.
         ImGui::SetCursorPosY(ImGui::GetWindowHeight() - ui::space::L - footer);
@@ -2444,12 +2847,18 @@ namespace launcher_ui
         constexpr const char* Project = "https://github.com/mflr0/Arkeyan-Launcher";
         constexpr const char* Discord = "https://discord.gg/ZUvxZyydnp";
         const ImVec2 size = ImGui::GetIO().DisplaySize;
+        if (CompactLayout(size))
+        {
+            DrawCompactHome();
+            return;
+        }
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const ImVec2 origin = ImGui::GetCursorScreenPos();
         const float width = ImGui::GetContentRegionAvail().x;
 
         std::vector<const LauncherGameEntry*> playable, later;
-        for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
+        const std::vector<LauncherGameEntry> catalog = LauncherGameCatalog(m_config);
+        for (const LauncherGameEntry& entry : catalog)
             (entry.enabled && FindGame(entry.id) != nullptr ? playable : later).push_back(&entry);
 
         // The play times are files: read when Home opens, the profile changes or a game starts or stops.
@@ -2543,7 +2952,7 @@ namespace launcher_ui
 
         // The next step: the game played last, an installed one or how to start, and its action.
         ui::HeroCardOptions hero;
-        std::string detail;
+        std::string title, detail;
         const ArtTexture* heroLogo = nullptr;
         if (next != nullptr)
         {
@@ -2576,14 +2985,20 @@ namespace launcher_ui
         else
         {
             hero.series = "Skylanders";
-            hero.name = GameName(next->game.id, GameNameForm::Short);
+            title = GameTitle(next->game);
+            hero.name = title.c_str();
             if (heroLogo != nullptr)
+            {
                 hero.logo = [&](ImVec2 at, ImVec2 box) { DrawLogo(draw, *heroLogo, at, box, 1, false); };
+                hero.logoAspect = heroLogo->aspect;
+            }
             if (played)
                 detail = Tf("{} played", FormatPlayTime(m_homePlay.totalSeconds)) + " \xC2\xB7 " +
                          Tf("Last played: {}", FormatLastPlayed(m_homePlay.lastEnd, int64_t(std::time(nullptr))));
             label = nextLine.button;
             action.enabled = nextLine.buttonEnabled;
+            if (const char* blocked = PlayBlocked(); blocked != nullptr && !Installing(*next) && !action.enabled)
+                detail = blocked;
             action.style = &StyleOf(next->game.id);
             action.icon = next->disc != DiscState::Ready ? ui::Icon::Disc
                           : NeedsInstall(*next)          ? ui::Icon::Download
@@ -2638,8 +3053,6 @@ namespace launcher_ui
             if (!path.empty())
             {
                 m_homeDisc = path;
-                if (m_firstSetup)
-                    m_autoInstall.insert(path);
                 GoTo(Page::Play);
                 StartVerify(path);
             }
@@ -2695,22 +3108,11 @@ namespace launcher_ui
                 TakeFocus(FocusTo::Page);
             ImGui::PopID();
 
-            ui::GameCardOptions card;
-            if (const ArtTexture* art = CachedArt(entry.id, LauncherAssets::Role::HeroBackground, 640))
-            {
-                card.art = Ref(art->texture);
-                SDL_GetTextureSize(art->texture, &card.artSize.x, &card.artSize.y);
-                card.artDim = ArtDim;
-            }
-            card.fill = StyleOf(entry.id).fill; // until its disc is read
+            const SlotLine line = GameLine(SlotFor(*FindGame(entry.id)));
+            ui::GameCardOptions card = GameCardOf(entry, line);
             if (const ArtTexture* logo = CachedArt(entry.id, LauncherAssets::Role::Logo, 640))
                 card.logo = [&, logo](
                                 ImVec2 logoAt, ImVec2 logoSize) { DrawLogo(draw, *logo, logoAt, logoSize, 1, false); };
-            card.name = GameName(entry.id, GameNameForm::Short);
-            const SlotLine line = SlotStatus(&SlotFor(*FindGame(entry.id)));
-            card.state = line.text.c_str();
-            card.status = StatusOf(line.state);
-            card.stateIcon = IconOf(line.state);
             ui::DrawGameCard(at, cardSize, state, card);
             if (m_testSidebar)
                 m_drawn[std::string("home:") + entry.id] = line.text;
@@ -2794,6 +3196,8 @@ namespace launcher_ui
         const bool ready = m_s->disc == DiscState::Ready;
         const bool verifying = state.state == SlotState::Checking;
         const bool install = ready && NeedsInstall();
+        if (install)
+            StartGpuCheck();
         const bool update = ready && !install && UpdateAvailable();
         if ((installing || m_s->installView) &&
             ui::PadAction(ui::PadButton::West, m_s->installLog ? Tr("Hide details") : Tr("Show details")))
@@ -2814,10 +3218,13 @@ namespace launcher_ui
         float hintH = 2 * ui::type::Body + ui::space::XS;
         if (!m_testHero && m_s->disc == DiscState::Failed)
         {
-            // The disc's message can run to several lines (the supported releases), and a button may follow it.
-            ui::PushText(ui::TextStyle::Caption);
-            hintH = std::max(hintH, ImGui::CalcTextSize(m_s->check.message.c_str(), nullptr, false, leftW).y +
-                                        ui::height::Normal + ui::space::XS);
+            // The disc's message can run to several lines, and a button may follow it (two with an update to remove).
+            const std::string more = EditionText();
+            const std::string text = m_s->check.message + "\n" + more;
+            ui::PushText(more.empty() ? ui::TextStyle::Caption : ui::TextStyle::Body);
+            hintH = std::max(hintH, ImGui::CalcTextSize(text.c_str(), nullptr, false, leftW).y +
+                                        (UpdateFolder().empty() ? 1 : 2) * (ui::height::Normal + ui::space::XS) +
+                                        ui::space::XS);
             ui::PopText();
         }
         const float pillY = foot - PickerH - hintH - ui::space::M;
@@ -2830,9 +3237,14 @@ namespace launcher_ui
                                  : m_s->logo     ? &m_s->logo
                                                  : CachedArt(m_s->game.id, LauncherAssets::Role::Logo, 0);
         const float titleW = std::min(leftW, ui::hero::TitleWidth);
-        const char* shortName = GameName(m_s->game.id, GameNameForm::Short);
-        const float titleH = logo != nullptr ? ui::hero::LogoHeight : ui::HeroHeadingHeight(titleW, shortName);
+        const std::string title = GameTitle(m_s->game);
+        // A short page (a phone's) takes the title down to the room above the status, under the page's top.
+        const float titleH =
+            std::min(logo != nullptr ? ui::hero::LogoHeight : ui::HeroHeadingHeight(titleW, title.c_str()),
+                statusY - ui::space::M - position.y - ui::space::S);
         const ImVec2 titleAt(left, statusY - ui::space::M - titleH);
+        if (m_testPhone)
+            m_drawn["play-title"] = fmt::format("{},{}", titleAt.x, titleAt.y - position.y);
         if (!detailed)
         {
             const std::string status =
@@ -2846,7 +3258,7 @@ namespace launcher_ui
         else
             DrawInstall(ImVec2(left, position.y + margin), ImVec2(leftW, pillY - position.y - margin - ui::space::M));
 
-        DrawPlayPickers(running, ImVec2(left, pillY), ActionWidth(leftW));
+        DrawPlayPickers(running, ImVec2(left, pillY), leftW);
 
         DrawPlayHint(play, ImVec2(left, pillY), leftW);
 
@@ -2883,14 +3295,14 @@ namespace launcher_ui
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const float left = at.x, statusY = at.y;
         const float titleW = titleSize.x, titleH = titleSize.y;
-        const char* shortName = GameName(m_s->game.id, GameNameForm::Short);
+        const std::string title = GameTitle(m_s->game);
         if (logo != nullptr)
         {
-            const float logoW = std::min(leftW, ui::hero::LogoHeight * logo->aspect);
-            DrawHeroLogo(draw, *logo, titleAt, ImVec2(logoW, ui::hero::LogoHeight));
+            const float logoW = std::min(leftW, titleH * logo->aspect);
+            DrawHeroLogo(draw, *logo, titleAt, ImVec2(logoW, titleH));
         }
         else
-            ui::HeroHeading(draw, titleAt, ImVec2(titleW, titleH), "Skylanders", shortName);
+            ui::HeroHeading(draw, titleAt, ImVec2(titleW, titleH), "Skylanders", title.c_str());
 
         std::string status = play.running ? Tr("Playing now") : play.slot.text;
         if (play.running)
@@ -2918,6 +3330,9 @@ namespace launcher_ui
                 status += " · " +
                           Tf("Last played: {}", FormatLastPlayed(m_progress.play.lastEnd, int64_t(std::time(nullptr))));
         }
+        const char* blocked = play.slot.state == SlotState::Ready && !play.slot.buttonEnabled ? PlayBlocked() : nullptr;
+        if (blocked != nullptr)
+            status = blocked;
         ImGui::SetCursorScreenPos(ImVec2(left, statusY));
         if (play.running)
         {
@@ -2927,8 +3342,8 @@ namespace launcher_ui
             ui::Text(ui::TextStyle::Body, status.c_str(), ui::color::InkSoft, -1);
         }
         else
-            ui::StatusLine(StatusOf(play.slot.state), status.c_str(), leftW,
-                IconOf(play.slot.state)); // the sidebar's and Home's icon
+            ui::StatusLine(blocked != nullptr ? ui::Status::Info : StatusOf(play.slot.state), status.c_str(), leftW,
+                blocked != nullptr ? ui::Icon::Pause : IconOf(play.slot.state)); // the sidebar's and Home's icon
 
         return status;
     }
@@ -3011,12 +3426,27 @@ namespace launcher_ui
         }
     }
 
-    void App::DrawPlayPickers(bool running, ImVec2 at, float width)
+    void App::DrawPlayPickers(bool running, ImVec2 at, float leftW)
     {
         const float left = at.x, pillY = at.y;
+        // One game, several consoles' editions, each with its own disc, build and saves: the page shows the one picked.
+        // Those to come are listed too, greyed out.
+        const auto editions = Editions(m_s->game, m_config);
+        const std::string_view first = FirstEdition(m_s->game);
+        std::vector<GamePlatform> later;
+        for (const GameInfo& each : g_games)
+            if (each.editionOf != nullptr && first == each.editionOf && FindEnabledGame(each.id, m_config) == nullptr)
+                later.push_back(each.platform);
+        std::ranges::copy(PlannedConsoles(first), std::back_inserter(later));
+        const bool pickEdition = editions.size() + later.size() > 1;
+        const std::string edition = std::string(ConsoleName(m_s->game.platform)) + "##edition";
+        const ui::ButtonOptions editionPicker{ .trailing = ui::Icon::ChevronDown, .overArt = true, .spread = true };
+        const float editionW = ui::ButtonWidth(edition.c_str(), editionPicker);
+        const float width =
+            !pickEdition ? ActionWidth(leftW) : std::min(ActionWidth(leftW), leftW - ui::space::S - editionW);
         if (m_testHero || m_testRunning)
             m_drawn["hero-pickers"] = running ? "hidden" : "shown";
-        if (!running)
+        if (!running && m_s->game.platform != GamePlatform::Android) // every controller moves its one pointer
         {
             // These are the same device choices as in Settings.
             const std::string device = CurrentDevice();
@@ -3061,11 +3491,50 @@ namespace launcher_ui
                 ui::EndMenu();
             }
         }
+        if (!running && pickEdition)
+        {
+            const float x = left + width + ui::space::S;
+            ui::PushText(ui::TextStyle::Caption);
+            ui::DrawText(ImGui::GetWindowDrawList(), ImVec2(x, pillY), ui::Col(ui::color::InkSoft), Tr("Edition"));
+            ui::PopText();
+            ImGui::SetCursorScreenPos(ImVec2(x, pillY + PickerH - ui::height::Normal));
+            if (ui::Button(edition.c_str(), editionPicker) || std::exchange(m_testEditions, false))
+            {
+                ImGui::SetCursorScreenPos(ImVec2(x, pillY));
+                ImGui::Dummy(ImVec2(editionW, PickerH));
+                ui::OpenMenu("##editions", { .above = true });
+            }
+            if (ui::BeginMenu("##editions"))
+            {
+                for (const GameInfo* each : editions)
+                {
+                    const SlotLine line = SlotLineOf(&SlotFor(*each));
+                    const std::string console = ConsoleName(each->platform);
+                    // The text moves with the work: "###" keeps the item the same one.
+                    const std::string label =
+                        (line.progress >= 0 ? console + " · " + line.text : console) + "###" + each->id;
+                    if (ui::MenuItem(label.c_str(), { .checked = each == &m_s->game }) && each != &m_s->game)
+                        SelectGame(*each);
+                }
+                for (const GamePlatform each : later)
+                    ui::MenuItem(
+                        (std::string(ConsoleName(each)) + " · " + Tr("Coming later")).c_str(), { .disabled = true });
+                ui::EndMenu();
+            }
+        }
     }
 
     void App::DrawPlayDiscError(float left, float leftW)
     {
-        ui::Text(ui::TextStyle::Caption, m_s->check.message.c_str(), ui::color::Danger, leftW);
+        const std::string more = EditionText();
+        const ui::TextStyle style = more.empty() ? ui::TextStyle::Caption : ui::TextStyle::Body;
+        ui::Text(style, m_s->check.message.c_str(), ui::color::Danger, leftW);
+        if (!UpdateFolder().empty()) // the game may only be missing its update
+        {
+            ImGui::SetCursorScreenPos(ImVec2(left, ImGui::GetCursorScreenPos().y));
+            if (ui::Button(Tr("Remove the update")))
+                SetUpdateFolder({});
+        }
         if (const GameInfo* other = FindEnabledGame(m_s->check.otherGame, m_config);
             other != nullptr && m_s->check.status == GameSourceStatus::WrongGame)
         {
@@ -3073,36 +3542,70 @@ namespace launcher_ui
             if (ui::Button(Tf("Use it for {}", other->name).c_str(), { .kind = ui::ButtonKind::Primary }))
                 UseDiscForOtherGame();
         }
-        // Another edition of this game: its details for a "New disc edition" issue (README).
-        if (m_s->check.status == GameSourceStatus::WrongVersion && !m_s->check.discDetails.empty())
+        if (!more.empty())
         {
             ImGui::SetCursorScreenPos(ImVec2(left, ImGui::GetCursorScreenPos().y));
-            if (ui::Button(Tr("Copy disc details")))
-            {
-                SDL_SetClipboardText(m_s->check.discDetails.c_str());
-                Toast(Tr("Disc details copied"), ui::ToastKind::Success);
-            }
-            // The kit reads the disc further: whether its game code is a supported release's (a report to paste).
-            // shortcut: the kit's builder reports Xbox 360 discs only, so a Wii disc gets the details alone; offer
-            // it once a kit can report a Wii disc.
-            if (m_s->game.platform != GamePlatform::Wii)
-            {
-                ImGui::SameLine(0, ui::space::XS);
-                const bool finding = m_s->editionJob.Running() || (m_s->editionAfterKit && m_s->kitDownload.Running());
-                if (ui::Button(finding ? Tr("Finding your edition…") : Tr("Find my edition"),
-                        { .disabled = !finding && (m_s->kitDownload.Running() || m_s->installer.Running()),
-                            .loading = finding }))
-                    FindEdition();
-            }
-            // The report is on the clipboard; its verdict (its last line, in English like the report) stays here.
-            if (size_t result = m_s->editionText.rfind("Result: "); result != std::string::npos)
-            {
-                ImGui::SetCursorScreenPos(ImVec2(left, ImGui::GetCursorScreenPos().y));
-                const std::string verdict =
-                    m_s->editionText.substr(result + 8, m_s->editionText.find('\n', result) - result - 8);
-                ui::Text(ui::TextStyle::Caption, verdict.c_str(), ui::color::InkSoft, leftW);
-            }
+            ui::Text(style, more.c_str(), ui::color::InkSoft, leftW);
+            ImGui::SetCursorScreenPos(ImVec2(left, ImGui::GetCursorScreenPos().y));
+            DrawAskEdition({ .kind = ui::ButtonKind::Primary, .icon = ui::Icon::External });
         }
+    }
+
+    std::string App::AskEditionLabel() const
+    {
+        return (!m_s->editionJob.Running() ? std::string(Tr("Ask for this version"))
+                   : m_s->game.platform == GamePlatform::WiiU
+                       ? std::string(Tr("Reading the file"))
+                       : Tf("Reading your disc… {}", ui::FormatPercent(m_s->editionJob.Fraction()))) +
+               "##ask";
+    }
+
+    void App::AskEdition()
+    {
+        if (!m_s->editionJob.Running())
+            m_s->editionJob.Start(m_s->discPath, m_s->check.discDetails, UpdateFolder());
+    }
+
+    void App::DrawAskEdition(ui::ButtonOptions options)
+    {
+        options.loading = m_s->editionJob.Running();
+        if (ui::Button(AskEditionLabel().c_str(), options))
+            AskEdition();
+    }
+
+    // The disc is read: the file is saved and its folder shown, and the form opens, filled in, to drop it in.
+    void App::FinishEditionFile()
+    {
+        const std::optional<EditionFile> file = m_s->editionJob.Take();
+        if (!file || file->text.empty()) // empty: another disc was chosen meanwhile
+            return;
+        const SavedReport saved =
+            SaveProblemReportText(file->text, true, fmt::format("ArkeyanLauncher-disc-version-{}.txt", m_s->game.id));
+        if (saved.file.empty())
+        {
+            Toast(Tr("Couldn't save the report"), ui::ToastKind::Error);
+            return;
+        }
+        m_s->editionFile = datadir::Text(saved.file.filename());
+        if (m_s->check.untested) // its page keeps its own texts
+            Toast(Tf("Add {} to the GitHub form before you send it.", m_s->editionFile));
+        SDL_SetClipboardText(file->summary.c_str()); // a form that opens empty can still be filled in
+        SDL_OpenURL(EditionIssueUrl(m_s->game, file->summary).c_str());
+    }
+
+    // Under a refused edition's message: the languages of the disc, then what its button does. Empty for any other disc.
+    std::string App::EditionText() const
+    {
+        if (m_s->check.status != GameSourceStatus::WrongVersion || m_s->check.discDetails.empty())
+            return {};
+        std::string held;
+        if (!m_s->check.languages.text.empty())
+            for (const Choice& choice : ChoicesOnDisc(AllLanguageChoices, m_s->check.languages.text))
+                held += (held.empty() ? "" : ", ") + std::string(Tr(choice.label));
+        return (held.empty() ? "" : Tf("Languages of your disc: {}", held) + "\n") +
+               (m_s->editionFile.empty()
+                       ? Tr("You can ask for it on GitHub, with a file the launcher makes from your disc.")
+                       : Tf("Add {} to the GitHub form before you send it.", m_s->editionFile));
     }
 
     void App::DrawPlayHint(const PlayState& play, ImVec2 at, float leftW)
@@ -3114,14 +3617,21 @@ namespace launcher_ui
         if (play.noDisc)
             ui::Text(ui::TextStyle::Body,
 #if defined(__ANDROID__)
-                m_s->game.platform == GamePlatform::Wii ? Tr("Choose your .rvz. It stays on this device.")
-                                                        : Tr("Choose your .iso. It stays on this device."),
+                m_s->game.platform == GamePlatform::Wii       ? Tr("Choose your .rvz.")
+                : m_s->game.platform == GamePlatform::Android ? Tr("Choose your .xapk.")
+                                                              : Tr("Choose your .iso."),
 #else
-                m_s->game.platform == GamePlatform::Wii
-                    ? Tr("Or drop your .rvz on this window. It stays on this device.")
-                    : Tr("Or drop your .iso on this window. It stays on this device."),
+                m_s->game.platform == GamePlatform::Wii ? Tr("Or drop your .rvz on this window.")
+                : m_s->game.platform == GamePlatform::WiiU
+                    ? Tr("Or drop your .wua or the game's folder on this window.")
+                : m_s->game.platform == GamePlatform::Android ? Tr("Or drop your .xapk on this window.")
+                : AnyEditionTaken() ? Tr("Or drop your .iso, your .wua or your Wii U game's folder on this window.")
+                                    : Tr("Or drop your .iso on this window."),
 #endif
                 ui::color::InkSoft, leftW);
+        // Without a portal yet, a phone game has nothing to say while it installs or runs.
+        else if ((play.installing || play.running) && m_s->game.platform == GamePlatform::Android)
+            ImGui::Dummy(ImVec2(leftW, 0));
         else if (play.installing)
             ui::Text(ui::TextStyle::Body, Tr("You can set up your portal while you wait."), ui::color::InkSoft, leftW);
         else if (play.running)
@@ -3153,9 +3663,10 @@ namespace launcher_ui
                     if (const ReleaseAsset* asset = FindAsset(kit, KitAssetName()); asset != nullptr && asset->size > 0)
                         size = LauncherFormatSize(asset->size);
                 }
-                const std::string offer =
-                    size.empty() ? Tf("{} · ~{} min", pending->version, InstallMinutesFor(m_s->game.id))
-                                 : Tf("{} · {} · ~{} min", pending->version, size, InstallMinutesFor(m_s->game.id));
+                const std::string version = VersionLabel(m_s->game, pending->version);
+                const std::string offer = size.empty()
+                                              ? Tf("{} · ~{} min", version, InstallMinutesFor(m_s->game.id))
+                                              : Tf("{} · {} · ~{} min", version, size, InstallMinutesFor(m_s->game.id));
                 // On the button's middle, the button after it.
                 ImGui::SetCursorScreenPos(
                     ImVec2(left, std::round(rowY + ui::height::Small / 2 - ui::CapMiddle(ui::TextStyle::Caption))));
@@ -3175,6 +3686,44 @@ namespace launcher_ui
                     m_s->installView = false;
             }
         }
+        else if (play.ready && !play.running && !play.detailed && m_s->game.platform == GamePlatform::WiiU)
+        {
+            // The update is the player's choice: said here, added or removed in the game's settings.
+            const float rowY = ImGui::GetCursorScreenPos().y;
+            std::string version = WiiUVersionText(m_s->game, m_s->check);
+            const bool japanese = JapaneseOnly(m_s->game) && !LanguagesAdded();
+            if (japanese)
+                version += std::string(" · ") + Tr("In Japanese only");
+            ImGui::SetCursorScreenPos(
+                ImVec2(left, std::round(rowY + ui::height::Small / 2 - ui::CapMiddle(ui::TextStyle::Caption))));
+            ui::Text(ui::TextStyle::Caption, version.c_str(), ui::color::InkSoft);
+            ImGui::SetCursorScreenPos(
+                ImVec2(left + ui::TextSize(ui::TextStyle::Caption, version.c_str()).x + ui::space::XS, rowY));
+            // A version nobody tried: its update stays in the settings, and asking for it takes the place.
+            if (m_s->check.untested)
+                DrawAskEdition({ .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small, .overArt = true });
+            else if (japanese)
+            {
+                if (ui::Button(Tr("Add languages (optional)"),
+                        { .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small, .overArt = true }))
+                {
+                    GoTo(Page::GameSettings);
+                    ShowGameTab(GameTab::Sound);
+                }
+            }
+            else if (UpdateInside() || !HasUpdate(m_s->game))
+                ImGui::Dummy(ImVec2(0, ui::height::Small));
+            else if (ui::Button(!UpdateFolder().empty()       ? Tr("Change the update")
+                                : UpdateAddsLevels(m_s->game) ? Tr("Add the update (two more levels)")
+                                                              : Tr("Add the update (optional)"),
+                         { .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small, .overArt = true }))
+            {
+                GoTo(Page::GameSettings);
+                ShowGameTab(GameTab::Manage, GameSection::Disc);
+            }
+        }
+        else // nothing to say: the cursor moved above still needs an item after it, and a phone game has no portal card
+            ImGui::Dummy(ImVec2(leftW, 0));
     }
 
     void App::DrawPlayDiscActions(const PlayState& play, ImVec2 at, float leftW, float pillY)
@@ -3185,21 +3734,25 @@ namespace launcher_ui
         if (otherDisc)
         {
             ImGui::SetCursorScreenPos(ImVec2(left, at.y));
-            if (ui::Button(
-                    Tr("Change disc..."), { .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small, .overArt = true }))
+            if (ui::Button(SourceText(m_s->game, N_("Change disc..."), N_("Change file...")),
+                    { .kind = ui::ButtonKind::Ghost, .size = ui::Size::Small, .overArt = true }))
                 Browse();
             ui::Tooltip(m_s->discPath.c_str());
         }
         if (play.ready && !play.detailed && !play.installing && !play.running && (play.install || DiscDamaged(*m_s)))
         {
-            ImGui::SetCursorScreenPos(ImVec2(left, pillY + PickerH + ui::space::M));
+            // Under a Wii U game's version and its update's button (DrawPlayHint).
+            const float under = m_s->game.platform == GamePlatform::WiiU ? ui::height::Small : 0;
+            ImGui::SetCursorScreenPos(ImVec2(left, pillY + PickerH + ui::space::M + under));
             if (DiscDamaged(*m_s))
-                ui::Text(ui::TextStyle::Caption, Tr("Copy the disc again, then choose the new image."),
+                ui::Text(ui::TextStyle::Caption,
+                    SourceText(m_s->game, N_("Copy the disc again, then choose the new image."),
+                        N_("Copy or download the file again, then choose it.")),
                     ui::color::Danger, leftW);
             else
                 ui::Text(ui::TextStyle::Caption,
                     Tf("Builds the game on your device: about {} min, {} GB, internet needed once.",
-                        InstallMinutesFor(m_s->game.id), InstallGigabytes)
+                        InstallMinutesFor(m_s->game.id), InstallGigabytesFor(m_s->game.id))
                         .c_str(),
                     ui::color::InkSoft, leftW);
         }
@@ -3242,8 +3795,8 @@ namespace launcher_ui
             if (ui::Button(count.c_str(), progress))
                 GoTo(Page::Achievements);
         }
-        // Once installed, as the music; a Wii game has no online play yet.
-        if (m_s->game.platform != GamePlatform::Wii && GameInstalled(m_s->game.id))
+        // Once installed, as the music; a Wii or phone game has no online play yet.
+        if (m_s->game.platform == GamePlatform::Xbox360 && GameInstalled(m_s->game.id))
         {
             const online::Mode mode = online::ReadGameOnline(m_config, m_s->game.id).mode;
             const std::string label = (mode == online::Mode::Solo      ? std::string(Tr("Online"))
@@ -3486,6 +4039,7 @@ namespace launcher_ui
             return;
         }
         DrawLauncherLanguage();
+        DrawGamesShown();
         ui::SectionHeader(Tr("Updates"));
         DrawUpdates();
         if (ui::BeginSettings("##buildsatonce"))
@@ -3534,7 +4088,8 @@ namespace launcher_ui
             {
                 std::error_code error;
                 std::filesystem::create_directories(LauncherDataFolder(), error);
-                OpenFolder(LauncherDataFolder());
+                if (!OpenFolder(LauncherDataFolder()))
+                    Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
             ui::EndSettings();
         }
@@ -3572,6 +4127,65 @@ namespace launcher_ui
         const char* forced = LauncherEnv("ARKEYAN_LAUNCHER_LANGUAGE");
         std::string setting = forced != nullptr && *forced != 0 ? forced : SettingGet(m_config, "launcher", "language");
         i18n::SetLanguage(i18n::Resolve(setting, system));
+    }
+
+    // One dropdown, for the whole launcher (not the profile): every game with its check. The last game shown and the game
+    // running stay on; the list stays open while games are ticked.
+    void App::DrawGamesShown()
+    {
+        const std::vector<LauncherGameEntry> all = LauncherGameCatalog({});
+        const std::vector<LauncherGameEntry> shownGames = LauncherGameCatalog(m_config);
+        const bool lastShown = shownGames.size() == 1;
+        const bool running = !m_session.Running().empty();
+        std::string hint = Tr("A hidden game leaves the sidebar, Home and Update all. Its files stay.");
+        if (running)
+            hint += std::string(" ") + Tr("A game stays shown while it runs.");
+        if (lastShown)
+            hint += std::string(" ") + Tr("The last game shown stays.");
+        std::string preview = Tr("All games");
+        if (shownGames.size() < all.size())
+        {
+            preview.clear();
+            for (const LauncherGameEntry& entry : shownGames)
+                preview += (preview.empty() ? "" : ", ") + ShortGameName(entry.id);
+        }
+        if (!ui::BeginSettings("##gamesshown"))
+            return;
+        ui::SettingRow(Tr("Games shown"), hint.c_str());
+        if (!m_testHide.empty())
+        {
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            m_drawn["shown:box"] = fmt::format("{},{},{}", at.x + ImGui::GetContentRegionAvail().x / 2,
+                at.y + ui::height::Normal / 2, ImGui::GetID("##gamesshownselect"));
+        }
+        if (ui::BeginSelect("##gamesshownselect", preview.c_str()))
+        {
+            const GameInfo* inGame = FindGame(m_session.Running());
+            ImGui::PushItemFlag(ImGuiItemFlags_AutoClosePopups, false);
+            for (const LauncherGameEntry& entry : all)
+            {
+                const bool shown = FindEnabledGame(entry.id, m_config) != nullptr;
+                const bool locked = shown && ((inGame != nullptr && FirstEdition(*inGame) == entry.id) || lastShown);
+                ImGui::PushID(entry.id);
+                const bool picked = ui::SelectOption(FullGameName(entry.id).c_str(), shown, locked);
+                if (!m_testHide.empty())
+                {
+                    const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
+                    m_drawn[std::string("shown:") + entry.id] =
+                        fmt::format("{},{},{}", (min.x + max.x) / 2, (min.y + max.y) / 2, ImGui::GetItemID());
+                }
+                if (picked)
+                {
+                    Set("launcher", "hidden_games", HiddenGamesWith(m_config, entry.id, shown));
+                    if (shown && FirstEdition(m_s->game) == entry.id)
+                        SelectGame(*DefaultGame(m_config));
+                }
+                ImGui::PopID();
+            }
+            ImGui::PopItemFlag();
+            ui::EndSelect();
+        }
+        ui::EndSettings();
     }
 
     void App::DrawLauncherLanguage()
@@ -3733,7 +4347,7 @@ namespace launcher_ui
     {
         // Above the game page's band and Home's links (their row over the band); a message closed with the keyboard or the
         // pad gives the focus back to the page.
-        float wrap = std::min(ToastWidth, ImGui::GetIO().DisplaySize.x - SidebarW - 2 * Pad - 80);
+        float wrap = std::min(ToastWidth, ImGui::GetIO().DisplaySize.x - PageLeft() - 2 * Pad - 80);
         const float inset = m_page == Page::Play   ? PlayBandH()
                             : m_page == Page::Home ? PlayBandH() + ui::space::M + ui::height::Normal
                                                    : 0.0f;
@@ -3746,19 +4360,22 @@ namespace launcher_ui
     {
         if (!m_quitPrompt)
             return;
-        if (!AnyInstalling()) // it ended meanwhile: nothing to lose any more
+        const bool installing = AnyInstalling();
+        if (!installing && WorkingSlots().empty()) // it ended meanwhile: nothing to lose any more
         {
             m_running = false;
             return;
         }
         // Keep installing is the default (the focus starts there, B / Escape keep installing); Quit is the danger.
         bool open = true;
-        const bool shown = ui::BeginModal(
-            "##quit", Tr(strings::QuitTitle), &open, ui::ModalSize::Medium); // its title on one line in French too
+        const bool shown = ui::BeginModal("##quit", Tr(installing ? strings::QuitTitle : strings::QuitWorkTitle), &open,
+            ui::ModalSize::Medium); // its title on one line in French too
         if (shown)
         {
-            ui::Text(ui::TextStyle::Body, Tr(strings::QuitText), ui::color::InkSoft);
-            switch (ui::ModalActions(&open, Tr(strings::Quit), Tr(strings::KeepInstalling), ui::ModalKind::Danger))
+            ui::Text(
+                ui::TextStyle::Body, Tr(installing ? strings::QuitText : strings::QuitWorkText), ui::color::InkSoft);
+            switch (ui::ModalActions(
+                &open, Tr(strings::Quit), installing ? Tr(strings::KeepInstalling) : Tr("Stay"), ui::ModalKind::Danger))
             {
             case ui::ModalResult::Confirm: m_running = false; break;
             default: break;
@@ -3886,13 +4503,21 @@ namespace launcher_ui
         else
         {
             DrawBackdrop();
-            DrawSidebar();
-
             ImVec2 size = ImGui::GetIO().DisplaySize;
+            const bool compact = CompactLayout(size);
+            if (!compact)
+                DrawSidebar();
+            // No sidebar: the page takes its focus (Home: the shown game's card).
+            else if (m_focusTo == FocusTo::Sidebar)
+                m_focusTo = FocusTo::Page;
+
             m_bannerH = BannerHeight(); // an update on offer, or being installed: a band above the page
             m_bannerTakesBack = false;
             if (m_bannerH > 0)
                 DrawUpdateBanner(m_bannerH);
+            const float barH = compact && m_page != Page::Home ? CompactBarH : 0;
+            if (barH > 0)
+                DrawCompactBar();
             // A new page's content fades in and rises into place; the sidebar and the backdrop stay still.
             if (m_page != m_lastPage)
                 m_pageShownAt = ui::Ctx().reduceMotion ? 0 : SDL_GetTicks();
@@ -3902,12 +4527,13 @@ namespace launcher_ui
                     : ui::Smooth(std::min(1.0f, float(SDL_GetTicks() - m_pageShownAt) / ui::motion::Normal));
             if (shown < 1)
                 ui::Ctx().animating = true;
-            ImGui::SetNextWindowPos(ImVec2(SidebarW, m_bannerH + std::round((1 - shown) * PageRise)));
-            ImGui::SetNextWindowSize(ImVec2(size.x - SidebarW, size.y - m_bannerH));
+            ImGui::SetNextWindowPos(ImVec2(PageLeft(), m_bannerH + barH + std::round((1 - shown) * PageRise)));
+            ImGui::SetNextWindowSize(ImVec2(size.x - PageLeft(), size.y - m_bannerH - barH));
             ImGui::PushStyleVar(ImGuiStyleVar_Alpha, std::max(shown, 0.01f)); // at 0 ImGui skips the window's items
             // Play fills the page to its edges; Settings sits inside the usual margins.
-            ImGui::PushStyleVar(
-                ImGuiStyleVar_WindowPadding, m_page == Page::Play ? ImVec2(0, 0) : ImVec2(Pad + 8, Pad + 4));
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, m_page == Page::Play ? ImVec2(0, 0)
+                                                             : compact            ? ImVec2(ui::space::M, ui::space::M)
+                                                                                  : ImVec2(Pad + 8, Pad + 4));
             ImGui::Begin("##page", nullptr,
                 ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground |
                     ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus);
@@ -3934,17 +4560,20 @@ namespace launcher_ui
             DrawRoomLeave();
             DrawQuitPrompt();
             DrawDefenderNotice();
+            DrawGpuWarning();
             DrawGamesFolderMissing();
             DrawGameStopped();
             DrawDiscOffer();
+            DrawSourceAsk();
             DrawToast();
             // Who answers B / Escape next frame: an open menu or dialog, a field being edited, the collection's search or View.
             // LB / RB belong to the pages unless a dialog, a menu or a field has the input.
             m_pagesTaken = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel) ||
                            ImGui::IsAnyItemActive() || m_toasts.HasFocus() || m_reportOpen || m_whatsNewOpen ||
                            m_downgradeOpen || m_integrityOpen || m_quitPrompt || m_defenderNoticeOpen ||
-                           m_gamesMissingOpen || m_gameStopped.has_value() || m_discOffer.has_value() ||
-                           m_online.picker || bool(m_afterRoomLeave);
+                           m_gpuWarningOpen || m_gamesMissingOpen || m_gameStopped.has_value() ||
+                           m_discOffer.has_value() || m_sourceAsk != SourceAsk::None || m_online.picker ||
+                           bool(m_afterRoomLeave);
             m_backTaken = m_pagesTaken || (m_page == Page::Collection && m_s->collection->TakesBack());
             m_focusTo = FocusTo::None; // a request no page answered (its item wasn't drawn) is dropped
         }
@@ -3982,10 +4611,10 @@ namespace launcher_ui
                 "53-nav-settings-back" };
             static const char* const UninstallNames[] = { "01-settings", "02-list", "03-ticked", "04-confirm",
                 "05-result" };
-            if (m_testPadWalk || m_testExperimental || m_testProfiles || m_testHero || m_testHdTex || m_testButtons ||
-                m_testSidebar || m_testCopy || m_testLogo || m_testKeys || !m_testGameTabs.empty() || m_testPad ||
-                m_testAchievements || m_testChests || LauncherEnv("ARKEYAN_LAUNCHER_TEST_ONLINE_UI") || m_testRunning ||
-                m_testScreens != 0 || !m_testKit.empty())
+            if (m_testPadWalk || m_testExperimental || m_testProfiles || m_testHero || m_testHdTex || m_testLanguages ||
+                m_testButtons || m_testSidebar || m_testCopy || m_testLogo || m_testKeys || !m_testGameTabs.empty() ||
+                m_testPad || m_testAchievements || m_testChests || LauncherEnv("ARKEYAN_LAUNCHER_TEST_ONLINE_UI") ||
+                m_testRunning || m_testScreens != 0 || !m_testKit.empty() || m_testPhone || !m_testHide.empty())
                 Screenshot(m_testShot.c_str());
             else if (m_testUninstall)
                 Screenshot(UninstallNames[std::min<int>(m_testStep, int(std::size(UninstallNames)) - 1)]);
@@ -4153,11 +4782,11 @@ void LauncherTheme::Apply(ImGuiStyle& style)
     colors[ImGuiCol_TableBorderLight] = color(Border, 0.5f);
 }
 
-std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& config)
+std::vector<LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& config)
 {
     // The names are game_names.h's (the short one: the sidebar's rows).
     // A tile is its game's colour (its GameStyle's).
-    static const LauncherGameEntry catalog[] = {
+    static constexpr auto Games = std::to_array<LauncherGameEntry>({
         { "ssa", GameName("ssa", GameNameForm::Short), LauncherTheme::SpyrosAdventureStyle.fill, true },
         { "giants", GameName("giants", GameNameForm::Short), LauncherTheme::GiantsStyle.fill, true },
         { "swapforce", GameName("swapforce", GameNameForm::Short), LauncherTheme::SwapForceStyle.fill, true },
@@ -4166,12 +4795,21 @@ std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& con
             true },
         { "racing", GameName("racing", GameNameForm::Short), LauncherTheme::SuperChargersStyle.fill, true },
         { "imaginators", GameName("imaginators", GameNameForm::Short), LauncherTheme::ImaginatorsStyle.fill, true },
-        { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), 0x7FD4FF, false },
-        { "lostislands", GameName("lostislands", GameNameForm::Short), 0x7BD88F, false },
-    };
-    (void)config; // every console game is shown, then the phone games, coming later; an old
-    // experimental_superchargers line is ignored
-    return catalog;
+        { "battlegrounds", GameName("battlegrounds", GameNameForm::Short), LauncherTheme::BattlegroundsStyle.fill,
+            true },
+        { "lostislands", GameName("lostislands", GameNameForm::Short), LauncherTheme::LostIslandsStyle.fill, true },
+        { "cloudpatrol", GameName("cloudpatrol", GameNameForm::Short), LauncherTheme::CloudPatrolStyle.fill, true },
+    });
+    // The console games, then the phone games, but those the player hid (FindEnabledGame); an old
+    // experimental_superchargers line is ignored.
+    std::vector<LauncherGameEntry> shown;
+    for (LauncherGameEntry entry : Games)
+    {
+        entry.id = ShownEdition(*FindGame(entry.id), config).id; // under the game's one name
+        if (FindEnabledGame(entry.id, config) != nullptr)
+            shown.push_back(entry);
+    }
+    return shown;
 }
 
 std::string LauncherLanguageLabel(const LauncherConfig& config, const GameInfo& game)

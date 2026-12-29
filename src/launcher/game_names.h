@@ -22,15 +22,19 @@ struct GameNames
 // The Skylanders games, the console ones in release order.
 inline constexpr GameNames g_gameNames[] = {
     { "ssa", "Skylanders: Spyro's Adventure", "Spyro's Adventure" },
+    { "ssa_wiiu", "Skylanders: Spyro's Adventure (Wii U)", "Spyro's Adventure (Wii U)" },
     { "giants", "Skylanders: Giants", "Giants" },
     { "swapforce", "Skylanders: Swap Force", "Swap Force" },
     { "trapteam", "Skylanders: Trap Team", "Trap Team" },
     { "superchargers", "Skylanders: SuperChargers", "SuperChargers" },
+    { "superchargers_wiiu", "Skylanders: SuperChargers (Wii U)", "SuperChargers (Wii U)" },
     { "racing", "Skylanders: SuperChargers Racing", "SuperChargers Racing" },
     { "imaginators", "Skylanders: Imaginators", "Imaginators" },
-    // The phone and tablet games, listed as coming later.
-    { "cloudpatrol", "Skylanders: Cloud Patrol", "Cloud Patrol" },
+    { "imaginators_wiiu", "Skylanders: Imaginators (Wii U)", "Imaginators (Wii U)" },
+    // The phone and tablet games.
+    { "battlegrounds", "Skylanders: Battlegrounds", "Battlegrounds" },
     { "lostislands", "Skylanders: Lost Islands", "Lost Islands" },
+    { "cloudpatrol", "Skylanders: Cloud Patrol", "Cloud Patrol" },
 };
 
 // The game's name by its id ("ssa", "giants"...); nullptr for an id that is not a game.

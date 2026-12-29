@@ -22,6 +22,9 @@ void SeedGameVideo(LauncherConfig& config, std::string_view gameId);
 // The frame rate a game gets when the player has saved none ("30" or "60"): the page shows it and PLAY writes it. The one place a
 // game's default is decided.
 const char* DefaultFrameRate(std::string_view gameId);
+bool MadeForSixty(std::string_view gameId); // its console shows it at 60, not 30
+// Whether the game reads fps_limit: SuperChargers Racing and Battlegrounds run at their own rate.
+bool FrameRateOffered(std::string_view gameId);
 // Whether the page offers FSR 3 frame generation for a game: the games' own rule (docs/settings.md): every game, not on
 // Windows (D3D12 is not proven yet). The game greys it in F3 for the same reason.
 bool FrameGenerationOffered(std::string_view gameId);
@@ -36,6 +39,9 @@ bool SharePickupsOffered(std::string_view gameId);
 // Whether the Extras tab offers "Players 3 and 4" ([<game>] four_players, off by default): Spyro's Adventure, whose
 // game has two players; the game adds two more.
 bool FourPlayersOffered(std::string_view gameId);
+// Whether the Extras tab offers "HUD position" ([<game>] hud_edge, 0-100, 0 by default): Spyro's Adventure, whose players'
+// panels the game moves toward the screen's corners.
+bool HudEdgeOffered(std::string_view gameId);
 // The cheats the Game tab offers for a game ([<game>] cheats, shared/cheats.h bits): those its hooks know (the game's
 // adapter, game::Adapter::cheats in the forge). The game ignores any other.
 uint32_t CheatsOffered(std::string_view gameId);
@@ -98,7 +104,7 @@ DataResult DeleteGameData(const GameFolders& folders);
 // copied game data, the art cache and any disc image (or a folder holding one) stay, so installing again brings the player
 // back to where they were. Also forgets what the settings file knows of the build ([install.<sha>]).
 DataResult UninstallGame(const GameFolders& folders, LauncherConfig& config);
-// A disc image: any .iso, .xiso or .rvz, or one of `images` (the settings' iso= paths). No uninstall deletes one.
+// A disc image: any .iso, .xiso, .rvz, .wua or .xapk, or one of `images` (the settings' iso= paths). No uninstall deletes one.
 bool IsDiscImage(const std::filesystem::path& path, const std::vector<std::filesystem::path>& images);
 
 bool GameIsRunning(const GameFolders& folders);

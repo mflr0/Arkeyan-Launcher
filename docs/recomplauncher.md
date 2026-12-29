@@ -41,6 +41,12 @@ Then (`ManagedByRecompLauncher`):
   start), and a problem report goes to the logs folder;
 - `RECOMPLAUNCHER_MODE=bigpicture`: an Xbox 360 game starts with `--fullscreen` for that run (the setting is unchanged;
   the Wii runtime takes no settings on its command line);
+- `RL_SESSION`, the channel of [Recomp Achievements](https://github.com/elripalda/RecompAchievements/blob/main/docs/SPEC.md),
+  goes on to the game, which reports its unlocks there itself (the six Xbox 360 games; Racing has no achievements). On a
+  PC the game inherits it with the environment; on Android it is an intent extra that `StartActivity`,
+  `LauncherActivity`, the game's start (`game_run.cpp`) and the game's own activity each pass on. It holds a key: never
+  write its value in a log. A figure's progress edited here while the game runs makes that session Casual
+  ([toybox_window.md](toybox_window.md));
 - `--play` quits the launcher when the game ends without a crash, so RecompLauncher's play time is the game's.
 
 ## Release files

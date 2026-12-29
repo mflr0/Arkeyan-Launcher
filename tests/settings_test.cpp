@@ -8,6 +8,7 @@
 #include "launcher/i18n.h"
 #include "launcher/game_run.h"
 #include "launcher/game_settings.h"
+#include "shared/cheats.h"
 #include "launcher/games_folder.h"
 #include "launcher/i18n.h"
 #include "launcher/launcher.h"
@@ -128,6 +129,10 @@ namespace
             SETTINGS_EXPECT(std::string(launcher_ui::FrameRateChoices(id)[0].value) == "30" &&
                             std::string(launcher_ui::FrameRateChoices(id)[1].value) == "60");
         }
+        // Of the phone games, Lost Islands has both rates, made for 30.
+        SETTINGS_EXPECT(MadeForSixty("ssa_wiiu") && std::string(DefaultFrameRate("ssa_wiiu")) == "60");
+        SETTINGS_EXPECT(FrameRateOffered("lostislands") && std::string(DefaultFrameRate("lostislands")) == "30");
+        SETTINGS_EXPECT(!FrameRateOffered("battlegrounds") && !FrameRateOffered("racing"));
         // A file from 0.9.3 (both earlier passes done) with a rate above 60 chosen since, "display" or no limit: 60, once.
         {
             LauncherConfig config;
@@ -369,18 +374,20 @@ namespace
             SETTINGS_EXPECT(config["trapteam.video"]["gpu_backend"] == "vulkan");
         }
 
-        // FSR 3 and the speakers (0.9.4), for every game: [<game>.video] upscaler, fsr_quality and fsr_frame_generation, [<game>.audio] speakers. The page
+        // FSR and the speakers (0.9.4), for every game: [<game>.video] upscaler, fsr_quality and fsr_frame_generation, [<game>.audio] speakers. The page
         // reads them as below (an unknown value shows the default), writes the game's sections, and the game reads them from the file.
         for (const char* id : { "ssa", "giants", "swapforce", "trapteam", "superchargers", "imaginators" })
         {
             using namespace launcher_ui;
             const std::string video = GameVideoSection(id), audio = std::string(id) + ".audio";
             auto upscaler = [&](const LauncherConfig& c) {
-                return SettingGet(c, video, "upscaler", "off") == "fsr3" ? "fsr3" : "off";
+                return UpscalerChoices[ChoiceIndex(UpscalerChoices, SettingGet(c, video, "upscaler"), 0)].value;
             };
             auto quality = [&](const LauncherConfig& c) {
-                return FsrQualityChoices[ChoiceIndex(FsrQualityChoices, SettingGet(c, video, "fsr_quality"), 1)].value;
-            }; // the page's default, Quality, is the second
+                const std::span<const Choice> list = FsrQualityChoicesOf(upscaler(c));
+                return list[ChoiceIndex(list, SettingGet(c, video, "fsr_quality"), FsrQualityDefault(upscaler(c)))]
+                    .value;
+            }; // the page's default, Quality
             auto frameGeneration = [&](const LauncherConfig& c) {
                 return SettingGet(c, video, "fsr_frame_generation", "off") == "on" ? "on" : "off";
             };
@@ -424,6 +431,24 @@ namespace
                                     back[std::string(other) + ".audio"].count("speakers") == 0);
                     fs::remove(file);
                 }
+            // FSR 1 (#876): its presets without Native AA; a saved native shows as Quality (what the game runs), and
+            // switching back to FSR 3 finds it again. FSR 3 keeps its value and its five presets.
+            for (const char* preset : { "native", "quality", "balanced", "performance", "ultra_performance" })
+            {
+                LauncherConfig page = fresh;
+                page[video]["upscaler"] = "fsr1";
+                page[video]["fsr_quality"] = preset;
+                SETTINGS_EXPECT(upscaler(page) == std::string("fsr1"));
+                SETTINGS_EXPECT(
+                    quality(page) == std::string(std::string_view(preset) == "native" ? "quality" : preset));
+                page[video]["upscaler"] = "fsr3";
+                SETTINGS_EXPECT(upscaler(page) == std::string("fsr3") && quality(page) == std::string(preset));
+            }
+            SETTINGS_EXPECT(FsrQualityChoicesOf("fsr1").size() == 4 && FsrQualityChoicesOf("fsr3").size() == 5);
+            SETTINGS_EXPECT(std::string(UpscalerChoices[0].value) == "off" &&
+                            std::string(UpscalerChoices[1].value) == "fsr1" &&
+                            std::string(UpscalerChoices[2].value) == "fsr3");
+
             // Turned off again: the preset stays for the next time, the game reads off.
             LauncherConfig off = fresh;
             off[video]["fsr_quality"] = "performance";
@@ -477,6 +502,26 @@ namespace
         SETTINGS_EXPECT(FourPlayersOffered("ssa"));
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!FourPlayersOffered(id));
+        // Revive on the portal where the game's hooks bring a Skylander back.
+        SETTINGS_EXPECT(cheats::Parse("revive") == cheats::Revive);
+        for (std::string_view id : { "ssa", "swapforce", "superchargers", "imaginators" })
+            SETTINGS_EXPECT((CheatsOffered(id) & cheats::Revive) != 0);
+        for (std::string_view id : { "giants", "trapteam", "racing", "" })
+            SETTINGS_EXPECT((CheatsOffered(id) & cheats::Revive) == 0);
+        // The XP and gold multiplier where the game's hooks know the gains.
+        for (std::string_view id : { "ssa", "giants", "swapforce", "trapteam", "superchargers", "imaginators" })
+            SETTINGS_EXPECT((CheatsOffered(id) & cheats::Multiplier) != 0);
+        for (std::string_view id : { "racing", "" })
+            SETTINGS_EXPECT((CheatsOffered(id) & cheats::Multiplier) == 0);
+        for (std::string_view id :
+            { "giants", "trapteam" }) // only the multiplier: the rest lives in the disc's scripts
+            SETTINGS_EXPECT(CheatsOffered(id) == cheats::Multiplier);
+        // Its adapter's three; the others come with the Xbox 360 game's hooks.
+        SETTINGS_EXPECT(CheatsOffered("superchargers_wiiu") == (cheats::Gold | cheats::Invincible | cheats::Gates));
+        SETTINGS_EXPECT(CheatsOffered("ssa_wiiu") == (cheats::All & ~cheats::Levels));
+        SETTINGS_EXPECT(HudEdgeOffered("ssa"));
+        for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
+            SETTINGS_EXPECT(!HudEdgeOffered(id));
 
         // Through the settings file, sections with a dot included.
         fs::path scratch = root / "video.ini";
@@ -621,7 +666,8 @@ namespace
                     return key;
             return GameKeys(game)[0];
         };
-        const char* const games[] = { "ssa", "giants", "swapforce", "trapteam", "superchargers", "imaginators" };
+        const char* const games[] = { "ssa", "ssa_wiiu", "giants", "swapforce", "trapteam", "superchargers",
+            "superchargers_wiiu", "imaginators", "imaginators_wiiu" };
 
         // "All games": the actions every game has (the moves, Back, Pause), the same words in each but Back's, which the
         // Controls tab calls "Stats / Info".
@@ -976,6 +1022,7 @@ namespace
         SetEnv("SSA_LAUNCHER_WW", "oldest");
         SetEnv("SKY_LAUNCHER_ZZ", "kept");
         SetEnv("SSA_LAUNCHER_ZZ", "other"); // both set: neither is replaced
+        SetEnv("RL_SESSION", "channel"); // RecompLauncher's, for the game (docs/recomplauncher.md)
         SDL_Environment* game = CreateGameEnvironment();
         SETTINGS_EXPECT(game != nullptr);
         auto var = [&](const char* name) {
@@ -994,6 +1041,8 @@ namespace
                         var("SSA_LAUNCHER_WW") == "oldest");
         SETTINGS_EXPECT(var("SKY_LAUNCHER_ZZ") == "kept" && var("SSA_LAUNCHER_ZZ") == "other");
         SETTINGS_EXPECT(var("HOME") == own("HOME") && var("PATH") == own("PATH")); // everything else goes along
+        SETTINGS_EXPECT(var("RL_SESSION") == "channel");
+        SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "RL_SESSION");
         SETTINGS_EXPECT(own("SSA_YY") == "<unset>" && own("SKY_ZZ") == "<unset>" &&
                         own("SKY_LAUNCHER_XX") == "<unset>" &&
                         own("SSA_LAUNCHER_XX") == "<unset>"); // the launcher's own is unchanged
@@ -1504,6 +1553,14 @@ namespace
             GameLanguageToPass("en", enFr, true, "fr") == "en" && GameLanguageToPass("de", frNl, true, "en") == "fr");
         SETTINGS_EXPECT(
             GameLanguageToPass("de", frNl, false, "en").empty() && GameLanguageToPass("de", {}, true, "en") == "de");
+        // Japanese alone: the launcher's language, for the game's F3 menu.
+        SETTINGS_EXPECT(GameLanguageToPass("", { "ja" }, true, "fr") == "fr" &&
+                        GameLanguageToPass("", { "ja" }, false, "fr").empty());
+        // Languages added to a Japanese game: Japanese only for who chose it.
+        const std::vector<std::string> added = { "en", "de", "fr", "ja" };
+        SETTINGS_EXPECT(
+            GameLanguageToPass("", added, true, "fr") == "fr" && GameLanguageToPass("", added, true, "sv") == "en" &&
+            GameLanguageToPass("ja", added, true, "fr") == "ja" && GameLanguageToPass("", added, false, "de") == "de");
         art::DiscLanguages back = StoredDiscLanguages(config, "swapforce");
         SETTINGS_EXPECT(back.text == europe.text && back.voice == europe.voice);
         // It survives the settings file.

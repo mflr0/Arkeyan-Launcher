@@ -29,6 +29,12 @@ namespace LauncherAssets
             art::Extract(game, art::ReadFrom(disc), meta.iconPng);
     }
 
+    void Provider::ExtractFrom(const art::Disc& files)
+    {
+        if (enabled)
+            art::Extract(game, files);
+    }
+
     Asset Provider::Get(Role role) const { return enabled ? Cached(game, role) : Asset{}; }
 
     Asset Cached(const std::string& gameId, Role role)

@@ -51,6 +51,11 @@ shows the same seats.
 - The window does not decide anything about the portal: the game runs each change as its own Toy Box would (the same
   checks: a figure in use elsewhere, a seat it does not fit, a full portal, a real toy).
 
+- **An edit of a figure** (the sheet, a reset, a backup put back) is written to its file from here, without the link. When
+  it changes the level, experience, gold, hero points, challenges or upgrades, the shared library also writes `last_edit`
+  in the collection's folder, here as on the launcher's own Collection page: the running game looks at it to make a
+  RecompLauncher session Casual ([recomplauncher.md](recomplauncher.md)).
+
 ## Tests
 - `ArkeyanLauncherTest` (`ARKEYAN_LAUNCHER_TEST_TOYBOX_ONLY=1 ArkeyanLauncherTest --no-disc <scratch>` for this part alone): the
   link against a fake game on the loopback: hello both ways, the seats, the commands, an answer, another version (newer and

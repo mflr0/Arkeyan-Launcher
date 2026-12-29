@@ -56,9 +56,14 @@ namespace launcher_ui
     // The library's level, seat, sort and count texts in the launcher's language (the library words them in English and French).
     std::string LevelLabel(const collection::Figure& figure, const std::string& game);
     std::string CardLevelLabel(const collection::Card& card, const std::string& game);
+    // A card's gold line, "1,200 gold": a readable Skylander's, mini's or made crystal's; empty for other toys.
+    std::string GoldLabel(const collection::Figure& figure);
     // An Imaginators toy's signature for its Details: "factory", or "none (...)" for one made here; empty for other toys.
     std::string SignatureLabel(const collection::Figure& figure);
     std::string SeatTagText(const collection::Seat& seat);
+    // Where the pointer pressed a `size` square picture at `picture`, kept inside it: the dragged picture stays that far
+    // from the pointer.
+    ImVec2 GrabOffset(ImVec2 pointer, ImVec2 picture, float size);
     std::string SortText(collection::Sort sort);
     std::string FigureCountText(int count);
     unsigned ElementInk(collection::Element element); // 0xRRGGBB
@@ -105,6 +110,7 @@ namespace launcher_ui
         SDL_Texture* texture = nullptr;
         bool generated = false;
         float width = 0, height = 0; // the picture's own size (an artwork is not square)
+        bool fillsEdge = false; // DecodedPicture::fillsEdge
         bool pending = true; // still being read (App::m_pictures): nothing is drawn in its place
         uint64_t readyAt = 0; // when it arrived, for its fade (FadeIn)
     };
@@ -129,6 +135,8 @@ namespace launcher_ui
         const std::string& GameId() const { return m_model.gameId; }
         // A real toy waits for the player in Collection (which progress to keep, or not read): the sidebar's red badge.
         bool PortalNeedsYou();
+        // A save sent to a real toy has not ended yet.
+        bool WritingToys() const { return !m_toyWrites.empty(); }
         // The Toy Box window (docs/toybox_window.md): this page shows `game`'s portal live, over the link to it.
         void SetLive(const std::string& game, toyboxlinkclient::Client* link)
         {
@@ -153,6 +161,7 @@ namespace launcher_ui
         void DrawMedallion(ImDrawList* draw, const collection::Figure* figure, ImVec2 at, float side, bool swapper);
         // The same for a card from another list (the online room's): a swapper's two halves joined.
         void DrawMedallion(ImDrawList* draw, const collection::Card& card, ImVec2 at, float side);
+        static uint32_t BaseRing(const collection::Figure& figure);
         // Home's figure button: `game`'s first seat (player 1) in its medallion, `side` across, read as the portal card
         // reads it, `tooltip` under the pointer. True when pressed: the caller selects the game, then ChooseSeat.
         bool PlayerOneButton(const std::string& game, ImVec2 at, float side, const char* tooltip);
@@ -216,6 +225,7 @@ namespace launcher_ui
         void Reload();
         void Rebuild();
         void SelectPortalGame(const std::string& id);
+        bool Listed(const collection::Game& game) const; // in a list of games: of a game's editions, only the shown one
         void DrawHeader(float width);
         void DrawSeats(float width);
         void DrawSeatMenu();
@@ -229,6 +239,8 @@ namespace launcher_ui
         void DrawFilters(int active);
         void LoadSort();
         void ChangeSort(collection::Sort sort); // the player's choice: saved, the shelf back to its top
+        // Custom sort: puts the card of `path` just before the card of `before` (empty: last), once the shelf is drawn.
+        void MoveCard(const std::string& path, const std::string& before);
         void DrawTags();
         void ClearFilters();
         int FoundCount() const;
@@ -269,9 +281,10 @@ namespace launcher_ui
         void DrawCrystalUpgrades();
         bool UpgradeTile(const std::string& title, const std::string& description, int gold, bool bought, bool greyed,
             const std::string& id, const std::string& picture, float width, std::optional<bool> chosen = {});
-        // An upgrade's picture (collection::UpgradeIconPath, `path`) in its box at `at`; the width the row gives it, 0
-        // for no picture. The box: a list row's image height (as an achievement's), as wide as the games' previews.
-        float DrawUpgradePicture(ImDrawList* draw, const std::string& path, ImVec2 at);
+        // An upgrade's picture (collection::UpgradeIconPath, `path`) fitted in `box` at `at`; the width the row gives
+        // it, 0 for no picture. The default box: a list row's image height (as an achievement's), as wide as the
+        // games' previews.
+        float DrawUpgradePicture(ImDrawList* draw, const std::string& path, ImVec2 at, ImVec2 box = UpgradePicture);
         // The pictures of `table`'s upgrades by the picture rule (collection::UpgradePicturePaths), or of a creation
         // crystal's 12 being edited (no figure or table: collection::CrystalUpgradeIcon); looked up again every 2 s and
         // when a picture choice changes.
@@ -320,9 +333,10 @@ namespace launcher_ui
         void DrawBatchConfirm();
         void RunBatch(bool reset);
         // `villain`: the one a trap holds (HeldVillain), drawn small over the trap's picture (collection::TrapPicture);
-        // `picture`: a made creation's own (collection::CreationPicturePath), drawn instead of the toy's.
+        // `picture`: a made creation's own (collection::CreationPicturePath), drawn instead of the toy's; `ring`: the
+        // colour of the figure's base round it (BaseRing), 0 for none.
         void DrawIcon(ImDrawList* draw, const collection::Toy* toy, collection::VariantKind kind, ImVec2 at, float size,
-            bool large, uint16_t variant = 0, uint16_t villain = 0, const std::string& picture = {});
+            bool large, uint16_t variant = 0, uint16_t villain = 0, const std::string& picture = {}, uint32_t ring = 0);
         // The best picture of a toy (its variant's artwork when the game has one, else a portrait), fitted into the square
         // `box` at `at` and centred; the drawn icon when there is none.
         void DrawPicture(ImDrawList* draw, const collection::Toy* toy, collection::VariantKind kind, uint16_t variant,
@@ -395,7 +409,8 @@ namespace launcher_ui
         // `card`: a swapper half with its other half; false: the half alone (a real half on the portal without it).
         void DrawSeatPicture(
             ImDrawList* draw, const collection::Figure& figure, ImVec2 at, float size, bool card = true);
-        void DrawDragged(const collection::Figure& figure); // its picture under the pointer, while it is dragged
+        // Its picture, `size` square, under the pointer where it was grabbed (m_grab), while it is dragged.
+        void DrawDragged(const collection::Figure& figure, float size);
         void OpenFigure(const std::string& path);
         void Import(const std::vector<std::string>& paths);
         void ExportTo(const std::vector<std::string>& paths);
@@ -451,6 +466,10 @@ namespace launcher_ui
         int m_swapFrom = -1, m_swapTo = -1; // the players "Swap players?" asks about; -1: no question
         std::string m_selected; // the card with the focus
         std::string m_toggleFavourite; // the card whose star was clicked this frame (HandleShortcuts applies it)
+        std::string m_moveCard, m_moveBefore; // Custom sort: a card to put before another ("": last), the same way
+        std::string m_moving; // the card More > Move carries (pad, keyboard); empty: none
+        ImVec2 m_grab{}; // the pointer's place in the picture pressed last (GrabOffset), for the drag that follows
+        std::string m_focusPath; // focus this card next frame (after a move)
         std::string m_hovered; // the card under the mouse or the focus (X: its sheet)
         bool m_selecting = false;
         std::set<std::string> m_picked;
@@ -492,6 +511,7 @@ namespace launcher_ui
         std::map<size_t, std::vector<std::pair<uint16_t, std::string>>> m_crystalParts;
         char m_label[64] = {};
         std::string m_confirm; // "reset", "delete": the question asked over the sheet
+        bool m_askEmptyTrap = false; // the question over a trap's Edit: None also takes the villains it does not show
         std::string m_addGame = "ssa";
         uint16_t m_addToy = 0xFFFF;
         int m_addVersion = 0; // 0: standard, else 1 + an index in the toy's variants

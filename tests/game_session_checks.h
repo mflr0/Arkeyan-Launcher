@@ -48,11 +48,31 @@ inline void GameControlChecks(const std::filesystem::path& scratch)
     GameSession session({ "ssa" }, [](const std::string&) { return false; }, windows);
     GameSession other({ "ssa" }, [](const std::string&) { return false; });
     std::string error;
+    // Copy game log, on the offscreen driver's own clipboard, never the desktop's.
+    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "offscreen", SDL_HINT_OVERRIDE);
+    SDL_InitSubSystem(SDL_INIT_VIDEO);
+    const char* driver = SDL_GetCurrentVideoDriver();
+    const bool offscreen = driver != nullptr && std::string_view(driver) == "offscreen";
+    SHELL_EXPECT(offscreen);
+    auto clipboard = [] {
+        char* text = SDL_GetClipboardText();
+        std::string copy = text != nullptr ? text : "";
+        SDL_free(text);
+        return copy;
+    };
+    if (offscreen)
+        SHELL_EXPECT(SDL_SetClipboardText("before") && !CopyGameLog() && clipboard() == "before"); // no log yet
     SHELL_EXPECT(!session.Stop(SDL_GetTicks()) && !session.CanShow() && !session.Show() && session.Pid() == 0);
     SHELL_EXPECT(session.Start("ssa", launch("first", "clean"), "--fake-game", error));
     ready("first", session);
     const uint32_t first = session.Pid();
     SHELL_EXPECT(session.Ours() && session.Running() == "ssa");
+    // The log is read while the game runs (on Windows its writer has to share it).
+    SHELL_EXPECT(ReadLogTail(root / "logs" / CaptureLogName).find("fake game running") != std::string::npos);
+    if (offscreen)
+        SHELL_EXPECT(CopyGameLog() && clipboard().find("fake game running") != std::string::npos);
+    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    SDL_ResetHint(SDL_HINT_VIDEO_DRIVER);
     // Another instance of the exact same executable must survive both clean and forced stops.
     SHELL_EXPECT(other.Start("ssa", launch("other", "clean"), "--fake-game", error));
     ready("other", other);

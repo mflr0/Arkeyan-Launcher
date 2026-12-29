@@ -179,7 +179,7 @@ namespace launcher_ui
         if (ui::BeginSelect("##addgame", ShortGameName(m_addGame).c_str(), gameOptions))
         {
             for (const collection::Game& game : catalogue.Games())
-                if (ui::SelectOption(ShortGameName(game.id).c_str(), game.id == m_addGame))
+                if (Listed(game) && ui::SelectOption(ShortGameName(game.id).c_str(), game.id == m_addGame))
                 {
                     m_addGame = game.id;
                     m_addToy = 0xFFFF;

@@ -1,5 +1,6 @@
 #include "launcher/game_chests.h"
 #include "launcher/i18n.h"
+#include "launcher/launcher.h"
 #include "shared/collection/chests.h"
 #include "shared/collection/save_backup.h"
 #include <array>
@@ -24,11 +25,11 @@ namespace
     const char* RequestFile = "chests_add.txt";
 }
 
-bool ChestsOffered(std::string_view gameId) { return gameId == "imaginators"; }
+bool ChestsOffered(std::string_view gameId) { return FirstEdition(gameId) == "imaginators"; }
 
 std::span<const ChestKindRow> ChestKinds(std::string_view gameId)
 {
-    if (gameId == "imaginators")
+    if (ChestsOffered(gameId))
         return ImaginatorsChests;
     return {};
 }

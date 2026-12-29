@@ -96,10 +96,14 @@ std::string PortableSettings(const LauncherConfig& config, std::string_view game
         game["nightmare_from_start"] = nightmare;
     if (std::string cheats = get("cheats"); !cheats.empty())
         game["cheats"] = cheats;
+    if (std::string multiplier = get("cheat_multiplier"); !multiplier.empty())
+        game["cheat_multiplier"] = multiplier;
     if (std::string share = get("share_pickups"); !share.empty())
         game["share_pickups"] = share;
     if (std::string four = get("four_players"); !four.empty())
         game["four_players"] = four;
+    if (std::string edge = get("hud_edge"); !edge.empty())
+        game["hud_edge"] = edge;
     if (!resolved["input"].empty())
         out["input"] = resolved["input"];
     std::string text;

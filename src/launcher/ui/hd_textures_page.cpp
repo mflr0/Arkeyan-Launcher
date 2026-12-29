@@ -1,6 +1,7 @@
 // A game's HD textures (docs/tools/hd_textures.md): the "Use HD textures" switch in its settings > Video > Textures, the kit's texture
 // step run alone when it is flipped on a built game, and the progress and failure it shows. Off by default ([<game>] hd_textures, which
 // the game reads too: it alone decides whether the game uses <game folder>/textures-hd, in the games folder when one is set).
+#include "launcher/android_app.h"
 #include "launcher/env.h"
 #include "launcher/ui/launcher_app.h"
 #include "shared/collection/datadir.h"
@@ -15,10 +16,11 @@ namespace launcher_ui
         // The HD textures of a whole disc, measured with the kit's builder (docs/tools/hd_textures.md).
         uint64_t PackBytes(std::string_view game)
         {
-            const double gigabytes = game == "giants"      ? 4.8
+            const double gigabytes = game == "ssa_wiiu"    ? 5.4
+                                     : game == "giants"    ? 4.8
                                      : game == "ssa"       ? 2.3
                                      : game == "swapforce" ? 2.2
-                                     : game == "superchargers"
+                                     : FirstEdition(game) == "superchargers"
                                          ? 2.6
                                          : 3.0; // Imaginators 3.0; Trap Team the same until measured
             return uint64_t(gigabytes * double(1ull << 30));
@@ -26,17 +28,19 @@ namespace launcher_ui
     }
 
     // Every game: the builder reads the Alchemy games' textures from the disc's archives, and Spyro's Adventure's and Giants' (Lux)
-    // from their level and UI files.
+    // from their level and UI files. Not on a GPU without BC textures: the games ignore them there.
     bool App::HdTexturesOffered() const
     {
-        const std::string_view id = m_s->game.id;
+        if (!androidapp::GpuReadsBcTextures())
+            return false;
+        const std::string_view id = FirstEdition(m_s->game);
         return id == "ssa" || id == "giants" || id == "swapforce" || id == "trapteam" || id == "superchargers" ||
                id == "imaginators";
     }
 
     bool App::HdTexturesWanted(const GameSlot& slot) const
     {
-        return slot.game.platform == GamePlatform::Xbox360 &&
+        return (slot.game.platform == GamePlatform::Xbox360 || slot.game.platform == GamePlatform::WiiU) &&
                ParseBool(SettingGet(m_config, slot.game.id, "hd_textures", "0"));
     }
 
@@ -59,8 +63,11 @@ namespace launcher_ui
         if (!HdTexturesOffered())
             return;
         const bool built = !m_s->installed.runtime.empty();
-        std::string hint = Tf("Doubles the game's textures from your disc. About {} of disk, a few minutes.",
-            ui::FormatSize(PackBytes(m_s->game.id)));
+        const std::string size = ui::FormatSize(PackBytes(m_s->game.id));
+        std::string hint =
+            m_s->game.platform == GamePlatform::WiiU
+                ? Tf("Doubles the game's textures from its folder. About {} of disk, a few minutes.", size)
+                : Tf("Doubles the game's textures from your disc. About {} of disk, a few minutes.", size);
         bool disabled = false;
         if (m_s->kit && !m_s->kit->hdTextures)
         {
@@ -76,7 +83,7 @@ namespace launcher_ui
         }
         else if (built && m_s->disc != DiscState::Ready)
         {
-            hint = Tr("Choose the disc image first.");
+            hint = SourceText(m_s->game, N_("Choose the disc image first."), N_("Choose the game's file first."));
             disabled = true;
         }
         else if (!built)
@@ -147,7 +154,7 @@ namespace launcher_ui
                 Set(m_s->game.id, "hd_textures", "0");
             return;
         }
-        if (on && !BuildMayStart(BuildsRunning(), BuildsAllAtOnce()))
+        if (on && !BuildMayStartNow())
         {
             m_s->hdWaiting = true;
             return;
@@ -155,7 +162,7 @@ namespace launcher_ui
         m_s->kit = FindInstallKit(m_config, m_s->game.id);
         if (m_s->hdJob.StartHdTextures(m_s->kit, m_s->discPath, GameDataFolder(m_s->game.id), on,
                 !GamesFolder().empty() && !BuildKnowsGamesFolder(m_config, m_s->check.xexSha256),
-                !BuildsAllAtOnce() && BuildsRunning() > 0))
+                !BuildsAllAtOnce() && BuildsRunning() > 0, UpdateFolder()))
         {
             m_s->hdWatch = true;
             m_s->hdOn = on;
@@ -174,7 +181,7 @@ namespace launcher_ui
         {
             if (Installing())
                 m_s->hdWaiting = false; // the game's own build makes the pack at its end
-            else if (BuildMayStart(BuildsRunning(), BuildsAllAtOnce()) && m_session.Running() != m_s->game.id)
+            else if (BuildMayStartNow())
                 StartHdTextures(true);
             return;
         }
@@ -207,6 +214,7 @@ namespace launcher_ui
     // ARKEYAN_LAUNCHER_TEST_HDTEX=<game> (scratch data, ARKEYAN_LAUNCHER_TEST_DROP the game's disc, ARKEYAN_LAUNCHER_KIT a kit that knows the
     // option; ARKEYAN_LAUNCHER_TEST_HDTEX_CANCEL=1 stops the work half way): the game recorded as built, its Video tab, the switch
     // flipped as a click would, the work in progress, and how it ended, one shot each. Checks go to stderr as "FAIL ...".
+    // With ARKEYAN_LAUNCHER_TEST_NO_BC=1, a GPU without BC textures: the tab alone, without the switch.
     void App::TestHdTexturesScript(uint64_t now)
     {
         static int stage = 0;
@@ -222,6 +230,21 @@ namespace launcher_ui
             m_testFailures += ok ? 0 : 1;
         };
         const std::filesystem::path game = GameInstallFolder(m_s->check.xexSha256);
+        if (LauncherEnv("ARKEYAN_LAUNCHER_TEST_NO_BC") != nullptr) // no disc needed: the tab alone
+        {
+            if (stage > 0)
+            {
+                m_running = false;
+                return;
+            }
+            SelectGame(*FindGame(id.c_str()));
+            m_page = Page::GameSettings;
+            ShowGameTab(GameTab::Picture);
+            expect(HdTexturesWanted(*m_s), "no BC textures: the player's choice is on");
+            expect(!HdTexturesOffered(), "no BC textures: not offered, so not shown, made at an install or exported");
+            shoot("no-bc");
+            return;
+        }
         switch (stage)
         {
         case 0:

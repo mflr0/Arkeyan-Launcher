@@ -137,6 +137,9 @@ namespace launcher_ui
             send.icon = ui::Icon::External;
             if (ui::Button(Tr("Open GitHub"), send) && game != nullptr)
                 OpenProblemIssue(*game, m_reportFile);
+            ui::SettingRow(Tr("Or join the Discord"), Tr("Post in #bug-reports, with the saved report."));
+            if (ui::Button(Tr("Discord"), { .icon = ui::Icon::External }))
+                SDL_OpenURL(discordpresence::DiscordUrl);
             ui::EndSettings();
         }
         if (!m_reportFile.empty())
@@ -310,9 +313,10 @@ namespace launcher_ui
         copy.disabled = !any;
         if (ui::Button(Tr("Copy game log"), copy))
         {
-            SDL_SetClipboardText(
-                launcher_report::Anonymous(GameLogText(), launcher_report::CurrentIdentity("")).c_str());
-            Toast(Tr("Game log copied"), ui::ToastKind::Success);
+            if (CopyGameLog())
+                Toast(Tr("Game log copied"), ui::ToastKind::Success);
+            else
+                Toast(Tr("Couldn't copy the game log"), ui::ToastKind::Error);
         }
         ui::SettingRow(Tr("Logs folder"), nullptr);
         ui::ButtonOptions open;

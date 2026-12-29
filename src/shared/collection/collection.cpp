@@ -1,6 +1,7 @@
 #include "collection.h"
 #include "datadir.h"
 #include "json.h"
+#include "search.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <atomic>
@@ -10,6 +11,7 @@
 #include <cstring>
 #include <ctime>
 #include <filesystem>
+#include <fstream>
 #include <tuple>
 #include <map>
 #include "../env.h"
@@ -685,6 +687,7 @@ namespace collection
             VariantKind kind = ParseVariantKind(entry["edition_kind"].AsString());
             figure.editionKind = figure.edition.empty() || kind == VariantKind::Count ? VariantKind::Base : kind;
             figure.favourite = entry["favourite"].AsBool();
+            figure.order = int(entry["order"].AsInt());
             figure.lastGame = entry["last_game"].AsString();
             figure.lastUsed = entry["last_used"].AsString();
             figure.origin = entry["origin"].AsString();
@@ -940,6 +943,7 @@ namespace collection
         const Game* info = catalogue.FindGame(game);
         if (info == nullptr)
             return false;
+        const Game* origin = info->editionOf.empty() ? info : catalogue.FindGame(info->editionOf);
         // A character is what one of the players' places takes: the seats say it per game (a sidekick sits on the
         // item's place in the game that brought them).
         auto playable = [&](Category category) {
@@ -952,7 +956,7 @@ namespace collection
         };
         return std::any_of(figures.begin(), figures.end(), [&](const Figure& figure) {
             return figure.toy != nullptr && playable(figure.toy->category) &&
-                   catalogue.Origin(*figure.toy, figure.variant) == info && !UntouchedStarter(figure);
+                   catalogue.Origin(*figure.toy, figure.variant) == origin && !UntouchedStarter(figure);
         });
     }
 
@@ -989,10 +993,62 @@ namespace collection
         return result;
     }
 
+    namespace
+    {
+        std::filesystem::path EditMark() { return datadir::FromText(PathOf("last_edit")); }
+
+        // What an edit must not change in a Ranked session: level and experience, gold, hero points, challenges and
+        // upgrades. A name and a hat are free.
+        auto Progress(const std::string& path)
+        {
+            figures::FigureStats s;
+            if (FigureData tag; LoadDump(path, tag))
+            {
+                figures::CrystalStats crystal;
+                if (!figures::IsCrystalType(figures::ToyType(tag)))
+                    figures::ReadStats(tag, s);
+                else if (figures::ReadCrystalStats(tag, crystal) == figures::AreaState::Valid)
+                {
+                    s.experience = crystal.experience;
+                    s.gold = crystal.gold;
+                    s.upgrades = crystal.upgrades;
+                }
+            }
+            return std::tuple(s.experience, s.giantsExperience, s.swapForceExperience, s.gold, s.upgrades, s.wowPow,
+                s.otherPathUpgrades, s.heroicChallenges, s.heroPoints);
+        }
+
+        // One edit of a dump by the player: writes the mark when it changed the progress (LastProgressEdit).
+        class ProgressWatch
+        {
+        public:
+            explicit ProgressWatch(const std::string& path) : m_path(path), m_before(Progress(path)) {}
+            ~ProgressWatch()
+            {
+                if (Progress(m_path) != m_before)
+                    std::ofstream(EditMark(), std::ios::trunc) << '1';
+            }
+            ProgressWatch(const ProgressWatch&) = delete;
+            ProgressWatch& operator=(const ProgressWatch&) = delete;
+
+        private:
+            const std::string m_path;
+            const decltype(Progress({})) m_before;
+        };
+    }
+
+    int64_t LastProgressEdit()
+    {
+        std::error_code error;
+        const auto time = std::filesystem::last_write_time(EditMark(), error);
+        return error ? 0 : int64_t(time.time_since_epoch().count());
+    }
+
     bool WriteStats(const std::string& path, const figures::FigureStats& stats, std::string* error)
     {
         if (GetLock(path).Busy())
             return Refuse(error, "in use by " + GetLock(path).game);
+        const ProgressWatch watch(path);
         FigureData tag;
         if (!LoadDump(path, tag))
             return Refuse(error, "not a figure dump");
@@ -1096,6 +1152,8 @@ namespace collection
         figures::TrapStats stats;
         if (figures::ReadTrapStats(tag, stats) == figures::AreaState::Damaged)
             return Refuse(error, "not a readable trap");
+        if (villain == 0)
+            return ResetToNew(path, error);
         if (!figures::SelectTrapVillain(stats, villain))
             return Refuse(error, "no such villain");
         stats.villains[0].questComplete = evolved;
@@ -1107,10 +1165,19 @@ namespace collection
         return SaveDump(path, tag) || Refuse(error, "cannot write the file");
     }
 
+    bool HoldsHiddenVillains(const std::string& path)
+    {
+        FigureData tag;
+        figures::TrapStats stats;
+        return LoadDump(path, tag) && figures::ReadTrapStats(tag, stats) == figures::AreaState::Valid &&
+               stats.villainCount > 1;
+    }
+
     bool ReplaceDump(const std::string& path, const FigureData& tag, std::string* error)
     {
         if (GetLock(path).Busy())
             return Refuse(error, "in use by " + GetLock(path).game);
+        const ProgressWatch watch(path);
         if (Backup(path).empty())
             return Refuse(error, "cannot back up the dump first");
         PruneBackups(path);
@@ -1132,6 +1199,7 @@ namespace collection
     {
         if (GetLock(path).Busy())
             return Refuse(error, "in use by " + GetLock(path).game);
+        const ProgressWatch watch(path);
         FigureData tag;
         if (!LoadDump(path, tag))
             return Refuse(error, "not a figure dump");
@@ -1336,6 +1404,37 @@ namespace collection
         });
     }
 
+    bool MoveBefore(const std::string& file, const std::string& before, const std::string& game)
+    {
+        std::vector<Figure> list = List();
+        std::vector<size_t> cards;
+        for (const Section& section : Shelf(list, Sort::Custom, game))
+            cards.insert(cards.end(), section.items.begin(), section.items.end());
+        auto cardOf = [&](const std::string& name) {
+            return std::find_if(cards.begin(), cards.end(),
+                [&](size_t i) { return list[i].file == name || (!name.empty() && list[i].partner == name); });
+        };
+        auto moved = cardOf(file);
+        if (moved == cards.end())
+            return false;
+        if (!before.empty() && cardOf(before) == moved)
+            return true;
+        const size_t card = *moved;
+        cards.erase(moved);
+        cards.insert(before.empty() ? cards.end() : cardOf(before), card);
+        return UpdateIndex([&](Json& index) {
+            Json entries = index["figures"].IsObject() ? index["figures"] : Json::Object();
+            for (size_t place = 0; place < cards.size(); place++)
+            {
+                const std::string& name = list[cards[place]].file;
+                Json entry = entries[name].IsObject() ? entries[name] : Json::Object();
+                entry.Set("order", int(place + 1));
+                entries.Set(name, std::move(entry));
+            }
+            index.Set("figures", std::move(entries));
+        });
+    }
+
     bool SetEdition(const std::string& path, const std::string& edition, VariantKind kind)
     {
         return UpdateFigure(path, [&](Json& entry) {
@@ -1450,6 +1549,7 @@ namespace collection
     {
         if (GetLock(path).Busy())
             return Refuse(error, "in use by " + GetLock(path).game);
+        const ProgressWatch watch(path);
         FigureData tag, current;
         if (!LoadDump(backup, tag))
             return Refuse(error, "the backup is not a figure dump");
@@ -1475,6 +1575,7 @@ namespace collection
     {
         if (GetLock(path).Busy())
             return Refuse(error, "in use by " + GetLock(path).game);
+        const ProgressWatch watch(path);
         FigureData tag;
         if (!LoadDump(path, tag))
             return Refuse(error, "not a figure dump");
@@ -2500,20 +2601,27 @@ namespace collection
         });
     }
 
-    std::vector<WheelPlace> GetWheel(const std::string& game, const std::string& seat)
+    namespace
+    {
+        // Page 0 keeps the key older builds read; the others are "wheel_2", "wheel_3".
+        std::string WheelKey(int page) { return page == 0 ? "wheel" : "wheel_" + std::to_string(page + 1); }
+    }
+
+    std::vector<WheelPlace> GetWheel(const std::string& game, const std::string& seat, int page)
     {
         Json index = LoadJson(PathOf(IndexName));
-        const Json& saved = index["views"][game]["wheel"][seat];
+        const Json& saved = index["views"][game][WheelKey(page)][seat];
         std::vector<WheelPlace> places(8);
         for (size_t i = 0; i < places.size() && i < saved.Items().size(); i++)
             places[i] = { saved.Items()[i]["file"].AsString(), saved.Items()[i]["pinned"].AsBool() };
         return places;
     }
 
-    bool SetWheel(const std::string& game, const std::string& seat, const std::vector<WheelPlace>& places)
+    bool SetWheel(const std::string& game, const std::string& seat, const std::vector<WheelPlace>& places, int page)
     {
+        const std::string key = WheelKey(page);
         return UpdateViews(game, [&](Json& forGame) {
-            Json wheel = forGame["wheel"].IsObject() ? forGame["wheel"] : Json::Object();
+            Json wheel = forGame[key].IsObject() ? forGame[key] : Json::Object();
             Json list = Json::Array();
             for (const WheelPlace& place : places)
             {
@@ -2524,7 +2632,22 @@ namespace collection
                 list.Push(std::move(item));
             }
             wheel.Set(seat, std::move(list));
-            forGame.Set("wheel", std::move(wheel));
+            forGame.Set(key, std::move(wheel));
+        });
+    }
+
+    int GetWheelPage(const std::string& game, const std::string& seat)
+    {
+        Json index = LoadJson(PathOf(IndexName));
+        return std::clamp(int(index["views"][game]["wheel_page"][seat].AsInt()), 0, WheelPages - 1);
+    }
+
+    bool SetWheelPage(const std::string& game, const std::string& seat, int page)
+    {
+        return UpdateViews(game, [&](Json& forGame) {
+            Json pages = forGame["wheel_page"].IsObject() ? forGame["wheel_page"] : Json::Object();
+            pages.Set(seat, page);
+            forGame.Set("wheel_page", std::move(pages));
         });
     }
 
@@ -2576,10 +2699,13 @@ namespace collection
             return OnWheel(game, figure.partner);
         for (const std::string& seat : WheelSeats(game, figure))
         {
-            for (const WheelPlace& place : GetWheel(game, seat))
+            for (int page = 0; page < WheelPages; page++)
             {
-                if (place.pinned && place.file == file)
-                    return true;
+                for (const WheelPlace& place : GetWheel(game, seat, page))
+                {
+                    if (place.pinned && place.file == file)
+                        return true;
+                }
             }
         }
         return false;
@@ -2597,19 +2723,28 @@ namespace collection
         bool done = !seats.empty();
         for (const std::string& seat : seats)
         {
-            std::vector<WheelPlace> places = GetWheel(game, seat);
+            std::vector<std::vector<WheelPlace>> pages;
+            for (int page = 0; page < WheelPages; page++)
+                pages.push_back(GetWheel(game, seat, page));
             std::vector<std::string> skipped = GetWheelSkipped(game, seat);
             std::erase(skipped, file);
             if (on)
             {
-                auto here =
-                    std::find_if(places.begin(), places.end(), [&](const WheelPlace& p) { return p.file == file; });
-                if (here == places.end())
-                    here =
-                        std::find_if(places.begin(), places.end(), [](const WheelPlace& p) { return p.file.empty(); });
-                if (here == places.end())
-                    here = std::find_if(places.begin(), places.end(), [](const WheelPlace& p) { return !p.pinned; });
-                if (here == places.end())
+                // Already there, else the first empty place of any page, else a place the recents filled.
+                auto first = [&](auto match) -> WheelPlace* {
+                    for (std::vector<WheelPlace>& places : pages)
+                    {
+                        if (auto found = std::find_if(places.begin(), places.end(), match); found != places.end())
+                            return &*found;
+                    }
+                    return nullptr;
+                };
+                WheelPlace* here = first([&](const WheelPlace& p) { return p.file == file; });
+                if (here == nullptr)
+                    here = first([](const WheelPlace& p) { return p.file.empty(); });
+                if (here == nullptr)
+                    here = first([](const WheelPlace& p) { return !p.pinned; });
+                if (here == nullptr)
                 {
                     done = false;
                     continue;
@@ -2618,14 +2753,19 @@ namespace collection
             }
             else
             {
-                for (WheelPlace& place : places)
+                for (std::vector<WheelPlace>& places : pages)
                 {
-                    if (place.file == file)
-                        place = {};
+                    for (WheelPlace& place : places)
+                    {
+                        if (place.file == file)
+                            place = {};
+                    }
                 }
                 skipped.push_back(file);
             }
-            done = SetWheel(game, seat, places) && SetWheelSkipped(game, seat, skipped) && done;
+            for (int page = 0; page < WheelPages; page++)
+                done = SetWheel(game, seat, pages[size_t(page)], page) && done;
+            done = SetWheelSkipped(game, seat, skipped) && done;
         }
         return done;
     }
@@ -2957,6 +3097,8 @@ namespace collection
     {
         if (seat.id.size() == 2 && seat.id[0] == 'p')
             return (french ? "J" : "P") + seat.id.substr(1);
+        if (seat.id == "partner")
+            return french ? "2e" : "2nd";
         if (seat.id.rfind("vehicle", 0) == 0)
             return "V" + seat.id.substr(7);
         if (seat.id == "item")
@@ -2972,6 +3114,8 @@ namespace collection
     {
         if (seat.id.size() == 2 && seat.id[0] == 'p')
             return (french ? "Joueur " : "Player ") + seat.id.substr(1);
+        if (seat.id == "partner")
+            return french ? "2e Skylander" : "2nd Skylander";
         if (seat.id.rfind("vehicle", 0) == 0)
             return (french ? "Véhicule " : "Vehicle ") + seat.id.substr(7);
         if (seat.id == "item")

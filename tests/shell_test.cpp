@@ -7,9 +7,11 @@
 #include "launcher/game_install.h"
 #include "launcher/game_run.h"
 #include "launcher/game_settings.h"
+#include "launcher/gpu_check.h"
 #include "launcher/install_checklist.h"
 #include "launcher/launcher.h"
 #include "launcher/portal_toys_client.h"
+#include "launcher/problem_report.h"
 #include "shared/figures/figure_tag.h"
 #include "launcher/report.h"
 #include "launcher/updater.h"
@@ -56,6 +58,18 @@ namespace
         for (const auto& [line, at] : lines)
             progress.Apply(line, at);
         return progress;
+    }
+
+    void GpuCheckChecks()
+    {
+        const gpucheck::Result none = gpucheck::Parse("card Card A\r\ncard Card B\r\ncard Card A\r\ngpu none\r\n");
+        SHELL_EXPECT(!none.runs && none.cards == (std::vector<std::string>{ "Card A", "Card B" }));
+        SHELL_EXPECT(gpucheck::Parse("card Card A\ngpu ok\n").runs);
+        SHELL_EXPECT(!gpucheck::Parse("a driver's own line\ngpu none\n").runs);
+        // No answer, or one cut short by a driver that crashed: never held against the card.
+        SHELL_EXPECT(gpucheck::Parse("").runs && gpucheck::Parse("card Card A\n").runs);
+        SHELL_EXPECT(gpucheck::Parse("card Card A\ngpu no").runs);
+        SHELL_EXPECT(gpucheck::Run("no-such-launcher").runs); // a check that can't start
     }
 
     void ChecklistChecks(const std::filesystem::path& scratch)
@@ -212,6 +226,15 @@ namespace
         list = MakeInstallChecklist(failed, 3000);
         SHELL_EXPECT(MissingMetalToolchain(failed));
         SHELL_EXPECT(InstallFailureHeadline(list, failed) == "Xcode's Metal shader compiler isn't installed yet.");
+        // A Wii U version nobody tried, without all the port needs: the file is good, a retry changes nothing.
+        SHELL_EXPECT(!UnsupportedVersion(failed));
+        failed = Feed({ { "@step disc Reading the game's folders", 1000 },
+            { "@error this version of the game is not supported yet: it lacks 1 of the functions the port needs (x)",
+                2000 } });
+        failed.state = InstallProgress::State::Failed;
+        list = MakeInstallChecklist(failed, 3000);
+        SHELL_EXPECT(UnsupportedVersion(failed));
+        SHELL_EXPECT(InstallFailureHeadline(list, failed) == "This version isn't supported yet.");
 
         {
             // Discord Rich Presence: images by art asset key only (nothing fetched from the web), text escaped and cut at
@@ -236,6 +259,9 @@ namespace
             for (const char* game : { "ssa", "giants", "swapforce", "trapteam", "superchargers", "imaginators" })
                 SHELL_EXPECT(discordpresence::GameLogoUrl(game).starts_with("https://cdn.discordapp.com/app-assets/"));
             SHELL_EXPECT(discordpresence::GameLogoUrl("unknown").empty());
+            for (const char* edition : { "ssa", "superchargers", "imaginators" }) // one game, one logo
+                SHELL_EXPECT(discordpresence::GameLogoUrl(std::string(edition) + "_wiiu") ==
+                             discordpresence::GameLogoUrl(edition));
             SHELL_EXPECT(
                 discordpresence::FigureImageUrl(0).starts_with("https://static.wikia.nocookie.net/skylanders/"));
             SHELL_EXPECT(discordpresence::FigureImageUrl(65000).empty());
@@ -1772,10 +1798,12 @@ namespace
             SHELL_EXPECT(launcher_report::Anonymous("[disc] /Users/sam/SSA.iso\n[log] /Users/sam/Library/x.log\n",
                              sam) == "[disc] ~/SSA.iso\n[log] ~/Library/x.log\n");
             launcher_report::Identity fromSettings = sam;
-            WriteBytes(
-                scratch / "home-disc.ini", "[ssa]\niso=/Users/sam/SSA.iso\n[giants]\niso=/Users/sam/Discs/G.iso\n");
+            WriteBytes(scratch / "home-disc.ini",
+                "[ssa]\niso=/Users/sam/SSA.iso\n[giants]\niso=/Users/sam/Discs/G.iso\n"
+                "[ssa_wiiu]\nlanguages_disc=/Volumes/Sam Wii/S.rvz\n");
             launcher_report::AddSettingsFolders(fromSettings, scratch / "home-disc.ini");
-            SHELL_EXPECT(fromSettings.otherFolders == std::vector<std::string>{ "/Users/sam/Discs" });
+            SHELL_EXPECT(
+                (fromSettings.otherFolders == std::vector<std::string>{ "/Users/sam/Discs", "/Volumes/Sam Wii" }));
             // The launcher's capture names the game and its disc on one line: each path keeps what it needs.
             SHELL_EXPECT(launcher_report::Anonymous("# /Users/sam/Games/SSA.app /Volumes/Ext Disk/Discs/SSA.iso",
                              sam) == "# ~/Games/SSA.app <folder>/SSA.iso");
@@ -2200,6 +2228,7 @@ int ShellChecks(const std::filesystem::path& scratch)
             SDL_GetTicks() - started < 4500 && installer.Snapshot().state == InstallProgress::State::Cancelled);
         TestUnsetEnv("FAKE_ARKEYAN_BUILDER_CLOSE_OUTPUT");
     }
+    GpuCheckChecks();
     ChecklistChecks(scratch);
     GameRunChecks(scratch);
     GameSessionChecks(scratch);

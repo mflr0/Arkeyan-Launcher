@@ -80,6 +80,15 @@ state=$(cd "$root" && {
 # checkout.
 key=$(printf '%s' "$root" | shasum | cut -c1-8)
 
+# Each job volume is labelled with its checkout: those of a checkout since deleted are removed. The lock above keeps
+# every other run out meanwhile.
+prune_volumes() {
+    local v
+    for v in $(docker volume ls -q --filter label=arkeyan.root); do
+        [ -d "$(docker volume inspect -f '{{index .Labels "arkeyan.root"}}' "$v")" ] || docker volume rm "$v" >/dev/null
+    done
+}
+
 # image <Dockerfile name> <platform>: built locally, never pushed.
 image() {
     docker build -q --platform "$2" -t "arkeyan-launcher-$1-${2#linux/}" -f "$here/$1.Dockerfile" "$here" >/dev/null
@@ -90,6 +99,7 @@ container() { # job image platform
     local out seccomp=""; out=$(mktemp -d "$root/.scratch/out.XXXXXX")
     # The sanitizers and tsan jobs turn ASLR off (job.sh), which Docker's default seccomp profile refuses.
     [ "$1" != sanitizers ] && [ "$1" != tsan ] || seccomp="--security-opt seccomp=unconfined"
+    docker volume create --label "arkeyan.root=$root" "arkeyan-launcher-$key-$1" >/dev/null || return 1
     docker run --rm --init $seccomp --platform "$3" -e VERSION -e ARKEYAN_LAUNCHER_TEST_I18N_MISSING_OK \
         -e CMAKE_BUILD_PARALLEL_LEVEL -v "$root:/repo:ro" \
         -v "arkeyan-launcher-$key-$1:/work" -v "arkeyan-launcher-$2-${3#linux/}-ccache:/ccache" -v "$out:/out" \
@@ -107,6 +117,7 @@ macos() {
         "-DCMAKE_CXX_FLAGS=-ffile-prefix-map=$root=." "-DCMAKE_OBJCXX_FLAGS=-ffile-prefix-map=$root=." \
         ${VERSION:+"-DLAUNCHER_VERSION=${VERSION#v}"} || return 1
     cmake --build "$build" --target ArkeyanLauncher ArkeyanLauncherTest FakeArkeyanBuilder || return 1
+    "$root/tools/check_home_path.sh" "$build/ArkeyanLauncher.app/Contents/MacOS/ArkeyanLauncher" || return 1
     # Every folder and settings file in the scratch folder: never the player's own.
     mkdir -p "$scratch/env"
     SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 \
@@ -167,6 +178,7 @@ for spec in $(printf '%s\n' $images | sort -u); do
     image "${spec%%:*}" "${spec#*:}" >"$logs/image.log" 2>&1 ||
         { echo "error: image ${spec%%:*} failed: see $logs/image.log" >&2; exit 1; }
 done
+[ -z "$images" ] || prune_volumes
 # run_job job command: the log, the result and, on a pass, the state it passed on.
 run_job() {
     local start=$SECONDS result

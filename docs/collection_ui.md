@@ -48,6 +48,8 @@ and words, a sheet with three main actions. The look is dorydev's: the colours, 
   Swap Force's), looked up by `CollectionPage::UpgradePictures` every 2 s and when a picture choice changes. A creation
   crystal's tiles (`DrawCrystalUpgrades`) show its class's and its element's pictures (`collection::CrystalUpgradeIcon`);
   its class's localized mastered-upgrade names (`collection::CrystalUpgradeName`) are the tiles' hover text.
+  In the Edit sheet each tile is its picture (#796): a 3:2 card as wide as its column, at most 180 points, centred, the
+  bought mark on its corner, the title and price under it; a group's heading is centred over fewer than 4 tiles a line.
 - **Level names for presence.** The same disc check reads all six games' localized level names into
   `<data>/<Game>/levels.json` (`art::LevelNames`, included in `art::All`). The file maps complete runtime identifiers
   to names by text language and has its own reader version stamp. Unknown or empty names are omitted, preserving
@@ -149,8 +151,11 @@ At the first visit to the page (`CollectionPage::Open`):
   those the launcher has a runtime for (`SessionFile` not empty): Spyro's Adventure, Giants (Player 1, Player 2, Item or
   adventure) and Swap Force (Player 1, Player 2, Magic item, Adventure). The page opens on the game chosen in the sidebar
   when it is one of them.
-- **One row of seats, or two** (#190): the seats share the page's width on one row while every seat's name fits beside
-  its picture, with room for the X (measured in the launcher's language, at the window's width); else two rows, the
+- **One row of seats, or two** (#190): compact seats (#796: a small picture, the seat's name and the figure's; the
+  figure's detail, or "Real figure · on the portal", is the hover text; the seat's name turns green when the figure is on
+  the real portal or in use; the X is a small badge on the picture's corner; the real portal's row under them shows only while a toy is on it).
+  They share the page's width on one row
+  while every seat's name fits beside its picture (measured in the launcher's language, at the window's width); else two rows, the
   players' seats first (players and vehicles), then the shared ones (item, adventure, trap), each row sharing the width
   (`launcher/ui/seat_rows.h`). Imaginators' seven seats take two; Spyro's Adventure's four take two in a narrow
   window. Only the drawing order changes: a seat keeps its index (the session file, dragging, LT / RT).
@@ -167,7 +172,8 @@ At the first visit to the page (`CollectionPage::Open`):
   Select's first row "Fits <seat>" (`m_addFits`, `SeatTakes`), chosen; "All types" and the single types below it widen
   it. Every opening resets the type: from a seat "Fits <seat>", from anywhere else All types. Check:
   `ArkeyanLauncherTest`'s `seat-add` review, the screenshot `70-add-for-trap-seat`.
-- **Dragging** (#181, as the game's Toy Box): the figure's picture follows the pointer, a little transparent; the seats
+- **Dragging** (#181, as the game's Toy Box): the figure's picture follows the pointer, a little transparent, at the
+  size of the card or seat it left and held where it was grabbed (#851); the seats
   that would refuse it are greyed out, with the rule of the toast a drop would show (`CollectionPage::Refusal`, shared
   with `PutOn`), and the seat under the pointer is outlined. A tile dragged onto an empty seat moves there; a player onto
   a taken player seat asks "Swap players?" (`CollectionModel::SwapSeats`; in the Toy Box window the game's `swap`); onto
@@ -204,8 +210,10 @@ Save, writes to the collection's dump and then to the toy.
   installed. That loop is the forge's own portal code (`lib/forge`, a pinned submodule; the contract is the forge's
   `docs/runtime/host/portal_toys.md`, built as `ArkeyanPortalToys` in `CMakeLists.txt`): it reads each toy put on whole,
   and writes the blocks that changed, each read back. `src/launcher/portal_toys_client.{h,cpp}` starts it and reads its
-  lines (`App::UpdatePortalToys`): only while a portal is detected, no game or online session runs and the portal test
-  is not running, and it is stopped before a game starts. One that ends without serving is not started again until the
+  lines (`App::UpdatePortalToys`): only while the Collection page is shown (or a save it was sent has not ended), a
+  portal is detected, no game or online session runs and the portal test is not running, and it is stopped before a
+  game starts. Leaving the page stops it: it keeps the portal active, and an active wireless portal runs its battery
+  down (#799); the loop deactivates the portal (`A 00`) as it ends. One that ends without serving is not started again until the
   launcher restarts; the seats stay then. After a game quits it starts 1 s later. One whose portal sends no status
   (`{"status":true}`) within 3 s is started again, at most 3 times until the next game or portal test
   (`portaltoys::CheckStatus`); `launcher.log` gets its `portal toys:` lines (started, first status, restarting, stopped
@@ -265,8 +273,14 @@ Save, writes to the collection's dump and then to the toy.
   accents do not matter, English and French both always work, and one typo is tolerated in a word of 5 letters or more
   ("giatns"). A swapper is found by either half and stays one card.
 - **Sort** (`ShelfFilter::sort`, `CollectionPage::ChangeSort`): Game (the default), Recent, Element, Category, Name,
-  Level (highest first), Favorites. Saved for the launcher alone, with each profile's collection
+  Level (highest first), Favorites, Custom. Saved for the launcher alone, with each profile's collection
   (`collection::GetSort("launcher")`; the Toy Box has its own).
+- **Custom** (`collection::MoveBefore`, `CollectionPage::MoveCard`): the player's own order, one order for the launcher
+  and the Toy Box (`"order"` in each figure's `collection.json` entry); the cards without a place (new figures, imports)
+  last, in the Recent order. In Custom a card dragged onto another goes just before it (the gaps count as the card);
+  dropped off the cards, last. The sheet's **More > Move** (any sort: it switches to Custom) picks the card up for the
+  pad and keyboard: the arrows move the focus, which shows the carried card's picture, A puts it before the focused
+  card, B cancels.
 - **The shelf** (`CollectionModel::Shelf`, `collection::Shelf`): every figure once. Game, Element and Category cut it
   into titled sections (`ui::SectionHeader`: the title and the count; none foldable, none empty); the other sorts are one
   shelf, untitled. Game: newest to oldest; with a game in Works in (or "fits the game") that game's section first, a
@@ -279,10 +293,15 @@ Save, writes to the collection's dump and then to the toy.
   right click still opens its sheet. The saved `fold_foreign` setting has no effect on this shelf.
   The untouched starters the game made on its own
   are left out (Manage > Tidy). A card: the picture, the name (the label, else the toy's name with the game's nickname:
-  "Gill Grunt (Splash)"; the version is in it; a made creation crystal puts its creation first, "Zapper (Air Angel
+  "Gill Grunt (Splash)"; the version is in it; round its picture, as round a seat's, a ring behind a cut-out figure (a head or horns past the circle stay over it), over a picture that fills the circle's edge (`collection::FillsEdge`, `DrawIcon`), in the colour of the
+  game the toy came with (`Catalogue::BaseColor`, from `Catalogue::Origin`: Spyro's Adventure green, Giants
+  orange, Swap Force blue, Trap Team red, SuperChargers engine grey, Imaginators gold; on every toy, items,
+  traps, vehicles and crystals too, a swapper's top's; none on a swapper's two halves joined from Swap Force's disc, so a swapper shown by its top's portrait
+  (Swap Force not read, another game's picture chosen) has it); a made creation crystal puts its creation first, "Zapper (Air Angel
   Crystal)", `collection::CreationName`, and sorts by it; its picture is the game's portrait of the creation once the game made
   one, `collection::CreationPicturePath`), the level line for the portal's game with the type's title first
-  ("Giant · Level 15", `collection::LevelText`; each piece translated), the element icon left of the name (a disc in the
+  ("Giant · Level 15", `collection::LevelText`; each piece translated), under it the figure's gold ("1,200 gold",
+  `GoldLabel`: a readable Skylander's, mini's or made crystal's, any game; a swapper's is its top's), the element icon left of the name (a disc in the
   element's colour until a disc gives the icons, `collection::ElementIconPath`; a swapper whose halves differ splits it
   from top right to bottom left, the top's element above, the bottom's below) and the type icon right of it when there
   is one (a swapper's bottom movement, a Giant, a Trap Master, a Sensei's or a made crystal's class: `TypeIconPath`,
@@ -299,7 +318,7 @@ Save, writes to the collection's dump and then to the toy.
   them), where it sits (a status pill "On Player 1 at the next start of Spyro's Adventure", "Not on the portal") or which
   game holds it (a warning pill); **three actions** in a row: **Put on the portal** (Secondary with a chevron; a menu of the seats: "(replaces
   Bash)", a check on its own seat, disabled where it doesn't fit; Take it off), **Edit**, **Favorite** (a star), and a
-  "More actions" icon: On the wheel, Duplicate, Back up now, Restore a backup... (opens Manage > Backups on this figure),
+  "More actions" icon: On the wheel, Move (the Custom sort), Duplicate, Back up now, Restore a backup... (opens Manage > Backups on this figure),
   Show in folder, then Reset to new... and Delete... (red menu rows: a danger dialog asks first, the focus on Cancel;
   backed up first; Delete goes to the trash; Reset to new is there for a figure with progress or a creation crystal, which
   goes back to blank, its factory signature kept, and is written to the toy at once when it is a real one on the portal); "Level 10 (15)" with "1,000 XP to level 11" at its right, a ProgressBar to
@@ -339,6 +358,9 @@ Save, writes to the collection's dump and then to the toy.
   so the same six size sliders give another shape), and the powers are the class's own (`figures::CrystalParamValues`). Each tab opens at its top.
   A blank crystal opens on Advanced ("Make its creation in Advanced first" on Stats); Save on the Advanced tab writes its
   first creation, else nothing. Save writes only when a crystal field changed (`collection::WriteCrystal`).
+- **A trap's villain** (#906): Edit lists **None**, then the villains of the trap's element. None, once saved, empties the
+  trap: every villain it holds and their evolutions, a backup first (`collection::SetTrapVillain` with 0). When the trap
+  holds villains the sheet does not show (`collection::HoldsHiddenVillains`), Save asks first and says that they go too.
 - **A racing trophy's villains** (#256, SuperChargers' Sky, Land and Sea Trophies): the sheet's "Captured" row names the
   villains the trophy holds ("None yet"), and its Edit has one switch per villain it can capture (the catalogue's
   `racing_villains`, four each), "Captured: it races in Racing"; Save writes them (`collection::SetTrophyVillains`). In
@@ -381,7 +403,7 @@ Save, writes to the collection's dump and then to the toy.
   ("Series · Giants", `Catalogue::Origin`; a same-tag edition, the toy's own game); the search also matches
   the versions' names ("polar" finds Whirlwind, with Polar Whirlwind chosen).
   The picture of the sheet and of each version row is `collection::BestPicturePath` (the variant's own artwork when the
-  game has one; Giants: 99, about 1000x960), fitted into its box by `CollectionPage::DrawPicture`; the shelf's cards
+  game has one; Giants: 99, about 1000x960; Swap Force's is its collection icon, 192 px), fitted into its box by `CollectionPage::DrawPicture`; the shelf's cards
   keep the round portraits. Shot `41-giants-variant-sheet` shows a Series 2 Eruptor.
 - **Chevrons** are drawn, never typed: a Button's `trailing` icon (`ui::Icon::ChevronDown` / `ChevronUp`: Details, Put on the
   portal, Manage, Filters) and the Selects' own.
@@ -490,7 +512,7 @@ Save, writes to the collection's dump and then to the toy.
   swapper on Player 1, the swapper's sheet, Swap halves (its bottom spun to Blast Zone's), choosing for Player 1, and a Giants toy's versions (the plain toy, then the versions Giants tells apart, no
   second row with the toy's own name), then the smart search (an element, a level, a typo: `47-` to `49-`), the Filters panel
   (`50-`), the tags with a count (`51-`) and a sort (`52-`), the menus open (`57-` Manage's, `58-` the sheet's, `59-` Put on the portal) and the
-  focus ring on a card and on a seat (`60-`, `61-`), a Trap Team trap's sheet and its Edit (`62-`, `63-`: the villain list and the Evolved switch), then `collection-bottom` with the shelf scrolled to its end and the space under its last row visible. `ARKEYAN_LAUNCHER_TEST_COLLECTION=pad` shows the page as a pad player sees it (the legend). With `ARKEYAN_LAUNCHER_TEST_SWAPPERS=1` the collection also holds all
+  focus ring on a card and on a seat (`60-`, `61-`), a Trap Team trap's sheet and its Edit (`62-`, `63-`: the villain list and the Evolved switch; `81-trap-empty`: the question before None empties a trap that holds villains the sheet does not show), then `collection-bottom` with the shelf scrolled to its end and the space under its last row visible. `ARKEYAN_LAUNCHER_TEST_COLLECTION=pad` shows the page as a pad player sees it (the legend). With `ARKEYAN_LAUNCHER_TEST_SWAPPERS=1` the collection also holds all
   16 swappers matched and four mixed ones, and `53-all-swappers` (Swap Force's swapper cards; use `ARKEYAN_LAUNCHER_TEST_SIZE=1700x1500`
   to see them all), `54-mixed-swapper-sheet` and `55-add-swapper-versions` are written. Set `ARKEYAN_DATA`
   to a folder holding the discs' cached pictures to see them (else the drawn icons). `64-trapteam-greyed` shows figures

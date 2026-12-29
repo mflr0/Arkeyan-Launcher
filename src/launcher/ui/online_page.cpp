@@ -337,6 +337,10 @@ namespace launcher_ui
         using online::Mismatch;
         using Action = OnlineHelp::Action;
         OnlineHelp help;
+        auto version = [](const online::Hello& hello) {
+            const GameInfo* game = FindGame(hello.gameId);
+            return game != nullptr ? VersionLabel(*game, hello.gameVersion) : hello.gameVersion;
+        };
         auto both = [&](const std::string& yours, const std::string& friends) {
             help.lines.push_back(Tf("You: {}", yours));
             help.lines.push_back(Tf("Your friend: {}", friends.empty() ? std::string("?") : friends));
@@ -364,7 +368,7 @@ namespace launcher_ui
                 break;
             case Mismatch::GameVersion:
                 help.title = Tr("Your game versions differ");
-                both(mine.gameVersion, theirs.gameVersion);
+                both(version(mine), version(theirs));
                 help.lines.push_back(
                     Tr("The one with the older version updates the game on its page, then you try again."));
                 help.action = Action::Update;
@@ -450,6 +454,11 @@ namespace launcher_ui
         }
         if (!m_session.Running().empty() || m_s->installed.runtime.empty())
             return false;
+        if (const char* blocked = PlayBlocked())
+        {
+            Toast(blocked, ui::ToastKind::Error);
+            return false;
+        }
         RecoverOnline();
         if (m_online.recovering)
         {
@@ -1055,7 +1064,7 @@ namespace launcher_ui
         const auto& status = m_online.preview ? *m_online.preview : m_online.lobby.Get();
         if (RoomOpen() && status.haveRemote && ConfirmRoomLeave([this] { RequestQuit(); }))
             return;
-        if (AnyInstalling())
+        if (AnyInstalling() || !WorkingSlots().empty())
             m_quitPrompt = true;
         else
         {
@@ -1680,7 +1689,7 @@ namespace launcher_ui
         // CloseOnline resets it below while `status` is still read.
         const Status preview = room.preview ? *room.preview : Status{};
         const Status& status = room.preview ? preview : room.lobby.Get();
-        BeginSettingsPage("##onlinecolumn", Tr("Online room"), ShortGameName(m_s->game.id).c_str(), true, true);
+        BeginSettingsPage("##onlinecolumn", Tr("Online room"), GameTitle(m_s->game).c_str(), true, true);
         const bool idle = status.state == State::Idle || status.state == State::Ended;
         const bool connecting = status.state == State::Connecting || status.state == State::Greeting;
         if (!idle && !connecting && (status.host || status.haveSettings))

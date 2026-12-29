@@ -111,6 +111,30 @@ namespace launcher_ui
                     "the capture saves the settings file");
                 return failures == 0 ? 0 : 1;
             }
+            if (mode == "portal-toys-page")
+            {
+                // A wireless portal's battery: the toys helper keeps the portal active, so it runs only while the
+                // Collection page is shown, or until a save it was sent ends.
+                TestSetEnv("ARKEYAN_PORTAL", "fake-real");
+                TestSetEnv("ARKEYAN_FAKE_PORTAL_TOYS", "1");
+                const uint64_t now = SDL_GetTicks() + 10000;
+                app.m_page = Page::Home;
+                app.UpdatePortalToys(now);
+                expect(!app.m_portalToys.Running(), "no toys helper outside the Collection page");
+                app.m_page = Page::Collection;
+                app.UpdatePortalToys(now);
+                expect(app.m_portalToys.Running(), "the toys helper runs on the Collection page");
+                app.m_s->collection->m_toyWrites.push_back({ 2 });
+                app.m_page = Page::Settings;
+                app.UpdatePortalToys(now);
+                expect(app.m_portalToys.Running(), "a save to a toy finishes after the page is left");
+                app.m_s->collection->m_toyWrites.clear();
+                app.UpdatePortalToys(now);
+                expect(!app.m_portalToys.Running(), "the toys helper stops once the save ended");
+                TestUnsetEnv("ARKEYAN_PORTAL");
+                TestUnsetEnv("ARKEYAN_FAKE_PORTAL_TOYS");
+                return failures == 0 ? 0 : 1;
+            }
             if (mode == "paths")
             {
                 const fs::path word = fs::path(u8"donn\u00e9es-\u30c7\u30fc\u30bf");

@@ -1,6 +1,9 @@
+#include "launcher/android_package.h"
 #include "launcher/launcher.h"
 #include "launcher/atomic_file.h"
+#include "launcher/edition_file.h"
 #include "launcher/env.h"
+#include "launcher/game_install.h"
 #include "launcher/i18n.h"
 #include "launcher/sha256.h"
 #include "launcher/updater.h"
@@ -8,6 +11,11 @@
 #include "shared/collection/datadir.h"
 #include "shared/art/alchemy_archive.h"
 #include "shared/collection/game_data.h"
+#include "shared/disc/languages.h"
+#include "shared/disc/wii_disc.h"
+#include "shared/disc/wiiu_title.h"
+#include "shared/disc/wua.h"
+#include "shared/wiiu/loader/rpx.h"
 #include "shared/vfs.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -18,7 +26,9 @@
 #include <cstring>
 #include <filesystem>
 #include <fmt/format.h>
+#include <fstream>
 #include <image.h>
+#include <iterator>
 #include <optional>
 #include <xdbf_wrapper.h>
 
@@ -217,7 +227,115 @@ std::string ReadRvzDiscId(std::span<const uint8_t> header)
     return id;
 }
 
-GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, const GameSourceProgress& progress)
+const GameInfo* WiiUGameOfFolder(const std::string& path, bool* update)
+{
+    disc::WiiUFolder folder;
+    disc::WiiUProblem problem;
+    const std::filesystem::path root = disc::WiiUTitleFolder(datadir::FromText(path));
+    if (root.empty() || !disc::ReadWiiUFolder(root, folder, problem))
+        return nullptr;
+    const std::string id = fmt::format("{:016X}", disc::WiiUGameOf(folder.titleId));
+    for (const GameInfo& game : g_games)
+        if (game.platform == GamePlatform::WiiU &&
+            (id == game.discId || (game.product != nullptr && folder.product.starts_with(game.product))))
+        {
+            if (update != nullptr)
+                *update = folder.IsUpdate();
+            return &game;
+        }
+    return nullptr;
+}
+
+std::string WiiUVersionText(const GameInfo& game, const GameSourceCheck& check)
+{
+    const std::string base = game.wiiu.front().version;
+    const std::string version = check.version.empty() || check.version == base
+                                    ? Tf("Version {}", base)
+                                    : Tf("Version {} with update {}", base, check.version);
+    return check.untested ? Tf("{}, never tested", version) : version;
+}
+
+namespace
+{
+    GameSourceCheck CheckWiiU(const std::string& path, const std::string& update, const GameInfo& game,
+        const std::function<void(float, std::string_view)>& report)
+    {
+        using enum GameSourceStatus;
+        const std::filesystem::path base = datadir::FromText(path);
+        std::error_code error;
+        if (!update.empty() && !std::filesystem::exists(datadir::FromText(update), error))
+            return { NotFound, Tr("The update isn't there. Choose it again, or remove the update.") };
+        disc::WiiUTitle title;
+        switch (title.Open(base, datadir::FromText(update)))
+        {
+        case disc::WiiUProblem::None: break;
+        case disc::WiiUProblem::Damaged: return { Damaged, Tr("This file is incomplete. Copy or download it again.") };
+        case disc::WiiUProblem::UpdateAlone:
+            return { NotXboxDisc, Tr("This is only the update. Choose the game first.") };
+        case disc::WiiUProblem::NotAnUpdate:
+        case disc::WiiUProblem::OtherUpdate:
+            return { WrongVersion, Tr("This update is for another game or another region.") };
+        case disc::WiiUProblem::NotAFolder:
+        case disc::WiiUProblem::NotAGame:
+            return { NotXboxDisc,
+                Tr("Choose the game's .wua or its decrypted folder, with code, content and meta inside.") };
+        }
+        const GameInfo* other = WiiUGameOfFolder(path);
+        if (other == nullptr || std::string_view(other->id) != game.id)
+        {
+            return { WrongGame,
+                Tf("This file is {}, not {}.",
+                    other != nullptr ? std::string(other->name)
+                                     : Tf("another game (title ID {:08X})", uint32_t(title.TitleId())),
+                    game.name),
+                {}, other != nullptr ? other->id : "" };
+        }
+        report(0.30f, Tr("Checking the file"));
+        const char* rpx = game.wiiu.front().rpx;
+        std::string executable;
+        if (!title.Read(rpx, executable) || executable.empty())
+            return { Damaged, Tr("This file is incomplete. Copy or download it again.") };
+        const std::vector<uint8_t> bytes(executable.begin(), executable.end());
+        report(0.80f, Tr("Comparing with the supported releases"));
+        const std::string sha256 = Sha256Hex(bytes);
+        const auto release = std::find_if(
+            game.wiiu.begin(), game.wiiu.end(), [&](const WiiURelease& known) { return sha256 == known.rpxSha256; });
+        GameSourceCheck check{ Ok, {}, "wiiu-" + sha256 };
+        if (release != game.wiiu.end())
+            check.version = release->version;
+        else
+        {
+            wiiu::loader::Rpx read;
+            std::string why;
+            if (!wiiu::loader::ReadRpx(bytes.data(), bytes.size(), read, why))
+                return { Damaged, Tr("This file is incomplete. Copy or download it again.") };
+            check.untested = true;
+            check.version = title.HasUpdate() ? fmt::format("{}", title.Version()) : game.wiiu.front().version;
+            const std::string region = disc::WiiURegion(title.Product());
+            check.discDetails = fmt::format("Arkeyan Launcher {}: a Wii U edition it doesn't know\nGame: {} ({})\n"
+                                            "Product: {}{}\nTitle ID: {:016X}\nVersion: {}{}\n",
+                LauncherVersion(), game.name, game.id, title.Product().empty() ? "not known" : title.Product(),
+                region.empty() ? "" : " (" + region + ")", title.TitleId(), title.Version(),
+                title.HasUpdate() ? " (update)" : "");
+        }
+        DiscFileSystem files;
+        if (files.Open(path.c_str()))
+        {
+            std::vector<std::string> names;
+            for (const auto& entry : files.Files())
+                names.push_back(entry.first);
+            check.languages = WithAddedLanguages(game, art::LanguagesOnDisc(game.id, names, {}));
+        }
+        if (!title.HasUpdate())
+            check.updateBeside =
+                datadir::Text(disc::FindWiiUFolderBeside(title.Base(), disc::WiiUUpdateOf(title.TitleId())));
+        report(1.0f, Tr("Verified"));
+        return check;
+    }
+}
+
+GameSourceCheck CheckGameSource(
+    const std::string& path, const GameInfo& game, const GameSourceProgress& progress, const std::string& update)
 {
     using enum GameSourceStatus;
     auto report = [&](float fraction, std::string_view step) {
@@ -225,18 +343,29 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
             progress(fraction, step);
     };
 
-    report(0.03f, Tr("Looking for the disc image"));
+    const bool phone = game.platform == GamePlatform::Android, wiiu = game.platform == GamePlatform::WiiU;
+    report(0.03f, phone || wiiu ? Tr("Checking the file") : Tr("Looking for the disc image"));
     SDL_PathInfo info;
     if (!SDL_GetPathInfo(path.c_str(), &info))
-        return { NotFound, Tr("The disc image isn't there. Choose it again.") };
+        return { NotFound, SourceText(game, N_("The disc image isn't there. Choose it again."),
+                               N_("The file isn't there. Choose it again.")) };
+    if (wiiu && (info.type == SDL_PATHTYPE_DIRECTORY || !disc::WiiUTitleFolder(datadir::FromText(path)).empty()))
+        return CheckWiiU(path, update, game, report);
     // A folder is only the copy of the game data (shared/collection/game_data.h); the disc reader reads it like an image.
     const bool copy = info.type == SDL_PATHTYPE_DIRECTORY;
-    if (copy && (game.platform == GamePlatform::Wii ||
+    if (const GameInfo* other =
+            copy || disc::WuaArchive::IsWua(datadir::FromText(path)) ? WiiUGameOfFolder(path) : nullptr)
+        return { WrongGame, Tf("This file is {}, not {}.", other->name, game.name), {}, other->id };
+    if (copy && (game.platform != GamePlatform::Xbox360 ||
                     !std::filesystem::exists(datadir::FromText(path) / gamedata::ManifestName)))
-        return { Folder, game.platform == GamePlatform::Wii ? Tr("Choose a Wii disc image (.rvz).")
-                                                            : Tr("That's a folder: choose the disc image (.iso).") };
+        return { Folder, phone                                ? Tr("Choose the game's .xapk or .apk.")
+                         : game.platform == GamePlatform::Wii ? Tr("Choose a Wii disc image (.rvz).")
+                                                              : Tr("That's a folder: choose the disc image (.iso).") };
+    if (!copy && androidpackage::IsPackageName(path))
+        return androidpackage::Check(path, game, progress);
 
-    report(0.10f, Tr("Opening the disc image"));
+    if (!phone)
+        report(0.10f, Tr("Opening the disc image"));
     if (!copy)
     {
         SDL_IOStream* file = SDL_IOFromFile(path.c_str(), "rb");
@@ -271,12 +400,15 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
         }
     }
 
-    report(0.25f, Tr("Reading the Xbox 360 disc layout"));
+    if (!phone)
+        report(0.25f, Tr("Reading the Xbox 360 disc layout"));
     DiscFileSystem disc;
     if (!disc.Open(path.c_str()))
-        return { NotXboxDisc, game.platform == GamePlatform::Wii
-                                  ? Tr("Choose a Wii disc image (.rvz).")
-                                  : Tr("Not an Xbox 360 disc image, or the file is incomplete.") };
+        return { NotXboxDisc,
+            wiiu    ? Tr("Choose the game's .wua or its decrypted folder, with code, content and meta inside.")
+            : phone ? Tr("Choose the game's .xapk or .apk.")
+            : game.platform == GamePlatform::Wii ? Tr("Choose a Wii disc image (.rvz).")
+                                                 : Tr("Not an Xbox 360 disc image, or the file is incomplete.") };
 
     report(0.42f, Tr("Finding default.xex"));
     const DiscFileSystem::Entry* entry = disc.Find("default.xex");
@@ -371,16 +503,10 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
         }
     }
 
-    std::string supported;
-    for (const GameRelease& release : game.releases)
-        supported +=
-            Tf("\n- {} (media ID {:08X}, version {})", release.label, release.mediaId, FormatVersion(release.version));
-    GameSourceCheck check{ WrongVersion,
-        Tf("This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}",
-            game.name, execution->mediaId, FormatVersion(execution->version), supported) };
+    GameSourceCheck check{ WrongVersion, Tf("This {} disc doesn't work in the launcher yet.", game.name) };
     // For a "New disc edition" issue: ids, sizes and the executable's hash. No path, no name, no game bytes.
     const std::optional<uint32_t> region = ReadRegion(xex);
-    const art::DiscLanguages found = languages();
+    const art::DiscLanguages& found = check.languages = languages();
     auto join = [](const std::vector<std::string>& codes) {
         std::string text;
         for (const std::string& code : codes)
@@ -390,8 +516,8 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
     std::error_code sizeError;
     const uintmax_t discSize = copy ? 0 : std::filesystem::file_size(datadir::FromText(path), sizeError);
     check.discDetails = fmt::format("Arkeyan Launcher {}: a disc edition it doesn't know\n", LauncherVersion());
-    check.discDetails += fmt::format("Game: {}\nTitle ID: {:08X}\nMedia ID: {:08X}\nVersion: {}\n", game.name,
-        execution->titleId, execution->mediaId, FormatVersion(execution->version));
+    check.discDetails += fmt::format("Game: {} ({})\nTitle ID: {:08X}\nMedia ID: {:08X}\nVersion: {}\n", game.name,
+        game.id, execution->titleId, execution->mediaId, FormatVersion(execution->version));
     check.discDetails += fmt::format("Region: {}\n", region ? RegionText(*region) : "not known");
     check.discDetails += fmt::format(
         "Languages: {}\n", found.text.empty() && found.voice.empty()
@@ -410,21 +536,41 @@ GameSourceCheck CheckGameSource(const std::string& path, const GameInfo& game, c
     return check;
 }
 
+Image ReadDiscImage(const std::string& path)
+{
+    DiscFileSystem disc;
+    if (!disc.Open(path.c_str()))
+        return {};
+    const std::vector<uint8_t> xex = disc.ReadAll("default.xex");
+    return XexImageReadable(xex) ? Image::ParseImage(xex.data(), xex.size()) : Image{};
+}
+
 std::vector<FoundDisc> FindDiscs(const std::string& folder)
 {
     std::vector<std::filesystem::path> images;
+    std::vector<FoundDisc> found;
     std::error_code error;
     for (const auto& entry : std::filesystem::directory_iterator(datadir::FromText(folder), error))
     {
+        if (!entry.is_symlink(error) && (entry.is_directory(error) || disc::WuaArchive::IsWua(entry.path())))
+        {
+            bool update = false;
+            const std::string path = datadir::Text(entry.path());
+            const GameInfo* game = WiiUGameOfFolder(path, &update);
+            if (game != nullptr && !update &&
+                std::none_of(found.begin(), found.end(), [&](const FoundDisc& disc) { return disc.game == game->id; }))
+                found.push_back({ game->id, datadir::Text(disc::WiiUTitleFolder(entry.path())) });
+            continue;
+        }
         std::string extension = datadir::Text(entry.path().extension());
         std::transform(extension.begin(), extension.end(), extension.begin(),
             [](unsigned char c) { return char(std::tolower(c)); });
-        if ((extension == ".iso" || extension == ".rvz") && !entry.is_symlink(error) && entry.is_regular_file(error))
+        if ((extension == ".iso" || extension == ".rvz" || androidpackage::IsPackageName(extension)) &&
+            !entry.is_symlink(error) && entry.is_regular_file(error))
             images.push_back(entry.path());
     }
     std::sort(images.begin(), images.end());
-    std::vector<FoundDisc> found;
-    // Checked as the Wii game: an Xbox 360 disc then always names its game (WrongGame), whatever its edition or state.
+    // Checked as the Wii game: another game's file then always names it (WrongGame), whatever its edition or state.
     const auto wii = std::find_if(
         g_games.begin(), g_games.end(), [](const GameInfo& game) { return game.platform == GamePlatform::Wii; });
     if (wii == g_games.end())
@@ -501,6 +647,8 @@ LauncherArguments ParseLauncherArguments(int argc, const char* const* argv)
             arguments.toybox = argv[++i];
         else if (argument == "--disc-digest" && i + 1 < argc)
             arguments.discDigest = argv[++i];
+        else if (argument == "--edition-file" && i + 1 < argc)
+            arguments.editionFile = argv[++i];
         else if (argument == "--prepare")
             arguments.prepare = true;
         else if (argument == "--download-compiler")
@@ -523,9 +671,15 @@ bool ManagedByRecompLauncher()
 const char* LauncherUsage()
 {
     return "Arkeyan Launcher [--game <id>] [--play]\n\n"
-           "  --game <id>  open on that game's page: ssa (Spyro's Adventure), giants (Giants), swapforce (Swap Force), "
-           "trapteam (Trap Team),\n"
-           "               superchargers (SuperChargers), racing (SuperChargers Racing) or imaginators (Imaginators)\n"
+           "  --game <id>  open on that game's page: ssa (Spyro's Adventure), ssa_wiiu (its Wii U edition), giants "
+           "(Giants),\n"
+           "               swapforce (Swap Force), trapteam (Trap Team),\n"
+           "               superchargers (SuperChargers), superchargers_wiiu (its Wii U edition), racing "
+           "(SuperChargers "
+           "Racing),\n"
+           "               imaginators (Imaginators), imaginators_wiiu (its Wii U edition), battlegrounds "
+           "(Battlegrounds)\n"
+           "               or lostislands (Lost Islands)\n"
            "  --play       start the game as soon as its disc is checked (what a desktop shortcut runs)\n"
            "  --toybox <id> the Toy Box window of that game while it runs (the launcher opens it)\n"
            "  --prepare --disc-<id>=<disc>  build those games from their discs with no window, then exit "
@@ -791,6 +945,28 @@ void UnsetGameVariable(const char* currentName)
         SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), name.c_str()), SDL_unsetenv_unsafe(name.c_str());
 }
 
+LanguagesDisc CheckLanguagesDisc(const std::string& path)
+{
+    DiscFileSystem disc;
+    if (!disc.Open(path.c_str()))
+        return LanguagesDisc::Unreadable;
+    return disc.Wii() != nullptr && disc.Wii()->GameId().starts_with("SSP") ? LanguagesDisc::Right
+                                                                            : LanguagesDisc::Other;
+}
+
+art::DiscLanguages WithAddedLanguages(const GameInfo& game, art::DiscLanguages own)
+{
+    if (!JapaneseOnly(game))
+        return own;
+    disc::AddedLanguages added = disc::FindLanguages(GameFileOf(game.id, "languages"));
+    for (auto [list, more] : { std::pair(&own.text, &added.text), std::pair(&own.voice, &added.voice) })
+    {
+        std::stable_partition(more->begin(), more->end(), [](const std::string& code) { return code == "en"; });
+        list->insert(list->begin(), more->begin(), more->end());
+    }
+    return own;
+}
+
 void StoreDiscLanguages(LauncherConfig& config, std::string_view game, const art::DiscLanguages& languages)
 {
     auto& section = config[std::string(game)];
@@ -809,6 +985,8 @@ art::DiscLanguages StoredDiscLanguages(const LauncherConfig& config, std::string
     art::DiscLanguages languages;
     if (game == "racing") // the languages of its disc a Wii console has: the game starts in the console's
         languages.text = { "en", "fr", "de", "es", "it", "nl" };
+    if (game == "battlegrounds" || game == "lostislands" || game == "cloudpatrol") // the languages their data holds
+        languages.text = { "en", "fr", "de", "es", "it" };
     auto section = config.find(std::string(game));
     if (section == config.end())
         return languages;
@@ -871,7 +1049,7 @@ std::string ResolveGameSource(int argc, char** argv, const GameInfo& game, bool 
     std::string saved = config[game.id]["iso"];
     if (!launcherRequested && !selectAgain && !SelectionKeyHeld() && !saved.empty())
     {
-        GameSourceCheck check = CheckGameSource(saved, game);
+        GameSourceCheck check = CheckGameSource(saved, game, {}, config[game.id]["update"]);
         if (check.status == GameSourceStatus::Ok)
             return saved;
         // The remembered image moved or changed: open the launcher so the player can see why and pick another.

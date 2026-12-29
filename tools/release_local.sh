@@ -42,9 +42,7 @@ for asset in "${assets[@]}"; do [ -f "$asset" ] || { echo "error: $asset was not
 # The components the release is built from (the forge's docs/release/README.md, "Components"); listed in SHA256SUMS.
 python3 -I "${kits:-$(cd "$root/../forge" && pwd)}/tools/sbom.py" --launcher "$root" -o sbom.spdx.json
 assets+=(sbom.spdx.json)
-for asset in "${assets[@]}"; do
-    if LC_ALL=C grep -aqF "$HOME" "$asset"; then echo "error: $asset holds the home folder's path" >&2; exit 1; fi
-done
+"$root/tools/check_home_path.sh" "${assets[@]}"
 # The updater checks every download against this file (docs/updates.md): one line per asset.
 shasum -a 256 "${assets[@]}" >SHA256SUMS
 cat SHA256SUMS
@@ -65,7 +63,7 @@ if [ -n "$kits" ]; then
     VERSION=$tag "$root/tools/android_apk.sh" "$kits" | tee android_apk.log
     grep -q "^apk: .*, version ${tag#v}, " android_apk.log || { echo "error: $apk does not report ${tag#v}" >&2; exit 1; }
     cp "$root/dist/$apk" .
-    if LC_ALL=C grep -aqF "$HOME" "$apk"; then echo "error: $apk holds the home folder's path" >&2; exit 1; fi
+    "$root/tools/check_home_path.sh" "$apk"
     # Players check the APK against the fingerprint the README gives: a release signed with another key stops here.
     fingerprint=$(sed -n 's/^certificate SHA-256: //p' android_apk.log | tr a-f A-F | sed 's/../&:/g; s/:$//')
     [ -n "$fingerprint" ] && grep -qF "$fingerprint" "$root/README.md" ||
@@ -81,9 +79,7 @@ if [ -n "$kits" ]; then
     # RecompLauncher's files (docs/recomplauncher.md), uploaded last: it picks the last of the files that score the same,
     # and a kit zip scores as much as these.
     read -r -a store < <("$root/tools/recomplauncher_assets.sh" "$dist" "$kits/dist" "$tag" | tail -n 1)
-    for asset in "${store[@]}"; do
-        if LC_ALL=C grep -aqF "$HOME" "$asset"; then echo "error: $asset holds the home folder's path" >&2; exit 1; fi
-    done
+    "$root/tools/check_home_path.sh" "${store[@]}"
     { grep -v -F -f <(printf '  %s\n' "${store[@]}") SHA256SUMS || true; shasum -a 256 "${store[@]}"; } > SHA256SUMS.new
     mv SHA256SUMS.new SHA256SUMS
     gh release upload "$tag" "${store[@]}" --repo "$repo" --clobber

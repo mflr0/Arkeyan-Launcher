@@ -38,6 +38,35 @@ namespace
         return std::string(text.begin(), text.end());
     }
 
+    // The capture, open for a game to append to. SDL opens files on Windows without sharing them, so nothing else could read
+    // the log while the game runs. Read only: a second writer, a rename or a delete is still refused.
+    SDL_IOStream* OpenCapture(const std::filesystem::path& file)
+    {
+#if defined(_WIN32)
+        const HANDLE handle = CreateFileW(
+            file.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (handle == INVALID_HANDLE_VALUE)
+            return nullptr;
+        SDL_IOStreamInterface stream;
+        SDL_INIT_INTERFACE(&stream);
+        stream.write = [](void* data, const void* bytes, size_t size, SDL_IOStatus* status) -> size_t {
+            DWORD written = 0;
+            if (!WriteFile(HANDLE(data), bytes, DWORD(size), &written, nullptr))
+                *status = SDL_IO_STATUS_ERROR;
+            return written;
+        };
+        stream.close = [](void* data) { return CloseHandle(HANDLE(data)) != 0; };
+        SDL_IOStream* log = SDL_OpenIO(&stream, handle);
+        if (log == nullptr)
+            CloseHandle(handle);
+        else // what SDL_CreateProcessWithProperties gives the game
+            SDL_SetPointerProperty(SDL_GetIOProperties(log), SDL_PROP_IOSTREAM_WINDOWS_HANDLE_POINTER, handle);
+        return log;
+#else
+        return SDL_IOFromFile(Utf8(file).c_str(), "ab");
+#endif
+    }
+
     // Starts `arguments` with stdout and stderr piped; false (with SDL's error in `error`) when it can't start.
     SDL_Process* Spawn(const std::vector<std::string>& arguments, std::string& error)
     {
@@ -272,8 +301,14 @@ GameRunResult RunGame(
 std::string GameLanguageToPass(
     std::string saved, const std::vector<std::string>& held, bool firstHeld, std::string_view unsaved)
 {
+    // Japanese alone: the texts are the game's, but its F3 menu is ours, and has the launcher's languages.
+    if (firstHeld && held.size() == 1 && held.front() == "ja")
+        return std::string(unsaved);
     if (saved.empty() && std::find(held.begin(), held.end(), unsaved) != held.end())
         saved = std::string(unsaved);
+    // Languages added to a Japanese game: the launcher's is not one of them, and Japanese is for who asks for it.
+    if (firstHeld && saved.empty() && held.size() > 1 && std::find(held.begin(), held.end(), "ja") != held.end())
+        return held.front();
     if (saved.empty() || held.empty() || std::find(held.begin(), held.end(), saved) != held.end())
         return saved;
     return firstHeld ? held.front() : std::string();
@@ -294,7 +329,7 @@ GameLaunch PrepareGameLaunch(
     }
     // The video settings of this game are what the runtime reads from [video] (game_settings.h); its keys it reads from
     // [input] and the game's own [<game>.input] (game_keys.h).
-    if (game.platform == GamePlatform::Xbox360)
+    if (game.platform == GamePlatform::Xbox360 || game.platform == GamePlatform::WiiU)
     {
         ApplyGameVideo(config, game.id);
         MigrateInput(config);
@@ -317,7 +352,7 @@ GameLaunch PrepareGameLaunch(
         if (std::string value = setting(section, key); !value.empty())
             launch.variables.emplace_back(variable, value);
     };
-    if (game.platform == GamePlatform::Wii)
+    if (game.platform != GamePlatform::Xbox360)
         launch.variables.emplace_back("ARKEYAN_SETTINGS", configPath);
     pass("ARKEYAN_PORTAL", "portal", "mode");
     // [portal] place is the older list of figures to start on the portal; once the seats moved to the session file
@@ -351,7 +386,7 @@ GameLaunch PrepareGameLaunch(
         launch.variables.emplace_back("ARKEYAN_PORTRAITS", Utf8(gameFolder / "portraits"));
     }
     // Played from RecompLauncher's Big Picture (a controller, the couch): fullscreen for this run, the setting unchanged.
-    // Not Racing: the Wii runtime takes no settings on its command line.
+    // Not the others: their runtimes take no settings on the command line.
     if (ManagedByRecompLauncher() && game.platform == GamePlatform::Xbox360)
         if (const char* mode = SDL_getenv("RECOMPLAUNCHER_MODE");
             mode != nullptr && std::string_view(mode) == "bigpicture")
@@ -439,7 +474,8 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
     {
         char** variables = SDL_GetEnvironmentVariables(environment);
         for (char** variable = variables; variable != nullptr && *variable != nullptr; ++variable)
-            if (std::string_view text = *variable; text.starts_with("ARKEYAN_") || text.starts_with("SDL_"))
+            if (std::string_view text = *variable;
+                text.starts_with("ARKEYAN_") || text.starts_with("SDL_") || text.starts_with("RL_SESSION="))
                 m_start.environment.emplace_back(text);
         SDL_free(variables);
         SDL_DestroyEnvironment(environment);
@@ -477,7 +513,7 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
     const std::filesystem::path folder = GameLogFolder(), capture = folder / CaptureLogName;
     std::filesystem::create_directories(folder, ignored);
     std::filesystem::rename(capture, folder / CapturePreviousLogName, ignored);
-    SDL_IOStream* log = SDL_IOFromFile(Utf8(capture).c_str(), "ab");
+    SDL_IOStream* log = OpenCapture(capture);
     if (log != nullptr)
     {
         const std::string head =

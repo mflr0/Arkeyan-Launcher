@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstring>
 #include <ctime>
+#include <utility>
 #include <fmt/format.h>
 #include <imgui_internal.h> // the nav id of the search field
 
@@ -156,6 +157,15 @@ namespace launcher_ui
         return LevelPieces(collection::CardLevelText(card, game));
     }
 
+    std::string GoldLabel(const collection::Figure& figure)
+    {
+        const bool keeps = collection::HasProgress(figure) ||
+                           (figure.toy != nullptr && figure.toy->category == collection::Category::CreationCrystal);
+        if (!keeps || figure.state != figures::AreaState::Valid)
+            return {};
+        return Tf("{} gold", ui::FormatNumber(figure.stats.gold));
+    }
+
     std::string SignatureLabel(const collection::Figure& figure)
     {
         if (!figures::NeedsFactorySignature(figure.type))
@@ -167,6 +177,8 @@ namespace launcher_ui
     {
         if (seat.id.size() == 2 && seat.id[0] == 'p')
             return Tf("P{}", seat.id.substr(1));
+        if (seat.id == "partner")
+            return Tf("P{}", "1");
         if (seat.id == "item")
             return Tr("Item");
         if (seat.id == "adventure")
@@ -187,6 +199,7 @@ namespace launcher_ui
         case collection::Sort::Element: return Tr("Element");
         case collection::Sort::Game: return Tr("Game");
         case collection::Sort::Favorites: return Tr("Favorites");
+        case collection::Sort::Custom: return Tr("Custom");
         default: return {};
         }
     }
@@ -276,6 +289,7 @@ namespace launcher_ui
             std::memcpy(picture.rgba.data(), image.rgba.data(),
                 picture.rgba.size()); // R, G, B, A in memory on the little-endian systems we run on
             picture.width = image.width, picture.height = image.height;
+            picture.fillsEdge = collection::FillsEdge(image);
             return picture;
         }
 
@@ -311,6 +325,9 @@ namespace launcher_ui
                 picture.rgba = figures::GenerateIcon(toy, kind, Size);
                 picture.width = picture.height = Size;
                 picture.generated = true;
+                collection::Image drawn{ Size, Size, std::vector<uint32_t>(size_t(Size) * Size) };
+                std::memcpy(drawn.rgba.data(), picture.rgba.data(), picture.rgba.size());
+                picture.fillsEdge = collection::FillsEdge(drawn);
             }
             return picture;
         }
@@ -340,14 +357,25 @@ namespace launcher_ui
     }
 
     void CollectionPage::DrawIcon(ImDrawList* draw, const collection::Toy* toy, collection::VariantKind kind, ImVec2 at,
-        float size, bool large, uint16_t variant, uint16_t villain, const std::string& picture)
+        float size, bool large, uint16_t variant, uint16_t villain, const std::string& picture, uint32_t ring)
     {
         const FigureIconTexture& icon = Icon(toy, kind, large, variant, villain, picture);
+        auto drawRing = [&] {
+            if (ring != 0)
+                draw->AddCircle(ImVec2(at.x + size / 2, at.y + size / 2), size / 2 - ui::stroke::Selection / 2,
+                    ui::Col(ring), 0, ui::stroke::Selection);
+        };
+        // Behind a cut-out figure, so what passes the circle (Spyro's horns) stays over it; over a picture that would
+        // hide it.
+        if (icon.texture == nullptr || !icon.fillsEdge)
+            drawRing();
         if (icon.texture == nullptr) // not read yet: the card's own fill
             return;
         const float alpha = FadeIn(icon.readyAt);
         draw->AddImage(Ref(icon.texture), at, ImVec2(at.x + size, at.y + size), ImVec2(0, 0), ImVec2(1, 1),
             ui::Col(0xFFFFFF, alpha));
+        if (icon.fillsEdge)
+            drawRing();
         // A drawn icon gets the toy's initials, unless its family has a mark of its own (an item's potion...).
         if (!icon.generated || (toy != nullptr && collection::HasKindGlyph(toy->category)))
             return;
@@ -573,29 +601,28 @@ namespace launcher_ui
         return found->second.texture != nullptr ? Ref(found->second.texture) : ImTextureRef();
     }
 
-    float CollectionPage::DrawUpgradePicture(ImDrawList* draw, const std::string& path, ImVec2 at)
+    float CollectionPage::DrawUpgradePicture(ImDrawList* draw, const std::string& path, ImVec2 at, ImVec2 box)
     {
         if (path.empty())
             return 0;
         auto [found, added] = m_icons->textures.try_emplace(FigurePictureKey + std::string("upgrade ") + path);
         if (added)
             m_app.m_pictures.Request(found->first, [path] { return FromImage(collection::LoadPng(path)); });
-        const ImVec2 end(at.x + UpgradePicture.x, at.y + UpgradePicture.y);
+        const ImVec2 end(at.x + box.x, at.y + box.y);
         const FigureIconTexture& picture = found->second;
         if (picture.texture != nullptr && picture.width > 0 && picture.height > 0)
         {
             // Fitted in the box (the games' previews are about 1.4:1), centred.
-            const float scale = std::min(UpgradePicture.x / picture.width, UpgradePicture.y / picture.height),
+            const float scale = std::min(box.x / picture.width, box.y / picture.height),
                         w = std::round(picture.width * scale), h = std::round(picture.height * scale);
-            const ImVec2 corner(
-                std::round(at.x + (UpgradePicture.x - w) / 2), std::round(at.y + (UpgradePicture.y - h) / 2));
+            const ImVec2 corner(std::round(at.x + (box.x - w) / 2), std::round(at.y + (box.y - h) / 2));
             draw->AddImageRounded(Ref(picture.texture), corner, ImVec2(corner.x + w, corner.y + h), ImVec2(0, 0),
                 ImVec2(1, 1), ui::Col(0xFFFFFF, FadeIn(picture.readyAt) * ImGui::GetStyle().Alpha),
                 ui::radius::Control);
         }
         else
             draw->AddRectFilled(at, end, ui::Col(ui::color::Inset), ui::radius::Control);
-        return UpgradePicture.x + ui::space::S;
+        return box.x + ui::space::S;
     }
 
     ImTextureRef CollectionPage::VillainPicture(const collection::Villain& villain)
@@ -738,8 +765,21 @@ namespace launcher_ui
             return;
         m_filter.sort = sort;
         m_shelfTop = true;
+        m_moving.clear();
         if (!collection::SetSort("launcher", collection::SortId(sort)))
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+    }
+
+    bool CollectionPage::Listed(const collection::Game& game) const
+    {
+        const GameInfo* info = FindGame(game.id);
+        return info == nullptr || &ShownEdition(*info, m_app.m_config) == info;
+    }
+
+    void CollectionPage::MoveCard(const std::string& path, const std::string& before)
+    {
+        m_moveCard = path;
+        m_moveBefore = before;
     }
 
     void CollectionPage::Reload()
@@ -913,6 +953,8 @@ namespace launcher_ui
         const std::string& id = game->seats[seat].id;
         if (id == "p1" || id == "p2")
             return Tf("Player {}", id.substr(1));
+        if (id == "partner")
+            return Tr("2nd Skylander");
         if (id == "item")
         {
             // Giants has one seat for a magic item or an adventure pack.
@@ -1238,10 +1280,12 @@ namespace launcher_ui
     {
         // The page's own parts, sized from the tokens.
         constexpr float PageMax = 1180; // the widest the page's column gets
-        constexpr float SeatPicture = ui::height::Normal;
-        constexpr float SeatPad = ui::space::M; // inside a seat, round its picture and its lines
+        // Compact seats, so the shelf starts high (#796): two lines beside a small picture.
+        constexpr float SeatPicture = ui::height::Small;
+        constexpr float SeatPad = ui::space::XS; // inside a seat, round its picture and its lines
         constexpr float SeatHeight = SeatPicture + 2 * SeatPad;
-        constexpr float SeatGap = ui::space::M; // between the seats
+        constexpr float SeatGap = ui::space::XS; // between the seats
+        constexpr float SeatCross = 20; // the X on an occupied seat's picture corner
         constexpr float SeatLabelLeast = ui::height::Main; // a seat label's least room before its row splits
         constexpr float ShelfCell = 2 * ui::height::Main; // the narrowest a figure's card gets
         constexpr float ShelfGap = ui::space::XS;
@@ -1304,7 +1348,7 @@ namespace launcher_ui
         ImGui::BeginDisabled(session);
         DrawHeader(width);
         DrawSeats(width);
-        if (RealPortalShown())
+        if (RealPortalShown() && !ShownPortalToys().empty())
         {
             // A real portal while no game runs: its toys under the seats, each edited from its tile.
             ui::Text(ui::TextStyle::Body, Tr("On your portal"), ui::color::InkSoft, -1);
@@ -1335,6 +1379,10 @@ namespace launcher_ui
         {
             if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SKYSEAT"))
                 TakeOff(*static_cast<const size_t*>(payload->Data));
+            // Custom sort: a card dropped off the cards (the shelf's empty end) goes last.
+            if (m_filter.sort == collection::Sort::Custom && !m_selecting)
+                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SKYFIG"))
+                    MoveCard(static_cast<const char*>(payload->Data), {});
             ImGui::EndDragDropTarget();
         }
         if (m_selecting)
@@ -1418,7 +1466,8 @@ namespace launcher_ui
             if (ui::MenuItem(Tr("Show the collection folder"), { ui::Icon::Folder }))
             {
                 std::string folder = collection::Folder();
-                OpenFolder(std::filesystem::path(std::u8string(folder.begin(), folder.end())));
+                if (!OpenFolder(std::filesystem::path(std::u8string(folder.begin(), folder.end()))))
+                    Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
             // Here whatever the header's width.
             if (m_app.ToyboxWindow())
@@ -1456,13 +1505,14 @@ namespace launcher_ui
         ui::Text(ui::TextStyle::Body, Tr("On the portal for"), ui::color::InkSoft, -1);
         ui::SelectOptions games;
         for (const collection::Game& g : collection::Catalogue::Get().Games())
-            if (!SessionFile(g).empty())
+            if (Listed(g) && !SessionFile(g).empty())
                 games.width = std::max(games.width, ui::SelectWidth(ShortGameName(g.id).c_str()));
         ImGui::SetCursorScreenPos(ImVec2(ImGui::GetItemRectMax().x + ui::space::S, line));
         if (ui::BeginSelect("##portalgame", ShortGameName(m_model.gameId).c_str(), games))
         {
             for (const collection::Game& g : collection::Catalogue::Get().Games())
-                if (!SessionFile(g).empty() && ui::SelectOption(ShortGameName(g.id).c_str(), g.id == m_model.gameId))
+                if (Listed(g) && !SessionFile(g).empty() &&
+                    ui::SelectOption(ShortGameName(g.id).c_str(), g.id == m_model.gameId))
                     SelectPortalGame(g.id);
             ui::EndSelect();
         }
@@ -1824,9 +1874,18 @@ namespace launcher_ui
         const float inset = ui::stroke::Ink + 1;
         const ImVec2 inner(at.x + inset, at.y + inset);
         if (!DrawSwapper(draw, card, inner, side - 2 * inset)) // the shelf card's portrait
+        {
             DrawIcon(draw, figure->toy, figure->Kind(), inner, side - 2 * inset, false, figure->variant,
-                HeldVillain(*figure), collection::CreationPicturePath(*figure));
+                HeldVillain(*figure), collection::CreationPicturePath(*figure), BaseRing(*figure));
+        }
         ui::InkEdge(draw, at, end, side / 2);
+    }
+
+    // The colour of the figure's base (its game's, a swapper's top's) round its picture: 0 for a toy that stands on no
+    // base.
+    uint32_t CollectionPage::BaseRing(const Figure& figure)
+    {
+        return figure.toy != nullptr ? collection::Catalogue::Get().BaseColor(*figure.toy, figure.variant) : 0;
     }
 
     bool CollectionPage::PlayerOneButton(const std::string& game, ImVec2 at, float side, const char* tooltip)
@@ -1921,8 +1980,6 @@ namespace launcher_ui
             ui::DrawFigurePlaceholder(draw, layout.picture, SeatPicture, ui::Icon::Circle, false, false);
         PutText(
             draw, ImVec2(layout.textX, layout.second), ui::TextStyle::Body, true, ui::color::Ink, name, layout.room);
-        PutText(draw, ImVec2(layout.textX, layout.third), ui::TextStyle::Caption, false, ui::color::Success,
-            Tr("Real figure · on the portal"), layout.room);
     }
 
     void CollectionPage::DrawSeatPicture(ImDrawList* draw, const Figure& figure, ImVec2 at, float size, bool asCard)
@@ -1937,12 +1994,17 @@ namespace launcher_ui
         }
     }
 
-    void CollectionPage::DrawDragged(const Figure& figure)
+    ImVec2 GrabOffset(ImVec2 pointer, ImVec2 picture, float size)
+    {
+        return ImVec2(std::clamp(pointer.x - picture.x, 0.0f, size), std::clamp(pointer.y - picture.y, 0.0f, size));
+    }
+
+    void CollectionPage::DrawDragged(const Figure& figure, float size)
     {
         ImDrawList* draw = ImGui::GetForegroundDrawList();
         const ImVec2 pointer = ImGui::GetMousePos();
         const int first = draw->VtxBuffer.Size;
-        DrawSeatPicture(draw, figure, ImVec2(pointer.x - SeatPicture / 2, pointer.y - SeatPicture / 2), SeatPicture);
+        DrawSeatPicture(draw, figure, ImVec2(pointer.x - m_grab.x, pointer.y - m_grab.y), size);
         FadeVertices(draw, first, DraggedAlpha);
     }
 
@@ -1971,7 +2033,7 @@ namespace launcher_ui
         }
         ui::PopText();
         // The label's room: the seat less its padding, picture and gap, and the X of an occupied seat.
-        auto labelRoom = [](float w) { return w - 2 * SeatPad - SeatPicture - ui::space::S - ui::space::L; };
+        auto labelRoom = [](float w) { return w - 2 * SeatPad - SeatPicture - ui::space::XS; };
         // A narrow window (640 wide) splits the rows again until a label keeps at least a main button's height of room.
         const std::vector<std::vector<size_t>> rows =
             SeatRows(playerSeat, width, SeatGap, widest, SeatLabelLeast, labelRoom);
@@ -2013,13 +2075,16 @@ namespace launcher_ui
             ImGui::SetNextItemAllowOverlap();
             if (ui::Hit("##seat", ImVec2(end.x - at.x, SeatHeight)))
                 Choose(m_choosing == int(i) ? -1 : int(i));
+            if (ImGui::IsItemActivated())
+                m_grab = GrabOffset(ImGui::GetMousePos(),
+                    ui::SeatLayout(at, end, SeatPad, SeatPicture, SeatHeight).picture, SeatPicture);
             if (m_focusSeat == int(i))
             {
                 ui::FocusLastItem(true);
                 m_focusSeat = -1;
             }
             const ui::State state = ui::ItemState();
-            const bool hovered = state.hovered, nav = ImGui::IsItemFocused();
+            const bool hovered = state.hovered, nav = ImGui::IsItemFocused(), wantsTip = ui::WantsTooltip(state);
             ui::FocusRingIf(state, ui::radius::Card);
             const bool refuses = dragged != nullptr && draggedFrom != int(i) && !Refusal(i, *dragged).empty();
             // Dropping a card on a seat puts the figure there; a seat's figure moves (MoveSeat).
@@ -2054,7 +2119,7 @@ namespace launcher_ui
                 size_t index = i;
                 ImGui::SetDragDropPayload("SKYSEAT", &index, sizeof(index));
                 if (figure != nullptr)
-                    DrawDragged(*figure);
+                    DrawDragged(*figure, SeatPicture);
                 ImGui::EndDragDropSource();
             }
             const bool menu = ImGui::IsItemClicked(ImGuiMouseButton_Right) && occupied;
@@ -2068,18 +2133,31 @@ namespace launcher_ui
             ui::DrawFigureFrame(draw, at, end,
                 { .raised = ringed || hovered || nav, .accent = ringed, .edged = hovered, .thick = ringed });
             const int seatVertices = draw->VtxBuffer.Size;
-            // Three lines beside the picture: the seat (leaving room for the X at the corner), the figure's name, its level.
+            // Two lines beside the picture: the seat (green when the figure is on the real portal or in use), the
+            // figure's name; the rest is the seat's hover text.
             const ui::SeatLayout layout(at, end, SeatPad, SeatPicture, SeatHeight);
             const ImVec2 picture = layout.picture;
             const float tx = layout.textX, room = layout.room;
             const bool cross = occupied && editable && !(figure != nullptr && SeatBusy(*figure));
-            const float crossRoom = room - (cross ? ui::space::L : 0);
-            const float second = layout.second, third = layout.third;
+            const float second = layout.second;
+            const std::optional<Figure> half =
+                occupied && figure != nullptr && !m_model.RealSeat(i) ? JoinedHalf(i) : std::nullopt;
+            std::string tip;
+            if (m_model.RealSeat(i))
+                tip = Tr("Real figure · on the portal");
+            else if (half)
+                tip = Tr("On your portal");
+            else if (occupied && figure != nullptr)
+                tip = Detail(*figure);
+            const bool green = m_model.RealSeat(i) || half || (occupied && figure != nullptr && Busy(*figure));
             PutText(draw, ImVec2(tx, layout.first), ui::TextStyle::Caption, false,
-                choosing ? ui::color::Info : ui::color::Dim, SeatName(i), crossRoom);
+                choosing ? ui::color::Info
+                : green  ? ui::color::Success
+                         : ui::color::Dim,
+                SeatName(i), room);
             if (m_model.RealSeat(i))
                 DrawRealSeat(draw, i, at, end);
-            else if (const std::optional<Figure> half = occupied && figure != nullptr ? JoinedHalf(i) : std::nullopt)
+            else if (half)
             {
                 // A virtual half the game plays with a real half on the portal: one swapper.
                 const collection::Card card = JoinedCard(*figure, *half);
@@ -2087,16 +2165,11 @@ namespace launcher_ui
                     DrawSeatPicture(draw, *figure, picture, SeatPicture, false);
                 PutText(draw, ImVec2(tx, second), ui::TextStyle::Body, true, ui::color::Ink, collection::CardName(card),
                     room);
-                PutText(draw, ImVec2(tx, third), ui::TextStyle::Caption, false, ui::color::Success,
-                    Tr("On your portal"), room);
             }
             else if (occupied && figure != nullptr)
             {
                 DrawSeatPicture(draw, *figure, picture, SeatPicture);
                 PutText(draw, ImVec2(tx, second), ui::TextStyle::Body, true, ui::color::Ink, Name(*figure), room);
-                if (std::string detail = Detail(*figure); !detail.empty())
-                    PutText(draw, ImVec2(tx, third), ui::TextStyle::Caption, false,
-                        Busy(*figure) ? ui::color::Success : ui::color::Dim, detail, room);
             }
             else
             {
@@ -2120,25 +2193,29 @@ namespace launcher_ui
                 PutText(draw, ImVec2(tx, second), ui::TextStyle::Body, true,
                     occupied ? ui::color::Danger : ui::color::InkSoft, occupied ? Tr("Missing figure") : Tr("Empty"),
                     room);
-                PutText(draw, ImVec2(tx, third), ui::TextStyle::Caption, false, ui::color::Dim,
-                    choosing   ? Tr("Pick one below")
-                    : editable ? Tr("Choose")
-                               : "",
-                    room);
             }
             if (refuses)
                 FadeVertices(draw, seatVertices, RefusedAlpha);
+            if (wantsTip && !tip.empty())
+                ui::Bubble(tip.c_str(), at, end);
             if (cross)
             {
-                ImGui::SetCursorScreenPos(ImVec2(end.x - ui::height::Small, at.y));
+                // A small X on the picture's corner, so the names keep the seat's width.
+                const ImVec2 centre(picture.x + SeatPicture - ui::space::XXS, picture.y + ui::space::XXS);
+                ImGui::SetCursorScreenPos(ImVec2(centre.x - SeatCross / 2, centre.y - SeatCross / 2));
                 ImGui::PushID(int(i) + 100);
                 ImGui::PushItemFlag(ImGuiItemFlags_NoNav,
                     true); // the pointer's: the pad and the keyboard take it off with X and Delete on the seat
-                const bool off = ui::IconButton(
-                    "##off", ui::Icon::Cross, Tr("Take it off"), { ui::ButtonKind::Ghost, ui::Size::Small });
+                const bool off = ui::Hit("##off", ImVec2(SeatCross, SeatCross));
+                const bool over = ImGui::IsItemHovered();
+                ui::Tooltip(Tr("Take it off"));
                 ImGui::PopItemFlag();
-                const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
-                m_crossAt[i] = ImVec2((a.x + b.x) / 2, (a.y + b.y) / 2);
+                draw->AddCircleFilled(
+                    centre, SeatCross / 2, ui::Col(over ? ui::color::RaisedHover : ui::color::Raised));
+                draw->AddCircle(centre, SeatCross / 2, ui::Col(ui::color::Edge));
+                ui::DrawIcon(draw, ui::Icon::Cross, centre, ui::icon::Small * 0.75f,
+                    ui::Col(over ? ui::color::Ink : ui::color::InkSoft));
+                m_crossAt[i] = centre;
                 ImGui::PopID();
                 if (off)
                     TakeOff(i);
@@ -2206,14 +2283,14 @@ namespace launcher_ui
                     detail = Tr("Choose which progress to keep");
                 }
             }
-            // The empty tile has two lines: centred where the three lines go.
-            const float shift = toy != nullptr ? 0 : (layout.second - layout.first) / 2;
-            if (toy != nullptr)
-                PutText(draw, ImVec2(tx, layout.first), ui::TextStyle::Caption, false, ui::color::Success,
-                    Tr("On your portal"), room);
-            PutText(draw, ImVec2(tx, layout.second - shift), ui::TextStyle::Body, true,
+            // Two lines: what to do (or "On your portal" for a known figure, its detail the hover text), the name.
+            const bool known = figure != nullptr;
+            PutText(draw, ImVec2(tx, layout.first), ui::TextStyle::Caption, false,
+                known ? ui::color::Success : detailColor, known ? Tr("On your portal") : detail, room);
+            PutText(draw, ImVec2(tx, layout.second), ui::TextStyle::Body, true,
                 toy != nullptr ? ui::color::Ink : ui::color::InkSoft, name, room);
-            PutText(draw, ImVec2(tx, layout.third - shift), ui::TextStyle::Caption, false, detailColor, detail, room);
+            if (known && !detail.empty() && ui::WantsTooltip(state))
+                ui::Bubble(detail.c_str(), at, end);
         }
         ImGui::SetCursorScreenPos(ImVec2(row.x, row.y + float(rows) * (SeatHeight + SeatGap) - SeatGap + ui::space::M));
     }
@@ -2392,8 +2469,8 @@ namespace launcher_ui
                 m_allGames = true;
             }
             for (const collection::Game& g : collection::Catalogue::Get().Games())
-                if (ui::SelectOption(
-                        ShortGameName(g.id).c_str(), shownGame ? g.id == m_model.gameId : m_filter.game == g.id))
+                if (Listed(g) && ui::SelectOption(ShortGameName(g.id).c_str(),
+                                     shownGame ? g.id == m_model.gameId : m_filter.game == g.id))
                 {
                     // The shown game is the shelf's default, not a filter.
                     m_filter.game = g.id == m_model.gameId ? std::string() : g.id;
@@ -2500,15 +2577,19 @@ namespace launcher_ui
     {
         const ImVec2 at = ImGui::GetCursorScreenPos();
         const float art = width - 2 * ui::space::S;
-        const float height = ui::space::S + art + ui::space::XS + 2 * ui::type::Caption + ui::space::XXS + ui::space::S;
+        const float height =
+            ui::space::S + art + ui::space::XS + 3 * ui::type::Caption + 2 * ui::space::XXS + ui::space::S;
         const bool busy = Busy(figure);
         ImGui::PushID(figure.path.c_str());
         ImGui::SetNextItemAllowOverlap(); // the star over its corner takes its own clicks
         const bool pressed = ui::Hit("##figure", ImVec2(width, height));
-        if (m_focusCard)
+        if (ImGui::IsItemActivated())
+            m_grab = GrabOffset(ImGui::GetMousePos(), ImVec2(at.x + ui::space::S, at.y + ui::space::S), art);
+        if (m_focusCard || m_focusPath == figure.path)
         {
             ui::FocusLastItem(true);
             m_focusCard = false;
+            m_focusPath.clear();
         }
         const ui::State state = ui::ItemState();
         const bool hovered = state.hovered, focused = ImGui::IsItemFocused();
@@ -2522,8 +2603,18 @@ namespace launcher_ui
         if (!m_selecting && ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceNoPreviewTooltip))
         {
             ImGui::SetDragDropPayload("SKYFIG", figure.path.c_str(), figure.path.size() + 1);
-            DrawDragged(figure);
+            DrawDragged(figure, art);
             ImGui::EndDragDropSource();
+        }
+        // Custom sort: a card dropped on this one goes just before it; the gaps count too, so a near miss is not "last".
+        if (m_filter.sort == collection::Sort::Custom && !m_selecting &&
+            ImGui::BeginDragDropTargetCustom(ImRect(ImVec2(at.x - ShelfGap / 2, at.y - ShelfGap / 2),
+                                                 ImVec2(at.x + width + ShelfGap / 2, at.y + height + ShelfGap / 2)),
+                ImGui::GetID("##before")))
+        {
+            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SKYFIG"))
+                MoveCard(static_cast<const char*>(payload->Data), figure.path);
+            ImGui::EndDragDropTarget();
         }
         // Under the pointer only, and not while the pad is moving the focus (the pointer rests on a card): the legend says what
         // the buttons do. Its text is made for that card only, not for every card on every frame.
@@ -2553,7 +2644,9 @@ namespace launcher_ui
         if (pressed)
         {
             m_selected = figure.path;
-            if (m_selecting)
+            if (!m_moving.empty())
+                MoveCard(std::exchange(m_moving, {}), figure.path);
+            else if (m_selecting)
                 Pick(PickKey(figure), ImGui::GetIO().KeyShift);
             else if (m_choosing < 0 && ImGui::GetIO().KeyCtrl) // Cmd on a Mac (ImGui swaps them)
                 StartSelecting(PickKey(figure));
@@ -2575,13 +2668,13 @@ namespace launcher_ui
         const bool selected = m_selected == figure.path && focused;
         ui::DrawFigureFrame(draw, at, end,
             { .raised = hovered,
-                .accent = seat >= 0 || picked,
+                .accent = seat >= 0 || picked || m_moving == figure.path,
                 .edged = selected || hovered,
-                .thick = seat >= 0 || selected || picked });
+                .thick = seat >= 0 || selected || picked || m_moving == figure.path });
         if (const collection::Card card = CardOf(figure); !DrawSwapper(draw, card, picture, art))
         {
             DrawIcon(draw, figure.toy, figure.Kind(), picture, art, false, figure.variant, HeldVillain(figure),
-                collection::CreationPicturePath(figure));
+                collection::CreationPicturePath(figure), BaseRing(figure));
             { // the busts end flat: fade their foot into the card
                 const ImVec2 top(picture.x, picture.y + art - ui::space::L), foot(picture.x + art, picture.y + art + 1);
                 const ImU32 clear = ui::Col(hovered ? ui::color::Raised : ui::color::Surface, 0),
@@ -2591,6 +2684,11 @@ namespace launcher_ui
             if (card.Swapper())
                 DrawBottom(draw, *card.second, ImVec2(picture.x + art * 0.62f, picture.y + art * 0.62f), art * 0.38f);
         }
+        // Move: the carried card's picture on the focused card, where A puts it.
+        if (focused && !m_moving.empty() && m_moving != figure.path)
+            if (const Figure* carried = m_model.Find(m_moving))
+                DrawIcon(draw, carried->toy, carried->Kind(), picture, art * 0.45f, false, carried->variant,
+                    HeldVillain(*carried), collection::CreationPicturePath(*carried));
 
         // The name (cut with "..." when it is long: the tooltip has it whole), then its level.
         const float room = width - 2 * ui::space::XS, textY = picture.y + art + ui::space::XS;
@@ -2717,6 +2815,10 @@ namespace launcher_ui
         if (!detail.empty())
             centred(ui::TextStyle::Caption, false, !dim && busy ? ui::color::Success : ui::color::Dim, detail,
                 textY + ui::type::Caption + ui::space::XXS);
+        // A swapper's gold is its top's, as its level.
+        if (const std::string gold = GoldLabel(figure); !gold.empty())
+            centred(
+                ui::TextStyle::Caption, false, ui::color::Dim, gold, textY + 2 * (ui::type::Caption + ui::space::XXS));
         return pressed;
     }
 
@@ -2790,6 +2892,8 @@ namespace launcher_ui
         if (OnlineSessionRunning() || m_app.m_online.launched)
         {
             m_toggleFavourite.clear();
+            m_moveCard.clear();
+            m_moving.clear();
             return;
         }
         if (!m_toggleFavourite.empty()) // a card's star clicked while the shelf was drawn
@@ -2798,6 +2902,26 @@ namespace launcher_ui
                 collection::SetFavourite(m_toggleFavourite, !figure->favourite);
             m_toggleFavourite.clear();
             Reload();
+        }
+        if (!m_moveCard.empty()) // a card dropped or placed while the shelf was drawn
+        {
+            const Figure* card = m_model.Find(m_moveCard);
+            const Figure* before = m_model.Find(m_moveBefore);
+            if (card == nullptr ||
+                !collection::MoveBefore(card->file, before != nullptr ? before->file : std::string(), m_model.gameId))
+                Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+            m_focusPath = std::exchange(m_moveCard, {});
+            Reload();
+        }
+        // Move (the sheet's More): the arrows carry the card, A puts it before the focused card (DrawCard), B cancels.
+        if (!m_moving.empty())
+        {
+            ui::PadAction(ui::PadButton::South, Tr("Put it here"));
+            ui::PadAction(ui::PadButton::East, Tr("Cancel"));
+            if (m_overlay == Overlay::None && !ImGui::IsAnyItemActive() &&
+                (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)))
+                m_focusPath = std::exchange(m_moving, {});
+            return;
         }
         // The pad's actions, declared every frame: their hints are the legend's (false under a dialog, a menu or a field).
         // X takes the focused seat's figure off (Delete), opens Add a figure for a focused empty seat, else starts select

@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <utility>
 
 // resources/collection/catalogue.json, built in by cmake/embed_file.cmake.
 extern const unsigned char g_embeddedCatalogue[];
@@ -168,9 +169,25 @@ namespace collection
             }
         }
         std::vector<Game> games;
-        for (const Json& item : root["games"].Items())
+        for (const Json& listed : root["games"].Items())
         {
+            Json item = listed;
+            if (const std::string& edition = listed["edition_of"].AsString(); !edition.empty())
+            {
+                const auto& items = root["games"].Items();
+                const auto same = std::find_if(
+                    items.begin(), items.end(), [&](const Json& other) { return other["id"].AsString() == edition; });
+                if (same == items.end())
+                {
+                    error = "no game \"" + edition + "\" for the edition " + listed["id"].AsString();
+                    return false;
+                }
+                item = *same;
+                for (const auto& [key, value] : listed.Members())
+                    item.Set(key, value);
+            }
             Game game;
+            game.editionOf = item["edition_of"].AsString();
             game.id = item["id"].AsString();
             game.name = item["name"].AsString();
             game.year = int(item["year"].AsInt());
@@ -342,6 +359,18 @@ namespace collection
             if (game.year == year && game.year > origin->year)
                 return &game;
         return origin;
+    }
+
+    uint32_t Catalogue::BaseColor(const Toy& toy, uint16_t variant) const
+    {
+        static const std::pair<const char*, uint32_t> Bases[] = { { "ssa", 0x3DBE5A }, { "giants", 0xF08A24 },
+            { "swapforce", 0x2F8FE8 }, { "trapteam", 0xE0383E }, { "superchargers", 0x9AA3AE },
+            { "imaginators", 0xE8B923 } };
+        const Game* origin = Origin(toy, variant);
+        for (const auto& [id, color] : Bases)
+            if (origin != nullptr && origin->id == id)
+                return color;
+        return 0;
     }
 
     bool Seat::Takes(const Toy& toy) const

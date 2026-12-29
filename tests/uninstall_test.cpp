@@ -175,6 +175,7 @@ namespace
         Put(tree.root / "Collection" / "Spyro.sky", 1024);
         Put(tree.root / "Collection" / "Gill.bin", 1024);
         Put(tree.root / "Collection" / "collection.json", 80);
+        Put(tree.root / "Collection" / "last_edit", 1);
         Put(tree.root / "Collection" / "backups" / "Spyro" / "1.sky", 1024);
         Put(tree.root / "Collection" / "trash" / "old.sky", 1024);
         Put(tree.root / "Collection" / "notes-to-self.txt", 50); // not the collection's: stays
@@ -188,6 +189,8 @@ namespace
         fs::create_symlink(tree.outside / "precious.txt", tree.root / "Collection" / "linked.sky", error);
         Put(tree.root / "SSA" / "copy-of-my-disc.RVZ", 5000);
         Put(tree.root / "SSA" / "copy-of-my-disc.iso", 5000); // a disc image in a game's folder: kept
+        Put(tree.root / "SSA" / "Wii U update" / "code" / "app.xml", 50); // a Wii U game's folder too, whole
+        Put(tree.root / "SSA" / "Wii U update" / "content" / "a.pak", 5000);
         Put(tree.root / "notes.txt", 12); // the player's, in the data folder: kept
 
         // The desktop shortcuts of each system, and a file of the player's with the same kind of name.
@@ -313,7 +316,7 @@ namespace
         UN_EXPECT(plan.Bytes(Group::Settings) == 400);
         UN_EXPECT(plan.Bytes(Group::Saves) == 2 * (4000 + 4000 + 30));
         // Figures: the collection's own files (not notes-to-self.txt, not the link), and each game's figures and textures.
-        UN_EXPECT(plan.Bytes(Group::Figures) == (1024 * 4 + 80) + 2 * (1024 + 600));
+        UN_EXPECT(plan.Bytes(Group::Figures) == (1024 * 4 + 80 + 1) + 2 * (1024 + 600));
         UN_EXPECT(plan.Total(true) - plan.Total(false) == plan.Bytes(Group::Saves) + plan.Bytes(Group::Figures));
         // The disc image in the game's folder is not counted: it is not going.
         uint64_t spyroGame = 0;
@@ -357,11 +360,13 @@ namespace
                   !Has(tree.root / "SSA" / "portal.txt"));
         UN_EXPECT(!Has(tree.root / "Collection" / "Spyro.sky") && !Has(tree.root / "Collection" / "Gill.bin") &&
                   !Has(tree.root / "Collection" / "collection.json") && !Has(tree.root / "Collection" / "backups") &&
-                  !Has(tree.root / "Collection" / "trash"));
+                  !Has(tree.root / "Collection" / "last_edit") && !Has(tree.root / "Collection" / "trash"));
         UN_EXPECT(!Has(tree.root / "Giants" / "figures") && !Has(tree.root / "Giants" / "textures"));
         UN_EXPECT(Has(tree.root / "Collection" / "notes-to-self.txt")); // not a figure: stays, and says so
         UN_EXPECT(Has(tree.root / "SSA" / "copy-of-my-disc.RVZ"));
         UN_EXPECT(Has(tree.root / "SSA" / "copy-of-my-disc.iso")); // a disc image stays, and so does its folder
+        UN_EXPECT(Has(tree.root / "SSA" / "Wii U update" / "code" / "app.xml") &&
+                  Has(tree.root / "SSA" / "Wii U update" / "content" / "a.pak"));
         UN_EXPECT(Has(tree.root / "notes.txt") && Has(tree.root)); // the player's file in the data folder
         UN_EXPECT(!Has(tree.root / "Giants" / "linked-folder")); // a link in a game's folder goes as a link...
         // ...one in the figure folder is left alone (Wine does not report its links as links: TestUnderWine).

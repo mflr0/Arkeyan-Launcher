@@ -60,6 +60,7 @@ namespace collection
         std::string edition; // a same-tag edition the player picked ("Crystal Clear Wham-Shell")
         VariantKind editionKind = VariantKind::Base;
         bool favourite = false;
+        int order = 0; // its place in the Custom sort (MoveBefore), from 1; 0: none yet
         std::string lastGame, lastUsed;
         std::string
             origin; // "created" (Add a figure, a duplicate), "imported", "portal" (copy of a real toy); empty: older
@@ -178,6 +179,10 @@ namespace collection
 
     // Writes progress into the dump (both areas, docs/runtime/host/figures.md). Refused while another process uses it.
     bool WriteStats(const std::string& path, const figures::FigureStats& stats, std::string* error = nullptr);
+    // When the player last changed a figure's level, experience, gold, hero points, challenges or upgrades, in any program
+    // that shares this collection (the time of its last_edit file; 0: never). A name, a hat and what a game writes as it
+    // plays do not count. To compare with an earlier call only.
+    int64_t LastProgressEdit();
 
     // --- The gold bank: gold moved between figures of this collection ("bank" in collection.json) -------------------------
 
@@ -195,8 +200,10 @@ namespace collection
     bool WithdrawGold(const std::string& path, int amount, std::string* error = nullptr);
     // Trap Team: makes `villain` (1-46) the trap's selected villain and sets whether it is evolved, keeping the other
     // villains it holds (figures::SelectTrapVillain). Refused while another process uses the dump, or for a
-    // figure that is not a readable trap.
+    // figure that is not a readable trap. 0 empties the trap (ResetToNew): every villain it holds goes.
     bool SetTrapVillain(const std::string& path, uint8_t villain, bool evolved, std::string* error = nullptr);
+    // Whether the trap holds villains besides the selected one: the game plays, and the screens show, only that one.
+    bool HoldsHiddenVillains(const std::string& path);
     bool SetNickname(const std::string& path, const std::string& utf8, std::string* error = nullptr);
     // Imaginators: a creation crystal's name, experience, gold and creation (figures::CrystalStats). A blank crystal gets
     // its first creation (figures::CreateCrystal's areas, the dump's own identity and signature blocks kept).
@@ -219,6 +226,10 @@ namespace collection
     // The label cleaned (CleanLabel); empty clears it.
     bool SetLabel(const std::string& path, const std::string& label);
     bool SetFavourite(const std::string& path, bool favourite);
+    // The Custom sort (search.h): puts the card of `file` (a swapper's either half) just before the card of `before`, or
+    // last when `before` is empty or not found. Every card of the shelf `game` shows in Custom is numbered first, in the
+    // order shown, so the first move keeps every other card where the player saw it.
+    bool MoveBefore(const std::string& file, const std::string& before, const std::string& game);
     // One of the toy's same-tag editions by name (or any text with `kind`); empty clears it.
     bool SetEdition(const std::string& path, const std::string& edition, VariantKind kind);
     // A game took the figure: last game and time, and per game the time and a use count (Recent).
@@ -413,23 +424,29 @@ namespace collection
     View GetView(const std::string& game, const std::string& app);
     bool SetView(const std::string& game, const std::string& app, const View& view);
 
-    // The quick swap wheel's eight places of a player's seat: a file name or empty; pinned places stay until changed,
-    // the others were filled from recents and are kept until a pin replaces them.
+    // The quick swap wheel's eight places of a player's seat, on one of its pages: a file name or empty; pinned places
+    // stay until changed, the others (page 0 only) were filled from recents and are kept until a pin replaces them.
     struct WheelPlace
     {
         std::string file;
         bool pinned = false;
     };
-    std::vector<WheelPlace> GetWheel(const std::string& game, const std::string& seat);
-    bool SetWheel(const std::string& game, const std::string& seat, const std::vector<WheelPlace>& places);
+    constexpr int WheelPages = 3;
+    std::vector<WheelPlace> GetWheel(const std::string& game, const std::string& seat, int page = 0);
+    bool SetWheel(
+        const std::string& game, const std::string& seat, const std::vector<WheelPlace>& places, int page = 0);
+    // The page a seat's wheel was last left on (0 to WheelPages - 1).
+    int GetWheelPage(const std::string& game, const std::string& seat);
+    bool SetWheelPage(const std::string& game, const std::string& seat, int page);
     // The figures the player took off a seat's wheel: the recents do not bring them back.
     std::vector<std::string> GetWheelSkipped(const std::string& game, const std::string& seat);
     bool SetWheelSkipped(const std::string& game, const std::string& seat, const std::vector<std::string>& files);
 
     // "On the wheel" (the player's own wheel, docs/runtime/host/toybox_ux.md section 5): a figure pinned on a place of the
     // wheel of every player seat of `game` that reads it (the Toy Box and Arkeyan Launcher's sheet toggle it). Adding takes the
-    // first empty place, else the first place the recents filled (a pinned place stays); false when the game does not read
-    // the figure, or all eight places are pinned. Removing empties its places and keeps the recents from bringing it back.
+    // first empty place of any page, else the first place the recents filled (a pinned place stays); false when the game
+    // does not read the figure, or every place is pinned. Removing empties its places on every page and keeps the recents
+    // from bringing it back.
     bool OnWheel(const std::string& game, const std::string& file);
     bool SetOnWheel(const std::string& game, const std::string& file, bool on);
 

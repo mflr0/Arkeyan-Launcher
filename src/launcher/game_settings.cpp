@@ -1,5 +1,6 @@
 #include "launcher/game_settings.h"
 #include "launcher/i18n.h"
+#include "launcher/launcher.h"
 #include "launcher/game_install.h"
 #include "shared/cheats.h"
 #include "shared/dir_list.h"
@@ -214,7 +215,8 @@ void SeedGameVideo(LauncherConfig& config, std::string_view gameId)
         for (const char* key : VideoKeys)
             if (auto value = shared->second.find(key); value != shared->second.end())
                 config[section][key] = value->second;
-    if (gameId == "trapteam" || gameId == "superchargers" || gameId == "imaginators")
+    const std::string_view first = FirstEdition(gameId);
+    if (first == "trapteam" || first == "superchargers" || first == "imaginators")
         config[section]["fps_limit"] = "30";
 }
 
@@ -239,27 +241,37 @@ namespace
 const char* DefaultFrameRate(std::string_view gameId)
 {
     // Giants and Swap Force hold 60. SSA stays at 30 until its 60 at scale 2 is merged (the perfparity work); it moves to "60" here then.
-    return gameId == "giants" || gameId == "swapforce" ? "60" : "30";
+    return gameId == "giants" || gameId == "swapforce" || MadeForSixty(gameId) ? "60" : "30";
 }
+
+bool MadeForSixty(std::string_view gameId) { return gameId == "ssa_wiiu"; }
 
 bool NightmareFromStartOffered(std::string_view gameId)
 {
-    return gameId == "swapforce" || gameId == "trapteam" || gameId == "imaginators";
+    return gameId == "swapforce" || gameId == "trapteam" || FirstEdition(gameId) == "imaginators";
 }
+
+bool FrameRateOffered(std::string_view gameId) { return gameId != "racing" && gameId != "battlegrounds"; }
 
 bool SharePickupsOffered(std::string_view gameId) { return gameId == "ssa"; }
 
 bool FourPlayersOffered(std::string_view gameId) { return gameId == "ssa"; }
+
+bool HudEdgeOffered(std::string_view gameId) { return gameId == "ssa"; }
 
 uint32_t CheatsOffered(std::string_view gameId)
 {
     if (gameId == "ssa")
         return cheats::All;
     if (gameId == "swapforce")
-        return cheats::Gold | cheats::Invincible;
-    if (gameId == "superchargers" || gameId == "imaginators")
+        return cheats::Gold | cheats::Invincible | cheats::Revive | cheats::Multiplier;
+    if (gameId == "ssa_wiiu" || gameId == "superchargers" || FirstEdition(gameId) == "imaginators")
+        return cheats::Gold | cheats::Invincible | cheats::Gates | cheats::Revive | cheats::Multiplier;
+    if (gameId == "superchargers_wiiu")
         return cheats::Gold | cheats::Invincible | cheats::Gates;
-    return 0; // Giants, Trap Team: their gold, health and gates live in the disc's scripts, not hooked yet
+    if (gameId == "giants" || gameId == "trapteam")
+        return cheats::Multiplier; // their gold, health and gates live in the disc's scripts, not hooked yet
+    return 0;
 }
 
 bool FrameGenerationOffered(std::string_view gameId)
@@ -430,9 +442,12 @@ bool IsDiscImage(const fs::path& path, const std::vector<fs::path>& images)
     std::string extension = datadir::Text(path.extension());
     for (char& c : extension)
         c = char(std::tolower(static_cast<unsigned char>(c)));
-    if (extension == ".iso" || extension == ".xiso" || extension == ".rvz")
+    if (extension == ".iso" || extension == ".xiso" || extension == ".rvz" || extension == ".wua" ||
+        extension == ".xapk")
         return true;
     std::error_code error;
+    if (fs::is_regular_file(path / "code" / "app.xml", error)) // a Wii U game's or update's folder, chosen or not
+        return true;
     for (const fs::path& image : images)
         if (!image.empty() &&
             (path.lexically_normal() == image.lexically_normal() || fs::equivalent(path, image, error)))
@@ -454,8 +469,9 @@ DataResult UninstallGame(const GameFolders& folders, LauncherConfig& config)
     }
     std::vector<fs::path> discs;
     for (const auto& [section, values] : config)
-        if (auto iso = values.find("iso"); iso != values.end() && !iso->second.empty())
-            discs.push_back(datadir::FromText(iso->second));
+        for (const char* key : { "iso", "update", "languages_disc" })
+            if (auto iso = values.find(key); iso != values.end() && !iso->second.empty())
+                discs.push_back(datadir::FromText(iso->second));
     std::error_code error;
     for (const fs::path& folder : GameRoots(folders))
         for (const fs::directory_entry& entry : ListDirectory(folder, error))

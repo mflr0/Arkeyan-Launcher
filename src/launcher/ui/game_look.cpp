@@ -25,18 +25,25 @@ namespace LauncherTheme
     const GameStyle& StyleOf(const char* game)
     {
         static constexpr GameStyle Launcher = { Accent, AccentInk };
-        if (game != nullptr && strcmp(game, "ssa") == 0)
+        const std::string_view id = FirstEdition(std::string_view(game != nullptr ? game : ""));
+        if (id == "ssa")
             return SpyrosAdventureStyle;
-        if (game != nullptr && strcmp(game, "giants") == 0)
+        if (id == "giants")
             return GiantsStyle;
-        if (game != nullptr && strcmp(game, "swapforce") == 0)
+        if (id == "swapforce")
             return SwapForceStyle;
-        if (game != nullptr && strcmp(game, "trapteam") == 0)
+        if (id == "trapteam")
             return TrapTeamStyle;
-        if (game != nullptr && (strcmp(game, "superchargers") == 0 || strcmp(game, "racing") == 0))
+        if (id == "superchargers" || id == "racing")
             return SuperChargersStyle;
-        if (game != nullptr && strcmp(game, "imaginators") == 0)
+        if (id == "imaginators")
             return ImaginatorsStyle;
+        if (id == "battlegrounds")
+            return BattlegroundsStyle;
+        if (id == "lostislands")
+            return LostIslandsStyle;
+        if (id == "cloudpatrol")
+            return CloudPatrolStyle;
         return Launcher;
     }
 }
@@ -219,7 +226,7 @@ namespace launcher_ui
         config["launcher"]["game_music"] = "1";
     }
 
-    const ArtTexture* App::CachedArt(const char* game, LauncherAssets::Role role, int maxWidth)
+    const ArtTexture* App::CachedArt(const char* game, LauncherAssets::Role role, int maxWidth, bool editions)
     {
         std::string key = fmt::format("{} {} {}", game, int(role), maxWidth);
         auto [found, added] = m_cachedArt.try_emplace(key);
@@ -237,6 +244,11 @@ namespace launcher_ui
                                                             maxWidth] { return DecodeArt(path, crop, maxWidth); });
             }
         }
+        const GameInfo* info = editions && !found->second && !found->second.pending ? FindGame(game) : nullptr;
+        if (info != nullptr)
+            for (const GameInfo* other : Editions(*info, m_config))
+                if (const ArtTexture* art = other != info ? CachedArt(other->id, role, maxWidth, false) : nullptr)
+                    return art;
         return found->second ? &found->second : nullptr;
     }
 
@@ -300,7 +312,7 @@ namespace launcher_ui
                 }
                 FigureIconTexture& icon = found->second;
                 icon = FigureIconTexture{ texture, picture.generated, float(picture.width), float(picture.height),
-                    false, readyAt };
+                    picture.fillsEdge, false, readyAt };
             }
             else if (auto found = key.starts_with(ArtPictureKey)
                                       ? m_cachedArt.find(key.substr(std::string_view(ArtPictureKey).size()))
@@ -378,11 +390,22 @@ namespace launcher_ui
         ui::BeginCard("##hero-steps", size, { .panel = true, .padding = ui::space::M });
         ui::Text(ui::TextStyle::Title, Tr("Three steps"), ui::color::Ink, -1); // as the portal's card
         ImGui::Dummy(ImVec2(0, ui::space::M));
-        const char* titles[] = { Tr("Choose your disc"), Tr("Install"), Tr("Play") };
-        const std::string install = Tf("About {} min, {} GB", InstallMinutesFor(m_s->game.id), InstallGigabytes);
+        const char* titles[] = { SourceText(m_s->game, N_("Choose your disc"), N_("Choose your file")), Tr("Install"),
+            Tr("Play") };
+        const std::string install =
+            Tf("About {} min, {} GB", InstallMinutesFor(m_s->game.id), InstallGigabytesFor(m_s->game.id));
+        const bool phone = m_s->game.platform == GamePlatform::Android;
         const char* notes[] = { m_s->game.platform == GamePlatform::Wii ? Tr("Your own copy, as an .rvz")
-                                                                        : Tr("Your own copy, as an .iso"),
-            install.c_str(), Tr("Controller, keyboard, real or virtual portal") };
+                                : m_s->game.platform == GamePlatform::WiiU
+                                    ? Tr("Your own copy: WUA or decrypted folder")
+                                : phone             ? Tr("Your own copy, as an .xapk")
+                                : AnyEditionTaken() ? Tr("Your own copy: ISO, WUA or decrypted folder")
+                                                    : Tr("Your own copy, as an .iso"),
+            install.c_str(), phone ? Tr("Mouse or controller") : Tr("Controller, keyboard, real or virtual portal") };
+        const std::string japanese =
+            std::string(notes[2]) + "\n" + Tr("In Japanese. Your Wii disc can add other languages.");
+        if (JapaneseOnly(m_s->game))
+            notes[2] = japanese.c_str();
         for (int i = 0; i < 3; i++)
             ui::GuideStep(i + 1, titles[i], notes[i], ImGui::GetContentRegionAvail().x, i == 0);
         ui::EndCard();
@@ -402,7 +425,9 @@ namespace launcher_ui
         ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + ui::type::Title + ui::space::S));
         ui::ProgressBar(list.overall, width);
         ImGui::SetCursorScreenPos(ImVec2(at.x, ImGui::GetItemRectMax().y + ui::space::S));
-        const char* steps[] = { Tr("Disc checked"), Tr("Code"), Tr("Shaders"), Tr("Ready") };
+        const bool phone = m_s->game.platform == GamePlatform::Android; // no shaders to translate
+        const char* steps[] = { phone ? Tr("File checked") : Tr("Disc checked"), Tr("Code"), Tr("Shaders"),
+            Tr("Ready") };
         int current = 0;
         if (list.current >= 0)
         {
@@ -414,6 +439,8 @@ namespace launcher_ui
         }
         for (int i = 0; i < 4; i++)
         {
+            if (phone && i == 2)
+                continue;
             if (i > 0)
                 ImGui::SameLine(0, ui::space::XS);
             ui::StatusPill(i < current    ? ui::Status::Success

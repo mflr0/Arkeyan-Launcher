@@ -22,7 +22,7 @@ namespace ui
                 tint, rounding, flags);
         }
 
-        // The hero's words without the name's own height (`logo`: the logo is on the right, no name).
+        // The hero's words without the height of the name, or of the logo shown instead (`logo`).
         float HeroWordsHeight(const HeroCardOptions& options, bool logo)
         {
             float h = type::Caption + space::XS;
@@ -66,23 +66,23 @@ namespace ui
         draw->Flags = smooth;
 
         // The action under the words when the card is tall enough for both, else at its right, centred.
-        // The disc's logo on the painting's right, when the action fits under the words; else the name, in words.
+        // The disc's logo on the painting's right when the action fits under the words, else in the name's place.
         // The aside (Home's figure button) beside the words, over the action's right end: their row is as high as both.
         const float inner = size.y - 2 * space::L, aside = options.aside ? options.asideSide : 0;
         const float rest = inner - space::M - action.y, beside = aside > 0 ? aside + space::S : 0;
-        const bool logo = options.logo && rest - std::max(HeroWordsHeight(options, true), aside) >= 0;
+        const bool logo = bool(options.logo);
         const float words = HeroWordsHeight(options, logo);
         const bool sentence = options.name == nullptr && !logo;
         const float least = logo ? 0 : sentence ? type::Body : NameMinSize;
         const bool under = rest - std::max(words + least, aside) >= 0;
         const float textW = std::max(1.0f, aside > 0 && under ? action.x - beside
-                                           : logo             ? action.x + space::L
+                                           : logo && under    ? action.x + space::L
                                            : under            ? size.x - 2 * space::XL
                                                               : size.x - 2 * space::XL - action.x - space::L - beside);
         const float room = (under ? rest : inner) - words;
         float titleH = type::Body;
         if (logo)
-            titleH = 0;
+            titleH = under ? 0 : std::min(size.y - 2 * space::M - words, textW / options.logoAspect);
         else if (!sentence)
             titleH =
                 std::floor(std::min({ NameSize, room, FitSize(Ctx().fonts.title, NameSize, options.name, textW) }));
@@ -95,7 +95,9 @@ namespace ui
         DrawText(draw, ImVec2(x, y), Col(color::InkSoft), Ellipsize(options.heading, textW).c_str());
         PopText();
         y += type::Caption + space::XS;
-        if (logo)
+        if (logo && !under)
+            options.logo(ImVec2(x, y), ImVec2(titleH * options.logoAspect, titleH));
+        else if (logo)
         {
             const float left = x + action.x + space::XL;
             options.logo(ImVec2(left, at.y + space::L), ImVec2(std::max(0.0f, end.x - space::XL - left), inner));

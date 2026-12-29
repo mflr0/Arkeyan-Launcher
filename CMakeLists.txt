@@ -3,7 +3,7 @@ project(ArkeyanLauncher LANGUAGES C CXX)
 if(WIN32)
     enable_language(RC) # the exe's icon, manifest and version (resources/windows/arkeyan-launcher.rc.in)
 endif()
-set(LAUNCHER_VERSION "0.10.1" CACHE STRING "Version shown in the app bundle")
+set(LAUNCHER_VERSION "0.10.2" CACHE STRING "Version shown in the app bundle")
 # SKYLAUNCHER_VERSION is the name before 0.6.0: still accepted.
 if(SKYLAUNCHER_VERSION)
     set(LAUNCHER_VERSION "${SKYLAUNCHER_VERSION}")
@@ -78,6 +78,15 @@ get_directory_property(sdl_libdecor DIRECTORY lib/SDL DEFINITION HAVE_WAYLAND_LI
 if(sdl_wayland AND SDL_WAYLAND_LIBDECOR AND NOT sdl_libdecor)
     message(FATAL_ERROR "SDL has Wayland but not libdecor: install libdecor-0-dev (or pass -DSDL_WAYLAND_LIBDECOR=OFF)")
 endif()
+# The same for its Linux sound drivers: the menu themes are then silent (#829).
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    foreach(driver PULSEAUDIO ALSA PIPEWIRE)
+        get_directory_property(sdl_audio_driver DIRECTORY lib/SDL DEFINITION SDL_AUDIO_DRIVER_${driver})
+        if(SDL_${driver} AND NOT sdl_audio_driver)
+            message(FATAL_ERROR "SDL has no ${driver} sound driver: install libasound2-dev, libpulse-dev and libpipewire-0.3-dev (or pass -DSDL_${driver}=OFF)")
+        endif()
+    endforeach()
+endif()
 
 # Only the XEX and XDBF readers of XenonUtils: its disassembler (GNU binutils, GPL) is not built or linked.
 set(XENON_ROOT ${CMAKE_SOURCE_DIR}/lib/XenonRecomp)
@@ -145,7 +154,7 @@ add_library(imgui STATIC ${IMGUI_ROOT}/imgui.cpp ${IMGUI_ROOT}/imgui_draw.cpp ${
 target_include_directories(imgui PUBLIC ${IMGUI_ROOT} ${IMGUI_ROOT}/backends)
 target_link_libraries(imgui PUBLIC SDL3::SDL3-static)
 
-# zstd unpacks the groups of a Wii disc's RVZ image (src/shared/disc/rvz.cpp).
+# zstd unpacks the groups of a Wii disc's RVZ image (src/shared/disc/rvz.cpp) and a Wii U game's .wua (wua.cpp).
 set(ZSTD_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
 set(ZSTD_BUILD_SHARED OFF CACHE BOOL "" FORCE)
 set(ZSTD_BUILD_TESTS OFF CACHE BOOL "" FORCE)
@@ -155,6 +164,7 @@ add_subdirectory(lib/zstd/build/cmake EXCLUDE_FROM_ALL)
 add_library(ArkeyanLauncherCore STATIC
     src/launcher/launcher.cpp
     src/launcher/launcher_games.cpp
+    src/launcher/console_file.cpp
     src/launcher/online/lobby.cpp
     src/launcher/online/chacha20.cpp
     src/launcher/online/lobby_protocol.cpp
@@ -180,6 +190,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/launcher/ui/test_scripts.cpp
     src/launcher/ui/collection_page.cpp
     src/launcher/ui/profiles_page.cpp
+    src/launcher/ui/phone_home.cpp
     src/launcher/ui/chests_page.cpp
     src/launcher/ui/collection_figure.cpp
     src/launcher/ui/collection_add.cpp
@@ -223,17 +234,27 @@ add_library(ArkeyanLauncherCore STATIC
     src/shared/collection/search.cpp
     src/shared/collection/upgrades.cpp
     src/shared/art/alchemy_archive.cpp
+    src/shared/art/cafe_texture.cpp
     src/shared/art/disc_languages.cpp
+    src/shared/art/etc1.cpp
     src/shared/art/game_art.cpp
     src/shared/art/game_text.cpp
     src/shared/art/lux_images.cpp
     src/shared/art/stfs.cpp
     src/shared/art/xenos_texture.cpp
     src/shared/art/pkz.cpp
+    src/shared/art/unity_assets.cpp
     src/shared/wii/gx_texture.cpp
+    src/shared/disc/languages.cpp
+    src/shared/disc/layer.cpp
     src/shared/disc/rvz.cpp
     src/shared/disc/sha1.cpp
     src/shared/disc/wii_disc.cpp
+    src/shared/disc/wiiu_title.cpp
+    src/shared/disc/wua.cpp
+    src/shared/wiiu/loader/rpx.cpp
+    src/shared/wiiu/surface/layout.cpp
+    src/shared/wiiu/surface/tiling.cpp
     src/shared/stb_impl.cpp
     src/shared/vfs.cpp
     src/shared/platform/platform_file.cpp
@@ -258,9 +279,10 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/game_settings.cpp
     src/launcher/game_copy.cpp
     src/launcher/disc_check.cpp
+    src/launcher/edition_file.cpp
+    src/launcher/android_package.cpp
     src/launcher/sha256.cpp
     src/launcher/games_folder.cpp
-    src/launcher/edition_report.cpp
     src/launcher/portable_export.cpp
     src/launcher/save_transfer.cpp
     src/launcher/shortcut.cpp
@@ -271,6 +293,7 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/ui/game_settings_page.cpp
     src/launcher/ui/controls_page.cpp
     src/launcher/ui/hd_textures_page.cpp
+    src/launcher/ui/languages_page.cpp
     src/launcher/ui/games_folder_page.cpp
     src/launcher/ui/game_data_page.cpp
     src/launcher/report.cpp
@@ -286,16 +309,20 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/ui/support_page.cpp
     src/launcher/ui/update_page.cpp
     src/launcher/ui/defender_notice.cpp
+    src/launcher/ui/gpu_warning.cpp
+    src/launcher/gpu_check.cpp
     src/launcher/ui/game_stopped.cpp)
 # src/shared too: the files shared with the forge include each other from its runtime/ root (disc/, wii/).
 target_include_directories(ArkeyanLauncherCore PUBLIC src src/shared PRIVATE lib/stb lib/miniz)
 target_link_libraries(ArkeyanLauncherCore PUBLIC SDL3::SDL3-static fmt::fmt XenonXex imgui)
 target_link_libraries(ArkeyanLauncherCore PRIVATE libzstd_static)
-target_compile_definitions(ArkeyanLauncherCore PRIVATE LAUNCHER_VERSION_STRING="${LAUNCHER_VERSION}" ARKEYAN_SOURCE_FONT_DIR="${CMAKE_SOURCE_DIR}/resources/fonts")
+target_compile_definitions(ArkeyanLauncherCore PRIVATE LAUNCHER_VERSION_STRING="${LAUNCHER_VERSION}")
 if(APPLE)
     target_link_libraries(ArkeyanLauncherCore PUBLIC "-framework CoreGraphics" "-framework CoreFoundation" "-framework IOKit")
 endif()
 if(WIN32)
+    set_source_files_properties(src/launcher/gpu_check.cpp PROPERTIES INCLUDE_DIRECTORIES
+        ${CMAKE_SOURCE_DIR}/lib/SDL/src/video/khronos) # vulkan_core.h
     target_link_libraries(ArkeyanLauncherCore PUBLIC ole32 uuid) # the desktop shortcut (IShellLink)
     target_link_libraries(ArkeyanLauncherCore PUBLIC ws2_32) # the Toy Box window's link to the game (src/shared/toybox_socket.cpp)
     target_link_libraries(ArkeyanLauncherCore PUBLIC bcrypt) # the online secrets (src/shared/secure_random.cpp)
@@ -387,7 +414,7 @@ add_dependencies(ArkeyanLauncherTest FakeArkeyanBuilder ArkeyanLauncher)
 target_compile_definitions(ArkeyanLauncherTest PRIVATE LAUNCHER_FAKE_KIT="${CMAKE_BINARY_DIR}/fake-kit" LAUNCHER_TEST_EXE="$<TARGET_FILE:ArkeyanLauncher>")
 
 # The launcher shell's checks (tests/shell_test.cpp), run by ArkeyanLauncherTest.
-target_sources(ArkeyanLauncherTest PRIVATE tests/shell_test.cpp tests/portal_text_test.cpp tests/settings_test.cpp tests/copy_test.cpp tests/portable_test.cpp tests/save_transfer_test.cpp tests/i18n_test.cpp tests/uninstall_test.cpp tests/text_fit_test.cpp tests/seat_rows_test.cpp tests/name_row_test.cpp tests/pad_key_test.cpp tests/navigation_test.cpp tests/pad_input_test.cpp tests/accent_test.cpp tests/music_test.cpp tests/profiles_test.cpp tests/single_instance_test.cpp tests/toybox_link_test.cpp tests/vfs_test.cpp tests/disc_check_test.cpp tests/lux_images_test.cpp tests/level_names_test.cpp tests/chests_test.cpp tests/online_test.cpp tests/udp_stream_test.cpp tests/portmap_test.cpp)
+target_sources(ArkeyanLauncherTest PRIVATE tests/shell_test.cpp tests/portal_text_test.cpp tests/settings_test.cpp tests/copy_test.cpp tests/portable_test.cpp tests/save_transfer_test.cpp tests/i18n_test.cpp tests/uninstall_test.cpp tests/text_fit_test.cpp tests/seat_rows_test.cpp tests/name_row_test.cpp tests/pad_key_test.cpp tests/navigation_test.cpp tests/pad_input_test.cpp tests/accent_test.cpp tests/music_test.cpp tests/profiles_test.cpp tests/single_instance_test.cpp tests/toybox_link_test.cpp tests/vfs_test.cpp tests/disc_check_test.cpp tests/edition_file_test.cpp tests/lux_images_test.cpp tests/level_names_test.cpp tests/chests_test.cpp tests/online_test.cpp tests/udp_stream_test.cpp tests/portmap_test.cpp)
 target_compile_definitions(ArkeyanLauncherTest PRIVATE LAUNCHER_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 target_sources(ArkeyanLauncherTest PRIVATE tests/ui_render_test.cpp)
 target_include_directories(ArkeyanLauncherTest PRIVATE lib/miniz)

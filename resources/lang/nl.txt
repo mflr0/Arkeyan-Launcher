@@ -5,13 +5,13 @@
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Dit bestand kan hier niet worden geopend. Kies het in de opslag van je apparaat, niet bij Recent.
 Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android vraagt je het spel te installeren: tik op Installeren. Laat het daarna open: het bereidt tot 2 minuten zijn filmpjes voor en sluit vanzelf.
+Android asks you to install the game: tap Install. Then leave it open: it compiles its code for a few minutes and closes by itself.	Android vraagt je het spel te installeren: tik op Installeren. Laat het daarna open: het compileert een paar minuten zijn code en sluit vanzelf.
 Android asks you to install the finished game: tap Install.	Android vraagt je het voltooide spel te installeren: tik op Installeren.
 Android didn't install the game. Install it again and allow the install to play.	Android heeft het spel niet geïnstalleerd. Installeer het opnieuw en sta de installatie toe om te spelen.
 Android didn't install the update	Android heeft de update niet geïnstalleerd
 Android didn't install the update: {}	Android heeft de update niet geïnstalleerd: {}
 Android couldn't install the game: {}	Android kon het spel niet installeren: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nGeef toegang in Systeeminstellingen > Privacy en beveiliging > Bestanden en mappen.
-\n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, versie {})
  (replaces {})	 (vervangt {})
  · {} already there	 · {} al aanwezig
  · {} are toys you already have	 · {} zijn poppetjes die je al hebt
@@ -115,6 +115,8 @@ Shared pickups	Gedeelde buit
 Gold, experience and food go to every player.	Goud, ervaring en eten gaan naar alle spelers.
 Players 3 and 4	Spelers 3 en 4
 Two more players, each with their own controller.	Twee extra spelers, elk met een eigen controller.
+HUD position	HUD-positie
+Moves the players' panels toward the corners of the screen.	Schuift de spelerspanelen naar de hoeken van het scherm.
 Blank figures from old versions. Tidy trashes them.	Lege figuren van oude versies. Opruimen verplaatst ze naar de prullenbak.
 Bottom file	Onderste bestand
 Brake / Reverse (vehicle)	Remmen / Achteruit (voertuig)
@@ -169,7 +171,6 @@ Checking the Xbox 360 executable	Het Xbox 360-uitvoerbare bestand controleren
 Checking your disc	Je schijf controleren
 Checking...	Controleren...
 Chinese	Chinees
-Choose	Kiezen
 Choose a figure for {}	Kies een figuur voor {}
 Include HD textures	HD-textures meenemen
 {} FPS	{} FPS
@@ -247,6 +248,7 @@ Couldn't put it back	Terugzetten is mislukt
 Couldn't put the kit in place: {}	Kit op zijn plek zetten is mislukt: {}
 Couldn't put the new {} in place: {}	Nieuwe {} op zijn plek zetten is mislukt: {}
 Couldn't put the new {} in place, and the old one is left as {}: {}	Nieuwe {} op zijn plek zetten is mislukt, en de oude staat nu als {}: {}
+This version isn't supported yet.	Deze versie wordt nog niet ondersteund.
 Couldn't read the disc image. Check that it's complete.	Kan het schijfimage niet lezen. Controleer of het compleet is.
 Couldn't read this image	Kan dit image niet lezen
 Couldn't remove the copy: {}	Kopie verwijderen is mislukt: {}
@@ -266,6 +268,7 @@ Couldn't move the gold: 	Kon het goud niet verplaatsen:
  · {} gold in the bank	 · {} goud in de bank
 Couldn't save the download: {}	Download opslaan is mislukt: {}
 Couldn't save the name	Naam opslaan is mislukt
+Couldn't copy the game log	Spellog kopiëren is mislukt
 Couldn't save the report	Rapport opslaan is mislukt
 Couldn't save the settings	Instellingen opslaan is mislukt
 Couldn't show the game window.	Kan het spelvenster niet tonen.
@@ -313,6 +316,7 @@ Disc	Schijf
 Disc checked	Schijf gecontroleerd
 Disc not found	Schijf niet gevonden
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Verdubbelt de texturen van het spel vanaf je schijf. Ongeveer {} schijfruimte, een paar minuten.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Verdubbelt de texturen van het spel vanuit de map ervan. Ongeveer {} schijfruimte, een paar minuten.
 Down	Omlaag
 Downloading Arkeyan Launcher	Arkeyan Launcher downloaden
 Downloading the game tools	Spelhulpmiddelen downloaden
@@ -334,6 +338,8 @@ Edit profile	Profiel bewerken
 Element	Element
 Empty	Leeg
 Empty: the toy's name	Leeg: de naam van het poppetje
+Empty the trap	Trap leegmaken
+{} also holds villains not shown here. They will go too.	{} bevat ook schurken die hier niet te zien zijn. Die verdwijnen ook.
 Name in the lists	Naam in de lijsten
 Eon's Elite	Eon's Elite
 Erase	Wissen
@@ -354,8 +360,8 @@ Exported {} figures to {}	{} figuren geëxporteerd naar {}
 Exporting...	Exporteren...
 Exporting: {} of {}	Exporteren: {} van {}
 FPS counter	FPS-teller
-FSR 3	FSR 3
-FSR 3 quality	FSR 3-kwaliteit
+Upscaling	Opschaling
+FSR quality	FSR-kwaliteit
 FXAA also softens texture detail; Gentle keeps more of it.	FXAA verzacht ook texturedetail; Zacht behoudt er meer van.
 Favorite	Favoriet
 Feb	feb.
@@ -386,15 +392,14 @@ Linux needs the portal's udev rule: see the README.	Linux heeft de udev-regel va
 Another program is using the portal: {}.	Een ander programma gebruikt de portal: {}.
 This device has no portal interface.	Dit apparaat heeft geen portal-interface.
 Test result copied	Testresultaat gekopieerd
-Copy disc details	Schijfgegevens kopiëren
-Disc details copied	Schijfgegevens gekopieerd
-Find my edition	Mijn editie zoeken
-Finding your edition…	Je editie zoeken…
-Edition report copied	Editierapport gekopieerd
-Couldn't find the edition: {}	Editie niet gevonden: {}
-These game tools can't find editions: update them	Deze speltools vinden geen edities: werk ze bij
+This {} disc doesn't work in the launcher yet.	Deze disc van {} werkt nog niet in de launcher.
+Not supported yet	Niet ondersteund
+Languages of your disc: {}	Talen van je schijf: {}
+Reading your disc… {}	Je disc wordt gelezen… {}
+You can ask for it on GitHub, with a file the launcher makes from your disc.	Je kunt erom vragen op GitHub, met een bestand dat de launcher van je disc maakt.
+Add {} to the GitHub form before you send it.	Voeg {} toe aan het GitHub-formulier voordat je het verstuurt.
+Ask for this version	Deze versie aanvragen
 Comparing the game code with the supported releases	Spelcode vergelijken met de ondersteunde releases
-Couldn't download the game tools	Kan de speltools niet downloaden
 Frame rate limit	Framerate-limiet
 Frees {}. Saves and settings are kept.	Maakt {} vrij. Savegames en instellingen blijven bewaard.
 Fullscreen	Volledig scherm
@@ -432,8 +437,6 @@ Drop an .iso here, or choose the folder with your discs.	Sleep een .iso hierheen
 Choose your discs	Je schijven kiezen
 No game disc in that folder	Geen spelschijf in die map
 Discs found: {}	Schijven gevonden: {}
-All games are installed	Alle spellen zijn geïnstalleerd
-Games installed: {} of {}	Spellen geïnstalleerd: {} van {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Spellen: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, delen van Xenia. Figuurformaat geleerd van Dolphin en RPCS3.
 Gentle	Zacht
 Giants	Giants
@@ -443,6 +446,7 @@ Glow in the Dark	Glow in the Dark
 Gold	Goud
 Greek	Grieks
 Use HD textures	HD-textures gebruiken
+HD textures {}	HD-textures {}
 HD textures ready	HD-textures klaar
 HD textures removed	HD-textures verwijderd
 HD textures stopped	HD-textures gestopt
@@ -546,8 +550,10 @@ Looking for the disc image	Het schijfimage zoeken
 Looks for updates at each start.	Zoekt bij elke start naar updates.
 Low	Laag
 Made for 30 FPS; 60 is experimental.	Gemaakt voor 30 FPS; 60 is experimenteel.
+Made for 60 FPS; 30 is for a slower device.	Gemaakt voor 60 FPS; 30 is voor een trager apparaat.
 Magic	Magie
 Magic Items	Magische voorwerpen
+2nd Skylander	2e Skylander
 Magic item	Item
 Making the HD textures	HD-textures worden gemaakt
 Making the HD textures. You can keep using the launcher; the game waits.	HD-textures worden gemaakt. Je kunt de launcher blijven gebruiken; het spel wacht.
@@ -652,7 +658,7 @@ Opens the Toy Box when the game asks for a figure.	Opent de Toy Box wanneer het 
 Keep a copy of real toys	Een kopie van echte figuren bewaren
 Play each toy later without it, and change its stats in the Toy Box.	Speel later met elk figuur zonder het figuur en wijzig de statistieken in de Toy Box.
 A copy of your real toy. Changes here go to the toy the next time it is placed.	Een kopie van je echte figuur. Wijzigingen hier gaan naar het figuur zodra je het weer neerzet.
-Or drop your .iso on this window. It stays on this device.	Of sleep je .iso naar dit venster. Het blijft op dit apparaat.
+Or drop your .iso on this window.	Of sleep je .iso naar dit venster.
 Original resolution	Originele resolutie
 Other	Overig
 Other files in the figures folder stay.	Andere bestanden in de figurenmap blijven staan.
@@ -662,11 +668,14 @@ PLAY	PLAY
 Pages	Pagina's
 Pause	Pauze
 Pick a figure.	Kies een figuur.
-Pick one below	Kies er een
 Picture	Beeld
 Play	Spelen
 {}/{} achievements	{}/{} prestaties
 In the launcher	In de launcher
+Games shown	Getoonde spellen
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Een verborgen spel verdwijnt uit de zijbalk, Home en Alles bijwerken. De bestanden blijven.
+A game stays shown while it runs.	Een spel blijft zichtbaar zolang het draait.
+The last game shown stays.	Het laatste getoonde spel blijft.
 Discord	Discord
 Show my activity on Discord	Mijn activiteit op Discord tonen
 The game you play, its achievements and version, or that you are in the launcher.	Het spel dat je speelt, de prestaties en versie, of dat je in de launcher bent.
@@ -699,6 +708,7 @@ Put on the portal	Op de portal zetten
 Quality	Kwaliteit
 Native AA	Native AA
 Native AA is the sharpest, Ultra Performance the fastest.	Native AA is het scherpst, Ultraprestaties het snelst.
+Quality is the sharpest, Ultra Performance the fastest.	Kwaliteit is het scherpst, Ultraprestaties het snelst.
 Quit	Afsluiten
 Quit the game before restoring a backup	Sluit het spel af voordat je een back-up herstelt
 Quit the game first.	Sluit eerst het spel af.
@@ -833,7 +843,6 @@ Testing...	Testen...
 Texture filtering	Texturefiltering
 That's a folder: choose the disc image (.iso).	Dat is een map: kies het schijfimage (.iso).
 The 3D scene at the console's size.	De 3D-scène op de grootte van de console.
-The HD textures stopped before they were made.	De HD-textures zijn gestopt voordat ze klaar waren.
 The HD textures weren't made.	De HD-textures zijn niet gemaakt.
 The address isn't a secure one (https)	Het adres is niet beveiligd (https)
 The answer has no release in it	Het antwoord bevat geen release
@@ -898,7 +907,6 @@ This computer has no Desktop folder.	Deze computer heeft geen map Bureaublad.
 This copy holds your game. It is for your personal use only: do not share it.	Deze kopie bevat je spel. Alleen voor persoonlijk gebruik: deel hem niet.
 This disc image is {}, not {}.	Dit schijfimage is {}, niet {}.
 This game has no folder.	Dit spel heeft geen map.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Dit is {}, maar deze schijfversie wordt nog niet ondersteund (media-ID {:08X}, versie {}).\n\nOndersteund:{}
 This key is used by another action	Deze toets wordt door een andere actie gebruikt
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Dit lijkt de {}-schijf van {}, maar hij is beschadigd of aangepast. Kopieer de schijf opnieuw.
 This version of the game doesn't have the portal test yet. Update the game.	Deze versie van het spel heeft de portaltest nog niet. Werk het spel bij.
@@ -941,7 +949,6 @@ Uninstall	Deïnstalleren
 Uninstall everything	Alles deïnstalleren
 Uninstall everything...	Alles deïnstalleren...
 Unknown	Onbekend
-Unknown release	Onbekende release
 Unknown toy {}	Onbekend poppetje {}
 Unknown toy {} (variant {:04X})	Onbekend poppetje {} (variant {:04X})
 Unknown toys	Onbekende poppetjes
@@ -1121,6 +1128,9 @@ never played in a game	nog in geen spel gespeeld
 Recent	Recent
 Level	Niveau
 Favorites	Favorieten
+Move	Verplaatsen
+Put it here	Hier neerzetten
+Choose its new place	Kies de nieuwe plek
 New	Nieuw
 Item	Item
 P{}	S{}
@@ -1515,9 +1525,8 @@ Choose a Wii disc image (.rvz).	Kies een Wii-schijfkopie (.rvz).
 another game	een ander spel
 This disc edition isn't supported yet. Choose another edition.	Deze editie wordt nog niet ondersteund. Kies een andere editie.
 Your own copy, as an .rvz	Uw eigen kopie als .rvz
-Wii disc image (.rvz)	Wii-schijfkopie (.rvz)
 Xbox 360 disc image (.iso)	Xbox 360-schijfkopie (.iso)
-Or drop your .rvz on this window. It stays on this device.	Of sleep uw .rvz naar dit venster. Het bestand blijft op dit apparaat.
+Or drop your .rvz on this window.	Of sleep uw .rvz naar dit venster.
 Search {} figure	Zoek in {} figuur
 Search {} figures	Zoek in {} figuren
 Back to the common setting	Terug naar de gedeelde instelling
@@ -1531,6 +1540,8 @@ Save the report	Rapport opslaan
 Open GitHub	GitHub openen
 Anonymous: your names are removed.	Anoniem: je namen worden verwijderd.
 Attach the saved report to the issue.	Voeg het opgeslagen rapport toe aan de issue.
+Or join the Discord	Of lid worden van de Discord
+Post in #bug-reports, with the saved report.	Plaats een bericht in #bug-reports, met het opgeslagen rapport.
 See what the report contains	Bekijk wat het rapport bevat
 General	Algemeen
 Help	Help
@@ -1602,8 +1613,7 @@ Floating: it appears where your thumb lands.	Zwevend: verschijnt waar je duim he
 Floating	Zwevend
 Fixed	Vast
 Choose your .iso.	Kies je .iso.
-Choose your .iso. It stays on this device.	Kies je .iso. Het blijft op dit apparaat.
-Choose your .rvz. It stays on this device.	Kies je .rvz. Het blijft op dit apparaat.
+Choose your .rvz.	Kies je .rvz.
 No figures yet. Add one to start.	Nog geen figuren. Voeg er een toe om te beginnen.
 Select: tick	Selecteren: aanvinken
 game menu	spelmenu
@@ -1617,6 +1627,11 @@ Invincible	Onkwetsbaar
 Every level open	Alle levels open
 Every gate open	Alle poorten open
 Only while it is on. Your save is untouched.	Alleen zolang het aan staat. Je opgeslagen spel blijft ongewijzigd.
+Your gold stays full. The gold is kept by your figures.	Je goud blijft vol. Je figuren houden het goud.
+Revive on the portal	Weer tot leven op het portaal
+A Skylander out of health: take it off the portal and put it back.	Een Skylander zonder leven: haal hem van het portaal en zet hem terug.
+XP and gold	XP en goud
+Every gain is multiplied. Your figures keep it. Off in online games.	Elke winst wordt vermenigvuldigd. Je figuren houden het. Uit in onlinegames.
 Blank crystal	Leeg kristal
 Make its creation in Advanced first	Maak eerst de creatie onder Geavanceerd
 Creation's name	Naam van de creatie
@@ -1662,3 +1677,187 @@ RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher h
 Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Herstel Arkeyan Launcher vanuit RecompLauncher om de speltools terug te krijgen.
 RecompLauncher makes the shortcuts.	RecompLauncher maakt de snelkoppelingen.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	De build downloadt één keer een compiler. Vink "Download the compiler" aan en stel het opnieuw in.
+
+# A phone game, given as a file (.xapk)
+Built from this file.	Gebouwd met dit bestand.
+Can't read the file	Kan het bestand niet lezen
+Can't read the file. Check that it's on this device.	Kan het bestand niet lezen. Controleer of het op dit apparaat staat.
+Change file...	Ander bestand...
+Checking the file	Het bestand controleren
+Checking your file	Je bestand controleren
+Choose file	Kies bestand
+Choose the game's .xapk or .apk.	Kies de .xapk of .apk van het spel.
+Choose the game's file first	Kies eerst het bestand van het spel
+Choose the game's file first.	Kies eerst het bestand van het spel.
+Choose your .xapk.	Kies je .xapk.
+Choose your file	Kies je bestand
+Choose your {} file	Kies je bestand van {}
+Copy or download the file again, then choose it.	Kopieer of download het bestand opnieuw en kies het dan.
+F11 in the game too.	Ook met F11 in het spel.
+File checked	Bestand gecontroleerd
+File damaged	Bestand beschadigd
+File not found	Bestand niet gevonden
+Game file	Spelbestand
+Needs your file	Heeft je bestand nodig
+Not a game file	Geen spelbestand
+Or drop your .xapk on this window.	Of sleep je .xapk naar dit venster.
+Reading the file	Het bestand lezen
+The file isn't there. Choose it again.	Het bestand is er niet meer. Kies het opnieuw.
+The file of {} is damaged	Het bestand van {} is beschadigd
+The game's data is missing. Put {} beside this file, or choose the .xapk.	De gegevens van het spel ontbreken. Zet {} naast dit bestand of kies de .xapk.
+The original version {}, complete.	De originele versie {}, compleet.
+This file is damaged.	Dit bestand is beschadigd.
+This file is incomplete. Copy or download it again.	Dit bestand is niet compleet. Kopieer of download het opnieuw.
+This file is {}, not {}.	Dit bestand is {}, niet {}.
+This isn't a Skylanders game the launcher knows.	Dit is geen Skylanders-spel dat de launcher kent.
+This isn't the original version {} of {}: another version, or a modified one.	Dit is niet de originele versie {} van {}: het is een andere of een aangepaste versie.
+Mouse or controller	Muis of controller
+Wrong file	Verkeerd bestand
+Your own copy, as an .xapk	Je eigen kopie, als .xapk
+Version {}	Versie {}
+Version {} with update {}	Versie {} met update {}
+{}, never tested	{}, nooit getest
+This update is for another game or another region.	Deze update is voor een ander spel of een andere regio.
+Update (optional)	Update (optioneel)
+None (the game works without it)	Geen (het spel werkt ook zonder)
+None. The game works without it, but the update adds two levels.	Geen. Het spel werkt ook zonder, maar de update voegt twee levels toe.
+Found beside the game: {}	Naast het spel gevonden: {}
+Use this update	Deze update gebruiken
+Add the update...	Update toevoegen...
+Change the update	Update wijzigen
+Remove the update	Update verwijderen
+Install the game	Spel installeren
+Choose your {} folder	Kies je map van {}
+Wii U archive (.wua)	Wii U-archief (.wua)
+Wii U decrypted folder	Ontsleutelde Wii U-map
+Choose your copy	Kies je kopie
+Choose the update	Kies de update
+Included in the game's .wua.	Zit in de .wua van het spel.
+In Japanese only	Alleen in het Japans
+Your own copy: WUA or decrypted folder	Je eigen kopie: WUA of ontsleutelde map
+Your own copy: ISO, WUA or decrypted folder	Je eigen kopie: ISO, WUA of ontsleutelde map
+Or drop your .wua or the game's folder on this window.	Of sleep je .wua of de map van het spel naar dit venster.
+Or drop your .iso, your .wua or your Wii U game's folder on this window.	Of sleep je .iso, je .wua of de map van je Wii U-spel naar dit venster.
+The update isn't there. Choose it again, or remove the update.	De update is er niet. Kies hem opnieuw of verwijder de update.
+This is only the update. Choose the game first.	Dit is alleen de update. Kies eerst het spel.
+The game or its update isn't there. Choose it again.	Het spel of de update is er niet. Kies het opnieuw.
+Choose the game's .wua or its decrypted folder, with code, content and meta inside.	Kies de .wua van het spel of de ontsleutelde map met code, content en meta.
+Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Kies de .wua van de update of de ontsleutelde map met code, content en meta.
+Edition	Editie
+Add the update (optional)	Update toevoegen (optioneel)
+Add the update (two more levels)	Update toevoegen (twee extra levels)
+You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Je moet het spel daarna opnieuw installeren. De update begint met een kopie van je opgeslagen spellen en houdt daarna zijn eigen.
+You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Je moet het spel daarna opnieuw installeren. Het gebruikt dan weer de opgeslagen spellen zonder de update, en de andere komen terug als je hem weer toevoegt.
+Update removed	Update verwijderd
+Update added	Update toegevoegd
+Use a Skylander of every element	Gebruik een Skylander van elk element
+Use a Skylander that isn't in the starter pack	Gebruik een Skylander die niet in het starterpakket zit
+Find every story scroll	Vind alle verhaalrollen
+Use {} different Skylanders	Gebruik {} verschillende Skylanders
+Win every Heroic Challenge with the same Skylander	Win alle Heldhaftige Uitdagingen met dezelfde Skylander
+Collect {} hats	Verzamel {} hoeden
+Earn all the other titles	Verdien alle andere titels
+Use every Skylander	Gebruik alle Skylanders
+Find the Soul Gems of the starter pack's Skylanders	Vind de Zieljuwelen van de Skylanders uit het starterpakket
+Finish every level completely	Voltooi alle levels volledig
+Find every Soul Gem	Vind alle Zieljuwelen
+Find {} story scrolls	Vind {} verhaalrollen
+Collect every Legendary Treasure	Verzamel alle Legendarische Schatten
+Collect every hat	Verzamel alle hoeden
+Finish the level “{}”	Voltooi het level ‘{}’
+Reach Portal Master rank {}	Bereik Portaalmeesterrang {}
+Earn {} gold emblems	Verdien {} gouden emblemen
+Finish the story on Nightmare difficulty	Voltooi het verhaal op de moeilijkheidsgraad Nachtmerrie
+Earn every star of the land vehicles	Verdien alle sterren van de landvoertuigen
+Defeat the Darkness	Versla de Duisternis
+Defeat an enemy while supercharged	Versla een vijand terwijl je supercharged bent
+Fit a mod to a vehicle	Zet een mod op een voertuig
+Fit {} different mods to one vehicle	Zet {} verschillende mods op één voertuig
+Collect {} vehicle mods	Verzamel {} voertuigmods
+Upgrade a vehicle completely	Verbeter een voertuig volledig
+Sound a vehicle's horn	Toeter met een voertuig
+Finish a race	Voltooi een race
+Win a race	Win een race
+Win a race on every difficulty	Win een race op elke moeilijkheidsgraad
+Share a vehicle with another player	Deel een voertuig met een andere speler
+Collect {} Skystones	Verzamel {} Skystones
+Win {} games of Skystones	Win {} potjes Skystones
+Show {} Legendary Treasures in the Academy at once	Stel {} Legendarische Schatten tegelijk tentoon in de Academie
+Collect {} Legendary Treasures	Verzamel {} Legendarische Schatten
+Open {} Live Wire locks	Open {} Live Wire-sloten
+Finish {} of Hugo's quests	Voltooi {} opdrachten van Hugo
+Finish {} of Tessa's quests	Voltooi {} opdrachten van Tessa
+Finish one of Buzz's driver quests	Voltooi een van de rijopdrachten van Buzz
+Finish 3 adventures in “{}”	Voltooi 3 avonturen in “{}”
+Open a first Sensei Realm	Open een eerste Sensei-rijk
+{}: win the Gong Challenge without being hit	{}: win de gonguitdaging zonder geraakt te worden
+{}: send Eruptor down the river alone on a raft	{}: laat Eruptor alleen op een vlot de rivier afvaren
+{}: blow up 15 barrels and crates	{}: blaas 15 vaten en kratten op
+{}: eat 5 bunches of bananas	{}: eet 5 trossen bananen
+{}: destroy every crate of the cargo ship with the wrecking ball	{}: vernietig alle kratten van het vrachtschip met de sloopkogel
+{}: knock down 9 trees with fizzy bottles	{}: vel 9 bomen met frisdrankflessen
+{}: score more than 4000 points in the cake video game	{}: haal meer dan 4000 punten in de taartenvideogame
+{}: visit every island on the way down from the temple	{}: bezoek elk eiland op de weg omlaag van de tempel
+{}: destroy 25 falling boulders	{}: vernietig 25 vallende rotsblokken
+{}: break the scoreboard of Kaos's game show	{}: laat het scorebord van Kaos' spelshow kapotgaan
+Finish the story	Voltooi het verhaal
+Take a selfie in the Hall of Selfies	Maak een selfie in de Zaal der Selfies
+Earn the 3 stars of a level	Verdien de 3 sterren van een level
+Win 10 Troll Radio challenges	Win 10 uitdagingen van Troll Radio
+Solve 10 lock puzzles	Los 10 slotpuzzels op
+Win 10 Creation Clash matches	Win 10 potjes Creation Clash
+Win 3 Battle Gong challenges	Win 3 uitdagingen van Battle Gong
+Go down a rabbit hole on the M.A.P.	Ga op de kaart een konijnenhol in
+Earn {} level stars	Verdien {} levelsterren
+Take a Sensei to level 20	Breng een Sensei naar level 20
+Open a Sensei Shrine	Open een Sensei-schrijn
+Open 50 Imaginite Chests	Open 50 Imaginite-kisten
+Give an Imaginator a rare weapon	Geef een Imaginator een zeldzaam wapen
+Give an Imaginator an epic weapon	Geef een Imaginator een episch wapen
+Give an Imaginator an ultimate weapon	Geef een Imaginator een ultiem wapen
+Equip an Imaginator with ultimate gear only	Rust een Imaginator uit met alleen ultieme uitrusting
+Recognised: {}	Herkend: {}
+{} on {} isn't playable yet	{} voor {} is nog niet speelbaar
+The launcher can't play this {} game	De launcher kan dit {}-spel niet spelen
+
+# Before an install: the graphics card.
+The game can't run on this device	Het spel werkt niet op dit apparaat
+It needs a graphics card with DirectX 12 or Vulkan.	Het heeft een videokaart met DirectX 12 of Vulkan nodig.
+Graphics card: {}	Videokaart: {}
+If your card supports it, update its driver.	Als je kaart dit ondersteunt, werk dan het stuurprogramma bij.
+You can still install the game and export it to another device.	Je kunt het spel toch installeren en naar een ander apparaat exporteren.
+Install anyway	Toch installeren
+
+# The languages of another disc
+More languages (optional)	Meer talen (optioneel)
+Adding the languages. You can keep using the launcher; the game waits.	Talen worden toegevoegd. Je kunt de launcher blijven gebruiken; het spel wacht.
+Removing the languages.	Talen worden verwijderd.
+The game is in Japanese. Your Wii disc of Spyro's Adventure adds its languages: the texts, the voices and the movies.	Het spel is in het Japans. Je Wii-schijf van Spyro's Adventure voegt zijn talen toe: de teksten, de stemmen en de filmpjes.
+Added from your Wii disc: {}	Toegevoegd van je Wii-schijf: {}
+Added when the game is installed: {}	Wordt toegevoegd als het spel wordt geïnstalleerd: {}
+Remove the languages	Talen verwijderen
+Choose the Wii disc...	Wii-schijf kiezen...
+The game goes back to Japanese. Your disc is not touched.	Het spel is dan weer in het Japans. Je schijf blijft ongewijzigd.
+Your own copy, as an .rvz. It takes a minute or two and 1 GB of disk.	Je eigen kopie als .rvz. Het duurt een à twee minuten en kost 1 GB ruimte.
+Wii disc	Wii-schijf
+This isn't the Wii disc of Spyro's Adventure.	Dit is niet de Wii-schijf van Spyro's Adventure.
+Couldn't read this disc. Choose the .rvz of your Wii disc of Spyro's Adventure.	Deze schijf kan niet worden gelezen. Kies de .rvz van je Wii-schijf van Spyro's Adventure.
+Languages added	Talen toegevoegd
+Languages removed	Talen verwijderd
+In progress	Bezig
+You can play when it ends	Je kunt spelen als het klaar is
+Waiting	Wacht
+Installed	Geïnstalleerd
+Leave the online room first.	Verlaat eerst de onlinekamer.
+Something is still in progress	Er is nog iets bezig
+Quitting stops it.	Als je afsluit, stopt het.
+Languages {}	Talen {}
+Languages stopped	Talen gestopt
+The languages weren't added.	De talen zijn niet toegevoegd.
+Wait for the languages to finish	Wacht tot de talen klaar zijn
+The game is installed, but the languages weren't added. Try again in its settings.	Het spel is geïnstalleerd, maar de talen zijn niet toegevoegd. Probeer het opnieuw in de instellingen van het spel.
+Add languages (optional)	Talen toevoegen (optioneel)
+In Japanese. Your Wii disc can add other languages.	In het Japans. Je Wii-schijf kan andere talen toevoegen.
+Adding the languages	Talen toevoegen
+These game tools can't add languages. Update them first.	Deze spelhulpmiddelen kunnen geen talen toevoegen. Werk ze eerst bij.
+The game tools stopped before the end.	De spelhulpmiddelen zijn voor het einde gestopt.

@@ -2,9 +2,11 @@
 #include "shared/collection/datadir.h"
 #include "launcher/android_app.h"
 #include "launcher/disc_check.h"
+#include "launcher/edition_file.h"
 #include "launcher/game_install.h"
 #include "launcher/game_run.h"
 #include "launcher/game_settings.h"
+#include "launcher/gpu_check.h"
 #include "launcher/launcher.h"
 #include "launcher/launcher_log.h"
 #include "launcher/portal_toys_client.h"
@@ -24,6 +26,9 @@ int main(int argc, char** argv)
     // The launcher started again by itself for a real portal's toys while no game runs (App::UpdatePortalToys).
     if (argc == 2 && std::string(argv[1]) == "--portal-toys")
         return PortalToysMain();
+    // ... and for what this device's graphics card can do (App::GpuWarningFirst).
+    if (argc == 2 && std::string(argv[1]) == "--gpu-check")
+        return gpucheck::Main();
     LauncherArguments arguments = ParseLauncherArguments(argc, argv);
     if (arguments.help)
     {
@@ -47,6 +52,12 @@ int main(int argc, char** argv)
         }
         printf("%s  %llu files, %llu bytes\n", digest.sha256.c_str(), (unsigned long long)digest.files,
             (unsigned long long)digest.bytes);
+        return 0;
+    }
+    if (!arguments.editionFile.empty())
+    {
+        const std::string text = MakeEditionFile(arguments.editionFile, {}).text;
+        fwrite(text.data(), 1, text.size(), stdout);
         return 0;
     }
     if (arguments.prepare)
@@ -111,7 +122,7 @@ int main(int argc, char** argv)
         RefreshShortcuts(DesktopFolder(), shortcutGames, SelfExecutable());
     }
 
-    // The game last shown ([launcher] game=), else Spyro's Adventure. Picking another game in the sidebar switches the
+    // The game last shown ([launcher] game=), else DefaultGame. Picking another game in the sidebar switches the
     // window to it in place; the game that was shown when PLAY was pressed is the one that runs.
     const GameInfo* game = arguments.game.empty() ? FindEnabledGame(config["launcher"]["game"], config)
                                                   : FindEnabledGame(arguments.game, config);
@@ -120,7 +131,7 @@ int main(int argc, char** argv)
     if (game == nullptr)
         game = FindEnabledGame(config["launcher"]["game"], config);
     if (game == nullptr)
-        game = FindGame("ssa");
+        game = DefaultGame(config);
     if (game == nullptr)
         return 1;
     std::string installed;
@@ -144,7 +155,7 @@ int main(int argc, char** argv)
     }
     for (const auto& [name, value] : launch.variables)
         SetGameVariable(name.c_str(), value.c_str());
-    GameRunResult run = RunGame(launch.runtime, game->platform == GamePlatform::Wii ? std::string() : chosen);
+    GameRunResult run = RunGame(launch.runtime, game->platform == GamePlatform::Xbox360 ? chosen : std::string());
     // The game's own menu (F3) writes [<game>.video] and [<game>.audio] itself, and they win over [video]: nothing is copied back.
     if (!run.started)
     {

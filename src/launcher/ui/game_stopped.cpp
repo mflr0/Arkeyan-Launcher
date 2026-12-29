@@ -2,7 +2,6 @@
 // (issue #2). Report writes the report file and opens a GitHub issue to attach it to; Copy log copies the game's log and keeps
 // the dialog; Close. A game started from its shortcut without the window keeps the system message box (ShowGameStopped).
 #include "launcher/game_run.h"
-#include "launcher/report.h"
 #include "launcher/problem_report.h"
 #include "launcher/ui/launcher_app.h"
 #include "launcher/ui/launcher_ui.h"
@@ -35,9 +34,10 @@ namespace launcher_ui
                 ui::SettingRow(Tr("Game log"));
                 if (ui::Button(Tr("Copy log"))) // the dialog stays open
                 {
-                    SDL_SetClipboardText(
-                        launcher_report::Anonymous(GameLogText(), launcher_report::CurrentIdentity("")).c_str());
-                    Toast(Tr("Log copied"), ui::ToastKind::Success);
+                    if (CopyGameLog())
+                        Toast(Tr("Log copied"), ui::ToastKind::Success);
+                    else
+                        Toast(Tr("Couldn't copy the game log"), ui::ToastKind::Error);
                 }
                 ui::EndSettings();
             }

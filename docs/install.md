@@ -7,16 +7,14 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
 ## The flow
 
 1. The player drops their disc image; the launcher verifies it (`CheckGameSource`). Xbox 360 uses the SHA-256 of
-   `default.xex`; SuperChargers Racing uses the Wii disc ID from the RVZ header.
+   `default.xex`; SuperChargers Racing uses the Wii disc ID from the RVZ header;
+   a phone game uses the SHA-256 of its `.apk`.
    Before any game is installed, Home's **Choose your discs** (desktop; Android keeps **Choose a disc**) takes a folder
-   instead: `FindDiscs` reads, on a worker, each `.iso` and `.rvz` directly in it (no subfolder, no link), and keeps the
+   instead: `FindDiscs` reads, on a worker, each `.iso`, `.rvz`, `.wua`, `.xapk` and `.apk` directly in it (no subfolder, no link), and keeps the
    first by name for each game. Each game found without a disc or a build gets the image as its remembered disc
    (`[<game>] iso=`), checked one after the other like the discs at start-up. A toast says how many were found, or "No
    game disc in that folder".
-   **First launch** (no `[install.*]` section and no hand-set `[launcher] runtime=` when the launcher starts): every disc
-   given in that session (the folder, a drop, a chosen file) installs as soon as it is verified, without INSTALL, through
-   the Update all queue (`QueueInstall`: two builds at once, the Windows Defender notice first, whose **Not now** stops
-   them). The next launch shows INSTALL again.
+   Nothing installs by itself: each game waits for its **INSTALL**.
 2. No game built for that disc, and no runtime set up by hand (below): **INSTALL** replaces PLAY, with one line
    saying the game is built from the disc, about 10 minutes and 6 GB, and internet is needed once for the compiler
    (`InstallMinutes`, `InstallGigabytes` in `game_install.h`).
@@ -24,7 +22,7 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
    (`games=` in its `kit.txt`; a kit without it builds Spyro's Adventure only), INSTALL first downloads the kit of the
    launcher's own release: the checklist starts with **Downloading the game tools** (a bar in MB,
    retry with **Retry**; a failure says "The game tools couldn't be downloaded"). The downloads share one folder, so one
-   runs at a time (`KitDownloadBusy`): meanwhile another game's INSTALL or "Find my edition" says "Wait for the game tools
+   runs at a time (`KitDownloadBusy`): meanwhile another game's INSTALL says "Wait for the game tools
    to finish downloading", and an install already past its disc check waits, then goes on with the kit it finds.
    Arkeyan-Builder never runs on a disc its kit cannot build. A kit the player chose (`ARKEYAN_LAUNCHER_KIT`, `[launcher] kit=`) is never replaced: if it lacks the game, INSTALL
    says "These game tools can't build <game>" and stops. Linux (from 0.3.1) gets
@@ -61,14 +59,14 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
 **HD textures (0.9.2; every Xbox 360 game since 0.9.4).** With `[<game>] hd_textures=1` (Game settings > Video > Textures > Use HD textures, off by default), an install or an update adds `--hd-textures auto` to the build, and the checklist ends with a
 ninth row, **Making the HD textures** (`hdtextures`, weighted like a fifth of an install), expected from the start
 (`InstallProgress::hdTextures`). The kit must know the option. `KitIn` asks the builder with `Arkeyan-Builder
---capabilities --json` (kit 0.10.0 and later): `hd_textures`, `edition_report` and `games_directory` in its list set
-`InstallKit::hdTextures`, `editionReport` and `gamesFolder`. The answer is kept for each builder file (path, size, date),
+--capabilities --json` (kit 0.10.0 and later): `hd_textures` and `games_directory` in its list set
+`InstallKit::hdTextures` and `gamesFolder`. The answer is kept for each builder file (path, size, date),
 so a kit scan starts it once. An older builder answers with its usage and exit code 2, and the launcher then searches its
-file for `--hd-textures` (its usage line, kit 0.9.1 and later), `--edition-report` and `ARKEYAN_GAMES_DIR` or
+file for `--hd-textures` (its usage line, kit 0.9.1 and later) and `ARKEYAN_GAMES_DIR` or
 `SKY_GAMES_DIR`. On Android the builder ships with the launcher and only the search is used. With an older kit the
 install does not ask for the HD textures and the row is disabled. On a game already built the switch runs the step alone (`GameInstaller::StartHdTextures`, no `--out`; log
 `<game folder>/hd-textures.log`, never `install.log`; none of an install's housekeeping). If that step fails, the build is reported as failed (Retry redoes only what is left); turning the switch off in the game's settings lets the next try finish
-without it. Remove game deletes `textures-hd/` with the build (it is not among the folders kept, `game_settings.cpp`), the switch keeps its value, and
+without it. Remove game deletes `textures-hd/` and `languages/` with the build (they are not among the folders kept, `game_settings.cpp`), the switch keeps its value, and
 the next install makes the pack again. [V] by `HdTexturesChecks` (`tests/hd_textures_checks.h`, the fake builder) and `ARKEYAN_LAUNCHER_TEST_HDTEX` (`docs/launcher_ui.md`).
 
 Cancel stops only the process the launcher started: SIGTERM then SIGKILL after 3 s on macOS and Linux; on Windows
@@ -87,11 +85,120 @@ another build it gets half the compilers. Removing the pack and the tools downlo
 [V] `ARKEYAN_LAUNCHER_TEST_KIT=updates` steps 17-18.
 Settings > General > **Update every game at once** (`[update] all_at_once=1`, off by default) lifts the limit: every
 build starts at once with all its compilers. "Update all" follows the same limit (docs/updates.md).
+A build never runs beside a game: it waits for the game's end the same way, and PLAY waits for the builds (docs/launcher_ui.md,
+"Work in the background").
 
 ## Games
 
-The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers Racing and Imaginators,
-in that order. The six Xbox 360 games use `.iso` images; Racing uses a Wii `.rvz` image.
+The sidebar lists Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, SuperChargers
+Racing, Imaginators, Battlegrounds and Lost Islands, in that order. Spyro's Adventure and SuperChargers have two editions, picked on their page or by
+what the player gives. The six Xbox 360 games use `.iso` images; the Wii U editions
+a `.wua` archive or their decrypted folder; Racing a Wii `.rvz` image; the phone games their Android package.
+
+### Other consoles
+
+`NotPlayableText` (`src/launcher/console_file.h`) looks at what the player gives before the disc check. It reads the console and the game's
+title from the file's own header, never from its name, and refuses what no kit builds yet:
+
+| Console | What is recognised | The game's title |
+|---|---|---|
+| PS3 | a disc image, a folder (`PS3_GAME`), a `.pkg` | `PARAM.SFO`; a `.pkg` encrypts it: the console alone is named |
+| PS4 | a `.pkg`, a folder | `param.sfo` |
+| 3DS | `.3ds`, `.cci`, `.cxi`, `.cia` | the icon's titles; an encrypted file names no game |
+| Wii | `.iso`, `.wbfs`, `.rvz` | the disc's header. Racing is played, from an `.rvz` only; Spyro's Adventure's `.rvz` adds its languages to the Wii U edition |
+| Wii U | a `.wua`, a decrypted folder; a `.wud` or `.wux` is encrypted and refused | `meta/meta.xml` |
+
+The Wii and Wii U ones were tried on real files. The PS3, PS4 and 3DS ones only on files made for the tests:
+`ArkeyanLauncherTest --which-console <file>` says what a real one is recognised as.
+
+### Spyro's Adventure (Wii U)
+
+- Game ID and settings section: `ssa_wiiu`; built executable: `Skylanders Spyro's Adventure Wii U` (plus `.app` or `.exe`). Given,
+  checked and installed as the two others' (below), but the title has no update: `HasUpdate` (one entry in its
+  `WiiURelease` list) hides everything about one.
+- It came out in Japan only, in Japanese (`JapaneseOnly`): the steps on its page and the line under its version say so before the
+  install. The game's language is then passed as the launcher's own, for its F3 menu (`GameLanguageToPass`).
+- **More languages** (0.10.2, `languages_page.cpp`, [#200](https://github.com/mflr0/Arkeyan-Launcher/issues/200)): the player's own
+  **Wii disc** of the game (`.rvz`, a game ID starting with `SSP`: `CheckLanguagesDisc`) adds the languages it holds, texts,
+  voices and movies. It is optional and asked for in the game's settings, Sound and language (its page's **Add languages (optional)**
+  opens them); dropping the disc on the window works too. `[ssa_wiiu] languages_disc=` remembers it.
+  - On an installed game the kit's step runs alone (`GameInstaller::StartLanguages`, `Arkeyan-Builder --languages <disc>`, log
+    `<game folder>/languages.log`): a minute or two, about 1 GB in the game's `languages/`. **Remove the languages** passes `off`.
+    Before the game is installed the disc is only remembered, and the install ends with a row more, **Adding the
+    languages** (`languages`). If that step fails, the game is installed all the same and the launcher says so.
+    A disc dropped while the game's file is checked waits for the check's end (`languagesWaiting`).
+  - The game has to know how to read them: a build records `[install.<sha256>] languages=1` when its kit's builder has the
+    `languages` capability. Without it nothing is added, the page asks for a reinstall, and the reinstall uses the disc.
+  - The builder writes in `languages.new`, then swaps it with `languages/`. What a stop, a failure or a closed launcher left of it
+    is deleted (`CleanLanguages`: when the step ends, and at the game's next check).
+  - The game's files and the disc are never changed. What is made stays on the player's computer: the kit holds no text,
+    voice or picture of the game.
+  - The game's lists then hold these languages, English first and Japanese last (`WithAddedLanguages`, read from the
+    folder at each check). With nothing chosen, the launcher's language is used if it is there, else English.
+  - PLAY waits while the step runs. Remove game deletes the folder and keeps the disc's path, so the next install adds
+    them again. The builder must know the option (`languages` in `--capabilities`, `InstallKit::languages`).
+  - Checked by `LanguagesChecks` (`tests/languages_checks.h`, the fake builder) and
+    `ARKEYAN_LAUNCHER_TEST_LANGUAGES` (`docs/launcher_ui.md`).
+
+### SuperChargers and Imaginators (Wii U)
+
+- Game IDs and settings sections: `superchargers_wiiu`, `imaginators_wiiu`; built executables: `Skylanders SuperChargers Wii U`,
+  `Skylanders Imaginators Wii U` (plus `.app` or `.exe`).
+- The player gives the game's **decrypted folder**, the one that holds `code`, `content` and `meta` (a folder or a file
+  inside it works too), or its **`.wua`** archive, and, if they have it, the **update's**, in either form. Nothing is copied or
+  unpacked: the game reads both where they are. `[<game>] iso=` is the game's, `update=` the update's.
+- A `.wua` (`shared/disc/wua.h`) may hold the game and its update together. Then the update is always used, there is no
+  `update=`, and nothing is offered to add or remove it (`App::UpdateInside`).
+- `CheckGameSource(path, game, progress, update)` reads the title ID from `code/app.xml` (`shared/disc/wiiu_title.h`) and
+  compares the SHA-256 of the executable, the update's when there is one, with `WiiURelease` in
+  `src/launcher/launcher_games.cpp`. The install identity is `wiiu-<that SHA-256>`: the game with and without its update are two
+  builds. The update alone, one of another game or region, and one that is gone each have their own message.
+- **A region or an update nobody tried.** The game is known by its title ID or by the first three characters of its product code
+  (`meta/meta.xml`, `WUP-P-BS5P`: `GameInfo::product`), the same in every region. An executable no `WiiURelease` lists is accepted
+  when it can be read whole (`ReadRpx`), with `GameSourceCheck::untested`: the page says "Version 1.0, never tested" and has
+  **Ask for this version** in place of "Add the update" ([launcher_ui.md](launcher_ui.md#the-wii-u-editions)). The port's hooks go by
+  name, so it is tried as it is. The builder refuses one that lacks a name it needs: the install card then says "This version isn't
+  supported yet." and has **Ask for this version** in place of Retry (`UnsupportedVersion`, `install_checklist.cpp`).
+- **The update is optional.** It is added, changed or removed on the game's page ("Add the update (optional)"; Imaginators' says it
+  adds two levels, `UpdateAddsLevels`) and in the
+  settings, Manage, Game file. An update found beside the game's is offered there with "Use this update", never used
+  without a press. Any change checks the files again, then the game asks for INSTALL: `RecordInstalledGame` keeps one
+  record per built executable, so the other version's build is never started by mistake. Dropping the update on the
+  page of a game already checked adds it.
+- **Saves.** The game without the update shows the update's saves as damaged, so each version has its own folder,
+  `<saves>/v1` and `<saves>/v97` (Imaginators: `v16`); the update's first start copies the first one. The settings say so before the update is added
+  or removed. The launcher works on `<saves>` as a whole: backups, Restore, Export, Import and Uninstall cover both folders,
+  and changing the version touches none.
+- INSTALL and the **Use HD textures** switch pass `--iso <folder>` and `--update <folder>` to the builder. The game's logo, scenes and portraits are read from
+  the folder at the check, as from an Xbox 360 disc.
+- Uninstalling never deletes a game's folder nor an update's: both are protected as disc images are.
+- Tests: `WiiUChecks` (`tests/wiiu_checks.h`, invented folders), alone with `ArkeyanLauncherTest --wiiu <scratch folder>`.
+
+### Battlegrounds and Lost Islands (Android)
+
+- Game IDs and settings sections: `battlegrounds`, `lostislands`; built executables: `Skylanders Battlegrounds`,
+  `Skylanders Lost Islands` (plus `.app` or `.exe`).
+- The player gives an `.xapk`, a zip of the game's `.apk` and its data file (`.obb`), or the `.apk` with the `.obb` beside it.
+  Only the original version is accepted (Battlegrounds 1.3.3, Lost Islands 2.0.2): `AndroidRelease` in `src/launcher/launcher_games.cpp` holds the SHA-256 of
+  both files. A phone game is a row of that table: `src/launcher/android_package.{h,cpp}` names none.
+- `CheckGameSource` hashes the `.apk` (install identity `apk-<SHA-256>`) and looks for the data file. Another release, known
+  by the package name in its files' names, is `WrongVersion`; a phone game offered to another game's page is `WrongGame`.
+  The image check then hashes the data file: the version's number when it is the original, "This file is damaged." when not.
+- INSTALL is the same as the other games', with `--iso <file>`. Its checklist has no shader and no movie step. The built
+  game holds a copy of its data; the original file is still asked for at each start, as a disc image is.
+- It starts **without arguments**, with `ARKEYAN_SETTINGS` and `ARKEYAN_LANGUAGE`. It offers Fullscreen, Volume, Language
+  (English, French, German, Spanish, Italian), its file, Saves and Repair. No online play, portable export, copied game data,
+  figures or controller choice: it is played with the mouse, or with any controller, whose left stick or directions move a
+  pointer; A (cross) presses and B (circle) goes back.
+- Its logo and its title screen's background are read from the data file at the check (`resources/games/<id>/art.json`,
+  `androidpackage::ReadData`); a data file compressed inside its `.xapk` gives none.
+- On Android the kit builds Battlegrounds on the phone, as the other games, into its own app (`org.arkeyan.game.battlegrounds`),
+  which reads the built game from the games folder (`ARKEYAN_GAMES_DIR`), is played sideways and full screen, and is played
+  with the fingers. Lost Islands and Cloud Patrol are built the same way; Cloud Patrol's C# is compiled by the game itself,
+  installed once for it (the launcher's first install prompt), before the finished game is installed.
+- Tests: `AndroidPackageChecks` (`tests/android_package_checks.h`, invented packages), alone with
+  `ArkeyanLauncherTest --android-packages <scratch folder>`; `ARKEYAN_LAUNCHER_TEST_GAMETABS=<id>` captures its
+  settings.
 
 ### SuperChargers Racing (Wii)
 
@@ -211,13 +318,13 @@ by an older kit, which knows only "Skylanders", uses it too.
 | `kit/<release tag>/` | the kits the launcher downloaded |
 | `toolchains/` | the compiler Arkeyan-Builder downloads (Windows) |
 | `logs/` | `arkeyan-game.log` (+ `.prev.log`; `skylauncher-game.log` before 0.10.0) and `migration.log` |
-| `SSA/` | the built game (`Skylanders Spyro's Adventure.app` / `Skylanders Spyro's Adventure.exe`, `game_icon.*`, `fonts/`, `files.sha256`), `textures-hd/` and `gamedata/` unless the Games folder is set; `install.log` + `install.prev.log`, `install-logs/`, `layout.txt`, and its data: `saves/`, `saves-backup/`, `pipelines.bin`, `portal.txt`, `achievements.txt`, `playtime.txt`, `figures/`, `portraits/`, `launcher-cache/`, `textures/`, `textures-dump/`, `SSARecomp.log` (+ `.prev.log`). Giants has its own folder, `Giants/`, with the same layout (`Skylanders Giants.app` / `Skylanders Giants.exe`). |
+| `SSA/` | the built game (`Skylanders Spyro's Adventure.app` / `Skylanders Spyro's Adventure.exe`, `game_icon.*`, `fonts/`, `files.sha256`), `textures-hd/`, `languages/` and `gamedata/` unless the Games folder is set; `install.log` + `install.prev.log`, `install-logs/`, `layout.txt`, and its data: `saves/`, `saves-backup/`, `pipelines.bin`, `portal.txt`, `achievements.txt`, `playtime.txt`, `figures/`, `portraits/`, `launcher-cache/`, `textures/`, `textures-dump/`, `SSARecomp.log` (+ `.prev.log`). Giants has its own folder, `Giants/`, with the same layout (`Skylanders Giants.app` / `Skylanders Giants.exe`). |
 
 ### Games folder
 
 Settings > Launcher > **Games folder** (`[launcher] games=`, hidden in portable mode) puts the big rebuildable files of every
 game on another drive: `<games folder>/<Game>` holds the built game (what `--out` builds: the runtime or its `.app`, the
-icons, `THIRD_PARTY_NOTICES.md`, `fonts/`, `files.sha256`, the build's work folder), `textures-hd/` and `gamedata/`.
+icons, `THIRD_PARTY_NOTICES.md`, `fonts/`, `files.sha256`, the build's work folder), `textures-hd/`, `languages/` and `gamedata/`.
 Everything else stays in `<data>/<Game>` (table above): saves, settings, figures, portraits, logs, `install.log`,
 `install-logs/`, `layout.txt`, `textures/`, `textures-dump/`; the kits and `launcher.ini` stay in the data folder. Empty is
 today's layout. The launcher sets `ARKEYAN_GAMES_DIR` for itself, Arkeyan-Builder and the games it starts
@@ -314,7 +421,7 @@ Restore uses) and **disabled while the game installs**. The sizes shown next to 
 | --- | --- | --- |
 | **Clear caches** (plain button) | `pipelines.bin` (shader cache), `launcher-cache/` (the disc's art), `portraits/`, the game's `*.log` | everything else: the saves too |
 | **Delete saves and data** (held a second) | the saves (`saves/`, or `ARKEYAN_SAVE_DIR`), `saves-backup/`, `portal.txt` (the seats of the next session), `achievements.txt` and `playtime.txt` (the unlocked achievements and the play time: they go with the saves), and the caches above | the built game, the disc image, the settings in `launcher.ini`, `textures/`, `figures/`, the shared figure collection |
-| **Remove game** (held a second) | the built game (the game’s `.app` or `.exe`, its libraries and shaders), `install.log` and `install-logs/`, `pipelines.bin`, the game's logs, `textures-hd/`, in the data folder and in the Games folder (whose `<Game>` folder goes once empty); and `[install.<sha256>]` in `launcher.ini`, so the Play page offers INSTALL again | the saves and their backups, `portal.txt`, `achievements.txt`, `playtime.txt`, `textures/`, `figures/`, `launcher-cache/`, `portraits/`, the disc image (any `.iso`, `.xiso` or `.rvz`, or the file the settings name, and a folder holding one), the settings |
+| **Remove game** (held a second) | the built game (the game’s `.app` or `.exe`, its libraries and shaders), `install.log` and `install-logs/`, `pipelines.bin`, the game's logs, `textures-hd/`, `languages/`, in the data folder and in the Games folder (whose `<Game>` folder goes once empty); and `[install.<sha256>]` in `launcher.ini`, so the Play page offers INSTALL again | the saves and their backups, `portal.txt`, `achievements.txt`, `playtime.txt`, `textures/`, `figures/`, `launcher-cache/`, `portraits/`, the disc image (any `.iso`, `.xiso` or `.rvz`, or the file the settings name, and a folder holding one), the settings |
 | **Reinstall** (held a second) | nothing is deleted: Arkeyan-Builder builds again (incremental) | all of it |
 
 After an uninstall the disc is still known, so INSTALL builds the game again and the saves are where they were. To remove
@@ -333,16 +440,16 @@ a **plan** that only measures, then the run), the window is `ui/uninstall_page.c
 
 | Goes | What it is |
 | --- | --- |
-| Games | each game's folder (`SSA/`, `Giants/`, `SwapForce/`) but the player's data below: the built game, its install logs, `layout.txt`, the shortcut icon; and each game's folder in the Games folder (the built game, `textures-hd/`) |
+| Games | each game's folder (`SSA/`, `Giants/`, `SwapForce/`) but the player's data below: the built game, its install logs, `layout.txt`, the shortcut icon; and each game's folder in the Games folder (the built game, `textures-hd/`, `languages/`) |
 | Game data copies | `<Game>/gamedata/`, in the data folder or the Games folder |
 | Game tools | `kit/` and `toolchains/` |
 | Caches and logs | `pipelines.bin`, `launcher-cache/`, `portraits/`, the games' `*.log`, `logs/` |
 | Settings | `launcher.ini` (the remembered discs go with it) |
 | Desktop shortcuts | the `<Game>.app`, `.lnk` or `.desktop` the launcher made, only if it holds `--game` |
 | Arkeyan Launcher | the `.app` (macOS), the `.exe` (Windows), the AppImage (Linux), and the `.old` an update left beside it |
-| **Only with the box "Also delete my saves and my figures"** | the saves (`saves/`, `saves-backup/`, `portal.txt`), the games' `figures/` and `textures/`, and the collection: the figures (`.sky`, `.bin`, `.dmp`), `.lock`, `collection.json`, `backups/` and `trash/` |
+| **Only with the box "Also delete my saves and my figures"** | the saves (`saves/`, `saves-backup/`, `portal.txt`), the games' `figures/` and `textures/`, and the collection: the figures (`.sky`, `.bin`, `.dmp`), `.lock`, `collection.json`, `last_edit`, `backups/` and `trash/` |
 
-**What is never removed**: the disc images (a path `[<game>] iso=` remembers, and any `.iso` / `.xiso` / `.rvz` file, wherever it is, even in a game's folder:
+**What is never removed**: the disc images (a path `[<game>] iso=` remembers, and any `.iso` / `.xiso` / `.rvz` / `.wua` / `.xapk` file, wherever it is, even in a game's folder:
 the folder stays around it and the result says so); a game the player moved out of its folder (the settings' `[install.*] runtime=` is outside the games'
 folders: said, not touched); other files in the data folder or in the figure folder (said as "Other files in the figures folder stay"); the
 older-layout folders of before 0.3.1, which the first start moved (`datadir::MigrateOnce`); the data folder itself unless it is empty at the end;
@@ -418,6 +525,14 @@ extracted, and the next build then failed in an unclear way. Since 0.8.1 the lau
   notification says so).
 - **Before an install** the kit is checked again (quick, with the record): a damaged kit blocks INSTALL and shows the same
   dialog instead of a build that fails.
+- **Before an install: the graphics card** (Windows; `gpu_check.{h,cpp}`, `ui/gpu_warning.cpp`). The console games need Direct3D 12
+  (a hardware adapter, feature level 11_0, `ID3D12Device8`, shader model 6.0) or a Vulkan device. When the device has neither,
+  INSTALL first shows "The game can't run on this device" with the card's name, **Install anyway** and **Cancel**: a warning, never
+  a block, since a game installed here can be exported to another device. **Install anyway** holds until the launcher closes; an
+  update is never held; the phone games (OpenGL) are not concerned. The launcher asks from a second copy of itself
+  (`--gpu-check`, 10 seconds at most, in the background once a game's page shows INSTALL): a driver that crashes or hangs there, or a check that can't start, means no warning.
+  `--prepare` does not check. Tests: `ARKEYAN_LAUNCHER_TEST_GPU=<card>` shows the warning on any system,
+  `ARKEYAN_LAUNCHER_NO_GPU_CHECK=1` skips the check.
 - **The builder itself taken**: a folder with a `files.sha256` is a kit even without `Arkeyan-Builder` (`KitIn`), and a
   downloaded zip with one is unpacked even if the antivirus removed the builder as it was extracted (`HoldsBuilder`): the
   check then names `Arkeyan-Builder.exe` instead of "no kit" or "The download isn't a game kit". When a Repair's new copy is
@@ -453,6 +568,7 @@ installed.
   hash tree, up to its title metadata (`disc::WiiDisc::Verify`, `src/shared/disc/wii_disc.h`), so a good copy matches
   ("Good copy", its edition its disc ID) and a changed byte anywhere differs. Its kept fingerprint is its title
   metadata's SHA-256; a mismatch is kept as `differs <where>`.
+- **A phone game's file** has its data file's SHA-256 as its fingerprint, compared with `AndroidRelease::dataSha256`.
 - **When it runs**: by itself once the disc is verified (its image, or its copy when the game plays from it), one game at a
   time (an install waiting for it first, then the game shown), never while a game runs (a running check stops when a game
   starts and runs again after). The fingerprint is kept in the game's section of the settings (`disc_check`, with

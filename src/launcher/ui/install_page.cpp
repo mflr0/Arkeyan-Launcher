@@ -70,6 +70,7 @@ namespace launcher_ui
         m_s->kit = FindInstallKit(m_config, m_s->game.id, WantedKitTag(*m_s));
         m_s->installed = FindInstalledGame(m_config, m_s->check.xexSha256);
         m_s->ownRuntime = FindRuntime(m_s->game, m_config);
+        CleanLanguages(); // of an earlier session, closed in the middle
 
         // An install of an earlier session that never finished (the launcher was closed, or it failed): shown again, with
         // its steps read back from its log, so the player can resume it. It shows on its own game's page; the page shown
@@ -127,7 +128,8 @@ namespace launcher_ui
 
     bool App::UpdateAvailable(const GameSlot& slot) const
     {
-        if (slot.disc != DiscState::Ready || slot.installed.runtime.empty() || slot.skipUpdate)
+        if (slot.disc != DiscState::Ready || slot.installed.runtime.empty() || slot.skipUpdate ||
+            FindEnabledGame(slot.game.id, m_config) == nullptr) // hidden: not in Update all
             return false;
         const GameUpdate* pending = PendingUpdate(slot);
         return pending != nullptr && GameNeedsRebuild(pending->version, slot.installed.gameVersion);
@@ -220,6 +222,11 @@ namespace launcher_ui
             Toast(Tr("Wait for the HD textures to finish"), ui::ToastKind::Error);
             return;
         }
+        if (m_s->languagesJob.Running())
+        {
+            Toast(Tr("Wait for the languages to finish"), ui::ToastKind::Error);
+            return;
+        }
         if (KitChangingFirst())
             return;
         if (KitDownloadBusy(*m_s))
@@ -246,6 +253,8 @@ namespace launcher_ui
             return;
         }
         if (NeedsInstall(*m_s) && DiscDamaged(*m_s)) // the button is greyed: a damaged image is never installed
+            return;
+        if (NeedsInstall(*m_s) && GpuWarningFirst([this] { StartInstall(); }))
             return;
         m_s->installSha = m_s->check.xexSha256;
         m_s->installKitVersion = m_s->kit ? m_s->kit->version : std::string();
@@ -339,19 +348,6 @@ namespace launcher_ui
         PollUpdateAll();
     }
 
-    void App::QueueInstall(const std::string& id)
-    {
-        if (!UpdatingAll())
-            m_updateAll = { .install = true };
-        if (!m_updateAll.install || // an Update all runs: this one stays on INSTALL
-            std::find(m_updateAll.queue.begin(), m_updateAll.queue.end(), id) != m_updateAll.queue.end() ||
-            std::find(m_updateAll.current.begin(), m_updateAll.current.end(), id) != m_updateAll.current.end())
-            return;
-        m_updateAll.queue.push_back(id);
-        m_updateAll.total++;
-        PollUpdateAll();
-    }
-
     void App::CancelUpdateAll()
     {
         m_updateAll.queue.clear();
@@ -371,8 +367,29 @@ namespace launcher_ui
     {
         int count = 0;
         for (const auto& slot : m_slots)
-            count += (slot->installer.Running() ? 1 : 0) + (slot->hdJob.Running() ? 1 : 0);
+            count += (slot->installer.Running() ? 1 : 0) + (slot->hdJob.Running() ? 1 : 0) +
+                     (slot->languagesJob.Running() ? 1 : 0);
         return count;
+    }
+
+    const char* App::PlayBlocked() const
+    {
+        const char* reason = nullptr;
+        for (const auto& slot : m_slots)
+        {
+            if (slot->installer.Running())
+                return Tr("Wait for the installation to finish");
+            if (slot->hdJob.Running())
+                reason = Tr("Wait for the HD textures to finish");
+            else if (slot->languagesJob.Running())
+                reason = Tr("Wait for the languages to finish");
+        }
+        return reason;
+    }
+
+    bool App::BuildMayStartNow() const
+    {
+        return m_session.Running().empty() && !RoomOpen() && BuildMayStart(BuildsRunning(), BuildsAllAtOnce());
     }
 
     bool App::BuildsAllAtOnce() const { return SettingGet(m_config, "update", "all_at_once", "0") == "1"; }
@@ -381,30 +398,11 @@ namespace launcher_ui
     {
         if (!UpdatingAll())
             return;
-        // What the run does to a game: install it, or update it.
-        auto wanted = [this](const GameSlot& slot) {
-            return m_updateAll.install ? NeedsInstall(slot) : UpdateAvailable(slot);
-        };
-        // Started and not ended: a first install may wait for its image check, or for the tools another one downloads.
+        // Started and not ended: a build may wait for its image check, or for the tools another one downloads.
         auto busy = [](const GameSlot& slot) {
             return slot.installer.Running() || slot.kitDownload.Running() || slot.buildWaiting ||
                    slot.installAfterCheck || slot.kitWaiting;
         };
-        if (m_updateAll.held)
-        {
-            if (!m_defenderNoticeOpen) // "Not now": nothing is installed
-            {
-                m_updateAll.queue.clear();
-                m_updateAll.held = false;
-            }
-            return;
-        }
-        if (m_updateAll.install && !m_updateAll.queue.empty() &&
-            DefenderNoticeFirst([this] { m_updateAll.held = false; }))
-        {
-            m_updateAll.held = true;
-            return;
-        }
         for (auto it = m_updateAll.current.begin(); it != m_updateAll.current.end();)
         {
             GameSlot* slot = nullptr;
@@ -416,7 +414,7 @@ namespace launcher_ui
                 ++it;
                 continue;
             }
-            if (slot != nullptr && (wanted(*slot) || !slot->kitError.empty()))
+            if (slot != nullptr && (UpdateAvailable(*slot) || !slot->kitError.empty()))
                 m_updateAll.failed++; // stopped before it was built (failed or cancelled)
             it = m_updateAll.current.erase(it);
         }
@@ -433,7 +431,8 @@ namespace launcher_ui
             for (const auto& opened : m_slots)
                 if (std::string_view(opened->game.id) == id)
                     slot = opened.get();
-            if (slot == nullptr || !wanted(*slot) || m_session.Running() == id) // a running game keeps its build
+            if (slot == nullptr || !UpdateAvailable(*slot) ||
+                m_session.Running() == id) // a running game keeps its build
                 continue;
             GameSlot* shown = m_s;
             const Page page = m_page;
@@ -454,12 +453,7 @@ namespace launcher_ui
         }
         if (!m_updateAll.current.empty())
             return;
-        if (m_updateAll.total > 1 && m_updateAll.install)
-            Toast(m_updateAll.failed == 0
-                      ? Tr("All games are installed")
-                      : Tf("Games installed: {} of {}", m_updateAll.total - m_updateAll.failed, m_updateAll.total),
-                m_updateAll.failed != 0 ? ui::ToastKind::Error : ui::ToastKind::Success);
-        else if (m_updateAll.total > 1)
+        if (m_updateAll.total > 1)
             Toast(m_updateAll.failed == 0
                       ? Tr("All games are updated")
                       : Tf("Games updated: {} of {}", m_updateAll.total - m_updateAll.failed, m_updateAll.total),
@@ -477,67 +471,9 @@ namespace launcher_ui
             SettingGet(m_config, "update", "kit_repo", "mflr0/Arkeyan-Launcher"), m_s->kitTag, DownloadedKitsFolder());
     }
 
-    void App::FindEdition()
-    {
-        if (m_s->editionJob.Running() || m_s->kitDownload.Running() || m_s->installer.Running())
-            return;
-        m_s->kit = FindInstallKit(m_config, m_s->game.id, WantedKitTag(*m_s));
-        if (m_s->kit && m_s->kit->editionReport)
-        {
-            m_s->editionJob.Start(m_s->kit->builder, m_s->discPath);
-            return;
-        }
-        if (m_s->kit && m_s->kit->chosen) // the player's own kit: not ours to replace
-        {
-            Toast(Tr("These game tools can't find editions: update them"), ui::ToastKind::Error);
-            return;
-        }
-        if (KitDownloadBusy(*m_s))
-        {
-            Toast(Tr("Wait for the game tools to finish downloading"), ui::ToastKind::Error);
-            return;
-        }
-        m_s->editionAfterKit = true;
-        m_s->kitTag = WantedKitTag(*m_s);
-        m_s->kitDownload.Start(
-            SettingGet(m_config, "update", "kit_repo", "mflr0/Arkeyan-Launcher"), m_s->kitTag, DownloadedKitsFolder());
-    }
-
-    void App::PollEditionReport()
-    {
-        if (m_s->editionAfterKit && !m_s->kitDownload.Running())
-        {
-            m_s->editionAfterKit = false;
-            KitDownloader::Snapshot_ kit = m_s->kitDownload.Snapshot();
-            if (kit.state == KitDownloader::State::Done)
-            {
-                Set("update", "kit_tag", kit.tag);
-                Set("update", "kit_fetched", m_s->kitTag);
-                m_s->kit = FindInstallKit(m_config, m_s->game.id, WantedKitTag(*m_s));
-                if (m_s->kit && m_s->kit->editionReport)
-                    m_s->editionJob.Start(m_s->kit->builder, m_s->discPath);
-                else
-                    Toast(Tr("These game tools can't find editions: update them"), ui::ToastKind::Error);
-            }
-            else if (kit.state == KitDownloader::State::Failed)
-                Toast(kit.error.empty() ? Tr("Couldn't download the game tools") : kit.error, ui::ToastKind::Error);
-        }
-        if (std::optional<EditionReport> report = m_s->editionJob.Take())
-        {
-            if (report->ok)
-            {
-                m_s->editionText = report->text;
-                SDL_SetClipboardText(report->text.c_str());
-                Toast(Tr("Edition report copied"), ui::ToastKind::Success);
-            }
-            else
-                Toast(Tf("Couldn't find the edition: {}", report->text), ui::ToastKind::Error);
-        }
-    }
-
     void App::StartInstaller()
     {
-        if (!BuildMayStart(BuildsRunning(), BuildsAllAtOnce()))
+        if (!BuildMayStartNow())
         {
             m_s->buildWaiting = true; // PollInstall starts it when a place frees
             m_s->waitStep = { "wait", "Waiting for another game to finish", SDL_GetTicks(), 0 };
@@ -550,9 +486,11 @@ namespace launcher_ui
             m_s->installView = m_s->kitUsed = false;
             return;
         }
+        const std::string languages = LanguagesToInstall();
+        m_s->languagesAsked = !languages.empty();
         if (m_s->installer.Start(m_s->kit, m_s->discPath, GameInstallFolder(m_s->installSha),
                 HdTexturesOffered() && HdTexturesWanted(*m_s) && m_s->kit && m_s->kit->hdTextures,
-                GameDataFolder(m_s->game.id), !BuildsAllAtOnce() && BuildsRunning() > 0))
+                GameDataFolder(m_s->game.id), !BuildsAllAtOnce() && BuildsRunning() > 0, UpdateFolder(), languages))
         {
             auto& section = m_config["install." + m_s->installSha];
             section["pid"] = std::to_string(m_s->installer.ProcessId());
@@ -689,8 +627,7 @@ namespace launcher_ui
         }
         if (m_s->buildWaiting)
         {
-            // A game started while it waited keeps its build until it is closed.
-            if (BuildMayStart(BuildsRunning(), BuildsAllAtOnce()) && m_session.Running() != m_s->game.id)
+            if (BuildMayStartNow())
                 StartInstaller();
             return;
         }
@@ -751,8 +688,11 @@ namespace launcher_ui
             // A build that reads the games folder: a later move takes its HD textures and game data along.
             if (m_s->kit && m_s->kit->gamesFolder)
                 m_config["install." + m_s->installSha]["games_folder"] = "1";
+            if (m_s->kit && m_s->kit->languages)
+                m_config["install." + m_s->installSha]["languages"] = "1";
             SetInstallState(m_s->installSha, nullptr);
-            if (!AnyInstalling() && !AnyHdTextures()) // else the older kits go after a later install
+            if (!AnyInstalling() && !AnyHdTextures() &&
+                !AnyLanguagesJob()) // else the older kits go after a later install
                 RemoveOlderKits(m_s->installer.KitFolder());
             // What the install wrote, for the file check at the next starts.
             m_integrity.WriteGameList(GameInstallFolder(m_s->installSha), datadir::FromText(progress.runtime));
@@ -764,6 +704,16 @@ namespace launcher_ui
                     ui::ToastKind::Warning);
             else
                 Toast(Tr("Game installed: press PLAY"), ui::ToastKind::Success);
+            if (JapaneseOnly(m_s->game))
+            {
+                RefreshAddedLanguages();
+                if (m_s->languagesAsked && !LanguagesAdded())
+                {
+                    Set(m_s->game.id, "languages_disc", "");
+                    Toast(Tr("The game is installed, but the languages weren't added. Try again in its settings."),
+                        ui::ToastKind::Error);
+                }
+            }
             m_s->installView = false;
             RefreshInstall();
         }
@@ -772,10 +722,14 @@ namespace launcher_ui
             SetInstallState(m_s->installSha, nullptr);
             m_s->installView = false;
             Toast(Tr("Installation canceled"), ui::ToastKind::Info);
+            CleanLanguages();
         }
         else if (progress.state == InstallProgress::State::Failed &&
                  SettingGet(m_config, "install." + m_s->installSha, "state") != "failed")
+        {
             SetInstallState(m_s->installSha, "failed");
+            CleanLanguages();
+        }
     }
 
     // The progress card: a checklist of Arkeyan-Builder's steps (waiting, running with a spinner, done with a tick and its time,
@@ -976,7 +930,7 @@ namespace launcher_ui
         }
         else if (failed)
         {
-            const std::string headline = InstallFailureHeadline(list, progress);
+            const std::string headline = InstallFailureHeadline(list, progress, m_s->game.id);
             ui::Text(ui::TextStyle::Label, headline.c_str(), ui::color::Ink, 0, true);
             if (MissingMetalToolchain(progress))
             {
@@ -999,7 +953,10 @@ namespace launcher_ui
                 if (!progress.error.empty() && progress.error != headline)
                     ui::Text(ui::TextStyle::Caption, progress.error.c_str(), ui::color::InkSoft);
                 ui::Text(ui::TextStyle::Caption,
-                    list.current < 0 ? Tr("Retry to start the installation.") : Tr("Retry to continue from this step."),
+                    UnsupportedVersion(progress)
+                        ? Tr("You can ask for it on GitHub, with a file the launcher makes from your disc.")
+                    : list.current < 0 ? Tr("Retry to start the installation.")
+                                       : Tr("Retry to continue from this step."),
                     ui::color::InkSoft);
             }
         }
@@ -1019,8 +976,12 @@ namespace launcher_ui
         const bool interrupted = progress.state == State::Interrupted;
         if (failed || interrupted)
         {
-            actions.push_back({ failed ? Tr("Retry") : Tr("Resume"),
-                { .kind = ui::ButtonKind::Primary, .disabled = m_s->installPastPid != 0 }, {} });
+            if (UnsupportedVersion(progress))
+                actions.push_back({ AskEditionLabel(),
+                    { .kind = ui::ButtonKind::Primary, .loading = m_s->editionJob.Running() }, {} });
+            else
+                actions.push_back({ failed ? Tr("Retry") : Tr("Resume"),
+                    { .kind = ui::ButtonKind::Primary, .disabled = m_s->installPastPid != 0 }, {} });
             actions.push_back({ Tr("Copy log"), {}, {} });
             actions.push_back({ Tr("Logs"), { .icon = ui::Icon::Folder, .tooltip = Tr("Open logs folder") }, {} });
         }
@@ -1032,11 +993,11 @@ namespace launcher_ui
         for (size_t i = 0; i < actions.size(); i++)
         {
             InstallAction& action = actions[i];
-            const float w = ui::ButtonWidth(action.label, action.options);
+            const float w = ui::ButtonWidth(action.label.c_str(), action.options);
             // A ghost label keeps a neighbouring button on its row, so its inset never reads as a new left edge.
             const float together =
                 i + 2 == actions.size() && actions.back().options.kind == ui::ButtonKind::Ghost
-                    ? w + ui::space::S + ui::ButtonWidth(actions.back().label, actions.back().options)
+                    ? w + ui::space::S + ui::ButtonWidth(actions.back().label.c_str(), actions.back().options)
                     : w;
             if (actionX > 0 && actionX + together > width)
             {
@@ -1128,7 +1089,7 @@ namespace launcher_ui
         {
             const InstallAction& action = actions[i];
             ImGui::SetCursorScreenPos(ImVec2(left + action.offset.x, buttonsAt.y + action.offset.y));
-            const bool hit = ui::Button(action.label, action.options);
+            const bool hit = ui::Button(action.label.c_str(), action.options);
             if (!action.options.disabled)
                 TakeFocus(FocusTo::Page);
             const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
@@ -1138,7 +1099,7 @@ namespace launcher_ui
             if (!hit)
                 continue;
             if ((failed || interrupted) && i == 0)
-                StartInstall();
+                UnsupportedVersion(progress) ? AskEdition() : StartInstall();
             else if ((failed || interrupted) && i == 1)
             {
                 std::string text;
@@ -1152,7 +1113,10 @@ namespace launcher_ui
                 Toast(Tr("Log copied"), ui::ToastKind::Success);
             }
             else if ((failed || interrupted) && i == 2)
-                OpenFolder(GameDataFolder(m_s->game.id)); // the install's logs
+            {
+                if (!OpenFolder(GameDataFolder(m_s->game.id))) // the install's logs
+                    Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
+            }
             else if (running && i == actions.size() - 1)
                 CancelInstall();
             else
@@ -1318,7 +1282,8 @@ namespace launcher_ui
                     StartVerify(m_testDrop);
                 if (m_s->disc == DiscState::Ready)
                     StartInstall();
-                if (m_s->installView || m_defenderNoticeOpen) // ARKEYAN_LAUNCHER_TEST_DEFENDER: the notice's shot
+                // ARKEYAN_LAUNCHER_TEST_DEFENDER, ARKEYAN_LAUNCHER_TEST_GPU: the dialog's shot
+                if (m_s->installView || m_defenderNoticeOpen || m_gpuWarningOpen)
                     m_testAt = now + 3000;
             }
             else if (m_s->installer.Running() || m_s->installView)

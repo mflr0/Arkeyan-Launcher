@@ -294,7 +294,8 @@ namespace launcher_ui
         {
             SDL_CreateDirectory(collection::Folder().c_str());
             {
-                OpenFolder(datadir::FromText(collection::Folder()));
+                if (!OpenFolder(datadir::FromText(collection::Folder())))
+                    Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
         }
     }
@@ -416,7 +417,7 @@ namespace launcher_ui
             "63-trap-edit", "collection-bottom", "64-trapteam-greyed", "65-unknown-type", "66-unknown-named",
             "67-missing-figure", "68-seat-restored", "69-picture-menu", "70-add-for-trap-seat", "71-select-mode",
             "72-select-delete", "73-trophy-sheet", "74-trophy-edit", "75-sheet-upgrades", "76-edit-upgrades",
-            "77-swapper-edit-bottom", "78-legendary-sheet", "79-item-sheet", "80-kaos-sheet" };
+            "77-swapper-edit-bottom", "78-legendary-sheet", "79-item-sheet", "80-kaos-sheet", "81-trap-empty" };
     }
 
     const char* CollectionPage::TestShotName(int step) { return Shots[std::clamp(step, 0, int(std::size(Shots)) - 1)]; }
@@ -506,9 +507,12 @@ namespace launcher_ui
                     collection::CreateSwapper(top, bottom);
             }
         }
-        // A Water Trap holding an evolved villain (shots 62 and 63).
+        // A Water Trap holding an evolved villain and, not shown, another one (shots 62, 63 and 81).
         if (std::string trap = collection::Create(211, 0x3002); !trap.empty())
+        {
+            collection::SetTrapVillain(trap, 19, false);
             collection::SetTrapVillain(trap, 9, true);
+        }
         // A Sky Trophy that captured Chef Pepper Jack and Cap'n Cluck (shots 73 and 74).
         if (std::string trophy = collection::Create(3500); !trophy.empty())
             collection::SetTrophyVillains(trophy, 0x05);
@@ -860,6 +864,21 @@ namespace launcher_ui
                     OpenFigure(figure.path);
             if (const Figure* figure = step == 43 ? m_model.Find(m_figure) : nullptr)
                 OpenEdit(*figure);
+            break;
+        }
+        case 62: // the same trap's Edit, None chosen: the question asked before Save empties it
+        {
+            SelectPortalGame("trapteam");
+            for (const Figure& figure : m_model.figures)
+                if (figure.type == 211 && figure.stats.villain != 0)
+                    OpenFigure(figure.path);
+            if (const Figure* figure = m_model.Find(m_figure))
+            {
+                OpenEdit(*figure);
+                m_edit.villain = 0;
+                m_edit.villainEvolved = false;
+                m_askEmptyTrap = true;
+            }
             break;
         }
         case 54: // SuperChargers: a Sky Trophy's sheet with the villains it captured, then its Edit (one switch each)

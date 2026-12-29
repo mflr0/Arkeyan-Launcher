@@ -1,5 +1,6 @@
 #include "launcher/install_checklist.h"
 #include "launcher/i18n.h"
+#include "launcher/launcher.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -50,6 +51,8 @@ namespace
         { "hdtextures", N_("Making the HD textures"), Scale::Threads,
             { 120, 120, 120, 120, 120, 120,
                 120 } }, // only when asked for (Game settings > Video > Use HD textures): about 2 to 3 minutes
+        { "languages", N_("Adding the languages"), Scale::None,
+            { 45, 45, 45, 45, 45, 45, 45 } }, // only with another disc's languages
     };
     constexpr float UnknownSeconds = 4;
 
@@ -62,15 +65,19 @@ namespace
 
 InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t now, std::string_view game)
 {
-    const size_t column = game == "ssa"             ? 0
-                          : game == "giants"        ? 1
-                          : game == "swapforce"     ? 2
-                          : game == "trapteam"      ? 3
-                          : game == "superchargers" ? 4
-                          : game == "imaginators"   ? 5
-                                                    : 6;
+    const std::string_view first = game == "ssa_wiiu" ? "giants" : FirstEdition(game); // one engine
+    const size_t column = first == "ssa"             ? 0
+                          : first == "giants"        ? 1
+                          : first == "swapforce"     ? 2
+                          : first == "trapteam"      ? 3
+                          : first == "superchargers" ? 4
+                          : first == "imaginators"   ? 5
+                                                     : 6;
     const float threads = progress.threads > 0 ? float(progress.threads) : TableThreads,
                 jobs = progress.jobs > 0 ? float(progress.jobs) : TableJobs;
+    const GameInfo* info = FindGame(game);
+    const bool phone = info != nullptr && info->platform == GamePlatform::Android,
+               wiiu = info != nullptr && info->platform == GamePlatform::WiiU;
     InstallChecklist list;
     std::vector<float> weights;
     auto has = [&](std::string_view id) {
@@ -83,11 +90,22 @@ InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t 
         if ((!downloadedKit && std::string_view(step.id) == "kit") ||
             (!checkedDisc && std::string_view(step.id) == "check") || (!waited && std::string_view(step.id) == "wait"))
             continue;
+        // A phone game's shaders stay as they are, and it has no movie to convert.
+        if (phone && (std::string_view(step.id) == "shaders" || std::string_view(step.id) == "movies"))
+            continue;
+        if (wiiu && std::string_view(step.id) == "movies") // its movies' shaders are with the others
+            continue;
         if (!progress.hdTextures && std::string_view(step.id) == "hdtextures" &&
             std::none_of(progress.steps.begin(), progress.steps.end(),
                 [](const InstallProgress::Step& s) { return s.id == "hdtextures"; }))
             continue;
-        list.rows.push_back({ step.id, Tr(step.title) });
+        if (!progress.languages && std::string_view(step.id) == "languages" && !has("languages"))
+            continue;
+        const char* title = !phone && !wiiu                        ? step.title
+                            : std::string_view(step.id) == "check" ? N_("Checking the file")
+                            : std::string_view(step.id) == "disc"  ? N_("Reading the file")
+                                                                   : step.title;
+        list.rows.push_back({ step.id, Tr(title) });
         const float scale = step.scale == Scale::Jobs      ? TableJobs / jobs
                             : step.scale == Scale::Threads ? TableThreads / threads
                                                            : 1;
@@ -249,10 +267,19 @@ bool MissingMetalToolchain(const InstallProgress& progress)
            progress.error.find("MetalToolchain") != std::string::npos;
 }
 
-std::string InstallFailureHeadline(const InstallChecklist& list, const InstallProgress& progress)
+bool UnsupportedVersion(const InstallProgress& progress)
 {
+    return progress.error.find("this version of the game is not supported yet") != std::string::npos;
+}
+
+std::string InstallFailureHeadline(const InstallChecklist& list, const InstallProgress& progress, std::string_view game)
+{
+    const GameInfo* info = FindGame(game);
+    const bool phone = info != nullptr && info->platform == GamePlatform::Android;
     if (MissingMetalToolchain(progress))
         return Tr("Xcode's Metal shader compiler isn't installed yet.");
+    if (UnsupportedVersion(progress))
+        return Tr("This version isn't supported yet.");
     auto has = [&](const char* text) {
         std::string lower = progress.error;
         for (char& c : lower)
@@ -260,7 +287,7 @@ std::string InstallFailureHeadline(const InstallChecklist& list, const InstallPr
         return lower.find(text) != std::string::npos;
     };
     if (list.current >= 0 && list.rows[size_t(list.current)].id == "check")
-        return Tr("The disc image is damaged.");
+        return phone ? Tr("This file is damaged.") : Tr("The disc image is damaged.");
     if (progress.startFailed || has("kit wasn't found") || has("couldn't start"))
         return Tr("The installer couldn't start.");
     if (has("space") || has("no room") || has("disk full"))
@@ -275,7 +302,8 @@ std::string InstallFailureHeadline(const InstallChecklist& list, const InstallPr
         (step == "toolchain" && (has("download") || has("curl") || has("http") || has("sha-256") || has("checksum"))))
         return Tr("Couldn't download the compiler. Check your connection.");
     if (step == "disc")
-        return Tr("Couldn't read the disc image. Check that it's complete.");
+        return phone ? Tr("This file is incomplete. Copy or download it again.")
+                     : Tr("Couldn't read the disc image. Check that it's complete.");
     if (list.current >= 0)
     {
         std::string title = list.rows[size_t(list.current)].title;

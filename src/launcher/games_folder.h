@@ -43,7 +43,7 @@ namespace gamesfolder
         uint64_t bytes = 0;
     };
     // What moves from the games folder `from` to `to` (either empty: the data folder): out of the data folder, the built
-    // game (its runtime, icons, notices, fonts and file list) and its textures-hd/ and gamedata/, but those two stay for a
+    // game (its runtime, icons, notices, fonts and file list) and its textures-hd/, gamedata/ and languages/, but those stay for a
     // game built before the games folder (BuildKnowsGamesFolder); out of a games folder, everything in each game's folder.
     Plan MakePlan(const LauncherConfig& config, const std::filesystem::path& from, const std::filesystem::path& to);
 

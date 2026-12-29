@@ -141,10 +141,12 @@ public class StartActivity extends Activity {
 
     private void launch() {
         Intent next = new Intent(this, LauncherActivity.class);
-        // RecompLauncher's Play: its extra goes on to the launcher (LauncherActivity sets RECOMPLAUNCHER from it).
-        String managed = getIntent().getStringExtra("RECOMPLAUNCHER");
-        if (managed != null)
-            next.putExtra("RECOMPLAUNCHER", managed);
+        // RecompLauncher's Play: its extras go on to the launcher (LauncherActivity sets the variables from them).
+        for (String name : LauncherActivity.RECOMPLAUNCHER_EXTRAS) {
+            String value = getIntent().getStringExtra(name);
+            if (value != null)
+                next.putExtra(name, value);
+        }
         startActivity(next);
         finish();
     }

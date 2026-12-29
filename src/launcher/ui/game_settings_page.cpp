@@ -22,6 +22,27 @@ namespace launcher_ui
 {
     namespace
     {
+        // "HUD position"'s picture: a 16:9 frame and the four players' panels, from their own place (0) to the corners
+        // (100). The panels' sizes and margins are the game's, as shares of its 16:9 frame.
+        void DrawHudEdgePreview(int edge)
+        {
+            constexpr float Width = 112, Height = 63, PanelW = 0.23f, PanelH = 0.21f, MarginX = 0.11f, MarginY = 0.09f;
+            ui::SettingControl(Width);
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            ImGui::Dummy(ImVec2(Width, Height));
+            ImDrawList* draw = ImGui::GetWindowDrawList();
+            draw->AddRect(
+                at, ImVec2(at.x + Width, at.y + Height), ui::Col(ui::color::InkSoft), 2.0f, ImDrawFlags_None, 1.0f);
+            const float keep = 1 - float(edge) / 100, mx = MarginX * Width * keep, my = MarginY * Height * keep;
+            const float pw = PanelW * Width, ph = PanelH * Height;
+            for (int panel = 0; panel < 4; panel++)
+            {
+                const float x = panel % 2 == 0 ? at.x + mx : at.x + Width - mx - pw;
+                const float y = panel < 2 ? at.y + Height - my - ph : at.y + my;
+                draw->AddRectFilled(ImVec2(x, y), ImVec2(x + pw, y + ph), ui::Col(ui::color::AccentFill), 1.5f);
+            }
+        }
+
         namespace strings
         {
             constexpr const char* GameText = N_("Game text");
@@ -81,17 +102,20 @@ namespace launcher_ui
     void App::DrawGameSettings()
     {
         // A centred column, like the launcher's settings.
-        BeginSettingsPage("##gamesettingscolumn", Tr("Game settings"), ShortGameName(m_s->game.id).c_str(), true);
+        BeginSettingsPage("##gamesettingscolumn", Tr("Game settings"), GameTitle(m_s->game).c_str(), true);
 
         static const char* const Tabs[] = { N_("Picture"), N_("Controls"), N_("Sound and language"), N_("Manage"),
             N_("Extras"), N_("Online") };
-        const bool wii = m_s->game.platform == GamePlatform::Wii;
-        if (wii)
-            m_gameTab = GameTab::Manage; // a Wii game has no picture, controls or online settings yet: no tabs
+        // A Wii or phone game has few settings: one page, no tabs.
+        const bool wiiu = m_s->game.platform == GamePlatform::WiiU;
+        const bool single = m_s->game.platform != GamePlatform::Xbox360 && !wiiu;
+        if (single)
+            m_gameTab = GameTab::Manage;
         else
         {
-            int tab = int(m_gameTab);
-            DrawTabBar(Tabs, int(std::size(Tabs)), &tab);
+            const int tabs = wiiu ? int(GameTab::Extras) + 1 : int(std::size(Tabs)); // no online play yet
+            int tab = std::min(int(m_gameTab), tabs - 1);
+            DrawTabBar(Tabs, tabs, &tab);
             m_gameTab = GameTab(tab);
         }
         BeginCard("##gamesettings", ImVec2(0, 0), ImGuiChildFlags_AutoResizeY);
@@ -104,11 +128,28 @@ namespace launcher_ui
             DrawGameSound();
             ui::SectionHeader(Tr("Language"));
             DrawGameLanguage();
+            DrawAddedLanguages();
             break;
         case GameTab::Manage:
-            if (wii) // its settings: the volume and the console's language
+            if (single)
             {
-                ui::SectionHeader(Tr("Sound"), nullptr, false);
+                const bool phone = m_s->game.platform == GamePlatform::Android;
+                if (phone)
+                {
+                    ui::SectionHeader(Tr("Display"), nullptr, false);
+                    if (ui::BeginSettings("##display"))
+                    {
+                        const std::string video = GameVideoSection(m_s->game.id);
+                        bool full = ParseBool(SettingGet(m_config, video.c_str(), "fullscreen", "0"));
+                        ui::SettingRow(Tr("Fullscreen"), Tr("F11 in the game too."));
+                        if (ui::Toggle("##fullscreen", &full))
+                            Set(video.c_str(), "fullscreen", full ? "1" : "0");
+                        if (FrameRateOffered(m_s->game.id))
+                            DrawFrameRate(video.c_str());
+                        ui::EndSettings();
+                    }
+                }
+                ui::SectionHeader(Tr("Sound"), nullptr, phone);
                 DrawGameSound();
                 ui::SectionHeader(Tr("Language"));
                 DrawGameLanguage();
@@ -255,6 +296,29 @@ namespace launcher_ui
                 setSize(width, typed);
     }
 
+    bool App::DrawFrameRate(const char* video)
+    {
+        ui::SettingRow(Tr("Frame rate limit"), MadeForSixty(m_s->game.id)
+                                                   ? Tr("Made for 60 FPS; 30 is for a slower device.")
+                                                   : Tr("Made for 30 FPS; 60 is experimental."));
+        const std::span<const Choice> fpsChoices = FrameRateChoices(m_s->game.id);
+        int fpsDefault = 0;
+        for (size_t i = 0; i < fpsChoices.size(); i++)
+            if (std::string_view(fpsChoices[i].value) == DefaultFrameRate(m_s->game.id))
+                fpsDefault = int(i);
+        // The rates side by side ("30 FPS", "60 FPS"); a rate's aliases (older values) still show as it.
+        int fps = ChoiceIndex(fpsChoices, SettingGet(m_config, video, "fps_limit"), fpsDefault);
+        std::vector<std::string> rates;
+        std::vector<const char*> rateLabels;
+        for (const Choice& choice : fpsChoices)
+            rates.push_back(Tf("{} FPS", choice.value));
+        for (const std::string& rate : rates)
+            rateLabels.push_back(rate.c_str());
+        if (ui::Segmented("##fps", rateLabels, &fps))
+            Set(video, "fps_limit", fpsChoices[size_t(fps)].value);
+        return std::string_view(fpsChoices[size_t(fps)].value) == "60";
+    }
+
     void App::DrawGameVideo()
     {
         const std::string videoSection = GameVideoSection(m_s->game.id);
@@ -278,25 +342,7 @@ namespace launcher_ui
                 Tr("Widescreen"), Tr("Auto shows more when wide; Fill covers a taller screen; 16:9 adds bars."));
             SettingSelect("##aspect", video, "aspect", AspectChoices, 0);
 
-            ui::SettingRow(Tr("Frame rate limit"), Tr("Made for 30 FPS; 60 is experimental."));
-            const std::span<const Choice> fpsChoices = FrameRateChoices(m_s->game.id);
-            int fpsDefault = 0;
-            for (size_t i = 0; i < fpsChoices.size(); i++)
-                if (std::string_view(fpsChoices[i].value) == DefaultFrameRate(m_s->game.id))
-                    fpsDefault = int(i);
-            // The rates side by side ("30 FPS", "60 FPS"); a rate's aliases (older values) still show as it.
-            int fps = ChoiceIndex(fpsChoices, SettingGet(m_config, video, "fps_limit"), fpsDefault);
-            std::vector<std::string> rates;
-            std::vector<const char*> rateLabels;
-            for (const Choice& choice : fpsChoices)
-                rates.push_back(Tf("{} FPS", choice.value));
-            for (const std::string& rate : rates)
-                rateLabels.push_back(rate.c_str());
-            if (ui::Segmented("##fps", rateLabels, &fps))
-                Set(video, "fps_limit", fpsChoices[size_t(fps)].value);
-
-            const std::string fpsLimit = SettingGet(m_config, video, "fps_limit", DefaultFrameRate(m_s->game.id));
-            if (std::string_view(fpsChoices[size_t(ChoiceIndex(fpsChoices, fpsLimit, fpsDefault))].value) == "60")
+            if (DrawFrameRate(video) && m_s->game.platform != GamePlatform::WiiU)
             {
                 ui::SettingRow(
                     Tr("Drop to 30 FPS when needed"), Tr("Off: your rate stays, even if the picture stutters."));
@@ -378,21 +424,33 @@ namespace launcher_ui
         if (ui::BeginSettings("##imagequality"))
         {
             std::string scaleHint = Tr("Higher scales need a dedicated graphics card.");
-            if (int scale = ResolutionScaleOf(SettingGet(m_config, video, "resolution_scale")); scale >= 1)
+            if (int scale = ResolutionScaleOf(SettingGet(m_config, video, "resolution_scale"));
+                scale >= 1 && m_s->game.platform == GamePlatform::Xbox360)
                 scaleHint += "\n" + Tf("{} x {} for the 3D scene", 1120 * scale, 704 * scale);
             ui::SettingRow(Tr("Resolution scale"), scaleHint.c_str());
             SettingSelect("##scale", video, "resolution_scale", ScaleChoices, 0);
 
-            // FSR 3 (upscaler=fsr3, else off) and its preset, shown while it is on; the game's F3 menu changes both too.
-            ui::SettingRow(
-                Tr("FSR 3"), Tf("AMD upscaling: faster, nearly as sharp ({} in game).", ui::Ctx().gameMenu).c_str());
-            bool fsr = SettingGet(m_config, video, "upscaler", "off") == "fsr3";
-            if (ui::Toggle("##upscaler", &fsr))
-                Set(video, "upscaler", fsr ? "fsr3" : "off");
-            if (fsr)
+            // The upscaler (none, FSR 1, FSR 3) and its preset, shown while one is on; the game's F3 menu changes both too.
+            std::string upscaler = "off";
+            if (m_s->game.platform == GamePlatform::Xbox360) // the Wii U host has no upscaler
             {
-                ui::SettingRow(Tr("FSR 3 quality"), Tr("Native AA is the sharpest, Ultra Performance the fastest."));
-                SettingSelect("##fsrquality", video, "fsr_quality", FsrQualityChoices, 1); // Quality
+                ui::SettingRow(Tr("Upscaling"),
+                    Tf("AMD upscaling: faster, nearly as sharp ({} in game).", ui::Ctx().gameMenu).c_str());
+                SettingSelect("##upscaler", video, "upscaler", UpscalerChoices, 0);
+                upscaler =
+                    UpscalerChoices[size_t(ChoiceIndex(UpscalerChoices, SettingGet(m_config, video, "upscaler"), 0))]
+                        .value;
+            }
+            if (upscaler != "off")
+            {
+                ui::SettingRow(Tr("FSR quality"),
+                    upscaler == "fsr1" ? Tr("Quality is the sharpest, Ultra Performance the fastest.")
+                                       : Tr("Native AA is the sharpest, Ultra Performance the fastest."));
+                SettingSelect(
+                    "##fsrquality", video, "fsr_quality", FsrQualityChoicesOf(upscaler), FsrQualityDefault(upscaler));
+            }
+            if (upscaler == "fsr3")
+            {
                 // FSR 3 frame generation: needs the upscaler, so shown with it, where the game can run it. Greyed and off until
                 // it renders as it should (0.9.4): the game ignores fsr_frame_generation meanwhile, its F3 row says the same.
                 if (FrameGenerationOffered(m_s->game.id))
@@ -445,14 +503,14 @@ namespace launcher_ui
         if (!ui::BeginSettings("##sound"))
             return;
         const std::string audioSection = std::string(m_s->game.id) + ".audio";
-        const bool wii = m_s->game.platform == GamePlatform::Wii;
-        // The Wii host has no F3 menu.
+        const bool single = m_s->game.platform != GamePlatform::Xbox360 && m_s->game.platform != GamePlatform::WiiU;
+        // Their hosts have no F3 menu.
         const std::string volumeHint = Tf("The game's volume ({} in game).", ui::Ctx().gameMenu);
-        ui::SettingRow(Tr("Volume"), wii ? nullptr : volumeHint.c_str());
+        ui::SettingRow(Tr("Volume"), single ? nullptr : volumeHint.c_str());
         int volume = std::clamp(int(SettingInt(m_config, audioSection.c_str(), "volume", 100)), 0, 100);
         if (ui::Slider("##volume", &volume, 0, 100, { .step = 10 }))
             Set(audioSection.c_str(), "volume", std::to_string(volume));
-        if (wii) // its sound is stereo: no speakers to choose
+        if (single) // its sound is stereo: no speakers to choose
         {
             ui::EndSettings();
             return;
@@ -500,9 +558,10 @@ namespace launcher_ui
     {
         if (!ui::BeginSettings("##language"))
             return;
-        // Trap Team's voices come with the text (its language packs hold both), a Wii game's with the console's language:
+        // Trap Team's voices come with the text (its language packs hold both), a Wii game's with the console's, a phone game's with its:
         // one choice for the two.
-        const bool together = m_s->game.id == std::string_view("trapteam") || m_s->game.platform == GamePlatform::Wii;
+        const bool together = m_s->game.id == std::string_view("trapteam") ||
+                              (m_s->game.platform != GamePlatform::Xbox360 && m_s->game.platform != GamePlatform::WiiU);
         ui::SettingRow(Tr(together ? strings::GameLanguage : strings::GameText),
             Tr(together ? strings::GameLanguageHint : strings::GameTextHint));
         // Nothing chosen: the launcher's own language when the disc holds it, as the game is then started in it (game_run.cpp).
@@ -535,6 +594,7 @@ namespace launcher_ui
         m_s->discCheckWanted = false;
         m_s->installView = m_s->kitUsed = false;
         m_config[m_s->game.id].erase("iso");
+        m_config[m_s->game.id].erase("update");
         StoreDiscLanguages(m_config, m_s->game.id, {});
         if (!SaveConfig())
             Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
@@ -596,17 +656,77 @@ namespace launcher_ui
                 if (!OpenFolder(parent))
                     Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
-            ui::Text(ui::TextStyle::Caption, Tr("The file stays where it is."), ui::color::Dim);
+            ui::Text(ui::TextStyle::Caption,
+                SourceText(m_s->game, N_("The file stays where it is."), N_("The file stays where it is.")),
+                ui::color::Dim);
             DrawCheckAgain();
+            DrawGameUpdate();
         }
         if (m_s->game.platform == GamePlatform::Xbox360)
             DrawGameData();
     }
 
+    // The game plays without its update: the player adds the one they have, and can remove it. Either way the game is
+    // installed again for its new version, and the saves stay.
+    void App::DrawGameUpdate()
+    {
+        if (!HasUpdate(m_s->game) || m_s->discPath.empty())
+            return;
+        const std::string update = UpdateFolder(), beside = m_s->check.updateBeside;
+        ui::SectionHeader(Tr("Update (optional)"));
+        if (UpdateInside())
+        {
+            ui::Text(ui::TextStyle::Body, Tr("Included in the game's .wua."));
+            return;
+        }
+        if (update.empty())
+            ui::Text(ui::TextStyle::Body,
+                beside.empty() ? UpdateAddsLevels(m_s->game)
+                                     ? Tr("None. The game works without it, but the update adds two levels.")
+                                     : Tr("None (the game works without it)")
+                               : Tf("Found beside the game: {}", DiscFileName(beside)).c_str());
+        else
+            ui::Text(ui::TextStyle::Body, DiscFileName(update).c_str());
+        ImGui::Dummy(ImVec2(0, ui::space::XXS));
+        const bool ready = m_s->disc == DiscState::Ready,
+                   busy = Installing() || m_s->disc == DiscState::Verifying || m_session.Running() == m_s->game.id;
+        if (update.empty() && !beside.empty())
+        {
+            if (ui::Button(Tr("Use this update"), { .kind = ui::ButtonKind::Primary, .disabled = busy || !ready }))
+                SetUpdateFolder(beside);
+            ImGui::SameLine(0, ui::space::S);
+        }
+        if (ui::Button(update.empty() ? Tr("Add the update...") : Tr("Change the update"),
+                { .disabled = busy || (update.empty() && !ready) }))
+            BrowseUpdate();
+        if (!update.empty())
+        {
+            ImGui::SameLine(0, ui::space::S);
+            if (ui::Button(Tr("Remove the update"), { .disabled = busy }))
+                SetUpdateFolder({});
+        }
+        // Each version has its own saves (<saves>/v<version>): the game without the update cannot read the update's.
+        ui::Text(ui::TextStyle::Caption,
+            update.empty() ? Tr("You'll have to install the game again. The update starts from a copy of your saves, "
+                                "then keeps its own.")
+                           : Tr("You'll have to install the game again. It goes back to the saves made without the "
+                                "update, and the others come back if you add it again."),
+            ui::color::Dim);
+        if (ready && NeedsInstall())
+        {
+            ImGui::Dummy(ImVec2(0, ui::space::XXS));
+            if (ui::Button(Tr("Install the game"), { .kind = ui::ButtonKind::Primary, .disabled = busy }))
+            {
+                GoTo(Page::Play);
+                StartInstall();
+            }
+        }
+    }
+
     // Reads the verified disc again (its kept result forgotten): after the drive had trouble, or a copy was repaired.
     void App::DrawCheckAgain()
     {
-        if (m_s->disc != DiscState::Ready)
+        if (m_s->disc != DiscState::Ready || m_s->game.platform == GamePlatform::WiiU)
             return;
         ImGui::Dummy(ImVec2(0, ui::space::XXS));
         ui::ButtonOptions again;
@@ -809,7 +929,7 @@ namespace launcher_ui
     // written in the background.
     void App::DrawPortableExport()
     {
-        if (m_s->game.platform == GamePlatform::Wii)
+        if (m_s->game.platform != GamePlatform::Xbox360)
             return;
         if (const std::string folder = g_portableFolder.Take(); !folder.empty())
             StartPortableExport(datadir::FromText(folder));
@@ -1010,7 +1130,8 @@ namespace launcher_ui
             Set(m_s->game.id, "nightmare_from_start", value ? "1" : "0");
     }
 
-    // The cheats the game's hooks know ([<game>] cheats): they change what the game reads while on, never the save.
+    // The cheats the game's hooks know ([<game>] cheats): they change what the game reads while on, never the save, but
+    // Infinite gold, which really fills the gold.
     void App::DrawCheatRows(uint32_t offered)
     {
         const uint32_t on = cheats::Parse(SettingGet(m_config, m_s->game.id, "cheats", "none"));
@@ -1021,12 +1142,31 @@ namespace launcher_ui
             const char* label = cheat.cheat == cheats::Gold         ? Tr("Infinite gold")
                                 : cheat.cheat == cheats::Invincible ? Tr("Invincible")
                                 : cheat.cheat == cheats::Levels     ? Tr("Every level open")
+                                : cheat.cheat == cheats::Revive     ? Tr("Revive on the portal")
                                                                     : Tr("Every gate open");
-            ui::SettingRow(label, Tr("Only while it is on. Your save is untouched."), Tr("Cheats"));
+            ui::SettingRow(label,
+                cheat.cheat == cheats::Gold ? Tr("Your gold stays full. The gold is kept by your figures.")
+                : cheat.cheat == cheats::Revive
+                    ? Tr("A Skylander out of health: take it off the portal and put it back.")
+                    : Tr("Only while it is on. Your save is untouched."),
+                Tr("Cheats"));
             bool value = (on & cheat.cheat) != 0;
             if (ui::Toggle(("##cheat" + std::string(cheat.key)).c_str(), &value))
                 Set(m_s->game.id, "cheats", cheats::Format(value ? on | cheat.cheat : on & ~cheat.cheat));
         }
+        // [<game>] cheat_multiplier: local only, the game turns it off online.
+        if ((offered & cheats::Multiplier) == 0)
+            return;
+        ui::SettingRow(Tr("XP and gold"), Tr("Every gain is multiplied. Your figures keep it. Off in online games."),
+            Tr("Cheats"));
+        int at = 0;
+        const uint32_t factor = cheats::ParseMultiplier(SettingGet(m_config, m_s->game.id, "cheat_multiplier", "1"));
+        for (size_t i = 0; i < std::size(cheats::Multipliers); i++)
+            if (cheats::Multipliers[i] == factor)
+                at = int(i);
+        const std::vector<const char*> labels = { "x1", "x2", "x5", "x10" };
+        if (ui::Segmented("##cheatmultiplier", labels, &at))
+            Set(m_s->game.id, "cheat_multiplier", std::to_string(cheats::Multipliers[size_t(at)]));
     }
 
     // Mods (change how the game plays, give nothing) apart from the cheats (change what the game gives or its rules).
@@ -1041,6 +1181,14 @@ namespace launcher_ui
                 bool four = ParseBool(SettingGet(m_config, m_s->game.id, "four_players", "0"));
                 if (ui::Toggle("##fourplayers", &four))
                     Set(m_s->game.id, "four_players", four ? "1" : "0");
+            }
+            if (HudEdgeOffered(m_s->game.id))
+            {
+                ui::SettingRow(Tr("HUD position"), Tr("Moves the players' panels toward the corners of the screen."));
+                int edge = std::clamp(int(SettingInt(m_config, m_s->game.id, "hud_edge", 0)), 0, 100);
+                if (ui::Slider("##hudedge", &edge, 0, 100, { .step = 10 }))
+                    Set(m_s->game.id, "hud_edge", std::to_string(edge));
+                DrawHudEdgePreview(edge);
             }
             // Gold, experience and food for every player, as the later games give them.
             if (SharePickupsOffered(m_s->game.id))
@@ -1078,7 +1226,9 @@ namespace launcher_ui
         folder.icon = ui::Icon::Folder;
         const char* const files = Tr("Game files");
         const char* const figures = Tr(strings::OpenFigures);
-        const float foldersWidth = ui::ButtonWidth(files, folder) + ui::space::S + ui::ButtonWidth(figures, folder);
+        const bool hasFigures = collection::Catalogue::Get().FindGame(m_s->game.id) != nullptr;
+        const float foldersWidth =
+            ui::ButtonWidth(files, folder) + (hasFigures ? ui::space::S + ui::ButtonWidth(figures, folder) : 0);
         const float column = std::max(float(ui::height::SettingControl), foldersWidth);
 
         // The rows share their edges: a disclosure's title and the hairlines start where a settings row's label does.
@@ -1139,9 +1289,10 @@ namespace launcher_ui
             case DiscState::Verifying: state = m_s->verify.Stage() + "..."; break;
             case DiscState::Failed: state = SlotStatus(m_s).text; break;
             case DiscState::Ready:
-                state = DiscDamaged(*m_s) ? std::string(Tr("Damaged copy"))
-                        : m_s->fromCopy   ? std::string(Tr("No disc image needed."))
-                                          : DiscFileName(m_s->discPath);
+                state = m_s->game.platform == GamePlatform::WiiU ? WiiUVersionText(m_s->game, m_s->check)
+                        : DiscDamaged(*m_s)                      ? std::string(Tr("Damaged copy"))
+                        : m_s->fromCopy                          ? std::string(Tr("No disc image needed."))
+                                                                 : DiscFileName(m_s->discPath);
                 break;
             }
             ui::DisclosureOptions disc;
@@ -1157,7 +1308,8 @@ namespace launcher_ui
                 disc.actionOptions.disabled =
                     Installing() || m_s->disc == DiscState::Verifying || m_s->copyJob.Running();
             }
-            disclosure("##disc", Tr("Disc"), GameSection::Disc, disc, [&] { DrawGameDisc(); });
+            disclosure("##disc", SourceText(m_s->game, N_("Disc"), N_("Game file")), GameSection::Disc, disc,
+                [&] { DrawGameDisc(); });
             if (change)
                 Browse();
         }
@@ -1179,8 +1331,9 @@ namespace launcher_ui
             const bool disc = m_s->disc == DiscState::Ready;
             // RecompLauncher makes the shortcuts for the games it installs.
             ui::SettingRow(Tr("Desktop shortcut"), ManagedByRecompLauncher() ? Tr("RecompLauncher makes the shortcuts.")
-                                                   : disc                    ? nullptr
-                                                                             : Tr("Choose the disc image first."));
+                                                   : disc ? nullptr
+                                                          : SourceText(m_s->game, N_("Choose the disc image first."),
+                                                                N_("Choose the game's file first.")));
             ui::ButtonOptions shortcut;
             shortcut.disabled = !disc || ManagedByRecompLauncher();
             if (ui::Button(Tr("Create"), shortcut))
@@ -1198,11 +1351,13 @@ namespace launcher_ui
                 if (!OpenFolder(folders.game))
                     Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
-            ImGui::SameLine(0, ui::space::S);
-            if (ui::Button(figures, folder))
+            if (hasFigures)
+                ImGui::SameLine(0, ui::space::S);
+            if (hasFigures && ui::Button(figures, folder))
             {
                 SDL_CreateDirectory(m_s->collection->Folder().c_str());
-                OpenFolder(datadir::FromText(m_s->collection->Folder()));
+                if (!OpenFolder(datadir::FromText(m_s->collection->Folder())))
+                    Toast(Tr("Couldn't open the folder"), ui::ToastKind::Error);
             }
         });
         disclosure("##repair", Tr("Repair or uninstall"), GameSection::Repair, {}, [&] { DrawGameRepair(); });
@@ -1216,7 +1371,8 @@ namespace launcher_ui
         if (!m_s->dataSizesLoaded)
             RefreshDataSizes();
         const GameFolders folders = FoldersOf(m_s->game.id);
-        const bool busy = Installing() || m_s->hdJob.Running() || m_s->portableJob.Running(),
+        const bool busy = Installing() || m_s->hdJob.Running() || m_s->languagesJob.Running() ||
+                          m_s->portableJob.Running(),
                    running = GameIsRunning(folders) || m_session.Running() == m_s->game.id;
         // Red only where saves or the game are lost.
         auto hold = [](ui::ButtonKind kind, const char* tooltip, bool disabled) {
@@ -1250,7 +1406,9 @@ namespace launcher_ui
             ui::AlignRight(width);
             return ui::Button(label, options);
         };
-        ui::SettingRow(Tr("Game"), built ? Tr("Built for this disc.") : Tr("Not built yet."));
+        ui::SettingRow(Tr("Game"), built
+                                       ? SourceText(m_s->game, N_("Built for this disc."), N_("Built from this file."))
+                                       : Tr("Not built yet."));
         if (action(Tr(strings::Reinstall), ui::ButtonKind::Secondary, Tr(strings::ReinstallHint),
                 busy || running || !built) &&
             !Installing())
@@ -1268,6 +1426,8 @@ namespace launcher_ui
                 Tr(strings::Uninstall), ui::ButtonKind::Danger, Tr(strings::UninstallHint), busy || running || !built))
         {
             RunUninstall(UninstallGame(folders, m_config));
+            if (JapaneseOnly(m_s->game))
+                RefreshAddedLanguages();
 #if defined(__ANDROID__)
             // Its app too, or its icon stays: Android asks the player first.
             if (const std::string app = std::string("org.arkeyan.game.") + m_s->game.id;

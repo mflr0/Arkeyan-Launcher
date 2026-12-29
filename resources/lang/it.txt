@@ -5,13 +5,13 @@
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Impossibile aprire questo file da qui. Sceglilo nella memoria del dispositivo, non in Recenti.
 Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android ti chiede di installare il gioco: tocca Installa. Poi lascialo aperto: prepara i filmati per un massimo di 2 minuti e si chiude da solo.
+Android asks you to install the game: tap Install. Then leave it open: it compiles its code for a few minutes and closes by itself.	Android ti chiede di installare il gioco: tocca Installa. Poi lascialo aperto: compila il suo codice per qualche minuto e si chiude da solo.
 Android asks you to install the finished game: tap Install.	Android ti chiede di installare il gioco completo: tocca Installa.
 Android didn't install the game. Install it again and allow the install to play.	Android non ha installato il gioco. Installalo di nuovo e consenti l'installazione per giocare.
 Android didn't install the update	Android non ha installato l'aggiornamento
 Android didn't install the update: {}	Android non ha installato l'aggiornamento: {}
 Android couldn't install the game: {}	Android non è riuscito a installare il gioco: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nConsenti l'accesso in Impostazioni di Sistema > Privacy e sicurezza > File e cartelle.
-\n- {} (media ID {:08X}, version {})	\n- {} (ID supporto {:08X}, versione {})
  (replaces {})	 (sostituisce {})
  · {} already there	 · {} già presenti
  · {} are toys you already have	 · {} sono giocattoli che hai già
@@ -115,6 +115,8 @@ Shared pickups	Bottino condiviso
 Gold, experience and food go to every player.	Oro, esperienza e cibo vanno a tutti i giocatori.
 Players 3 and 4	Giocatori 3 e 4
 Two more players, each with their own controller.	Altri due giocatori, ognuno con il proprio controller.
+HUD position	Posizione dell'HUD
+Moves the players' panels toward the corners of the screen.	Sposta i riquadri dei giocatori verso gli angoli dello schermo.
 Blank figures from old versions. Tidy trashes them.	Figure vuote di vecchie versioni. Riordina le sposta nel cestino.
 Bottom file	File inferiore
 Brake / Reverse (vehicle)	Freno / Retromarcia (mezzo)
@@ -169,7 +171,6 @@ Checking the Xbox 360 executable	Verifica dell'eseguibile Xbox 360
 Checking your disc	Verifica del disco
 Checking...	Verifica...
 Chinese	Cinese
-Choose	Scegli
 Choose a figure for {}	Scegli una figura per {}
 Include HD textures	Includi le texture HD
 {} FPS	{} FPS
@@ -247,6 +248,7 @@ Couldn't put it back	Impossibile rimetterlo a posto
 Couldn't put the kit in place: {}	Impossibile mettere a posto il kit: {}
 Couldn't put the new {} in place: {}	Impossibile mettere a posto il nuovo {}: {}
 Couldn't put the new {} in place, and the old one is left as {}: {}	Impossibile mettere a posto il nuovo {}, e il vecchio è rimasto come {}: {}
+This version isn't supported yet.	Questa versione non è ancora supportata.
 Couldn't read the disc image. Check that it's complete.	Impossibile leggere l'immagine disco. Controlla che sia completa.
 Couldn't read this image	Impossibile leggere questa immagine
 Couldn't remove the copy: {}	Impossibile rimuovere la copia: {}
@@ -266,6 +268,7 @@ Couldn't move the gold: 	Impossibile spostare l'oro:
  · {} gold in the bank	 · {} oro in banca
 Couldn't save the download: {}	Impossibile salvare il download: {}
 Couldn't save the name	Impossibile salvare il nome
+Couldn't copy the game log	Impossibile copiare il registro del gioco
 Couldn't save the report	Impossibile salvare il rapporto
 Couldn't save the settings	Impossibile salvare le impostazioni
 Couldn't show the game window.	Impossibile mostrare la finestra del gioco.
@@ -313,6 +316,7 @@ Disc	Disco
 Disc checked	Disco verificato
 Disc not found	Disco non trovato
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Raddoppia le texture del gioco dal tuo disco. Circa {} di spazio, alcuni minuti.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Raddoppia le texture del gioco dalla sua cartella. Circa {} di spazio, alcuni minuti.
 Down	Giù
 Downloading Arkeyan Launcher	Download di Arkeyan Launcher
 Downloading the game tools	Download degli strumenti di gioco
@@ -334,6 +338,8 @@ Edit profile	Modifica profilo
 Element	Elemento
 Empty	Vuoto
 Empty: the toy's name	Vuoto: il nome del giocattolo
+Empty the trap	Svuota la trappola
+{} also holds villains not shown here. They will go too.	{} contiene anche cattivi non mostrati qui. Spariranno anche loro.
 Name in the lists	Nome negli elenchi
 Eon's Elite	Eon's Elite
 Erase	Cancella
@@ -354,8 +360,8 @@ Exported {} figures to {}	Esportate {} figure in {}
 Exporting...	Esportazione in corso...
 Exporting: {} of {}	Esportazione: {} di {}
 FPS counter	Contatore FPS
-FSR 3	FSR 3
-FSR 3 quality	Qualità FSR 3
+Upscaling	Upscaling
+FSR quality	Qualità FSR
 FXAA also softens texture detail; Gentle keeps more of it.	FXAA ammorbidisce anche le texture; Leggero ne conserva di più.
 Favorite	Preferito
 Feb	feb
@@ -386,15 +392,14 @@ Linux needs the portal's udev rule: see the README.	Linux richiede la regola ude
 Another program is using the portal: {}.	Un altro programma sta usando il portale: {}.
 This device has no portal interface.	Questo dispositivo non ha un'interfaccia portale.
 Test result copied	Risultato del test copiato
-Copy disc details	Copia dati del disco
-Disc details copied	Dati del disco copiati
-Find my edition	Trova la mia edizione
-Finding your edition…	Ricerca dell'edizione…
-Edition report copied	Rapporto sull'edizione copiato
-Couldn't find the edition: {}	Edizione non trovata: {}
-These game tools can't find editions: update them	Questi strumenti non trovano le edizioni: aggiornali
+This {} disc doesn't work in the launcher yet.	Questo disco di {} non funziona ancora nel launcher.
+Not supported yet	Non supportata
+Languages of your disc: {}	Lingue del tuo disco: {}
+Reading your disc… {}	Lettura del disco… {}
+You can ask for it on GitHub, with a file the launcher makes from your disc.	Puoi richiederlo su GitHub con un file che il launcher crea dal tuo disco.
+Add {} to the GitHub form before you send it.	Aggiungi {} al modulo di GitHub prima di inviarlo.
+Ask for this version	Chiedi questa versione
 Comparing the game code with the supported releases	Confronto del codice del gioco con le versioni supportate
-Couldn't download the game tools	Impossibile scaricare gli strumenti del gioco
 Frame rate limit	Limite di frame rate
 Frees {}. Saves and settings are kept.	Libera {}. Salvataggi e impostazioni restano.
 Fullscreen	Schermo intero
@@ -432,8 +437,6 @@ Drop an .iso here, or choose the folder with your discs.	Trascina qui un .iso o 
 Choose your discs	Scegli i tuoi dischi
 No game disc in that folder	Nessun disco di gioco in questa cartella
 Discs found: {}	Dischi trovati: {}
-All games are installed	Tutti i giochi sono installati
-Games installed: {} of {}	Giochi installati: {} su {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Giochi: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parti di Xenia. Formato delle figure studiato da Dolphin e RPCS3.
 Gentle	Leggero
 Giants	Giants
@@ -443,6 +446,7 @@ Glow in the Dark	Fosforescente
 Gold	Oro
 Greek	Greco
 Use HD textures	Usa texture HD
+HD textures {}	Texture HD {}
 HD textures ready	Texture HD pronte
 HD textures removed	Texture HD rimosse
 HD textures stopped	Texture HD interrotte
@@ -546,8 +550,10 @@ Looking for the disc image	Ricerca dell'immagine disco
 Looks for updates at each start.	Cerca aggiornamenti a ogni avvio.
 Low	Basso
 Made for 30 FPS; 60 is experimental.	Pensato per 30 FPS; 60 è sperimentale.
+Made for 60 FPS; 30 is for a slower device.	Pensato per 60 FPS; 30 è per un dispositivo più lento.
 Magic	Magia
 Magic Items	Oggetti magici
+2nd Skylander	2° Skylander
 Magic item	Oggetto
 Making the HD textures	Creazione delle texture HD
 Making the HD textures. You can keep using the launcher; the game waits.	Creazione delle texture HD. Puoi continuare a usare il launcher; il gioco aspetta.
@@ -652,7 +658,7 @@ Opens the Toy Box when the game asks for a figure.	Apre la Toy Box quando il gio
 Keep a copy of real toys	Conserva una copia delle figure reali
 Play each toy later without it, and change its stats in the Toy Box.	Gioca più tardi con ogni figura anche senza di essa e modificane le statistiche nella Toy Box.
 A copy of your real toy. Changes here go to the toy the next time it is placed.	Una copia della tua figura reale. Le modifiche fatte qui passano alla figura la prossima volta che la metti.
-Or drop your .iso on this window. It stays on this device.	Oppure trascina qui il tuo .iso. Resta su questo dispositivo.
+Or drop your .iso on this window.	Oppure trascina qui il tuo .iso.
 Original resolution	Risoluzione originale
 Other	Altro
 Other files in the figures folder stay.	Gli altri file nella cartella delle figure restano.
@@ -662,11 +668,14 @@ PLAY	GIOCA
 Pages	Pagine
 Pause	Pausa
 Pick a figure.	Scegli una figura.
-Pick one below	Scegli qui sotto
 Picture	Immagine
 Play	Gioca
 {}/{} achievements	{}/{} obiettivi
 In the launcher	Nel launcher
+Games shown	Giochi mostrati
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Un gioco nascosto esce dalla barra laterale, dalla Home e da Aggiorna tutto. I suoi file restano.
+A game stays shown while it runs.	Un gioco resta visibile finché è in esecuzione.
+The last game shown stays.	L'ultimo gioco mostrato resta.
 Discord	Discord
 Show my activity on Discord	Mostra la mia attività su Discord
 The game you play, its achievements and version, or that you are in the launcher.	Il gioco in corso, i suoi obiettivi e la versione, o che sei nel launcher.
@@ -699,6 +708,7 @@ Put on the portal	Metti sul portale
 Quality	Qualità
 Native AA	AA nativo
 Native AA is the sharpest, Ultra Performance the fastest.	AA nativo è il più nitido, Ultra prestazioni il più veloce.
+Quality is the sharpest, Ultra Performance the fastest.	Qualità è il più nitido, Ultra prestazioni il più veloce.
 Quit	Esci
 Quit the game before restoring a backup	Chiudi il gioco prima di ripristinare un backup
 Quit the game first.	Chiudi prima il gioco.
@@ -833,7 +843,6 @@ Testing...	Prova in corso...
 Texture filtering	Filtro texture
 That's a folder: choose the disc image (.iso).	Questa è una cartella: scegli l'immagine disco (.iso).
 The 3D scene at the console's size.	La scena 3D alla dimensione della console.
-The HD textures stopped before they were made.	Le texture HD si sono fermate prima di essere create.
 The HD textures weren't made.	Le texture HD non sono state create.
 The address isn't a secure one (https)	L'indirizzo non è sicuro (https)
 The answer has no release in it	La risposta non contiene alcuna versione
@@ -898,7 +907,6 @@ This computer has no Desktop folder.	Questo computer non ha una cartella Scrivan
 This copy holds your game. It is for your personal use only: do not share it.	Questa copia contiene il tuo gioco. È solo per uso personale: non condividerla.
 This disc image is {}, not {}.	Questa immagine disco è {}, non {}.
 This game has no folder.	Questo gioco non ha una cartella.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	È {}, ma questa versione del disco non è ancora supportata (ID supporto {:08X}, versione {}).\n\nSupportate:{}
 This key is used by another action	Questo tasto è usato da un'altra azione
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Sembra il disco {} di {}, ma è danneggiato o modificato. Copia di nuovo il disco.
 This version of the game doesn't have the portal test yet. Update the game.	Questa versione del gioco non ha ancora la prova del portale. Aggiorna il gioco.
@@ -941,7 +949,6 @@ Uninstall	Disinstalla
 Uninstall everything	Disinstalla tutto
 Uninstall everything...	Disinstalla tutto...
 Unknown	Sconosciuto
-Unknown release	Versione sconosciuta
 Unknown toy {}	Giocattolo sconosciuto {}
 Unknown toy {} (variant {:04X})	Giocattolo sconosciuto {} (variante {:04X})
 Unknown toys	Giocattoli sconosciuti
@@ -1121,6 +1128,9 @@ never played in a game	mai giocato in un gioco
 Recent	Recenti
 Level	Livello
 Favorites	Preferiti
+Move	Sposta
+Put it here	Mettila qui
+Choose its new place	Scegli il nuovo posto
 New	Nuovo
 Item	Oggetto
 P{}	G{}
@@ -1515,9 +1525,8 @@ Choose a Wii disc image (.rvz).	Scelga un’immagine disco Wii (.rvz).
 another game	un altro gioco
 This disc edition isn't supported yet. Choose another edition.	Questa edizione non è ancora supportata. Ne scelga un’altra.
 Your own copy, as an .rvz	La sua copia in formato .rvz
-Wii disc image (.rvz)	Immagine disco Wii (.rvz)
 Xbox 360 disc image (.iso)	Immagine disco Xbox 360 (.iso)
-Or drop your .rvz on this window. It stays on this device.	Oppure trascini il suo .rvz in questa finestra. Resta su questo dispositivo.
+Or drop your .rvz on this window.	Oppure trascini il suo .rvz in questa finestra.
 Search {} figure	Cerca tra {} figura
 Search {} figures	Cerca tra {} figure
 Back to the common setting	Torna all'impostazione comune
@@ -1531,6 +1540,8 @@ Save the report	Salva il rapporto
 Open GitHub	Apri GitHub
 Anonymous: your names are removed.	Anonimo: i tuoi nomi vengono rimossi.
 Attach the saved report to the issue.	Allega il rapporto salvato alla issue.
+Or join the Discord	Oppure unisciti al Discord
+Post in #bug-reports, with the saved report.	Scrivi in #bug-reports, con il rapporto salvato.
 See what the report contains	Vedi cosa contiene il rapporto
 General	Generali
 Help	Aiuto
@@ -1602,8 +1613,7 @@ Floating: it appears where your thumb lands.	Mobile: appare dove appoggi il poll
 Floating	Mobile
 Fixed	Fissa
 Choose your .iso.	Scegli il tuo .iso.
-Choose your .iso. It stays on this device.	Scegli il tuo .iso. Resta su questo dispositivo.
-Choose your .rvz. It stays on this device.	Scegli il tuo .rvz. Resta su questo dispositivo.
+Choose your .rvz.	Scegli il tuo .rvz.
 No figures yet. Add one to start.	Ancora nessuna figura. Aggiungine una per iniziare.
 Select: tick	Seleziona: spunta
 game menu	menu di gioco
@@ -1617,6 +1627,11 @@ Invincible	Invincibile
 Every level open	Tutti i livelli aperti
 Every gate open	Tutti i cancelli aperti
 Only while it is on. Your save is untouched.	Solo finché è attivo. Il salvataggio non viene modificato.
+Your gold stays full. The gold is kept by your figures.	Il tuo oro resta al massimo. Le tue figure conservano l'oro.
+Revive on the portal	Rianima sul portale
+A Skylander out of health: take it off the portal and put it back.	Uno Skylander senza vita: toglilo dal portale e rimettilo.
+XP and gold	XP e oro
+Every gain is multiplied. Your figures keep it. Off in online games.	Ogni guadagno viene moltiplicato. Le tue statuine lo tengono. Disattivato nelle partite online.
 Blank crystal	Cristallo vuoto
 Make its creation in Advanced first	Crea prima la sua creazione in Avanzate
 Creation's name	Nome della creazione
@@ -1662,3 +1677,187 @@ RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher m
 Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Ripara Arkeyan Launcher da RecompLauncher per riavere gli strumenti di gioco.
 RecompLauncher makes the shortcuts.	RecompLauncher crea i collegamenti.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	La compilazione scarica un compilatore una volta. Spunta "Download the compiler" e ripeti la configurazione.
+
+# A phone game, given as a file (.xapk)
+Built from this file.	Creato da questo file.
+Can't read the file	File illeggibile
+Can't read the file. Check that it's on this device.	Impossibile leggere il file. Controlla che sia su questo dispositivo.
+Change file...	Cambia file...
+Checking the file	Verifica del file
+Checking your file	Verifica del tuo file
+Choose file	Scegli il file
+Choose the game's .xapk or .apk.	Scegli il .xapk o l'.apk del gioco.
+Choose the game's file first	Scegli prima il file del gioco
+Choose the game's file first.	Scegli prima il file del gioco.
+Choose your .xapk.	Scegli il tuo .xapk.
+Choose your file	Scegli il tuo file
+Choose your {} file	Scegli il tuo file di {}
+Copy or download the file again, then choose it.	Copia o scarica di nuovo il file, poi sceglilo.
+F11 in the game too.	Anche con F11 nel gioco.
+File checked	File verificato
+File damaged	File danneggiato
+File not found	File non trovato
+Game file	File del gioco
+Needs your file	Serve il tuo file
+Not a game file	Non è un file di gioco
+Or drop your .xapk on this window.	Oppure trascina il tuo .xapk in questa finestra.
+Reading the file	Lettura del file
+The file isn't there. Choose it again.	Il file non c'è più. Sceglilo di nuovo.
+The file of {} is damaged	Il file di {} è danneggiato
+The game's data is missing. Put {} beside this file, or choose the .xapk.	Mancano i dati del gioco. Metti {} accanto a questo file o scegli il .xapk.
+The original version {}, complete.	La versione originale {}, completa.
+This file is damaged.	Questo file è danneggiato.
+This file is incomplete. Copy or download it again.	Questo file è incompleto. Copialo o scaricalo di nuovo.
+This file is {}, not {}.	Questo file è {}, non {}.
+This isn't a Skylanders game the launcher knows.	Questo non è un gioco Skylanders che il launcher conosce.
+This isn't the original version {} of {}: another version, or a modified one.	Questa non è la versione originale {} di {}: è un'altra versione o una modificata.
+Mouse or controller	Mouse o controller
+Wrong file	File sbagliato
+Your own copy, as an .xapk	La tua copia, in formato .xapk
+Version {}	Versione {}
+Version {} with update {}	Versione {} con l'aggiornamento {}
+{}, never tested	{}, mai provata
+This update is for another game or another region.	Questo aggiornamento è di un altro gioco o di un'altra regione.
+Update (optional)	Aggiornamento (facoltativo)
+None (the game works without it)	Nessuno (il gioco funziona anche senza)
+None. The game works without it, but the update adds two levels.	Nessuno. Il gioco funziona anche senza, ma l'aggiornamento aggiunge due livelli.
+Found beside the game: {}	Trovato accanto al gioco: {}
+Use this update	Usa questo aggiornamento
+Add the update...	Aggiungi l'aggiornamento...
+Change the update	Cambia l'aggiornamento
+Remove the update	Rimuovi l'aggiornamento
+Install the game	Installa il gioco
+Choose your {} folder	Scegli la cartella di {}
+Wii U archive (.wua)	Archivio Wii U (.wua)
+Wii U decrypted folder	Cartella Wii U decrittata
+Choose your copy	Scegli la tua copia
+Choose the update	Scegli l'aggiornamento
+Included in the game's .wua.	Inclusa nel file .wua del gioco.
+In Japanese only	Solo in giapponese
+Your own copy: WUA or decrypted folder	La tua copia: WUA o cartella decrittata
+Your own copy: ISO, WUA or decrypted folder	La tua copia: ISO, WUA o cartella decrittata
+Or drop your .wua or the game's folder on this window.	Oppure trascina il tuo .wua o la cartella del gioco in questa finestra.
+Or drop your .iso, your .wua or your Wii U game's folder on this window.	Oppure trascina qui il tuo .iso, il tuo .wua o la cartella del tuo gioco Wii U.
+The update isn't there. Choose it again, or remove the update.	L'aggiornamento non c'è. Sceglilo di nuovo o rimuovilo.
+This is only the update. Choose the game first.	Questo è solo l'aggiornamento. Scegli prima il gioco.
+The game or its update isn't there. Choose it again.	Il gioco o il suo aggiornamento non c'è. Sceglilo di nuovo.
+Choose the game's .wua or its decrypted folder, with code, content and meta inside.	Scegli il file .wua del gioco o la sua cartella decrittata con code, content e meta.
+Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Scegli il file .wua dell'aggiornamento o la sua cartella decrittata con code, content e meta.
+Edition	Edizione
+Add the update (optional)	Aggiungi l'aggiornamento (facoltativo)
+Add the update (two more levels)	Aggiungi l'aggiornamento (due livelli in più)
+You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Dovrai installare di nuovo il gioco. L'aggiornamento parte da una copia dei tuoi salvataggi e poi tiene i suoi.
+You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Dovrai installare di nuovo il gioco. Tornerà ai salvataggi fatti senza l'aggiornamento, e gli altri tornano se lo aggiungi di nuovo.
+Update removed	Aggiornamento rimosso
+Update added	Aggiornamento aggiunto
+Use a Skylander of every element	Usa uno Skylander di ogni elemento
+Use a Skylander that isn't in the starter pack	Usa uno Skylander che non è nel pacchetto base
+Find every story scroll	Trova tutte le pergamene della storia
+Use {} different Skylanders	Usa {} Skylander diversi
+Win every Heroic Challenge with the same Skylander	Vinci tutte le Sfide eroiche con lo stesso Skylander
+Collect {} hats	Raccogli {} cappelli
+Earn all the other titles	Ottieni tutti gli altri titoli
+Use every Skylander	Usa tutti gli Skylander
+Find the Soul Gems of the starter pack's Skylanders	Trova le Gemme dell'anima degli Skylander del pacchetto base
+Finish every level completely	Completa ogni livello al massimo
+Find every Soul Gem	Trova tutte le Gemme dell'anima
+Find {} story scrolls	Trova {} pergamene della storia
+Collect every Legendary Treasure	Raccogli tutti i Tesori leggendari
+Collect every hat	Raccogli tutti i cappelli
+Finish the level “{}”	Completa il livello “{}”
+Reach Portal Master rank {}	Raggiungi il grado {} di Padrone dei Portali
+Earn {} gold emblems	Ottieni {} emblemi d'oro
+Finish the story on Nightmare difficulty	Completa la storia a difficoltà Incubo
+Earn every star of the land vehicles	Ottieni tutte le stelle dei veicoli di terra
+Defeat the Darkness	Sconfiggi il Tenebroso
+Defeat an enemy while supercharged	Sconfiggi un nemico mentre sei Supercaricato
+Fit a mod to a vehicle	Monta una Modifica su un veicolo
+Fit {} different mods to one vehicle	Monta {} Modifiche diverse sullo stesso veicolo
+Collect {} vehicle mods	Raccogli {} Modifiche per veicoli
+Upgrade a vehicle completely	Potenzia un veicolo al massimo
+Sound a vehicle's horn	Suona il clacson di un veicolo
+Finish a race	Completa una gara
+Win a race	Vinci una gara
+Win a race on every difficulty	Vinci una gara a ogni difficoltà
+Share a vehicle with another player	Condividi un veicolo con un altro giocatore
+Collect {} Skystones	Raccogli {} Skystones
+Win {} games of Skystones	Vinci {} partite a Skystones
+Show {} Legendary Treasures in the Academy at once	Esponi {} Tesori leggendari insieme nell'Accademia
+Collect {} Legendary Treasures	Raccogli {} Tesori leggendari
+Open {} Live Wire locks	Apri {} Serrature elettriche
+Finish {} of Hugo's quests	Completa {} missioni di Hugo
+Finish {} of Tessa's quests	Completa {} missioni di Tessa
+Finish one of Buzz's driver quests	Completa una delle missioni di guida di Buzz
+Finish 3 adventures in “{}”	Completa 3 avventure in “{}”
+Open a first Sensei Realm	Apri un primo Regno Sensei
+{}: win the Gong Challenge without being hit	{}: vinci la sfida del gong senza essere colpito
+{}: send Eruptor down the river alone on a raft	{}: lascia che Eruptor scenda il fiume da solo su una zattera
+{}: blow up 15 barrels and crates	{}: fai esplodere 15 barili e casse
+{}: eat 5 bunches of bananas	{}: mangia 5 caschi di banane
+{}: destroy every crate of the cargo ship with the wrecking ball	{}: distruggi tutte le casse della nave da carico con la palla demolitrice
+{}: knock down 9 trees with fizzy bottles	{}: abbatti 9 alberi con le bottiglie frizzanti
+{}: score more than 4000 points in the cake video game	{}: supera i 4000 punti nel videogioco delle torte
+{}: visit every island on the way down from the temple	{}: visita tutte le isole scendendo dal tempio
+{}: destroy 25 falling boulders	{}: distruggi 25 massi che cadono
+{}: break the scoreboard of Kaos's game show	{}: rompi il tabellone del quiz di Kaos
+Finish the story	Completa la storia
+Take a selfie in the Hall of Selfies	Scatta un selfie nella sala dei selfie
+Earn the 3 stars of a level	Ottieni le 3 stelle di un livello
+Win 10 Troll Radio challenges	Vinci 10 sfide di Troll Radio
+Solve 10 lock puzzles	Risolvi 10 rompicapi delle serrature
+Win 10 Creation Clash matches	Vinci 10 partite di Creation Clash
+Win 3 Battle Gong challenges	Vinci 3 sfide di Battle Gong
+Go down a rabbit hole on the M.A.P.	Scendi in una tana di coniglio sulla mappa
+Earn {} level stars	Ottieni {} stelle dei livelli
+Take a Sensei to level 20	Porta un Sensei al livello 20
+Open a Sensei Shrine	Apri un santuario Sensei
+Open 50 Imaginite Chests	Apri 50 forzieri di Imaginite
+Give an Imaginator a rare weapon	Dai un'arma rara a un Imaginator
+Give an Imaginator an epic weapon	Dai un'arma epica a un Imaginator
+Give an Imaginator an ultimate weapon	Dai un'arma suprema a un Imaginator
+Equip an Imaginator with ultimate gear only	Equipaggia un Imaginator solo con oggetti supremi
+Recognised: {}	Riconosciuto: {}
+{} on {} isn't playable yet	{} per {} non è ancora giocabile
+The launcher can't play this {} game	Il launcher non può avviare questo gioco {}
+
+# Before an install: the graphics card.
+The game can't run on this device	Il gioco non può funzionare su questo dispositivo
+It needs a graphics card with DirectX 12 or Vulkan.	Serve una scheda grafica con DirectX 12 o Vulkan.
+Graphics card: {}	Scheda grafica: {}
+If your card supports it, update its driver.	Se la tua scheda li supporta, aggiorna il driver.
+You can still install the game and export it to another device.	Puoi comunque installare il gioco ed esportarlo su un altro dispositivo.
+Install anyway	Installa comunque
+
+# The languages of another disc
+More languages (optional)	Altre lingue (facoltativo)
+Adding the languages. You can keep using the launcher; the game waits.	Aggiunta delle lingue. Puoi continuare a usare il launcher; il gioco aspetta.
+Removing the languages.	Rimozione delle lingue.
+The game is in Japanese. Your Wii disc of Spyro's Adventure adds its languages: the texts, the voices and the movies.	Il gioco è in giapponese. Il tuo disco Wii di Spyro's Adventure aggiunge le sue lingue: i testi, le voci e i filmati.
+Added from your Wii disc: {}	Aggiunte dal tuo disco Wii: {}
+Added when the game is installed: {}	Aggiunte quando installi il gioco: {}
+Remove the languages	Rimuovi le lingue
+Choose the Wii disc...	Scegli il disco Wii...
+The game goes back to Japanese. Your disc is not touched.	Il gioco torna in giapponese. Il tuo disco non viene modificato.
+Your own copy, as an .rvz. It takes a minute or two and 1 GB of disk.	La tua copia in .rvz. Ci vogliono uno o due minuti e 1 GB di spazio.
+Wii disc	Disco Wii
+This isn't the Wii disc of Spyro's Adventure.	Questo non è il disco Wii di Spyro's Adventure.
+Couldn't read this disc. Choose the .rvz of your Wii disc of Spyro's Adventure.	Impossibile leggere questo disco. Scegli il file .rvz del tuo disco Wii di Spyro's Adventure.
+Languages added	Lingue aggiunte
+Languages removed	Lingue rimosse
+In progress	In corso
+You can play when it ends	Potrai giocare quando finisce
+Waiting	In attesa
+Installed	Installato
+Leave the online room first.	Esci prima dalla stanza online.
+Something is still in progress	C'è ancora qualcosa in corso
+Quitting stops it.	Se esci, si ferma.
+Languages {}	Lingue {}
+Languages stopped	Lingue interrotte
+The languages weren't added.	Le lingue non sono state aggiunte.
+Wait for the languages to finish	Aspetta che le lingue finiscano
+The game is installed, but the languages weren't added. Try again in its settings.	Il gioco è installato, ma le lingue non sono state aggiunte. Riprova nelle sue impostazioni.
+Add languages (optional)	Aggiungi lingue (facoltativo)
+In Japanese. Your Wii disc can add other languages.	In giapponese. Il tuo disco Wii può aggiungere altre lingue.
+Adding the languages	Aggiunta delle lingue
+These game tools can't add languages. Update them first.	Questi strumenti di gioco non possono aggiungere lingue. Aggiornali prima.
+The game tools stopped before the end.	Gli strumenti di gioco si sono fermati prima della fine.

@@ -216,7 +216,8 @@ A kit-only update is a new release the same way (a new tag, the launcher unchang
 or `tools/release_kit.sh`). With `--kits` it also attaches `ArkeyanLauncher-android-arm64.apk`, which holds the Android
 kit too, and `skylanders-kit-android-arm64.zip` comes with the other kits. Only a pushed tag `v<version>` makes a release, always a **draft**, and a **pre-release** when
 the tag is not `vX.Y.Z`; the script builds that version (`-DLAUNCHER_VERSION` from the tag) and stops before GitHub when
-a check fails or a file holds the home folder's path. `tools/ci/run.sh` alone publishes nothing.
+a check fails or a file holds the home folder's path (`tools/check_home_path.sh`, which opens the archives; the macOS job
+of `tools/ci/run.sh` checks the launcher it built too). `tools/ci/run.sh` alone publishes nothing.
 
 ## Testing
 

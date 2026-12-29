@@ -108,8 +108,10 @@ namespace uninstall
             fs::file_status status = fs::symlink_status(path, error);
             if (fs::is_symlink(status))
                 return 0;
+            if (guard.IsDisc(path))
+                return 0;
             if (fs::is_regular_file(status))
-                return guard.IsDisc(path) ? 0 : fs::file_size(path, error);
+                return fs::file_size(path, error);
             if (!fs::is_directory(status))
                 return 0;
             uint64_t total = 0;
@@ -129,8 +131,8 @@ namespace uninstall
                 return lower.size() >= std::strlen(suffix) &&
                        lower.compare(lower.size() - std::strlen(suffix), std::strlen(suffix), suffix) == 0;
             };
-            return lower == "collection.json" || lower == "collection.json.tmp" || ends(".lock") || ends(".sky") ||
-                   ends(".bin") || ends(".dmp");
+            return lower == "collection.json" || lower == "collection.json.tmp" || lower == "last_edit" ||
+                   ends(".lock") || ends(".sky") || ends(".bin") || ends(".dmp");
         }
 
         std::vector<fs::path> CollectionEntries(const fs::path& folder)
@@ -217,6 +219,11 @@ namespace uninstall
                     return true;
                 if (IsLink(path)) // the link (a junction too), never what it points at
                     return File(path, 0);
+                if (guard.IsDisc(path)) // a Wii U game's is a folder
+                {
+                    left.push_back({ Why::DiscImage, group, path, {} });
+                    return false;
+                }
                 if (fs::is_directory(status))
                 {
                     bool clear = true;
@@ -225,11 +232,6 @@ namespace uninstall
                     if (!clear)
                         return false;
                     return File(path, 0);
-                }
-                if (guard.IsDisc(path))
-                {
-                    left.push_back({ Why::DiscImage, group, path, {} });
-                    return false;
                 }
                 return File(path, fs::is_regular_file(status) ? fs::file_size(path, error) : 0);
             }
@@ -878,8 +880,9 @@ namespace uninstall
             GameEntry game{ info.id, info.name, folders.game, folders.saves, GameIsRunning(folders), folders.files };
             env.games.push_back(game);
             if (auto section = config.find(info.id); section != config.end())
-                if (auto iso = section->second.find("iso"); iso != section->second.end() && !iso->second.empty())
-                    env.discImages.push_back(datadir::FromText(iso->second));
+                for (const char* key : { "iso", "update", "languages_disc" })
+                    if (auto iso = section->second.find(key); iso != section->second.end() && !iso->second.empty())
+                        env.discImages.push_back(datadir::FromText(iso->second));
         }
         for (const auto& [name, values] : config)
             if (name.rfind("install.", 0) == 0)

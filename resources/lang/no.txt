@@ -6,13 +6,13 @@
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Filen kan ikke åpnes herfra. Velg den i enhetens lagring, ikke under Nylige.
 Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android ber deg installere spillet: trykk på Installer. La det så stå åpent: det forbereder filmene sine i opptil 2 minutter og lukkes av seg selv.
+Android asks you to install the game: tap Install. Then leave it open: it compiles its code for a few minutes and closes by itself.	Android ber deg installere spillet: trykk på Installer. La det deretter være åpent: det kompilerer koden sin i noen minutter og lukker seg selv.
 Android asks you to install the finished game: tap Install.	Android ber deg installere det ferdige spillet: trykk på Installer.
 Android didn't install the game. Install it again and allow the install to play.	Android installerte ikke spillet. Installer det på nytt og tillat installasjonen for å spille.
 Android didn't install the update	Android installerte ikke oppdateringen
 Android didn't install the update: {}	Android installerte ikke oppdateringen: {}
 Android couldn't install the game: {}	Android kunne ikke installere spillet: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nGi tilgang i Systeminnstillinger > Personvern og sikkerhet > Filer og mapper.
-\n- {} (media ID {:08X}, version {})	\n- {} (media-ID {:08X}, versjon {})
  (replaces {})	 (erstatter {})
  · {} already there	 · {} finnes allerede
  · {} are toys you already have	 · {} er figurer du allerede har
@@ -116,6 +116,8 @@ Shared pickups	Delt bytte
 Gold, experience and food go to every player.	Gull, erfaring og mat går til alle spillere.
 Players 3 and 4	Spiller 3 og 4
 Two more players, each with their own controller.	To spillere til, hver med sin egen kontroller.
+HUD position	HUD-plassering
+Moves the players' panels toward the corners of the screen.	Flytter spillernes paneler mot skjermens hjørner.
 Blank figures from old versions. Tidy trashes them.	Tomme figurer fra gamle versjoner. Rydd flytter dem til papirkurven.
 Bottom file	Fil for underdel
 Brake / Reverse (vehicle)	Brems / Rygg (kjøretøy)
@@ -170,7 +172,6 @@ Checking the Xbox 360 executable	Kontrollerer Xbox 360-programfilen
 Checking your disc	Kontrollerer platen din
 Checking...	Kontrollerer...
 Chinese	Kinesisk
-Choose	Velg
 Choose a figure for {}	Velg en figur: {}
 Include HD textures	Ta med HD-teksturer
 {} FPS	{} FPS
@@ -248,6 +249,7 @@ Couldn't put it back	Kunne ikke legge den tilbake
 Couldn't put the kit in place: {}	Kunne ikke legge pakken på plass: {}
 Couldn't put the new {} in place: {}	Kunne ikke legge den nye {} på plass: {}
 Couldn't put the new {} in place, and the old one is left as {}: {}	Kunne ikke legge den nye {} på plass, og den gamle ligger nå som {}: {}
+This version isn't supported yet.	Denne versjonen støttes ikke ennå.
 Couldn't read the disc image. Check that it's complete.	Kunne ikke lese diskbildet. Sjekk at det er komplett.
 Couldn't read this image	Kunne ikke lese dette bildet
 Couldn't remove the copy: {}	Kunne ikke fjerne kopien: {}
@@ -267,6 +269,7 @@ Couldn't move the gold: 	Kunne ikke flytte gullet:
  · {} gold in the bank	 · {} gull i banken
 Couldn't save the download: {}	Kunne ikke lagre nedlastingen: {}
 Couldn't save the name	Kunne ikke lagre navnet
+Couldn't copy the game log	Kunne ikke kopiere spilloggen
 Couldn't save the report	Kunne ikke lagre rapporten
 Couldn't save the settings	Kunne ikke lagre innstillingene
 Couldn't show the game window.	Kunne ikke vise spillvinduet.
@@ -314,6 +317,7 @@ Disc	Plate
 Disc checked	Plate kontrollert
 Disc not found	Fant ikke platen
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Dobler spillets teksturer fra platen din. Ca. {} diskplass, noen minutter.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Dobler spillets teksturer fra mappen til spillet. Ca. {} diskplass, noen minutter.
 Down	Ned
 Downloading Arkeyan Launcher	Laster ned Arkeyan Launcher
 Downloading the game tools	Laster ned spillverktøyene
@@ -335,6 +339,8 @@ Edit profile	Rediger profil
 Element	Element
 Empty	Tom
 Empty: the toy's name	Tom: figurens navn
+Empty the trap	Tøm fellen
+{} also holds villains not shown here. They will go too.	{} inneholder også skurker som ikke vises her. De forsvinner også.
 Name in the lists	Navn i listene
 Eon's Elite	Eon's Elite
 Erase	Visk ut
@@ -355,8 +361,8 @@ Exported {} figures to {}	Eksporterte {} figurer til {}
 Exporting...	Eksporterer...
 Exporting: {} of {}	Eksporterer: {} av {}
 FPS counter	FPS-teller
-FSR 3	FSR 3
-FSR 3 quality	FSR 3-kvalitet
+Upscaling	Oppskalering
+FSR quality	FSR-kvalitet
 FXAA also softens texture detail; Gentle keeps more of it.	FXAA myker også opp teksturdetaljer; Mild beholder mer av dem.
 Favorite	Favoritt
 Feb	feb.
@@ -387,15 +393,14 @@ Linux needs the portal's udev rule: see the README.	Linux trenger portalens udev
 Another program is using the portal: {}.	Et annet program bruker portalen: {}.
 This device has no portal interface.	Denne enheten har ikke noe portalgrensesnitt.
 Test result copied	Testresultat kopiert
-Copy disc details	Kopier platedetaljer
-Disc details copied	Platedetaljer kopiert
-Find my edition	Finn utgaven min
-Finding your edition…	Leter etter utgaven din…
-Edition report copied	Utgaverapport kopiert
-Couldn't find the edition: {}	Fant ikke utgaven: {}
-These game tools can't find editions: update them	Disse spillverktøyene finner ikke utgaver: oppdater dem
+This {} disc doesn't work in the launcher yet.	Denne platen med {} virker ikke i launcheren ennå.
+Not supported yet	Støttes ikke ennå
+Languages of your disc: {}	Språk på platen din: {}
+Reading your disc… {}	Leser platen din… {}
+You can ask for it on GitHub, with a file the launcher makes from your disc.	Du kan be om den på GitHub med en fil som launcheren lager fra platen.
+Add {} to the GitHub form before you send it.	Legg til {} i GitHub-skjemaet før du sender det.
+Ask for this version	Be om denne versjonen
 Comparing the game code with the supported releases	Sammenligner spillkoden med støttede utgivelser
-Couldn't download the game tools	Kunne ikke laste ned spillverktøyene
 Frame rate limit	Bildefrekvensgrense
 Frees {}. Saves and settings are kept.	Frigjør {}. Lagringer og innstillinger beholdes.
 Fullscreen	Fullskjerm
@@ -433,8 +438,6 @@ Drop an .iso here, or choose the folder with your discs.	Slipp en .iso her, elle
 Choose your discs	Velg platene dine
 No game disc in that folder	Ingen spillplate i den mappen
 Discs found: {}	Plater funnet: {}
-All games are installed	Alle spill er installert
-Games installed: {} of {}	Spill installert: {} av {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Spill: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, deler av Xenia. Figurformatet er lært fra Dolphin og RPCS3.
 Gentle	Mild
 Giants	Giants
@@ -444,6 +447,7 @@ Glow in the Dark	Glow in the Dark
 Gold	Gull
 Greek	Gresk
 Use HD textures	Bruk HD-teksturer
+HD textures {}	HD-teksturer {}
 HD textures ready	HD-teksturene er klare
 HD textures removed	HD-teksturene er fjernet
 HD textures stopped	HD-teksturene stoppet
@@ -547,8 +551,10 @@ Looking for the disc image	Leter etter diskbildet
 Looks for updates at each start.	Ser etter oppdateringer ved hver oppstart.
 Low	Lav
 Made for 30 FPS; 60 is experimental.	Laget for 30 FPS; 60 er eksperimentelt.
+Made for 60 FPS; 30 is for a slower device.	Laget for 60 FPS; 30 er for en tregere enhet.
 Magic	Magi
 Magic Items	Magiske gjenstander
+2nd Skylander	2. Skylander
 Magic item	Gjenstand
 Making the HD textures	Lager HD-teksturene
 Making the HD textures. You can keep using the launcher; the game waits.	Lager HD-teksturene. Du kan fortsette å bruke launcheren; spillet venter.
@@ -653,7 +659,7 @@ Opens the Toy Box when the game asks for a figure.	Åpner Toy Box når spillet b
 Keep a copy of real toys	Behold en kopi av ekte figurer
 Play each toy later without it, and change its stats in the Toy Box.	Spill senere med hver figur uten den, og endre statistikken i Toy Box.
 A copy of your real toy. Changes here go to the toy the next time it is placed.	En kopi av den ekte figuren din. Endringer her går til figuren neste gang den settes på.
-Or drop your .iso on this window. It stays on this device.	Eller slipp .iso-filen din på dette vinduet. Den blir på denne enheten.
+Or drop your .iso on this window.	Eller slipp .iso-filen din på dette vinduet.
 Original resolution	Opprinnelig oppløsning
 Other	Annet
 Other files in the figures folder stay.	Andre filer i figurmappen blir liggende.
@@ -663,11 +669,14 @@ PLAY	SPILL
 Pages	Sider
 Pause	Pause
 Pick a figure.	Velg en figur.
-Pick one below	Velg nedenfor
 Picture	Bilde
 Play	Spill
 {}/{} achievements	{}/{} prestasjoner
 In the launcher	I startprogrammet
+Games shown	Viste spill
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Et skjult spill forsvinner fra sidefeltet, Hjem og Oppdater alle. Filene blir værende.
+A game stays shown while it runs.	Et spill vises så lenge det kjører.
+The last game shown stays.	Det siste viste spillet blir værende.
 Discord	Discord
 Show my activity on Discord	Vis aktiviteten min på Discord
 The game you play, its achievements and version, or that you are in the launcher.	Spillet du spiller, prestasjoner og versjon, eller at du er i startprogrammet.
@@ -700,6 +709,7 @@ Put on the portal	Sett på portalen
 Quality	Kvalitet
 Native AA	Native AA
 Native AA is the sharpest, Ultra Performance the fastest.	Native AA er skarpest, Ultraytelse raskest.
+Quality is the sharpest, Ultra Performance the fastest.	Kvalitet er skarpest, Ultraytelse raskest.
 Quit	Avslutt
 Quit the game before restoring a backup	Avslutt spillet før du gjenoppretter en sikkerhetskopi
 Quit the game first.	Avslutt spillet først.
@@ -834,7 +844,6 @@ Testing...	Tester...
 Texture filtering	Teksturfiltrering
 That's a folder: choose the disc image (.iso).	Det er en mappe: velg diskbildet (.iso).
 The 3D scene at the console's size.	3D-scenen i konsollens størrelse.
-The HD textures stopped before they were made.	HD-teksturene stoppet før de ble laget.
 The HD textures weren't made.	HD-teksturene ble ikke laget.
 The address isn't a secure one (https)	Adressen er ikke sikker (https)
 The answer has no release in it	Svaret inneholder ingen utgivelse
@@ -899,7 +908,6 @@ This computer has no Desktop folder.	Denne datamaskinen har ingen skrivebordsmap
 This copy holds your game. It is for your personal use only: do not share it.	Denne kopien inneholder spillet ditt. Den er kun til personlig bruk: ikke del den.
 This disc image is {}, not {}.	Dette diskbildet er {}, ikke {}.
 This game has no folder.	Dette spillet har ingen mappe.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Dette er {}, men denne platens versjon støttes ikke ennå (media-ID {:08X}, versjon {}).\n\nStøttet:{}
 This key is used by another action	Denne tasten brukes av en annen handling
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Dette ser ut som {}-platen til {}, men den er skadet eller endret. Kopier platen på nytt.
 This version of the game doesn't have the portal test yet. Update the game.	Denne versjonen av spillet har ikke portaltesten ennå. Oppdater spillet.
@@ -942,7 +950,6 @@ Uninstall	Avinstaller
 Uninstall everything	Avinstaller alt
 Uninstall everything...	Avinstaller alt...
 Unknown	Ukjent
-Unknown release	Ukjent utgivelse
 Unknown toy {}	Ukjent figur {}
 Unknown toy {} (variant {:04X})	Ukjent figur {} (variant {:04X})
 Unknown toys	Ukjente figurer
@@ -1122,6 +1129,9 @@ never played in a game	aldri spilt i et spill
 Recent	Nylig
 Level	Nivå
 Favorites	Favoritter
+Move	Flytt
+Put it here	Legg den her
+Choose its new place	Velg den nye plassen
 New	Ny
 Item	Ting
 P{}	S{}
@@ -1516,9 +1526,8 @@ Choose a Wii disc image (.rvz).	Velg et Wii-platebilde (.rvz).
 another game	et annet spill
 This disc edition isn't supported yet. Choose another edition.	Denne utgaven støttes ikke ennå. Velg en annen utgave.
 Your own copy, as an .rvz	Din egen kopi som .rvz
-Wii disc image (.rvz)	Wii-platebilde (.rvz)
 Xbox 360 disc image (.iso)	Xbox 360-platebilde (.iso)
-Or drop your .rvz on this window. It stays on this device.	Eller dra .rvz-filen til dette vinduet. Den blir på denne enheten.
+Or drop your .rvz on this window.	Eller dra .rvz-filen til dette vinduet.
 Search {} figure	Søk i {} figur
 Search {} figures	Søk i {} figurer
 Back to the common setting	Tilbake til den felles innstillingen
@@ -1532,6 +1541,8 @@ Save the report	Lagre rapporten
 Open GitHub	Åpne GitHub
 Anonymous: your names are removed.	Anonymt: navnene dine fjernes.
 Attach the saved report to the issue.	Legg den lagrede rapporten ved issuet.
+Or join the Discord	Eller bli med på Discord
+Post in #bug-reports, with the saved report.	Skriv i #bug-reports, med den lagrede rapporten.
 See what the report contains	Se hva rapporten inneholder
 General	Generelt
 Help	Hjelp
@@ -1603,8 +1614,7 @@ Floating: it appears where your thumb lands.	Flytende: vises der tommelen treffe
 Floating	Flytende
 Fixed	Fast
 Choose your .iso.	Velg .iso-filen din.
-Choose your .iso. It stays on this device.	Velg .iso-filen din. Den blir på denne enheten.
-Choose your .rvz. It stays on this device.	Velg .rvz-filen din. Den blir på denne enheten.
+Choose your .rvz.	Velg .rvz-filen din.
 No figures yet. Add one to start.	Ingen figurer ennå. Legg til en for å starte.
 Select: tick	Velg: huk av
 game menu	spillmeny
@@ -1618,6 +1628,11 @@ Invincible	Usårbar
 Every level open	Alle brett åpne
 Every gate open	Alle porter åpne
 Only while it is on. Your save is untouched.	Bare mens det er på. Det lagrede spillet endres ikke.
+Your gold stays full. The gold is kept by your figures.	Gullet ditt forblir fullt. Figurene dine beholder gullet.
+Revive on the portal	Gjenoppliv på portalen
+A Skylander out of health: take it off the portal and put it back.	En Skylander uten liv: ta den av portalen og sett den på igjen.
+XP and gold	XP og gull
+Every gain is multiplied. Your figures keep it. Off in online games.	Hver gevinst ganges opp. Figurene dine beholder den. Av i nettspill.
 Blank crystal	Tom krystall
 Make its creation in Advanced first	Lag først skapelsen under Avansert
 Creation's name	Skapelsens navn
@@ -1663,3 +1678,187 @@ RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher h
 Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Reparer Arkeyan Launcher fra RecompLauncher for å få spillverktøyene tilbake.
 RecompLauncher makes the shortcuts.	RecompLauncher lager snarveiene.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	Byggingen laster ned en kompilator én gang. Kryss av for «Download the compiler», og sett opp på nytt.
+
+# A phone game, given as a file (.xapk)
+Built from this file.	Bygd fra denne filen.
+Can't read the file	Kan ikke lese filen
+Can't read the file. Check that it's on this device.	Kan ikke lese filen. Sjekk at den er på denne enheten.
+Change file...	Bytt fil...
+Checking the file	Kontrollerer filen
+Checking your file	Kontrollerer filen din
+Choose file	Velg fil
+Choose the game's .xapk or .apk.	Velg spillets .xapk eller .apk.
+Choose the game's file first	Velg spillets fil først
+Choose the game's file first.	Velg spillets fil først.
+Choose your .xapk.	Velg .xapk-filen din.
+Choose your file	Velg filen din
+Choose your {} file	Velg filen din for {}
+Copy or download the file again, then choose it.	Kopier eller last ned filen på nytt, og velg den så.
+F11 in the game too.	Også med F11 i spillet.
+File checked	Filen er kontrollert
+File damaged	Filen er skadet
+File not found	Fant ikke filen
+Game file	Spillfil
+Needs your file	Krever filen din
+Not a game file	Ikke en spillfil
+Or drop your .xapk on this window.	Eller slipp .xapk-filen din på dette vinduet.
+Reading the file	Leser filen
+The file isn't there. Choose it again.	Filen er ikke der lenger. Velg den på nytt.
+The file of {} is damaged	Filen til {} er skadet
+The game's data is missing. Put {} beside this file, or choose the .xapk.	Spillets data mangler. Legg {} ved siden av denne filen, eller velg .xapk-filen.
+The original version {}, complete.	Originalversjonen {}, komplett.
+This file is damaged.	Denne filen er skadet.
+This file is incomplete. Copy or download it again.	Denne filen er ufullstendig. Kopier eller last den ned på nytt.
+This file is {}, not {}.	Denne filen er {}, ikke {}.
+This isn't a Skylanders game the launcher knows.	Dette er ikke et Skylanders-spill launcheren kjenner.
+This isn't the original version {} of {}: another version, or a modified one.	Dette er ikke originalversjonen {} av {}: det er en annen eller en endret versjon.
+Mouse or controller	Mus eller håndkontroll
+Wrong file	Feil fil
+Your own copy, as an .xapk	Din egen kopi som .xapk
+Version {}	Versjon {}
+Version {} with update {}	Versjon {} med oppdatering {}
+{}, never tested	{}, aldri testet
+This update is for another game or another region.	Denne oppdateringen er for et annet spill eller en annen region.
+Update (optional)	Oppdatering (valgfri)
+None (the game works without it)	Ingen (spillet fungerer uten den)
+None. The game works without it, but the update adds two levels.	Ingen. Spillet fungerer uten den, men oppdateringen legger til to nivåer.
+Found beside the game: {}	Funnet ved siden av spillet: {}
+Use this update	Bruk denne oppdateringen
+Add the update...	Legg til oppdateringen...
+Change the update	Bytt oppdatering
+Remove the update	Fjern oppdateringen
+Install the game	Installer spillet
+Choose your {} folder	Velg mappen din for {}
+Wii U archive (.wua)	Wii U-arkiv (.wua)
+Wii U decrypted folder	Dekryptert Wii U-mappe
+Choose your copy	Velg kopien din
+Choose the update	Velg oppdateringen
+Included in the game's .wua.	Følger med i spillets .wua.
+In Japanese only	Bare på japansk
+Your own copy: WUA or decrypted folder	Din egen kopi: WUA eller dekryptert mappe
+Your own copy: ISO, WUA or decrypted folder	Din egen kopi: ISO, WUA eller dekryptert mappe
+Or drop your .wua or the game's folder on this window.	Eller slipp .wua-filen eller mappen til spillet i dette vinduet.
+Or drop your .iso, your .wua or your Wii U game's folder on this window.	Eller slipp .iso-filen, .wua-filen eller mappen til Wii U-spillet ditt på dette vinduet.
+The update isn't there. Choose it again, or remove the update.	Oppdateringen er ikke der. Velg den på nytt, eller fjern oppdateringen.
+This is only the update. Choose the game first.	Dette er bare oppdateringen. Velg spillet først.
+The game or its update isn't there. Choose it again.	Spillet eller oppdateringen er ikke der. Velg det på nytt.
+Choose the game's .wua or its decrypted folder, with code, content and meta inside.	Velg spillets .wua eller den dekrypterte mappen med code, content og meta.
+Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Velg oppdateringens .wua eller den dekrypterte mappen med code, content og meta.
+Edition	Utgave
+Add the update (optional)	Legg til oppdateringen (valgfritt)
+Add the update (two more levels)	Legg til oppdateringen (to nivåer til)
+You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Spillet må installeres på nytt. Oppdateringen starter med en kopi av lagringene dine og har deretter sine egne.
+You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Spillet må installeres på nytt. Det går tilbake til lagringene uten oppdateringen, og de andre kommer tilbake hvis du legger den til igjen.
+Update removed	Oppdateringen er fjernet
+Update added	Oppdateringen er lagt til
+Use a Skylander of every element	Bruk en Skylander av hvert element
+Use a Skylander that isn't in the starter pack	Bruk en Skylander som ikke er i startpakken
+Find every story scroll	Finn alle historierullene
+Use {} different Skylanders	Bruk {} forskjellige Skylanders
+Win every Heroic Challenge with the same Skylander	Vinn alle helteutfordringene med samme Skylander
+Collect {} hats	Samle {} hatter
+Earn all the other titles	Få alle de andre titlene
+Use every Skylander	Bruk alle Skylanders
+Find the Soul Gems of the starter pack's Skylanders	Finn sjelesteinene til Skylanders i startpakken
+Finish every level completely	Fullfør alle nivåene helt
+Find every Soul Gem	Finn alle sjelesteinene
+Find {} story scrolls	Finn {} historieruller
+Collect every Legendary Treasure	Samle alle legendariske skatter
+Collect every hat	Samle alle hattene
+Finish the level “{}”	Fullfør banen «{}»
+Reach Portal Master rank {}	Nå portalmesterrang {}
+Earn {} gold emblems	Vinn {} gullemblemer
+Finish the story on Nightmare difficulty	Fullfør historien på vanskelighetsgraden Mareritt
+Earn every star of the land vehicles	Vinn alle stjernene for landkjøretøyene
+Defeat the Darkness	Beseir Mørket
+Defeat an enemy while supercharged	Beseir en fiende mens du er supercharged
+Fit a mod to a vehicle	Monter en mod på et kjøretøy
+Fit {} different mods to one vehicle	Monter {} forskjellige moder på samme kjøretøy
+Collect {} vehicle mods	Samle {} kjøretøymoder
+Upgrade a vehicle completely	Oppgrader et kjøretøy helt
+Sound a vehicle's horn	Tut med et kjøretøy
+Finish a race	Fullfør et løp
+Win a race	Vinn et løp
+Win a race on every difficulty	Vinn et løp på hver vanskelighetsgrad
+Share a vehicle with another player	Del et kjøretøy med en annen spiller
+Collect {} Skystones	Samle {} Skystones
+Win {} games of Skystones	Vinn {} partier Skystones
+Show {} Legendary Treasures in the Academy at once	Vis {} legendariske skatter samtidig i Akademiet
+Collect {} Legendary Treasures	Samle {} legendariske skatter
+Open {} Live Wire locks	Åpne {} Live Wire-låser
+Finish {} of Hugo's quests	Fullfør {} av Hugos oppdrag
+Finish {} of Tessa's quests	Fullfør {} av Tessas oppdrag
+Finish one of Buzz's driver quests	Fullfør et av Buzz' føreroppdrag
+Finish 3 adventures in “{}”	Fullfør 3 eventyr i «{}»
+Open a first Sensei Realm	Åpne et første Sensei-rike
+{}: win the Gong Challenge without being hit	{}: vinn gongutfordringen uten å bli truffet
+{}: send Eruptor down the river alone on a raft	{}: la Eruptor seile alene ned elven på en flåte
+{}: blow up 15 barrels and crates	{}: spreng 15 tønner og kasser
+{}: eat 5 bunches of bananas	{}: spis 5 bananklaser
+{}: destroy every crate of the cargo ship with the wrecking ball	{}: ødelegg alle kassene på lasteskipet med rivningskulen
+{}: knock down 9 trees with fizzy bottles	{}: fell 9 trær med brusflasker
+{}: score more than 4000 points in the cake video game	{}: få mer enn 4000 poeng i kakespillet
+{}: visit every island on the way down from the temple	{}: besøk alle øyene på vei ned fra tempelet
+{}: destroy 25 falling boulders	{}: ødelegg 25 fallende steinblokker
+{}: break the scoreboard of Kaos's game show	{}: spreng poengtavlen i Kaos' spørreprogram
+Finish the story	Fullfør historien
+Take a selfie in the Hall of Selfies	Ta en selfie i selfiehallen
+Earn the 3 stars of a level	Få de 3 stjernene på et nivå
+Win 10 Troll Radio challenges	Vinn 10 utfordringer i Troll Radio
+Solve 10 lock puzzles	Løs 10 låsegåter
+Win 10 Creation Clash matches	Vinn 10 kamper i Creation Clash
+Win 3 Battle Gong challenges	Vinn 3 utfordringer i Battle Gong
+Go down a rabbit hole on the M.A.P.	Gå ned i et kaninhull på kartet
+Earn {} level stars	Få {} nivåstjerner
+Take a Sensei to level 20	Få en Sensei opp på nivå 20
+Open a Sensei Shrine	Åpne en Sensei-helligdom
+Open 50 Imaginite Chests	Åpne 50 Imaginite-kister
+Give an Imaginator a rare weapon	Gi en Imaginator et sjeldent våpen
+Give an Imaginator an epic weapon	Gi en Imaginator et episk våpen
+Give an Imaginator an ultimate weapon	Gi en Imaginator et ultimat våpen
+Equip an Imaginator with ultimate gear only	Utstyr en Imaginator med bare ultimat utstyr
+Recognised: {}	Gjenkjent: {}
+{} on {} isn't playable yet	{} til {} er ikke spillbart ennå
+The launcher can't play this {} game	Launcheren kan ikke spille dette {}-spillet
+
+# Before an install: the graphics card.
+The game can't run on this device	Spillet kan ikke kjøre på denne enheten
+It needs a graphics card with DirectX 12 or Vulkan.	Det krever et skjermkort med DirectX 12 eller Vulkan.
+Graphics card: {}	Skjermkort: {}
+If your card supports it, update its driver.	Hvis kortet ditt støtter det, oppdater driveren.
+You can still install the game and export it to another device.	Du kan likevel installere spillet og eksportere det til en annen enhet.
+Install anyway	Installer likevel
+
+# The languages of another disc
+More languages (optional)	Flere språk (valgfritt)
+Adding the languages. You can keep using the launcher; the game waits.	Legger til språkene. Du kan fortsette å bruke launcheren; spillet venter.
+Removing the languages.	Fjerner språkene.
+The game is in Japanese. Your Wii disc of Spyro's Adventure adds its languages: the texts, the voices and the movies.	Spillet er på japansk. Wii-platen din med Spyro's Adventure legger til sine språk: tekstene, stemmene og filmene.
+Added from your Wii disc: {}	Lagt til fra Wii-platen din: {}
+Added when the game is installed: {}	Legges til når spillet installeres: {}
+Remove the languages	Fjern språkene
+Choose the Wii disc...	Velg Wii-platen...
+The game goes back to Japanese. Your disc is not touched.	Spillet blir på japansk igjen. Platen din endres ikke.
+Your own copy, as an .rvz. It takes a minute or two and 1 GB of disk.	Din egen kopi som .rvz. Det tar ett til to minutter og 1 GB plass.
+Wii disc	Wii-plate
+This isn't the Wii disc of Spyro's Adventure.	Dette er ikke Wii-platen med Spyro's Adventure.
+Couldn't read this disc. Choose the .rvz of your Wii disc of Spyro's Adventure.	Kunne ikke lese denne platen. Velg .rvz-filen til Wii-platen din med Spyro's Adventure.
+Languages added	Språkene er lagt til
+Languages removed	Språkene er fjernet
+In progress	Pågår
+You can play when it ends	Du kan spille når det er ferdig
+Waiting	Venter
+Installed	Installert
+Leave the online room first.	Forlat rommet på nett først.
+Something is still in progress	Noe pågår fortsatt
+Quitting stops it.	Det stopper hvis du avslutter.
+Languages {}	Språk {}
+Languages stopped	Språkene ble stoppet
+The languages weren't added.	Språkene ble ikke lagt til.
+Wait for the languages to finish	Vent til språkene er ferdige
+The game is installed, but the languages weren't added. Try again in its settings.	Spillet er installert, men språkene ble ikke lagt til. Prøv igjen i innstillingene til spillet.
+Add languages (optional)	Legg til språk (valgfritt)
+In Japanese. Your Wii disc can add other languages.	På japansk. Wii-platen din kan legge til andre språk.
+Adding the languages	Legger til språkene
+These game tools can't add languages. Update them first.	Disse spillverktøyene kan ikke legge til språk. Oppdater dem først.
+The game tools stopped before the end.	Spillverktøyene stoppet før slutten.

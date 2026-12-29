@@ -547,25 +547,24 @@ namespace art
             return out;
         }
 
-        // The creation parts' names by part id (docs/runtime/host/figures.md, "The parts' names") [Imaginators]. The
-        // trackers' file (LooseData/CollectibleTrackers.igz): a CCYOSLootCollectibleTracker keeps its part id (the id a
-        // crystal's recipe stores) at word 36; its "CCYOSLootCollectibleTracker::_name" text in each language's file
-        // (CollectibleTrackers_<code>.lng) is the part's name.
-        int ImaginatorsParts(const collection::Json& manifest, const Disc& disc, collection::Json& parts)
+        // The texts of numbered objects, by number and language. The manifest's `list` file holds objects of `type` that keep
+        // their number at `word`; their `field` text is in each language's file (`texts`<code>.lng).
+        std::map<uint32_t, std::map<std::string, std::string>> NumberedTexts(const collection::Json& manifest,
+            const Disc& disc, const char* list, std::string_view type, int word, std::string_view field)
         {
+            std::map<uint32_t, std::map<std::string, std::string>> texts;
             Archive archive;
             if (!archive.Open(disc, manifest["archive"].AsString()))
-                return 0;
-            std::optional<alchemy::IgzFile> trackers = archive.Entry(manifest["trackers"].AsString());
-            if (!trackers)
-                return 0;
+                return texts;
+            std::optional<alchemy::IgzFile> file = archive.Entry(manifest[list].AsString());
+            if (!file)
+                return texts;
             std::map<std::string, uint32_t> idByName;
-            for (const auto& [object, name] : NamedObjects(*trackers))
-                if (trackers->TypeName(object) == "CCYOSLootCollectibleTracker")
-                    idByName[name] = trackers->Word(object, 36);
+            for (const auto& [object, name] : NamedObjects(*file))
+                if (file->TypeName(object) == type)
+                    idByName[name] = file->Word(object, word);
 
-            const std::string prefix = manifest["texts"].AsString(), field = "CCYOSLootCollectibleTracker::_name";
-            std::map<uint32_t, std::map<std::string, std::string>> texts;
+            const std::string prefix = manifest["texts"].AsString();
             for (size_t entry = 0; archive.iga && entry < archive.iga->Count(); entry++)
             {
                 // "<prefix><code>.lng", any separator and case.
@@ -584,6 +583,17 @@ namespace art
                         if (auto id = idByName.find(key.first); id != idByName.end())
                             texts[id->second][language] = text;
             }
+            return texts;
+        }
+
+        // The creation parts' names by part id (docs/runtime/host/figures.md, "The parts' names") [Imaginators]. The
+        // trackers' file (LooseData/CollectibleTrackers.igz): a CCYOSLootCollectibleTracker keeps its part id (the id a
+        // crystal's recipe stores) at word 36; its "CCYOSLootCollectibleTracker::_name" text in each language's file
+        // (CollectibleTrackers_<code>.lng) is the part's name.
+        int ImaginatorsParts(const collection::Json& manifest, const Disc& disc, collection::Json& parts)
+        {
+            const auto texts = NumberedTexts(
+                manifest, disc, "trackers", "CCYOSLootCollectibleTracker", 36, "CCYOSLootCollectibleTracker::_name");
             for (const auto& [id, byLanguage] : texts)
                 parts.Set(std::to_string(id), Texts(byLanguage));
             return int(texts.size());
@@ -1518,6 +1528,44 @@ namespace art
         }
     }
 
+    // Spyro's Adventure's awards (its script engine's texts, as the level names above): "<titles><number>)_<Name>" in the
+    // languages' packs. The disc has no English, but the keys do: it is the name in it.
+    static std::map<uint32_t, std::map<std::string, std::string>> ScriptAwards(
+        const collection::Json& manifest, const Disc& disc)
+    {
+        std::map<uint32_t, std::map<std::string, std::string>> names;
+        Archive archive;
+        auto file = archive.Open(disc, manifest["archive"].AsString()) ? archive.Entry(manifest["entry"].AsString())
+                                                                       : std::nullopt;
+        if (!file)
+            return names;
+        std::map<std::string, std::vector<std::string>> packs;
+        for (const auto& [language, name] : manifest["languages"].Members())
+            if (auto pack = archive.Entry(name.AsString() + ".pak"))
+                packs[language] = PakTexts(*pack);
+        const Script script(*file);
+        const std::string prefix = manifest["titles"].AsString();
+        size_t index = 0;
+        for (uint64_t object : script.objects)
+        {
+            if (file->TypeName(object) != "StringInfo")
+                continue;
+            const std::string key = script.Text(file->Word(object, 2));
+            const size_t at = index++, end = key.find(")_");
+            if (prefix.empty() || !key.starts_with(prefix) || end == std::string::npos)
+                continue;
+            auto& award = names[uint32_t(std::strtoul(key.c_str() + prefix.size(), nullptr, 10)) + 1];
+            for (const auto& [language, pack] : packs)
+                if (at < pack.size())
+                    award[language] = pack[at];
+            for (char c : key.substr(end + 2))
+                award["en"] += (std::isupper((unsigned char)c) && !award["en"].empty() ? " " : "") + std::string(1, c);
+            if (const size_t of = award["en"].find(" Of "); of != std::string::npos)
+                award["en"][of + 1] = 'o';
+        }
+        return names;
+    }
+
     collection::Json ReadLevelNamesFrom(const collection::Json& manifest, const Disc& disc)
     {
         collection::Json levels = collection::Json::Object();
@@ -1540,6 +1588,14 @@ namespace art
         file.Set("game", std::string(game));
         file.Set("levels", ReadLevelNamesFrom(manifest, disc));
         return WriteFile(file, out);
+    }
+
+    std::map<uint32_t, std::map<std::string, std::string>> ReadAwardNamesFrom(
+        const collection::Json& manifest, const Disc& disc)
+    {
+        if (manifest["titles"].IsString())
+            return ScriptAwards(manifest, disc);
+        return NumberedTexts(manifest, disc, "list", "CAccoladeData", 7, "igNamedObject::_name");
     }
 
     int ExtractPartNames(

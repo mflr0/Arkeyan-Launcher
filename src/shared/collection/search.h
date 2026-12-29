@@ -35,10 +35,11 @@ namespace collection
         Name,
         Level,
         Favorites, // favorites first, then the Recent order
+        Custom, // the player's own order (MoveBefore); the cards without a place after, in the Recent order
         Count
     };
     constexpr Sort DefaultSort = Sort::Game;
-    const char* SortId(Sort sort); // "game", "recent", "element", "category", "name", "level", "favorites"
+    const char* SortId(Sort sort); // "game", "recent", "element", "category", "name", "level", "favorites", "custom"
     Sort ParseSort(const std::string& id); // DefaultSort when unknown
     // The sort's name in the apps' menus and tags ("Recent" / "Récents"), the same words in both apps.
     std::string SortLabel(Sort sort, bool french = false);
@@ -52,7 +53,7 @@ namespace collection
     //   - Element: a Kind::Element per element in the menus' order, then a Kind::Category per family for what has none;
     //   - Category: a Kind::Category per family, named by its Category: Core (every playable character but minis),
     //     Mini, CreationCrystal, Trap, Vehicle, MagicItem, Adventure, Trophy, Villain;
-    //   - Name (A to Z), Level (highest first, toys with no level last), ties by name; Recent; Favorites: one
+    //   - Name (A to Z), Level (highest first, toys with no level last), ties by name; Recent; Favorites; Custom: one
     //     Kind::Shelf, untitled.
     // No section is empty. Unknown and "other games" toys keep their sections, after those.
     std::vector<Section> Shelf(

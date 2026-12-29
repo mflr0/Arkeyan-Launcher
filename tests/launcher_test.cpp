@@ -1,8 +1,9 @@
 // Checks the launcher's disc verification and settings file without showing any UI.
 // usage: ArkeyanRuntimeLauncherTest <game disc .iso> <scratch dir> [<damaged copy of the image>...]
 #include "test_env.h"
+#include "launcher/console_file.h"
 #include "launcher/disc_check.h"
-#include "launcher/edition_report.h"
+#include "launcher/edition_file.h"
 #include "atomic_write_checks.h"
 #include "launcher/portal_status.h"
 #include "launcher/env.h"
@@ -14,12 +15,15 @@
 #include "launcher/game_progress.h"
 #include "launcher/launcher.h"
 #include "launcher/prepare.h"
+#include "launcher/problem_report.h"
+#include "launcher/save_transfer.h"
 #include "shared/art/stfs.h"
 #include "shared/collection/datadir.h"
 #include "launcher/updater.h"
 #include "assets/launcher_assets.h"
 #include "shared/art/game_art.h"
 #include "shared/collection/icons.h"
+#include "shared/collection/save_backup.h"
 #include "shared/collection/upgrades.h"
 #include "shared/collection/json.h"
 #include "launcher/ui/launcher_app.h"
@@ -442,6 +446,19 @@ namespace
             fs::remove(lower);
             EXPECT(same(collection::HalfPicturePath(*top), whole) && same(collection::HalfPicturePath(*bottom), whole));
             fs::remove(whole);
+            // Not a swapper: the large picture is Swap Force's complete collection icon, not the half-length face-off
+            // portrait an older version left in the cache.
+            if (const auto* zook = catalogue.Find(25); zook != nullptr)
+            {
+                std::string faceOff = write("swapforce", "artworks/zook_fullscreen_materials", 0xFF0000FFu);
+                EXPECT(collection::BestPicturePath("swapforce", *zook).empty());
+                std::string icon = write("swapforce", "collection_zook_normal", 0xFF00FF00u);
+                EXPECT(same(collection::BestPicturePath("swapforce", *zook), icon));
+                fs::remove(icon);
+                fs::remove(faceOff);
+            }
+            else
+                EXPECT(!"no Zook in the catalogue");
             // A Magic Trap holding Chompy Mage: the trap's picture with the villain's at its bottom, centred.
             if (const auto* trap = catalogue.Find(210); trap != nullptr)
             {
@@ -523,7 +540,10 @@ namespace
 
         EXPECT(fs::path(collection::Folder()) == folder);
         const collection::Catalogue& catalogue = collection::Catalogue::Get();
-        EXPECT(catalogue.Games().size() == 7 && catalogue.Accepts("ssa", 14) &&
+        EXPECT(catalogue.Games().size() == 13 && catalogue.Accepts("battlegrounds", 2012) &&
+               !catalogue.Accepts("battlegrounds", 200) && catalogue.Accepts("lostislands", 450) &&
+               !catalogue.Accepts("lostislands", 200) && catalogue.Accepts("cloudpatrol", 200) &&
+               !catalogue.Accepts("cloudpatrol", 450) && catalogue.Accepts("ssa", 14) &&
                catalogue.FindGame("ssa")->seats.size() == 4);
         // What Add a figure offers: Trap Team lists Dark Wildfire among Wildfire's versions; SuperChargers' racing villains
         // and their vehicles work in SuperChargers and Imaginators only.
@@ -537,6 +557,14 @@ namespace
             EXPECT(catalogue.Find(3440) && catalogue.Find(3440)->category == collection::Category::Villain &&
                    catalogue.Accepts("superchargers", 3440) && catalogue.Accepts("imaginators", 3470) &&
                    !catalogue.Accepts("trapteam", 3440));
+        }
+        // Sorted by game, Spyro's Adventure's four minis are in its section, Giants' own (Barkley) in Giants'.
+        for (const auto& [type, game] : { std::pair(505, "ssa"), std::pair(514, "ssa"), std::pair(519, "ssa"),
+                 std::pair(526, "ssa"), std::pair(540, "giants") })
+        {
+            const collection::Toy* mini = catalogue.Find(uint16_t(type));
+            const collection::Game* origin = mini ? catalogue.Origin(*mini, 0) : nullptr;
+            EXPECT(origin != nullptr && origin->id == game);
         }
 
         // SuperChargers and Imaginators take a trap on its own seat, and refuse the Wii-only toys: Clown Cruiser, Barrel
@@ -639,6 +667,21 @@ namespace
             EXPECT(collection::Delete(made) && collection::Trash().size() == 1 &&
                    collection::DeleteForGood(collection::Trash().front().id));
         }
+        {
+            // A trap's villain set to None: every villain goes, the hidden ones too, and the backup brings them back.
+            const std::string trap = collection::Create(211, 0x3002);
+            collection::Figure held;
+            EXPECT(collection::SetTrapVillain(trap, 19, true) && !collection::HoldsHiddenVillains(trap));
+            EXPECT(collection::SetTrapVillain(trap, 9, false) && collection::HoldsHiddenVillains(trap));
+            EXPECT(collection::SetTrapVillain(trap, 0, false) && collection::Read(trap, held) &&
+                   held.state == figures::AreaState::Blank && held.stats.villain == 0 && held.type == 211 &&
+                   held.variant == 0x3002 && !collection::HoldsHiddenVillains(trap));
+            EXPECT(collection::Restore(trap, collection::Backups(trap).front()) && collection::Read(trap, held) &&
+                   held.stats.villain == 9 && collection::HoldsHiddenVillains(trap));
+            EXPECT(collection::SetTrapVillain(trap, 0, false) && collection::SetTrapVillain(trap, 19, false) &&
+                   collection::Read(trap, held) && held.stats.villain == 19 && !held.stats.villainEvolved);
+            EXPECT(collection::Delete(trap) && collection::DeleteForGood(collection::Trash().front().id));
+        }
         EXPECT(!collection::Backups(gill).empty());
         std::string backup = collection::Backup(gill);
         EXPECT(!backup.empty() && collection::Backups(gill).size() >= 2);
@@ -687,6 +730,24 @@ namespace
             EXPECT(collection::WriteStats(gill, marked.stats) && collection::Read(gill, marked) &&
                    marked.stats.gold == 77);
             std::ofstream(index, std::ios::trunc) << before;
+        }
+
+        // The Custom sort (collection.json "order"): a card moved before another goes there, the others keep their places.
+        {
+            auto customOrder = [] {
+                std::vector<collection::Figure> list = collection::List();
+                std::vector<std::string> files;
+                for (const collection::Section& section : collection::Shelf(list, collection::Sort::Custom, "ssa"))
+                    for (size_t i : section.items)
+                        files.push_back(list[i].file);
+                return files;
+            };
+            std::vector<std::string> order = customOrder();
+            EXPECT(order.size() >= 2 && collection::MoveBefore(order.back(), order.front(), "ssa"));
+            const std::vector<std::string> moved = customOrder();
+            std::rotate(order.begin(), order.end() - 1, order.end());
+            EXPECT(moved == order);
+            EXPECT(collection::MoveBefore(moved.front(), "", "ssa") && customOrder().back() == moved.front());
         }
 
         // Locks: the game's JSON. Another live process holds the figure: nothing writes it. A dead one does not.
@@ -1112,7 +1173,8 @@ namespace
                     }
                     EXPECT(items.size() == 6 && std::set<size_t>(items.begin(), items.end()).size() == 6);
                     EXPECT(shown[0].LastUsedIn("trapteam") == "2026-10-28" && shown[0].LastUsedIn("").empty());
-                    if (filter.sort == collection::Sort::Recent)
+                    if (filter.sort == collection::Sort::Recent ||
+                        filter.sort == collection::Sort::Custom) // no place yet
                         EXPECT(items[0] == 5 && items[1] == 1 && items[2] == 0);
                     if (filter.sort == collection::Sort::Name)
                     {
@@ -1186,6 +1248,28 @@ namespace
         EXPECT(bytesOf(session) == existingSession && bytesOf(legacy / "014 Gill Grunt.sky") == before);
         collection::Read(spyro, again);
         EXPECT(again.favourite);
+
+        // An edit of a figure's progress leaves the mark a running game looks at (a RecompLauncher session turns Casual);
+        // a name or a hat does not.
+        {
+            const std::string path = collection::Create(4);
+            const fs::path mark = folder / "last_edit";
+            const auto edited = [&] { return fs::remove(mark); }; // since the last call
+            collection::Figure opened;
+            EXPECT(collection::Read(path, opened));
+            edited();
+            auto change = opened.stats;
+            change.giantsHat = 5;
+            EXPECT(launcher_ui::SaveEditedStats(path, opened.stats, change, "Ace", nullptr) && !edited());
+            change.gold = 65000;
+            EXPECT(launcher_ui::SaveEditedStats(path, opened.stats, change, "Ace", nullptr));
+            EXPECT(collection::LastProgressEdit() != 0 && edited() && collection::LastProgressEdit() == 0);
+            launcher_ui::CollectionModel shelf;
+            shelf.gameId = "ssa";
+            shelf.Load();
+            EXPECT(shelf.ResetCards({ path }).done == 1 && edited());
+            EXPECT(collection::Delete(path) && collection::DeleteForGood(collection::Trash().front().id));
+        }
 
         // The figure became unreadable after Edit opened: refuse instead of writing the editor's old snapshot.
         {
@@ -1516,15 +1600,16 @@ static void StarterPackChecks()
     const collection::Catalogue& catalogue = collection::Catalogue::Get();
     for (const collection::Game& game : catalogue.Games())
     {
-        if (game.id == "racing")
-            continue; // the Wii game offers no starter pack
+        if (game.id == "racing" || game.id == "battlegrounds" || game.id == "lostislands" || game.id == "cloudpatrol")
+            continue; // no starter pack of their own
         EXPECT(!game.starter.empty());
         for (const collection::StarterFigure& starter : game.starter)
         {
             const collection::Toy* toy = catalogue.Find(starter.type);
             const collection::Game* origin =
                 toy != nullptr ? catalogue.Origin(*toy, collection::StarterVariant(starter)) : nullptr;
-            EXPECT(origin != nullptr && origin->id == game.id); // not Spyro's Adventure's box in every game
+            // Not Spyro's Adventure's box in every game.
+            EXPECT(origin != nullptr && origin->id == (game.editionOf.empty() ? game.id : game.editionOf));
         }
     }
 
@@ -1553,6 +1638,13 @@ static void StarterPackChecks()
     EXPECT(launcher_ui::CardElementName({ &mixedTop, &mixedBottom }) == "Fire / Water");
     EXPECT(launcher_ui::CardElementName({ &swapper, &washBottom }) == "Water");
     EXPECT(launcher_ui::CardElementName({ &giant, nullptr }) == launcher_ui::ElementName(giant.toy->element));
+    // A dragged card stays under the pointer where it was grabbed, kept inside its picture (#851).
+    {
+        const ImVec2 inside = launcher_ui::GrabOffset(ImVec2(130, 75), ImVec2(100, 50), 80);
+        const ImVec2 below = launcher_ui::GrabOffset(ImVec2(90, 200), ImVec2(100, 50), 80);
+        EXPECT(inside.x == 30 && inside.y == 25);
+        EXPECT(below.x == 0 && below.y == 80);
+    }
     // The sheet's badges, each with its mark and colour: one element badge cut in two for a swapper of two elements, the
     // bottom's movement by its Swap Zone name ("Speed"), Kaos' own mark and name, an item family's mark in its colour, a version's mark.
     {
@@ -2274,6 +2366,36 @@ void EditChecks()
            "Arkeyan Launcher est à jour. 2 mises à jour de jeux disponibles.");
     i18n::SetLanguage("en");
 
+    // The ring round a figure's picture: its base's colour, by the game it came with; none for an item.
+    {
+        const collection::Catalogue& catalogue = collection::Catalogue::Get();
+        const auto& toys = catalogue.Toys();
+        auto first = [&](const char* game, collection::Category category) {
+            auto toy = std::find_if(toys.begin(), toys.end(),
+                [&](const collection::Toy& t) { return t.game == game && t.category == category; });
+            EXPECT(toy != toys.end());
+            return &*toy;
+        };
+        const collection::Toy* spyro = first("ssa", collection::Category::Core);
+        EXPECT(catalogue.BaseColor(*spyro, 0) == 0x3DBE5A);
+        EXPECT(catalogue.BaseColor(*spyro, 0x1801) == 0xF08A24); // a Series 2 repose came with Giants
+        EXPECT(catalogue.BaseColor(*first("swapforce", collection::Category::SwapTop), 0) == 0x2F8FE8);
+        EXPECT(catalogue.BaseColor(*first("trapteam", collection::Category::Mini), 0) == 0xE0383E);
+        EXPECT(catalogue.BaseColor(*first("superchargers", collection::Category::SuperCharger), 0) == 0x9AA3AE);
+        EXPECT(catalogue.BaseColor(*first("imaginators", collection::Category::Sensei), 0) == 0xE8B923);
+        EXPECT(catalogue.BaseColor(*first("ssa", collection::Category::MagicItem), 0) == 0x3DBE5A);
+        EXPECT(catalogue.BaseColor(*first("trapteam", collection::Category::Trap), 0) == 0xE0383E);
+        for (const collection::Toy& toy : catalogue.Toys())
+            EXPECT(catalogue.BaseColor(toy, 0) != 0); // vehicles, crystals, adventure pieces, trophies too
+        // The ring goes over a picture filling its edge (a tile), behind a cut-out figure (DrawIcon).
+        collection::Image tile{ 64, 64, std::vector<uint32_t>(64 * 64, 0xFF336699u) }, figure = tile;
+        for (int y = 0; y < 64; y++)
+            for (int x = 0; x < 64; x++)
+                if (x < 24 || x >= 40)
+                    figure.rgba[size_t(y) * 64 + x] = 0;
+        EXPECT(collection::FillsEdge(tile) && collection::FillsEdge(collection::RoundTile(tile)));
+        EXPECT(!collection::FillsEdge(figure));
+    }
     // A card's level line: the category title first, each piece in the launcher's language.
     {
         const auto& toys = collection::Catalogue::Get().Toys();
@@ -2295,6 +2417,14 @@ void EditChecks()
         made.battleClass = 4; // Ninja
         made.missingSignature = true;
         EXPECT(launcher_ui::LevelLabel(figure, "giants") == "Giant \xC2\xB7 Level 15");
+        // The gold line under it: a Skylander's and a made crystal's; none for a new or unreadable one.
+        figure.stats.gold = 1200;
+        made.stats.gold = 0;
+        EXPECT(launcher_ui::GoldLabel(figure) == "1,200 gold");
+        EXPECT(launcher_ui::GoldLabel(made) == "0 gold");
+        figure.state = figures::AreaState::Blank;
+        EXPECT(launcher_ui::GoldLabel(figure).empty());
+        figure.state = figures::AreaState::Valid;
         i18n::SetLanguage("fr");
         EXPECT(launcher_ui::LevelLabel(figure, "giants") == "G\xC3\xA9"
                                                             "ant \xC2\xB7 Niveau 15");
@@ -2388,6 +2518,7 @@ int PortableChecks(const std::filesystem::path& scratch); // tests/portable_test
 int SaveTransferChecks(const std::filesystem::path& scratch); // tests/save_transfer_test.cpp
 int VfsChecks(const std::filesystem::path& scratch); // tests/vfs_test.cpp
 int DiscCheckChecks(const std::filesystem::path& scratch); // tests/disc_check_test.cpp
+int RunEditionFileTests(); // tests/edition_file_test.cpp
 int LevelNameChecks(const std::filesystem::path& root);
 int ChestsChecks(const std::filesystem::path& scratch); // tests/chests_test.cpp
 int LevelNameDiscChecks();
@@ -2987,6 +3118,37 @@ static void NavChecks(const std::filesystem::path& scratch, const std::string& i
     printf("Pad navigation: %d of 14 steps\n", shots);
 }
 
+// A phone's window (App::TestPhoneScript): no sidebar, Home a grid of the games with Settings and Collection under it,
+// reached by touch and by the pad, a Back bar on the other pages; in portrait, in landscape, then the desktop's sidebar
+// again at the usual size. A child process, as NavChecks; no disc; scratch folders only.
+static void PhoneChecks(const std::filesystem::path& scratch)
+{
+    std::filesystem::path root = scratch / "phone";
+    std::filesystem::create_directories(root / "shots");
+    std::filesystem::create_directories(root / "home");
+    std::string command =
+        std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
+        (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() + "' ARKEYAN_LAUNCHER_DATA='" +
+        (root / "launcher").string() + "' ARKEYAN_COLLECTION='" + (root / "collection").string() +
+        "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() + "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() +
+        "' ARKEYAN_LOG='" + (root / "game.log").string() +
+        "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
+        "' ARKEYAN_LAUNCHER_TEST_PHONE=1 '" + LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
+    EXPECT(TestRunShell(command));
+    std::ifstream in(root / "out.txt");
+    std::string line;
+    int shots = 0;
+    while (std::getline(in, line))
+    {
+        if (line.find("FAIL") != std::string::npos)
+            fprintf(stderr, "%s\n", line.c_str());
+        EXPECT(line.find("FAIL") == std::string::npos);
+        shots += line.find("launcher: shot") != std::string::npos;
+    }
+    EXPECT(shots == 12);
+    printf("Phone layout: %d of 12 shots\n", shots);
+}
+
 // Every page, tab and dialog walked with the pad (App::TestPadWalkScript, quick: until every control is reached): no control
 // the D-pad can't reach, no move out of reading order, a legend on each, B one step back, LB / RB the main page before and after.
 // Without a disc the game pages show their no-disc state. A child process, as NavChecks; scratch folders only.
@@ -3043,6 +3205,45 @@ static void ChildLimitChecks()
 #endif
 }
 
+// Settings > General > Games shown (App::TestHideScript): switches tapped and one shown again with the pad, Update all and
+// the sidebar following them, the game on screen moved away from, the last game and a running one locked; then a second
+// start with the same settings keeps them. Child processes, as NavChecks; no disc; scratch folders only.
+static void HideChecks(const std::filesystem::path& scratch)
+{
+    std::filesystem::path root = scratch / "hide";
+    std::filesystem::create_directories(root / "shots");
+    std::filesystem::create_directories(root / "home");
+    const std::filesystem::path game = root / "fake_game.sh";
+    std::ofstream(game) << "#!/bin/sh\nsleep 30\n";
+    std::filesystem::permissions(game, std::filesystem::perms::owner_all);
+    int shots = 0;
+    for (const char* mode : { "1", "restart" })
+    {
+        std::string command = std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
+                              (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() +
+                              "' ARKEYAN_LAUNCHER_DATA='" + (root / "launcher").string() + "' ARKEYAN_COLLECTION='" +
+                              (root / "collection").string() + "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() +
+                              "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() + "' ARKEYAN_LOG='" +
+                              (root / "game.log").string() + "' ARKEYAN_LAUNCHER_LOG_DIR='" + (root / "logs").string() +
+                              "' ARKEYAN_LAUNCHER_RUNTIME='" + game.string() +
+                              "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" +
+                              (root / "shots").string() + "' ARKEYAN_LAUNCHER_TEST_HIDE=" + mode + " '" +
+                              LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
+        EXPECT(TestRunShell(command));
+        std::ifstream in(root / "out.txt");
+        std::string line;
+        while (std::getline(in, line))
+        {
+            if (line.find("FAIL") != std::string::npos)
+                fprintf(stderr, "%s\n", line.c_str());
+            EXPECT(line.find("FAIL") == std::string::npos);
+            shots += line.find("launcher: shot") != std::string::npos;
+        }
+    }
+    EXPECT(shots == 12);
+    printf("Games shown: %d of 12 shots\n", shots);
+}
+
 static void PadWalkChecks(const std::filesystem::path& scratch, const std::string& iso)
 {
     std::filesystem::path root = scratch / "padwalk";
@@ -3075,7 +3276,7 @@ static void PadWalkChecks(const std::filesystem::path& scratch, const std::strin
         if (line.starts_with("padwalk: ") && line.find(" views") != std::string::npos)
             views = std::atoi(line.c_str() + 9);
     }
-    EXPECT(views == 63);
+    EXPECT(views == 64);
     // The smallest window: the sidebar fits.
     const std::string smallWindow =
         "ARKEYAN_LAUNCHER_TEST_SIZE=1024x680 ARKEYAN_LAUNCHER_TEST_PADWALK_VIEW=01- " + command;
@@ -3165,22 +3366,54 @@ static void SceneChecks(const std::filesystem::path& scratch)
         EXPECT(art::LightOnBlack(art::Image{ 2, 1, { 0xFF000000, 0xFF000000 } }).rgba.empty());
     }
     {
-        // The title screen's logo: a 200x100 picture, black, a white plate around a dark blue 40x20 title, a 2-pixel ray from
-        // the plate to the left edge; the cut-out keeps the title opaque in its own colour inside its light, without the ray,
-        // and the far black transparent.
+        // Battlegrounds' logo: the glow painted around it goes, its opaque texels stay, cropped to them.
+        const art::Image cut =
+            art::WithoutGlow({ 4, 2, { 0x10FFFFFF, 0xFF592803, 0x60FFFFFF, 0xFFFFFFFF, 0, 0x60FFFFFF, 0, 0 } });
+        EXPECT(cut.width == 3 && cut.height == 1 && (cut.rgba == std::vector<uint32_t>{ 0xFF592803, 0, 0xFFFFFFFF }));
+        EXPECT(art::WithoutGlow({ 1, 1, { 0x60FFFFFF } }).rgba.empty());
+    }
+    {
+        // The title screen's logo in a burst of white light, its letters' 3D sides as bright as it: cut along the letters,
+        // the gap between them closed, with a 6-pixel white outline and nothing else of the light.
+        constexpr uint32_t Black = 0xFF000000, White = 0xFFFFFFFF, Letter = 0xFF801008, Side = 0xFFE0B090,
+                           Pale = 0xFFEFE0DB;
         art::Image burst{ 200, 100, {} };
         for (uint32_t y = 0; y < burst.height; y++)
             for (uint32_t x = 0; x < burst.width; x++)
             {
-                const bool title = x >= 80 && x < 120 && y >= 40 && y < 60,
-                           plate = x >= 60 && x < 140 && y >= 25 && y < 75;
-                const bool ray = x < 60 && (y == 50 || y == 51);
-                burst.rgba.push_back(title ? 0xFF801008 : plate || ray ? 0xFFFFFFFF : 0xFF000000);
+                const bool letter = y >= 36 && y < 64 && ((x >= 80 && x < 95) || (x >= 105 && x < 120)),
+                           side = y >= 36 && y < 64 && x >= 120 && x < 130;
+                const bool light = x >= 50 && x < 150 && y >= 10 && y < 90, ray = y == 50 || y == 51;
+                burst.rgba.push_back(letter ? Letter : side ? (y < 50 ? Side : Pale) : light || ray ? White : Black);
             }
         const art::Image cut = art::TitleCut(burst);
-        EXPECT(cut.width > 40 && cut.width < 100 && cut.height > 20 && cut.height < 100);
-        EXPECT(!cut.rgba.empty() && cut.rgba[size_t(cut.height / 2) * cut.width + cut.width / 2] == 0xFF801008 &&
-               cut.rgba[0] >> 24 < 0x10);
+        EXPECT(cut.width >= 60 && cut.width <= 64 && cut.height >= 38 && cut.height <= 42);
+        if (!cut.rgba.empty())
+        {
+            auto at = [&](uint32_t x, uint32_t y) { return cut.rgba[size_t(y) * cut.width + x]; };
+            const uint32_t middle = cut.height / 2, start = (cut.width - 50) / 2;
+            EXPECT(at(start + 7, middle) == Letter && at(start + 45, middle - 5) == Side);
+            EXPECT(at(start + 45, middle + 9) == Pale); // the side fades to almost the light's colour
+            EXPECT(at(start + 20, middle) == White && at(start - 3, middle) == White);
+            EXPECT(at(0, 0) >> 24 < 0x10);
+        }
+        // Two letters far apart: the outline runs straight over the gap instead of dipping into it.
+        art::Image apart{ 200, 100, {} };
+        for (uint32_t y = 0; y < apart.height; y++)
+            for (uint32_t x = 0; x < apart.width; x++)
+            {
+                const bool letter = y >= 36 && y < 64 && ((x >= 70 && x < 85) || (x >= 115 && x < 130));
+                const bool light = x >= 50 && x < 150 && y >= 10 && y < 90;
+                apart.rgba.push_back(letter ? Letter : light ? White : Black);
+            }
+        const art::Image line = art::TitleCut(apart);
+        auto top = [&](uint32_t x) {
+            uint32_t y = 0;
+            while (y < line.height && line.rgba[size_t(y) * line.width + x] >> 24 < 0x80)
+                y++;
+            return y;
+        };
+        EXPECT(line.width > 60 && top(line.width / 2) <= top(line.width / 2 - 22) + 2);
         EXPECT(art::TitleCut(art::Image{ 2, 1, { 0xFF000000, 0xFF000000 } }).rgba.empty());
     }
     {
@@ -3407,6 +3640,53 @@ int AchievementChecks()
     EXPECT(done.rows[1].name == "Secret name" && done.rows[1].description == "It was this" && !done.rows[0].unlocked);
     EXPECT(!BuildProgress({}, {}, {}).hasList);
 
+    // The Wii U edition's list: the disc's names, our own words for what each asks, the Xbox 360's points when they are known.
+    collection::Json levels, level;
+    level.Set("en", "Prologue");
+    level.Set("fr", "Prologue français");
+    levels.Set("intro1/intro1", level);
+    auto awards = AwardLists("superchargers_wiiu",
+        { { 64, { { "en", "Jail" }, { "fr", "Prison" } } }, { 87, { { "en", "Dime" } } } }, levels);
+    EXPECT(awards.size() == i18n::Languages().size() && awards["fr"].items.size() == 2 &&
+           awards["fr"].items[0].name == "Prison" && awards["fr"].items[1].name.empty());
+    EXPECT(awards["en"].items[0].unlockedDescription == "Finish the level “Prologue”" &&
+           awards["fr"].items[0].unlockedDescription.find("Prologue français") != std::string::npos &&
+           awards["nl"].items[0].unlockedDescription.find("Prologue") != std::string::npos &&
+           awards["en"].items[1].unlockedDescription == "Reach Portal Master rank 10");
+    // Imaginators: the same numbers, its own tasks; its names are not for players, but the adventures'.
+    level = {};
+    level.Set("en", "Sky Fortress");
+    levels.Set("2016/level_503/level_503", level);
+    const auto its = AwardLists("imaginators_wiiu",
+        { { 75, { { "en", "Level 503" } } }, { 82, { { "en", "Battlefield Blitz" } } },
+            { 93, { { "en", "503_Challenge" } } }, { 108, { { "en", "CollectStars10" } } } },
+        levels);
+    const std::vector<achievements::Info>& own = its.at("en").items;
+    EXPECT(own[0].name == "Finish the level “Sky Fortress”" && own[0].unlockedDescription.empty());
+    EXPECT(own[1].name == "Finish 3 adventures in “Battlefield Blitz”" && own[3].name == "Earn 10 level stars");
+    EXPECT(own[2].name == "Sky Fortress: destroy every crate of the cargo ship with the wrecking ball");
+    // Once the Xbox 360 edition was read, it gives its names and texts too, but not to one that has its own.
+    achievements::List mixed, theirs;
+    mixed.items = { own[0], awards.at("en").items[0] };
+    theirs.items = { { .id = 75, .name = "Its name", .unlockedDescription = "Done", .gamerscore = 10 },
+        { .id = 64, .name = "Another", .gamerscore = 20 } };
+    achievements::AddRewards(mixed, theirs);
+    EXPECT(mixed.items[0].name == "Its name" && mixed.items[0].unlockedDescription == "Done");
+    EXPECT(mixed.items[1].name == "Jail" && mixed.items[1].gamerscore == 20);
+    auto titles = AwardLists("ssa_wiiu", { { 14, { { "en", "Sergeant Major" } } } }, {});
+    EXPECT(titles["en"].items[0].unlockedDescription == "Use 8 different Skylanders");
+    const auto cache = std::filesystem::temp_directory_path() / "arkeyan-awards-test";
+    EXPECT(achievements::WriteCache(cache, "k", awards) && achievements::CacheIsCurrent(cache, "k"));
+    list = achievements::ReadCache(cache, "fr");
+    std::filesystem::remove_all(cache);
+    EXPECT(list.items.size() == 2 && list.items[0].name == "Prison" && list.items[1].name == "Dime" &&
+           list.TotalGamerscore() == 0); // a name the language lacks: English
+    achievements::List xbox;
+    xbox.items = { { .id = 87, .gamerscore = 15, .imageId = 5 }, { .id = 1, .gamerscore = 50 } };
+    achievements::AddRewards(list, xbox);
+    EXPECT(list.items.size() == 2 && list.TotalGamerscore() == 15 && list.items[1].imageId == 5);
+    EXPECT(!achievements::WriteCache(cache, "k", std::map<std::string, achievements::List>()));
+
     std::tm noon{};
     noon.tm_year = 126;
     noon.tm_mon = 9;
@@ -3556,7 +3836,7 @@ static void SourceFailureChecks(const std::filesystem::path& scratch)
     WriteDiscImage(scratch / "other_region.iso", "default.xex", FakeXex(0x415608AB, 0x12345678, 0x00000100));
     EXPECT(Check(scratch / "other_region.iso") == GameSourceStatus::WrongVersion);
     {
-        // "Copy disc details": the game, its ids, the region from the security info, default.xex's size and SHA-256, the
+        // The disc's details: the game, its ids, the region from the security info, default.xex's size and SHA-256, the
         // image's size and the launcher's version; no path, no file name.
         std::vector<uint8_t> xex = FakeXex(0x415608AB, 0x12345678, 0x00000100);
         xex.resize(0x300);
@@ -3570,7 +3850,7 @@ static void SourceFailureChecks(const std::filesystem::path& scratch)
                                      ": a disc edition it doesn't know\n"
                                      "Game: " +
                                      std::string(FindGame("ssa")->name) +
-                                     "\nTitle ID: 415608AB\nMedia ID: 12345678\nVersion: 0.0.1.0\n"
+                                     " (ssa)\nTitle ID: 415608AB\nMedia ID: 12345678\nVersion: 0.0.1.0\n"
                                      "Region: 00FF0000 (Europe and Australia)\nLanguages: not known\n"
                                      "default.xex: 768 bytes, SHA-256 " +
                                      Sha256Hex(xex) +
@@ -3590,32 +3870,43 @@ static void SourceFailureChecks(const std::filesystem::path& scratch)
     EXPECT(Check(scratch / "modified.iso") == GameSourceStatus::Damaged);
 
     {
-        // "Find my edition": the kit's report, as printed; a builder error comes back as the reason; a kit that has the
-        // option says so.
-        const auto kit = InstallKitIn(LAUNCHER_FAKE_KIT);
-        EXPECT(kit && kit->editionReport);
-        const std::string image = (scratch / "other_region.iso").string();
-        EditionReport report = kit ? RunEditionReport(kit->builder, image) : EditionReport{};
-        EXPECT(report.ok && report.text.starts_with("Edition report (") &&
-               report.text.ends_with("supported release\n") && report.text.find('@') == std::string::npos);
-        TestSetEnv("FAKE_ARKEYAN_BUILDER_FAIL", "edition");
-        report = kit ? RunEditionReport(kit->builder, image) : EditionReport{};
-        TestUnsetEnv("FAKE_ARKEYAN_BUILDER_FAIL");
-        EXPECT(!report.ok && report.text == "not an Xbox 360 disc image, or the file is incomplete");
-        report = RunEditionReport(scratch / "no-builder", image);
-        EXPECT(!report.ok && !report.text.empty());
-        printf("Find my edition: the kit's report, its error, a missing builder\n");
+        // "Ask for this version": the form filled in with the summary, short enough for a browser's address. This disc's
+        // code can't be read: the file still says what its files are.
+        const GameInfo& game = *FindGame("ssa");
+        GameSourceCheck check = CheckGameSource((scratch / "other_edition.iso").string(), game);
+        const EditionFile file = MakeEditionFile((scratch / "other_edition.iso").string(), check.discDetails);
+        EXPECT(file.summary.starts_with(check.discDetails + "Disc files: 1 files, 768 bytes, SHA-256 ") &&
+               file.text == file.summary && file.text.find(scratch.string()) == std::string::npos);
+        EditionFileJob job; // the page's: the same file, taken once; nothing once cancelled
+        job.Start((scratch / "other_edition.iso").string(), check.discDetails);
+        std::optional<EditionFile> taken;
+        for (; !taken; taken = job.Take())
+            SDL_Delay(1);
+        EXPECT(taken->text == file.text && !job.Running() && !job.Take());
+        job.Start((scratch / "other_edition.iso").string(), check.discDetails);
+        job.Cancel();
+        for (taken.reset(); !taken; taken = job.Take())
+            SDL_Delay(1);
+        EXPECT(taken->text.empty());
+        const std::string url = EditionIssueUrl(game, file.summary);
+        EXPECT(url.find("/issues/new?template=new_disc_edition.yml&title=New%20disc%20edition") != std::string::npos);
+        EXPECT(url.find("&details=Arkeyan%20Launcher%20") != std::string::npos &&
+               url.find("Media%20ID%3A%2012345678%0A") != std::string::npos && url.size() < 2000);
     }
 }
 
 #include "launcher_control_checks.h"
 #include "install_checks.h"
 #include "hd_textures_checks.h"
+#include "languages_checks.h"
 #include "persistence_checks.h"
 #include "migration_checks.h"
 #include "copy_checks.h"
 
 #include "launcher_review_checks.h"
+#include "android_package_checks.h"
+#include "wiiu_checks.h"
+#include "console_file_checks.h"
 
 static void RacingChecks(const std::filesystem::path& scratch, const std::string& self)
 {
@@ -3630,8 +3921,10 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
     EXPECT(game->platform == GamePlatform::Wii && game->releases.empty() &&
            std::string(game->runtime) == "Skylanders SuperChargers Racing" &&
            std::string(game->name) == "Skylanders: SuperChargers Racing" && std::string(game->discId) == "SKNP52");
-    EXPECT(std::string(g_games[4].id) == "superchargers" && std::string(g_games[5].id) == "racing" &&
-           std::string(g_games[6].id) == "imaginators");
+    EXPECT(std::string(g_games[0].id) == "ssa" && std::string(g_games[1].id) == "ssa_wiiu" &&
+           std::string(g_games[5].id) == "superchargers" && std::string(g_games[6].id) == "superchargers_wiiu" &&
+           std::string(g_games[7].id) == "racing" && std::string(g_games[8].id) == "imaginators" &&
+           std::string(g_games[9].id) == "imaginators_wiiu");
     EXPECT(GameVideoSection("racing") == "racing.video" && datadir::GameFolderName("racing") == "Racing");
     EXPECT(LauncherTheme::StyleOf("racing").fill == LauncherTheme::SuperChargersStyle.fill);
     const auto& catalogue = collection::Catalogue::Get();
@@ -3899,6 +4192,28 @@ static int RunChecks(int argc, char** argv)
         }
         return 0;
     }
+    if (argc == 3 && std::string_view(argv[1]) == "--android-packages")
+    {
+        AndroidPackageChecks(std::filesystem::absolute(argv[2]));
+        return g_failures == 0 ? 0 : 1;
+    }
+    if (argc == 3 && std::string_view(argv[1]) == "--wiiu")
+    {
+        WiiUChecks(std::filesystem::absolute(argv[2]));
+        return g_failures == 0 ? 0 : 1;
+    }
+    if (argc == 3 && std::string_view(argv[1]) == "--console-files")
+    {
+        ConsoleFileChecks(std::filesystem::absolute(argv[2]));
+        return g_failures == 0 ? 0 : 1;
+    }
+    if (argc == 3 && std::string_view(argv[1]) == "--which-console") // of a real file: nothing of it is written
+    {
+        const auto file = ReadConsoleFile(argv[2]);
+        printf("%s, %s: %s\n", file ? ConsoleName(file->platform) : "not recognised",
+            file && file->game != nullptr ? file->game->id : "no game of ours", NotPlayableText(argv[2]).c_str());
+        return 0;
+    }
     if (argc == 3 && std::string_view(argv[1]) == "--ui-render")
         return UiRenderChecks(argv[2]) == 0 ? 0 : 1;
     if (argc == 4 && std::string_view(argv[1]) == "--review-ui")
@@ -3908,8 +4223,9 @@ static int RunChecks(int argc, char** argv)
         std::filesystem::create_directories(argv[2]);
         return ShellChecks(std::filesystem::absolute(argv[2])) == 0 ? 0 : 1;
     }
-    if (argc == 3 && std::string_view(argv[1]) == "--racing-pages")
+    if (argc == 4 && std::string_view(argv[1]) == "--game-pages")
     {
+        const std::string id = argv[3];
         const std::filesystem::path root = std::filesystem::absolute(argv[2]);
         std::filesystem::create_directories(root);
         auto set = [&](const char* key, const std::string& value) { TestSetEnv(key, value.c_str()); };
@@ -3921,18 +4237,20 @@ static int RunChecks(int argc, char** argv)
         set("ARKEYAN_SAVE_DIR", (root / "saves").string());
         set("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
         set("ARKEYAN_LAUNCHER_SHOTS", (root / "shots").string());
-        set("ARKEYAN_LAUNCHER_TEST_GAMETABS", "racing");
+        set("ARKEYAN_LAUNCHER_TEST_GAMETABS", id);
         const std::string ini = (root / "launcher.ini").string();
         set("ARKEYAN_LAUNCHER_INI", ini);
         set("ARKEYAN_SETTINGS", ini);
         LauncherConfig config;
         config["launcher"]["music"] = "0";
         EXPECT(SaveLauncherConfig(ini, config));
-        launcher_ui::App app(*FindGame("racing"), ini, config);
+        launcher_ui::App app(*FindGame(id), ini, config);
         app.Run();
-        for (const char* name : { "tabs-racing-00-manage.png", "tabs-racing-01-disc.png", "tabs-racing-02-saves.png",
-                 "tabs-racing-03-repair.png" })
-            EXPECT(std::filesystem::is_regular_file(root / "shots" / name));
+        const bool tabs = FindGame(id)->platform == GamePlatform::WiiU;
+        for (const char* page : { "-00-manage.png", "-01-disc.png", "-02-saves.png", "-03-repair.png" })
+            EXPECT(tabs || std::filesystem::is_regular_file(root / "shots" / ("tabs-" + id + page)));
+        for (const char* page : { "-00-picture.png", "-04-extras.png", "-05-manage.png", "-08-repair.png" })
+            EXPECT(!tabs || std::filesystem::is_regular_file(root / "shots" / ("tabs-" + id + page)));
         return g_failures == 0 ? 0 : 1;
     }
     if (argc == 2 && std::string_view(argv[1]) == "--identity-runtime")
@@ -4012,6 +4330,42 @@ static int RunChecks(int argc, char** argv)
         EXPECT(std::filesystem::exists(root / "shots" / (std::string("gpu-backend-") + game->id + ".png")));
         printf("Graphics API page %s (%s): %d failures\n", game->id, launcher_ui::GpuBackendShown ? "shown" : "hidden",
             g_failures);
+        return g_failures == 0 ? 0 : 1;
+    }
+    // A phone whose GPU has no BC textures: hd_textures=1 in the file, and nothing offers or makes them.
+    if (argc == 4 && std::string_view(argv[1]) == "--no-bc-page")
+    {
+        const std::filesystem::path root = std::filesystem::absolute(argv[2]);
+        std::filesystem::create_directories(root);
+        const GameInfo* game = FindGame(argv[3]);
+        if (game == nullptr)
+            return 2;
+        auto set = [&](const char* key, const std::string& value) { TestSetEnv(key, value.c_str()); };
+        set("SDL_VIDEO_DRIVER", "offscreen");
+        set("SDL_AUDIO_DRIVER", "dummy");
+        set("ARKEYAN_DATA", (root / "data").string());
+        set("ARKEYAN_LAUNCHER_DATA", (root / "launcher").string());
+        set("ARKEYAN_COLLECTION", (root / "collection").string());
+        set("ARKEYAN_SAVE_DIR", (root / "save").string());
+        set("ARKEYAN_LOG", (root / "game.log").string());
+        set("ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1");
+        set("ARKEYAN_LAUNCHER_LANGUAGE", "en");
+        set("ARKEYAN_LAUNCHER_SHOTS", (root / "shots").string());
+        set("ARKEYAN_LAUNCHER_TEST_NO_BC", "1");
+        set("ARKEYAN_LAUNCHER_TEST_HDTEX", game->id);
+        const std::string ini = (root / "launcher.ini").string();
+        set("ARKEYAN_LAUNCHER_INI", ini);
+        set("ARKEYAN_SETTINGS", ini);
+        LauncherConfig config;
+        config["launcher"]["music"] = "0";
+        config[game->id]["hd_textures"] = "1";
+        EXPECT(SaveLauncherConfig(ini, config));
+        launcher_ui::App app(*game, ini, config);
+        app.Run();
+        EXPECT(app.TestFailures() == 0);
+        EXPECT(launcher_ui::SettingGet(LoadLauncherConfig(ini), game->id, "hd_textures") == "1"); // the choice is kept
+        EXPECT(std::filesystem::exists(root / "shots" / (std::string("hdtex-") + game->id + "-no-bc.png")));
+        printf("No BC textures page %s: %d failures\n", game->id, g_failures);
         return g_failures == 0 ? 0 : 1;
     }
     if (argc == 2 && std::string_view(argv[1]) == "--fake-game")
@@ -4143,6 +4497,8 @@ static int RunChecks(int argc, char** argv)
     {
         int failures = NavigationChecks() + PadInputChecks();
         PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
+        HideChecks(scratch);
+        PhoneChecks(scratch);
         return failures + g_failures == 0 ? 0 : 1;
     }
     if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_MUSIC_ONLY") != nullptr) // only the game music (quick to rerun)
@@ -4217,6 +4573,7 @@ static int RunChecks(int argc, char** argv)
     SourceFailureChecks(scratch);
     InstallLifecycleChecks(scratch);
     HdTexturesChecks(scratch);
+    LanguagesChecks(scratch);
     ConfigPersistenceChecks(scratch);
     FolderMigrationChecks(scratch);
     SyntheticCopyChecks(scratch);
@@ -4238,6 +4595,9 @@ static int RunChecks(int argc, char** argv)
     UpgradeSheetChecks(scratch);
     PortalChecks(scratch);
     RacingChecks(scratch, std::filesystem::absolute(argv[0]).string());
+    AndroidPackageChecks(scratch);
+    WiiUChecks(scratch);
+    ConsoleFileChecks(scratch);
     InstallChecks(scratch, noDisc ? "synthetic.iso" : iso.string());
     PrepareChecks(scratch, noDisc ? std::string() : iso.string());
     g_failures += ShellChecks(scratch);
@@ -4260,6 +4620,8 @@ static int RunChecks(int argc, char** argv)
 #if !defined(_WIN32)
     ChildLimitChecks();
     PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
+    HideChecks(scratch);
+    PhoneChecks(scratch);
 #else
     printf(
         "Pad walk: not run on Windows (its child launcher is started through a POSIX shell); macOS and Linux run it\n");
@@ -4270,6 +4632,7 @@ static int RunChecks(int argc, char** argv)
     g_failures += SaveTransferChecks(scratch);
     g_failures += VfsChecks(scratch);
     g_failures += DiscCheckChecks(scratch);
+    g_failures += RunEditionFileTests();
     LoopingDiscStartChecks(scratch);
     g_failures += LuxImageChecks();
     g_failures += LevelNameChecks(scratch);
@@ -4338,8 +4701,18 @@ static int RunChecks(int argc, char** argv)
         EXPECT(now["video"]["scale"] == "2" && !now["video"].contains("fps") &&
                now["install.abc"]["runtime"] == "built" && now["ssa"]["iso"] == "b");
     }
+    // Cloud Patrol is in the table and the sidebar on a computer, a phone game like Battlegrounds.
+    {
+        const auto catalog = LauncherGameCatalog({});
+        const auto cloud = std::find_if(catalog.begin(), catalog.end(),
+            [](const LauncherGameEntry& entry) { return std::string(entry.id) == "cloudpatrol"; });
+        const auto battle = std::find_if(catalog.begin(), catalog.end(),
+            [](const LauncherGameEntry& entry) { return std::string(entry.id) == "battlegrounds"; });
+        EXPECT(FindGame("cloudpatrol") != nullptr && cloud != catalog.end() && battle != catalog.end() &&
+               cloud->enabled == battle->enabled && IsPhoneGame("cloudpatrol"));
+    }
     const GameInfo* giants = FindGame("giants");
-    EXPECT(g_games.size() == 7 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
+    EXPECT(g_games.size() == 13 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
            giants->releases.size() == 1);
     const GameInfo* swapForce = FindGame("swapforce");
     EXPECT(swapForce != nullptr && std::string(swapForce->runtime) == "Skylanders Swap Force" &&
@@ -4384,7 +4757,7 @@ static int RunChecks(int argc, char** argv)
         }
         return count;
     };
-    EXPECT(countEnabled(shown) == 7 && FindEnabledGame("superchargers", shown) == superChargers &&
+    EXPECT(countEnabled(shown) == 10 && FindEnabledGame("superchargers", shown) == superChargers &&
            FindEnabledGame("imaginators", shown) == imaginators &&
            FindEnabledGame("racing", shown) == FindGame("racing"));
     for (const char* old : { "0", "1" })
@@ -4393,7 +4766,33 @@ static int RunChecks(int argc, char** argv)
         const std::string oldIni = (scratch / "experimental.ini").string();
         EXPECT(SaveLauncherConfig(oldIni, shown));
         const LauncherConfig loaded = LoadLauncherConfig(oldIni);
-        EXPECT(countEnabled(loaded) == 7 && FindEnabledGame("superchargers", loaded) == superChargers);
+        EXPECT(countEnabled(loaded) == 10 && FindEnabledGame("superchargers", loaded) == superChargers);
+    }
+    // [launcher] hidden_games: those games leave the catalog and FindEnabledGame; the start falls back on a shown game,
+    // and a list hiding every game hides none.
+    {
+        LauncherConfig hidden;
+        hidden["launcher"]["hidden_games"] = "giants,racing";
+        const auto catalog = LauncherGameCatalog(hidden);
+        EXPECT(catalog.size() == 8 && countEnabled(hidden) == 8 && FindEnabledGame("giants", hidden) == nullptr &&
+               FindEnabledGame("racing", hidden) == nullptr && FindEnabledGame("ssa", hidden) == FindGame("ssa") &&
+               DefaultGame(hidden) == FindGame("ssa"));
+        hidden["launcher"]["hidden_games"] = "ssa";
+        EXPECT(DefaultGame(hidden) == FindGame("giants") && FindEnabledGame("ssa", hidden) == nullptr);
+        std::string all;
+        for (const GameInfo& game : g_games)
+            all += std::string(all.empty() ? "" : ",") + game.id;
+        hidden["launcher"]["hidden_games"] = all;
+        EXPECT(countEnabled(hidden) == 10 && DefaultGame(hidden) == FindGame("ssa"));
+        hidden["launcher"]["hidden_games"] = "giants,racing";
+        EXPECT(HiddenGamesWith(hidden, "ssa", true) == "ssa,giants,racing" &&
+               HiddenGamesWith(hidden, "giants", false) == "racing" && HiddenGamesWith({}, "giants", true) == "giants");
+        // One switch for a game's editions, listed under the first one's id.
+        hidden["launcher"]["hidden_games"] = "superchargers";
+        EXPECT(countEnabled(hidden) == 9 && FindEnabledGame("superchargers", hidden) == nullptr &&
+               FindEnabledGame("superchargers_wiiu", hidden) == nullptr &&
+               HiddenGamesWith({}, "superchargers_wiiu", true) == "superchargers" &&
+               HiddenGamesWith(hidden, "superchargers_wiiu", false).empty());
     }
     EXPECT(datadir::GameFolderName("superchargers") == "SuperChargers" &&
            datadir::GameFolderName("imaginators") == "Imaginators");
@@ -4403,6 +4802,8 @@ static int RunChecks(int argc, char** argv)
            !GameKeys("superchargers").empty()); // each its own list (settings_test.cpp)
     EXPECT(LauncherTheme::StyleOf("trapteam").fill == LauncherTheme::TrapTeamStyle.fill);
     EXPECT(datadir::GameFolderName("trapteam") == "TrapTeam");
+    EXPECT(datadir::GameFolderName("lostislands") == "LostIslands");
+    EXPECT(datadir::GameFolderName("cloudpatrol") == "CloudPatrol");
 
     // The per-game video contract round-trips the fallback without changing another game's choice.
     {
@@ -4456,7 +4857,7 @@ static int RunChecks(int argc, char** argv)
     {
         for (const char* mode : { "backups", "sheet", "drag", "trophy", "vehicle", "swapper-edit", "seat-add",
                  "add-later", "sort", "pictures", "notes", "migration", "catalogue", "data", "uninstall", "paths",
-                 "select", "shelf-refresh" })
+                 "select", "shelf-refresh", "portal-toys-page" })
         {
             const std::string root = (scratch / "review-ui" / mode).string();
             const char* arguments[] = { argv[0], "--review-ui", root.c_str(), mode, nullptr };
@@ -4469,9 +4870,10 @@ static int RunChecks(int argc, char** argv)
                 SDL_DestroyProcess(process);
             }
         }
+        for (const std::string id : { "ssa_wiiu", "superchargers_wiiu", "racing", "battlegrounds", "lostislands" })
         {
-            const std::string root = (scratch / "racing-pages").string();
-            const char* arguments[] = { argv[0], "--racing-pages", root.c_str(), nullptr };
+            const std::string root = (scratch / (id + "-pages")).string();
+            const char* arguments[] = { argv[0], "--game-pages", root.c_str(), id.c_str(), nullptr };
             SDL_Process* process = SDL_CreateProcess(arguments, false);
             int code = -1;
             EXPECT(process != nullptr);
@@ -4481,10 +4883,12 @@ static int RunChecks(int argc, char** argv)
                 SDL_DestroyProcess(process);
             }
         }
-        // The graphics API row on the real Video tab, in a child (one ImGui context per process).
+        // The graphics API row on the real Video tab, then the tab on a GPU without BC textures, each in a child (one
+        // ImGui context per process).
+        for (const char* page : { "--gpu-backend-page", "--no-bc-page" })
         {
-            const std::string root = (scratch / "gpu-backend").string();
-            const char* arguments[] = { argv[0], "--gpu-backend-page", root.c_str(), "trapteam", nullptr };
+            const std::string root = (scratch / (page + 2)).string();
+            const char* arguments[] = { argv[0], page, root.c_str(), "trapteam", nullptr };
             SDL_Process* process = SDL_CreateProcess(arguments, false);
             int code = -1;
             EXPECT(process != nullptr);
@@ -4744,7 +5148,7 @@ static int RunChecks(int argc, char** argv)
     {
         DiscFileSystem gameDisc;
         EXPECT(gameDisc.Open(imaginatorsIso));
-        // Imaginators' logo is one solid piece in its light: no see-through gap across the words (the cut that broke
+        // Imaginators' logo is one solid piece: no see-through gap across the words (the cut that broke
         // the lower word left the background showing between and under its letters).
         art::Image logo;
         EXPECT(art::ReadLogo("imaginators", art::ReadFrom(gameDisc), logo) && logo.width > 100 && logo.height > 50);
@@ -4852,7 +5256,7 @@ static int RunChecks(int argc, char** argv)
 
     printf("Launcher catalog and display helpers:\n");
     auto catalog = LauncherGameCatalog();
-    EXPECT(catalog.size() == 9); // the seven console games, Cloud Patrol and Lost Islands
+    EXPECT(catalog.size() == 10); // the nine playable games and Cloud Patrol
     EXPECT(std::string(catalog.front().id) == "ssa");
     EXPECT(catalog.front().enabled);
     EXPECT(std::string(catalog.front().name) == "Spyro's Adventure");
@@ -4864,7 +5268,7 @@ static int RunChecks(int argc, char** argv)
         EXPECT(entry.accent != 0);
         enabledEntries += entry.enabled ? 1 : 0;
     }
-    EXPECT(enabledEntries == 7);
+    EXPECT(enabledEntries == 9);
 
     LauncherConfig helperConfig;
     // The game reads "[ssa] language" / "voice_language" (codes); the labels name them, unknown codes stay as they are.
@@ -4975,6 +5379,8 @@ int main(int argc, char** argv)
     setvbuf(stdout, nullptr, _IONBF, 0);
     // The Windows Defender notice would hold every scripted install and update on Windows (defender_notice.cpp).
     SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_NO_DEFENDER_NOTICE", "1", true);
+    // The graphics card check starts the launcher again: this program is not it (gpu_warning.cpp).
+    SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_NO_GPU_CHECK", "1", true);
     try
     {
         return RunChecks(argc, argv);

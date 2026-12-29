@@ -6,13 +6,13 @@
 
 Can't open this file from here. Choose it in your device's storage, not in Recent.	Tiedostoa ei voi avata täältä. Valitse se laitteen tallennustilasta, ei Viimeisimmistä.
 Android asks you to install the game: tap Install. Then leave it open: it prepares its movies for up to 2 minutes and closes by itself.	Android pyytää asentamaan pelin: napauta Asenna. Jätä peli sitten auki: se valmistelee videoitaan enintään 2 minuuttia ja sulkeutuu itsestään.
+Android asks you to install the game: tap Install. Then leave it open: it compiles its code for a few minutes and closes by itself.	Android pyytää asentamaan pelin: napauta Asenna. Jätä se sitten auki: se kääntää koodinsa muutamassa minuutissa ja sulkeutuu itsestään.
 Android asks you to install the finished game: tap Install.	Android pyytää asentamaan valmiin pelin: napauta Asenna.
 Android didn't install the game. Install it again and allow the install to play.	Android ei asentanut peliä. Asenna se uudelleen ja salli asennus pelataksesi.
 Android didn't install the update	Android ei asentanut päivitystä
 Android didn't install the update: {}	Android ei asentanut päivitystä: {}
 Android couldn't install the game: {}	Android ei voinut asentaa peliä: {}
 \n\nAllow access in System Settings > Privacy & Security > Files and Folders.	\n\nSalli pääsy kohdassa Järjestelmäasetukset > Tietosuoja ja turvallisuus > Tiedostot ja kansiot.
-\n- {} (media ID {:08X}, version {})	\n- {} (media ID {:08X}, versio {})
  (replaces {})	 (korvaa: {})
  · {} already there	 · jo olemassa: {}
  · {} are toys you already have	 · jo omistamiasi leluja: {}
@@ -116,6 +116,8 @@ Shared pickups	Jaettu saalis
 Gold, experience and food go to every player.	Kulta, kokemus ja ruoka menevät kaikille pelaajille.
 Players 3 and 4	Pelaajat 3 ja 4
 Two more players, each with their own controller.	Kaksi pelaajaa lisää, kullakin oma ohjain.
+HUD position	HUD:n sijainti
+Moves the players' panels toward the corners of the screen.	Siirtää pelaajien paneelit kohti ruudun kulmia.
 Blank figures from old versions. Tidy trashes them.	Vanhojen versioiden tyhjiä hahmoja. Siivous siirtää ne roskakoriin.
 Bottom file	Alaosan tiedosto
 Brake / Reverse (vehicle)	Jarruta / Peruuta (ajoneuvo)
@@ -170,7 +172,6 @@ Checking the Xbox 360 executable	Tarkistetaan Xbox 360 -ohjelmatiedostoa
 Checking your disc	Tarkistetaan levyä
 Checking...	Tarkistetaan...
 Chinese	kiina
-Choose	Valitse
 Choose a figure for {}	Valitse hahmo kohteelle {}
 Include HD textures	Sisällytä HD-tekstuurit
 {} FPS	{} FPS
@@ -248,6 +249,7 @@ Couldn't put it back	Palautus ei onnistunut
 Couldn't put the kit in place: {}	Kitin asettaminen paikalleen ei onnistunut: {}
 Couldn't put the new {} in place: {}	Uuden kohteen ({}) asettaminen paikalleen ei onnistunut: {}
 Couldn't put the new {} in place, and the old one is left as {}: {}	Uuden kohteen ({}) asettaminen paikalleen ei onnistunut, ja vanha on nyt nimellä {}: {}
+This version isn't supported yet.	Tätä versiota ei tueta vielä.
 Couldn't read the disc image. Check that it's complete.	Levykuvaa ei voitu lukea. Tarkista, että se on kokonainen.
 Couldn't read this image	Tätä kuvaa ei voitu lukea
 Couldn't remove the copy: {}	Kopion poisto ei onnistunut: {}
@@ -267,6 +269,7 @@ Couldn't move the gold: 	Kullan siirto epäonnistui:
  · {} gold in the bank	 · {} kultaa pankissa
 Couldn't save the download: {}	Latauksen tallennus ei onnistunut: {}
 Couldn't save the name	Nimen tallennus ei onnistunut
+Couldn't copy the game log	Pelin lokin kopiointi ei onnistunut
 Couldn't save the report	Raportin tallennus ei onnistunut
 Couldn't save the settings	Asetusten tallennus ei onnistunut
 Couldn't show the game window.	Pelin ikkunaa ei voitu näyttää.
@@ -314,6 +317,7 @@ Disc	Levy
 Disc checked	Levy tarkistettu
 Disc not found	Levyä ei löytynyt
 Doubles the game's textures from your disc. About {} of disk, a few minutes.	Kaksinkertaistaa pelin tekstuurit levyltäsi. Noin {} levytilaa, muutama minuutti.
+Doubles the game's textures from its folder. About {} of disk, a few minutes.	Kaksinkertaistaa pelin tekstuurit sen kansiosta. Noin {} levytilaa, muutama minuutti.
 Down	Alas
 Downloading Arkeyan Launcher	Ladataan: Arkeyan Launcher
 Downloading the game tools	Ladataan pelityökaluja
@@ -335,6 +339,8 @@ Edit profile	Muokkaa profiilia
 Element	Elementti
 Empty	Tyhjä
 Empty: the toy's name	Tyhjä: lelun nimi
+Empty the trap	Tyhjennä ansa
+{} also holds villains not shown here. They will go too.	{} sisältää myös pahiksia, joita ei näytetä tässä. Nekin katoavat.
 Name in the lists	Nimi listoissa
 Eon's Elite	Eonin eliitti
 Erase	Pyyhi
@@ -355,8 +361,8 @@ Exported {} figures to {}	Viety {} hahmoa: {}
 Exporting...	Viedään...
 Exporting: {} of {}	Viedään: {} / {}
 FPS counter	FPS-laskuri
-FSR 3	FSR 3
-FSR 3 quality	FSR 3 -laatu
+Upscaling	Skaalaus
+FSR quality	FSR-laatu
 FXAA also softens texture detail; Gentle keeps more of it.	FXAA pehmentää myös tekstuurien yksityiskohtia; Lempeä säilyttää niitä enemmän.
 Favorite	Suosikki
 Feb	helmi
@@ -387,15 +393,14 @@ Linux needs the portal's udev rule: see the README.	Linux tarvitsee portaalin ud
 Another program is using the portal: {}.	Toinen ohjelma käyttää portaalia: {}.
 This device has no portal interface.	Tässä laitteessa ei ole portaalin liitäntää.
 Test result copied	Testin tulos kopioitu
-Copy disc details	Kopioi levyn tiedot
-Disc details copied	Levyn tiedot kopioitu
-Find my edition	Etsi versioni
-Finding your edition…	Etsitään versiotasi…
-Edition report copied	Versioraportti kopioitu
-Couldn't find the edition: {}	Versiota ei löytynyt: {}
-These game tools can't find editions: update them	Nämä pelityökalut eivät löydä versioita: päivitä ne
+This {} disc doesn't work in the launcher yet.	Tämä pelin {} levy ei vielä toimi käynnistimessä.
+Not supported yet	Ei vielä tuettu
+Languages of your disc: {}	Levysi kielet: {}
+Reading your disc… {}	Luetaan levyä… {}
+You can ask for it on GitHub, with a file the launcher makes from your disc.	Voit pyytää sitä GitHubissa. Käynnistin tekee levystä tiedoston, joka liitetään pyyntöön.
+Add {} to the GitHub form before you send it.	Lisää {} GitHub-lomakkeeseen ennen sen lähettämistä.
+Ask for this version	Pyydä tätä versiota
 Comparing the game code with the supported releases	Verrataan pelin koodia tuettuihin julkaisuihin
-Couldn't download the game tools	Pelityökalujen lataus epäonnistui
 Frame rate limit	Kuvataajuuden raja
 Frees {}. Saves and settings are kept.	Vapauttaa {}. Tallennukset ja asetukset säilyvät.
 Fullscreen	Koko näyttö
@@ -433,8 +438,6 @@ Drop an .iso here, or choose the folder with your discs.	Pudota .iso tähän tai
 Choose your discs	Valitse levysi
 No game disc in that folder	Kansiossa ei ole pelilevyä
 Discs found: {}	Levyjä löytyi: {}
-All games are installed	Kaikki pelit on asennettu
-Games installed: {} of {}	Pelejä asennettu: {} / {}
 Games: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, parts of Xenia. Figure format learned from Dolphin and RPCS3.	Pelit: XenonRecomp, XenosRecomp, plume, SDL 3, Dear ImGui, FFmpeg, osia Xenia-projektista. Hahmomuoto opittu Dolphin- ja RPCS3-projekteista.
 Gentle	Lempeä
 Giants	Giants
@@ -444,6 +447,7 @@ Glow in the Dark	Glow in the Dark
 Gold	Kulta
 Greek	kreikka
 Use HD textures	Käytä HD-tekstuureja
+HD textures {}	HD-tekstuurit {}
 HD textures ready	HD-tekstuurit valmiit
 HD textures removed	HD-tekstuurit poistettu
 HD textures stopped	HD-tekstuurit pysähtyivät
@@ -547,8 +551,10 @@ Looking for the disc image	Etsitään levykuvaa
 Looks for updates at each start.	Etsii päivityksiä jokaisessa käynnistyksessä.
 Low	Matala
 Made for 30 FPS; 60 is experimental.	Tehty 30 FPS:lle; 60 on kokeellinen.
+Made for 60 FPS; 30 is for a slower device.	Tehty 60 FPS:lle; 30 on hitaammalle laitteelle.
 Magic	Taikuus
 Magic Items	Taikaesineet
+2nd Skylander	2. Skylander
 Magic item	Esine
 Making the HD textures	Tehdään HD-tekstuureja
 Making the HD textures. You can keep using the launcher; the game waits.	Tehdään HD-tekstuureja. Voit jatkaa käynnistimen käyttöä; peli odottaa.
@@ -653,7 +659,7 @@ Opens the Toy Box when the game asks for a figure.	Avaa Toy Boxin, kun peli pyyt
 Keep a copy of real toys	Säilytä kopio oikeista hahmoista
 Play each toy later without it, and change its stats in the Toy Box.	Pelaa jokaisella hahmolla myöhemmin ilman sitä ja muuta sen tilastoja Toy Boxissa.
 A copy of your real toy. Changes here go to the toy the next time it is placed.	Kopio oikeasta hahmostasi. Täällä tehdyt muutokset siirtyvät hahmoon, kun asetat sen seuraavan kerran.
-Or drop your .iso on this window. It stays on this device.	Tai pudota .iso-tiedostosi tähän ikkunaan. Se pysyy tällä laitteella.
+Or drop your .iso on this window.	Tai pudota .iso-tiedostosi tähän ikkunaan.
 Original resolution	Alkuperäinen resoluutio
 Other	Muu
 Other files in the figures folder stay.	Hahmokansion muut tiedostot säilyvät.
@@ -663,11 +669,14 @@ PLAY	PELAA
 Pages	Sivut
 Pause	Tauko
 Pick a figure.	Valitse hahmo.
-Pick one below	Valitse alta
 Picture	Kuva
 Play	Pelaa
 {}/{} achievements	{}/{} saavutusta
 In the launcher	Käynnistimessä
+Games shown	Näytetyt pelit
+A hidden game leaves the sidebar, Home and Update all. Its files stay.	Piilotettu peli poistuu sivupalkista, Kotisivulta ja Päivitä kaikki -toiminnosta. Sen tiedostot säilyvät.
+A game stays shown while it runs.	Peli pysyy näkyvissä, kun se on käynnissä.
+The last game shown stays.	Viimeinen näytetty peli pysyy.
 Discord	Discord
 Show my activity on Discord	Näytä toimintani Discordissa
 The game you play, its achievements and version, or that you are in the launcher.	Pelaamasi peli, sen saavutukset ja versio, tai että olet käynnistimessä.
@@ -700,6 +709,7 @@ Put on the portal	Aseta portaaliin
 Quality	Laatu
 Native AA	Natiivi AA
 Native AA is the sharpest, Ultra Performance the fastest.	Natiivi AA on terävin, Ultrasuorituskyky nopein.
+Quality is the sharpest, Ultra Performance the fastest.	Laatu on terävin, Ultrasuorituskyky nopein.
 Quit	Lopeta
 Quit the game before restoring a backup	Sulje peli ennen varmuuskopion palautusta
 Quit the game first.	Sulje peli ensin.
@@ -834,7 +844,6 @@ Testing...	Testataan...
 Texture filtering	Tekstuurien suodatus
 That's a folder: choose the disc image (.iso).	Tämä on kansio: valitse levykuva (.iso).
 The 3D scene at the console's size.	3D-kuva konsolin koossa.
-The HD textures stopped before they were made.	HD-tekstuurit pysähtyivät ennen valmistumista.
 The HD textures weren't made.	HD-tekstuureja ei tehty.
 The address isn't a secure one (https)	Osoite ei ole suojattu (https)
 The answer has no release in it	Vastauksessa ei ole julkaisua
@@ -899,7 +908,6 @@ This computer has no Desktop folder.	Tällä tietokoneella ei ole työpöytäkan
 This copy holds your game. It is for your personal use only: do not share it.	Tämä kopio sisältää pelisi. Se on vain henkilökohtaiseen käyttöön: älä jaa sitä.
 This disc image is {}, not {}.	Tämä levykuva on {}, ei {}.
 This game has no folder.	Tällä pelillä ei ole kansiota.
-This is {}, but this disc version isn't supported yet (media ID {:08X}, version {}).\n\nSupported:{}	Tämä on {}, mutta tätä levyversiota ei vielä tueta (media ID {:08X}, versio {}).\n\nTuetut:{}
 This key is used by another action	Toinen toiminto käyttää tätä näppäintä
 This looks like the {} disc of {}, but it's damaged or modified. Copy the disc again.	Tämä näyttää {}-levyltä (peli: {}), mutta se on vioittunut tai muokattu. Kopioi levy uudelleen.
 This version of the game doesn't have the portal test yet. Update the game.	Pelin tässä versiossa ei ole vielä portaalitestiä. Päivitä peli.
@@ -942,7 +950,6 @@ Uninstall	Poista asennus
 Uninstall everything	Poista kaikki
 Uninstall everything...	Poista kaikki...
 Unknown	Tuntematon
-Unknown release	Tuntematon julkaisu
 Unknown toy {}	Tuntematon lelu {}
 Unknown toy {} (variant {:04X})	Tuntematon lelu {} (variantti {:04X})
 Unknown toys	Tuntemattomat lelut
@@ -1122,6 +1129,9 @@ never played in a game	ei vielä pelattu missään pelissä
 Recent	Viimeisimmät
 Level	Taso
 Favorites	Suosikit
+Move	Siirrä
+Put it here	Pudota tähän
+Choose its new place	Valitse uusi paikka
 New	Uusi
 Item	Esine
 P{}	P{}
@@ -1516,9 +1526,8 @@ Choose a Wii disc image (.rvz).	Valitse Wii-levykuva (.rvz).
 another game	toinen peli
 This disc edition isn't supported yet. Choose another edition.	Tätä versiota ei vielä tueta. Valitse toinen versio.
 Your own copy, as an .rvz	Oma kopiosi .rvz-muodossa
-Wii disc image (.rvz)	Wii-levykuva (.rvz)
 Xbox 360 disc image (.iso)	Xbox 360 -levykuva (.iso)
-Or drop your .rvz on this window. It stays on this device.	Tai pudota .rvz tähän ikkunaan. Se pysyy tällä laitteella.
+Or drop your .rvz on this window.	Tai pudota .rvz tähän ikkunaan.
 Search {} figure	Hae {} hahmosta
 Search {} figures	Hae {} hahmosta
 Back to the common setting	Palaa yhteiseen asetukseen
@@ -1532,6 +1541,8 @@ Save the report	Tallenna raportti
 Open GitHub	Avaa GitHub
 Anonymous: your names are removed.	Nimetön: nimesi poistetaan.
 Attach the saved report to the issue.	Liitä tallennettu raportti issueen.
+Or join the Discord	Tai liity Discordiin
+Post in #bug-reports, with the saved report.	Kirjoita kanavalle #bug-reports ja liitä tallennettu raportti.
 See what the report contains	Katso, mitä raportti sisältää
 General	Yleiset
 Help	Ohje
@@ -1603,8 +1614,7 @@ Floating: it appears where your thumb lands.	Kelluva: ilmestyy siihen, mihin peu
 Floating	Kelluva
 Fixed	Kiinteä
 Choose your .iso.	Valitse .iso-tiedostosi.
-Choose your .iso. It stays on this device.	Valitse .iso-tiedostosi. Se pysyy tällä laitteella.
-Choose your .rvz. It stays on this device.	Valitse .rvz-tiedostosi. Se pysyy tällä laitteella.
+Choose your .rvz.	Valitse .rvz-tiedostosi.
 No figures yet. Add one to start.	Ei vielä hahmoja. Lisää yksi aloittaaksesi.
 Select: tick	Valitse: merkitse
 game menu	pelivalikko
@@ -1618,6 +1628,11 @@ Invincible	Haavoittumaton
 Every level open	Kaikki tasot auki
 Every gate open	Kaikki portit auki
 Only while it is on. Your save is untouched.	Vain kun se on päällä. Tallennuksesi ei muutu.
+Your gold stays full. The gold is kept by your figures.	Kultasi pysyy täynnä. Figuurisi pitävät kullan.
+Revive on the portal	Herätä henkiin portaalilla
+A Skylander out of health: take it off the portal and put it back.	Skylander ilman elämää: ota se pois portaalilta ja laita se takaisin.
+XP and gold	XP ja kulta
+Every gain is multiplied. Your figures keep it. Off in online games.	Jokainen ansio kerrotaan. Hahmosi pitävät sen. Pois päältä verkkopeleissä.
 Blank crystal	Tyhjä kristalli
 Make its creation in Advanced first	Tee ensin sen luomus kohdassa Lisäasetukset
 Creation's name	Luomuksen nimi
@@ -1663,3 +1678,187 @@ RecompLauncher keeps Arkeyan Launcher and its games up to date.	RecompLauncher p
 Repair Arkeyan Launcher from RecompLauncher to get the game tools back.	Korjaa Arkeyan Launcher RecompLauncherista saadaksesi pelityökalut takaisin.
 RecompLauncher makes the shortcuts.	RecompLauncher tekee pikakuvakkeet.
 The build downloads a compiler once. Tick "Download the compiler" and set up again.	Rakennus lataa kääntäjän kerran. Valitse "Download the compiler" ja tee asennus uudelleen.
+
+# A phone game, given as a file (.xapk)
+Built from this file.	Rakennettu tästä tiedostosta.
+Can't read the file	Tiedostoa ei voi lukea
+Can't read the file. Check that it's on this device.	Tiedostoa ei voi lukea. Tarkista, että se on tällä laitteella.
+Change file...	Vaihda tiedosto...
+Checking the file	Tarkistetaan tiedostoa
+Checking your file	Tarkistetaan tiedostoasi
+Choose file	Valitse tiedosto
+Choose the game's .xapk or .apk.	Valitse pelin .xapk tai .apk.
+Choose the game's file first	Valitse ensin pelin tiedosto
+Choose the game's file first.	Valitse ensin pelin tiedosto.
+Choose your .xapk.	Valitse .xapk-tiedostosi.
+Choose your file	Valitse tiedostosi
+Choose your {} file	Valitse tiedostosi: {}
+Copy or download the file again, then choose it.	Kopioi tai lataa tiedosto uudelleen ja valitse se sitten.
+F11 in the game too.	Myös F11-näppäimellä pelissä.
+File checked	Tiedosto tarkistettu
+File damaged	Tiedosto vioittunut
+File not found	Tiedostoa ei löytynyt
+Game file	Pelitiedosto
+Needs your file	Tarvitsee tiedostosi
+Not a game file	Ei pelitiedosto
+Or drop your .xapk on this window.	Tai pudota .xapk tähän ikkunaan.
+Reading the file	Luetaan tiedostoa
+The file isn't there. Choose it again.	Tiedosto ei ole enää paikallaan. Valitse se uudelleen.
+The file of {} is damaged	Pelin {} tiedosto on vioittunut
+The game's data is missing. Put {} beside this file, or choose the .xapk.	Pelin tiedot puuttuvat. Laita {} tämän tiedoston viereen tai valitse .xapk.
+The original version {}, complete.	Alkuperäinen versio {}, täydellinen.
+This file is damaged.	Tämä tiedosto on vioittunut.
+This file is incomplete. Copy or download it again.	Tämä tiedosto on vajaa. Kopioi tai lataa se uudelleen.
+This file is {}, not {}.	Tämä tiedosto on {}, ei {}.
+This isn't a Skylanders game the launcher knows.	Tämä ei ole Skylanders-peli, jonka launcher tuntee.
+This isn't the original version {} of {}: another version, or a modified one.	Tämä ei ole alkuperäinen versio {} pelistä {}: se on toinen tai muokattu versio.
+Mouse or controller	Hiiri tai ohjain
+Wrong file	Väärä tiedosto
+Your own copy, as an .xapk	Oma kopiosi .xapk-muodossa
+Version {}	Versio {}
+Version {} with update {}	Versio {} ja päivitys {}
+{}, never tested	{}, ei koskaan testattu
+This update is for another game or another region.	Tämä päivitys on toiselle pelille tai alueelle.
+Update (optional)	Päivitys (valinnainen)
+None (the game works without it)	Ei mitään (peli toimii ilman sitä)
+None. The game works without it, but the update adds two levels.	Ei mitään. Peli toimii ilman sitä, mutta päivitys lisää kaksi tasoa.
+Found beside the game: {}	Löytyi pelin vierestä: {}
+Use this update	Käytä tätä päivitystä
+Add the update...	Lisää päivitys...
+Change the update	Vaihda päivitys
+Remove the update	Poista päivitys
+Install the game	Asenna peli
+Choose your {} folder	Valitse pelin {} kansio
+Wii U archive (.wua)	Wii U -arkisto (.wua)
+Wii U decrypted folder	Purettu Wii U -kansio
+Choose your copy	Valitse kopiosi
+Choose the update	Valitse päivitys
+Included in the game's .wua.	Sisältyy pelin .wua-tiedostoon.
+In Japanese only	Vain japaniksi
+Your own copy: WUA or decrypted folder	Oma kopiosi: WUA tai purettu kansio
+Your own copy: ISO, WUA or decrypted folder	Oma kopiosi: ISO, WUA tai purettu kansio
+Or drop your .wua or the game's folder on this window.	Tai pudota .wua-tiedostosi tai pelin kansio tähän ikkunaan.
+Or drop your .iso, your .wua or your Wii U game's folder on this window.	Tai pudota .iso- tai .wua-tiedostosi tai Wii U -pelisi kansio tähän ikkunaan.
+The update isn't there. Choose it again, or remove the update.	Päivitystä ei löydy. Valitse se uudelleen tai poista päivitys.
+This is only the update. Choose the game first.	Tämä on pelkkä päivitys. Valitse ensin peli.
+The game or its update isn't there. Choose it again.	Peliä tai sen päivitystä ei löydy. Valitse se uudelleen.
+Choose the game's .wua or its decrypted folder, with code, content and meta inside.	Valitse pelin .wua tai sen purettu kansio, jossa ovat code, content ja meta.
+Choose the update's .wua or its decrypted folder, with code, content and meta inside.	Valitse päivityksen .wua tai sen purettu kansio, jossa ovat code, content ja meta.
+Edition	Versio
+Add the update (optional)	Lisää päivitys (valinnainen)
+Add the update (two more levels)	Lisää päivitys (kaksi tasoa lisää)
+You'll have to install the game again. The update starts from a copy of your saves, then keeps its own.	Peli on asennettava uudelleen. Päivitys aloittaa tallennustesi kopiosta, ja sen jälkeen sillä on omansa.
+You'll have to install the game again. It goes back to the saves made without the update, and the others come back if you add it again.	Peli on asennettava uudelleen. Se palaa ilman päivitystä tehtyihin tallennuksiin, ja muut palaavat, jos lisäät päivityksen uudelleen.
+Update removed	Päivitys poistettu
+Update added	Päivitys lisätty
+Use a Skylander of every element	Käytä jokaisen elementin Skylanderia
+Use a Skylander that isn't in the starter pack	Käytä Skylanderia, joka ei kuulu aloituspakettiin
+Find every story scroll	Löydä kaikki tarinakääröt
+Use {} different Skylanders	Käytä {} eri Skylanderia
+Win every Heroic Challenge with the same Skylander	Voita kaikki sankarihaasteet samalla Skylanderilla
+Collect {} hats	Kerää {} hattua
+Earn all the other titles	Ansaitse kaikki muut arvonimet
+Use every Skylander	Käytä kaikkia Skylandereita
+Find the Soul Gems of the starter pack's Skylanders	Löydä aloituspaketin Skylanderien sielukivet
+Finish every level completely	Läpäise kaikki kentät täydellisesti
+Find every Soul Gem	Löydä kaikki sielukivet
+Find {} story scrolls	Löydä {} tarinakääröä
+Collect every Legendary Treasure	Kerää kaikki legendaariset aarteet
+Collect every hat	Kerää kaikki hatut
+Finish the level “{}”	Läpäise kenttä ”{}”
+Reach Portal Master rank {}	Saavuta portaalimestarin taso {}
+Earn {} gold emblems	Ansaitse {} kultaista tunnusta
+Finish the story on Nightmare difficulty	Läpäise tarina Painajainen-vaikeustasolla
+Earn every star of the land vehicles	Ansaitse kaikki maa-ajoneuvojen tähdet
+Defeat the Darkness	Voita Pimeys
+Defeat an enemy while supercharged	Voita vihollinen supercharged-tilassa
+Fit a mod to a vehicle	Asenna modi ajoneuvoon
+Fit {} different mods to one vehicle	Asenna {} eri modia samaan ajoneuvoon
+Collect {} vehicle mods	Kerää {} ajoneuvomodia
+Upgrade a vehicle completely	Päivitä ajoneuvo täysin
+Sound a vehicle's horn	Soita ajoneuvon torvea
+Finish a race	Aja kilpailu loppuun
+Win a race	Voita kilpailu
+Win a race on every difficulty	Voita kilpailu jokaisella vaikeustasolla
+Share a vehicle with another player	Jaa ajoneuvo toisen pelaajan kanssa
+Collect {} Skystones	Kerää {} Skystonea
+Win {} games of Skystones	Voita {} Skystones-peliä
+Show {} Legendary Treasures in the Academy at once	Pidä {} legendaarista aarretta yhtä aikaa esillä Akatemiassa
+Collect {} Legendary Treasures	Kerää {} legendaarista aarretta
+Open {} Live Wire locks	Avaa {} Live Wire -lukkoa
+Finish {} of Hugo's quests	Suorita {} Hugon tehtävää
+Finish {} of Tessa's quests	Suorita {} Tessan tehtävää
+Finish one of Buzz's driver quests	Suorita yksi Buzzin ajotehtävistä
+Finish 3 adventures in “{}”	Suorita 3 seikkailua: ”{}”
+Open a first Sensei Realm	Avaa ensimmäinen Sensei-valtakunta
+{}: win the Gong Challenge without being hit	{}: voita gongihaaste ottamatta osumaa
+{}: send Eruptor down the river alone on a raft	{}: anna Eruptorin laskea joki yksin lautalla
+{}: blow up 15 barrels and crates	{}: räjäytä 15 tynnyriä ja laatikkoa
+{}: eat 5 bunches of bananas	{}: syö 5 banaaniterttua
+{}: destroy every crate of the cargo ship with the wrecking ball	{}: tuhoa kaikki rahtilaivan laatikot purkukuulalla
+{}: knock down 9 trees with fizzy bottles	{}: kaada 9 puuta limupulloilla
+{}: score more than 4000 points in the cake video game	{}: saa yli 4000 pistettä kakkuvideopelissä
+{}: visit every island on the way down from the temple	{}: käy jokaisella saarella matkalla alas temppelistä
+{}: destroy 25 falling boulders	{}: tuhoa 25 putoavaa lohkaretta
+{}: break the scoreboard of Kaos's game show	{}: riko Kaosin visailun pistetaulu
+Finish the story	Pelaa tarina läpi
+Take a selfie in the Hall of Selfies	Ota selfie selfiehallissa
+Earn the 3 stars of a level	Ansaitse tason 3 tähteä
+Win 10 Troll Radio challenges	Voita 10 Troll Radio -haastetta
+Solve 10 lock puzzles	Ratkaise 10 lukkopulmaa
+Win 10 Creation Clash matches	Voita 10 Creation Clash -ottelua
+Win 3 Battle Gong challenges	Voita 3 Battle Gong -haastetta
+Go down a rabbit hole on the M.A.P.	Mene kartalla kaninkoloon
+Earn {} level stars	Ansaitse {} tasotähteä
+Take a Sensei to level 20	Nosta Sensei tasolle 20
+Open a Sensei Shrine	Avaa Sensei-pyhäkkö
+Open 50 Imaginite Chests	Avaa 50 Imaginite-arkkua
+Give an Imaginator a rare weapon	Anna Imaginatorille harvinainen ase
+Give an Imaginator an epic weapon	Anna Imaginatorille eeppinen ase
+Give an Imaginator an ultimate weapon	Anna Imaginatorille ylivoimainen ase
+Equip an Imaginator with ultimate gear only	Varusta Imaginator vain ylivoimaisilla varusteilla
+Recognised: {}	Tunnistettu: {}
+{} on {} isn't playable yet	{} ({}) ei ole vielä pelattavissa
+The launcher can't play this {} game	Launcher ei voi pelata tätä {}-peliä
+
+# Before an install: the graphics card.
+The game can't run on this device	Peli ei toimi tällä laitteella
+It needs a graphics card with DirectX 12 or Vulkan.	Se tarvitsee näytönohjaimen, joka tukee DirectX 12:ta tai Vulkania.
+Graphics card: {}	Näytönohjain: {}
+If your card supports it, update its driver.	Jos näytönohjaimesi tukee niitä, päivitä sen ajuri.
+You can still install the game and export it to another device.	Voit silti asentaa pelin ja viedä sen toiseen laitteeseen.
+Install anyway	Asenna silti
+
+# The languages of another disc
+More languages (optional)	Lisää kieliä (valinnainen)
+Adding the languages. You can keep using the launcher; the game waits.	Lisätään kieliä. Voit jatkaa käynnistimen käyttöä; peli odottaa.
+Removing the languages.	Poistetaan kieliä.
+The game is in Japanese. Your Wii disc of Spyro's Adventure adds its languages: the texts, the voices and the movies.	Peli on japaniksi. Spyro's Adventuren Wii-levysi lisää omat kielensä: tekstit, äänet ja elokuvat.
+Added from your Wii disc: {}	Lisätty Wii-levyltäsi: {}
+Added when the game is installed: {}	Lisätään, kun peli asennetaan: {}
+Remove the languages	Poista kielet
+Choose the Wii disc...	Valitse Wii-levy...
+The game goes back to Japanese. Your disc is not touched.	Peli palaa japaniksi. Levysi ei muutu.
+Your own copy, as an .rvz. It takes a minute or two and 1 GB of disk.	Oma kopiosi .rvz-tiedostona. Se vie minuutin tai kaksi ja 1 Gt levytilaa.
+Wii disc	Wii-levy
+This isn't the Wii disc of Spyro's Adventure.	Tämä ei ole Spyro's Adventuren Wii-levy.
+Couldn't read this disc. Choose the .rvz of your Wii disc of Spyro's Adventure.	Levyä ei voitu lukea. Valitse Spyro's Adventuren Wii-levysi .rvz.
+Languages added	Kielet lisätty
+Languages removed	Kielet poistettu
+In progress	Käynnissä
+You can play when it ends	Voit pelata, kun se on valmis
+Waiting	Odottaa
+Installed	Asennettu
+Leave the online room first.	Poistu ensin verkkohuoneesta.
+Something is still in progress	Jokin on vielä kesken
+Quitting stops it.	Lopettaminen keskeyttää sen.
+Languages {}	Kielet {}
+Languages stopped	Kielten lisäys pysäytetty
+The languages weren't added.	Kieliä ei lisätty.
+Wait for the languages to finish	Odota kielten valmistumista
+The game is installed, but the languages weren't added. Try again in its settings.	Peli on asennettu, mutta kieliä ei lisätty. Yritä uudelleen pelin asetuksissa.
+Add languages (optional)	Lisää kieliä (valinnainen)
+In Japanese. Your Wii disc can add other languages.	Japaniksi. Wii-levysi voi lisätä muita kieliä.
+Adding the languages	Lisätään kieliä
+These game tools can't add languages. Update them first.	Nämä pelityökalut eivät osaa lisätä kieliä. Päivitä ne ensin.
+The game tools stopped before the end.	Pelityökalut pysähtyivät ennen loppua.

@@ -1,7 +1,7 @@
 #pragma once
 
 // Each game's own pictures, read from the player's disc and cached as PNG files in the game's data folder: its logo,
-// its background art, its title icon, its toy portraits and (Giants, Swap Force) its large toy artworks. One flow for every game; what differs per game (which
+// its background art, its title icon, its toy portraits, (Giants) its large toy artworks and (Swap Force) its swappers' halves. One flow for every game; what differs per game (which
 // archive, which picture) is the table in game_art.cpp. Used by the in-game Toy Box and by Arkeyan Launcher (game page,
 // sidebar, collection). Nothing is shipped or downloaded. docs/runtime/host/game_art.md.
 #include "alchemy_archive.h"
@@ -92,10 +92,16 @@ namespace art
     // the glow stays a glow on any background) less the burst's faint haze, cut to what is visible.
     Image LightOnBlack(const Image& picture);
 
-    // [Imaginators] The manifest's "title_cut": the title screen's logo, drawn on a burst of white light, cut out with that
-    // light: the largest bright cloud without the burst's thin rays, its gaps closed and its holes (the dark letters) filled,
-    // a soft edge. Cropped to what is visible; empty when nothing is bright.
+    // [Imaginators] The manifest's "title_cut": the title screen's logo, drawn on a burst of white light, cut out along its
+    // letters and their 3D sides, the gaps between them closed, with an even white outline in place of the light. Cropped to
+    // what is visible; empty when nothing is bright, or no letter is found.
     Image TitleCut(const Image& picture);
+    // `picture` at another size (a manifest's "size"): a phone game keeps its pictures square and draws them wider.
+    Image Resized(const Image& picture, uint32_t width, uint32_t height);
+
+    // [Battlegrounds] The manifest's "without_glow": a logo without the soft glow painted around it, only its opaque texels,
+    // cropped to them. Meant for a picture shown much smaller than it is, which smooths its edge; empty when none is opaque.
+    Image WithoutGlow(const Image& picture);
 
     // [Imaginators] The manifest's "feather": a picture of the logo on the game's own sky (the dashboard's tile, the sky of
     // its backdrop) fading out from an ellipse to its edges, so that it melts into the backdrop behind it.

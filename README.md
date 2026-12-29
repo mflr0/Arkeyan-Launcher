@@ -15,7 +15,7 @@
 **Play Skylanders natively on Windows PC, macOS, Linux, the Steam Deck and Android handhelds (arm64).** Arkeyan Launcher turns your own Xbox 360
 disc of *Spyro's Adventure*, *Giants*, *Swap Force*, *Trap Team*, *SuperChargers* or *Imaginators* into a real PC game, by
 static recompilation: no emulator, sharper than the console at up to 60 FPS, your figures on a virtual portal (or your
-real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii game *SuperChargers Racing* uses an RVZ disc image. Drop your disc image on
+real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii U editions of *Spyro's Adventure* (sold in Japan, in Japanese), *SuperChargers* and *Imaginators* use a `.wua` archive or their decrypted folder, the Wii game *SuperChargers Racing* an RVZ disc image, and the phone games *Battlegrounds* and *Lost Islands* their Android package. Drop your disc image on
 the window, click INSTALL, then PLAY. Formerly Skylauncher: it updates itself to this version.
 
 <p align="center"><a href="https://github.com/mflr0/Arkeyan-Launcher/releases/latest"><b>Download</b></a> ·
@@ -34,7 +34,7 @@ on your computer.
 
 - **Native games**, built once on your computer from your disc (2 to 4 minutes on an Apple Silicon Mac), at a higher resolution
   than the console's, at 30 or 60 FPS.
-- **AMD FSR 3** upscaling, a switch in the game's settings (frame generation comes later), **HD textures** made from your disc,
+- **AMD FSR 1 and FSR 3** upscaling, a choice in the game's settings (frame generation comes later), **HD textures** made from your disc,
   and **5.1 sound** when your speakers have six channels.
 - **No portal needed.** Your figures live in the **Toy Box**: put any of them on the virtual portal from the game (F6), swap
   in one press, create figures from the catalogue, choose the villain in a trap. A real Portal of Power works too,
@@ -52,19 +52,24 @@ on your computer.
 - **Each system's own graphics**: Direct3D 12 on Windows (or Vulkan, a choice in each game's settings), Metal on macOS,
   Vulkan on Linux.
 
-Coming later: online co-op, frame generation, custom texture packs, Cloud Patrol and Lost Islands.
+Coming later: online co-op, frame generation, custom texture packs and Cloud Patrol.
 
 ## The games
 
 | Game | Mac | Windows | Linux | Android | Played so far |
 |---|---|---|---|---|---|
 | Spyro's Adventure | ✅ | ✅ | ✅ | ✅ (up to Dark Water Cove) | 27 story levels and the Ruins played with a hero; bosses and Heroic Challenges not all confirmed |
+| Spyro's Adventure (Wii U) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
 | Giants | ✅ | ✅ | ✅ | ✅ (first level) | Chapter 1, and 78 of its 91 levels in an automatic tour; a real portal on Linux |
 | Swap Force | ✅ | ✅ | ✅ | ✅ (first level) | The tutorial, the first area of the story and the two-player arenas; 158 of 195 zones in an automatic tour |
 | Trap Team | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The tutorial, the first chapters and the Academy, a villain captured and kept in its trap; 53 of 56 levels in an automatic tour |
 | SuperChargers | ✅ | ✅ | ✅ (Steam Deck) | ⚠️ not tested yet | The opening and the Academy, a vehicle on the portal |
+| SuperChargers (Wii U) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
 | SuperChargers Racing (Wii) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming: the game is not finished yet |
 | Imaginators | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The opening and the hub |
+| Imaginators (Wii U) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
+| Battlegrounds (phone game) | ⚠️ not tested yet | ✅ | ⚠️ not tested yet | coming later | The tutorial, with the mouse or a controller; no figures yet |
+| Lost Islands (phone game) | ⚠️ not tested yet | ✅ | ⚠️ not tested yet | coming later | The introduction and the tutorial, with the mouse or a controller; no figures yet |
 
 ✅ means played on a real computer of that kind, by the author or by players; each one has its evidence (an issue or a
 tester's log) on the game's status page in the [forge](https://github.com/arkeyan-forge/forge). The Steam Deck works in
@@ -107,7 +112,7 @@ its gameplay and real-disc installation still need testing:
 
 ## What you need
 
-- Your own copy of *Skylanders: Spyro's Adventure*, *Skylanders: Giants*, *Skylanders: Swap Force*, *Skylanders: Trap Team*, *Skylanders: SuperChargers* or *Skylanders: Imaginators* for Xbox 360, as a disc image (`.iso`), or *Skylanders SuperChargers Racing* for Wii (`.rvz`, Europe).
+- Your own copy of *Skylanders: Spyro's Adventure*, *Skylanders: Giants*, *Skylanders: Swap Force*, *Skylanders: Trap Team*, *Skylanders: SuperChargers* or *Skylanders: Imaginators* for Xbox 360, as a disc image (`.iso`), *Skylanders SuperChargers Racing* for Wii (`.rvz`, Europe), or *Skylanders Battlegrounds* (version 1.3.3) or *Skylanders Lost Islands* (version 2.0.2) for Android (`.xapk`, or `.apk` with its `.obb` beside it).
 - Windows 10 or 11 (64-bit), a Mac with Apple Silicon, a Linux PC or an Android device (below).
 - Apple Silicon Mac required (M1 or later).
 - An internet connection the first time: INSTALL downloads the game tools (about 30 to 40 MB) and the compiler.
@@ -127,19 +132,34 @@ its gameplay and real-disc installation still need testing:
 
 ## Supported discs
 
-The six main games use Xbox 360 discs (`.iso`). SuperChargers Racing uses a Wii disc (`.rvz`).
+Give the launcher any game's file on any page: it recognises the game and its console by itself. A game for a console that is
+not ready yet (PS3, PS4, 3DS, most Wii and Wii U games) is named, and **Edition** on each game's page lists what is planned.
+
+The six main games use Xbox 360 discs (`.iso`). Spyro's Adventure, SuperChargers and Imaginators also have their Wii U edition:
+**Edition** switches between the two if you have both. A Wii U edition uses a `.wua`
+archive or the game's decrypted folder (the one that holds `code`, `content` and `meta`). Spyro's Adventure came out on Wii U in
+Japan only, in Japanese. If you also have the Wii disc (`.rvz`), the launcher adds its languages to the game: texts, voices and movies. SuperChargers and Imaginators take their update too if you have it: the
+game plays with or without it, and you can add or remove it later. Imaginators' adds two levels. A `.wua` that holds both the game and its update always plays
+with it. Only the European versions of these two were tried. Another region's, or another update, can be installed too, but the launcher says it was
+never tested, and **Ask for this version** sends us what we need to support it (no game file). SuperChargers Racing uses a Wii disc (`.rvz`). Battlegrounds and Lost
+Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
 
 | Game | Regions | Languages |
 |---|---|---|
 | Spyro's Adventure | USA, Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish |
+| Spyro's Adventure (Wii U) | Japan, 1.0 | Japanese, and those of your Wii disc |
 | Giants | USA, Europe | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | Swap Force | USA, Australia, Europe | English, French, Spanish, Italian |
 | Trap Team | Europe, USA | English, German, French, Dutch |
 | SuperChargers | Europe | English, German, French, Dutch |
+| SuperChargers (Wii U) | Europe, 1.0 and update 97 | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | SuperChargers Racing (Wii) | Europe (`SKNP52`) | Not checked yet |
 | Imaginators | Europe, USA | French, Dutch |
+| Imaginators (Wii U) | Europe, 1.0 and update 16 | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
+| Battlegrounds | Version 1.3.3 | English, French, German, Spanish, Italian |
+| Lost Islands | Version 2.0.2 | English, French, German, Spanish, Italian |
 
-Another edition whose game code is the same as a supported one (only the disc's header differs: another region, media ID or version) is accepted as that edition. Any other edition is refused with a message. If you have one, click **Find my edition** under that message: the game tools read your disc and copy a short report (its IDs, region, languages and fingerprints, and which addresses of the game they found in it). For SuperChargers Racing, click **Copy disc details** instead. Open a [New disc edition](https://github.com/mflr0/Arkeyan-Launcher/issues/new?template=new_disc_edition.yml) issue and paste it. Never attach the disc image or game files.
+Another edition whose game code is the same as a supported one (only the disc's header differs: another region, media ID or version) is accepted as that edition. Any other edition is refused with a message. If you have one, click **Ask for this version** under that message. The launcher makes a text file from your disc (sizes, addresses and hashes) and opens a [New disc edition](https://github.com/mflr0/Arkeyan-Launcher/issues/new?template=new_disc_edition.yml) form. Add the file to the form and send it. Never attach the disc image or game files.
 
 
 ## Get started
@@ -151,7 +171,7 @@ Another edition whose game code is the same as a supported one (only the disc's 
    - **Linux:** `ArkeyanLauncher-x86_64.AppImage`, after `chmod +x`.
    - **Android:** `ArkeyanLauncher-android-arm64.apk`. Allow installs from unknown sources when Android asks, then
      grant all files access at the first start. To check the download, see [Checking the Android APK](#checking-the-android-apk).
-2. Select the game, then drop your `.iso` (`.rvz` for Racing) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
+2. Select the game, then drop your `.iso` (or the `.wua` or the game's folder for a Wii U edition, `.rvz` for Racing, `.xapk` for Battlegrounds and Lost Islands) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
 3. Click **INSTALL**. The game is built from your disc, once: a few minutes (2 to 4 on an Apple Silicon Mac, more on a
    slower computer).
 4. Click **PLAY**.
@@ -305,13 +325,15 @@ submodules in `lib/`, built with the launcher.
 `brew install librsvg`, for the icon.
 
 **Linux** (Ubuntu 22.04 or later; Debian names): the compiler and SDL's development packages. The build stops if
-libdecor is missing, since without it GNOME on Wayland shows the window with no title bar.
+libdecor is missing, since without it GNOME on Wayland shows the window with no title bar, and if the ALSA, PulseAudio
+or PipeWire package is missing, since without them the launcher has no sound.
 
 ```sh
 sudo apt install cmake ninja-build git clang-15 libstdc++-12-dev pkg-config \
     libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
     libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl1-mesa-dev libgl1-mesa-dev \
-    libgles2-mesa-dev libdbus-1-dev libudev-dev libdrm-dev libgbm-dev
+    libgles2-mesa-dev libdbus-1-dev libudev-dev libdrm-dev libgbm-dev \
+    libasound2-dev libpulse-dev libpipewire-0.3-dev
 ```
 
 Configure with `-DCMAKE_C_COMPILER=clang-15 -DCMAKE_CXX_COMPILER=clang++-15`. The AppImage also needs `librsvg2-bin`,

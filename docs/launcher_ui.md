@@ -198,7 +198,7 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 | | |
 |---|---|
 | When | Home's two big pieces (`components/cards.h`): `HeroCard`, the next step at the top; `GameCard`, one game in the grid. |
-| API | `ImVec2 ui::HeroCard(at, size, actionSize, HeroCardOptions{art, artSize, artDim, heading, series, name, sentence, logo, detail, aside, asideSide})` draws the card and returns where the caller puts the action (`actionSize` big): under the words when the card is tall enough for them and a `NameMinSize` name, else at the card's right, centred. Over the painting cropped to the card (else the night sky), a shade from the left; then the heading (Caption bold), "Skylanders" and the game's name in Bungee (at most 48, fitted), or a sentence; then `detail`. The disc's logo (`logo`, drawn fitted and centred in the box it is given) goes on the painting's right, past the action, when the action fits under the words; the name is drawn in its place otherwise. `aside` draws a square `asideSide` across (Home's figure button) over the action's right end, the words kept clear of it, or at the action's left when the action is at the card's right. `HeroCardMinHeight()`, `HeroCardMaxHeight` 248. `GameCardButton(id, at, size)` is the item (a stop, a hand under the pointer); `DrawGameCard(at, size, state, GameCardOptions{art, artSize, artDim, fill, logo, name, state, status, stateIcon})` the painting in a strip (else the game's `fill`) with the disc's logo on it (`logo`: 76 % of the card's width, the strip's height less S above and below), an ink rule, then the band (`GameCardBandHeight()`): the name in Body bold and the state's icon and words in Caption. |
+| API | `ImVec2 ui::HeroCard(at, size, actionSize, HeroCardOptions{art, artSize, artDim, heading, series, name, sentence, logo, logoAspect, detail, aside, asideSide})` draws the card and returns where the caller puts the action (`actionSize` big): under the words when the card is tall enough for them and a `NameMinSize` name, else at the card's right, centred. Over the painting cropped to the card (else the night sky), a shade from the left; then the heading (Caption bold), "Skylanders" and the game's name in Bungee (at most 48, fitted), or a sentence; then `detail`. The disc's logo (`logo`, drawn fitted and centred in the box it is given) goes on the painting's right, past the action, when the action fits under the words, else in the name's place (`logoAspect`, its width over its height); the name is drawn only without it. `aside` draws a square `asideSide` across (Home's figure button) over the action's right end, the words kept clear of it, or at the action's left when the action is at the card's right. `HeroCardMinHeight()`, `HeroCardMaxHeight` 248. `GameCardButton(id, at, size)` is the item (a stop, a hand under the pointer); `DrawGameCard(at, size, state, GameCardOptions{art, artSize, artDim, fill, logo, name, state, status, stateIcon})` the painting in a strip (else the game's `fill`) with the disc's logo on it (`logo`: 76 % of the card's width, the strip's height less S above and below), an ink rule, then the band (`GameCardBandHeight()`): the name in Body bold and the state's icon and words in Caption. |
 | States | Both on the ink line. GameCard: under the pointer it rises 1 point from its ink and the game's colour (`fill`) lines the inside of its ink edge (Selection weight); focus ring; pressed opens the game. |
 
 ### Button
@@ -423,7 +423,9 @@ Phase B applies these on every screen it touches.
   its scrollbar's room on every tab and shows the bar only with something to scroll.
 - **Game names**: `GameName(id, GameNameForm::Full | Short)` (`game_names.h`) is the only source. The **full** name
   ("Skylanders: Giants") in titles, headers, Home's cards, messages, dialogs and file names; the **short** one ("Giants")
-  where room is tight: the sidebar's rows, chips, filters, a select's rows, the coming-later list, a logo's stand-in. All
+  where room is tight: the sidebar's rows, chips, filters, a select's rows, the coming-later list. A game's own pages,
+  and its logo's stand-in, open with the short name and its console, "Giants (Xbox 360)", "SuperChargers (Wii U)"
+  (`GameTitle`). All
   the cards of a row use the same form at the same size (`ui::FitSize` over the longest). No screen builds a name ("Skylanders:
   " + ...) or strips one.
 - **Casing**: sentence case in the source for every button, label, title and menu ("Show in folder", "Add a figure",
@@ -447,7 +449,7 @@ Phase B applies these on every screen it touches.
   | Meaning | Icon | Kind |
   |---|---|---|
   | Opens a folder of the system ("Show in folder", "Open logs folder", "Game files", "Logs") | `Folder` | Secondary |
-  | Opens a web page ("Open GitHub", "GitHub", "Licenses", "Release page") | `External` | Secondary / Ghost |
+  | Opens a web page ("Open GitHub", "GitHub", "Licenses", "Discord", "Release page") | `External` | Secondary / Ghost |
   | Takes something out of the launcher ("Export for ...", "Export everything...", "Export first") | `ArrowUp` | Secondary |
   | Brings something in ("Import files...") | `Download` | Primary / Secondary |
   | Installs a game | `Download`; updates (the page's action, "Update all") `Update` | Primary |
@@ -506,11 +508,10 @@ only what each line says was not possible: see "Done" at the end of this part.
 - Toasts: switched; every success passes `ToastKind::Success`, every error `ToastKind::Error`; the "Couldn't" guess in
   `App::Toast` is gone (2026-10-28).
 
-**Done (part 1).** Sidebar rows are `ui::ListRow`s (`ListRowOptions` gained `image`, `note`, `status`, `progress`, `dim`): the game's
-logo or initial in the image slot, its version as the note, at the right end of the state's line (the built game's, else the kit's, else the release's), `ui::DrawStatusIcon` through
+**Done (part 1).** Sidebar rows are `ui::ListRow`s (`ListRowOptions` gained `image`, `status`, `progress`, `dim`): the game's
+logo or initial in the image slot, its version in place of the state's words once it is ready to play (the built game's, else the kit's, else the release's), `ui::DrawStatusIcon` through
 `StatusOf(SlotState)` (Info: needs a disc, ready to install, update, interrupted; Busy: checking and every build step; Success:
-ready; Error: every disc problem and a failed build; Neutral: not opened yet), the install's thin bar on the row's foot; the four
-games not out yet are one "Coming later" row with their number (a click opens a menu listing them, not pressable: the column never changes height); Collection and Settings are
+ready; Error: every disc problem and a failed build; Neutral: not opened yet), the install's thin bar on the row's foot; Collection and Settings are
 rows with icons; the title is Title-size, fitted, and Caption beside it. Home: "Library" Display, cards on `radius::Panel` with the
 elevation shadow and the Scrim fade, the status a `StatusPill`, "Coming later" Badges, "Report a problem" a Button and the GitHub mark an
 `IconButton` with an `image`. Game page: one **disc block** card (file, "Change disc..." Button, a StatusPill for the disc, the
@@ -640,29 +641,29 @@ shells, the toast kinds.)
 The launcher opens on Home, the menu page (the ARKEYAN LAUNCHER title goes back to it): empty for now, with "Report a problem" (a new
 GitHub issue) and the GitHub link bottom right. The launcher's own language is in Settings > General > Language
 (`docs/translations.md`); the game's text and voice languages are in that game's settings (Sound and language tab). The game shown last is selected in the sidebar (`[launcher] game=`); the other is one click away.
-1. Left sidebar (grey, fixed width) - the seven games as full-width rows (Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers,
-   SuperChargers Racing and Imaginators enabled; an old `[launcher] experimental_superchargers` line is ignored), then Collection and Settings at the bottom. Each enabled row shows its game's icon
+1. Left sidebar (grey, fixed width; none on a phone: "Compact layout (a phone)") - the nine games as full-width rows (Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers,
+   SuperChargers Racing, Imaginators, Battlegrounds and Lost Islands enabled; an old `[launcher] experimental_superchargers` line is ignored), but those hidden in Settings > General > Games shown, then Collection and Settings at the bottom. Each enabled row shows its game's icon
    and its live state (every game's disc is checked at start-up, one after the other: "A game's states"); the
    selected game's row has the bar while its Play page is open. Rows are reachable with the keyboard and the pad like the others.
 2. Play (no tabs) - a hero over the disc's background, with continuous dark shades on the left and bottom.
    The disc logo (else the name), state, main action and separate settings button, with the controller picker below them, form the left column. The right column shows the three first-run steps before a disc is chosen, otherwise the
    collection's portal seats, an Open the Toy Box link and a Live badge while running. See "Game page hero" below.
 3. Collection - see below.
-4. Settings (the gear) - **the launcher's own settings and what both games share**, in four tabs: General (language slot, updates, data folder, **Remove Arkeyan Launcher**: "Uninstall everything", below), Controls (device, glyphs, mouse, rumble, the keys), Portal (state, choice, test, automatic Toy Box), Help (report a problem: the one entry, for the game picked in it; logs, then About: version, credits). The profiles are a dialog, from the profile menu's Manage profiles...
+4. Settings (the gear) - **the launcher's own settings and what both games share**, in four tabs: General (language slot, games shown, updates, data folder, **Remove Arkeyan Launcher**: "Uninstall everything", below), Controls (device, glyphs, mouse, rumble, the keys), Portal (state, choice, test, automatic Toy Box), Help (report a problem: the one entry, for the game picked in it; logs, then About: version, credits). The profiles are a dialog, from the profile menu's Manage profiles...
    Clicking a game goes back to Play; clicking the gear again, or B / Escape, goes back to the page you came from.
 5. Game settings (the Settings button on a game's Play page) - **that game's own settings**, six tabs: Picture, Controls
    (Keyboard or Controller), Sound and language, Manage (compact rows: disc, saves, desktop shortcut, portable
    copy, folders, then Repair or uninstall; Disc, Saves and the last unfold in place, and a link to one opens it), Extras
    (**Mods**: Players 3 and 4 and Shared pickups on Spyro's Adventure, skip intro movies, Nightmare from the start where
-   the game offers it; **Cheats**: the game's cheats, or "No cheats for this game yet". A mod gives nothing; a cheat changes what
+   the game offers it; **Cheats**: the game's cheats and its XP and gold row (x1, x2, x5, x10), or "No cheats for this game yet". A mod gives nothing; a cheat changes what
    the game gives or its rules), Online
    ([online.md](online.md)); a Wii game shows its Sound (Volume only: its sound is stereo) and Language (the console's: text and
    voices together) above Manage, without tabs, and keeps its Nightmare and cheats in Manage. The
    sidebar keeps the game selected; B / Escape or **Back** return to its Play page:
    - Picture, in three sections: **Display** (fullscreen, widescreen, frame rate limit and Drop to 30 FPS at 60, VSync, FPS
-     counter), **Image quality** (resolution scale, FSR 3 (a switch) with FSR 3 quality and Frame generation
-     shown while it is on, Original resolution (Swap Force only), texture filtering, edge smoothing (Swap Force, Trap Team)),
-     **Textures** (**Use HD textures**: every game; below). Frame generation is greyed and off ("Coming later"); the frame
+     counter), **Image quality** (resolution scale, Upscaling (None, FSR 1, FSR 3) with FSR quality shown while one is on (no
+     Native AA under FSR 1) and Frame generation under FSR 3, Original resolution (Swap Force only), texture filtering, edge smoothing (Swap Force, Trap Team)),
+     **Textures** (**Use HD textures**: every game; hidden on a phone whose GPU has no BC textures; below). Frame generation is greyed and off ("Coming later"); the frame
      rate limit lists 30 and 60 only.
      The game's own copy, `[<game>.video]` (docs/settings.md).
      **Use HD textures** ("Texture pack" in the first 0.9.4 builds, "HD textures" before) is a switch, off by default, `[<game>] hd_textures`; its line says what
@@ -719,8 +720,8 @@ Pause), keyboard and controller side by side. What each game names its own way (
 
 The launcher opens on **Home**, the menu page (the ARKEYAN name goes back to it), from the top down:
 - **The next step** (`ui::HeroCard`): Continue (the game played last, how long and when), else an installed game's state
-  (Ready to play), else Get started (the steps); over its painting (else the night sky), the disc's logo on the right, or
-  "Skylanders" and the game's name on the left when the card is too low for the action under the words; its action is that game page's main action in the game's colour (`MainAction` without the gear), or
+  (Ready to play), else Get started (the steps); over its painting (else the night sky), the disc's logo, on the right, or
+  on the left when the card is too low for the action under the words ("Skylanders" and the game's name until it is read); its action is that game page's main action in the game's colour (`MainAction` without the gear), or
   Choose a disc in the launcher's blue. The card is 248 high at most and lower (down to `HeroCardMinHeight()`) when the
   window is short; the action moves from under the words to the card's right when they no longer fit above it. Over
   the action's right end, player 1's figure in that game's Toy Box in its medallion (`CollectionPage::PlayerOneButton`,
@@ -743,26 +744,47 @@ every game shows its real state and art at once ("Update all" on the Games headi
      `LAUNCHER_VERSION`: `LauncherVersion()`; a Beta badge beside it on a test build); then the profile's row and, S below,
      "Your games"; all on the rows' content edge. The name is Home's link for the pointer (a hand on it), not a keyboard or
      pad stop: no ring.
-   - The playable games as rows, then one "Coming later" row for the others. Each game has its **disc's logo** in the row's
+   - The playable games as rows (Home names the ones to come). Each game has its **disc's logo** in the row's
      left column (`GameLogoW` x `GameLogoH`, 72 x 38) once the disc is read, else its **tile** (`GameTile` 40,
-     `radius::Control`): its colour on the ink line, its initials in Bungee (SA, G, SF, SC, SR); a game coming later: faded,
-     no ink.
+     `radius::Control`): its colour on the ink line, its initials in Bungee (SA, G, SF, SC, SR).
    - The name, then under it the game's state: **its icon and its words on one line** (`IconOf(SlotState)`, "A game's
      states", below), the icon at the name's left edge, centred on the words' capitals. The selected game's row has the
      bar in its colour while its Play page is open (Collection and Settings: the accent).
-   - Every row has the same leading column (`GameLogoW` wide: the logo or the tile, the chevron of "Coming later", the
+   - Every row has the same leading column (`GameLogoW` wide: the logo or the tile, the
      icons of Collection and Settings centred in it): all the titles start on one edge.
    - Collection and Settings at the bottom (sentence case), rows with an icon (a chest, `Icon::Chest`, drawn: Lucide has
      none; also on "Open the Toy Box"; a gear), L from the window's foot.
    - Rows are reachable with the keyboard and the pad like the others.
-   - In the smallest window the games' rows shrink (from `Large` down to `Normal` + XS), so the list and its Coming later
-     row fit without scrolling.
+   - The rows share the list's height, from `SidebarGameRowMinH` (52) to `Large`: the nine fit the default window (1080 x
+     800). In a smaller one the list scrolls, with a scrollbar, and goes to the game shown.
 2. **Play** (the game page, no tabs): see "Game page hero" below. The disc's art fills the page; title,
    state, commands and controller picker sit on it, with the collection's portal at the right. There is no bottom bar.
    - The speaker at the top right switches game music on or off for every game; it is shown only when the disc theme is cached.
 3. Collection - see below.
 4. Settings (the gear) - General, Controls, Portal, Help. Clicking a game goes back to Play; clicking the gear again,
    or B / Escape, goes back to the page you came from. A game's own settings open from its Play page ("Structure").
+
+## Compact layout (a phone)
+A window smaller than `WindowMinW` x `WindowMinH` (1024 x 680 points; `CompactLayout`, `ui/phone_home.cpp`) has no sidebar.
+On Android the scale keeps the window at least `CompactMinW` x `CompactMinH` (640 x 480 points) instead of the desktop's
+minimum ("Size on high-DPI screens"), so a phone's text keeps a readable size and the phone gets this layout; a tablet
+stays on the sidebar. A desktop window keeps its 1024 x 680 minimum and never gets there, but at a zoom too large for the
+display.
+- **Home** (`App::DrawCompactHome`): the profile button top left; the games as Home's cards (`GameCardOf`; the disc's
+  logo, else the game's initials tile), six on screen, 2 x 3 in portrait and 3 x 2 in landscape, the others below in the
+  same scrolling grid, the cards left of its scrollbar; **Settings** bottom left and **Collection** bottom right, large buttons for a thumb; the pad's
+  legend under them. No Continue card, Update all, Coming later or project links: a game's page, and Settings > Help, have
+  them.
+- **Every other page** (`App::DrawCompactBar`): a bar in the sidebar's grey on top with **Back**, as B / Escape (a game's
+  settings to its page, a page to Home). Android's Back (the button or the gesture, `SDLK_AC_BACK`) is Escape everywhere.
+  The page starts at the window's left edge (`PageLeft`), with M margins. A game page too short for its logo or name
+  (a phone in landscape) draws them smaller, under the bar (`HeroHeading` takes the height it is given).
+- **Focus**: what the sidebar would take goes to the page; on Home, the shown game's card. LB / RB still step through
+  Home, the games, Collection and Settings.
+- **Test**: `ARKEYAN_LAUNCHER_TEST_PHONE` (`App::TestPhoneScript`, run by `ArkeyanLauncherTest` as "Phone layout"):
+  portrait 480 x 854 and landscape 1106 x 497 (a 2400 x 1080 phone), no card under the grid's scrollbar, a game opened by
+  a tap and by the pad, Back by a tap, by B and by Android's Back, Settings and Collection by a tap, SuperChargers Racing's
+  name under the bar, then the desktop's 1080 x 800 with its sidebar; shots `phone-*.png`.
 
 ## Game page hero
 The page keeps XL margins and an L gap between two columns. The left contains the disc's logo, fitted with its aspect
@@ -778,7 +800,8 @@ The portal column narrows from 400 to 264 points at small window sizes; longer n
   the same as Settings > Controls > Controller (`DeviceChoices`): Automatic or Separated; the button reads the
   choice, its tooltip the gamepads connected (`GamepadsLine`: how many and their names, also in Settings). The top right has, from the left, the chests, Online (once the game is installed), the achievements and the music, `Normal` high as the gear (`overArt`): the speaker a `square` IconButton, the others Secondary Buttons ("Chests · 4" by a chest; "Online", or "Online · Host", by a globe, with a chevron; "12 / 40" by a trophy). The disc
   is changed in the game's settings; Change disc... shows here only for a damaged disc (without one, Choose disc).
-- **Needs a disc**: Needs your disc (the sidebar's words), Choose disc and settings; the hint explains window-wide .iso dropping and local
+- **Needs a disc**: Needs your disc (the sidebar's words), Choose disc and settings; a game with several editions, none given yet, first asks
+  what the player has (a system dialog offers files or folders, never both); the hint explains window-wide .iso dropping and local
   reading. The right card gives Choose your disc, Install (the existing time and space estimates), and Play.
 - **Installing**: the title stays visible, with the current checklist step, overall percentage and progress bar, four
   milestones, Cancel, Show details and settings. The milestones collect tools/disc, recompilation, shaders, and the
@@ -820,6 +843,7 @@ disagree; the page's other lines (the disc's status, the install card, the game 
 | State | Sidebar and Home line | Icon | Main button |
 |---|---|---|---|
 | the kit being downloaded (the first step of an install or an update) | `Downloading tools 42 %` | the turning loader, blue | INSTALLING... (off) |
+| a build waiting for its turn (a place, the end of the game running or of the online room) | Waiting | a pause, blue | INSTALLING... or UPDATING... (off) |
 | installing; its last step | `Installing 42 %`; `Finishing 97 %` | the turning loader, blue | INSTALLING... (off) |
 | updating a build; its last step | `Updating 42 %`; `Finishing 97 %` | the turning loader, blue | UPDATING... (off) |
 | the disc being checked; a remembered disc whose turn in the start-up checks has not come | Checking your disc | the turning loader, blue | CHECKING... (off) |
@@ -827,7 +851,7 @@ disagree; the page's other lines (the disc's status, the install card, the game 
 | the image moved or its drive gone | Disc not found | a crossed circle, red | CHOOSE DISC |
 | the image can't be read | Can't read the disc | a crossed circle, red | CHOOSE DISC |
 | another game's disc | Wrong disc | a crossed circle, red | CHOOSE DISC |
-| this game, a release no build exists for | Unknown release | a crossed circle, red | CHOOSE DISC |
+| this game, a release no build exists for | Not supported yet | a crossed circle, red | CHOOSE DISC |
 | a folder, not an Xbox 360 game, damaged | Not a game disc | a crossed circle, red | CHOOSE DISC |
 | the last install failed (no build); the last update failed (a build) | Install failed; Update failed | a crossed circle, red | INSTALL; UPDATE (or PLAY) |
 | the install was interrupted | Interrupted | a pause, blue | INSTALL, or PLAY if built |
@@ -835,33 +859,49 @@ disagree; the page's other lines (the disc's status, the install card, the game 
 | the image check found the image damaged (docs/install.md, "Image check"); built or not | Disc image damaged | a crossed circle, red | INSTALL (off); PLAY or UPDATE if built |
 | a verified disc, no build yet; its image check still to finish (INSTALL then waits for it) | Ready to install; Checking the disc | a download, blue | INSTALL |
 | the release has a newer version of the game than the one built (the release's games line), not set aside with "Play without updating" | Update available | an arrow in a circle, blue | UPDATE |
+| languages, HD textures or a copy of the disc being made for a built game | `Languages 42 %`; `HD textures 42 %`; Copying... | the turning loader, blue | PLAY (off, but for a copy) |
 | verified disc and built (or an own runtime) | Ready to play | a checked circle, green | PLAY |
+| the same while a game is built or gets its languages or HD textures (`PlayBlocked`) | Installed; the page says what to wait for | a checked circle, green; a pause on the page | PLAY (off) |
 | the game is running (started here, or found running: "A game running") | Running | a play triangle, green | RUNNING (off) |
 
-A disc that fails shows why under the pickers (`check.message`, in red). **Unknown release** adds **Copy disc details**
-(0.9.5): it copies `check.discDetails`, built by `CheckGameSource` (`src/launcher/launcher.cpp`), eight lines in English
-for a "New disc edition" issue (`.github/ISSUE_TEMPLATE/new_disc_edition.yml`, the README's "Another edition is refused"):
-the launcher's version, the game, its title ID, media ID and version, the region (the XEX's security info, `0x178`: North
-America, Japan and Asia, Europe and Australia, or region free), the languages its files hold (`art::LanguagesOnDisc`, "not
-known" otherwise), `default.xex`'s size and SHA-256, its loaded image's size and SHA-256 ("not readable" when it can't be
-decrypted), the image's size. No path, no file name, no game bytes. Test: the WrongVersion case of
-`tests/launcher_test.cpp` compares the whole text. A Wii disc (SuperChargers Racing) has four lines, from the disc header
-the RVZ keeps uncompressed: the launcher's version, the game, the disc ID and its revision (test: `RacingChecks`), and no
-Find my edition (the kit's builder reports Xbox 360 discs only).
+A disc that fails shows why under the pickers (`check.message`, in red). **Not supported yet** (another edition of the
+game, whatever its language or region) adds the languages its files hold and one button, **Ask for this version**
+(`App::EditionText`, `DrawPlayDiscError`). It reads the disc once, on a worker thread (`EditionFileJob`, the button shows
+the percentage; another disc cancels it), then:
+- saves `ArkeyanLauncher-disc-version-<game id>.txt` where the problem reports go and shows its folder;
+- opens the "New disc edition" form (`.github/ISSUE_TEMPLATE/new_disc_edition.yml`) with its title, system and report
+  filled in (`EditionIssueUrl`, `src/launcher/problem_report.cpp`); the text then says which file to drop in it. The report
+  is copied too.
+
+The file (`src/launcher/edition_file.{h,cpp}`) holds what supporting the disc takes, so that nobody has to own it or to ask
+the player again. Addresses, sizes and hashes only: no path, no name, no byte of the game.
+- **The summary**, the form's text: `check.discDetails`, built by `CheckGameSource` (`src/launcher/launcher.cpp`), in
+  English: the launcher's version, the game, its title ID, media ID and version, the region (the XEX's security info,
+  `0x178`: North America, Japan and Asia, Europe and Australia, or region free), the languages its files hold
+  (`art::LanguagesOnDisc`, "not known" otherwise), `default.xex`'s size and SHA-256, its loaded image's size and SHA-256
+  ("not readable" when it can't be decrypted), the image's size; then the fingerprint of the disc's files (the release's
+  `contentSha256`) and the functions' count and one hash of all their places.
+- **The map of the code**: the sections (address, size, SHA-256), then one line per function: its address, its length in
+  instructions, a hash of its code without what a link changes, the functions it calls, the data addresses it uses, and
+  the hash of its jump tables.
+
+The forge's `tools/editions/from_report.py <file> --ours <our disc's file>` compares it with a supported disc's, which
+`ArkeyanLauncher --edition-file <disc>` prints: the same functions at the same places need one release entry; otherwise it
+finds each hooked address on the player's disc. A Wii or phone game has the summary alone. A Wii U game's hooks go by name: its
+file has, for the game's executable and the update's, the size, the SHA-256 and the CRC-32 of every name a hook could take (about 2 MB
+each), and `from_report.py <file>` says which hooks each lacks. Tests: the WrongVersion case
+of `tests/launcher_test.cpp` compares the whole details, `tests/edition_file_test.cpp` maps invented code. A Wii disc
+(SuperChargers Racing) has four lines of details, from the disc header the RVZ keeps uncompressed: the launcher's version,
+the game, the disc ID and its revision (test: `RacingChecks`).
+
+A disc given on Home whose edition is refused stays on its game's page when that game has no other disc, so the reason and
+the button are there; a game that has one goes back to it, with a toast (`App::PollSlots`, test: `TestHomeDiscChecks`).
 
 A disc whose `default.xex` is unknown but whose loaded image (decrypted, decompressed) is a supported release's
 (`GameRelease::imageSha256`, `src/launcher/launcher_games.cpp`) is that release: `Ok` (only its XEX header differs, as
 between Swap Force's two editions). `XexImageReadable` (`launcher.cpp`) checks the header's bounds first, so a damaged or
 invented file is refused, not decrypted. Test: the SSA disc's executable under another media ID, version and region is
 accepted; with one data byte changed it is `WrongVersion`.
-
-**Find my edition** (0.9.5), beside Copy disc details: `App::FindEdition` (`ui/install_page.cpp`) runs the kit's
-Arkeyan-Builder `--edition-report <disc>` on a worker (`EditionReportJob`, `src/launcher/edition_report.{h,cpp}`), with a
-kit whose builder knows the option (`InstallKit::editionReport`); without one it downloads the release's kit first (the
-player's own kit is never replaced: a toast says to update it). The report (plain text, in English) goes to the clipboard
-with a toast, and its `Result:` line stays under the buttons; the button spins meanwhile. A failure shows the builder's
-`@error` in a toast. Test: `RunEditionReport` against the fake builder (`tests/fake_arkeyan_builder.c --edition-report`:
-the report, `FAKE_ARKEYAN_BUILDER_FAIL=edition`'s error, a missing builder).
 
 While a game runs, every **other** game's main button is off and says so ("SPYRO'S ADVENTURE IS RUNNING", fitted to the button),
 whatever its own state would offer (a busy one, checking or installing, keeps its progress). Its sidebar line is its own.
@@ -935,8 +975,8 @@ fixtures (`ARKEYAN_LAUNCHER_TEST_ONLINE_UI=1` with `ARKEYAN_LAUNCHER_SHOTS`).
 While a room is open, the profile row (`DrawProfileButton`) shows the room's status in place of "Change profile", with
 the subtitle's status icon (a grey turning loader, `Icon::Loader` in the neutral colour: waiting for the friend; success:
 both ready; info: the friend waits for you; warning: a refused guest or an input error), and a "Room · <game>" tooltip;
-pressed, it opens the room's game and Online page instead of the profile menu. No row of its own: at 1024x680 the seven
-games and Coming later still fit. Waiting, connecting, friend present, ready and starting states remain visible across
+pressed, it opens the room's game and Online page instead of the profile menu. No row of its own: the games keep their
+height. Waiting, connecting, friend present, ready and starting states remain visible across
 pages.
 Navigating with the sidebar, LB/RB or Back keeps the room open.
 
@@ -960,6 +1000,14 @@ read from the player's own disc.
   changes (older launchers' caches have no list: the next disc check makes it). Code: `src/shared/collection/achievements.{h,cpp}` (also
   the runtime's reader: `tools/sync_launcher.sh`); counts per disc are in ArkeyanRuntime's `docs/runtime/xbox360/xam.md` (SSA 38, Giants 45,
   Swap Force 39, 1000 G each). "Clear caches" removes it; the next disc check makes it again.
+- **A Wii U edition** has the same achievements as awards of the game: the check reads their numbers and names, in the game's languages
+  (`art::ReadAwardNames`; `art.json`, "awards"). `AwardLists` (`game_progress.cpp`) adds what each asks, in our own words (`resources/lang`). Its pictures and
+  points are the Xbox 360 edition's, once that disc was read too (`achievements::AddRewards`); before, a trophy in place of the picture, no score,
+  and the bar counts the achievements. A game that got languages from another disc has the names of its levels and awards in each of them too
+  (`languages/names.json`, written with the layers; `AddedNames`): its own are in Japanese alone. Imaginators' awards have the developers' names ("Level_508"): what each asks is its name, until the
+  Xbox 360 edition's disc gives the real one.
+- **Spyro's Adventure's Wii U edition** has the game's own 19 titles ("Captain") as achievements, numbered 1 to 19: English names from
+  the disc's text keys, what each asks in `AwardLists` too, no points, a trophy for a picture.
 - **What was unlocked and the play time** are written by the game runtime, not the launcher (`achievements.txt`, `playtime.txt`:
   `docs/settings.md`, "Progress files"). `src/launcher/game_progress.{h,cpp}` joins them with the cached list in the launcher's language (English
   where a language has no text) and formats the play time line. The page reads them again every 1.5 s, so a game running beside the launcher shows
@@ -1037,12 +1085,14 @@ the window is `ui/game_data_page.cpp` (+ `game_settings_page.cpp` for the tab). 
   (`App::TestCopyScript`, run by `ArkeyanLauncherTest`): the wrong disc, not enough space, interrupted and carried on, played with no disc
   image, damaged and the fall back, repaired, removed, and Giants' own copy. `ARKEYAN_LAUNCHER_COPY_FREE_BYTES` fakes the room (tests only).
 
-## The wrong disc, offered to the right game
+## Any game's file, given anywhere
+The player never says which game or console a file is for: a drop, or a file dialog, takes any of them on any page.
 When the check finds the other supported game's disc ("This disc image is Skylanders: Spyro's Adventure, not Skylanders: Giants.", status
-`WrongGame`, `GameSourceCheck::otherGame`), the Play page and Manage > Disc add one button, **Use it for <that game>** (`App::UseDiscForOtherGame`):
-the window switches to that game, checks the image there, and remembers it as that game's disc once it is verified. The game it was chosen
+`WrongGame`, `GameSourceCheck::otherGame`), the window switches by itself to that game ("Recognised: {}", `PollSlots`, `App::UseDiscForOtherGame`), checks the image there, and remembers it as that game's disc once it is verified. The game it was chosen
 for goes back to the disc it had (or none); a stale `iso=` that was this image is dropped. Refused with a toast while the other game installs,
-copies or checks its own disc. A game that already plays from a copy only switches ("already plays from its copied game data").
+copies or checks its own disc: the Play page and Manage > Disc then keep a button, **Use it for <that game>**. A game that already plays from a copy only switches ("already plays from its copied game data").
+A game for a console the launcher cannot play yet is named in a toast ("Giants on PS3 isn't playable yet") and changes nothing
+(`App::RefuseConsoleFile`): [install.md](install.md#other-consoles).
 
 ## Each game's look
 What belongs to the game is drawn in **the game's own colour**, flat, taken from its logo (`GameStyle {fill, ink}` in
@@ -1057,6 +1107,8 @@ its disc is read, its selected row's bar, its focus ring. `ink` is the label on 
 | Trap Team | the title's red D4142A, white | `TrapTeamStyle` |
 | SuperChargers (and Racing) | the title's orange F58A0C, its navy outline 081020 | `SuperChargersStyle` |
 | Imaginators | the title's blue 3FA6D4, dark navy 061428 | `ImaginatorsStyle` |
+| Battlegrounds | the title's orange red FF7A38, its navy outline 0A1030 | `BattlegroundsStyle` |
+| Lost Islands | its islands' green 7BD88F, the title's navy 002040 | `LostIslandsStyle` |
 | any other | the launcher's own blue | |
 
 **The hero action** uses `ui::MainAction`: the game's colour flat on the ink line, then S of space, then the settings
@@ -1374,7 +1426,8 @@ The screenshot test is `ARKEYAN_LAUNCHER_TEST_UNINSTALL=1` with `ARKEYAN_LAUNCHE
 ## Size on high-DPI screens
 Every size is in launcher points. `App::UpdateUiScale` picks how many window units a point is: `[launcher] ui_scale`, else
 the display's scale beyond its pixel density (Windows at 200 %: 2; a Retina Mac: 2 / 2 = 1, its window units are
-already points), capped so the smallest layout fits the display's usable area. ImGui gets the window size divided by
+already points), capped so the smallest layout fits the display's usable area (on Android the compact layout's, 640 x 480:
+"Compact layout (a phone)"). ImGui gets the window size divided by
 the scale and a framebuffer scale multiplied by it, so it draws and rasterizes the fonts at the screen's real density.
 It follows `SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED`; Ctrl (Cmd) + / - / 0 zoom and reset, saved in `ui_scale`.
 The Windows executable declares per-monitor v2 DPI awareness in its manifest (`resources/windows/`).
@@ -1411,8 +1464,8 @@ game's Picture tab, `04-` the launcher's Controls) (it creates a few figures in 
 
 `07-figure-sheet.png`, `08-new-figure.png`, `09-play-with.png` (the controller menu), `10-language.png`, `11-disc-gone.png`
 (INSTALL on an image that moved) and `12-logo-drop.png` (the logo early in its fall) (it creates a few figures in `ARKEYAN_COLLECTION` first: set it to a scratch folder). With `ARKEYAN_LAUNCHER_TEST_COLLECTION=1` it shows the collection's screens instead (`docs/collection_ui.md`).
-With `ARKEYAN_LAUNCHER_TEST_NAV=1` it sends keys as a player would (`40-` to `53-`): B to Home, B to the sidebar, down past the six other
-games and Coming later, A into Collection, Y for the search, the D-pad to a seat, A to choose for it, down once (the
+With `ARKEYAN_LAUNCHER_TEST_NAV=1` it sends keys as a player would (`40-` to `53-`): B to Home, B to the sidebar, down past the eight other
+games, A into Collection, Y for the search, the D-pad to a seat, A to choose for it, down once (the
 shelf) and A to put a card there, X for a card's sheet, B back, then down to Settings, A, RT to its Controls tab, Escape. Each step's page is checked ("FAIL nav step";
 a timeout stops a run that went astray); `ArkeyanLauncherTest` runs it (`NavChecks`).
 With `ARKEYAN_LAUNCHER_TEST_PADWALK=1` it walks every page, tab and dialog with the pad ("Navigation model"; `pad_walk.cpp`):
@@ -1483,6 +1536,9 @@ and Swap Force's Extras tab with Nightmare from the start on (`game-swapforce`).
 stand-in executable, opens its Picture tab at the bottom, flips the Use HD textures switch as a click would and shoots `hdtex-<game>-1-off`,
 `-2-running` and `-3-done` (`-3-failed`, or `-3-stopped` with `ARKEYAN_LAUNCHER_TEST_HDTEX_CANCEL=1`); each outcome is checked ("ok hdtex: ...", "FAIL hdtex: ...").
 With the tests' fake kit (`build/fake-kit`, `FAKE_ARKEYAN_BUILDER_FAIL=hdtextures` for a failure) or a real one. A kit that does not know the option ends after `-1-off`.
+`ARKEYAN_LAUNCHER_TEST_LANGUAGES=<Wii disc>` (with `ARKEYAN_LAUNCHER_TEST_DROP=<Spyro's Adventure for Wii U>`, a real kit, scratch data) records the
+game as built, has a wrong file refused, adds the disc's languages, checks the lists, then removes them: `languages-1-play`, `-2-refused`, `-3-running`, `-3b-other-edition` to `-3e-page` (the Xbox 360 edition picked meanwhile, its **Edition** menu, Home, then back), `-4-added`,
+`-5-play`, `-6-removed`, each outcome checked ("ok languages: ...", "FAIL languages: ...").
 `ARKEYAN_LAUNCHER_TEST_UPDATE=1` with `ARKEYAN_LAUNCHER_UPDATE_URL=file://<fake latest.json>` shows the update screens (`20-` to `24-`).
 `ArkeyanLauncherTest --no-disc <absolute scratch dir>` runs only the checks that need no disc image (the unit parts; `tools/ci/run.sh` runs it on
 the three systems); the full run is `ArkeyanLauncherTest <disc> <scratch dir>`.
@@ -1513,7 +1569,7 @@ page to fade back in, provided sound is on. Other pages stay silent. Changing pa
 launch cancels that launch.
 
 **No music is shipped.** At disc verification the worker runs the kit's
-`Arkeyan-Builder --iso <disc or copied data folder> --menu-music <cache file>`, after reading pictures. The WAV
+`Arkeyan-Builder --iso <disc, copied data folder or Android package> --menu-music <cache file>`, after reading pictures. The WAV
 lives in `<data>/<Game>/launcher-cache/menu_music.wav`, with a `smpl` loop. The launcher reads PCM only.
 A missing kit is retried on the next disc check; an extraction failure is remembered in `menu_music.none`
 per kit build identity. A later build retries without a version bump. A `menu_music.kit` stamp records the decoder generation and kit build: a later build refreshes the theme atomically, and the player reloads a changed WAV without restarting. A failed refresh retains the previous playable file. Cached music remains usable when
@@ -1525,6 +1581,8 @@ the disc is absent. If the kit is first acquired during installation, the next d
 | Giants | `level/Title.arc`, `mu_title_main_loop.wav` | 48 kHz stereo, 54.9 s |
 | Swap Force | `archives/inter_streamed_launch_bank.pak`, `INTER_Results_Screen` | 48 kHz stereo, 64.5 s |
 | Trap Team | `level/title.arc`, `mu_title_main_loop.wav` | 48 kHz stereo, 52.7 s |
+| Battlegrounds | `sounds/MUSIC_Streaming.pak` in its data file's `Game.iga`, `MU_TitleScreen_01.wav` | 48 kHz stereo, 96.0 s |
+| Lost Islands | the `.obb` of its Android package, `MU_Title_01` | 48 kHz stereo, 91.2 s |
 
 Swap Force's menu scene requests `INTER_Menu_Screen`; its sound-bank object points to the sample named
 `INTER_Results_Screen.wav`. The menu is stereo, despite the adaptive music used elsewhere. Trap Team's
@@ -1542,7 +1600,22 @@ All sound tests use `SDL_AUDIO_DRIVER=dummy` and disposable HOME and data paths.
 ## Notes
 - Drag & drop ISO is supported through `SDL_EVENT_DROP_FILE`.
 - Verification progress is saved to `launcher.ini`; the SSA title/icon come from the player's own XEX.
-- The game catalog lives in `LauncherGameCatalog()`; SSA, Giants and Swap Force are enabled.
+- The game catalog lives in `LauncherGameCatalog()`: every game but those the player hid.
+- **Games shown** (Settings > General, one dropdown listing every game with its check, for the whole launcher, not per
+  profile; the list stays open while games are ticked, its box shows "All games" or the short names shown): a hidden game is
+  listed in `[launcher] hidden_games=` (`giants,racing`). `FindEnabledGame` and `LauncherGameCatalog` leave it out, so it
+  leaves the sidebar, Home (its card and "last played"), LB / RB, the start-up disc checks, a disc found or dropped for
+  it, Update all (`UpdateAvailable`), the desktop shortcuts, `--game`, the profile's last game and Settings > Help's
+  report. Its files, saves, figures and Collection stay; the games-folder move, Uninstall and the save transfer still
+  see it. The row of the last game shown and of the game running is locked on (dimmed, the reason in the setting's hint); a list hiding every game (edited by
+  hand) hides none. Hiding the game shown selects `DefaultGame` (Spyro's Adventure, else the first game shown).
+  A game's editions (SuperChargers' Wii U one) share its switch, listed under the first edition's id (`FirstEdition`).
+- `ARKEYAN_LAUNCHER_TEST_HIDE=1` (with `ARKEYAN_LAUNCHER_SHOTS` and `ARKEYAN_LAUNCHER_RUNTIME` a stand-in game) drives the
+  Games shown dropdown as a player would (`App::TestHideScript`, shots `hide-<step>-<name>`): the list opened by a tap,
+  Giants hidden by a tap (the sidebar and Update all follow), the game shown hidden (the window moves to the first game
+  shown), Giants shown again with the pad (the list closed: D-pad down to the dropdown, A, up to its row, A), every game
+  but Trap Team hidden and its row locked, then a running game's row locked. `ARKEYAN_LAUNCHER_TEST_HIDE=restart`, on the same settings, checks the next start keeps them.
+  `ArkeyanLauncherTest` runs both.
 - **Switching games is in place.** Choosing the other game in the sidebar keeps the window: the pages draw that game's state
   (`App::SelectGame`). Each game the player opens has a `GameSlot` for the session: its disc and check, art and icon, install
   (progress, kit download, built game), save backups and collection page (the collection's game filter starts on that game).
@@ -1579,6 +1652,55 @@ is open. A code change asks the host to copy it again once. Details keeps **Tunn
 (name or IP); DNS runs on the `Discovery` worker and the resolved endpoint joins the same code. Its caption explains
 that a tunnel such as playit.gg supplies an address and port. The launcher uses no server for the room.
 See [Online co-op](online.md) for the transport and virtual network or tunnel setup.
+
+## Battlegrounds and Lost Islands
+
+The phone games appear after Imaginators. What one needs is called a **file**, never a disc
+(`SourceText` picks between the two wordings). Its settings are one page without tabs: Display, Sound, Language, Manage. Its
+Play page has no controller choice and no Online button; the portal card shows for a game the figure catalogue lists
+(Battlegrounds: Player 1, the 2nd Skylander, a magic item; Lost Islands: Player 1), as does Manage's Figures button;
+its three steps say "Mouse or controller". Its
+logo and background come from the player's file. See [install.md](install.md#battlegrounds-and-lost-islands-android).
+
+## Consoles, editions and versions
+
+Every console game's page has **Edition**, with the consoles still to come greyed out ("PS3 · Coming later"):
+`PlannedConsoles` in `launcher_games.cpp`, the consoles with an open issue. A console leaves that list when a kit builds
+its version (a new line in the games' table, with `editionOf`).
+A version is shown with its console in front, `360-0.2.8`, `WiiU-0.1.0`, `Wii-0.1.0`, `Android-0.1.0` (`VersionLabel`): the
+sidebar, an update's offer, Discord, two friends' versions that differ. What is stored, sent or compared stays `0.2.8`.
+On Discord a Wii U edition is its game: the same name and logo, the version alone (`GameLogoUrl`, `UpdatePresence`).
+
+**Work in the background** (an install, an update, HD textures, languages, a copy of the disc):
+- The sidebar has a block over the Collection on every page, **In progress**: the game, its console, the work, how far, with the bar
+  (`App::DrawTasks`, `WorkingSlots`). Two rows at most, those that wait last; the heading counts them when there are more. A row
+  opens the page that has the Stop button (`OpenTask`). Nothing runs: no block. The game rows keep their place and height when it
+  comes or goes, the list only gets shorter.
+- The game's row and its Home card show it too, also when its other edition was picked meanwhile: "Wii U · 42%" (`GameLine`), as
+  does that edition's line in the **Edition** menu.
+- **No game starts while one is built** or gets its HD textures or languages, whatever the game (`PlayBlocked`): PLAY is grey on every
+  page and on Home, with "Wait for the installation to finish" beside it. The other way round, such work waits until the game
+  running, or the online room, is closed (`BuildMayStartNow`). Downloading the tools and copying a disc block nothing.
+- Closing the launcher during any of it asks first (`RequestQuit`).
+
+## The Wii U editions
+
+Spyro's Adventure, SuperChargers and Imaginators are **one entry** each (sidebar, Home, LB / RB) for their two editions, Xbox 360 and Wii U
+(`GameInfo::editionOf`). What goes by game (its colours, keys, chests, install steps) is the first edition's: `FirstEdition(id)`.
+**Edition**, beside Controller on the page, switches between them; hidden while the game runs, like Controller. The page,
+the settings, the build, the saves and the Toy Box are the shown edition's. An edition whose own files were never read shows the other's backdrop and logo
+(`App::CachedArt`). The collection's lists of games name the shown edition only.
+What the Wii U edition needs is called a **file**, as a phone game's (`SourceText`): a `.wua`, or the game's folder. Choosing it, or
+its update, first asks which of the two (`DrawSourceAsk`), beside the `.iso` when no edition was given yet.
+Its Play page shows the version under the pickers ("Version 1.0", "Version 1.0 with update 97") with **Add the update
+(optional)**, for Imaginators **Add the update (two more levels)**, or **Change the update** beside it (neither when the game's
+`.wua` holds its update), which opens Manage, Game file. A region or an update no kit was made with shows "Version 1.0, never
+tested" and **Ask for this version** there instead: it can be installed, and its file sent whether it works or not. There, "Update (optional)" says which one is
+used, offers one found beside the game, and has Add, Change and Remove; once the version changed, **Install the game** is under
+them. A game with no update to add (`HasUpdate`, Spyro's Adventure) has none of this; its version line says "In Japanese only"
+(`JapaneseOnly`) with **Add languages (optional)** beside it, until a Wii disc has added some. That button opens Sound and language, whose
+last section, **More languages (optional)**, asks for the disc, shows the work and removes the languages (`DrawAddedLanguages`). The settings have every tab but Online. See
+[install.md](install.md#spyros-adventure-wii-u).
 
 ## SuperChargers Racing
 

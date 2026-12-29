@@ -7,9 +7,9 @@
 #include "launcher/disc_check.h"
 #include "launcher/discord_presence.h"
 #include "launcher/game_copy.h"
-#include "launcher/edition_report.h"
 #include "launcher/portable_export.h"
 #include "launcher/save_transfer.h"
+#include "launcher/edition_file.h"
 #include "launcher/game_install.h"
 #include "launcher/games_folder.h"
 #include "launcher/install_checklist.h"
@@ -20,6 +20,7 @@
 #include "launcher/game_keys.h"
 #include "launcher/game_run.h"
 #include "launcher/game_settings.h"
+#include "launcher/gpu_check.h"
 #include "launcher/i18n.h"
 #include "launcher/integrity.h"
 #include "launcher/updater.h"
@@ -35,6 +36,7 @@
 #include "launcher/ui/theme/launcher_theme.h"
 #include "launcher/ui/collection_page.h"
 #include "launcher/ui/picture_loader.h"
+#include "launcher/ui/components/cards.h"
 #include "launcher/ui/components/components.h"
 #include "shared/collection/icons.h"
 #include "shared/collection/save_backup.h"
@@ -42,12 +44,12 @@
 #include <atomic>
 #include <filesystem>
 #include <functional>
+#include <future>
 #include <imgui.h>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <set>
 #include <span>
 #include <string>
 #include <thread>
@@ -113,6 +115,15 @@ namespace launcher_ui
     inline constexpr Choice FsrQualityChoices[] = { { "native", N_("Native AA") }, { "quality", N_("Quality") },
         { "balanced", N_("Balanced") }, { "performance", N_("Performance") },
         { "ultra_performance", N_("Ultra Performance") } };
+    // [<game>.video] upscaler: none, AMD FSR 1 (spatial), FSR 3 (temporal); the runtime's values.
+    inline constexpr Choice UpscalerChoices[] = { { "off", N_("None") }, { "fsr1", "FSR 1" }, { "fsr3", "FSR 3" } };
+    // FSR 1 has no Native AA: its list starts at Quality, which a saved "native" shows as (what the game runs then).
+    inline std::span<const Choice> FsrQualityChoicesOf(std::string_view upscaler)
+    {
+        return upscaler == "fsr1" ? std::span<const Choice>(FsrQualityChoices).subspan(1) : FsrQualityChoices;
+    }
+    // The index of Quality, the default, in FsrQualityChoicesOf(upscaler).
+    inline int FsrQualityDefault(std::string_view upscaler) { return upscaler == "fsr1" ? 0 : 1; }
     // [<game>.video] gpu_backend, Windows only (the other systems have one graphics API): Direct3D 12 by default, the game
     // starts the other one when the chosen one cannot (docs/settings.md).
     inline constexpr Choice GpuBackendChoices[] = { { "d3d12", "Direct3D 12" }, { "vulkan", "Vulkan" } };
@@ -177,12 +188,17 @@ namespace launcher_ui
         std::vector<std::string> fewer;
         if (game == "swapforce")
             fewer = { "en", "fr" };
-        else if (game == "trapteam" || game == "superchargers")
-            fewer = { "en" };
         else if (game == "imaginators")
             fewer = { "fr" }; // its one known disc has no English
+        else if (const std::string_view first = FirstEdition(game);
+            first == "trapteam" || first == "superchargers" || first == "imaginators")
+            fewer = { "en" };
+        else if (game == "ssa_wiiu")
+            fewer = { "ja" };
         std::span<const Choice> all = LanguageChoices;
-        if (game == "swapforce" || game == "trapteam" || game == "superchargers" || game == "imaginators")
+        if (const std::string_view first = FirstEdition(game); game == "ssa_wiiu" || first == "swapforce" ||
+                                                               first == "trapteam" || first == "superchargers" ||
+                                                               first == "imaginators")
             all = AllLanguageChoices;
         else if (game == "giants")
             all = GiantsLanguageChoices;
@@ -270,7 +286,7 @@ namespace launcher_ui
             return stage;
         }
         void Start(const std::string& image, const GameInfo& game, const std::filesystem::path& builder = {},
-            const std::string& kitVersion = {});
+            const std::string& kitVersion = {}, const std::string& update = {});
     };
 
     // "Test the portal": the runtime's --portal-probe, on a worker thread.
@@ -398,6 +414,7 @@ namespace launcher_ui
         Installing,
         Updating,
         Finishing,
+        Waiting, // a build waiting for its turn (BuildMayStartNow)
         Failed,
         Interrupted,
         ReadyToInstall,
@@ -510,12 +527,16 @@ namespace launcher_ui
             false; // turned on while other builds hold every place (BuildMayStart): FinishHdTextures starts it
         bool hdOn = false; // it makes the pack (else it removes it)
         std::string hdMessage; // why the last one failed, in the launcher's language
+        // Game settings > Language > More languages (languages_page.cpp): the kit's step alone, and how the last one ended.
+        GameInstaller languagesJob;
+        bool languagesWatch = false,
+             languagesOn = false; // its end is not handled yet; it adds them (else removes them)
+        bool languagesAsked = false; // the running installation adds them at its end
+        bool languagesWaiting = false; // their disc was given while the game's file was checked: used once it is
+        std::string languagesMessage; // why the last one failed
         KitDownloader kitDownload; // the first step of an install when there is no kit yet
-        // "Find my edition" on a disc of an unknown edition: the kit's report (fetching the kit first when there is none
-        // that makes it), shown under the message once copied.
-        EditionReportJob editionJob;
-        bool editionAfterKit = false; // kitDownload runs for it: the report follows
-        std::string editionText;
+        EditionFileJob editionJob; // "Ask for this version": reading the refused disc
+        std::string editionFile; // the file it saved, to drop in the form that opened
         std::string kitError; // why the downloaded kit can't be used
         bool kitUsed = false; // this install started with that download
         bool kitWaiting = false; // past its disc check while another tools download runs: PollInstall goes on after it
@@ -567,6 +588,14 @@ namespace launcher_ui
         };
         SlotLine SlotStatus(GameSlot* slot);
         SlotLine SlotLineOf(GameSlot* slot); // the same, as if no game were running
+        // The game's row and card: its shown edition's line, or another edition's work, which goes on after a switch.
+        SlotLine GameLine(GameSlot& slot);
+        GameSlot* WorkingEdition(const GameInfo& shown); // the game's other edition at work; null: none
+        // The sidebar's block of what runs in the background, over the Collection: nothing when nothing does.
+        std::vector<GameSlot*> WorkingSlots();
+        float TasksHeight(size_t tasks) const;
+        void DrawTasks(const std::vector<GameSlot*>& tasks);
+        void OpenTask(GameSlot& slot); // the page that shows the work, with its Stop
         float PlayBandH() const; // space reserved only for the pad legend on the game page
         void
         DrawPortalStatus(); // "Portal: <model>" or "Portal: not detected", with its tooltip; nothing when HID is unavailable
@@ -589,6 +618,9 @@ namespace launcher_ui
         void DrawBackdrop();
         void DrawSidebar();
         void DrawHome();
+        void DrawCompactHome(); // phone_home.cpp: Home with no sidebar (CompactLayout)
+        void DrawCompactBar(); // the Back bar over the other pages, in its place
+        ui::GameCardOptions GameCardOf(const LauncherGameEntry& entry, const SlotLine& line); // Home's card, no logo
         struct PlayState
         {
             const SlotLine& slot;
@@ -632,9 +664,15 @@ namespace launcher_ui
         std::string DrawPlayHeading(
             const PlayState& play, const ArtTexture* logo, ImVec2 titleAt, ImVec2 titleSize, ImVec2 at, float leftW);
         void DrawPlayAction(const PlayState& play, ImVec2 at, float leftW, const std::string& status);
-        void DrawPlayPickers(bool running, ImVec2 at, float width);
+        void DrawPlayPickers(bool running, ImVec2 at, float leftW);
         void DrawPlayHint(const PlayState& play, ImVec2 at, float leftW);
         void DrawPlayDiscError(float left, float leftW);
+        // "Ask for this version": its label, then what it does.
+        std::string AskEditionLabel() const;
+        void AskEdition();
+        void DrawAskEdition(ui::ButtonOptions options);
+        std::string EditionText() const;
+        void FinishEditionFile();
         void DrawPlayDiscActions(const PlayState& play, ImVec2 at, float leftW, float pillY);
         void DrawPlayProgress(ImVec2 position, ImVec2 available);
         void DrawHeroInstall(ImVec2 at, float width);
@@ -664,6 +702,7 @@ namespace launcher_ui
         bool GamesFolderMissingFirst(std::function<void()> retry);
         void DrawGamesFolderMissing();
         void DrawLauncherLanguage(); // Settings > Launcher > Language
+        void DrawGamesShown(); // Settings > General > Games shown: [launcher] hidden_games
         void DrawFigurePictures(); // Settings > Launcher > Collection: which game's pictures the figures show
         void UpdateLanguage(); // each frame: the text follows [launcher] language, never the shown game's
         void DrawSupport(); // support_page.cpp: logs and the problem report
@@ -699,6 +738,7 @@ namespace launcher_ui
         std::string m_profileToRemove; // the profile whose removal waits for its confirmation
         const ArtTexture* AchievementIcon(const std::filesystem::path& image);
         void DrawGameVideo();
+        bool DrawFrameRate(const char* video); // the Frame rate limit row; true at 60
         void DrawWindowSize(const char* video); // the Video tab's Window size row, and Custom's width and height
         void DrawGameSound();
         void DrawGameKeyboard();
@@ -744,6 +784,7 @@ namespace launcher_ui
         void CreateShortcut();
         void DrawHdTextures(); // the Video tab's "Use HD textures" row: the switch
         void TestHdTexturesScript(uint64_t now);
+        void TestLanguagesScript(uint64_t now);
         void DrawHdStatus(); // under the Video list: the work's progress and Stop, or why it failed
         bool HdTexturesOffered() const; // the kit doubles this game's textures from its disc (every game)
         bool HdTexturesWanted(const GameSlot& slot) const;
@@ -752,6 +793,16 @@ namespace launcher_ui
         void StartHdTextures(bool on);
         void FinishHdTextures();
         bool AnyHdTextures() const;
+        bool LanguagesAdded() const; // the shown Japanese game has another disc's languages
+        std::string LanguagesToInstall() const;
+        bool AnyLanguagesJob() const;
+        void DrawAddedLanguages(); // the settings' section, under the game's languages
+        void BrowseLanguages();
+        void SetLanguagesDisc(const std::string& path); // empty: removes them
+        void StartLanguages(bool on);
+        void RefreshAddedLanguages();
+        void CleanLanguages(); // what a stopped or failed step left beside them
+        void FinishLanguages();
         void DrawPortableExport(); // Manage's "Portable copy" row: the button, the message, the progress
         void OpenPortableExport(); // reads what the export dialog shows
         void StartPortableExport(const std::filesystem::path& folder);
@@ -788,6 +839,11 @@ namespace launcher_ui
         // defender_notice.cpp: once, on Windows, before the first install or update; true while it holds `then` back.
         bool DefenderNoticeFirst(std::function<void()> then);
         void DrawDefenderNotice();
+        // gpu_warning.cpp: before a game's install, when it can't run on this device; true while it holds `then` back.
+        // The check runs in the background from the moment a page shows INSTALL (StartGpuCheck).
+        void StartGpuCheck();
+        bool GpuWarningFirst(std::function<void()> then);
+        void DrawGpuWarning();
         void DrawGameStopped();
         // integrity_page.cpp: the file check at start (integrity.h), its dialog and Repair.
         void StartIntegrityCheck();
@@ -853,8 +909,9 @@ namespace launcher_ui
         // The game page's logo inside `size` at `at`, falling in on arrival (LogoDrop), with its shadow.
         void DrawHeroLogo(ImDrawList* draw, const ArtTexture& logo, ImVec2 at, ImVec2 size);
         // A game's cached picture (its logo, cropped; its background), at most `maxWidth` pixels wide, loaded once; nullptr
-        // before the game's disc was ever read. The sidebar and Home use them for games not yet shown too.
-        const ArtTexture* CachedArt(const char* game, LauncherAssets::Role role, int maxWidth);
+        // before the game's disc was ever read. The sidebar and Home use them for games not yet shown too. `editions`: an
+        // edition whose own was never read shows another edition's.
+        const ArtTexture* CachedArt(const char* game, LauncherAssets::Role role, int maxWidth, bool editions = true);
         void ForgetCachedArt(const char* game); // its disc was read again
         // Once a frame, before drawing: the pictures m_pictures finished, made textures within a small time budget (every
         // one, at once and without a fade, for the screenshot test: FinishPictures).
@@ -897,15 +954,14 @@ namespace launcher_ui
         bool NeedsInstall() const;
         bool NeedsInstall(const GameSlot& slot) const;
         bool GameInstalled(std::string_view id) const; // built, or the player's own runtime; never makes a slot
-        bool Installing() const
+        bool Installing() const { return Installing(*m_s); }
+        static bool Installing(const GameSlot& slot)
         {
-            return m_s->installer.Running() || m_s->kitDownload.Running() || m_s->installAfterCheck ||
-                   m_s->kitWaiting || m_s->buildWaiting || m_s->installPast.WaitingForApk();
+            return slot.installer.Running() || slot.kitDownload.Running() || slot.installAfterCheck ||
+                   slot.kitWaiting || slot.buildWaiting || slot.installPast.WaitingForApk();
         }
         void StartInstaller();
         void StartKitDownload();
-        void FindEdition(); // "Find my edition"
-        void PollEditionReport();
         bool KitNeedsFetch(
             const GameSlot& slot) const; // no kit, one from an older release, or one that can't build the game
         bool
@@ -926,14 +982,16 @@ namespace launcher_ui
         void StartUpdateAll();
         void CancelUpdateAll();
         void PollUpdateAll();
-        // The same queue installs the games whose disc was given during the first launch (docs/install.md).
-        void QueueInstall(const std::string& id);
         bool UpdatingAll() const { return !m_updateAll.queue.empty() || !m_updateAll.current.empty(); }
         int BuildsRunning() const; // Arkeyan-Builder runs of every game, the HD textures alone included
+        // A game and a build never run together, whatever the game: too much for a small machine. PLAY waits for the
+        // builds (PlayBlocked: why, translated; null: it can start), a new one waits for the game or the online room.
+        const char* PlayBlocked() const;
+        bool BuildMayStartNow() const;
         bool BuildsAllAtOnce() const; // Settings > General: no limit on builds at once
         struct InstallAction
         {
-            const char* label;
+            std::string label;
             ui::ButtonOptions options;
             ImVec2 offset;
         };
@@ -958,6 +1016,7 @@ namespace launcher_ui
         void UpdateUiScale(bool resize);
         GameSlot& SlotFor(const GameInfo& game);
         void SelectGame(const GameInfo& game); // the sidebar's switch: the window stays, its content is that game's
+        void RememberEdition(const GameInfo& game);
         void PollSlots();
         bool AnyInstalling() const;
         bool KitDownloadBusy(const GameSlot& self) const; // another game's tools download, or a kit's Repair
@@ -976,13 +1035,33 @@ namespace launcher_ui
         void
         UseDiscForOtherGame(); // the disc check found the other supported game's disc: switch to it and set the disc
         void Browse();
-        std::string m_homeDisc; // a disc given on Home, until its check says whose it is
+        // The system's dialog for that edition of the shown game; `folder`: a Wii U game's folder, not its .wua.
+        void BrowseFor(const GameInfo& edition, bool folder);
+        bool RefuseConsoleFile(const std::string& path); // true, and says why, for a console's game not playable yet
+        bool AnyEditionTaken() const; // no edition of the shown game was given yet: its page takes any of them
+        // What the player has (an .iso, a .wua, a folder): a system dialog offers files or folders, never both.
+        enum class SourceAsk
+        {
+            None,
+            Game,
+            Update
+        };
+        void DrawSourceAsk();
+        SourceAsk m_sourceAsk = SourceAsk::None;
+        // What the player gave (a dialog, a dropped file) for the shown game: a Wii U game's update joins the base game
+        // already there, anything else is checked as the game itself.
+        void GiveSource(const std::string& path);
+        std::string UpdateFolder() const; // the shown Wii U game's update ([<game>] update=), empty without one
+        bool UpdateInside() const; // the game's .wua holds its update too: nothing to add or remove
+        void SetUpdateFolder(const std::string& path); // checked against the base game first; empty removes it
+        void BrowseUpdate();
+        void DrawGameUpdate(); // its row in the settings, under the game's folder
+        // A disc given on Home or on another game's page, until its check ends: the game goes back to its own one when it fails.
+        std::string m_homeDisc;
         // "Choose your discs" (Home, before any game is installed): the folder's images, read on a worker, each given to
-        // its game. During the first launch (no game ever installed) a disc given then installs without INSTALL.
+        // its game.
         DiscScanJob m_discScan;
         void ApplyDiscScan(const std::vector<FoundDisc>& found);
-        bool m_firstSetup = false;
-        std::set<std::string> m_autoInstall; // the images given during the first launch, until their check passes
         const GameInfo* m_homeLast = nullptr; // Home's cache: the game played last, and its play time
         progress::PlayTime m_homePlay;
         std::string m_homeRunning, m_homeProfile;
@@ -1014,6 +1093,7 @@ namespace launcher_ui
         void TestUpdateScript(uint64_t now);
         void TestNavScript(uint64_t now);
         void TestSwitchScript(uint64_t now);
+        void TestHideScript(uint64_t now);
         void TestCopyScript(uint64_t now);
         void TestSidebarScript(uint64_t now);
         void TestKitScript(uint64_t now);
@@ -1138,13 +1218,16 @@ namespace launcher_ui
             std::vector<std::string> queue; // games still to start
             std::vector<std::string> current; // the games being updated (MaxBuildsAtOnce, or all)
             int total = 0, started = 0, failed = 0;
-            bool install = false; // first installs (QueueInstall), not updates
-            bool held = false; // the Windows Defender notice is open for them
         } m_updateAll;
         bool m_whatsNewOpen = false;
         bool m_downgradeOpen = false;
         bool m_defenderNoticeOpen = false;
         std::function<void()> m_defenderThen; // what the player asked for, run on Continue
+        std::future<gpucheck::Result> m_gpuCheck;
+        std::optional<gpucheck::Result> m_gpuResult;
+        bool m_gpuWarningOpen = false;
+        std::function<void()> m_gpuThen; // run on Install anyway
+        bool m_gpuAccepted = false; // the player said Install anyway
         gamesfolder::Mover m_gamesMove;
         bool m_gamesMissingOpen = false;
         std::function<void()> m_gamesMissingThen; // Play or Install, asked again on Retry
@@ -1262,6 +1345,8 @@ namespace launcher_ui
         bool m_testPad = false; // ARKEYAN_LAUNCHER_TEST_PAD: each game's Controller tab, and Swap Force's Game tab
         bool m_testRunning = false; // ARKEYAN_LAUNCHER_TEST_RUNNING: one game at a time (TestRunningScript)
         bool m_testHero = false; // ARKEYAN_LAUNCHER_TEST_HERO: four display fixtures, no game or install started
+        std::string m_sidebarGame; // the game whose row the sidebar last scrolled to
+        float m_sidebarTasksH = 0; // DrawTasks' block, on the frame before
         bool m_testPadWalk =
             false; // ARKEYAN_LAUNCHER_TEST_PADWALK: every page and dialog walked with the pad (pad_walk.cpp)
         struct PadWalk
@@ -1292,6 +1377,7 @@ namespace launcher_ui
         bool m_testAchievements =
             false; // ARKEYAN_LAUNCHER_TEST_ACHIEVEMENTS: the shown game's page with its play time, then its achievements
         bool m_testChests = false; // ARKEYAN_LAUNCHER_TEST_CHESTS: the Chests page's screenshots (chests_page.cpp)
+        bool m_testLanguages = false; // ARKEYAN_LAUNCHER_TEST_LANGUAGES=<disc> (TestLanguagesScript)
         bool m_testHdTex =
             false; // ARKEYAN_LAUNCHER_TEST_HDTEX=<game>: the HD textures switch on a built game (TestHdTexturesScript)
         bool m_testLogo =
@@ -1358,7 +1444,13 @@ namespace launcher_ui
         uint64_t m_testBegan = 0;
         std::string m_testSha, m_testPath, m_testRuntime[2];
         bool m_testNav = false; // ARKEYAN_LAUNCHER_TEST_NAV: keyboard and pad navigation, keys sent to ImGui
+        int m_testSettled = -1; // the HIDE script's step whose frames were drawn
+        std::string
+            m_testHide; // ARKEYAN_LAUNCHER_TEST_HIDE: the Games shown switches by tap and pad ("restart": the second start)
+        bool m_testPhone = false; // ARKEYAN_LAUNCHER_TEST_PHONE: the compact layout at a phone's sizes
+        void TestPhoneScript(uint64_t now);
         bool m_testControllers = false; // open the controller menu (its screenshot)
+        bool m_testEditions = false; // open the edition menu
         std::optional<launcher_portal::Status>
             m_testPortal; // the portal screenshots' chip (ARKEYAN_LAUNCHER_TEST_SCREENS=portal)
         bool m_testButtons = false; // ARKEYAN_LAUNCHER_TEST_BUTTONS: the action button's states, both games

@@ -91,7 +91,8 @@ namespace savebackup
             std::ifstream in(target, std::ios::binary);
             if (!in)
                 return false;
-            out << in.rdbuf();
+            if (in.peek() != std::ifstream::traits_type::eof()) // copying nothing sets the fail bit
+                out << in.rdbuf();
             out.close();
             return !out.fail();
         }

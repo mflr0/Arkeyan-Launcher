@@ -30,6 +30,13 @@ changes): code runs only from an installed APK's native library folder. So:
      `kit.txt`;
    - `ARKEYAN_LAUNCHER_KIT`: the unpacked kit (a chosen kit: never replaced).
 
+## The phone's layout
+A phone's screen gets the compact layout: no sidebar, Home a grid of the games with Settings and Collection under it, a
+Back bar on the other pages (`docs/launcher_ui.md`, "Compact layout (a phone)"). The app stays in landscape
+(`sensorLandscape`): the other pages are laid out for a wide window. Back from another app (a game, the file picker,
+Home), `LauncherActivity.onWindowFocusChanged` hides the system bars again: SDL left the status bar over the window's
+top, where the Back bar is.
+
 ## The disc image
 There is no drag and drop: **Choose a disc** opens Android's file picker, with every file offered (it filters by MIME
 type, and has none for disc images). It answers with a document URI; `androidapp::PathFromDocumentUri` turns those of
@@ -41,19 +48,21 @@ the device's storage (`primary:`), an SD card (`<volume>:`) and a download's `ra
 Android hides what only a computer has: Desktop shortcut and the portable export in Game settings > Manage, and the
 antivirus advice in the dialog of a missing or changed file (the file and its repair stay). Its text says "device",
 names the controller's Game menu buttons where a desktop says F3, and has no "drop it on the window" line: the install
-card says "Choose your .iso. It stays on this device.", an empty Collection "No figures yet. Add one to start." A
+card says "Choose your .iso.", an empty Collection "No figures yet. Add one to start." A
 controller shortcut being set cancels after 5 s without a press (there is no Escape key).
 
 Every **Open … folder** button opens the system Files app on that folder (`androidapp::OpenFolder`: a document URI
-from `DocumentIdFromPath`, since Android refuses a `file://` one). A folder in the app's own storage (no all files
-access) has none: the launcher says it couldn't open the folder.
+from `DocumentIdFromPath`, since Android refuses a `file://` one), before any other file manager, which may not read that
+URI. A folder in the app's own storage (no all files access) has none: the launcher says it couldn't open the folder.
 
 ## The log
 The launcher log (`logs/launcher.log` in the Arkeyan folder) starts with the desktop's version line, then:
 ```
 [android] device: <maker> <model>, Android 13 (API 33)
 [android] SoC: <maker> <model>, 8 cores, 11846 MB memory, 7412 MB available
+[android] GPU: BC textures yes
 ```
+On `no`, **Use HD textures** is not offered (docs/settings.md, "HD textures on a GPU without BC textures").
 At the end of a build, both the launcher log and `install.log` get its cost:
 ```
 [android] build: 1290 s, largest process 1460 MB, lowest available memory 2310 MB of 11846 MB, game APK made
@@ -84,8 +93,8 @@ the launcher's key. `LauncherActivity` installs and starts it; the C++ side call
   dropped the session or the earlier launcher recorded only the builder's completion, the install card offers Retry.
 - **PLAY**: the runtime is the built APK. When it is newer than the installed game (or the game is not installed),
   Android's prompt comes first, then the game starts: `StartActivity` with the disc as its `arguments` and the launcher's
-  `ARKEYAN_`/`SDL_` variables as its `environment`. The game is over when it writes its exit file
-  (`logs/<id>.exited`). **Stop** writes `quit` to its press file (`logs/<id>.presses.txt`, `ARKEYAN_PRESS_FILE`) and
+  `ARKEYAN_`/`SDL_` variables (and RecompLauncher's `RL_SESSION`) as its `environment`. The game is over when it writes its
+  exit file (`logs/<id>.exited`). **Stop** writes `quit` to its press file (`logs/<id>.presses.txt`, `ARKEYAN_PRESS_FILE`) and
   brings the game to the front, since SDL holds a game's loop while it is in the background; a game that does not
   answer counts as ended after 5 s (close it from Android's recent apps). **Show the game** sends the same
   intent, which brings its task to the front. The game's output is not captured: its own `Arkeyan.log` is the log.

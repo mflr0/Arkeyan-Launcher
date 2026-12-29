@@ -104,7 +104,7 @@ namespace collection
     // A place on the portal as the game's menus show it (docs/runtime/host/toybox_ux.md section 4): Player 1, Magic item...
     struct Seat
     {
-        std::string id; // "p1", "p2", "item", "adventure", "trap", "vehicle1"
+        std::string id; // "p1", "p2", "partner" (player 1's second Skylander), "item", "adventure", "trap", "vehicle1"
         int player = 0; // 1, 2 for a player's seats; 0 for shared ones
         std::vector<Category> accepts; // the toy families that go there
 
@@ -134,6 +134,8 @@ namespace collection
     struct Game
     {
         std::string id, name;
+        // Another console's edition of this game: every field the entry does not give is that game's. JSON: "edition_of".
+        std::string editionOf;
         int year = 0;
         std::vector<uint16_t> accepts; // toy types the game reads, in the game's order
         std::vector<std::string> acceptsGames; // ...or every toy that first came with these games
@@ -189,6 +191,9 @@ namespace collection
         // The game a toy's variant first came with: the toy's own game, or the later game whose year the variant id's
         // high nibble gives (1: 2012, Giants), as Read takes it. Null when the toy's game is not in the catalogue.
         const Game* Origin(const Toy& toy, uint16_t variant) const;
+        // The colour (0xRRGGBB) of a toy's game of origin (Origin), drawn round its picture whatever the toy (figures, items,
+        // traps, vehicles, crystals). 0 for a game with no base colour.
+        uint32_t BaseColor(const Toy& toy, uint16_t variant) const;
 
         bool Accepts(const std::string& game, uint16_t type) const;
         // The toys a game reads: its own order for `accepts`, then catalogue order.

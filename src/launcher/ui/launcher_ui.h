@@ -18,8 +18,8 @@ struct LauncherGameEntry
     bool enabled;
 };
 
-// The console games in release order; the ones not ported yet are not enabled.
-std::span<const LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& config = {});
+// The games in release order, but those the player hid (Settings > General > Games shown).
+std::vector<LauncherGameEntry> LauncherGameCatalog(const LauncherConfig& config = {});
 
 // Shows the launcher window until the player quits, or the screenshot test script finishes (with `options.startGames`, PLAY
 // starts the game and the window stays; without, PLAY closes it). Returns the chosen image path (empty when nothing was chosen).

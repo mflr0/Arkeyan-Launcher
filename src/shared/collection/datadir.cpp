@@ -107,6 +107,16 @@ namespace datadir
             return "TrapTeam";
         if (id == "superchargers")
             return "SuperChargers";
+        if (id == "superchargers_wiiu")
+            return "SuperChargersWiiU";
+        if (id == "imaginators_wiiu")
+            return "ImaginatorsWiiU";
+        if (id == "ssa_wiiu")
+            return "SSAWiiU";
+        if (id == "lostislands")
+            return "LostIslands";
+        if (id == "cloudpatrol")
+            return "CloudPatrol";
         std::string name(id);
         if (name.size() <= 3)
             std::transform(

@@ -44,7 +44,10 @@ namespace ui
         PushText(TextStyle::Body, true);
         DrawText(draw, at, Col(color::Dim), series);
         PopText();
-        const float fontSize = HeroFontSize(size.x, name);
+        float fontSize = HeroFontSize(size.x, name);
+        // Shorter than the name needs (a phone's game page): a smaller size, as many lines or fewer.
+        if (const float needed = HeroHeadingHeight(size.x, name); needed > size.y)
+            fontSize *= std::max(size.y - type::Body - space::S, 1.0f) / (needed - type::Body - space::S);
         ImGui::PushFont(Ctx().fonts.title, fontSize);
         draw->AddText(ImGui::GetFont(), fontSize, ImVec2(at.x, at.y + type::Body + space::S), Col(color::Ink), name,
             nullptr, size.x);
@@ -300,15 +303,8 @@ namespace ui
                 subX += icon::Small + space::XXS;
             }
             PushText(subtitleStyle);
-            float noteW = 0;
-            if (options.note != nullptr) // at the line's right end, so that every row's sits at the same place
-            {
-                const float width = ImGui::CalcTextSize(options.note).x;
-                noteW = width + space::XS;
-                DrawText(draw, ImVec2(right - width, subTop), Col(color::InkSoft), options.note);
-            }
-            DrawText(draw, ImVec2(subX, subTop), Col(color::Dim),
-                Ellipsize(options.subtitle, room - (subX - x) - noteW).c_str());
+            DrawText(
+                draw, ImVec2(subX, subTop), Col(color::Dim), Ellipsize(options.subtitle, room - (subX - x)).c_str());
             PopText();
         }
         if (options.progress >= 0)
