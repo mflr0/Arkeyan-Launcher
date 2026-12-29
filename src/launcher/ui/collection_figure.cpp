@@ -564,6 +564,7 @@ namespace launcher_ui
         }
         snprintf(m_crystalName, sizeof(m_crystalName), "%s", m_crystal.name.c_str());
         m_bankAmount[0] = 0;
+        m_askEmptyTrap = false;
         m_editing = true;
         m_confirm.clear();
     }
@@ -1528,6 +1529,11 @@ namespace launcher_ui
                 if (ui::BeginSelect(
                         "##villain", chosen != villains.end() ? (*chosen)->name.c_str() : Tr("None"), villainSelect))
                 {
+                    if (ui::SelectOption(Tr("None"), m_edit.villain == 0))
+                    {
+                        m_edit.villain = 0; // Save empties the trap
+                        m_edit.villainEvolved = false;
+                    }
                     for (const collection::Villain* villain : villains)
                         if (const uint16_t stored = uint16_t(villain->id - figures::VillainResourceBase);
                             ui::SelectOption(fmt::format("{}##villain{}", villain->name, villain->id).c_str(),
@@ -1650,7 +1656,24 @@ namespace launcher_ui
             ImGui::SetScrollY(ImGui::GetScrollMaxY()); // the screenshot test: the upgrades at the end
         ui::EndRoomyChild();
         ImGui::Dummy(ImVec2(0, ui::space::XXS));
-        const ui::ModalResult result = OverlayActions(Tr("Cancel"), Tr("Save"));
+        ui::ModalResult result = OverlayActions(Tr("Cancel"), Tr("Save"));
+        // None takes every villain of the trap, the ones no screen shows too: asked first.
+        if (result == ui::ModalResult::Confirm && trap && m_edit.villain == 0 && m_editBase.villain != 0 &&
+            collection::HoldsHiddenVillains(f.path))
+        {
+            m_askEmptyTrap = true;
+            result = ui::ModalResult::None;
+        }
+        if (m_askEmptyTrap)
+        {
+            bool open = true;
+            const ui::ModalResult answer = ui::ConfirmDialog("##emptytrap", Tr("Empty the trap"),
+                Tf("{} also holds villains not shown here. They will go too.", Name(f)).c_str(), Tr("Empty the trap"),
+                Tr("Cancel"), &open, ui::ModalKind::Danger);
+            m_askEmptyTrap = answer == ui::ModalResult::None;
+            if (answer == ui::ModalResult::Confirm)
+                result = answer;
+        }
         if (result == ui::ModalResult::Cancel)
             m_editing = false;
         else if (result == ui::ModalResult::Confirm)
@@ -1753,7 +1776,7 @@ namespace launcher_ui
         }
         if (saved && IsCrystal(figure) && figure.state != figures::AreaState::Damaged)
             saved = SaveCrystal(figure, error);
-        if (saved && trap && m_edit.villain != 0 &&
+        if (saved && trap &&
             (m_edit.villain != m_editBase.villain || m_edit.villainEvolved != m_editBase.villainEvolved))
             saved = collection::SetTrapVillain(f.path, uint8_t(m_edit.villain), m_edit.villainEvolved, error);
         if (saved && !trophyVillains.empty() && figures::TrophyVillains(m_edit) != figures::TrophyVillains(m_editBase))

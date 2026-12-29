@@ -269,6 +269,7 @@ Couldn't move the gold: 	Kunde inte flytta guldet:
  · {} gold in the bank	 · {} guld i banken
 Couldn't save the download: {}	Kunde inte spara nedladdningen: {}
 Couldn't save the name	Kunde inte spara namnet
+Couldn't copy the game log	Kunde inte kopiera spelloggen
 Couldn't save the report	Kunde inte spara rapporten
 Couldn't save the settings	Kunde inte spara inställningarna
 Couldn't show the game window.	Kunde inte visa spelfönstret.
@@ -338,6 +339,8 @@ Edit profile	Redigera profil
 Element	Element
 Empty	Tom
 Empty: the toy's name	Tom: figurens namn
+Empty the trap	Töm Trapen
+{} also holds villains not shown here. They will go too.	{} innehåller även skurkar som inte visas här. De försvinner också.
 Name in the lists	Namn i listorna
 Eon's Elite	Eon's Elite
 Erase	Rensa
@@ -1857,3 +1860,11 @@ Or drop your .rvz or your 3DS file on this window.	Eller släpp din .rvz eller d
 Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.	Eller släpp din .iso, din .wua, ditt Wii U-spels mapp eller din 3DS-fil på det här fönstret.
 Your own copy: RVZ or decrypted 3DS file	Din egen kopia: RVZ eller dekrypterad 3DS-fil
 Your own copy: ISO, WUA, decrypted folder or 3DS file	Din egen kopia: ISO, WUA, dekrypterad mapp eller 3DS-fil
+
+# Before an install: the graphics card.
+The game can't run on this device	Spelet kan inte köras på den här enheten
+It needs a graphics card with DirectX 12 or Vulkan.	Det kräver ett grafikkort med DirectX 12 eller Vulkan.
+Graphics card: {}	Grafikkort: {}
+If your card supports it, update its driver.	Om ditt kort stöder det, uppdatera drivrutinen.
+You can still install the game and export it to another device.	Du kan ändå installera spelet och exportera det till en annan enhet.
+Install anyway	Installera ändå

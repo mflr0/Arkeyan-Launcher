@@ -3064,6 +3064,8 @@ namespace launcher_ui
         const bool ready = m_s->disc == DiscState::Ready;
         const bool verifying = state.state == SlotState::Checking;
         const bool install = ready && NeedsInstall();
+        if (install)
+            StartGpuCheck();
         const bool update = ready && !install && UpdateAvailable();
         if ((installing || m_s->installView) &&
             ui::PadAction(ui::PadButton::West, m_s->installLog ? Tr("Hide details") : Tr("Show details")))
@@ -4411,6 +4413,7 @@ namespace launcher_ui
             DrawRoomLeave();
             DrawQuitPrompt();
             DrawDefenderNotice();
+            DrawGpuWarning();
             DrawGamesFolderMissing();
             DrawGameStopped();
             DrawDiscOffer();
@@ -4421,8 +4424,9 @@ namespace launcher_ui
             m_pagesTaken = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel) ||
                            ImGui::IsAnyItemActive() || m_toasts.HasFocus() || m_reportOpen || m_whatsNewOpen ||
                            m_downgradeOpen || m_integrityOpen || m_quitPrompt || m_defenderNoticeOpen ||
-                           m_gamesMissingOpen || m_gameStopped.has_value() || m_discOffer.has_value() ||
-                           m_sourceAsk != SourceAsk::None || m_online.picker || bool(m_afterRoomLeave);
+                           m_gpuWarningOpen || m_gamesMissingOpen || m_gameStopped.has_value() ||
+                           m_discOffer.has_value() || m_sourceAsk != SourceAsk::None || m_online.picker ||
+                           bool(m_afterRoomLeave);
             m_backTaken = m_pagesTaken || (m_page == Page::Collection && m_s->collection->TakesBack());
             m_focusTo = FocusTo::None; // a request no page answered (its item wasn't drawn) is dropped
         }

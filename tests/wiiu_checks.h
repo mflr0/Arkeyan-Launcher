@@ -78,7 +78,7 @@ static void WiiUChecks(const std::filesystem::path& scratch)
         auto be = [](uint32_t value, int count) {
             std::string bytes;
             while (count-- > 0)
-                bytes += char(value >> (8 * count));
+                bytes += count < 4 ? char(value >> (8 * count)) : '\0';
             return bytes;
         };
         const std::string code = be(0x4E800020, 4) + be(0x4E800020, 4),
@@ -161,7 +161,7 @@ static void WiiUChecks(const std::filesystem::path& scratch)
         auto be = [](uint64_t value, int count) {
             std::string bytes;
             while (count-- > 0)
-                bytes += char(value >> (8 * count));
+                bytes += count < 8 ? char(value >> (8 * count)) : '\0';
             return bytes;
         };
         const size_t count = titles.size();

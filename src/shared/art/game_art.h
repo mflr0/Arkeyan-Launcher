@@ -1,7 +1,7 @@
 #pragma once
 
 // Each game's own pictures, read from the player's disc and cached as PNG files in the game's data folder: its logo,
-// its background art, its title icon, its toy portraits and (Giants, Swap Force) its large toy artworks. One flow for every game; what differs per game (which
+// its background art, its title icon, its toy portraits, (Giants) its large toy artworks and (Swap Force) its swappers' halves. One flow for every game; what differs per game (which
 // archive, which picture) is the table in game_art.cpp. Used by the in-game Toy Box and by Arkeyan Launcher (game page,
 // sidebar, collection). Nothing is shipped or downloaded. docs/runtime/host/game_art.md.
 #include "alchemy_archive.h"

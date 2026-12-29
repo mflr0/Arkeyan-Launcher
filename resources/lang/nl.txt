@@ -268,6 +268,7 @@ Couldn't move the gold: 	Kon het goud niet verplaatsen:
  · {} gold in the bank	 · {} goud in de bank
 Couldn't save the download: {}	Download opslaan is mislukt: {}
 Couldn't save the name	Naam opslaan is mislukt
+Couldn't copy the game log	Spellog kopiëren is mislukt
 Couldn't save the report	Rapport opslaan is mislukt
 Couldn't save the settings	Instellingen opslaan is mislukt
 Couldn't show the game window.	Kan het spelvenster niet tonen.
@@ -337,6 +338,8 @@ Edit profile	Profiel bewerken
 Element	Element
 Empty	Leeg
 Empty: the toy's name	Leeg: de naam van het poppetje
+Empty the trap	Trap leegmaken
+{} also holds villains not shown here. They will go too.	{} bevat ook schurken die hier niet te zien zijn. Die verdwijnen ook.
 Name in the lists	Naam in de lijsten
 Eon's Elite	Eon's Elite
 Erase	Wissen
@@ -1856,3 +1859,11 @@ Or drop your .rvz or your 3DS file on this window.	Of sleep je .rvz of je 3DS-be
 Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.	Of sleep je .iso, je .wua, de map van je Wii U-spel of je 3DS-bestand naar dit venster.
 Your own copy: RVZ or decrypted 3DS file	Je eigen kopie: RVZ of ontsleuteld 3DS-bestand
 Your own copy: ISO, WUA, decrypted folder or 3DS file	Je eigen kopie: ISO, WUA, ontsleutelde map of 3DS-bestand
+
+# Before an install: the graphics card.
+The game can't run on this device	Het spel werkt niet op dit apparaat
+It needs a graphics card with DirectX 12 or Vulkan.	Het heeft een videokaart met DirectX 12 of Vulkan nodig.
+Graphics card: {}	Videokaart: {}
+If your card supports it, update its driver.	Als je kaart dit ondersteunt, werk dan het stuurprogramma bij.
+You can still install the game and export it to another device.	Je kunt het spel toch installeren en naar een ander apparaat exporteren.
+Install anyway	Toch installeren

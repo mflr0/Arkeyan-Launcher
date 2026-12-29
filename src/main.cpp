@@ -6,6 +6,7 @@
 #include "launcher/game_install.h"
 #include "launcher/game_run.h"
 #include "launcher/game_settings.h"
+#include "launcher/gpu_check.h"
 #include "launcher/launcher.h"
 #include "launcher/launcher_log.h"
 #include "launcher/portal_toys_client.h"
@@ -25,6 +26,9 @@ int main(int argc, char** argv)
     // The launcher started again by itself for a real portal's toys while no game runs (App::UpdatePortalToys).
     if (argc == 2 && std::string(argv[1]) == "--portal-toys")
         return PortalToysMain();
+    // ... and for what this device's graphics card can do (App::GpuWarningFirst).
+    if (argc == 2 && std::string(argv[1]) == "--gpu-check")
+        return gpucheck::Main();
     LauncherArguments arguments = ParseLauncherArguments(argc, argv);
     if (arguments.help)
     {

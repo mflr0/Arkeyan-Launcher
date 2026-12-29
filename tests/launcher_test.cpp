@@ -446,6 +446,19 @@ namespace
             fs::remove(lower);
             EXPECT(same(collection::HalfPicturePath(*top), whole) && same(collection::HalfPicturePath(*bottom), whole));
             fs::remove(whole);
+            // Not a swapper: the large picture is Swap Force's complete collection icon, not the half-length face-off
+            // portrait an older version left in the cache.
+            if (const auto* zook = catalogue.Find(25); zook != nullptr)
+            {
+                std::string faceOff = write("swapforce", "artworks/zook_fullscreen_materials", 0xFF0000FFu);
+                EXPECT(collection::BestPicturePath("swapforce", *zook).empty());
+                std::string icon = write("swapforce", "collection_zook_normal", 0xFF00FF00u);
+                EXPECT(same(collection::BestPicturePath("swapforce", *zook), icon));
+                fs::remove(icon);
+                fs::remove(faceOff);
+            }
+            else
+                EXPECT(!"no Zook in the catalogue");
             // A Magic Trap holding Chompy Mage: the trap's picture with the villain's at its bottom, centred.
             if (const auto* trap = catalogue.Find(210); trap != nullptr)
             {
@@ -544,6 +557,14 @@ namespace
             EXPECT(catalogue.Find(3440) && catalogue.Find(3440)->category == collection::Category::Villain &&
                    catalogue.Accepts("superchargers", 3440) && catalogue.Accepts("imaginators", 3470) &&
                    !catalogue.Accepts("trapteam", 3440));
+        }
+        // Sorted by game, Spyro's Adventure's four minis are in its section, Giants' own (Barkley) in Giants'.
+        for (const auto& [type, game] : { std::pair(505, "ssa"), std::pair(514, "ssa"), std::pair(519, "ssa"),
+                 std::pair(526, "ssa"), std::pair(540, "giants") })
+        {
+            const collection::Toy* mini = catalogue.Find(uint16_t(type));
+            const collection::Game* origin = mini ? catalogue.Origin(*mini, 0) : nullptr;
+            EXPECT(origin != nullptr && origin->id == game);
         }
 
         // SuperChargers and Imaginators take a trap on its own seat, and refuse the Wii-only toys: Clown Cruiser, Barrel
@@ -645,6 +666,21 @@ namespace
                    back.battleClass == 7 && back.name == "ZAPPER");
             EXPECT(collection::Delete(made) && collection::Trash().size() == 1 &&
                    collection::DeleteForGood(collection::Trash().front().id));
+        }
+        {
+            // A trap's villain set to None: every villain goes, the hidden ones too, and the backup brings them back.
+            const std::string trap = collection::Create(211, 0x3002);
+            collection::Figure held;
+            EXPECT(collection::SetTrapVillain(trap, 19, true) && !collection::HoldsHiddenVillains(trap));
+            EXPECT(collection::SetTrapVillain(trap, 9, false) && collection::HoldsHiddenVillains(trap));
+            EXPECT(collection::SetTrapVillain(trap, 0, false) && collection::Read(trap, held) &&
+                   held.state == figures::AreaState::Blank && held.stats.villain == 0 && held.type == 211 &&
+                   held.variant == 0x3002 && !collection::HoldsHiddenVillains(trap));
+            EXPECT(collection::Restore(trap, collection::Backups(trap).front()) && collection::Read(trap, held) &&
+                   held.stats.villain == 9 && collection::HoldsHiddenVillains(trap));
+            EXPECT(collection::SetTrapVillain(trap, 0, false) && collection::SetTrapVillain(trap, 19, false) &&
+                   collection::Read(trap, held) && held.stats.villain == 19 && !held.stats.villainEvolved);
+            EXPECT(collection::Delete(trap) && collection::DeleteForGood(collection::Trash().front().id));
         }
         EXPECT(!collection::Backups(gill).empty());
         std::string backup = collection::Backup(gill);
@@ -5358,6 +5394,8 @@ int main(int argc, char** argv)
     setvbuf(stdout, nullptr, _IONBF, 0);
     // The Windows Defender notice would hold every scripted install and update on Windows (defender_notice.cpp).
     SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_NO_DEFENDER_NOTICE", "1", true);
+    // The graphics card check starts the launcher again: this program is not it (gpu_warning.cpp).
+    SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "ARKEYAN_LAUNCHER_NO_GPU_CHECK", "1", true);
     try
     {
         return RunChecks(argc, argv);

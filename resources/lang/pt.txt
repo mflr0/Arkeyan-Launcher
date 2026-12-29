@@ -268,6 +268,7 @@ Couldn't move the gold: 	Não foi possível mover o ouro:
  · {} gold in the bank	 · {} de ouro no banco
 Couldn't save the download: {}	Não foi possível guardar a transferência: {}
 Couldn't save the name	Não foi possível guardar o nome
+Couldn't copy the game log	Não foi possível copiar o registo do jogo
 Couldn't save the report	Não foi possível guardar o relatório
 Couldn't save the settings	Não foi possível guardar as definições
 Couldn't show the game window.	Não foi possível mostrar a janela do jogo.
@@ -337,6 +338,8 @@ Edit profile	Editar perfil
 Element	Elemento
 Empty	Vazio
 Empty: the toy's name	Vazio: o nome do brinquedo
+Empty the trap	Esvaziar a armadilha
+{} also holds villains not shown here. They will go too.	{} também contém vilões que não aparecem aqui. Também vão desaparecer.
 Name in the lists	Nome nas listas
 Eon's Elite	Eon's Elite
 Erase	Apagar
@@ -1856,3 +1859,11 @@ Or drop your .rvz or your 3DS file on this window.	Ou larga o teu .rvz ou o teu 
 Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.	Ou larga o teu .iso, o teu .wua, a pasta do teu jogo de Wii U ou o teu ficheiro de 3DS nesta janela.
 Your own copy: RVZ or decrypted 3DS file	A tua própria cópia: RVZ ou ficheiro de 3DS decifrado
 Your own copy: ISO, WUA, decrypted folder or 3DS file	A tua própria cópia: ISO, WUA, pasta decifrada ou ficheiro de 3DS
+
+# Before an install: the graphics card.
+The game can't run on this device	O jogo não pode correr neste dispositivo
+It needs a graphics card with DirectX 12 or Vulkan.	Precisa de uma placa gráfica com DirectX 12 ou Vulkan.
+Graphics card: {}	Placa gráfica: {}
+If your card supports it, update its driver.	Se a tua placa for compatível, atualiza o controlador.
+You can still install the game and export it to another device.	Podes instalar o jogo na mesma e exportá-lo para outro dispositivo.
+Install anyway	Instalar mesmo assim

@@ -930,12 +930,14 @@ namespace art
         }
 
         // [Alchemy] Every entry of the artworks archive under the manifest's folder: one picture each, named after the
-        // entry ("eruptorseries2.png"). Done when every artwork the catalogue's "artworks" names is there.
+        // entry ("eruptorseries2.png"). Done when every picture the catalogue's "artworks" and "halves" name is there
+        // (Swap Force has halves alone).
         int AlchemyArtworks(const Manifest& m, const Disc& disc, const std::filesystem::path& folder)
         {
             const collection::Game* game = collection::Catalogue::Get().FindGame(m.game);
             int present = CountPngs(folder);
-            if (game != nullptr && Complete(game->artworks, folder) &&
+            if (game != nullptr && !(game->artworks.empty() && game->halves.empty()) &&
+                (game->artworks.empty() || Complete(game->artworks, folder)) &&
                 (game->halves.empty() || Complete(game->halves, folder)))
                 return present;
             if (!m.artworkMaterials.empty())

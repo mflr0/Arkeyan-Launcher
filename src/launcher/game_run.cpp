@@ -38,6 +38,35 @@ namespace
         return std::string(text.begin(), text.end());
     }
 
+    // The capture, open for a game to append to. SDL opens files on Windows without sharing them, so nothing else could read
+    // the log while the game runs. Read only: a second writer, a rename or a delete is still refused.
+    SDL_IOStream* OpenCapture(const std::filesystem::path& file)
+    {
+#if defined(_WIN32)
+        const HANDLE handle = CreateFileW(
+            file.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (handle == INVALID_HANDLE_VALUE)
+            return nullptr;
+        SDL_IOStreamInterface stream;
+        SDL_INIT_INTERFACE(&stream);
+        stream.write = [](void* data, const void* bytes, size_t size, SDL_IOStatus* status) -> size_t {
+            DWORD written = 0;
+            if (!WriteFile(HANDLE(data), bytes, DWORD(size), &written, nullptr))
+                *status = SDL_IO_STATUS_ERROR;
+            return written;
+        };
+        stream.close = [](void* data) { return CloseHandle(HANDLE(data)) != 0; };
+        SDL_IOStream* log = SDL_OpenIO(&stream, handle);
+        if (log == nullptr)
+            CloseHandle(handle);
+        else // what SDL_CreateProcessWithProperties gives the game
+            SDL_SetPointerProperty(SDL_GetIOProperties(log), SDL_PROP_IOSTREAM_WINDOWS_HANDLE_POINTER, handle);
+        return log;
+#else
+        return SDL_IOFromFile(Utf8(file).c_str(), "ab");
+#endif
+    }
+
     // Starts `arguments` with stdout and stderr piped; false (with SDL's error in `error`) when it can't start.
     SDL_Process* Spawn(const std::vector<std::string>& arguments, std::string& error)
     {
@@ -482,7 +511,7 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
     const std::filesystem::path folder = GameLogFolder(), capture = folder / CaptureLogName;
     std::filesystem::create_directories(folder, ignored);
     std::filesystem::rename(capture, folder / CapturePreviousLogName, ignored);
-    SDL_IOStream* log = SDL_IOFromFile(Utf8(capture).c_str(), "ab");
+    SDL_IOStream* log = OpenCapture(capture);
     if (log != nullptr)
     {
         const std::string head =

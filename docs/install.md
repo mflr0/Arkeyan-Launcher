@@ -502,6 +502,14 @@ extracted, and the next build then failed in an unclear way. Since 0.8.1 the lau
   notification says so).
 - **Before an install** the kit is checked again (quick, with the record): a damaged kit blocks INSTALL and shows the same
   dialog instead of a build that fails.
+- **Before an install: the graphics card** (Windows; `gpu_check.{h,cpp}`, `ui/gpu_warning.cpp`). The console games need Direct3D 12
+  (a hardware adapter, feature level 11_0, `ID3D12Device8`, shader model 6.0) or a Vulkan device. When the device has neither,
+  INSTALL first shows "The game can't run on this device" with the card's name, **Install anyway** and **Cancel**: a warning, never
+  a block, since a game installed here can be exported to another device. **Install anyway** holds until the launcher closes; an
+  update is never held; the phone games (OpenGL) are not concerned. The launcher asks from a second copy of itself
+  (`--gpu-check`, 10 seconds at most, in the background once a game's page shows INSTALL): a driver that crashes or hangs there, or a check that can't start, means no warning.
+  `--prepare` does not check. Tests: `ARKEYAN_LAUNCHER_TEST_GPU=<card>` shows the warning on any system,
+  `ARKEYAN_LAUNCHER_NO_GPU_CHECK=1` skips the check.
 - **The builder itself taken**: a folder with a `files.sha256` is a kit even without `Arkeyan-Builder` (`KitIn`), and a
   downloaded zip with one is unpacked even if the antivirus removed the builder as it was extracted (`HoldsBuilder`): the
   check then names `Arkeyan-Builder.exe` instead of "no kit" or "The download isn't a game kit". When a Repair's new copy is
