@@ -162,7 +162,7 @@ static void CtrChecks(const std::filesystem::path& root, const std::string& self
     EXPECT(CheckGameSource(america, *FindGame("ssa")).otherGame == "ssa_3ds");
 
     InstallProgress failure;
-    failure.error = "this 3DS edition is not supported by this kit (product CTR-P-ASPE)";
+    failure.error = "this 3DS game is not supported by this kit (product code CTR-P-ASPE)";
     EXPECT(UnsupportedVersion(failure));
     printf("3DS: five games checked, built and started from the player's file; other regions, encrypted and damaged "
            "files\n");

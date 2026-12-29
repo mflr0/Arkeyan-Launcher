@@ -156,7 +156,7 @@ Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
 |---|---|---|
 | Spyro's Adventure | USA, Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish |
 | Spyro's Adventure (Wii U) | Japan, 1.0 | Japanese |
-| Spyro's Adventure (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
+| Spyro's Adventure (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish: chosen in the game |
 | Giants | USA, Europe | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | Giants (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
 | Swap Force | USA, Australia, Europe | English, French, Spanish, Italian |

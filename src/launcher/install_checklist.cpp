@@ -267,7 +267,7 @@ bool MissingMetalToolchain(const InstallProgress& progress)
 bool UnsupportedVersion(const InstallProgress& progress)
 {
     return progress.error.find("this version of the game is not supported yet") != std::string::npos ||
-           progress.error.find("this 3DS edition is not supported") != std::string::npos;
+           progress.error.find("this 3DS game is not supported") != std::string::npos;
 }
 
 std::string InstallFailureHeadline(const InstallChecklist& list, const InstallProgress& progress, std::string_view game)

@@ -16,7 +16,7 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
    game disc in that folder".
    Nothing installs by itself: each game waits for its **INSTALL**.
 2. No game built for that disc, and no runtime set up by hand (below): **INSTALL** replaces PLAY, with one line
-   saying the game is built from the disc, about 10 minutes and 6 GB, and internet is needed once for the compiler
+   saying the game is built from the disc, about 10 minutes and 6 GB (a 3DS game: 5 minutes and 1 GB), and internet is needed once for the compiler
    (`InstallMinutes`, `InstallGigabytes` in `game_install.h`).
 3. With no kit (below), a kit from an older release than the launcher's, or a kit that does not build this disc's game
    (`games=` in its `kit.txt`; a kit without it builds Spyro's Adventure only), INSTALL first downloads the kit of the
