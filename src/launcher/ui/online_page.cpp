@@ -454,6 +454,11 @@ namespace launcher_ui
         }
         if (!m_session.Running().empty() || m_s->installed.runtime.empty())
             return false;
+        if (const char* blocked = PlayBlocked())
+        {
+            Toast(blocked, ui::ToastKind::Error);
+            return false;
+        }
         RecoverOnline();
         if (m_online.recovering)
         {
@@ -1059,7 +1064,7 @@ namespace launcher_ui
         const auto& status = m_online.preview ? *m_online.preview : m_online.lobby.Get();
         if (RoomOpen() && status.haveRemote && ConfirmRoomLeave([this] { RequestQuit(); }))
             return;
-        if (AnyInstalling())
+        if (AnyInstalling() || !WorkingSlots().empty())
             m_quitPrompt = true;
         else
         {

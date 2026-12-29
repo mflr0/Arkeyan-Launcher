@@ -18,8 +18,7 @@
     "numbered": [ { "load": "Challenge_Level_BaseString", "titlePrefix": "Challenge_Title_" } ],
     "prefixes": [ { "load": "VillageLoad_Prefix", "title": "999_Level_Village(1)" } ] },
   "music": { "archive": "level/Title.arc", "entry": "mu_crystal_eye_castle_light_action_loop_alt_fnl_v1.wav" },
-  "portraits": { "streams": [ { "archive": "permanent/global.arc", "folder": "/ui_drc_wiiu/icons/" } ] },
-  "artworks": { "archive": "misc/PvP_MainControl.arc", "folder": "/models/characters/minionsmonsters/" },
+  "portraits": { "archive": "misc/UI_Collection_Champions.bld", "entry": "level.bld", "folder": "/characters/minionsmonsters/" },
   "icons": {
     "element_air": { "archive": "permanent/global.bld", "entry": "level.bld", "picture": "elementalicons/air_64.png", "tint": "element" },
     "element_earth": { "archive": "permanent/global.bld", "entry": "level.bld", "picture": "elementalicons/earth_64.png", "tint": "element" },

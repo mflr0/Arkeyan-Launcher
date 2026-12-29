@@ -414,6 +414,7 @@ namespace launcher_ui
         Installing,
         Updating,
         Finishing,
+        Waiting, // a build waiting for its turn (BuildMayStartNow)
         Failed,
         Interrupted,
         ReadyToInstall,
@@ -526,6 +527,13 @@ namespace launcher_ui
             false; // turned on while other builds hold every place (BuildMayStart): FinishHdTextures starts it
         bool hdOn = false; // it makes the pack (else it removes it)
         std::string hdMessage; // why the last one failed, in the launcher's language
+        // Game settings > Language > More languages (languages_page.cpp): the kit's step alone, and how the last one ended.
+        GameInstaller languagesJob;
+        bool languagesWatch = false,
+             languagesOn = false; // its end is not handled yet; it adds them (else removes them)
+        bool languagesAsked = false; // the running installation adds them at its end
+        bool languagesWaiting = false; // their disc was given while the game's file was checked: used once it is
+        std::string languagesMessage; // why the last one failed
         KitDownloader kitDownload; // the first step of an install when there is no kit yet
         EditionFileJob editionJob; // "Ask for this version": reading the refused disc
         std::string editionFile; // the file it saved, to drop in the form that opened
@@ -580,6 +588,14 @@ namespace launcher_ui
         };
         SlotLine SlotStatus(GameSlot* slot);
         SlotLine SlotLineOf(GameSlot* slot); // the same, as if no game were running
+        // The game's row and card: its shown edition's line, or another edition's work, which goes on after a switch.
+        SlotLine GameLine(GameSlot& slot);
+        GameSlot* WorkingEdition(const GameInfo& shown); // the game's other edition at work; null: none
+        // The sidebar's block of what runs in the background, over the Collection: nothing when nothing does.
+        std::vector<GameSlot*> WorkingSlots();
+        float TasksHeight(size_t tasks) const;
+        void DrawTasks(const std::vector<GameSlot*>& tasks);
+        void OpenTask(GameSlot& slot); // the page that shows the work, with its Stop
         float PlayBandH() const; // space reserved only for the pad legend on the game page
         void
         DrawPortalStatus(); // "Portal: <model>" or "Portal: not detected", with its tooltip; nothing when HID is unavailable
@@ -768,6 +784,7 @@ namespace launcher_ui
         void CreateShortcut();
         void DrawHdTextures(); // the Video tab's "Use HD textures" row: the switch
         void TestHdTexturesScript(uint64_t now);
+        void TestLanguagesScript(uint64_t now);
         void DrawHdStatus(); // under the Video list: the work's progress and Stop, or why it failed
         bool HdTexturesOffered() const; // the kit doubles this game's textures from its disc (every game)
         bool HdTexturesWanted(const GameSlot& slot) const;
@@ -776,6 +793,16 @@ namespace launcher_ui
         void StartHdTextures(bool on);
         void FinishHdTextures();
         bool AnyHdTextures() const;
+        bool LanguagesAdded() const; // the shown Japanese game has another disc's languages
+        std::string LanguagesToInstall() const;
+        bool AnyLanguagesJob() const;
+        void DrawAddedLanguages(); // the settings' section, under the game's languages
+        void BrowseLanguages();
+        void SetLanguagesDisc(const std::string& path); // empty: removes them
+        void StartLanguages(bool on);
+        void RefreshAddedLanguages();
+        void CleanLanguages(); // what a stopped or failed step left beside them
+        void FinishLanguages();
         void DrawPortableExport(); // Manage's "Portable copy" row: the button, the message, the progress
         void OpenPortableExport(); // reads what the export dialog shows
         void StartPortableExport(const std::filesystem::path& folder);
@@ -957,6 +984,10 @@ namespace launcher_ui
         void PollUpdateAll();
         bool UpdatingAll() const { return !m_updateAll.queue.empty() || !m_updateAll.current.empty(); }
         int BuildsRunning() const; // Arkeyan-Builder runs of every game, the HD textures alone included
+        // A game and a build never run together, whatever the game: too much for a small machine. PLAY waits for the
+        // builds (PlayBlocked: why, translated; null: it can start), a new one waits for the game or the online room.
+        const char* PlayBlocked() const;
+        bool BuildMayStartNow() const;
         bool BuildsAllAtOnce() const; // Settings > General: no limit on builds at once
         struct InstallAction
         {
@@ -1315,6 +1346,7 @@ namespace launcher_ui
         bool m_testRunning = false; // ARKEYAN_LAUNCHER_TEST_RUNNING: one game at a time (TestRunningScript)
         bool m_testHero = false; // ARKEYAN_LAUNCHER_TEST_HERO: four display fixtures, no game or install started
         std::string m_sidebarGame; // the game whose row the sidebar last scrolled to
+        float m_sidebarTasksH = 0; // DrawTasks' block, on the frame before
         bool m_testPadWalk =
             false; // ARKEYAN_LAUNCHER_TEST_PADWALK: every page and dialog walked with the pad (pad_walk.cpp)
         struct PadWalk
@@ -1345,6 +1377,7 @@ namespace launcher_ui
         bool m_testAchievements =
             false; // ARKEYAN_LAUNCHER_TEST_ACHIEVEMENTS: the shown game's page with its play time, then its achievements
         bool m_testChests = false; // ARKEYAN_LAUNCHER_TEST_CHESTS: the Chests page's screenshots (chests_page.cpp)
+        bool m_testLanguages = false; // ARKEYAN_LAUNCHER_TEST_LANGUAGES=<disc> (TestLanguagesScript)
         bool m_testHdTex =
             false; // ARKEYAN_LAUNCHER_TEST_HDTEX=<game>: the HD textures switch on a built game (TestHdTexturesScript)
         bool m_testLogo =

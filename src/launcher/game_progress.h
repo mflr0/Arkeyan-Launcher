@@ -43,6 +43,10 @@ std::filesystem::path AchievementCacheFolder(std::string_view game);
 std::map<std::string, achievements::List> AwardLists(std::string_view game,
     const std::map<uint32_t, std::map<std::string, std::string>>& names, const collection::Json& levels);
 
+// The names of the levels and the awards in the languages added to a game that has one ("levels" and "awards", by language:
+// Arkeyan-Builder's languages/names.json). Null when it has none.
+collection::Json AddedNames(std::string_view game);
+
 // Rows from a list and the unlocks, in the list's order; the texts are those of the list already (its language).
 GameProgress BuildProgress(const achievements::List& list, const std::vector<progress::Unlock>& unlocks,
     const std::filesystem::path& imageFolder);

@@ -9,6 +9,7 @@
  *   FAKE_ARKEYAN_BUILDER_HOLD=<seconds>  wait after the last step, before finishing (to look at a build at 100 %)
  * --hd-textures off|auto: as the real one, a last step "hdtextures" after the build, or alone (no --out) as the only step;
  *   FAKE_ARKEYAN_BUILDER_FAIL=hdtextures fails half way through it, and FAKE_ARKEYAN_BUILDER_HD_MARKER=<file> gets the mode it was asked for.
+ * --languages <disc>|off: the same, a last step "languages" after the build, or alone.
  * --capabilities --json: the real one's line; FAKE_ARKEYAN_BUILDER_CAPABILITIES=<line> prints that instead, "old" answers
  *   as a builder before 0.10.0 (usage, exit 2).
  * FAKE_ARKEYAN_BUILDER_ENV_MARKER=<file> gets the ARKEYAN_GAMES_DIR it was started with (an empty line when unset). */
@@ -131,7 +132,7 @@ int main(int argc, char** argv)
         }
         printf("%s\n", line != NULL ? line
                                     : "{\"protocol\":1,\"builder\":\"0.0.0\",\"capabilities\":[\"hd_textures\","
-                                      "\"edition_report\",\"games_directory\"]}");
+                                      "\"edition_report\",\"games_directory\",\"languages\"]}");
         return 0;
     }
     games_folder();
@@ -146,7 +147,7 @@ int main(int argc, char** argv)
             SLEEP_MS(10);
         return 1;
     }
-    const char *iso = NULL, *out = NULL, *hd = NULL, *update = NULL;
+    const char *iso = NULL, *out = NULL, *hd = NULL, *update = NULL, *languages = NULL;
     for (int i = 1; i + 1 < argc; i++)
     {
         if (strcmp(argv[i], "--iso") == 0)
@@ -157,6 +158,8 @@ int main(int argc, char** argv)
             update = argv[++i];
         else if (strcmp(argv[i], "--hd-textures") == 0)
             hd = argv[++i];
+        else if (strcmp(argv[i], "--languages") == 0)
+            languages = argv[++i];
         else if (strcmp(argv[i], "--menu-music") == 0)
             return menu_music(argv[i + 1]);
     }
@@ -169,6 +172,13 @@ int main(int argc, char** argv)
             printf("@log --update %s\n", update);
         hd_textures(hd);
         printf("@done textures-hd\n");
+        return 0;
+    }
+    if (iso != NULL && out == NULL && languages != NULL) /* the languages step alone */
+    {
+        printf("@log --languages %s\n", languages);
+        step("languages", "Adding the languages", strcmp(languages, "off") == 0 ? 2 : 20);
+        printf("@done languages\n");
         return 0;
     }
     if (iso == NULL || out == NULL)
@@ -201,6 +211,11 @@ int main(int argc, char** argv)
     step("link", "Linking the game", 2);
     if (hd != NULL)
         hd_textures(hd);
+    if (languages != NULL)
+    {
+        printf("@log --languages %s\n", languages);
+        step("languages", "Adding the languages", 20);
+    }
     fflush(stdout);
     if (getenv("FAKE_ARKEYAN_BUILDER_HOLD") != NULL)
         SLEEP_MS((int)(atof(getenv("FAKE_ARKEYAN_BUILDER_HOLD")) * 1000));

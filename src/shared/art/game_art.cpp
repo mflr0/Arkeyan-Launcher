@@ -865,6 +865,7 @@ namespace art
                     !name.ends_with(".png"))
                     continue;
                 name = name.substr(at + under.size(), name.size() - at - under.size() - 4);
+                name.erase(0, name.rfind('/') + 1); // a folder for each character in some games
                 std::filesystem::path path = folder / (name + ".png");
                 Image image;
                 if (!Exists(path) && alchemy::DecodePicture(*scene, picture, image) && SavePng(image, path))

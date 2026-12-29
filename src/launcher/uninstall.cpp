@@ -880,7 +880,7 @@ namespace uninstall
             GameEntry game{ info.id, info.name, folders.game, folders.saves, GameIsRunning(folders), folders.files };
             env.games.push_back(game);
             if (auto section = config.find(info.id); section != config.end())
-                for (const char* key : { "iso", "update" })
+                for (const char* key : { "iso", "update", "languages_disc" })
                     if (auto iso = section->second.find(key); iso != section->second.end() && !iso->second.empty())
                         env.discImages.push_back(datadir::FromText(iso->second));
         }

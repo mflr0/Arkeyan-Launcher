@@ -154,7 +154,7 @@ namespace launcher_ui
                 Set(m_s->game.id, "hd_textures", "0");
             return;
         }
-        if (on && !BuildMayStart(BuildsRunning(), BuildsAllAtOnce()))
+        if (on && !BuildMayStartNow())
         {
             m_s->hdWaiting = true;
             return;
@@ -181,7 +181,7 @@ namespace launcher_ui
         {
             if (Installing())
                 m_s->hdWaiting = false; // the game's own build makes the pack at its end
-            else if (BuildMayStart(BuildsRunning(), BuildsAllAtOnce()) && m_session.Running() != m_s->game.id)
+            else if (BuildMayStartNow())
                 StartHdTextures(true);
             return;
         }

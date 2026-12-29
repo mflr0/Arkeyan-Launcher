@@ -259,6 +259,9 @@ namespace
             for (const char* game : { "ssa", "giants", "swapforce", "trapteam", "superchargers", "imaginators" })
                 SHELL_EXPECT(discordpresence::GameLogoUrl(game).starts_with("https://cdn.discordapp.com/app-assets/"));
             SHELL_EXPECT(discordpresence::GameLogoUrl("unknown").empty());
+            for (const char* edition : { "ssa", "superchargers", "imaginators" }) // one game, one logo
+                SHELL_EXPECT(discordpresence::GameLogoUrl(std::string(edition) + "_wiiu") ==
+                             discordpresence::GameLogoUrl(edition));
             SHELL_EXPECT(
                 discordpresence::FigureImageUrl(0).starts_with("https://static.wikia.nocookie.net/skylanders/"));
             SHELL_EXPECT(discordpresence::FigureImageUrl(65000).empty());
@@ -1795,10 +1798,12 @@ namespace
             SHELL_EXPECT(launcher_report::Anonymous("[disc] /Users/sam/SSA.iso\n[log] /Users/sam/Library/x.log\n",
                              sam) == "[disc] ~/SSA.iso\n[log] ~/Library/x.log\n");
             launcher_report::Identity fromSettings = sam;
-            WriteBytes(
-                scratch / "home-disc.ini", "[ssa]\niso=/Users/sam/SSA.iso\n[giants]\niso=/Users/sam/Discs/G.iso\n");
+            WriteBytes(scratch / "home-disc.ini",
+                "[ssa]\niso=/Users/sam/SSA.iso\n[giants]\niso=/Users/sam/Discs/G.iso\n"
+                "[ssa_wiiu]\nlanguages_disc=/Volumes/Sam Wii/S.rvz\n");
             launcher_report::AddSettingsFolders(fromSettings, scratch / "home-disc.ini");
-            SHELL_EXPECT(fromSettings.otherFolders == std::vector<std::string>{ "/Users/sam/Discs" });
+            SHELL_EXPECT(
+                (fromSettings.otherFolders == std::vector<std::string>{ "/Users/sam/Discs", "/Volumes/Sam Wii" }));
             // The launcher's capture names the game and its disc on one line: each path keeps what it needs.
             SHELL_EXPECT(launcher_report::Anonymous("# /Users/sam/Games/SSA.app /Volumes/Ext Disk/Discs/SSA.iso",
                              sam) == "# ~/Games/SSA.app <folder>/SSA.iso");
