@@ -511,6 +511,7 @@ namespace launcher_ui
         std::map<size_t, std::vector<std::pair<uint16_t, std::string>>> m_crystalParts;
         char m_label[64] = {};
         std::string m_confirm; // "reset", "delete": the question asked over the sheet
+        bool m_askEmptyTrap = false; // the question over a trap's Edit: None also takes the villains it does not show
         std::string m_addGame = "ssa";
         uint16_t m_addToy = 0xFFFF;
         int m_addVersion = 0; // 0: standard, else 1 + an index in the toy's variants

@@ -200,8 +200,10 @@ namespace collection
     bool WithdrawGold(const std::string& path, int amount, std::string* error = nullptr);
     // Trap Team: makes `villain` (1-46) the trap's selected villain and sets whether it is evolved, keeping the other
     // villains it holds (figures::SelectTrapVillain). Refused while another process uses the dump, or for a
-    // figure that is not a readable trap.
+    // figure that is not a readable trap. 0 empties the trap (ResetToNew): every villain it holds goes.
     bool SetTrapVillain(const std::string& path, uint8_t villain, bool evolved, std::string* error = nullptr);
+    // Whether the trap holds villains besides the selected one: the game plays, and the screens show, only that one.
+    bool HoldsHiddenVillains(const std::string& path);
     bool SetNickname(const std::string& path, const std::string& utf8, std::string* error = nullptr);
     // Imaginators: a creation crystal's name, experience, gold and creation (figures::CrystalStats). A blank crystal gets
     // its first creation (figures::CreateCrystal's areas, the dump's own identity and signature blocks kept).

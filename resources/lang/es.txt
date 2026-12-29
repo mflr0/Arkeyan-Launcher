@@ -338,6 +338,8 @@ Edit profile	Editar perfil
 Element	Elemento
 Empty	Vacío
 Empty: the toy's name	Vacío: el nombre del juguete
+Empty the trap	Vaciar la trampa
+{} also holds villains not shown here. They will go too.	{} también contiene villanos que no se muestran aquí. También desaparecerán.
 Name in the lists	Nombre en las listas
 Eon's Elite	Eon's Elite
 Erase	Borrar

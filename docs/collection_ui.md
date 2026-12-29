@@ -358,6 +358,9 @@ Save, writes to the collection's dump and then to the toy.
   so the same six size sliders give another shape), and the powers are the class's own (`figures::CrystalParamValues`). Each tab opens at its top.
   A blank crystal opens on Advanced ("Make its creation in Advanced first" on Stats); Save on the Advanced tab writes its
   first creation, else nothing. Save writes only when a crystal field changed (`collection::WriteCrystal`).
+- **A trap's villain** (#906): Edit lists **None**, then the villains of the trap's element. None, once saved, empties the
+  trap: every villain it holds and their evolutions, a backup first (`collection::SetTrapVillain` with 0). When the trap
+  holds villains the sheet does not show (`collection::HoldsHiddenVillains`), Save asks first and says that they go too.
 - **A racing trophy's villains** (#256, SuperChargers' Sky, Land and Sea Trophies): the sheet's "Captured" row names the
   villains the trophy holds ("None yet"), and its Edit has one switch per villain it can capture (the catalogue's
   `racing_villains`, four each), "Captured: it races in Racing"; Save writes them (`collection::SetTrophyVillains`). In
@@ -509,7 +512,7 @@ Save, writes to the collection's dump and then to the toy.
   swapper on Player 1, the swapper's sheet, Swap halves (its bottom spun to Blast Zone's), choosing for Player 1, and a Giants toy's versions (the plain toy, then the versions Giants tells apart, no
   second row with the toy's own name), then the smart search (an element, a level, a typo: `47-` to `49-`), the Filters panel
   (`50-`), the tags with a count (`51-`) and a sort (`52-`), the menus open (`57-` Manage's, `58-` the sheet's, `59-` Put on the portal) and the
-  focus ring on a card and on a seat (`60-`, `61-`), a Trap Team trap's sheet and its Edit (`62-`, `63-`: the villain list and the Evolved switch), then `collection-bottom` with the shelf scrolled to its end and the space under its last row visible. `ARKEYAN_LAUNCHER_TEST_COLLECTION=pad` shows the page as a pad player sees it (the legend). With `ARKEYAN_LAUNCHER_TEST_SWAPPERS=1` the collection also holds all
+  focus ring on a card and on a seat (`60-`, `61-`), a Trap Team trap's sheet and its Edit (`62-`, `63-`: the villain list and the Evolved switch; `81-trap-empty`: the question before None empties a trap that holds villains the sheet does not show), then `collection-bottom` with the shelf scrolled to its end and the space under its last row visible. `ARKEYAN_LAUNCHER_TEST_COLLECTION=pad` shows the page as a pad player sees it (the legend). With `ARKEYAN_LAUNCHER_TEST_SWAPPERS=1` the collection also holds all
   16 swappers matched and four mixed ones, and `53-all-swappers` (Swap Force's swapper cards; use `ARKEYAN_LAUNCHER_TEST_SIZE=1700x1500`
   to see them all), `54-mixed-swapper-sheet` and `55-add-swapper-versions` are written. Set `ARKEYAN_DATA`
   to a folder holding the discs' cached pictures to see them (else the drawn icons). `64-trapteam-greyed` shows figures

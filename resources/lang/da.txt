@@ -338,6 +338,8 @@ Edit profile	Rediger profil
 Element	Element
 Empty	Tom
 Empty: the toy's name	Tom: Legetøjets navn
+Empty the trap	Tøm fælden
+{} also holds villains not shown here. They will go too.	{} indeholder også skurke, der ikke vises her. De forsvinder også.
 Name in the lists	Navn i listerne
 Eon's Elite	Eon's Elite
 Erase	Slet

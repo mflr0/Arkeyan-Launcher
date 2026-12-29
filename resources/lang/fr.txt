@@ -519,6 +519,8 @@ The name the game shows, up to 16 characters	Le nom affiché par le jeu, 16 cara
 Add a figure	Ajouter une figurine
 Collection	Collection
 Empty: the toy's name	Vide : le nom du jouet
+Empty the trap	Vider le piège
+{} also holds villains not shown here. They will go too.	{} contient aussi des méchants non affichés ici. Ils partiront aussi.
 Name in the lists	Nom dans les listes
 Experience	Expérience
 Figure sheet	Fiche
