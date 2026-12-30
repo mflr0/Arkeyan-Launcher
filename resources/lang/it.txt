@@ -961,11 +961,7 @@ Update available: {}	Aggiornamento disponibile: {}
 Update failed	Aggiornamento non riuscito
 Update now	Aggiorna ora
 Updates	Aggiornamenti
-Updates {} games at once	Aggiorna {} giochi insieme
-Updates {} games, two at a time	Aggiorna {} giochi, due alla volta
 Waiting for another game to finish	In attesa che finisca un altro gioco
-Update every game at once	Aggiorna tutti i giochi insieme
-Else two at a time. More at once can slow the device down.	Altrimenti due alla volta. Di più insieme può rallentare il dispositivo.
 Updating	Aggiornamento
 Upgrades	Potenziamenti
 Use / Talk	Usa / Parla
@@ -1120,7 +1116,6 @@ never played in a game	mai giocato in un gioco
 {} · ~{} min	{} · ~{} min
 {}%	{}%
 {}'s Toy Box, saves and keys go to the profiles' trash.	La Toy Box, i salvataggi e i tasti di {} vanno nel cestino dei profili.
-{}: game data copied	{}: dati di gioco copiati
 {}: {} ({} of {})	{}: {} ({} di {})
 {}: {} freed	{}: {} liberati
 {}: {} taken off	{}: tolto {}
@@ -1881,7 +1876,6 @@ In progress	In corso
 You can play when it ends	Potrai giocare quando finisce
 Waiting	In attesa
 Installed	Installato
-Leave the online room first.	Esci prima dalla stanza online.
 Something is still in progress	C'è ancora qualcosa in corso
 Quitting stops it.	Se esci, si ferma.
 Languages {}	Lingue {}
@@ -1894,3 +1888,24 @@ In Japanese. Your Wii disc can add other languages.	In giapponese. Il tuo disco 
 Adding the languages	Aggiunta delle lingue
 These game tools can't add languages. Update them first.	Questi strumenti di gioco non possono aggiungere lingue. Aggiornali prima.
 The game tools stopped before the end.	Gli strumenti di gioco si sono fermati prima della fine.
+Tasks	Attività
+Finished	Completate
+Clear	Cancella
+Updated	Aggiornato
+Installs	Installazioni
+Installs at once	Installazioni insieme
+Installs at once: {}	Installazioni insieme: {}
+Installs at once: no limit	Installazioni insieme: senza limite
+Updates, HD textures and languages count too. Automatic: {} on this device.	Contano anche aggiornamenti, texture HD e lingue. Automatico: {} su questo dispositivo.
+Play during an install	Gioca durante un'installazione
+The game can slow down. Automatic: yes on this device.	Il gioco può rallentare. Automatico: sì su questo dispositivo.
+The game can slow down. Automatic: no on this device.	Il gioco può rallentare. Automatico: no su questo dispositivo.
+You can play during an install	Puoi giocare durante un'installazione
+You can play once the installs end	Potrai giocare quando finiscono le installazioni
+Nothing is running	Nessuna attività in corso
+Always	Sempre
+No limit	Senza limite
+Game data copied	Dati del gioco copiati
+Starts when you quit {}	Inizia quando chiudi {}
+Starts when you leave the online room	Inizia quando lasci la stanza online
+Updates {} games	Aggiorna {} giochi

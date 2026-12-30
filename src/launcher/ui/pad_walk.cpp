@@ -207,6 +207,7 @@ namespace launcher_ui
             { "57-room-picker-guest", BackTo::Closes, false },
             { "58-room-leave", BackTo::Closes, false },
             { "59-source-ask", BackTo::Closes, false },
+            { "60-tasks", BackTo::Home, true },
         };
         ImGuiContext& g = *ImGui::GetCurrentContext();
         ImGuiIO& io = ImGui::GetIO();
@@ -288,6 +289,8 @@ namespace launcher_ui
             for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
                 if (entry.enabled && FindGame(entry.id) != nullptr)
                     pages.push_back({ Page::Play, entry.id });
+            if (m_sidebarTasksH > 0 || m_page == Page::Tasks)
+                pages.push_back({ Page::Tasks, {} });
             pages.push_back({ Page::Collection, {} });
             pages.push_back({ Page::Settings, {} });
             return pages;
@@ -449,6 +452,14 @@ namespace launcher_ui
                 ShowGameTab(GameTab::Manage, name == "racing-saves"  ? GameSection::Saves
                                              : name == "racing-game" ? GameSection::None
                                                                      : GameSection::Disc);
+            }
+            else if (name.starts_with("60-"))
+            {
+                SlotFor(*FindGame("giants")).installAfterCheck = true; // an install on its way, with its Stop button
+                m_taskResults = { { &SlotFor(*FindGame("ssa")).game, TaskKind::Install, Tr("Installed"), false, 0 },
+                    { &SlotFor(*FindGame("swapforce")).game, TaskKind::HdTextures, Tr("HD textures stopped"), true,
+                        0 } };
+                GoTo(Page::Tasks);
             }
             else if (name.starts_with("40-") || name.starts_with("41-") || name.starts_with("42-"))
             {

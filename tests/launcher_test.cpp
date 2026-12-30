@@ -2525,6 +2525,7 @@ int ChestsChecks(const std::filesystem::path& scratch); // tests/chests_test.cpp
 int LevelNameDiscChecks();
 int LuxImageChecks(); // tests/lux_images_test.cpp
 int SingleInstanceChecks(const std::filesystem::path& scratch); // tests/single_instance_test.cpp
+int BuildRoomChecks(const std::filesystem::path& scratch); // tests/build_room_test.cpp
 int ToyboxLinkChecks(const std::filesystem::path& scratch); // tests/toybox_link_test.cpp
 int ExportPortableTool(int argc, char** argv); // tests/portable_test.cpp
 
@@ -2755,6 +2756,42 @@ static void SwitchChecks(const std::filesystem::path& scratch, const std::string
     EXPECT(config["launcher"]["game"] == "giants"); // remembered for the next start
     EXPECT(config["ssa"]["iso"] == ssaIso && config["giants"]["iso"] == giantsIso);
     SetActiveGame("ssa");
+}
+
+// Installs beside each other (App::TestTasksScript), with the fake kit and no disc; the script ends with two of them running.
+static void TasksChecks(const std::filesystem::path& scratch)
+{
+    namespace fs = std::filesystem;
+    const fs::path root = fs::absolute(scratch / "tasks");
+    fs::remove_all(root);
+    fs::create_directories(root / "shots");
+    const std::pair<const char*, std::string> variables[] = { { "SDL_VIDEO_DRIVER", "offscreen" },
+        { "SDL_AUDIO_DRIVER", "dummy" }, { "ARKEYAN_DATA", (root / "data").string() },
+        { "ARKEYAN_LAUNCHER_DATA", (root / "launcher").string() },
+        { "ARKEYAN_COLLECTION", (root / "collection").string() },
+        { "ARKEYAN_LAUNCHER_INI", (root / "launcher.ini").string() }, { "ARKEYAN_LAUNCHER_NO_UPDATE_CHECK", "1" },
+        { "ARKEYAN_LAUNCHER_SHOTS", (root / "shots").string() }, { "ARKEYAN_LAUNCHER_TEST_TASKS", "1" } };
+    for (const auto& [name, value] : variables)
+        TestSetEnv(name, value.c_str());
+    LauncherConfig config;
+    config["launcher"]["kit"] = LAUNCHER_FAKE_KIT;
+    config["launcher"]["game_music"] = "0";
+    {
+        launcher_ui::App app(*FindGame("ssa"), (root / "launcher.ini").string(), config);
+        app.Run();
+        EXPECT(app.TestFailures() == 0);
+    }
+    for (const char* game : { "install.tasks-ssa", "install.tasks-giants" })
+    {
+        const uint32_t pid = uint32_t(launcher_ui::SettingInt(config, game, "pid", 0));
+        EXPECT(pid != 0 && !PlatformProcessAlive(pid));
+        EXPECT(launcher_ui::SettingGet(config, game, "state") == "running"); // offered again at the next start
+    }
+    TestUnsetEnv("ARKEYAN_LAUNCHER_TEST_TASKS");
+    TestUnsetEnv("ARKEYAN_LAUNCHER_SHOTS");
+    TestUnsetEnv("FAKE_ARKEYAN_BUILDER_DELAY");
+    SetActiveGame("ssa");
+    printf("Tasks: installs waiting, together, stopped, failed and ended with the launcher\n");
 }
 
 // The sidebar's line for a game follows its state (App::TestSidebarScript, in an offscreen window): ready to install,
@@ -3277,7 +3314,7 @@ static void PadWalkChecks(const std::filesystem::path& scratch, const std::strin
         if (line.starts_with("padwalk: ") && line.find(" views") != std::string::npos)
             views = std::atoi(line.c_str() + 9);
     }
-    EXPECT(views == 64);
+    EXPECT(views == 65);
     // The smallest window: the sidebar fits.
     const std::string smallWindow =
         "ARKEYAN_LAUNCHER_TEST_SIZE=1024x680 ARKEYAN_LAUNCHER_TEST_PADWALK_VIEW=01- " + command;
@@ -4433,7 +4470,7 @@ static int RunChecks(int argc, char** argv)
 #endif
             auto make = [&](const auto& file) {
                 std::filesystem::create_directories(file.parent_path());
-                if (native && TestUnderWine())
+                if (native && suffix == ".exe") // Windows refuses to remove a link to a running program
                     std::filesystem::copy_file(std::filesystem::absolute(argv[0]), file);
                 else if (native)
                     std::filesystem::create_hard_link(std::filesystem::absolute(argv[0]), file);
@@ -4584,6 +4621,27 @@ static int RunChecks(int argc, char** argv)
     {
         UpgradeSheetChecks(scratch);
         return g_failures == 0 ? 0 : 1;
+    }
+    if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_TASKS_ONLY") != nullptr)
+    {
+        TasksChecks(scratch);
+        g_failures += BuildRoomChecks(scratch);
+        return g_failures == 0 ? 0 : 1;
+    }
+    {
+        // In a child: its launcher would fix the collection's folder for the checks below.
+        const std::string folder = std::filesystem::absolute(scratch / "tasks-child").string();
+        const char* arguments[] = { argv[0], "--no-disc", folder.c_str(), nullptr };
+        TestSetEnv("ARKEYAN_LAUNCHER_TEST_TASKS_ONLY", "1");
+        SDL_Process* process = SDL_CreateProcess(arguments, false);
+        TestUnsetEnv("ARKEYAN_LAUNCHER_TEST_TASKS_ONLY");
+        int code = -1;
+        EXPECT(process != nullptr);
+        if (process != nullptr)
+        {
+            EXPECT(TestWaitChild(process, TestChildLimitMs, &code) && code == 0);
+            SDL_DestroyProcess(process);
+        }
     }
     SourceFailureChecks(scratch);
     InstallLifecycleChecks(scratch);

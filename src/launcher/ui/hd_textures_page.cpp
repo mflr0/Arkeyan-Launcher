@@ -122,7 +122,7 @@ namespace launcher_ui
         }
         if (m_s->hdWaiting)
         {
-            note(Tr("Waiting for another game to finish"));
+            note(WaitReason(*m_s));
             const ui::ButtonOptions stop{ .icon = ui::Icon::Stop };
             ui::AlignRight(ui::ButtonWidth(Tr("Stop"), stop));
             if (ui::Button(Tr("Stop"), stop))
@@ -145,25 +145,28 @@ namespace launcher_ui
             StartHdTextures(on);
     }
 
-    // Making the pack is a build (MaxBuildsAtOnce): while others hold every place it waits. Removing it is quick.
+    // Making the pack is a build: while others hold every place it waits. Removing it is quick.
     void App::StartHdTextures(bool on)
     {
-        m_s->hdWaiting = false;
         if (KitChangingFirst())
         {
+            m_s->hdWaiting = false;
             if (on)
                 Set(m_s->game.id, "hd_textures", "0");
             return;
         }
         if (on && !BuildMayStartNow())
         {
+            if (!WaitsItsTurn(*m_s))
+                m_s->waitSince = SDL_GetTicks();
             m_s->hdWaiting = true;
             return;
         }
+        m_s->hdWaiting = false;
         m_s->kit = FindInstallKit(m_config, m_s->game.id);
         if (m_s->hdJob.StartHdTextures(m_s->kit, m_s->discPath, GameDataFolder(m_s->game.id), on,
-                !GamesFolder().empty() && !BuildKnowsGamesFolder(m_config, m_s->check.xexSha256),
-                !BuildsAllAtOnce() && BuildsRunning() > 0, UpdateFolder()))
+                !GamesFolder().empty() && !BuildKnowsGamesFolder(m_config, m_s->check.xexSha256), BesideBuild(),
+                UpdateFolder()))
         {
             m_s->hdWatch = true;
             m_s->hdOn = on;
@@ -193,7 +196,7 @@ namespace launcher_ui
         using State = InstallProgress::State;
         if (progress.state == State::Done)
         {
-            Toast(m_s->hdOn ? Tr("HD textures ready") : Tr("HD textures removed"), ui::ToastKind::Success);
+            TaskEnded(TaskKind::HdTextures, Tr(m_s->hdOn ? N_("HD textures ready") : N_("HD textures removed")), false);
             return;
         }
         // HD textures left half made would be read by the game: they go, and the switch with them.
@@ -205,11 +208,11 @@ namespace launcher_ui
         }
         if (progress.state == State::Cancelled)
         {
-            Toast(Tr("HD textures stopped"));
+            TaskStopped(Tr("HD textures stopped"));
             return;
         }
         m_s->hdMessage = progress.error.empty() ? std::string(Tr("The HD textures weren't made.")) : progress.error;
-        Toast(m_s->hdMessage, ui::ToastKind::Error);
+        TaskEnded(TaskKind::HdTextures, m_s->hdMessage, true);
     }
 
     // ARKEYAN_LAUNCHER_TEST_HDTEX=<game> (scratch data, ARKEYAN_LAUNCHER_TEST_DROP the game's disc, ARKEYAN_LAUNCHER_KIT a kit that knows the

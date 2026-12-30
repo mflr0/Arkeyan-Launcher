@@ -61,3 +61,4 @@ std::string FormatPlayTime(int64_t seconds);
 std::string FormatLastPlayed(int64_t time, int64_t now);
 // "2026-10-28" in local time.
 std::string FormatDate(int64_t time);
+std::string FormatClock(int64_t time); // "14:05", local time

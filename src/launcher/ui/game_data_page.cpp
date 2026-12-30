@@ -86,17 +86,17 @@ namespace launcher_ui
         m_s->copy = gamedata::Inspect(GameFileOf(m_s->game.id, "gamedata"));
         if (result.outcome == Outcome::Done)
         {
-            Toast(Tf("{}: game data copied", m_s->game.name), ui::ToastKind::Success);
+            TaskEnded(TaskKind::Copy, Tr("Game data copied"), false);
             m_s->copyMessage.clear();
             StartVerify(
                 datadir::Text(GameFileOf(m_s->game.id, "gamedata"))); // from now on the game plays from the copy
         }
         else if (result.outcome == Outcome::Cancelled)
-            Toast(Tr("Copy stopped"));
+            TaskStopped(Tr("Copy stopped"));
         else
         {
             m_s->copyMessage = CopyFailureText(result);
-            Toast(m_s->copyMessage, ui::ToastKind::Error);
+            TaskEnded(TaskKind::Copy, m_s->copyMessage, true);
         }
     }
 
@@ -274,8 +274,8 @@ namespace launcher_ui
 
     bool App::DiscChecking(const GameSlot& slot) { return slot.disc == DiscState::Ready && !slot.discChecked; }
 
-    // One check at a time, none while a game runs (both read the disc) or a disc is verified: an install waiting for its
-    // check first, then the shown game, then the others.
+    // One check at a time, none while a disc is verified: an install waiting for its check first, then the shown game, then
+    // the others. While a game runs (both read the disc), only for an install that may go on beside it.
     void App::RunDiscChecks()
     {
         GameSlot* waiting = nullptr;
@@ -289,7 +289,7 @@ namespace launcher_ui
                     slot->discCheck.Cancel(); // FinishDiscCheck wants it again
                 return;
             }
-        if (!m_session.Running().empty() || AnyVerifying())
+        if ((!m_session.Running().empty() && (waiting == nullptr || !GameLetsBuild())) || AnyVerifying())
             return;
         GameSlot* next = waiting;
         if (next == nullptr && m_s->discCheckWanted)
@@ -306,7 +306,7 @@ namespace launcher_ui
     void App::StopDiscChecks()
     {
         for (const auto& slot : m_slots)
-            if (slot->discCheck.Running())
+            if (slot->discCheck.Running() && !(slot->installAfterCheck && GameLetsBuild()))
                 slot->discCheck.Cancel();
     }
 

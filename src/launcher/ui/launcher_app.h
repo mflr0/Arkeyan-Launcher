@@ -114,6 +114,11 @@ namespace launcher_ui
     std::string DeviceChoice(const std::string& device, const std::string& keyboardPlayer);
     // The [input] keys a value of the list writes; keyboard_player=shared clears a former two-player entry.
     std::vector<std::pair<std::string, std::string>> DeviceChoiceSettings(const std::string& value);
+    // [launcher] builds_at_once and play_beside_builds (Settings > General > Installs).
+    inline constexpr Choice BuildsAtOnceChoices[] = { { "auto", N_("Automatic") }, { "1", "1" }, { "2", "2" },
+        { "3", "3" }, { "4", "4" }, { "all", N_("No limit") } };
+    inline constexpr Choice PlayBesideChoices[] = { { "auto", N_("Automatic") }, { "1", N_("Always") },
+        { "0", N_("Never") } };
     inline constexpr Choice FilterChoices[] = { { "1", N_("Trilinear") }, { "2", N_("Anisotropic 2x") },
         { "4", N_("Anisotropic 4x") }, { "8", N_("Anisotropic 8x") }, { "16", N_("Anisotropic 16x") } };
     // The game's FXAA pass (Swap Force, Trap Team): the values are the runtime's edge_smoothing (docs/settings.md).
@@ -369,7 +374,8 @@ namespace launcher_ui
         GameSettings,
         Achievements,
         Online,
-        Chests // Imaginite chests (chests_page.cpp)
+        Chests, // Imaginite chests (chests_page.cpp)
+        Tasks // what runs in the background (tasks_page.cpp)
     };
     // A page of the shown game opened from its Play page, which closes back to it.
     constexpr bool GameSubPage(Page page)
@@ -547,7 +553,8 @@ namespace launcher_ui
         GameInstaller hdJob;
         bool hdWatch = false; // hdJob was started and its end is not handled yet
         bool hdWaiting =
-            false; // turned on while other builds hold every place (BuildMayStart): FinishHdTextures starts it
+            false; // turned on while other builds hold every place (BuildMayStartNow): FinishHdTextures starts it
+        uint64_t waitSince = 0; // when it began to wait its turn (WaitsItsTurn): first come, first served
         bool hdOn = false; // it makes the pack (else it removes it)
         std::string hdMessage; // why the last one failed, in the launcher's language
         // Game settings > Language > More languages (languages_page.cpp): the kit's step alone, and how the last one ended.
@@ -556,6 +563,7 @@ namespace launcher_ui
              languagesOn = false; // its end is not handled yet; it adds them (else removes them)
         bool languagesAsked = false; // the running installation adds them at its end
         bool languagesWaiting = false; // their disc was given while the game's file was checked: used once it is
+        bool languagesQueued = false; // as hdWaiting: FinishLanguages starts them
         std::string languagesMessage; // why the last one failed
         KitDownloader kitDownload; // the first step of an install when there is no kit yet
         EditionFileJob editionJob; // "Ask for this version": reading the refused disc
@@ -564,7 +572,7 @@ namespace launcher_ui
         bool kitUsed = false; // this install started with that download
         bool kitWaiting = false; // past its disc check while another tools download runs: PollInstall goes on after it
         bool buildWaiting =
-            false; // ready to build while other builds hold every place (BuildMayStart): PollInstall starts it
+            false; // ready to build while other builds hold every place (BuildMayStartNow): PollInstall starts it
         InstallProgress::Step waitStep;
         std::string kitTag; // the release whose kit that download fetches
         bool skipUpdate = false; // "Play without updating", until the launcher is closed
@@ -616,9 +624,45 @@ namespace launcher_ui
         GameSlot* WorkingEdition(const GameInfo& shown); // the game's other edition at work; null: none
         // The sidebar's block of what runs in the background, over the Collection: nothing when nothing does.
         std::vector<GameSlot*> WorkingSlots();
-        float TasksHeight(size_t tasks) const;
-        void DrawTasks(const std::vector<GameSlot*>& tasks);
-        void OpenTask(GameSlot& slot); // the page that shows the work, with its Stop
+        // What a game's slot works on or waits for, in SlotLineOf's order: one line a game.
+        enum class TaskKind
+        {
+            None,
+            Install, // or an update
+            Languages,
+            HdTextures,
+            Copy,
+            Export
+        };
+        static TaskKind TaskOf(const GameSlot& slot);
+        // What ended since the launcher opened, the newest first: the Tasks page keeps it, the sidebar until it is seen.
+        struct TaskResult
+        {
+            const GameInfo* game;
+            TaskKind kind;
+            std::string text;
+            bool failed;
+            int64_t at; // UTC, seconds
+            uint64_t shownAt = 0;
+            bool seen = false;
+        };
+        std::string TaskName(const GameInfo& game) const;
+        std::string TaskStep(GameSlot& slot);
+        void StopTask(GameSlot& slot);
+        void OpenTask(GameSlot& slot, TaskKind kind); // the page that shows the work, with its Stop
+        void InstallFailed(); // m_s's: the same
+        void KeepResult(TaskKind kind, const std::string& text, bool failed); // m_s's work ended: its line
+        void TaskEnded(TaskKind kind, const std::string& text, bool failed); // and a message
+        void TaskStopped(const std::string& text); // by the player: the message alone
+        std::vector<TaskResult*> NewResults();
+        bool TasksKeepGames() const; // the games wait for what runs now
+        float TasksHeight(size_t rows) const;
+        void DrawTasks(const std::vector<GameSlot*>& tasks, const std::vector<TaskResult*>& results);
+        void DrawPhoneTasks(const std::vector<GameSlot*>& tasks, const std::vector<TaskResult*>& results, float width);
+        void DrawTaskRow(GameSlot& slot);
+        void DrawTasksPage();
+        void DrawBuildLimits(); // Settings > General > Installs
+        void UpdateTaskbar();
         float PlayBandH() const; // space reserved only for the pad legend on the game page
         void
         DrawPortalStatus(); // "Portal: <model>" or "Portal: not detected", with its tooltip; nothing when HID is unavailable
@@ -809,6 +853,7 @@ namespace launcher_ui
         void DrawHdTextures(); // the Video tab's "Use HD textures" row: the switch
         void TestHdTexturesScript(uint64_t now);
         void TestLanguagesScript(uint64_t now);
+        void TestTasksScript(uint64_t now); // tasks_page.cpp
         void DrawHdStatus(); // under the Video list: the work's progress and Stop, or why it failed
         bool HdTexturesOffered() const; // the kit doubles this game's textures from its disc (every game)
         bool HdTexturesWanted(const GameSlot& slot) const;
@@ -1008,11 +1053,23 @@ namespace launcher_ui
         void PollUpdateAll();
         bool UpdatingAll() const { return !m_updateAll.queue.empty() || !m_updateAll.current.empty(); }
         int BuildsRunning() const; // Arkeyan-Builder runs of every game, the HD textures alone included
-        // A game and a build never run together, whatever the game: too much for a small machine. PLAY waits for the
-        // builds (PlayBlocked: why, translated; null: it can start), a new one waits for the game or the online room.
-        const char* PlayBlocked() const;
-        bool BuildMayStartNow() const;
-        bool BuildsAllAtOnce() const; // Settings > General: no limit on builds at once
+        // What Settings > General > Installs allows (docs/install.md, "Builds at once"). Where a game and a build may not
+        // run together, PLAY waits for the builds and a new one for the game. Never together, whatever the setting: a game
+        // and the work on its own files, or anything and an online game, whose friend would feel the slowdown.
+        std::string BuildsSetting() const; // [launcher] builds_at_once, or what the older switch said
+        int BuildPlaces() const; // builds at once
+        bool PlaysBesideBuilds() const;
+        bool MayRunBeside(const std::string& game) const; // that game and the other games' builds
+        bool GameLetsBuild() const; // no game runs, or one that builds may run beside
+        // Why its game waits, translated; null: it can start (`online`: for its Online page).
+        const char* PlayBlocked(const GameSlot& slot, bool online = false) const;
+        bool BuildMayStartNow() const; // the shown game's: a place is free and its turn has come
+        int BesideBuild() const; // what a build starting now shares the machine with (SharedBuildJobs)
+        static bool WaitsItsTurn(const GameSlot& slot)
+        {
+            return slot.buildWaiting || slot.hdWaiting || slot.languagesQueued;
+        }
+        std::string WaitReason(const GameSlot& slot) const; // what it waits for, translated
         struct InstallAction
         {
             std::string label;
@@ -1241,7 +1298,7 @@ namespace launcher_ui
         struct UpdateAllRun
         {
             std::vector<std::string> queue; // games still to start
-            std::vector<std::string> current; // the games being updated (MaxBuildsAtOnce, or all)
+            std::vector<std::string> current; // the games being updated (BuildsAtOnceNow at most)
             int total = 0, started = 0, failed = 0;
         } m_updateAll;
         bool m_whatsNewOpen = false;
@@ -1302,6 +1359,7 @@ namespace launcher_ui
         // one's state is what the pages draw (m_s).
         std::vector<std::unique_ptr<GameSlot>> m_slots;
         GameSlot* m_s = nullptr;
+        GameSlot* m_shown = nullptr; // m_s, while PollSlots goes through every game
 
         // The Toy Box window (toybox_window.cpp). In the launcher: the window's process, and the game it was opened with;
         // in the window (--toybox <game>, m_toybox): its link to the game.
@@ -1372,6 +1430,10 @@ namespace launcher_ui
         bool m_testHero = false; // ARKEYAN_LAUNCHER_TEST_HERO: four display fixtures, no game or install started
         std::string m_sidebarGame; // the game whose row the sidebar last scrolled to
         float m_sidebarTasksH = 0; // DrawTasks' block, on the frame before
+        std::vector<TaskResult> m_taskResults;
+        uint64_t m_taskbarAt = 0; // UpdateTaskbar's next look, and what the taskbar shows
+        SDL_ProgressState m_taskbarState = SDL_PROGRESS_STATE_NONE;
+        int m_taskbarPercent = -1;
         bool m_testPadWalk =
             false; // ARKEYAN_LAUNCHER_TEST_PADWALK: every page and dialog walked with the pad (pad_walk.cpp)
         struct PadWalk
@@ -1402,6 +1464,7 @@ namespace launcher_ui
         bool m_testAchievements =
             false; // ARKEYAN_LAUNCHER_TEST_ACHIEVEMENTS: the shown game's page with its play time, then its achievements
         bool m_testChests = false; // ARKEYAN_LAUNCHER_TEST_CHESTS: the Chests page's screenshots (chests_page.cpp)
+        bool m_testTasks = false; // ARKEYAN_LAUNCHER_TEST_TASKS (TestTasksScript)
         bool m_testLanguages = false; // ARKEYAN_LAUNCHER_TEST_LANGUAGES=<disc> (TestLanguagesScript)
         bool m_testHdTex =
             false; // ARKEYAN_LAUNCHER_TEST_HDTEX=<game>: the HD textures switch on a built game (TestHdTexturesScript)

@@ -322,6 +322,12 @@ std::string FormatDate(int64_t time)
     return fmt::format("{:04}-{:02}-{:02}", local.tm_year + 1900, local.tm_mon + 1, local.tm_mday);
 }
 
+std::string FormatClock(int64_t time)
+{
+    const std::tm local = LocalTime(time);
+    return fmt::format("{:02}:{:02}", local.tm_hour, local.tm_min);
+}
+
 std::string FormatLastPlayed(int64_t time, int64_t now)
 {
     int64_t days = LocalDay(now) - LocalDay(time);

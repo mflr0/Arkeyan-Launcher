@@ -352,13 +352,14 @@ namespace launcher_ui
             shoot("home-update-all");
             break;
         }
-        case 12: // one click: both games at once (MaxBuildsAtOnce), the second with half the compilers; Home stays shown
+        case 12: // one click: both games at once (the setting: two), the second with half the compilers; Home stays shown
+            Set("launcher", "builds_at_once", "2"); // whatever this machine is
             StartUpdateAll();
             expect(UpdatingAll() && m_updateAll.total == 2 && m_updateAll.current.size() == 2 &&
                        a.installer.Running() && g.installer.Running(),
                 "both games start together");
             expect(!a.buildWaiting && !g.buildWaiting && m_page == Page::Home, "neither waits, the page stays");
-            expect(g.installer.Snapshot().jobs == SharedBuildJobs(a.installer.Snapshot().jobs) ||
+            expect(g.installer.Snapshot().jobs == SharedBuildJobs(a.installer.Snapshot().jobs, 1) ||
                        LauncherEnv("ARKEYAN_LAUNCHER_BUILD_JOBS") != nullptr,
                 "the second build gets half the compilers");
             shoot("home-updating-all", 700);
@@ -399,7 +400,7 @@ namespace launcher_ui
                 "cancelled: nothing more starts, both still old");
             shoot("home-cancelled");
             break;
-        case 17: // the HD textures alone are a build (MaxBuildsAtOnce): beside one they get half the compilers
+        case 17: // the HD textures alone are a build: beside one they get half the compilers
             SelectGame(ssa);
             StartInstall();
             expect(a.installer.Running(), "Spyro's Adventure builds");
@@ -407,7 +408,7 @@ namespace launcher_ui
             expect(g.kit && g.kit->hdTextures, "the kit makes HD textures");
             SetHdTextures(true);
             expect(g.hdJob.Running() && !g.hdWaiting && BuildsRunning() == 2, "Giants' HD textures start beside it");
-            expect(g.hdJob.Snapshot().jobs == SharedBuildJobs(a.installer.Snapshot().jobs) ||
+            expect(g.hdJob.Snapshot().jobs == SharedBuildJobs(a.installer.Snapshot().jobs, 1) ||
                        LauncherEnv("ARKEYAN_LAUNCHER_BUILD_JOBS") != nullptr,
                 "and get half the compilers");
             SelectGame(ssa);
@@ -1567,7 +1568,13 @@ namespace launcher_ui
                     m_session.Start("ssa", { ssa.installed.runtime, {}, {} }, "--fake-game", error);
                 }
                 expect(m_session.Ours() && m_session.Running() == "ssa", "the fake game starts");
-                expect(!BuildMayStartNow(), "a build of any game waits for its end");
+                m_s = &giants;
+                Set("launcher", "play_beside_builds", "0");
+                expect(!BuildMayStartNow(), "Play during an install off: a build of any game waits for its end");
+                Set("launcher", "play_beside_builds", "1");
+                expect(BuildMayStartNow(), "on: another game's build starts beside it");
+                m_s = &ssa;
+                expect(!BuildMayStartNow(), "never the running game's own");
                 shoot("control-started");
                 return;
             case 1:
@@ -1770,6 +1777,11 @@ namespace launcher_ui
         if (m_testLanguages)
         {
             TestLanguagesScript(now);
+            return;
+        }
+        if (m_testTasks)
+        {
+            TestTasksScript(now);
             return;
         }
         if (m_testHero)

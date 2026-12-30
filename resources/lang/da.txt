@@ -961,11 +961,7 @@ Update available: {}	Opdatering tilgængelig: {}
 Update failed	Opdateringen mislykkedes
 Update now	Opdatér nu
 Updates	Opdateringer
-Updates {} games at once	Opdaterer {} spil ad gangen
-Updates {} games, two at a time	Opdaterer {} spil, to ad gangen
 Waiting for another game to finish	Venter på, at et andet spil bliver færdigt
-Update every game at once	Opdater alle spil på én gang
-Else two at a time. More at once can slow the device down.	Ellers to ad gangen. Flere på én gang kan gøre enheden langsom.
 Updating	Opdaterer
 Upgrades	Opgraderinger
 Use / Talk	Brug / Tal
@@ -1120,7 +1116,6 @@ never played in a game	aldrig spillet i et spil
 {} · ~{} min	{} · ~{} min.
 {}%	{}%
 {}'s Toy Box, saves and keys go to the profiles' trash.	{}s Toy Box, gemte spil og taster lægges i profilernes papirkurv.
-{}: game data copied	{}: spildata kopieret
 {}: {} ({} of {})	{}: {} ({} af {})
 {}: {} freed	{}: {} frigjort
 {}: {} taken off	{}: {} fjernet
@@ -1881,7 +1876,6 @@ In progress	I gang
 You can play when it ends	Du kan spille, når det er færdigt
 Waiting	Venter
 Installed	Installeret
-Leave the online room first.	Forlad onlinerummet først.
 Something is still in progress	Noget er stadig i gang
 Quitting stops it.	Det stopper, hvis du afslutter.
 Languages {}	Sprog {}
@@ -1894,3 +1888,24 @@ In Japanese. Your Wii disc can add other languages.	På japansk. Din Wii-disk ka
 Adding the languages	Tilføjer sprogene
 These game tools can't add languages. Update them first.	Disse spilværktøjer kan ikke tilføje sprog. Opdater dem først.
 The game tools stopped before the end.	Spilværktøjerne stoppede før slutningen.
+Tasks	Opgaver
+Finished	Færdig
+Clear	Ryd
+Updated	Opdateret
+Installs	Installationer
+Installs at once	Installationer på én gang
+Installs at once: {}	Installationer på én gang: {}
+Installs at once: no limit	Installationer på én gang: ingen grænse
+Updates, HD textures and languages count too. Automatic: {} on this device.	Opdateringer, HD-teksturer og sprog tæller også. Automatisk: {} på denne enhed.
+Play during an install	Spil under en installation
+The game can slow down. Automatic: yes on this device.	Spillet kan blive langsommere. Automatisk: ja på denne enhed.
+The game can slow down. Automatic: no on this device.	Spillet kan blive langsommere. Automatisk: nej på denne enhed.
+You can play during an install	Du kan spille under en installation
+You can play once the installs end	Du kan spille, når installationerne er færdige
+Nothing is running	Intet er i gang
+Always	Altid
+No limit	Ingen grænse
+Game data copied	Spildata kopieret
+Starts when you quit {}	Starter, når du afslutter {}
+Starts when you leave the online room	Starter, når du forlader onlinerummet
+Updates {} games	Opdaterer {} spil

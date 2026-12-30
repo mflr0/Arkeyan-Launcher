@@ -37,7 +37,7 @@ namespace
         { "kit", N_("Downloading the game tools"), Scale::None,
             { 20, 20, 20, 20, 20, 20, 20 } }, // only when the launcher fetched the kit itself
         { "wait", N_("Waiting for another game to finish"), Scale::None,
-            { 0, 0, 0, 0, 0, 0, 0 } }, // only while other builds hold every place (BuildMayStart): no usual time
+            { 0, 0, 0, 0, 0, 0, 0 } }, // only while the build waits its turn: no usual time
         { "toolchain", N_("Preparing the compiler"), Scale::None,
             { CompilerSeconds, CompilerSeconds, CompilerSeconds, CompilerSeconds, CompilerSeconds, CompilerSeconds,
                 CompilerSeconds } },
@@ -240,6 +240,13 @@ InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t 
             list.action = progress.steps.empty() ? Tr("Starting the installer") : Tr("Working");
     }
     return list;
+}
+
+int64_t StepTimeLeft(uint64_t elapsedMs, double fraction)
+{
+    if (elapsedMs < 5000 || fraction < 0.03)
+        return -1;
+    return int64_t(double(elapsedMs) * std::max(1 - fraction, 0.0) / fraction);
 }
 
 std::string InstallTimeLeft(int64_t ms)

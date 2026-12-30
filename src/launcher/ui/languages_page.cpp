@@ -64,6 +64,18 @@ namespace launcher_ui
                 m_s->languagesJob.Cancel();
             return;
         }
+        if (m_s->languagesQueued)
+        {
+            ui::Text(ui::TextStyle::Body, WaitReason(*m_s).c_str());
+            const ui::ButtonOptions stop{ .icon = ui::Icon::Stop };
+            ui::AlignRight(ui::ButtonWidth(Tr("Stop"), stop));
+            if (ui::Button(Tr("Stop"), stop))
+            {
+                m_s->languagesQueued = false;
+                Set(m_s->game.id, "languages_disc", "");
+            }
+            return;
+        }
         const bool added = LanguagesAdded(), built = !m_s->installed.runtime.empty(),
                    running = GameIsRunning(FoldersOf(m_s->game.id)) || m_session.Running() == m_s->game.id;
         const std::string chosen = added ? std::string() : SettingGet(m_config, m_s->game.id, "languages_disc");
@@ -170,24 +182,25 @@ namespace launcher_ui
     {
         if (m_s->languagesJob.Running())
             return;
-        const bool kitChanging = KitChangingFirst(); // says so
-        const int builds = BuildsRunning();
-        if (kitChanging || (on && !BuildMayStartNow()))
+        if (KitChangingFirst()) // says so
         {
+            m_s->languagesQueued = false;
             if (on)
                 Set(m_s->game.id, "languages_disc", "");
-            if (!kitChanging)
-                Toast(!m_session.Running().empty() ? Tr("A game is running: quit it first.")
-                      : RoomOpen()                 ? Tr("Leave the online room first.")
-                                                   : Tr("Wait for the installation to finish"),
-                    ui::ToastKind::Error);
             return;
         }
+        if (on && !BuildMayStartNow())
+        {
+            if (!WaitsItsTurn(*m_s))
+                m_s->waitSince = SDL_GetTicks();
+            m_s->languagesQueued = true;
+            return;
+        }
+        m_s->languagesQueued = false;
         m_s->kit = FindInstallKit(m_config, m_s->game.id);
         m_s->languagesOn = on;
         m_s->languagesWatch = m_s->languagesJob.StartLanguages(m_s->kit, m_s->discPath, GameDataFolder(m_s->game.id),
-            on ? SettingGet(m_config, m_s->game.id, "languages_disc") : std::string(), !BuildsAllAtOnce() && builds > 0,
-            UpdateFolder());
+            on ? SettingGet(m_config, m_s->game.id, "languages_disc") : std::string(), BesideBuild(), UpdateFolder());
         if (m_s->languagesWatch)
             return;
         m_s->languagesMessage = m_s->languagesJob.Snapshot().error;
@@ -214,6 +227,14 @@ namespace launcher_ui
             if (m_s->disc == DiscState::Ready)
                 SetLanguagesDisc(SettingGet(m_config, m_s->game.id, "languages_disc"));
         }
+        if (m_s->languagesQueued)
+        {
+            if (Installing())
+                m_s->languagesQueued = false; // the game's own build adds them at its end
+            else if (BuildMayStartNow())
+                StartLanguages(true);
+            return;
+        }
         if (!m_s->languagesWatch || m_s->languagesJob.Running())
             return;
         m_s->languagesWatch = false;
@@ -222,19 +243,20 @@ namespace launcher_ui
         RefreshAddedLanguages();
         if (progress.state == InstallProgress::State::Done)
         {
-            Toast(m_s->languagesOn ? Tr("Languages added") : Tr("Languages removed"), ui::ToastKind::Success);
+            TaskEnded(
+                TaskKind::Languages, Tr(m_s->languagesOn ? N_("Languages added") : N_("Languages removed")), false);
             return;
         }
         if (m_s->languagesOn && !LanguagesAdded())
             Set(m_s->game.id, "languages_disc", "");
         if (progress.state == InstallProgress::State::Cancelled)
         {
-            Toast(Tr("Languages stopped"));
+            TaskStopped(Tr("Languages stopped"));
             return;
         }
         m_s->languagesMessage =
             progress.error.empty() ? std::string(Tr("The languages weren't added.")) : progress.error;
-        Toast(m_s->languagesMessage, ui::ToastKind::Error);
+        TaskEnded(TaskKind::Languages, m_s->languagesMessage, true);
     }
 
     // ARKEYAN_LAUNCHER_TEST_LANGUAGES=<Wii disc> (scratch data, ARKEYAN_LAUNCHER_TEST_DROP the Japanese game, a kit that
@@ -353,7 +375,7 @@ namespace launcher_ui
             shoot("3d-home");
             return;
         case 8:
-            OpenTask(SlotFor(*FindGame("ssa_wiiu")));
+            OpenTask(SlotFor(*FindGame("ssa_wiiu")), TaskKind::Languages);
             expect(std::string_view(m_s->game.id) == "ssa_wiiu" && m_page == Page::GameSettings &&
                        m_gameTab == GameTab::Sound,
                 "the block leads to the work and its Stop");

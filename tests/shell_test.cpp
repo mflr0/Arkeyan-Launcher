@@ -80,11 +80,24 @@ namespace
         SHELL_EXPECT(empty.rows.size() == 8 && empty.current == 0 && empty.overall == 0 && empty.etaMs > 0);
         SHELL_EXPECT(empty.rows.front().title == "Preparing the compiler" && empty.rows.back().id == "finish");
         SHELL_EXPECT(empty.action == "Starting the installer");
-        // Builds at once: two, a third waits (its own row), unless the player allows every one; a shared build gets
-        // half the compilers.
-        SHELL_EXPECT(BuildMayStart(0, false) && BuildMayStart(1, false) && !BuildMayStart(2, false));
-        SHELL_EXPECT(BuildMayStart(2, true) && BuildMayStart(5, true));
-        SHELL_EXPECT(SharedBuildJobs(14) == 7 && SharedBuildJobs(1) == 1 && SharedBuildJobs(0) == 1);
+        // Builds at once: what the machine can take, or what the player chose; each shares the compilers.
+        const MachinePower dual = PowerOf(2, 8), laptop = PowerOf(8, 15), little = PowerOf(16, 7),
+                           desktop = PowerOf(12, 15), unknown = PowerOf(0, 0);
+        for (const MachinePower& machine : { dual, laptop, little, unknown })
+        {
+            SHELL_EXPECT(BuildsAtOnce("auto", machine) == 1 && !PlayBesideBuilds("auto", machine));
+            SHELL_EXPECT(BuildsAtOnce("3", machine) == 3 && PlayBesideBuilds("1", machine));
+        }
+        SHELL_EXPECT(BuildsAtOnce("auto", desktop) == 2 && PlayBesideBuilds("auto", desktop));
+        SHELL_EXPECT(BuildsAtOnce("1", desktop) == 1 && !PlayBesideBuilds("0", desktop));
+        SHELL_EXPECT(BuildsAtOnce("all", dual) == NoBuildLimit && BuildsAtOnce("nonsense", desktop) == 2);
+        SHELL_EXPECT(SharedBuildJobs(14, 0) == 14 && SharedBuildJobs(14, 1) == 7 && SharedBuildJobs(15, 2) == 5);
+        SHELL_EXPECT(SharedBuildJobs(1, 1) == 1 && SharedBuildJobs(0, 0) == 1);
+        SHELL_EXPECT(RoomForBuild(0, 0) && !RoomForBuild(11ull << 30, 1) && RoomForBuild(12ull << 30, 1));
+        SHELL_EXPECT(ThreadsBesideGame(0xffff) == 0xf000 && ThreadsBesideGame(0xfff) == 0xe00);
+        SHELL_EXPECT(ThreadsBesideGame(0xf) == 0xc && ThreadsBesideGame(0x3) == 0x3 && ThreadsBesideGame(0x1) == 0x1);
+        SHELL_EXPECT(StepTimeLeft(60000, 0.25) == 180000 && StepTimeLeft(60000, 1) == 0);
+        SHELL_EXPECT(StepTimeLeft(1000, 0.5) == -1 && StepTimeLeft(60000, 0) == -1);
         InstallProgress waiting;
         waiting.steps.push_back({ "wait", "Waiting for another game to finish", 1000, 0 });
         waiting.state = InstallProgress::State::Running;

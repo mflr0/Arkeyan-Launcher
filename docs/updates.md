@@ -143,7 +143,7 @@ game update. Wherever the notes are shown (What's new) HTML comments are removed
 - **Play without updating**, a small link after that line, under the UPDATE button, plays what is built (offline,
   in a hurry) and sets the offer aside until the launcher is closed.
 - **Update all** (Home): when **two or more** games have an update, a button at the right of the "Library" title updates them
-  two at a time (all at once with the setting below), in the order of the sidebar, each as its own UPDATE would
+  as many at once as Settings > General > Installs allows (docs/install.md, "Builds at once"), in the order of the sidebar, each as its own UPDATE would
   (`App::StartUpdateAll`, `install_page.cpp`: the game's slot is put in place for `StartInstall`, the page the player is on
   is left alone). While it runs the button gives way to "<game>: Updating 40 % (2 of 3)" (the first game still running),
   its progress bar and **Cancel**, which stops the running builds and starts no other. The next game starts when one has

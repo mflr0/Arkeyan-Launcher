@@ -309,7 +309,7 @@ namespace launcher_ui
             m_s->installPast = {};
             m_s->installView = false;
             SetInstallState(m_s->installSha, nullptr);
-            Toast(Tr("Installation canceled"), ui::ToastKind::Info);
+            TaskStopped(Tr("Installation canceled"));
             return;
         }
 #endif
@@ -318,12 +318,12 @@ namespace launcher_ui
         if (m_s->installAfterCheck || m_s->kitWaiting || m_s->buildWaiting) // the check goes on for the Disc tab
         {
             m_s->installAfterCheck = m_s->kitWaiting = m_s->buildWaiting = m_s->checkUsed = m_s->installView = false;
-            Toast(Tr("Installation canceled"), ui::ToastKind::Info);
+            TaskStopped(Tr("Installation canceled"));
         }
     }
 
     // ---- Update all -----------------------------------------------------------------------------------------------------
-    // The games that have an update are started MaxBuildsAtOnce at a time (all with Settings > General's switch), each as
+    // The games that have an update are started BuildPlaces at a time, each as
     // UPDATE on its page would (StartInstall, with its own slot in place, the page the player is on left alone). The next
     // one starts when one has finished, built or not; a failure shows on that game's page as usual and the run goes on.
     // Never while tools download: the next game may need them. Cancel stops the running ones and the rest.
@@ -372,11 +372,34 @@ namespace launcher_ui
         return count;
     }
 
-    const char* App::PlayBlocked() const
+    std::string App::BuildsSetting() const
     {
+        const bool older = SettingGet(m_config, "update", "all_at_once") == "1"; // the switch before 0.10.2
+        return SettingGet(m_config, "launcher", "builds_at_once", older ? "all" : "auto");
+    }
+
+    int App::BuildPlaces() const { return BuildsAtOnce(BuildsSetting(), ThisMachine()); }
+
+    bool App::PlaysBesideBuilds() const
+    {
+        return PlayBesideBuilds(SettingGet(m_config, "launcher", "play_beside_builds", "auto"), ThisMachine());
+    }
+
+    bool App::MayRunBeside(const std::string& game) const
+    {
+        return PlaysBesideBuilds() && online::ReadGameOnline(m_config, game).mode == online::Mode::Solo;
+    }
+
+    bool App::GameLetsBuild() const { return m_session.Running().empty() || MayRunBeside(m_session.Running()); }
+
+    const char* App::PlayBlocked(const GameSlot& game, bool online) const
+    {
+        const bool beside = !online && MayRunBeside(game.game.id);
         const char* reason = nullptr;
         for (const auto& slot : m_slots)
         {
+            if (beside && slot.get() != &game)
+                continue;
             if (slot->installer.Running())
                 return Tr("Wait for the installation to finish");
             if (slot->hdJob.Running())
@@ -389,10 +412,33 @@ namespace launcher_ui
 
     bool App::BuildMayStartNow() const
     {
-        return m_session.Running().empty() && !RoomOpen() && BuildMayStart(BuildsRunning(), BuildsAllAtOnce());
+        if (!GameLetsBuild() || m_session.Running() == m_s->game.id || RoomOpen() || BuildsRunning() >= BuildPlaces())
+            return false;
+        std::error_code error;
+        if (BuildsRunning() > 0)
+            if (const auto disk = std::filesystem::space(GamesFolder(), error);
+                !error && !RoomForBuild(disk.available, BuildsRunning()))
+                return false; // the one that runs may need what is left
+        // After those that wait since earlier, but for the one whose game is running.
+        const bool waits = WaitsItsTurn(*m_s);
+        return std::none_of(m_slots.begin(), m_slots.end(), [&](const auto& slot) {
+            return slot.get() != m_s && WaitsItsTurn(*slot) && m_session.Running() != slot->game.id &&
+                   (!waits || slot->waitSince < m_s->waitSince);
+        });
     }
 
-    bool App::BuildsAllAtOnce() const { return SettingGet(m_config, "update", "all_at_once", "0") == "1"; }
+    int App::BesideBuild() const
+    {
+        return BuildPlaces() == NoBuildLimit ? 0 : BuildsRunning() + (m_session.Running().empty() ? 0 : 1);
+    }
+
+    std::string App::WaitReason(const GameSlot& slot) const
+    {
+        const std::string& running = m_session.Running();
+        if (!running.empty() && (running == slot.game.id || !GameLetsBuild()))
+            return Tf("Starts when you quit {}", GameName(running, GameNameForm::Short));
+        return RoomOpen() ? Tr("Starts when you leave the online room") : Tr("Waiting for another game to finish");
+    }
 
     void App::PollUpdateAll()
     {
@@ -423,7 +469,7 @@ namespace launcher_ui
             const bool downloading =
                 m_kitRepair.Running() ||
                 std::any_of(m_slots.begin(), m_slots.end(), [](const auto& s) { return s->kitDownload.Running(); });
-            if (downloading || (!BuildsAllAtOnce() && int(m_updateAll.current.size()) >= MaxBuildsAtOnce))
+            if (downloading || int(m_updateAll.current.size()) >= BuildPlaces())
                 return;
             const std::string id = m_updateAll.queue.front();
             m_updateAll.queue.erase(m_updateAll.queue.begin());
@@ -475,7 +521,9 @@ namespace launcher_ui
     {
         if (!BuildMayStartNow())
         {
-            m_s->buildWaiting = true; // PollInstall starts it when a place frees
+            if (!WaitsItsTurn(*m_s))
+                m_s->waitSince = SDL_GetTicks();
+            m_s->buildWaiting = true; // PollInstall starts it when its turn comes
             m_s->waitStep = { "wait", "Waiting for another game to finish", SDL_GetTicks(), 0 };
             return;
         }
@@ -490,7 +538,7 @@ namespace launcher_ui
         m_s->languagesAsked = !languages.empty();
         if (m_s->installer.Start(m_s->kit, m_s->discPath, GameInstallFolder(m_s->installSha),
                 HdTexturesOffered() && HdTexturesWanted(*m_s) && m_s->kit && m_s->kit->hdTextures,
-                GameDataFolder(m_s->game.id), !BuildsAllAtOnce() && BuildsRunning() > 0, UpdateFolder(), languages))
+                GameDataFolder(m_s->game.id), BesideBuild(), UpdateFolder(), languages))
         {
             auto& section = m_config["install." + m_s->installSha];
             section["pid"] = std::to_string(m_s->installer.ProcessId());
@@ -530,6 +578,7 @@ namespace launcher_ui
                 progress.steps.push_back(slot.kitStep);
             progress.steps.push_back(slot.waitStep);
             progress.state = InstallProgress::State::Running;
+            progress.action = WaitReason(slot);
             return progress;
         }
         if (slot.kitWaiting)
@@ -657,13 +706,21 @@ namespace launcher_ui
                     StartInstaller();
                 }
                 else
+                {
                     m_s->kitError = m_s->kit ? Tf("These game tools can't build {}", m_s->game.name)
                                              : Tr("The game tools are incomplete.");
+                    InstallFailed();
+                }
             }
             else if (kit.state == KitDownloader::State::Cancelled)
             {
                 m_s->installView = m_s->kitUsed = false;
-                Toast(Tr("Installation canceled"), ui::ToastKind::Info);
+                TaskStopped(Tr("Installation canceled"));
+            }
+            else if (kit.state == KitDownloader::State::Failed)
+            {
+                m_s->kitStep.endedAt = SDL_GetTicks();
+                InstallFailed();
             }
             return;
         }
@@ -697,19 +754,24 @@ namespace launcher_ui
             // What the install wrote, for the file check at the next starts.
             m_integrity.WriteGameList(GameInstallFolder(m_s->installSha), datadir::FromText(progress.runtime));
             std::erase_if(m_findings, [&](const IntegrityFinding& finding) { return finding.id == m_s->game.id; });
+            const char* const done = Tr(m_s->installed.runtime.empty() ? N_("Installed") : N_("Updated"));
             if (progress.moviesIncomplete)
+            {
+                KeepResult(TaskKind::Install, done, false);
                 Toast(Tf("{} is installed, but some movies or loading screens may show black. Reinstall it from its "
                          "settings to try again.",
                           m_s->game.name),
                     ui::ToastKind::Warning);
+            }
             else
-                Toast(Tr("Game installed: press PLAY"), ui::ToastKind::Success);
+                TaskEnded(TaskKind::Install, done, false);
             if (JapaneseOnly(m_s->game))
             {
                 RefreshAddedLanguages();
                 if (m_s->languagesAsked && !LanguagesAdded())
                 {
                     Set(m_s->game.id, "languages_disc", "");
+                    KeepResult(TaskKind::Languages, Tr("The languages weren't added."), true);
                     Toast(Tr("The game is installed, but the languages weren't added. Try again in its settings."),
                         ui::ToastKind::Error);
                 }
@@ -721,7 +783,7 @@ namespace launcher_ui
         {
             SetInstallState(m_s->installSha, nullptr);
             m_s->installView = false;
-            Toast(Tr("Installation canceled"), ui::ToastKind::Info);
+            TaskStopped(Tr("Installation canceled"));
             CleanLanguages();
         }
         else if (progress.state == InstallProgress::State::Failed &&
@@ -729,7 +791,18 @@ namespace launcher_ui
         {
             SetInstallState(m_s->installSha, "failed");
             CleanLanguages();
+            InstallFailed();
         }
+    }
+
+    // Its page says why, with what to do; from anywhere else, a message.
+    void App::InstallFailed()
+    {
+        const char* const text = Tr(m_s->installed.runtime.empty() ? N_("Install failed") : N_("Update failed"));
+        if (m_page == Page::Play && m_shown == m_s)
+            KeepResult(TaskKind::Install, text, true);
+        else
+            TaskEnded(TaskKind::Install, text, true);
     }
 
     // The progress card: a checklist of Arkeyan-Builder's steps (waiting, running with a spinner, done with a tick and its time,

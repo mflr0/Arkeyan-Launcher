@@ -781,7 +781,7 @@ display.
   The page starts at the window's left edge (`PageLeft`), with M margins. A game page too short for its logo or name
   (a phone in landscape) draws them smaller, under the bar (`HeroHeading` takes the height it is given).
 - **Focus**: what the sidebar would take goes to the page; on Home, the shown game's card. LB / RB still step through
-  Home, the games, Collection and Settings.
+  Home, the games, Tasks while the sidebar shows its block, Collection and Settings.
 - **Test**: `ARKEYAN_LAUNCHER_TEST_PHONE` (`App::TestPhoneScript`, run by `ArkeyanLauncherTest` as "Phone layout"):
   portrait 480 x 854 and landscape 1106 x 497 (a 2400 x 1080 phone), no card under the grid's scrollbar, a game opened by
   a tap and by the pad, Back by a tap, by B and by Android's Back, Settings and Collection by a tap, SuperChargers Racing's
@@ -862,7 +862,7 @@ disagree; the page's other lines (the disc's status, the install card, the game 
 | the release has a newer version of the game than the one built (the release's games line), not set aside with "Play without updating" | Update available | an arrow in a circle, blue | UPDATE |
 | languages, HD textures or a copy of the disc being made for a built game | `Languages 42 %`; `HD textures 42 %`; Copying... | the turning loader, blue | PLAY (off, but for a copy) |
 | verified disc and built (or an own runtime) | Ready to play | a checked circle, green | PLAY |
-| the same while a game is built or gets its languages or HD textures (`PlayBlocked`) | Installed; the page says what to wait for | a checked circle, green; a pause on the page | PLAY (off) |
+| the same while a game is built or gets its languages or HD textures, where the game has to wait (`PlayBlocked`) | Installed; the page says what to wait for | a checked circle, green; a pause on the page | PLAY (off) |
 | the game is running (started here, or found running: "A game running") | Running | a play triangle, green | RUNNING (off) |
 
 A disc that fails shows why under the pickers (`check.message`, in red). **Not supported yet** (another edition of the
@@ -1470,7 +1470,7 @@ games, A into Collection, Y for the search, the D-pad to a seat, A to choose for
 shelf) and A to put a card there, X for a card's sheet, B back, then down to Settings, A, RT to its Controls tab, Escape. Each step's page is checked ("FAIL nav step";
 a timeout stops a run that went astray); `ArkeyanLauncherTest` runs it (`NavChecks`).
 With `ARKEYAN_LAUNCHER_TEST_PADWALK=1` it walks every page, tab and dialog with the pad ("Navigation model"; `pad_walk.cpp`):
-`00-first-start` to `58-` (`50-` the Sound tab, 0.9.4; `51-` and `52-` the Online tab as Host and Join, `53-` through `58-` the rooms; since 0.9.2 with the profile menu, editor and dialog, the file check's dialog, the pages and game settings of Trap Team, SuperChargers and Imaginators with their portal panel and Toy Box button), each shot as a pad player arrives there, then walked, every result a `padwalk` line
+`00-first-start` to `58-` (`50-` the Sound tab, 0.9.4; `51-` and `52-` the Online tab as Host and Join, `53-` through `58-` the rooms; `60-` the Tasks page; since 0.9.2 with the profile menu, editor and dialog, the file check's dialog, the pages and game settings of Trap Team, SuperChargers and Imaginators with their portal panel and Toy Box button), each shot as a pad player arrives there, then walked, every result a `padwalk` line
 (`FAIL padwalk` for a stop never reached, a move out of reading order, B or LB / RB not doing their job). The Spyro's Adventure
 views want `ARKEYAN_LAUNCHER_TEST_DROP`; without a disc they show its no-disc state. `ARKEYAN_SAVE_DIR` and `ARKEYAN_COLLECTION` scratch.
 With `ARKEYAN_LAUNCHER_TEST_INSTALL=1` and `ARKEYAN_LAUNCHER_KIT=$PWD/build/fake-kit` it shows the install screens instead
@@ -1537,6 +1537,10 @@ and Swap Force's Extras tab with Nightmare from the start on (`game-swapforce`).
 stand-in executable, opens its Picture tab at the bottom, flips the Use HD textures switch as a click would and shoots `hdtex-<game>-1-off`,
 `-2-running` and `-3-done` (`-3-failed`, or `-3-stopped` with `ARKEYAN_LAUNCHER_TEST_HDTEX_CANCEL=1`); each outcome is checked ("ok hdtex: ...", "FAIL hdtex: ...").
 With the tests' fake kit (`build/fake-kit`, `FAKE_ARKEYAN_BUILDER_FAIL=hdtextures` for a failure) or a real one. A kit that does not know the option ends after `-1-off`.
+`ARKEYAN_LAUNCHER_TEST_TASKS=1` (with the fake kit as `[launcher] kit=`, scratch data, no disc) starts installs that wait, run
+together, are stopped and fail beside each other, then quits during two of them; it shoots the Tasks page and the sidebar at each step
+(`App::TestTasksScript`, run by `ArkeyanLauncherTest`).
+
 `ARKEYAN_LAUNCHER_TEST_LANGUAGES=<Wii disc>` (with `ARKEYAN_LAUNCHER_TEST_DROP=<Spyro's Adventure for Wii U>`, a real kit, scratch data) records the
 game as built, has a wrong file refused, adds the disc's languages, checks the lists, then removes them: `languages-1-play`, `-2-refused`, `-3-running`, `-3b-other-edition` to `-3e-page` (the Xbox 360 edition picked meanwhile, its **Edition** menu, Home, then back), `-4-added`,
 `-5-play`, `-6-removed`, each outcome checked ("ok languages: ...", "FAIL languages: ...").
@@ -1674,16 +1678,25 @@ A version is shown with its console in front, `360-0.2.8`, `WiiU-0.1.0`, `Wii-0.
 sidebar, an update's offer, Discord, two friends' versions that differ. What is stored, sent or compared stays `0.2.8`.
 On Discord a Wii U edition is its game: the same name and logo, the version alone (`GameLogoUrl`, `UpdatePresence`).
 
-**Work in the background** (an install, an update, HD textures, languages, a copy of the disc):
+**Work in the background** (an install, an update, HD textures, languages, a copy of the disc, an export; `tasks_page.cpp`):
 - The sidebar has a block over the Collection on every page, **In progress**: the game, its console, the work, how far, with the bar
-  (`App::DrawTasks`, `WorkingSlots`). Two rows at most, those that wait last; the heading counts them when there are more. A row
-  opens the page that has the Stop button (`OpenTask`). Nothing runs: no block. The game rows keep their place and height when it
-  comes or goes, the list only gets shorter.
+  (`App::DrawTasks`, `WorkingSlots`). Two rows at most, what failed first, what waits last; the heading counts them when there are
+  more. What ended stays there until its game's page or the Tasks page is opened; what went well also leaves after 30 s with the
+  window in front (`NewResults`). Any row opens the Tasks page. Nothing to show: no block. The game rows keep their place and
+  height when it comes or goes, the list only gets shorter. On a phone, Home has one row for it over Settings and Collection.
+- The **Tasks** page (`DrawTasksPage`): what runs, with its step, time left, bar and **Stop**; what waits, why, and **Cancel**; then
+  **Finished**, the last 20 that ended since the launcher opened, with the time (`TaskResult`, never saved). A row opens the page
+  of the work, which says more. Under them, how many installs run at once, which opens the setting.
+- An end is also said by a message that names the game (`TaskEnded`). A failed install says it on its page alone when that is open.
+- The launcher's button in the taskbar shows how far the work is, on average, and is red after a failure nobody saw
+  (`UpdateTaskbar`; Windows, and the Linux desktops that support it).
 - The game's row and its Home card show it too, also when its other edition was picked meanwhile: "Wii U · 42%" (`GameLine`), as
   does that edition's line in the **Edition** menu.
-- **No game starts while one is built** or gets its HD textures or languages, whatever the game (`PlayBlocked`): PLAY is grey on every
-  page and on Home, with "Wait for the installation to finish" beside it. The other way round, such work waits until the game
-  running, or the online room, is closed (`BuildMayStartNow`). Downloading the tools and copying a disc block nothing.
+- **On a machine that is not powerful enough** for both, or with the setting on Never (docs/install.md, "Builds at once"), no game
+  starts while one is built or gets its HD textures or languages, whatever the game (`PlayBlocked`): PLAY is grey on every page and
+  on Home, with "Wait for the installation to finish" beside it. The other way round, such work waits until the game running is
+  closed (`BuildMayStartNow`). On every machine it waits for the end of an online room, and a game never starts while its own files are
+  worked on. Downloading the tools and copying a disc block nothing.
 - Closing the launcher during any of it asks first (`RequestQuit`).
 
 ## The Wii U editions

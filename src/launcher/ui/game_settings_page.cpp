@@ -1114,14 +1114,14 @@ namespace launcher_ui
         if (result.outcome == PortableResult::Outcome::Done)
         {
             m_s->portablePath = result.path;
-            Toast(Tf("Portable copy saved: {}", datadir::Text(result.path.filename())), ui::ToastKind::Success);
+            TaskEnded(TaskKind::Export, Tf("Portable copy saved: {}", datadir::Text(result.path.filename())), false);
         }
         else if (result.outcome == PortableResult::Outcome::Cancelled)
-            Toast(Tr("Export stopped"));
+            TaskStopped(Tr("Export stopped"));
         else
         {
             m_s->portableMessage = PortableFailureText(result);
-            Toast(m_s->portableMessage, ui::ToastKind::Error);
+            TaskEnded(TaskKind::Export, m_s->portableMessage, true);
         }
     }
 
