@@ -25,7 +25,7 @@ Drop your game's file on the window, click INSTALL, then PLAY. Formerly Skylaunc
 <a href="#get-help">Get help</a> ·
 <a href="#wanted-uiux-designers">UI/UX designers wanted</a></p>
 
-<p align="center"><a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a></p>
+<p align="center"><a href="https://recomplauncher.com/game/arkeyan-launcher"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a></p>
 
 <!-- SCREENSHOTS: four gameplay pictures (one per game), hosted outside the repository -->
 
@@ -156,7 +156,7 @@ Another Xbox 360 edition whose game code is the same as a supported one (another
 3. Click **INSTALL**. The game is built from your copy, once: a few minutes, more on a slower computer.
 4. Click **PLAY**.
 
-Or install it from [RecompLauncher](https://recomplauncher.com): it sets each game up from your disc and keeps the
+Or install it from [RecompLauncher](https://recomplauncher.com): it sets each game up from your copy and keeps the
 launcher up to date ([docs/recomplauncher.md](docs/recomplauncher.md)).
 
 ## Controls
