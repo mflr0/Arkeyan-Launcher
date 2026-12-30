@@ -1,5 +1,6 @@
 // The threads a build keeps while a game runs beside it (GameInstaller::MakeRoom), read back from the system.
 #include "launcher/game_install.h"
+#include "test_env.h"
 #include <SDL3/SDL.h>
 #include <bit>
 #include <cstdio>
@@ -45,7 +46,9 @@ int BuildRoomChecks(const std::filesystem::path& scratch)
     while (build.Running())
         SDL_Delay(20);
     SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "FAKE_ARKEYAN_BUILDER_DELAY");
-    const bool ok = running && (all < 0 || (all > 0 && beside == all - ThreadsKeptForGame(all) && after == all));
+    // Wine accepts a job's affinity and leaves its processes on every thread (TestUnderWine).
+    const bool held = TestUnderWine() || beside == all - ThreadsKeptForGame(all);
+    const bool ok = running && (all < 0 || (all > 0 && held && after == all));
     printf("%s: a build has %d threads, %d beside a game, then %d\n", ok ? "Room" : "FAIL room", all, beside, after);
     return ok ? 0 : 1;
 }
