@@ -1737,9 +1737,7 @@ Choose the update	Valitse päivitys
 Included in the game's .wua.	Sisältyy pelin .wua-tiedostoon.
 In Japanese only	Vain japaniksi
 Your own copy: WUA or decrypted folder	Oma kopiosi: WUA tai purettu kansio
-Your own copy: ISO, WUA or decrypted folder	Oma kopiosi: ISO, WUA tai purettu kansio
 Or drop your .wua or the game's folder on this window.	Tai pudota .wua-tiedostosi tai pelin kansio tähän ikkunaan.
-Or drop your .iso, your .wua or your Wii U game's folder on this window.	Tai pudota .iso- tai .wua-tiedostosi tai Wii U -pelisi kansio tähän ikkunaan.
 The update isn't there. Choose it again, or remove the update.	Päivitystä ei löydy. Valitse se uudelleen tai poista päivitys.
 This is only the update. Choose the game first.	Tämä on pelkkä päivitys. Valitse ensin peli.
 The game or its update isn't there. Choose it again.	Peliä tai sen päivitystä ei löydy. Valitse se uudelleen.
@@ -1838,10 +1836,8 @@ Change screens	Vaihda näyttöä
 Touch the bottom screen	Kosketa alanäyttöä
 Select button	Select-painike
 Your own copy: decrypted 3DS file	Oma kopiosi: purettu 3DS-tiedosto
-Your own copy: ISO or decrypted 3DS file	Oma kopiosi: ISO tai purettu 3DS-tiedosto
 Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Purettu 3DS-tiedosto (.3ds, .cci, .cia, .cxi)
 Or drop your 3DS file on this window.	Tai pudota 3DS-tiedostosi tähän ikkunaan.
-Or drop your .iso or your 3DS file on this window.	Tai pudota .iso- tai 3DS-tiedostosi tähän ikkunaan.
 Auto shows more when the window is wide.	Automaattinen näyttää enemmän, kun ikkuna on leveä.
 Original (with bars)	Alkuperäinen (palkeilla)
 Bottom screen	Alanäyttö
@@ -1857,10 +1853,6 @@ Bottom left	Alhaalla vasemmalla
 Top right	Ylhäällä oikealla
 Top left	Ylhäällä vasemmalla
 The small screen's height, in % of the window's.	Pienen näytön korkeus prosentteina ikkunasta.
-Or drop your .rvz or your 3DS file on this window.	Tai pudota .rvz- tai 3DS-tiedostosi tähän ikkunaan.
-Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.	Tai pudota .iso-, .wua- tai 3DS-tiedostosi tai Wii U -pelisi kansio tähän ikkunaan.
-Your own copy: RVZ or decrypted 3DS file	Oma kopiosi: RVZ tai purettu 3DS-tiedosto
-Your own copy: ISO, WUA, decrypted folder or 3DS file	Oma kopiosi: ISO, WUA, purettu kansio tai 3DS-tiedosto
 
 # Before an install: the graphics card.
 The game can't run on this device	Peli ei toimi tällä laitteella

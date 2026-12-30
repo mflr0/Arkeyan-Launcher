@@ -457,9 +457,9 @@ namespace launcher_ui
             }
             else if (name.starts_with("59-"))
             {
-                game("superchargers");
+                game("superchargers_wiiu");
                 GoTo(Page::Play);
-                m_sourceAsk = SourceAsk::Game;
+                Browse();
             }
             else if (name.starts_with("51-") || name.starts_with("52-") || name.starts_with("53-") ||
                      name.starts_with("54-") || name.starts_with("55-") || name.starts_with("56-") ||

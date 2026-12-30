@@ -1736,9 +1736,7 @@ Choose the update	Kies de update
 Included in the game's .wua.	Zit in de .wua van het spel.
 In Japanese only	Alleen in het Japans
 Your own copy: WUA or decrypted folder	Je eigen kopie: WUA of ontsleutelde map
-Your own copy: ISO, WUA or decrypted folder	Je eigen kopie: ISO, WUA of ontsleutelde map
 Or drop your .wua or the game's folder on this window.	Of sleep je .wua of de map van het spel naar dit venster.
-Or drop your .iso, your .wua or your Wii U game's folder on this window.	Of sleep je .iso, je .wua of de map van je Wii U-spel naar dit venster.
 The update isn't there. Choose it again, or remove the update.	De update is er niet. Kies hem opnieuw of verwijder de update.
 This is only the update. Choose the game first.	Dit is alleen de update. Kies eerst het spel.
 The game or its update isn't there. Choose it again.	Het spel of de update is er niet. Kies het opnieuw.
@@ -1837,10 +1835,8 @@ Change screens	Van scherm wisselen
 Touch the bottom screen	Onderste scherm aanraken
 Select button	Select-knop
 Your own copy: decrypted 3DS file	Je eigen kopie: ontsleuteld 3DS-bestand
-Your own copy: ISO or decrypted 3DS file	Je eigen kopie: ISO of ontsleuteld 3DS-bestand
 Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Ontsleuteld 3DS-bestand (.3ds, .cci, .cia, .cxi)
 Or drop your 3DS file on this window.	Of sleep je 3DS-bestand naar dit venster.
-Or drop your .iso or your 3DS file on this window.	Of sleep je .iso of je 3DS-bestand naar dit venster.
 Auto shows more when the window is wide.	Auto toont meer als het venster breed is.
 Original (with bars)	Origineel (met balken)
 Bottom screen	Onderste scherm
@@ -1856,10 +1852,6 @@ Bottom left	Linksonder
 Top right	Rechtsboven
 Top left	Linksboven
 The small screen's height, in % of the window's.	De hoogte van het kleine scherm, in % van het venster.
-Or drop your .rvz or your 3DS file on this window.	Of sleep je .rvz of je 3DS-bestand naar dit venster.
-Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.	Of sleep je .iso, je .wua, de map van je Wii U-spel of je 3DS-bestand naar dit venster.
-Your own copy: RVZ or decrypted 3DS file	Je eigen kopie: RVZ of ontsleuteld 3DS-bestand
-Your own copy: ISO, WUA, decrypted folder or 3DS file	Je eigen kopie: ISO, WUA, ontsleutelde map of 3DS-bestand
 
 # Before an install: the graphics card.
 The game can't run on this device	Het spel werkt niet op dit apparaat

@@ -1667,9 +1667,9 @@ logo and background come from the player's file. See [install.md](install.md#bat
 
 Every console game's page has **Edition**, with the consoles still to come greyed out ("PS3 · Coming later"):
 `PlannedConsoles` in `launcher_games.cpp`, the consoles with an open issue. A console leaves that list when a kit builds
-its version (a new line in the games' table, with `editionOf`). When no edition of the game was given yet, a
-choice is asked first only if one of them takes a folder (Wii U); otherwise one dialog takes every kind of file and the
-file says which edition it is (`GiveSource`).
+its version (a new line in the games' table, with `editionOf`). "Choose your disc" follows the edition picked there:
+the system's dialog with that console's files only (`FileTypesOf`), at once except for Wii U, which asks first for a file
+or a folder. A file dropped on the window still goes to its own edition, whichever is shown (`GiveSource`).
 A version is shown with its console in front, `360-0.2.8`, `WiiU-0.1.0`, `Wii-0.1.0`, `Android-0.1.0`, `3DS-0.1.0` (`VersionLabel`): the
 sidebar, an update's offer, Discord, two friends' versions that differ. What is stored, sent or compared stays `0.2.8`.
 On Discord a Wii U edition is its game: the same name and logo, the version alone (`GameLogoUrl`, `UpdatePresence`).
@@ -1694,7 +1694,7 @@ Spyro's Adventure, SuperChargers and Imaginators are **one entry** each (sidebar
 the settings, the build, the saves and the Toy Box are the shown edition's. An edition whose own files were never read shows the other's backdrop and logo
 (`App::CachedArt`). The collection's lists of games name the shown edition only.
 What the Wii U edition needs is called a **file**, as a phone game's (`SourceText`): a `.wua`, or the game's folder. Choosing it, or
-its update, first asks which of the two (`DrawSourceAsk`), beside the `.iso` when no edition was given yet.
+its update, first asks which of the two (`DrawSourceAsk`).
 Its Play page shows the version under the pickers ("Version 1.0", "Version 1.0 with update 97") with **Add the update
 (optional)**, for Imaginators **Add the update (two more levels)**, or **Change the update** beside it (neither when the game's
 `.wua` holds its update), which opens Manage, Game file. A region or an update no kit was made with shows "Version 1.0, never

@@ -676,7 +676,7 @@ own build, settings, saves and data folder (`SSA3DS`, `Giants3DS`, `SwapForce3DS
 | `trapteam_3ds` | CTR-P-BS9P | Skylanders Trap Team (3DS) |
 | `racing_3ds` | CTR-P-BL5P | Skylanders SuperChargers Racing (3DS) |
 
-- The player gives a decrypted `.3ds`, `.cci`, `.cia` or `.cxi`, on any game's page: the file says which game it is
+- The player gives a decrypted `.3ds`, `.cci`, `.cia` or `.cxi`, chosen on the 3DS edition or dropped on any game's page: the file says which game it is
   (`CtrGameOfFile`) and the launcher switches to that 3DS edition. The launcher never copies it: `[<id>] iso=` is its
   path, for the builder (`--iso`) and for the game.
 - `CheckGameSource` reads it with `shared/disc/ctr.h`: the product code's three middle characters name the game, its last

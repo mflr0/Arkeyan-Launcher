@@ -1058,11 +1058,11 @@ namespace launcher_ui
         void FinishVerify();
         void
         UseDiscForOtherGame(); // the disc check found the other supported game's disc: switch to it and set the disc
-        void Browse();
-        // The system's dialog for that edition of the shown game; `folder`: a Wii U game's folder, not its .wua.
-        void BrowseFor(const GameInfo& edition, bool folder);
+        void Browse(); // for the edition shown: the system's dialog, a Wii U one after its file or folder is asked
+        // The system's dialog; `folder`: a Wii U game's folder, not its .wua.
+        void BrowseFor(bool folder);
         bool RefuseConsoleFile(const std::string& path); // true, and says why, for a console's game not playable yet
-        bool AnyEditionTaken() const; // no edition of the shown game was given yet: its page takes any of them
+        bool AnyEditionTaken() const; // no edition of the shown game was given yet: a dropped file picks its own
         bool EditionOn(GamePlatform platform) const; // the shown game has an edition for that console
         // What the player has (an .iso, a .wua, a folder): a system dialog offers files or folders, never both.
         enum class SourceAsk
