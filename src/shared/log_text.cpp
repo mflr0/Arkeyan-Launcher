@@ -296,6 +296,7 @@ namespace
         Facts facts;
         std::unordered_map<std::string, size_t> known;
         std::string lastShape;
+        double beforeAt = 0;
         const std::string crash = logtext::CrashDetails(log);
         const size_t crashAt = log.size() - crash.size();
         ForLines(log, [&](std::string_view line, size_t at) {
@@ -426,13 +427,16 @@ namespace
             const bool registers = whole.starts_with("lr ") || (whole.size() > 1 && whole[0] == 'r' && Digit(whole[1]));
             const bool header = std::any_of(
                 std::begin(Kept), std::end(Kept), [&](std::string_view start) { return whole.starts_with(start); });
-            if (most > 1 && !registers && !whole.starts_with("[perf] ") && (!header || whole.starts_with("[level] ")))
+            // A kind of line that comes all the time tells little, but more than one from long before the end.
+            const bool telling = most > 1 || seconds - beforeAt > 10;
+            if (telling && !registers && !whole.starts_with("[perf] ") && (!header || whole.starts_with("[level] ")))
             {
                 if (!facts.before.empty() && lastShape == shape)
                     facts.before.pop_back();
                 else if (facts.before.size() == 3)
                     facts.before.erase(facts.before.begin());
                 lastShape = std::move(shape);
+                beforeAt = seconds;
                 facts.before.push_back((seconds >= 0 ? Time(seconds) + "  " : std::string()) + std::string(whole));
             }
         });
