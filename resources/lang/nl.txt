@@ -961,11 +961,7 @@ Update available: {}	Update beschikbaar: {}
 Update failed	Bijwerken mislukt
 Update now	Nu bijwerken
 Updates	Updates
-Updates {} games at once	Werkt {} spellen tegelijk bij
-Updates {} games, two at a time	Werkt {} spellen bij, twee tegelijk
 Waiting for another game to finish	Wacht tot een ander spel klaar is
-Update every game at once	Alle spellen tegelijk bijwerken
-Else two at a time. More at once can slow the device down.	Anders twee tegelijk. Meer tegelijk kan het apparaat vertragen.
 Updating	Bijwerken
 Upgrades	Upgrades
 Use / Talk	Gebruiken / Praten
@@ -1120,7 +1116,6 @@ never played in a game	nog in geen spel gespeeld
 {} · ~{} min	{} · ~{} min
 {}%	{}%
 {}'s Toy Box, saves and keys go to the profiles' trash.	De Toy Box, savegames en toetsen van {} gaan naar de prullenbak van de profielen.
-{}: game data copied	{}: spelgegevens gekopieerd
 {}: {} ({} of {})	{}: {} ({} van {})
 {}: {} freed	{}: {} vrijgemaakt
 {}: {} taken off	{}: {} eraf gehaald
@@ -1881,7 +1876,6 @@ In progress	Bezig
 You can play when it ends	Je kunt spelen als het klaar is
 Waiting	Wacht
 Installed	Geïnstalleerd
-Leave the online room first.	Verlaat eerst de onlinekamer.
 Something is still in progress	Er is nog iets bezig
 Quitting stops it.	Als je afsluit, stopt het.
 Languages {}	Talen {}
@@ -1894,3 +1888,24 @@ In Japanese. Your Wii disc can add other languages.	In het Japans. Je Wii-schijf
 Adding the languages	Talen toevoegen
 These game tools can't add languages. Update them first.	Deze spelhulpmiddelen kunnen geen talen toevoegen. Werk ze eerst bij.
 The game tools stopped before the end.	De spelhulpmiddelen zijn voor het einde gestopt.
+Tasks	Taken
+Finished	Klaar
+Clear	Wissen
+Updated	Bijgewerkt
+Installs	Installaties
+Installs at once	Installaties tegelijk
+Installs at once: {}	Installaties tegelijk: {}
+Installs at once: no limit	Installaties tegelijk: geen limiet
+Updates, HD textures and languages count too. Automatic: {} on this device.	Updates, HD-texturen en talen tellen ook mee. Automatisch: {} op dit apparaat.
+Play during an install	Spelen tijdens een installatie
+The game can slow down. Automatic: yes on this device.	Het spel kan trager worden. Automatisch: ja op dit apparaat.
+The game can slow down. Automatic: no on this device.	Het spel kan trager worden. Automatisch: nee op dit apparaat.
+You can play during an install	Je kunt spelen tijdens een installatie
+You can play once the installs end	Je kunt spelen als de installaties klaar zijn
+Nothing is running	Er is niets bezig
+Always	Altijd
+No limit	Geen limiet
+Game data copied	Spelgegevens gekopieerd
+Starts when you quit {}	Begint als je {} afsluit
+Starts when you leave the online room	Begint als je de online kamer verlaat
+Updates {} games	Werkt {} spellen bij

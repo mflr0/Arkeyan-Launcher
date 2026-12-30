@@ -53,5 +53,7 @@ constexpr const char* MetalToolchainCommand = "xcodebuild -downloadComponent Met
 
 // "about 6 min left", "less than a minute left"; empty when unknown.
 std::string InstallTimeLeft(int64_t ms);
+// The time left of a step that measures itself, from how long it has run and how far it is (0..1); -1: too early to say.
+int64_t StepTimeLeft(uint64_t elapsedMs, double fraction);
 // "3:07", "1:02:03".
 std::string InstallDuration(uint64_t ms);

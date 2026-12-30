@@ -193,12 +193,29 @@ struct InstallProgress
 // recorded, and Interrupted otherwise. A pending Android session is kept for the caller to reconcile.
 InstallProgress ReadInstallLog(const std::filesystem::path& gameFolder);
 
-// Game builds running together: each takes most of the machine, so at most MaxBuildsAtOnce run unless the player allows
-// every one ("[update] all_at_once", Settings > General); the others wait their turn (docs/install.md, "Builds at once").
-constexpr int MaxBuildsAtOnce = 2;
-inline bool BuildMayStart(int running, bool allAtOnce) { return allAtOnce || running < MaxBuildsAtOnce; }
-// The compilers of a build started beside another: its share of Arkeyan-Builder's default.
-inline unsigned SharedBuildJobs(unsigned jobs) { return std::max(1u, jobs / MaxBuildsAtOnce); }
+// What this machine can do at once: each build takes most of it, so the others wait their turn, and so may the game
+// (docs/install.md, "Builds at once"). Settings > General > Installs says otherwise.
+struct MachinePower
+{
+    int builds; // together
+    bool play; // a game beside them
+};
+MachinePower PowerOf(unsigned threads, int memoryGb);
+MachinePower ThisMachine();
+constexpr int NoBuildLimit = 1000;
+int BuildsAtOnce(const std::string& setting, const MachinePower& machine); // [launcher] builds_at_once: auto, 1..., all
+bool PlayBesideBuilds(const std::string& setting, const MachinePower& machine); // [launcher] play_beside_builds
+// Room for one more build beside `running`: each wants about 6 GB while it works. A first one is never held back.
+inline bool RoomForBuild(uint64_t freeBytes, int running)
+{
+    return running == 0 || freeBytes >= uint64_t(running + 1) * (6ull << 30);
+}
+// The processor's threads (a bit each) a build keeps while a game runs: the last quarter, two at least. A lower priority
+// alone is not enough: the compilers still take the caches and the memory from the game.
+uint64_t ThreadsBesideGame(uint64_t threads);
+inline int ThreadsKeptForGame(int threads) { return std::max(threads - std::max(threads / 4, 2), 0); }
+// The compilers of a build started beside `others` (builds and a game): its share of Arkeyan-Builder's default.
+inline unsigned SharedBuildJobs(unsigned jobs, int others) { return std::max(1u, jobs / unsigned(others + 1)); }
 
 // Runs Arkeyan-Builder for one disc. Its stdout (and stderr) is read on a thread; the window polls Snapshot().
 class GameInstaller
@@ -210,23 +227,23 @@ public:
     // `hdTextures`: also make the game's HD texture pack at the end (--hd-textures auto, docs/tools/hd_textures.md).
     // `logFolder`: where install.log, install-logs/ and layout.txt go (the game's data folder); empty: `out`.
     // Refused, with nothing created, while the games folder is missing (GamesFolderMissing).
-    // `shared`: another build runs, this one gets SharedBuildJobs (unless ARKEYAN_LAUNCHER_BUILD_JOBS says).
+    // `others`: what runs beside this build, for SharedBuildJobs (unless ARKEYAN_LAUNCHER_BUILD_JOBS says); 0: nothing.
     // `update`: a Wii U game's update folder (--update), empty without one. `languages`: a disc whose languages are added
     // at the end (--languages), empty without one.
     bool Start(const std::optional<InstallKit>& kit, const std::string& iso, const std::filesystem::path& out,
-        bool hdTextures = false, const std::filesystem::path& logFolder = {}, bool shared = false,
+        bool hdTextures = false, const std::filesystem::path& logFolder = {}, int others = 0,
         const std::string& update = {}, const std::string& languages = {});
     // The HD texture step alone, for a game already built (no --out): `on` makes the pack, else removes it. Its log is
     // logFolder/hd-textures.log (the game's data folder), never the install's. Fails to start with a reason when the kit is
-    // too old for it. `olderBuild`: a game built before the games folder, whose pack stays in the data folder. `shared`, `update`:
+    // too old for it. `olderBuild`: a game built before the games folder, whose pack stays in the data folder. `others`, `update`:
     // as Start's.
     bool StartHdTextures(const std::optional<InstallKit>& kit, const std::string& iso,
-        const std::filesystem::path& logFolder, bool on, bool olderBuild = false, bool shared = false,
+        const std::filesystem::path& logFolder, bool on, bool olderBuild = false, int others = 0,
         const std::string& update = {});
     // The languages step alone, for a game already built: adds those of `disc`, or removes the added ones when it is empty.
     // Its log is logFolder/languages.log. The rest as StartHdTextures.
     bool StartLanguages(const std::optional<InstallKit>& kit, const std::string& iso,
-        const std::filesystem::path& logFolder, const std::string& disc, bool shared = false,
+        const std::filesystem::path& logFolder, const std::string& disc, int others = 0,
         const std::string& update = {});
     // Stops Arkeyan-Builder, the process this installer started, and on Windows the processes it started in turn. Returns at
     // once; the state becomes Cancelled when Arkeyan-Builder has exited.
@@ -236,11 +253,14 @@ public:
     std::string FullLog();
     bool Running() const { return m_running; }
     uint32_t ProcessId() const { return m_pid; } // Arkeyan-Builder's, while it runs
+    // While a game runs beside it, the build keeps to a few of the processor's threads (ThreadsBesideGame), then has them
+    // all again. Called every frame.
+    void MakeRoom(bool forGame);
     const std::filesystem::path& KitFolder() const { return m_kitFolder; } // the kit of the last start
 
 private:
     bool Launch(const std::optional<InstallKit>& kit, const std::string& iso, const std::filesystem::path& out,
-        const char* hdTextures, bool stepOnly, const std::filesystem::path& logFolder, bool olderBuild, bool shared,
+        const char* hdTextures, bool stepOnly, const std::filesystem::path& logFolder, bool olderBuild, int others,
         const std::string& update, const std::string& languages);
     void Read();
     void Join();
@@ -258,6 +278,7 @@ private:
     SDL_Process* m_process = nullptr;
     std::mutex m_processMutex; // WaitBuilder() and KillBuilder()
     std::atomic<uint32_t> m_pid{ 0 };
+    bool m_roomMade = false;
     void* m_job = nullptr; // Windows job object holding Arkeyan-Builder and its compilers
     int m_output = -1; // Android: Arkeyan-Builder's output, the read end of its pipe
     std::filesystem::path m_logFile;

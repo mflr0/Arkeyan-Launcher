@@ -962,11 +962,7 @@ Update available: {}	Uppdatering finns: {}
 Update failed	Uppdateringen misslyckades
 Update now	Uppdatera nu
 Updates	Uppdateringar
-Updates {} games at once	Uppdaterar {} spel samtidigt
-Updates {} games, two at a time	Uppdaterar {} spel, två i taget
 Waiting for another game to finish	Väntar på att ett annat spel blir klart
-Update every game at once	Uppdatera alla spel samtidigt
-Else two at a time. More at once can slow the device down.	Annars två i taget. Fler samtidigt kan göra enheten långsam.
 Updating	Uppdaterar
 Upgrades	Uppgraderingar
 Use / Talk	Använd / Prata
@@ -1121,7 +1117,6 @@ never played in a game	aldrig spelad i ett spel
 {} · ~{} min	{} · ~{} min
 {}%	{} %
 {}'s Toy Box, saves and keys go to the profiles' trash.	{}s Toy Box, sparfiler och tangenter flyttas till profilernas papperskorg.
-{}: game data copied	{}: speldata kopierad
 {}: {} ({} of {})	{}: {} ({} av {})
 {}: {} freed	{}: {} frigjort
 {}: {} taken off	{}: {} togs bort
@@ -1882,7 +1877,6 @@ In progress	Pågår
 You can play when it ends	Du kan spela när det är klart
 Waiting	Väntar
 Installed	Installerat
-Leave the online room first.	Lämna onlinerummet först.
 Something is still in progress	Något pågår fortfarande
 Quitting stops it.	Det stoppas om du avslutar.
 Languages {}	Språk {}
@@ -1895,3 +1889,24 @@ In Japanese. Your Wii disc can add other languages.	På japanska. Din Wii-skiva 
 Adding the languages	Lägger till språken
 These game tools can't add languages. Update them first.	De här spelverktygen kan inte lägga till språk. Uppdatera dem först.
 The game tools stopped before the end.	Spelverktygen stannade före slutet.
+Tasks	Uppgifter
+Finished	Klart
+Clear	Rensa
+Updated	Uppdaterat
+Installs	Installationer
+Installs at once	Installationer samtidigt
+Installs at once: {}	Installationer samtidigt: {}
+Installs at once: no limit	Installationer samtidigt: ingen gräns
+Updates, HD textures and languages count too. Automatic: {} on this device.	Uppdateringar, HD-texturer och språk räknas också. Automatiskt: {} på den här enheten.
+Play during an install	Spela under en installation
+The game can slow down. Automatic: yes on this device.	Spelet kan bli långsammare. Automatiskt: ja på den här enheten.
+The game can slow down. Automatic: no on this device.	Spelet kan bli långsammare. Automatiskt: nej på den här enheten.
+You can play during an install	Du kan spela under en installation
+You can play once the installs end	Du kan spela när installationerna är klara
+Nothing is running	Inget pågår
+Always	Alltid
+No limit	Ingen gräns
+Game data copied	Speldata kopierad
+Starts when you quit {}	Startar när du avslutar {}
+Starts when you leave the online room	Startar när du lämnar onlinerummet
+Updates {} games	Uppdaterar {} spel

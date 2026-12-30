@@ -962,11 +962,7 @@ Update available: {}	Päivitys saatavilla: {}
 Update failed	Päivitys epäonnistui
 Update now	Päivitä nyt
 Updates	Päivitykset
-Updates {} games at once	Päivittää {} peliä kerralla
-Updates {} games, two at a time	Päivittää {} peliä, kaksi kerrallaan
 Waiting for another game to finish	Odottaa, että toinen peli valmistuu
-Update every game at once	Päivitä kaikki pelit kerralla
-Else two at a time. More at once can slow the device down.	Muuten kaksi kerrallaan. Useampi kerralla voi hidastaa laitetta.
 Updating	Päivitetään
 Upgrades	Päivitykset
 Use / Talk	Käytä / Puhu
@@ -1121,7 +1117,6 @@ never played in a game	ei vielä pelattu missään pelissä
 {} · ~{} min	{} · ~{} min
 {}%	{} %
 {}'s Toy Box, saves and keys go to the profiles' trash.	Profiilin {} Toy Box, tallennukset ja näppäimet siirtyvät profiilien roskakoriin.
-{}: game data copied	{}: pelitiedot kopioitu
 {}: {} ({} of {})	{}: {} ({} / {})
 {}: {} freed	{}: {} vapautui
 {}: {} taken off	{}: {} otettu pois
@@ -1882,7 +1877,6 @@ In progress	Käynnissä
 You can play when it ends	Voit pelata, kun se on valmis
 Waiting	Odottaa
 Installed	Asennettu
-Leave the online room first.	Poistu ensin verkkohuoneesta.
 Something is still in progress	Jokin on vielä kesken
 Quitting stops it.	Lopettaminen keskeyttää sen.
 Languages {}	Kielet {}
@@ -1895,3 +1889,24 @@ In Japanese. Your Wii disc can add other languages.	Japaniksi. Wii-levysi voi li
 Adding the languages	Lisätään kieliä
 These game tools can't add languages. Update them first.	Nämä pelityökalut eivät osaa lisätä kieliä. Päivitä ne ensin.
 The game tools stopped before the end.	Pelityökalut pysähtyivät ennen loppua.
+Tasks	Tehtävät
+Finished	Valmiit
+Clear	Tyhjennä
+Updated	Päivitetty
+Installs	Asennukset
+Installs at once	Asennuksia kerralla
+Installs at once: {}	Asennuksia kerralla: {}
+Installs at once: no limit	Asennuksia kerralla: ei rajaa
+Updates, HD textures and languages count too. Automatic: {} on this device.	Myös päivitykset, HD-tekstuurit ja kielet lasketaan. Automaattinen: {} tällä laitteella.
+Play during an install	Pelaa asennuksen aikana
+The game can slow down. Automatic: yes on this device.	Peli voi hidastua. Automaattinen: kyllä tällä laitteella.
+The game can slow down. Automatic: no on this device.	Peli voi hidastua. Automaattinen: ei tällä laitteella.
+You can play during an install	Voit pelata asennuksen aikana
+You can play once the installs end	Voit pelata, kun asennukset ovat valmiit
+Nothing is running	Mitään ei ole käynnissä
+Always	Aina
+No limit	Ei rajaa
+Game data copied	Pelin tiedot kopioitu
+Starts when you quit {}	Alkaa, kun suljet pelin {}
+Starts when you leave the online room	Alkaa, kun poistut verkkohuoneesta
+Updates {} games	Päivittää {} peliä

@@ -8,6 +8,7 @@
 #include "shared/collection/file_list.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
+#include <bit>
 #include <charconv>
 #include <cstdlib>
 #include <fmt/format.h>
@@ -18,6 +19,8 @@
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#elif defined(__linux__) && !defined(__ANDROID__)
+#include <sched.h>
 #elif defined(__ANDROID__)
 #include <cerrno>
 #include <csignal>
@@ -692,23 +695,49 @@ GameInstaller::~GameInstaller()
     Join();
 }
 
+MachinePower PowerOf(unsigned threads, int memoryGb)
+{
+    // A compiler per thread, each about 1 GB: 16 GB of memory reads as 14 or 15 here.
+    const bool large = threads >= 12 && memoryGb >= 14;
+    return { large ? 2 : 1, large };
+}
+
+MachinePower ThisMachine()
+{
+    static const MachinePower machine = PowerOf(std::thread::hardware_concurrency(), SDL_GetSystemRAM() / 1024);
+    return machine;
+}
+
+int BuildsAtOnce(const std::string& setting, const MachinePower& machine)
+{
+    if (setting == "all")
+        return NoBuildLimit;
+    const int chosen = std::atoi(setting.c_str());
+    return chosen > 0 ? chosen : machine.builds;
+}
+
+bool PlayBesideBuilds(const std::string& setting, const MachinePower& machine)
+{
+    return setting == "1" || (setting != "0" && machine.play);
+}
+
 bool GameInstaller::Start(const std::optional<InstallKit>& kit, const std::string& iso,
-    const std::filesystem::path& out, bool hdTextures, const std::filesystem::path& logFolder, bool shared,
+    const std::filesystem::path& out, bool hdTextures, const std::filesystem::path& logFolder, int others,
     const std::string& update, const std::string& languages)
 {
-    return Launch(kit, iso, out, hdTextures ? "auto" : nullptr, false, logFolder, false, shared, update, languages);
+    return Launch(kit, iso, out, hdTextures ? "auto" : nullptr, false, logFolder, false, others, update, languages);
 }
 
 bool GameInstaller::StartHdTextures(const std::optional<InstallKit>& kit, const std::string& iso,
-    const std::filesystem::path& logFolder, bool on, bool olderBuild, bool shared, const std::string& update)
+    const std::filesystem::path& logFolder, bool on, bool olderBuild, int others, const std::string& update)
 {
-    return Launch(kit, iso, logFolder, on ? "auto" : "off", true, logFolder, olderBuild, shared, update, {});
+    return Launch(kit, iso, logFolder, on ? "auto" : "off", true, logFolder, olderBuild, others, update, {});
 }
 
 bool GameInstaller::StartLanguages(const std::optional<InstallKit>& kit, const std::string& iso,
-    const std::filesystem::path& logFolder, const std::string& disc, bool shared, const std::string& update)
+    const std::filesystem::path& logFolder, const std::string& disc, int others, const std::string& update)
 {
-    return Launch(kit, iso, logFolder, nullptr, true, logFolder, false, shared, update, disc.empty() ? "off" : disc);
+    return Launch(kit, iso, logFolder, nullptr, true, logFolder, false, others, update, disc.empty() ? "off" : disc);
 }
 
 // `hdTextures`: the --hd-textures mode to pass, else none. `languages`: the --languages disc (or "off"), else none.
@@ -716,7 +745,7 @@ bool GameInstaller::StartLanguages(const std::optional<InstallKit>& kit, const s
 // `olderBuild`: the step alone for a game built before the games folder, whose pack stays in the data folder.
 bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::string& iso,
     const std::filesystem::path& out, const char* hdTextures, bool stepOnly, const std::filesystem::path& logFolder,
-    bool olderBuild, bool shared, const std::string& update, const std::string& languages)
+    bool olderBuild, int others, const std::string& update, const std::string& languages)
 {
     if (m_running)
         return false;
@@ -785,10 +814,10 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
         arguments.insert(arguments.end(), { "--languages", languages.c_str() });
     const char* jobs = LauncherEnv("ARKEYAN_LAUNCHER_BUILD_JOBS"); // else Arkeyan-Builder picks
     std::string sharedJobs;
-    if ((jobs == nullptr || *jobs == 0) && shared)
+    if ((jobs == nullptr || *jobs == 0) && others > 0)
     {
         std::lock_guard lock(m_mutex);
-        m_progress.jobs = SharedBuildJobs(m_progress.jobs);
+        m_progress.jobs = SharedBuildJobs(m_progress.jobs, others);
         sharedJobs = std::to_string(m_progress.jobs);
         jobs = sharedJobs.c_str();
     }
@@ -865,6 +894,7 @@ bool GameInstaller::Launch(const std::optional<InstallKit>& kit, const std::stri
 #endif
     m_pid = uint32_t(SDL_GetNumberProperty(SDL_GetProcessProperties(m_process), SDL_PROP_PROCESS_PID_NUMBER, 0));
 #endif
+    m_roomMade = false;
     m_running = true;
     m_thread = std::thread([this] { Read(); });
     return true;
@@ -1075,6 +1105,50 @@ void GameInstaller::Read()
     }
     m_pid = 0;
     m_running = false;
+}
+
+uint64_t ThreadsBesideGame(uint64_t threads)
+{
+    for (int given = ThreadsKeptForGame(std::popcount(threads)); given > 0; given--)
+        threads &= threads - 1; // the lowest one goes to the game
+    return threads;
+}
+
+void GameInstaller::MakeRoom(bool forGame)
+{
+    if (forGame == m_roomMade || !m_running)
+        return;
+    m_roomMade = forGame;
+#if defined(_WIN32)
+    // The job's processes all move at once, and those they start later.
+    DWORD_PTR ours = 0, all = 0;
+    if (m_job == nullptr || !GetProcessAffinityMask(GetCurrentProcess(), &ours, &all) || ours == 0)
+        return;
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+    limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_AFFINITY;
+    limits.BasicLimitInformation.Affinity = forGame ? DWORD_PTR(ThreadsBesideGame(ours)) : ours;
+    SetInformationJobObject(static_cast<HANDLE>(m_job), JobObjectExtendedLimitInformation, &limits, sizeof(limits));
+#elif defined(__linux__) && !defined(__ANDROID__)
+    cpu_set_t kept;
+    if (sched_getaffinity(0, sizeof(kept), &kept) != 0)
+        return;
+    std::vector<std::pair<int, int>> threads; // by core: Linux numbers a core's two threads far apart
+    for (int cpu = 0; cpu < CPU_SETSIZE; cpu++)
+        if (CPU_ISSET(cpu, &kept))
+        {
+            int core = cpu;
+            std::ifstream(fmt::format("/sys/devices/system/cpu/cpu{}/topology/core_id", cpu)) >> core;
+            threads.emplace_back(core, cpu);
+        }
+    std::ranges::sort(threads);
+    if (forGame)
+        for (int i = 0; i < ThreadsKeptForGame(int(threads.size())); i++)
+            CPU_CLR(threads[size_t(i)].second, &kept);
+    // Arkeyan-Builder's own threads: the compilers they start from now on are given the same.
+    std::error_code error;
+    for (const auto& task : std::filesystem::directory_iterator(fmt::format("/proc/{}/task", m_pid.load()), error))
+        sched_setaffinity(std::atoi(task.path().filename().c_str()), sizeof(kept), &kept);
+#endif
 }
 
 void GameInstaller::Cancel()

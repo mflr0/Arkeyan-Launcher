@@ -74,19 +74,28 @@ Arkeyan-Builder runs in a job object, so the compilers it started stop with it (
 Arkeyan-Builder's output is also written to `install.log` in the game folder. `ARKEYAN_LAUNCHER_BUILD_JOBS=N` passes `--jobs N`.
 
 ### Builds at once
-Each Arkeyan-Builder run takes most of the machine, so at most **two** run together (`MaxBuildsAtOnce`, `game_install.h`):
-a first install, an update or a reinstall started while two build waits on its page ("Waiting for another game to
-finish", the checklist's `wait` row) and starts by itself when one ends (`App::StartInstaller`, `PollInstall`); Cancel
-takes it off. A build started beside another gets half the compilers (`SharedBuildJobs`, passed as `--jobs`, unless
-`ARKEYAN_LAUNCHER_BUILD_JOBS` says). Making the HD textures alone counts too (0.10.1, `BuildsRunning`): turned on while
-two builds run, it waits under the switch ("Waiting for another game to finish", with Stop, `hdWaiting`) and starts when
-one ends (`FinishHdTextures`), or is dropped when that game's own build starts, which makes the pack at its end; beside
-another build it gets half the compilers. Removing the pack and the tools downloads (one at a time already) do not count.
-[V] `ARKEYAN_LAUNCHER_TEST_KIT=updates` steps 17-18.
-Settings > General > **Update every game at once** (`[update] all_at_once=1`, off by default) lifts the limit: every
-build starts at once with all its compilers. "Update all" follows the same limit (docs/updates.md).
-A build never runs beside a game: it waits for the game's end the same way, and PLAY waits for the builds (docs/launcher_ui.md,
-"Work in the background").
+Each Arkeyan-Builder run takes most of the machine, so the launcher looks at it first (`PowerOf`, `game_install.h`): with 12
+threads and 16 GB of memory or more, **two** builds run together and a game can be played meanwhile; with less, one build
+at a time and no game beside it. Settings > General > **Installs** says otherwise:
+- **Installs at once** (`[launcher] builds_at_once`): Automatic, 1 to 4, or No limit, where every build starts at once with
+  all its compilers. The older switch "Update every game at once" (`[update] all_at_once=1`) is read as No limit.
+- **Play during an install** (`[launcher] play_beside_builds`): Automatic, Always or Never.
+
+A build also waits for the one that runs while the games' disk has less than 6 GB free for each (`RoomForBuild`).
+A first install, an update or a reinstall with no place left waits on its page ("Waiting for another game to finish", the
+checklist's `wait` row) and starts by itself when its turn comes, the first asked first (`App::BuildMayStartNow`,
+`WaitsItsTurn`, `PollInstall`); Cancel takes it off. A build started beside others shares the compilers with them
+(`SharedBuildJobs`, passed as `--jobs`, unless `ARKEYAN_LAUNCHER_BUILD_JOBS` says). The HD textures and the languages made
+alone count too (`BuildsRunning`): they wait under their switch, with Stop (`hdWaiting`, `languagesQueued`), or are dropped
+when that game's own build starts, which makes them at its end. Removing them and the tools downloads (one at a time
+already) do not count. "Update all" follows the same limit (docs/updates.md).
+While a game runs, the builds beside it keep to the last quarter of the processor's threads, two at least
+(`GameInstaller::MakeRoom`, every frame; Windows and Linux; macOS and Android offer no such choice). Measured on 8 cores and 16
+threads: Spyro's Adventure's heaviest level runs at 58 FPS alone, 34 beside a build at a lower priority only, 51 with this.
+Where a game may not run beside a build, each waits for the other's end. Never together, whatever the settings: a game and
+the work on its own files, and any build and an online game.
+[V] `ARKEYAN_LAUNCHER_TEST_TASKS=1` (the fake builder, no disc: `TasksChecks`, `ArkeyanLauncherTest`) and
+`ARKEYAN_LAUNCHER_TEST_KIT=updates` steps 12-18.
 
 ## Games
 

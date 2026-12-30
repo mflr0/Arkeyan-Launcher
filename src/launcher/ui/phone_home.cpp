@@ -35,6 +35,11 @@ namespace launcher_ui
         const float legendH = PlayBandH();
         const float bottom = std::min(origin.y + ImGui::GetContentRegionAvail().y, display.y - legendH - ui::space::M);
         const float footerTop = bottom - ui::height::Large;
+        const std::vector<GameSlot*> tasks = WorkingSlots();
+        const std::vector<TaskResult*> results = NewResults();
+        const bool working = !tasks.empty() || !results.empty(), wide = display.x > display.y;
+        // The tasks' row: over the two buttons, or between them where a phone held sideways has no height left.
+        const float tasksH = working && !wide ? ui::height::Large + ui::space::S : 0;
         auto record = [&](const std::string& key) {
             if (m_testPhone)
             {
@@ -45,8 +50,9 @@ namespace launcher_ui
 
         DrawProfileButton();
 
-        const float gridTop = ImGui::GetCursorScreenPos().y + ui::space::S, gridH = footerTop - ui::space::M - gridTop;
-        const int columns = display.x > display.y ? 3 : 2, rows = 6 / columns;
+        const float gridTop = ImGui::GetCursorScreenPos().y + ui::space::S,
+                    gridH = footerTop - tasksH - ui::space::M - gridTop;
+        const int columns = wide ? 3 : 2, rows = 6 / columns;
         const float gap = ui::space::M;
         ImGui::SetCursorScreenPos(ImVec2(origin.x, gridTop));
         ImGui::BeginChild("##games", ImVec2(width, std::max(gridH, 1.0f)), ImGuiChildFlags_NavFlattened,
@@ -90,6 +96,13 @@ namespace launcher_ui
                                         (ImGui::GetScrollMaxY() > 0 ? ImGui::GetStyle().ScrollbarSize : 0));
         ImGui::EndChild();
 
+        if (tasksH > 0)
+        {
+            ImGui::SetCursorScreenPos(ImVec2(origin.x, footerTop - tasksH));
+            DrawPhoneTasks(tasks, results, width);
+            record("phone-tasks");
+        }
+
         ui::ButtonOptions settings, collection;
         settings.size = collection.size = ui::Size::Large; // a thumb's size
         settings.icon = ui::Icon::Gear;
@@ -98,7 +111,15 @@ namespace launcher_ui
         if (ui::Button(Tr("Settings"), settings))
             GoTo(Page::Settings);
         record("phone-settings");
-        ImGui::SetCursorScreenPos(ImVec2(origin.x + width - ui::ButtonWidth(Tr("Collection"), collection), footerTop));
+        const float collectionX = origin.x + width - ui::ButtonWidth(Tr("Collection"), collection);
+        if (working && wide)
+        {
+            const float left = origin.x + ui::ButtonWidth(Tr("Settings"), settings) + ui::space::M;
+            ImGui::SetCursorScreenPos(ImVec2(left, footerTop));
+            DrawPhoneTasks(tasks, results, collectionX - ui::space::M - left);
+            record("phone-tasks");
+        }
+        ImGui::SetCursorScreenPos(ImVec2(collectionX, footerTop));
         if (ui::Button(Tr("Collection"), collection))
             GoTo(Page::Collection);
         record("phone-collection");

@@ -454,7 +454,7 @@ namespace launcher_ui
         }
         if (!m_session.Running().empty() || m_s->installed.runtime.empty())
             return false;
-        if (const char* blocked = PlayBlocked())
+        if (const char* blocked = PlayBlocked(*m_s, true))
         {
             Toast(blocked, ui::ToastKind::Error);
             return false;
