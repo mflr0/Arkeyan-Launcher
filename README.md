@@ -12,11 +12,13 @@
 
 # Arkeyan Launcher: native Skylanders on PC, macOS, Linux and Android
 
-**Play Skylanders natively on Windows PC, macOS, Linux, the Steam Deck and Android handhelds (arm64).** Arkeyan Launcher turns your own Xbox 360
-disc of *Spyro's Adventure*, *Giants*, *Swap Force*, *Trap Team*, *SuperChargers* or *Imaginators* into a real PC game, by
-static recompilation: no emulator, sharper than the console at up to 60 FPS, your figures on a virtual portal (or your
-real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen. The Wii U editions of *Spyro's Adventure* (sold in Japan, in Japanese), *SuperChargers* and *Imaginators* use a `.wua` archive or their decrypted folder, the Wii game *SuperChargers Racing* an RVZ disc image, the 3DS editions of five games a decrypted 3DS file, and the phone games *Battlegrounds* and *Lost Islands* their Android package. Drop your disc image on
-the window, click INSTALL, then PLAY. Formerly Skylauncher: it updates itself to this version.
+**Play Skylanders natively on Windows PC, macOS, Linux, the Steam Deck and Android (arm64).** Arkeyan Launcher turns your
+own copy of *Spyro's Adventure*, *Giants*, *Swap Force*, *Trap Team*, *SuperChargers* or *Imaginators* into a real PC game,
+by static recompilation: no emulator, sharper than the console at up to 60 FPS, your figures on a virtual portal (or your
+real Portal of Power), any controller, the keyboard or the mouse, and two players on one screen or online.
+
+It takes the Xbox 360 games, and some Wii U, Wii, Nintendo 3DS and Android ones: see [Supported games](#supported-games).
+Drop your game's file on the window, click INSTALL, then PLAY. Formerly Skylauncher.
 
 <p align="center"><a href="https://github.com/mflr0/Arkeyan-Launcher/releases/latest"><b>Download</b></a> ·
 <a href="https://discord.gg/ZUvxZyydnp"><b>Join the Discord</b></a> ·
@@ -27,15 +29,15 @@ the window, click INSTALL, then PLAY. Formerly Skylauncher: it updates itself to
 
 <!-- SCREENSHOTS: four gameplay pictures (one per game), hosted outside the repository -->
 
-Arkeyan Launcher contains no game code and no game art. Everything shown from the game is read from your own disc and stays
+Arkeyan Launcher contains no game code and no game art. Everything shown from the game is read from your own copy and stays
 on your computer.
 
 ## What you get
 
-- **Native games**, built once on your computer from your disc (2 to 4 minutes on an Apple Silicon Mac), at a higher resolution
-  than the console's, at 30 or 60 FPS.
-- **AMD FSR 1 and FSR 3** upscaling, a choice in the game's settings (frame generation comes later), **HD textures** made from your disc,
-  and **5.1 sound** when your speakers have six channels.
+- **Native games**, built once on your computer from your own copy, at a higher resolution than the console's, at 30 or
+  60 FPS.
+- **AMD FSR 1 and FSR 3** upscaling, a choice in the game's settings (frame generation comes later), **HD textures** made
+  from your own copy, and **5.1 sound** when your speakers have six channels.
 - **No portal needed.** Your figures live in the **Toy Box**: put any of them on the virtual portal from the game (F6), swap
   in one press, create figures from the catalogue, choose the villain in a trap. A real Portal of Power works too,
   even beside a virtual figure for the second player.
@@ -43,48 +45,27 @@ on your computer.
 - **Your saves are safe**: written in one go, earlier versions kept, restored in two clicks.
 - **Updates in one click**, for the launcher and each game, checked against the release's SHA-256.
 - **A portable copy** of an installed game in one file, to play it anywhere without the launcher.
-- **Two players on one computer**, each with a controller and a figure, real or virtual.
+- **Two players on one computer**, each with a controller and a figure, real or virtual. Up to four in Spyro's Adventure and
+  in Trap Team's Story mode.
+- **Online co-op** for two in the six Xbox 360 games: one opens a room, the other types its code. A Mac and a PC can play
+  together.
+- **Mods and cheats** in the Extras tab of the main games' settings, such as more XP and gold.
 - **Profiles**, each with its own Toy Box, saves, keys and achievements, and the games' **achievements** in the launcher.
 - **Discord Rich Presence**: your friends see the game, the level you are in, your Skylander and how long you have played
   (Settings > General > Discord to turn it off).
+- **One shared collection**, if you want it: a figure played in one game joins the collections of the others.
 - **The launcher in eleven languages**: English, French, German, Spanish, Italian, Portuguese, Dutch, Swedish, Norwegian,
   Danish and Finnish.
 - **Each system's own graphics**: Direct3D 12 on Windows (or Vulkan, a choice in each game's settings), Metal on macOS,
   Vulkan on Linux.
 
-Coming later: online co-op, frame generation, custom texture packs and Cloud Patrol.
+Coming later: frame generation and custom texture packs.
 
-## The games
+## Testers wanted
 
-| Game | Mac | Windows | Linux | Android | Played so far |
-|---|---|---|---|---|---|
-| Spyro's Adventure | ✅ | ✅ | ✅ | ✅ (up to Dark Water Cove) | 27 story levels and the Ruins played with a hero; bosses and Heroic Challenges not all confirmed |
-| Spyro's Adventure (Wii U) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
-| Spyro's Adventure (3DS) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
-| Giants | ✅ | ✅ | ✅ | ✅ (first level) | Chapter 1, and 78 of its 91 levels in an automatic tour; a real portal on Linux |
-| Giants (3DS) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
-| Swap Force | ✅ | ✅ | ✅ | ✅ (first level) | The tutorial, the first area of the story and the two-player arenas; 158 of 195 zones in an automatic tour |
-| Swap Force (3DS) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
-| Trap Team | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The tutorial, the first chapters and the Academy, a villain captured and kept in its trap; 53 of 56 levels in an automatic tour |
-| Trap Team (3DS) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
-| SuperChargers | ✅ | ✅ | ✅ (Steam Deck) | ⚠️ not tested yet | The opening and the Academy, a vehicle on the portal |
-| SuperChargers (Wii U) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
-| SuperChargers Racing (Wii) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming: the game is not finished yet |
-| SuperChargers Racing (3DS) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
-| Imaginators | ✅ | ✅ | ⚠️ not tested yet | ⚠️ not tested yet | The opening and the hub |
-| Imaginators (Wii U) | ⚠️ not tested yet | ⚠️ not tested yet | ⚠️ not tested yet | coming later | new in this version |
-| Battlegrounds (phone game) | ⚠️ not tested yet | ✅ | ⚠️ not tested yet | coming later | The tutorial, with the mouse or a controller; no figures yet |
-| Lost Islands (phone game) | ⚠️ not tested yet | ✅ | ⚠️ not tested yet | coming later | The introduction and the tutorial, with the mouse or a controller; no figures yet |
-
-✅ means played on a real computer of that kind, by the author or by players; each one has its evidence (an issue or a
-tester's log) on the game's status page in the [forge](https://github.com/arkeyan-forge/forge). The Steam Deck works in
-Game Mode and in Desktop Mode.
-
-Finished a game, or played one on Windows, Linux or Android? Please say so in an
-[issue](https://github.com/mflr0/Arkeyan-Launcher/issues): it is how this table gets filled.
-
-**Testers wanted**, above all on Linux, on the Steam Deck, with Xbox portals, and with Imaginators on Windows. Join the
-[Discord](https://discord.gg/ZUvxZyydnp) to help test new versions before they ship.
+Above all on Linux, on the Steam Deck, on Android and with Xbox portals. Join the [Discord](https://discord.gg/ZUvxZyydnp) to
+help test new versions before they ship, and tell us in an [issue](https://github.com/mflr0/Arkeyan-Launcher/issues) if
+something doesn't work.
 
 **Your portal can help.** Portals for the Wii, Wii U, PlayStation and PC all work the same way; the Xbox 360 and Xbox One
 ones differ from model to model, and not all of them are known yet. If the launcher doesn't find yours, or finds it but
@@ -95,34 +76,15 @@ can't use it, please open an [issue](https://github.com/mflr0/Arkeyan-Launcher/i
 
 Known so far: `1430:0150` (Wii, Wii U, PlayStation, PC), `1430:1F17` (Xbox 360), `1430:09AA` (Xbox One, Trap Team).
 
-## Tested
-
-Every release is checked before it ships, on the six Xbox 360 games. Racing has synthetic launcher checks;
-its gameplay and real-disc installation still need testing:
-
-- **A clean install of each game** from the release's own kit, then its first level played by a script in a real window
-  (movies on, figures on the virtual portal, frames captured).
-- **The full test suite**: each game built from its disc, started and played for a few minutes (frame rate, sound, the
-  picture compared with a reference, saves, figures), and thousands of unit checks (figures, saves, the portal, the
-  Toy Box, settings, the launcher's install, update and uninstall paths, damaged disc images).
-- **Automatic level tours** that load every level of each game one by one.
-- **The code translator's instruction decoder** matched the disassembler it replaced on all 4,294,967,296 possible
-  32-bit words at one address (0x82000000), and on the code of the first four Xbox 360 games at their own addresses
-  (forge, 2026-11-02). That compares decoded instructions only, not the generated code. Separate forge unit tests
-  check the generated code and run it for individual instructions; the
-  [coverage table](https://github.com/arkeyan-forge/forge/blob/main/tools/xenonrecomp/coverage.tsv) lists which ones.
-- The Windows and Linux builds of Spyro's Adventure, Giants and Swap Force also run in Wine and in a container.
-- Before release, the author checks each version on a Mac, a Windows PC with an NVIDIA card and a Linux PC, with real
-  portals.
-
 ## What you need
 
-- Your own copy of *Skylanders: Spyro's Adventure*, *Skylanders: Giants*, *Skylanders: Swap Force*, *Skylanders: Trap Team*, *Skylanders: SuperChargers* or *Skylanders: Imaginators* for Xbox 360, as a disc image (`.iso`), *Skylanders SuperChargers Racing* for Wii (`.rvz`, Europe), or *Skylanders Battlegrounds* (version 1.3.3) or *Skylanders Lost Islands* (version 2.0.2) for Android (`.xapk`, or `.apk` with its `.obb` beside it).
-- Windows 10 or 11 (64-bit), a Mac with Apple Silicon, a Linux PC or an Android device (below).
-- **macOS:** an Apple Silicon Mac (M1 or later). Xcode is not needed: INSTALL downloads zig (54 MB) as the compiler.
-- An internet connection the first time: INSTALL downloads the game tools (about 30 to 40 MB) and the compiler.
+- Your own copy of a game, as one of the files listed under [Supported games](#supported-games).
+- **Windows:** Windows 10 or 11 (64-bit), with a graphics card that has DirectX 12 or Vulkan.
+- **macOS:** an Apple Silicon Mac (M1 or later). Xcode is not needed: INSTALL downloads zig (54 MB)
+  as the compiler.
+- An internet connection the first time: INSTALL downloads the game tools (70 to 100 MB) and the compiler.
 - **Linux:** an x86_64 PC with a Vulkan driver (Mesa or NVIDIA), about 6 GB free, and a distribution from 2022 or later
-  (glibc 2.34+: Ubuntu 22.04+, Fedora, Arch; SteamOS on the Steam Deck). No compiler or root is needed: INSTALL
+  (glibc 2.34+: Ubuntu 22.04+, Fedora, Arch; SteamOS on the Steam Deck, in Game Mode and in Desktop Mode). No compiler or root is needed: INSTALL
   downloads zig (55 MB) as the compiler. A real portal needs udev rules once (Wii, Wii U, PlayStation and PC portals, then every Activision USB device: the Xbox 360 portal `1430:1F17` and the Xbox One portal `1430:09AA`), the only step that needs `sudo` (on
   the Steam Deck, set a password with `passwd` first):
 
@@ -133,26 +95,31 @@ its gameplay and real-disc installation still need testing:
 
   Then unplug the portal and plug it in again.
 - **Android:** an arm64 device with Android 9 or later and free space for the games. The launcher asks for all files
-  access at its first start, so it can read your disc images anywhere on the device.
+  access at its first start, so it can read your game files anywhere on the device.
 
-## Supported discs
+## Supported games
 
-Give the launcher any game's file on any page: it recognises the game and its console by itself. A game for a console that is
-not ready yet (PS3, PS4, most Wii and Wii U games) is named, and **Edition** on each game's page lists what is planned.
+Give the launcher any game's file on any page: it recognises the game and its console by itself. **Edition**, on each game's
+page, switches between the consoles you have and lists the planned ones (PS3, PS4, the other Wii and Wii U games).
 
-The six main games use Xbox 360 discs (`.iso`). Spyro's Adventure, SuperChargers and Imaginators also have their Wii U edition:
-**Edition** switches between the two if you have both. A Wii U edition uses a `.wua`
-archive or the game's decrypted folder (the one that holds `code`, `content` and `meta`). Spyro's Adventure came out on Wii U in
-Japan only, in Japanese. If you also have the Wii disc (`.rvz`), the launcher adds its languages to the game: texts, voices and movies. SuperChargers and Imaginators take their update too if you have it: the
-game plays with or without it, and you can add or remove it later. Imaginators' adds two levels. A `.wua` that holds both the game and its update always plays
-with it. Only the European versions of these two were tried. Another region's, or another update, can be installed too, but the launcher says it was
-never tested, and **Ask for this version** sends us what we need to support it (no game file). SuperChargers Racing uses a Wii disc (`.rvz`).
-Spyro's Adventure, Giants, Swap Force, Trap Team and SuperChargers Racing also have their 3DS edition. It uses your own
-decrypted copy (`.3ds`, `.cci`, `.cia` or `.cxi`), which stays where it is: the game reads it there each time, so keep it.
-Another region than Europe is marked as never tested, too. Battlegrounds and Lost
-Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
+| Console | Games | Your file |
+|---|---|---|
+| Xbox 360 | Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, Imaginators | Disc image (`.iso`) |
+| Wii U | Spyro's Adventure, SuperChargers, Imaginators | `.wua` archive, or the decrypted folder that holds `code`, `content` and `meta` |
+| Wii | SuperChargers Racing | Disc image (`.rvz`) |
+| Nintendo 3DS | Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers Racing | Decrypted copy (`.3ds`, `.cci`, `.cia` or `.cxi`) |
+| Android | Battlegrounds, Lost Islands, Cloud Patrol | `.xapk`, or `.apk` with its `.obb` beside it |
 
-| Game | Regions | Languages |
+On an Android device, the Wii U and 3DS editions can't be installed yet.
+
+- **Spyro's Adventure on Wii U** came out in Japan only, in Japanese. If you also have the Wii disc (`.rvz`), the launcher adds
+  its languages to the game: texts, voices and movies.
+- **SuperChargers and Imaginators on Wii U** take their update too if you have it, now or later. Imaginators' adds two levels.
+  A `.wua` that holds both the game and its update always plays with it.
+- **Nintendo 3DS:** keep your file where it is, the game reads it each time you play.
+- **Another region or update** of a Wii U or 3DS game can be installed too, but the launcher says it was never tested.
+
+| Game | Versions | Languages |
 |---|---|---|
 | Spyro's Adventure | USA, Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish |
 | Spyro's Adventure (Wii U) | Japan, 1.0 | Japanese, and those of your Wii disc |
@@ -165,14 +132,15 @@ Islands use their Android package, the original version only: 1.3.3 and 2.0.2.
 | Trap Team (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish: chosen in the game |
 | SuperChargers | Europe | English, German, French, Dutch |
 | SuperChargers (Wii U) | Europe, 1.0 and update 97 | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
-| SuperChargers Racing (Wii) | Europe (`SKNP52`) | Not checked yet |
+| SuperChargers Racing (Wii) | Europe (`SKNP52`) | English, French, German, Spanish, Italian, Dutch |
 | SuperChargers Racing (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish: chosen in the game |
 | Imaginators | Europe, USA | French, Dutch |
 | Imaginators (Wii U) | Europe, 1.0 and update 16 | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
-| Battlegrounds | Version 1.3.3 | English, French, German, Spanish, Italian |
-| Lost Islands | Version 2.0.2 | English, French, German, Spanish, Italian |
+| Battlegrounds | 1.3.3 | English, French, German, Spanish, Italian |
+| Lost Islands | 2.0.2 | English, French, German, Spanish, Italian |
+| Cloud Patrol | 1.9.6 | English, French, German, Spanish, Italian |
 
-Another edition whose game code is the same as a supported one (only the disc's header differs: another region, media ID or version) is accepted as that edition. Any other edition is refused with a message. If you have one, click **Ask for this version** under that message. The launcher makes a text file from your disc (sizes, addresses and hashes) and opens a [New disc edition](https://github.com/mflr0/Arkeyan-Launcher/issues/new?template=new_disc_edition.yml) form. Add the file to the form and send it. Never attach the disc image or game files.
+Another Xbox 360 edition whose game code is the same as a supported one (another region, media ID or version) is accepted too. Any other is refused with a message. If you have one, click **Ask for this version** under that message. The launcher makes a text file from your disc (sizes, addresses and hashes) and opens a [New disc edition](https://github.com/mflr0/Arkeyan-Launcher/issues/new?template=new_disc_edition.yml) form. Add the file to the form and send it. Never attach the disc image or game files.
 
 
 ## Get started
@@ -184,9 +152,8 @@ Another edition whose game code is the same as a supported one (only the disc's 
    - **Linux:** `ArkeyanLauncher-x86_64.AppImage`, after `chmod +x`.
    - **Android:** `ArkeyanLauncher-android-arm64.apk`. Allow installs from unknown sources when Android asks, then
      grant all files access at the first start. To check the download, see [Checking the Android APK](#checking-the-android-apk).
-2. Select the game, then drop your `.iso` (or the `.wua` or the game's folder for a Wii U edition, `.3ds` for a 3DS edition, `.rvz` for Racing, `.xapk` for Battlegrounds and Lost Islands) on the window, or click the button to choose it (on Android, use the button). The disc is checked.
-3. Click **INSTALL**. The game is built from your disc, once: a few minutes (2 to 4 on an Apple Silicon Mac, more on a
-   slower computer).
+2. Select the game, then drop your `.iso` (or your game's file, see [Supported games](#supported-games)) on the window, or click the button to choose it (on Android, use the button). It is checked.
+3. Click **INSTALL**. The game is built from your copy, once: a few minutes, more on a slower computer.
 4. Click **PLAY**.
 
 Or install it from [RecompLauncher](https://recomplauncher.com): it sets each game up from your disc and keeps the
@@ -267,14 +234,14 @@ commands** copies both), then plug the portal in again.
 ## Settings
 
 - **Resolution scale:** Auto picks x1 on integrated graphics and x2 on dedicated cards. If the game is slow, use x1.
-- **Frame rate:** the default is 60 for Giants and Swap Force and 30 (the original) for Spyro's Adventure and Trap Team. 60 is
-  experimental.
+- **Frame rate:** the default is 60 for Giants, Swap Force, Spyro's Adventure on Wii U and the 3DS games, and 30 (the
+  original) for the other main games, where 60 is experimental.
 - **Portable mode:** put an empty file named `portable.txt` next to the launcher (on macOS, next to the app). The
   settings, saves, figures and games then live in a `data` folder beside it, for the launcher and for every game it
   starts. Move the folder and everything comes along.
 - The launcher and the games share one settings file, `launcher.ini`.
 - **Language:** the launcher is available in eleven languages (Settings, General tab); System default follows your system's
-  language. A game's own text and voices come from your disc (Supported discs, above).
+  language. A game's own text and voices come from your copy ([Supported games](#supported-games), above).
 - **Your saves are safe:** each save is written in one go, and the previous version is kept before it is replaced. To go
   back to one, open the game's settings (the gear next to PLAY) > Saves > Restore.
 
@@ -314,7 +281,7 @@ What you can check, and do:
 - The source is all here, and every release is built from it.
 - Every download is checked against the release's SHA-256 before it runs.
 - Restore the file from Windows Security > Protection history (Allow on device), and add an exclusion for
-  `%APPDATA%\Skylanders\kit`. Reporting it to Microsoft as a false positive
+  `%APPDATA%\Arkeyan\kit`. Reporting it to Microsoft as a false positive
   ([file submission](https://www.microsoft.com/wdsi/filesubmission)) helps every other player too.
 
 ## Checking the Android APK
@@ -375,11 +342,9 @@ Android build.
 - Xbox 360 and Xbox One portals on Windows have not been confirmed on a real PC yet
   ([#29](https://github.com/mflr0/Arkeyan-Launcher/issues/29)): if you have one, please try it and tell us. Wii, Wii U,
   PlayStation and PC portals work everywhere.
-- Swap Force: the core seen through the cage in the tutorial's volcano is drawn with dark streaks
-  ([#80](https://github.com/mflr0/Arkeyan-Launcher/issues/80)).
-- Spyro's Adventure on the Steam Deck plays at 30 FPS in levels: 60 needs less work per frame on the processor
-  ([#98](https://github.com/mflr0/Arkeyan-Launcher/issues/98)).
-- The mouse does nothing in the games' own menus yet: use the keyboard or a controller there.
+- The Wii U and 3DS games are new: nobody has played them from start to finish yet.
+- Battlegrounds, Lost Islands and Cloud Patrol on Android have not been confirmed on a real phone yet.
+- Spyro's Adventure on the Steam Deck plays at 30 FPS in levels.
 - The Mac app is not notarized, and Windows SmartScreen or Defender may warn about the launcher (see
   [Windows Defender alerts](#windows-defender-alerts)).
 
@@ -388,11 +353,6 @@ Android build.
 The ports are made by static recompilation: the game's PowerPC code is translated to C++ and its shaders to Metal,
 Vulkan and Direct3D 12 shaders, on your computer, from your disc. A runtime written for these games replaces the Xbox 360
 (memory, threads, files, graphics, audio, controllers, the Portal of Power).
-
-Every change is checked by automatic tests: each game is built from its disc, started and played for a few minutes by a
-script (frame rate, sound, the picture compared with a reference, saves, figures), and scripted tours load the games'
-levels one by one. The Windows and Linux builds of Spyro's Adventure, Giants and Swap Force are also run in Wine and in a
-container.
 
 Everything here is made for this project: the launcher, the kits and the ports, whose source is the
 [forge](https://github.com/arkeyan-forge/forge).
