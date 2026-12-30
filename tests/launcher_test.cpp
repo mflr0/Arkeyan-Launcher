@@ -540,7 +540,7 @@ namespace
 
         EXPECT(fs::path(collection::Folder()) == folder);
         const collection::Catalogue& catalogue = collection::Catalogue::Get();
-        EXPECT(catalogue.Games().size() == 18 && catalogue.Accepts("battlegrounds", 2012) &&
+        EXPECT(catalogue.Games().size() == 19 && catalogue.Accepts("battlegrounds", 2012) &&
                !catalogue.Accepts("battlegrounds", 200) && catalogue.Accepts("lostislands", 450) &&
                !catalogue.Accepts("lostislands", 200) && catalogue.Accepts("cloudpatrol", 200) &&
                !catalogue.Accepts("cloudpatrol", 450) && catalogue.Accepts("ssa", 14) &&
@@ -4039,9 +4039,10 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
            std::string(game->runtime) == "Skylanders SuperChargers Racing" &&
            std::string(game->name) == "Skylanders: SuperChargers Racing" && std::string(game->discId) == "SKNP52");
     EXPECT(std::string(g_games[0].id) == "ssa" && std::string(g_games[1].id) == "ssa_wiiu" &&
-           std::string(g_games[5].id) == "superchargers" && std::string(g_games[6].id) == "superchargers_wiiu" &&
-           std::string(g_games[7].id) == "racing" && std::string(g_games[8].id) == "imaginators" &&
-           std::string(g_games[9].id) == "imaginators_wiiu");
+           std::string(g_games[3].id) == "swapforce" && std::string(g_games[4].id) == "swapforce_wiiu" &&
+           std::string(g_games[6].id) == "superchargers" && std::string(g_games[7].id) == "superchargers_wiiu" &&
+           std::string(g_games[8].id) == "racing" && std::string(g_games[9].id) == "imaginators" &&
+           std::string(g_games[10].id) == "imaginators_wiiu");
     EXPECT(GameVideoSection("racing") == "racing.video" && datadir::GameFolderName("racing") == "Racing");
     EXPECT(LauncherTheme::StyleOf("racing").fill == LauncherTheme::SuperChargersStyle.fill);
     const auto& catalogue = collection::Catalogue::Get();
@@ -4866,7 +4867,7 @@ static int RunChecks(int argc, char** argv)
                cloud->enabled == battle->enabled && IsPhoneGame("cloudpatrol"));
     }
     const GameInfo* giants = FindGame("giants");
-    EXPECT(g_games.size() == 18 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
+    EXPECT(g_games.size() == 19 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
            giants->releases.size() == 1);
     const GameInfo* swapForce = FindGame("swapforce");
     EXPECT(swapForce != nullptr && std::string(swapForce->runtime) == "Skylanders Swap Force" &&

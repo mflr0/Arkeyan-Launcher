@@ -347,7 +347,7 @@ namespace figures
                 return Ssa;
             if (game == "giants")
                 return Giants;
-            if (game == "swapforce")
+            if (game == "swapforce" || game == "swapforce_wiiu")
                 return SwapForce;
             if (game == "trapteam")
                 return TrapTeam;

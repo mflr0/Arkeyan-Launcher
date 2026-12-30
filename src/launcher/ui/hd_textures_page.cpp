@@ -16,10 +16,10 @@ namespace launcher_ui
         // The HD textures of a whole disc, measured with the kit's builder (docs/tools/hd_textures.md).
         uint64_t PackBytes(std::string_view game)
         {
-            const double gigabytes = game == "ssa_wiiu"    ? 5.4
-                                     : game == "giants"    ? 4.8
-                                     : game == "ssa"       ? 2.3
-                                     : game == "swapforce" ? 2.2
+            const double gigabytes = game == "ssa_wiiu"                  ? 5.4
+                                     : game == "giants"                  ? 4.8
+                                     : game == "ssa"                     ? 2.3
+                                     : FirstEdition(game) == "swapforce" ? 2.2
                                      : FirstEdition(game) == "superchargers"
                                          ? 2.6
                                          : 3.0; // Imaginators 3.0; Trap Team the same until measured
