@@ -1,32 +1,56 @@
 # RecompLauncher
 
 [RecompLauncher](https://recomplauncher.com) installs recompiled games from their GitHub releases. Arkeyan Launcher
-works with it as a pack: one tile per game, each set up from the player's own disc (Easy Setup), then played from
-RecompLauncher. Its developer guide is `docs/DEVELOPERS.md` in
+works with it as a pack: one tile per game, each set up from the player's own copy (Easy Setup), then played from
+RecompLauncher. A game that came out on several consoles is one tile with editions: Easy Setup asks which one the player has. Its developer guide is `docs/DEVELOPERS.md` in
 [elripalda/RecompLauncher](https://github.com/elripalda/RecompLauncher).
 
 ## The manifest
 [`recomplauncher.json`](../recomplauncher.json), at the top of each release file RecompLauncher installs:
 
-- **Inputs**: one disc per game, its id the game's id (`ssa` ... `imaginators`: an `.iso` or `.xiso` checked by its
-  title id; `racing`: a Wii `.rvz`, checked by its disc ID's first letters, `SKN`).
-- **Games**: the seven ids, which players keep (never rename one); each plays `--game=<id> --play`.
-- **Prepare**: one step for the whole pack, `--prepare --disc-<id>={input:<id>}`. RecompLauncher leaves out the
-  arguments of the discs not chosen, so the step builds the games it is given.
+- **Inputs**: one row per game, its id the launcher's game id, with the only file types RecompLauncher then lets the
+  player pick:
+
+  | Console | Files | Checked by RecompLauncher |
+  |---|---|---|
+  | Xbox 360 | `.iso`, `.xiso` | the title id |
+  | Wii (`racing`) | `.rvz` | the disc ID's first letters, `SKN` |
+  | Wii U | `.wua`, or the decrypted folder | `ssa_wiiu` only, which has one release |
+  | 3DS | `.3ds`, `.cci`, `.cia`, `.cxi`, decrypted | nothing |
+  | Android (`battlegrounds`, `lostislands`, `cloudpatrol`) | `.xapk`, `.apk` | nothing |
+
+  Where nothing is checked there, the setup step does it: the title ids of the other regions are not known here, and
+  RecompLauncher refuses an id that is not listed.
+- **Add-ons**, optional rows named after the option that takes them: `languages-ssa_wiiu` (the `.rvz` of the Wii disc, whose
+  languages the Japanese Wii U game gets, [install.md](install.md), "More languages") and `update-superchargers_wiiu`,
+  `update-imaginators_wiiu` (a `.wua` or a folder).
+- **Games**: eighteen ids, at most 16 letters and digits, which players keep (never rename one): the Xbox 360 games, `racing`
+  and the Android games have the launcher's own; `<game>wu` is the Wii U edition and `<game>3ds` the 3DS one, each
+  `edition_of` its game. Each plays `--game=<id> --play` (`"opens": "game"`) and names its files again
+  (`--disc-<id>={input:<id>}`), which `--play` ignores: a game reads them while it runs, and RecompLauncher asks again
+  for one that was moved only when the game's arguments name it.
+- **Prepare**: one step for the whole pack, `--prepare` with every row's option. RecompLauncher leaves out the
+  arguments of the files not chosen, so the step builds the games it is given.
 - **Compiler**: a required tick on Windows, Linux and macOS, "Download the compiler for the build", passes
   `--download-compiler`: the kit's builder downloads its compiler at the first build there, and RecompLauncher's
   standards say to ask first. Without the flag the step stops before building (`PrepareNeedsCompilerConsent`).
 - `ARKEYAN_DATA={data}` for both, so the settings, games, saves and logs stay in RecompLauncher's data folder.
 - **Saves**: each game's `saves`, `portal.txt`, `achievements.txt` and `playtime.txt` in `{data}/<Game>/`; for the
-  whole pack, the figures (`{data}/Collection`) and the other profiles (`{data}/profiles`).
+  whole pack, the figures (`{data}/Collection`) and the other profiles (`{data}/profiles`). `android_saves` lists the same
+  places in the phone's `Arkeyan` folder, for the games Android has.
+- **System**: what the README asks for. No macOS version yet.
+- `RecompLauncherManifestChecks` (`tests/launcher_test.cpp`) fails when a game of the launcher is missing here.
 - No `config`/`settings` yet: RecompLauncher's settings belong to the whole pack and would write `[video]`, which a
   game's own `[<game>.video]` overrides. No `dumps`: none verified against Redump yet.
 
 ## The setup step
-`ArkeyanLauncher --prepare --disc-<id>=<disc> ...` (`src/launcher/prepare.cpp`) runs with no window. For each game it
-checks the disc (`wrong-input <id> <reason>` and exit 1 for a file that is not that game's disc, or a damaged image),
+`ArkeyanLauncher --prepare --disc-<id>=<file> ...` (`src/launcher/prepare.cpp`) runs with no window. For each game it
+checks the file (`wrong-input <id> <reason>` and exit 1 for a file that is not that game's, or a damaged one),
 finds the kit beside the launcher, and builds the game with it as INSTALL does, printing `progress <0..1> <text>`
-(at least once a minute). A game already built by that kit's game version (else that kit) is skipped; when every game
+(at least once a minute). `--update-<id>=<update>` is a Wii U game's update, kept as if chosen in the launcher;
+`--languages-ssa_wiiu=<disc>` adds the Wii disc's languages at the end of the build, or alone to a game already built (never
+twice). Their `wrong-input` lines name `update-<id>` and `languages-<id>`. Left out, what the player chose in the launcher's own
+window stays. A game already built by that kit's game version (else that kit) is skipped; when every game
 is, the step prints `progress 1 Already built`. A build's record is removed before it starts and written once it
 ended, so a build RecompLauncher cancelled is built again at the next run. It refuses to run while Arkeyan Launcher
 is open on the same data folder.
@@ -37,6 +61,8 @@ Then (`ManagedByRecompLauncher`):
 - no update check: Settings > Launcher > Updates says RecompLauncher keeps the launcher and its games up to date;
 - the kit beside the launcher counts as the player's own: never downloaded, replaced or repaired from here (a damaged kit
   says to repair Arkeyan Launcher in RecompLauncher);
+- with Easy Setup skipped it starts the launcher alone, without `ARKEYAN_DATA`: the data then goes in RecompLauncher's
+  folder (`RECOMPLAUNCHER_DATA`, `UseRecompLauncherData`), unless the player already has an Arkeyan folder, which stays in use;
 - nothing is written outside `{data}`: no Games folder elsewhere, no Desktop shortcuts (none made, none refreshed at
   start), and a problem report goes to the logs folder;
 - `RECOMPLAUNCHER_MODE=bigpicture`: an Xbox 360 game starts with `--fullscreen` for that run (the setting is unchanged;

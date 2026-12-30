@@ -61,7 +61,8 @@ int main(int argc, char** argv)
         return 0;
     }
     if (arguments.prepare)
-        return RunPrepare(arguments.discs, arguments.downloadCompiler);
+        return RunPrepare(arguments);
+    UseRecompLauncherData();
     datadir::ApplyPortable(); // portable.txt beside the launcher: its data folder, the games' too
     // The Toy Box window: the launcher started again by itself for the game running, beside the one launcher (it holds no
     // lock, starts no game and checks no update; docs/toybox_window.md).

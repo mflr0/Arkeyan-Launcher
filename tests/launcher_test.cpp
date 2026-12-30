@@ -2988,6 +2988,42 @@ static constexpr char ClearedTestEnv[] = "env -u ARKEYAN_MIGRATE_FROM -u ARKEYAN
                                          "SKY_MIGRATE_FROM -u SKY_FIGURES -u SKY_SETTINGS "
                                          "-u SSA_MIGRATE_FROM -u SSA_FIGURES -u SSA_SETTINGS ";
 
+// recomplauncher.json asks for the files of every game here and plays each: a game added to the launcher alone would be
+// missing from RecompLauncher.
+static void RecompLauncherManifestChecks()
+{
+    std::ifstream in(LAUNCHER_SOURCE_DIR "/recomplauncher.json", std::ios::binary);
+    collection::Json manifest;
+    std::string error;
+    EXPECT(collection::Json::Parse(std::string(std::istreambuf_iterator<char>(in), {}), manifest, error));
+    auto holds = [](const collection::Json& list, const std::string& text) {
+        return std::ranges::any_of(list.Items(), [&](const collection::Json& item) { return item.AsString() == text; });
+    };
+    const collection::Json& build = manifest["prepare"]["args"];
+    EXPECT(manifest["games"].Items().size() == g_games.size());
+    for (const GameInfo& game : g_games)
+    {
+        const std::string id = game.id;
+        const auto& games = manifest["games"].Items();
+        const auto entry = std::ranges::find_if(
+            games, [&](const collection::Json& listed) { return holds(listed["args"], "--game=" + id); });
+        EXPECT(entry != games.end());
+        if (entry == games.end())
+        {
+            printf("  recomplauncher.json has no %s\n", game.id);
+            continue;
+        }
+        const std::string disc = "--disc-" + id + "={input:" + id + "}";
+        EXPECT(holds(build, disc) && holds((*entry)["args"], disc) && holds((*entry)["args"], "--play"));
+        EXPECT(holds((*entry)["inputs"], id));
+        EXPECT(holds((*entry)["saves"], "{data}/" + datadir::GameFolderName(id) + "/saves"));
+        for (const auto& [row, wanted] :
+            { std::pair("update-" + id, HasUpdate(game)), std::pair("languages-" + id, JapaneseOnly(game)) })
+            EXPECT(holds((*entry)["inputs"], row) == wanted &&
+                   holds(build, "--" + row + "={input:" + row + "}") == wanted);
+    }
+}
+
 // RecompLauncher's setup step (docs/recomplauncher.md): the arguments, its progress lines, when a game counts as built, the
 // kit it finds, and the step itself run as a child launcher on a file that is no disc (and, with a disc, a build with the fake
 // kit, then a second run that finds it built). Scratch folders only.
@@ -3003,6 +3039,13 @@ static void PrepareChecks(const std::filesystem::path& scratch, const std::strin
     EXPECT(arguments.discDigest == "x.iso" && arguments.unknown.size() == 1); // "--disc-giants" with no '='
     const char* consent[] = { "ArkeyanLauncher", "--prepare", "--download-compiler", nullptr };
     EXPECT(ParseLauncherArguments(3, consent).downloadCompiler && !arguments.downloadCompiler);
+    const char* added[] = { "ArkeyanLauncher", "--prepare", "--update-imaginators_wiiu=/wii u/update=16.wua",
+        "--languages-ssa_wiiu=/discs/wii.rvz", nullptr };
+    const LauncherArguments more = ParseLauncherArguments(4, added);
+    EXPECT(more.unknown.empty() && more.discs.empty() && more.updates.size() == 1 && more.languages.size() == 1 &&
+           more.updates[0].first == "imaginators_wiiu" && more.updates[0].second == "/wii u/update=16.wua" &&
+           more.languages[0].first == "ssa_wiiu" && more.languages[0].second == "/discs/wii.rvz");
+    RecompLauncherManifestChecks();
     EXPECT(PrepareNeedsCompilerConsent());
     EXPECT(PrepareProgressLine(0.5f, "Compiling\nthe game") == "progress 0.500 Compiling the game");
     EXPECT(PrepareProgressLine(1.5f, "x") == "progress 1.000 x" && PrepareProgressLine(-1, "x") == "progress 0.000 x");
@@ -3052,6 +3095,38 @@ static void PrepareChecks(const std::filesystem::path& scratch, const std::strin
     unset("ARKEYAN_LAUNCHER_BASE_PATH");
     unset("ARKEYAN_LAUNCHER_DATA");
 
+#if !defined(__APPLE__) // its default data folder is the player's own, whatever the environment says
+    // Its setup skipped: RecompLauncher's data folder, unless one was given or the player already has an Arkeyan folder.
+    {
+#if defined(_WIN32)
+        const char* const homeName = "APPDATA";
+#else
+        const char* const homeName = "XDG_DATA_HOME";
+#endif
+        auto value = [](const char* name) {
+            const char* text = getenv(name);
+            return std::string(text != nullptr ? text : "");
+        };
+        const std::string dataBefore = value("ARKEYAN_DATA"), homeBefore = value(homeName),
+                          theirs = (root / "recomplauncher").string();
+        TestSetEnv("RECOMPLAUNCHER_DATA", theirs.c_str());
+        TestSetEnv("ARKEYAN_DATA", "given");
+        UseRecompLauncherData();
+        EXPECT(value("ARKEYAN_DATA") == "given");
+        TestUnsetEnv("ARKEYAN_DATA");
+        TestSetEnv(homeName, (root / "with").string().c_str());
+        fs::create_directories(root / "with" / "Arkeyan");
+        UseRecompLauncherData();
+        EXPECT(value("ARKEYAN_DATA").empty());
+        TestSetEnv(homeName, (root / "without").string().c_str());
+        UseRecompLauncherData();
+        EXPECT(value("ARKEYAN_DATA") == theirs);
+        TestUnsetEnv("RECOMPLAUNCHER_DATA");
+        for (const auto& [name, before] : { std::pair("ARKEYAN_DATA", dataBefore), std::pair(homeName, homeBefore) })
+            before.empty() ? TestUnsetEnv(name) : TestSetEnv(name, before.c_str());
+    }
+#endif
+
 #if !defined(_WIN32)
     // The step itself, as RecompLauncher starts it: stdout read back, the exit code kept.
     auto prepare = [&](const std::string& name, const std::string& discs) {
@@ -3077,6 +3152,11 @@ static void PrepareChecks(const std::filesystem::path& scratch, const std::strin
     EXPECT(!junkOk && junkLast.starts_with("wrong-input ssa "));
     auto [noneOk, noneLast] = prepare("none", "");
     EXPECT(!noneOk && !noneLast.empty());
+    auto [notWiiUOk, notWiiULast] =
+        prepare("notwiiu", "'--disc-ssa_wiiu=" + (root / "junk.iso").string() + "' --languages-ssa_wiiu=x");
+    EXPECT(!notWiiUOk && notWiiULast.starts_with("wrong-input ssa_wiiu "));
+    auto [noLanguagesOk, noLanguagesLast] = prepare("nolanguages", "--disc-ssa=x --languages-ssa=x");
+    EXPECT(!noLanguagesOk && noLanguagesLast.starts_with("No game called \"ssa\" takes "));
     if (iso.empty() || CheckGameSource(iso, *FindGame("ssa")).status != GameSourceStatus::Ok)
         return; // the build needs Spyro's Adventure's disc
     auto [builtOk, builtLast] = prepare("build", "'--disc-ssa=" + iso + "'");
