@@ -1267,6 +1267,8 @@ Toy Box in the game: {}, or {} on a controller.	Toy Box no jogo: {}, ou {} num c
 # Figure pictures (Settings > Launcher > Collection, the figure sheet).
 Figure pictures	Imagens das figuras
 Which game's pictures the figures show.	De que jogo vêm as imagens das figuras.
+Share the collection	Partilhar a coleção
+A figure played in one game is added to the collection of the others when a save loads.	Uma figura usada num jogo é adicionada à coleção dos outros ao carregar um jogo guardado.
 Original game	Jogo original
 Newest game	Jogo mais recente
 Figure picture	Imagem da figura

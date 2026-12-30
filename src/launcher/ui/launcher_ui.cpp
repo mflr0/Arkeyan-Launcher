@@ -4068,6 +4068,16 @@ namespace launcher_ui
         }
         ui::SectionHeader(Tr("Collection"));
         DrawFigurePictures();
+        if (ui::BeginSettings("##sharecollection"))
+        {
+            // Read by the game from launcher.ini (docs/settings.md).
+            ui::SettingRow(Tr("Share the collection"),
+                Tr("A figure played in one game is added to the collection of the others when a save loads."));
+            bool share = ParseBool(SettingGet(m_config, "collection", "share", "0"));
+            if (ui::Toggle("##sharecollection", &share))
+                Set("collection", "share", share ? "1" : "0");
+            ui::EndSettings();
+        }
         ui::SectionHeader(Tr("Folders"));
         const std::string dataPath = datadir::Text(LauncherDataFolder()); // in the tooltip, not in the text
         ui::ButtonOptions folder;
