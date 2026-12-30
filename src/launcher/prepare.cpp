@@ -8,6 +8,7 @@
 #include "launcher/single_instance.h"
 #include "launcher/updater.h"
 #include "shared/collection/datadir.h"
+#include "shared/disc/wiiu_title.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <atomic>
@@ -60,18 +61,25 @@ namespace
         return !disccheck::Damaged(disccheck::Compare(game, xexSha256, digest).verdict);
     }
 
-    // Builds one game; false when it failed (the reason already printed, last).
-    bool Build(LauncherConfig& config, const std::string& configPath, const GameInfo& game, const std::string& disc,
-        const std::string& xexSha256, const InstallKit& kit, const std::function<void(float, std::string_view)>& say)
+    // The file given for that game, empty without one.
+    std::string FileFor(const std::vector<std::pair<std::string, std::string>>& files, std::string_view game)
     {
-        // A build cut short never looks finished: its record goes before it starts and comes back once it is done.
-        const std::string section = "install." + xexSha256;
-        config.erase(section);
-        SaveLauncherConfig(configPath, config);
+        const auto found = std::ranges::find(files, game, &std::pair<std::string, std::string>::first);
+        return found != files.end() ? found->second : std::string();
+    }
 
-        GameInstaller installer;
-        if (!installer.Start(kit, disc, GameInstallFolder(xexSha256), false, GameDataFolder(game.id), false,
-                config[game.id]["update"]))
+    // A Wii U game's or update's own path when a folder inside it was picked, as the window keeps it.
+    std::string TitlePath(const std::string& picked)
+    {
+        const std::filesystem::path title = disc::WiiUTitleFolder(datadir::FromText(picked));
+        return title.empty() ? picked : datadir::Text(title);
+    }
+
+    // Says the builder's steps until it ends; false when it failed (the reason already printed, last).
+    bool Follow(GameInstaller& installer, bool started, const GameInfo& game,
+        const std::function<void(float, std::string_view)>& say)
+    {
+        if (!started)
         {
             Say(OneLine(installer.Snapshot().error));
             return false;
@@ -104,6 +112,25 @@ namespace
                 InstallFailureHeadline(MakeInstallChecklist(progress, SDL_GetTicks(), game.id), progress, game.id)));
             return false;
         }
+        return true;
+    }
+
+    // Builds one game, with `languages` (a disc, or empty) added at the end; false when it failed.
+    bool Build(LauncherConfig& config, const std::string& configPath, const GameInfo& game, const std::string& disc,
+        const std::string& languages, const std::string& xexSha256, const InstallKit& kit,
+        const std::function<void(float, std::string_view)>& say)
+    {
+        // A build cut short never looks finished: its record goes before it starts and comes back once it is done.
+        const std::string section = "install." + xexSha256;
+        config.erase(section);
+        SaveLauncherConfig(configPath, config);
+
+        GameInstaller installer;
+        const bool started = installer.Start(kit, disc, GameInstallFolder(xexSha256), false, GameDataFolder(game.id), 0,
+            config[game.id]["update"], languages);
+        if (!Follow(installer, started, game, say))
+            return false;
+        const InstallProgress progress = installer.Snapshot();
         // As the install card does when a build ends (ui/install_page.cpp, PollInstall).
         RecordInstalledGame(config, xexSha256, progress.runtime, kit.version, kit.GameVersion(game.id));
         if (kit.gamesFolder)
@@ -140,8 +167,9 @@ bool PrepareNeedsCompilerConsent()
 #endif
 }
 
-int RunPrepare(const std::vector<std::pair<std::string, std::string>>& discs, bool downloadCompiler)
+int RunPrepare(const LauncherArguments& arguments)
 {
+    const auto& discs = arguments.discs;
     if (discs.empty())
     {
         Say("No disc given: --prepare needs --disc-<game>=<disc image> (see --help).");
@@ -153,6 +181,18 @@ int RunPrepare(const std::vector<std::pair<std::string, std::string>>& discs, bo
             Say("No game called \"" + id + "\" (see --help).");
             return 1;
         }
+    auto known = [](const auto& files, const char* what, bool (*takes)(const GameInfo&)) {
+        for (const auto& [id, path] : files)
+            if (const GameInfo* game = FindGame(id); game == nullptr || !takes(*game))
+            {
+                Say(fmt::format("No game called \"{}\" takes {} (see --help).", id, what));
+                return false;
+            }
+        return true;
+    };
+    if (!known(arguments.updates, "an update", HasUpdate) ||
+        !known(arguments.languages, "a languages disc", JapaneseOnly))
+        return 1;
 
     datadir::ApplyPortable();
 #if !defined(__ANDROID__)
@@ -180,8 +220,9 @@ int RunPrepare(const std::vector<std::pair<std::string, std::string>>& discs, bo
     bool anyBuilt = false;
     for (size_t i = 0; i < discs.size(); i++)
     {
-        const auto& [id, disc] = discs[i];
+        const std::string& id = discs[i].first;
         const GameInfo& game = *FindGame(id);
+        const std::string disc = game.platform == GamePlatform::WiiU ? TitlePath(discs[i].second) : discs[i].second;
         SetActiveGame(game.id);
         auto say = [&, i](float fraction, std::string_view text) {
             const std::string line = discs.size() > 1 ? fmt::format("{}: {}", game.name, text) : std::string(text);
@@ -189,11 +230,39 @@ int RunPrepare(const std::vector<std::pair<std::string, std::string>>& discs, bo
         };
 
         say(0, SourceText(game, N_("Checking the disc"), N_("Checking the file")));
-        const GameSourceCheck check = CheckGameSource(disc, game, {}, config[game.id]["update"]);
+        GameSourceCheck check = CheckGameSource(disc, game);
         if (check.status != GameSourceStatus::Ok)
         {
             Say("wrong-input " + id + " " + OneLine(check.message));
             return 1;
+        }
+        // The one given, else the one chosen in the launcher's own window.
+        if (const std::string given = FileFor(arguments.updates, id); !given.empty())
+            config[game.id]["update"] = TitlePath(given);
+        const std::string update = config[game.id]["update"];
+        if (!update.empty())
+        {
+            check = CheckGameSource(disc, game, {}, update);
+            if (check.status != GameSourceStatus::Ok)
+            {
+                Say("wrong-input update-" + id + " " + OneLine(check.message));
+                return 1;
+            }
+        }
+        std::string languages = FileFor(arguments.languages, id);
+        if (!languages.empty())
+        {
+            if (const LanguagesDisc read = CheckLanguagesDisc(languages); read != LanguagesDisc::Right)
+            {
+                Say("wrong-input languages-" + id + " " +
+                    (read == LanguagesDisc::Other
+                            ? Tr("This isn't the Wii disc of Spyro's Adventure.")
+                            : Tr("Couldn't read this disc. Choose the .rvz of your Wii disc of Spyro's Adventure.")));
+                return 1;
+            }
+            config[game.id]["languages_disc"] = languages;
+            if (!WithAddedLanguages(game, {}).text.empty()) // they are there already
+                languages.clear();
         }
         std::optional<InstallKit> kit = FindInstallKit(config, game.id);
         if (!kit || !kit->Builds(game.id))
@@ -204,12 +273,31 @@ int RunPrepare(const std::vector<std::pair<std::string, std::string>>& discs, bo
         }
         config[game.id]["iso"] = disc;
         StoreDiscLanguages(config, game.id, check.languages);
-        if (PrepareAlreadyBuilt(FindInstalledGame(config, check.xexSha256), *kit, game.id))
+        // The build's last step, or that step alone: what is there now is what the game offers.
+        auto languagesAdded = [&] {
+            check.languages = WithAddedLanguages(game, check.languages);
+            StoreDiscLanguages(config, game.id, check.languages);
+            SaveLauncherConfig(configPath, config);
+            if (!WithAddedLanguages(game, {}).text.empty())
+                return true;
+            Say(Tr("The languages weren't added."));
+            return false;
+        };
+        auto building = [&](float fraction, std::string_view text) { say(0.1f + 0.9f * fraction, text); };
+        if (PrepareAlreadyBuilt(FindInstalledGame(config, check.xexSha256), *kit, game.id) &&
+            (languages.empty() || config["install." + check.xexSha256]["languages"] == "1"))
         {
             SaveLauncherConfig(configPath, config);
+            if (languages.empty())
+                continue;
+            GameInstaller installer;
+            const bool started = installer.StartLanguages(kit, disc, GameDataFolder(game.id), languages, 0, update);
+            if (!Follow(installer, started, game, building) || !languagesAdded())
+                return 1;
+            anyBuilt = true;
             continue;
         }
-        if (PrepareNeedsCompilerConsent() && !downloadCompiler)
+        if (PrepareNeedsCompilerConsent() && !arguments.downloadCompiler)
         {
             SaveLauncherConfig(configPath, config);
             Say(Tr("The build downloads a compiler once. Tick \"Download the compiler\" and set up again."));
@@ -226,8 +314,8 @@ int RunPrepare(const std::vector<std::pair<std::string, std::string>>& discs, bo
                     N_("This file is incomplete. Copy or download it again.")));
             return 1;
         }
-        if (!Build(config, configPath, game, disc, check.xexSha256, *kit,
-                [&](float fraction, std::string_view text) { say(0.1f + 0.9f * fraction, text); }))
+        if (!Build(config, configPath, game, disc, languages, check.xexSha256, *kit, building) ||
+            (!languages.empty() && !languagesAdded()))
             return 1;
         anyBuilt = true;
     }

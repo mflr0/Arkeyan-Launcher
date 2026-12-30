@@ -722,6 +722,17 @@ TitleMetadata ReadTitleMetadata(const std::vector<uint8_t>& xex)
     return metadata;
 }
 
+// "<option><game>=<path>", as --disc-ssa=game.iso.
+static bool TakeGameFile(
+    std::string_view argument, std::string_view option, std::vector<std::pair<std::string, std::string>>& files)
+{
+    const size_t equals = argument.find('=');
+    if (!argument.starts_with(option) || equals == std::string_view::npos)
+        return false;
+    files.emplace_back(argument.substr(option.size(), equals - option.size()), argument.substr(equals + 1));
+    return true;
+}
+
 LauncherArguments ParseLauncherArguments(int argc, const char* const* argv)
 {
     LauncherArguments arguments;
@@ -748,10 +759,9 @@ LauncherArguments ParseLauncherArguments(int argc, const char* const* argv)
             arguments.prepare = true;
         else if (argument == "--download-compiler")
             arguments.downloadCompiler = true;
-        else if (size_t equals = argument.find('=');
-            argument.starts_with("--disc-") && equals != std::string_view::npos)
-            arguments.discs.emplace_back(argument.substr(7, equals - 7), argument.substr(equals + 1));
-        else
+        else if (!TakeGameFile(argument, "--disc-", arguments.discs) &&
+                 !TakeGameFile(argument, "--update-", arguments.updates) &&
+                 !TakeGameFile(argument, "--languages-", arguments.languages))
             arguments.unknown.emplace_back(argument);
     }
     return arguments;
@@ -761,6 +771,27 @@ bool ManagedByRecompLauncher()
 {
     const char* value = SDL_getenv("RECOMPLAUNCHER");
     return value != nullptr && std::string_view(value) == "1";
+}
+
+void UseRecompLauncherData()
+{
+#if defined(_WIN32)
+    const wchar_t* folder = _wgetenv(L"RECOMPLAUNCHER_DATA");
+    const bool given = folder != nullptr && *folder != L'\0';
+#else
+    const char* folder = arkeyanenv::Get("RECOMPLAUNCHER_DATA");
+    const bool given = folder != nullptr && *folder != '\0';
+#endif
+    std::error_code error;
+    const char* own = arkeyanenv::Get("ARKEYAN_DATA");
+    if (!given || (own != nullptr && *own != '\0') || std::filesystem::exists(datadir::Root(), error))
+        return;
+    // Neither read nor written through SDL, whose copy of the environment, made at its first use, the games inherit.
+#if defined(_WIN32)
+    _wputenv_s(L"ARKEYAN_DATA", folder);
+#else
+    setenv("ARKEYAN_DATA", folder, 1); // NOLINT(concurrency-mt-unsafe)
+#endif
 }
 
 const char* LauncherUsage()
@@ -781,6 +812,8 @@ const char* LauncherUsage()
            "  --prepare --disc-<id>=<disc>  build those games from their discs with no window, then exit "
            "(RecompLauncher's "
            "setup step)\n"
+           "  --update-<id>=<update>  with --prepare, a Wii U game's update\n"
+           "  --languages-ssa_wiiu=<disc>  with --prepare, the Wii disc (.rvz) whose languages it gets\n"
            "  --download-compiler  let that build download its compiler (once; not on Android)\n"
            "  --help       show this";
 }

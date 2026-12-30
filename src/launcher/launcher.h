@@ -246,11 +246,16 @@ struct LauncherArguments
     bool prepare = false;
     bool downloadCompiler = false; // --download-compiler: the player allowed the build's compiler download
     std::vector<std::pair<std::string, std::string>> discs;
+    // --update-<game>=<update> and --languages-<game>=<disc>: what the player adds to a game of `discs`.
+    std::vector<std::pair<std::string, std::string>> updates, languages;
     std::vector<std::string> unknown;
 };
 LauncherArguments ParseLauncherArguments(int argc, const char* const* argv);
 // Started by RecompLauncher (RECOMPLAUNCHER=1, docs/recomplauncher.md): it installs our releases, so nothing updates here.
 bool ManagedByRecompLauncher();
+// RecompLauncher with its setup skipped starts the launcher without ARKEYAN_DATA: the data goes in RecompLauncher's folder
+// (RECOMPLAUNCHER_DATA), the games' too, unless this player already has an Arkeyan folder. Before any thread starts.
+void UseRecompLauncherData();
 const char* LauncherUsage();
 
 // The languages the game's disc holds, kept in the game's section after each disc check ("disc_text_languages",
