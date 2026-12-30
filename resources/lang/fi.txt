@@ -1268,6 +1268,8 @@ Toy Box in the game: {}, or {} on a controller.	Toy Box pelissä: {} tai {} ohja
 # Figure pictures (Settings > Launcher > Collection, the figure sheet).
 Figure pictures	Hahmojen kuvat
 Which game's pictures the figures show.	Minkä pelin kuvia hahmot näyttävät.
+Share the collection	Jaa kokoelma
+A figure played in one game is added to the collection of the others when a save loads.	Yhdessä pelissä pelattu hahmo lisätään muiden pelien kokoelmaan, kun tallennus ladataan.
 Original game	Alkuperäinen peli
 Newest game	Uusin peli
 Figure picture	Hahmon kuva

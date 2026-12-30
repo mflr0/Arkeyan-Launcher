@@ -1268,6 +1268,8 @@ Toy Box in the game: {}, or {} on a controller.	Toy Box i spillet: {} eller {} p
 # Figure pictures (Settings > Launcher > Collection, the figure sheet).
 Figure pictures	Figurbilder
 Which game's pictures the figures show.	Hvilket spills bilder figurene viser.
+Share the collection	Del samlingen
+A figure played in one game is added to the collection of the others when a save loads.	En figur som er spilt i ett spill, legges til i de andres samling når en lagring lastes inn.
 Original game	Opprinnelig spill
 Newest game	Nyeste spill
 Figure picture	Figurbilde
