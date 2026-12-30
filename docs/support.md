@@ -7,8 +7,9 @@ In the "Arkeyan" data folder (`%APPDATA%\Arkeyan\` on Windows, `~/Library/Applic
 
 | File | Written by | What |
 | --- | --- | --- |
-| `SSA/Arkeyan.log` (`.prev.log`: the run before; `SSARecomp.log` from a game built by a kit up to 0.7.2, read when it is the newer) | the game runtime | its own log: version, OS, CPU, GPU, settings, `[perf]` |
-| `logs/arkeyan-game.log` (`.prev.log`; `skylauncher-game.log` before 0.10.0) | the launcher | the runtime's stdout and stderr, from its first byte: early crashes, a missing DLL's message |
+| `SSA/Arkeyan.log` (`.prev.log`: the run before; `SSARecomp.log` from a game built by a kit up to 0.7.2, read when it is the newer) | the game runtime | its own log, every line as printed: version, system, game, settings, extras, `[perf]`, how it ended |
+| `SSA/Arkeyan.clear.log` (`.prev.clear.log`) | the game runtime, when no launcher started it | the same log made readable: the time on each line, repeated lines folded |
+| `logs/arkeyan-game.log` (`.prev.log`; `skylauncher-game.log` before 0.10.0) | the launcher | the runtime's stdout and stderr, from its first byte (the clear log): early crashes, a missing DLL's message |
 | `SSA/install.log` (`.prev.log`), `SSA/install-logs/` | the launcher, Arkeyan-Builder | what Arkeyan-Builder printed during the install, and its own step logs kept after the build (docs/install.md) |
 | `logs/launcher.log` (`.prev.log`) | the launcher | its own messages: the online room's `[online]` lines (never an address), the updater's, one `gamepad` line per controller at start and when one comes or goes (name, key, GUID, vendor and product, type) (`launcher_log.cpp`; a Windows app has no console) |
 | `logs/migration.log` | the first start after an update | what was moved from the older folders |
@@ -39,6 +40,13 @@ says "Last run: Giants, Today 09:12" (looked up again every second). The game's 
 tell an old run from the one just played (issue #20). Tests: `tests/shell_test.cpp` (the capture, an older game log, the
 newest game of several, an older launcher's capture).
 
+**The summary** (`logtext::Report`, `src/shared/log_text.cpp`, the forge's file). Copy game log, the crash dialog's copy and
+the report start with a few lines: the game, how the run ended and why, where in the game, the versions, the system, the
+speed, the extras, the settings that are not the default, the problems with how often each came. The log follows, made clear
+if an older kit wrote it. Over 60 KB (a GitHub issue holds 65,536 characters) its middle is left out and the text says how
+much, never the start or the end. When the last run went well and the one before crashed, the summary says so and that
+crash is added. Tests: `tests/shell_test.cpp`; the format's own are in the forge (`runtime/host/log_text_test.cpp`).
+
 The capture can be read while the game runs: on Windows `OpenCapture` opens it shared for reading, which SDL's own file
 streams are not. Both copy buttons go through `CopyGameLog`: a log that is empty or can't be read leaves the clipboard as
 it was and shows "Couldn't copy the game log" (issue #936). Test: `tests/game_session_checks.h`.
@@ -56,7 +64,7 @@ The file is the one the game writes from its own F3 menu (Report a problem), wit
 kit and game build versions, then from the last game log the OS (its first `[system]` line: version and machine; the
 platform alone without a log), the CPU, the GPU adapter and **Graphics**, the backend the game used (`[gpu] <backend> on
 <device>, <output> output`), plus the disc image path; then
-**last crash** (the last `Fault (` block of `Arkeyan.log`, else of `Arkeyan.prev.log`: the guest thread, the guest `lr` and
+**Summary of the last run** (as above); then **last crash** (the last `Fault (` block of `Arkeyan.log`, else of `Arkeyan.prev.log`: the guest thread, the guest `lr` and
 `ctr`, the guest function `sub_XXXXXXXX` and the host stack; "none in the logs" when there is none); then the files, each under
 a `===== name =====` heading:
 
