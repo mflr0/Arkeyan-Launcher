@@ -471,6 +471,9 @@ namespace gamesfolder
                     if (relative.empty() || *relative.begin() == "..")
                         continue;
                     value = datadir::Text(relative == "." ? entry.to : entry.to / relative);
+                    // macOS keeps a game's shaders for its path only (shader_prepare.h): prepared again.
+                    if (const auto macos = values.find("macos"); key == "runtime" && macos != values.end())
+                        macos->second = "moved";
                     break;
                 }
             }

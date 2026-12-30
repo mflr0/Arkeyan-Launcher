@@ -26,6 +26,7 @@
 #include "launcher/updater.h"
 #include "launcher/launcher.h"
 #include "launcher/profiles.h"
+#include "launcher/shader_prepare.h"
 #include "launcher/ui/launcher_ui.h"
 #include "launcher/ui/online_page.h"
 #include "launcher/ui/pad_input.h"
@@ -1191,6 +1192,9 @@ namespace launcher_ui
         void PollRequests(); // what a second start asked (single_instance.h): the window to the front, a game to play
         void BringToFront();
         void PollGame(); // the game running: its end (a crash is told), or one found running
+        void PollShaders(); // after a macOS update: the games whose shaders are compiled again (shader_prepare.h)
+        ShaderPreparation m_shaders;
+        std::string m_playAfterShaders; // PLAY was pressed on this game: it starts once its shaders are ready
 
         std::string m_configPath;
         LauncherConfig& m_config;

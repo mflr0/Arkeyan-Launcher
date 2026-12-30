@@ -781,7 +781,7 @@ const char* LauncherUsage()
            "  --prepare --disc-<id>=<disc>  build those games from their discs with no window, then exit "
            "(RecompLauncher's "
            "setup step)\n"
-           "  --download-compiler  let that build download its compiler (Windows and Linux, once)\n"
+           "  --download-compiler  let that build download its compiler (once; not on Android)\n"
            "  --help       show this";
 }
 

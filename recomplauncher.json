@@ -165,10 +165,11 @@
       {
         "id": "compiler",
         "label": "Download the compiler for the build",
-        "note": "Your PC downloads the free compiler that builds the game from your disc, once.",
+        "note": "Your computer downloads the free compiler that builds the game from your disc, once.",
         "os": [
           "windows",
-          "linux"
+          "linux",
+          "macos"
         ],
         "args": [
           "--download-compiler"

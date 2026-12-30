@@ -153,6 +153,7 @@ namespace launcher_ui
         if (result.state == State::Done)
         {
             gamesfolder::Record(m_config, plan);
+            m_shaders.Add(GamesToPrepare(m_config, SystemBuild()));
             if (!SaveConfig())
                 Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
             else

@@ -692,6 +692,8 @@ namespace launcher_ui
         UpdateLanguage();
         RecoverOnline();
         MigrateInput(m_config); // and the keys of an older launcher become the global layout
+        if (m_toybox.empty())
+            m_shaders.Add(GamesToPrepare(m_config, SystemBuild()));
     }
 
     // The slot of `game`, made the first time it is asked for.
@@ -978,6 +980,7 @@ namespace launcher_ui
                 HandleEvent(event);
             PollSlots();
             PollGame();
+            PollShaders();
             PollOnline();
             PollToyboxWindow();
             UpdateTaskbar();
@@ -1470,6 +1473,13 @@ namespace launcher_ui
             m_launchPending = false;
             return;
         }
+        if (m_shaders.Pending(m_s->installed.runtime))
+        {
+            m_launchPending = false;
+            m_shaders.First(m_s->installed.runtime);
+            m_playAfterShaders = game;
+            return;
+        }
         if (!m_music.FadeComplete())
         {
             m_launchPending = true;
@@ -1508,6 +1518,27 @@ namespace launcher_ui
         if (!m_s->fromCopy)
             Set(m_s->game.id, "iso", m_s->chosen);
         m_running = false;
+    }
+
+    void App::PollShaders()
+    {
+        const bool running = !m_session.Running().empty();
+        if (running)
+            m_playAfterShaders.clear();
+        const std::optional<std::string> ended =
+            m_shaders.Poll(running || (AnyInstalling() && m_playAfterShaders.empty()), SDL_GetTicks());
+        if (!ended)
+            return;
+        RecordPrepared(m_config, *ended, SystemBuild());
+        if (!SaveConfig())
+            Toast(Tr("Couldn't save the settings"), ui::ToastKind::Error);
+        const GameInfo* game = FindGame(m_playAfterShaders);
+        if (game == nullptr || SlotFor(*game).installed.runtime != *ended)
+            return;
+        m_playAfterShaders.clear();
+        if (m_s->game.id != game->id)
+            SelectGame(*game);
+        PlayNow();
     }
 
     void App::PollGame()
@@ -1857,7 +1888,9 @@ namespace launcher_ui
         {
             PlayNow();
             fprintf(stderr, "launcher: --play: %s\n",
-                !m_session.Running().empty() || m_launchPending ? "the game starts" : "the game did not start");
+                !m_session.Running().empty() || m_launchPending || !m_playAfterShaders.empty()
+                    ? "the game starts"
+                    : "the game did not start");
             return;
         }
         fprintf(stderr, "launcher: --play: %s\n", why.c_str());
@@ -3281,6 +3314,12 @@ namespace launcher_ui
                 status += " · " +
                           Tf("Last played: {}", FormatLastPlayed(m_progress.play.lastEnd, int64_t(std::time(nullptr))));
         }
+        const bool preparing =
+            play.slot.state == SlotState::Ready && !play.running && m_shaders.Pending(m_s->installed.runtime);
+        if (preparing)
+            status = m_playAfterShaders == m_s->game.id // the button has the percentage
+                         ? Tr("Preparing the graphics, then the game starts")
+                         : Tf("Preparing the graphics · {}%", m_shaders.Percent(m_s->installed.runtime));
         const char* blocked =
             play.slot.state == SlotState::Ready && !play.slot.buttonEnabled ? PlayBlocked(*m_s) : nullptr;
         if (blocked != nullptr)
@@ -3294,8 +3333,13 @@ namespace launcher_ui
             ui::Text(ui::TextStyle::Body, status.c_str(), ui::color::InkSoft, -1);
         }
         else
-            ui::StatusLine(blocked != nullptr ? ui::Status::Info : StatusOf(play.slot.state), status.c_str(), leftW,
-                blocked != nullptr ? ui::Icon::Pause : IconOf(play.slot.state)); // the sidebar's and Home's icon
+            ui::StatusLine(blocked != nullptr ? ui::Status::Info
+                           : preparing        ? ui::Status::Busy
+                                              : StatusOf(play.slot.state),
+                status.c_str(), leftW,
+                blocked != nullptr ? ui::Icon::Pause
+                : preparing        ? ui::IconOf(ui::Status::Busy)
+                                   : IconOf(play.slot.state)); // the sidebar's and Home's icon
 
         return status;
     }
@@ -3336,6 +3380,11 @@ namespace launcher_ui
         {
             action.progress = m_s->verify.progress;
             action.indeterminate = m_s->verify.progress >= 0.97f;
+        }
+        if (m_playAfterShaders == m_s->game.id)
+        {
+            action.enabled = false;
+            action.progress = float(m_shaders.Percent(m_s->installed.runtime)) / 100;
         }
         const MainActionHit hit = DrawMainAction(ImVec2(left, buttonY), action);
         const ImVec2 actionMin = ImGui::GetItemRectMin(), actionMax = ImGui::GetItemRectMax();

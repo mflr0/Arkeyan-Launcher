@@ -26,10 +26,8 @@ namespace
     };
 #ifdef _WIN32
     constexpr float CompilerSeconds = 30; // llvm-mingw's download, the first install only
-#elif defined(__linux__)
-    constexpr float CompilerSeconds = 10;
 #else
-    constexpr float CompilerSeconds = 2;
+    constexpr float CompilerSeconds = 10;
 #endif
     constexpr KnownStep KnownSteps[] = {
         { "check", N_("Checking the disc"), Scale::None,
@@ -43,11 +41,19 @@ namespace
                 CompilerSeconds } },
         { "disc", N_("Reading the disc"), Scale::Jobs, { 1, 2, 1, 19, 1, 1, 4 } },
         { "recompile", N_("Translating the game code"), Scale::None, { 1, 1, 2, 1, 3, 3, 2 } },
+#if defined(__APPLE__) // macOS compiles them in the last step ("prepare")
+        { "shaders", N_("Translating the shaders"), Scale::None, { 1, 3, 1, 1, 1, 1, 1 } },
+#else
         { "shaders", N_("Translating the shaders"), Scale::Threads, { 11, 59, 9, 8, 8, 8, 17 } },
+#endif
         { "compile", N_("Compiling the game"), Scale::Jobs, { 34, 20, 67, 27, 93, 96, 56 } },
         { "link", N_("Linking the game"), Scale::None, { 1, 2, 1, 1, 1, 1, 1 } },
         { "movies", N_("Adding the movie shaders"), Scale::None, { 1, 8, 32, 7, 3, 3, 9 } },
+#if defined(__APPLE__)
+        { "finish", N_("Finishing"), Scale::None, { 8, 30, 8, 8, 8, 8, 12 } },
+#else
         { "finish", N_("Finishing"), Scale::None, { 1, 3, 1, 1, 1, 1, 2 } },
+#endif
         { "hdtextures", N_("Making the HD textures"), Scale::Threads,
             { 120, 120, 120, 120, 120, 120,
                 120 } }, // only when asked for (Game settings > Video > Use HD textures): about 2 to 3 minutes
@@ -119,13 +125,15 @@ InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t 
         return -1;
     };
 
-    // Each @step lands on its row; after "movies", the shaders/compile/link pass again: that is "finish".
+    // Each @step lands on its row; after "movies", the shaders/compile/link pass again: that is "finish", with macOS'
+    // compiling of the shaders ("prepare").
     bool afterMovies = false;
     int last = -1, lastStepRow = -1;
     for (const InstallProgress::Step& step : progress.steps)
     {
-        int row = afterMovies && (step.id == "shaders" || step.id == "compile" || step.id == "link") ? rowOf("finish")
-                                                                                                     : rowOf(step.id);
+        const bool finish = step.id == "prepare" ||
+                            (afterMovies && (step.id == "shaders" || step.id == "compile" || step.id == "link"));
+        int row = rowOf(finish ? "finish" : step.id);
         if (step.id == "movies")
             afterMovies = true;
         if (row < 0)
@@ -269,12 +277,6 @@ std::string InstallDuration(uint64_t ms)
     return fmt::format("{}:{:02}", seconds / 60, seconds % 60);
 }
 
-bool MissingMetalToolchain(const InstallProgress& progress)
-{
-    return progress.error.find("Metal shader compiler is missing") != std::string::npos ||
-           progress.error.find("MetalToolchain") != std::string::npos;
-}
-
 bool UnsupportedVersion(const InstallProgress& progress)
 {
     return progress.error.find("this version of the game is not supported yet") != std::string::npos ||
@@ -286,8 +288,6 @@ std::string InstallFailureHeadline(const InstallChecklist& list, const InstallPr
     const GameInfo* info = FindGame(game);
     const bool file =
         info != nullptr && (info->platform == GamePlatform::Android || info->platform == GamePlatform::N3DS);
-    if (MissingMetalToolchain(progress))
-        return Tr("Xcode's Metal shader compiler isn't installed yet.");
     if (UnsupportedVersion(progress))
         return Tr("This version isn't supported yet.");
     auto has = [&](const char* text) {

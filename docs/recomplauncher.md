@@ -13,7 +13,7 @@ RecompLauncher. Its developer guide is `docs/DEVELOPERS.md` in
 - **Games**: the seven ids, which players keep (never rename one); each plays `--game=<id> --play`.
 - **Prepare**: one step for the whole pack, `--prepare --disc-<id>={input:<id>}`. RecompLauncher leaves out the
   arguments of the discs not chosen, so the step builds the games it is given.
-- **Compiler**: a required tick on Windows and Linux, "Download the compiler for the build", passes
+- **Compiler**: a required tick on Windows, Linux and macOS, "Download the compiler for the build", passes
   `--download-compiler`: the kit's builder downloads its compiler at the first build there, and RecompLauncher's
   standards say to ask first. Without the flag the step stops before building (`PrepareNeedsCompilerConsent`).
 - `ARKEYAN_DATA={data}` for both, so the settings, games, saves and logs stay in RecompLauncher's data folder.

@@ -1850,6 +1850,7 @@ namespace
             LauncherConfig moveConfig;
             ApplyGamesFolder(moveConfig);
             BuildIn(moveConfig, data / "SSA", data / "SSA", "aaaa", true);
+            moveConfig["install.aaaa"]["macos"] = "26A1";
             gamesfolder::Plan plan = gamesfolder::MakePlan(moveConfig, {}, games);
             SETTINGS_EXPECT(plan.entries.size() == 4 && plan.bytes == 1000 + 30 + 2000 + 3000);
             gamesfolder::Result result = gamesfolder::Move(plan, {}, go);
@@ -1867,6 +1868,7 @@ namespace
             SETTINGS_EXPECT(moveConfig["install.aaaa"]["runtime"] ==
                             datadir::Text(games / "SSA" / "SSARecomp.app" / "Contents" / "MacOS" / "SSARecomp"));
             SETTINGS_EXPECT(moveConfig["ssa"]["iso"] == datadir::Text(games / "SSA" / "gamedata"));
+            SETTINGS_EXPECT(moveConfig["install.aaaa"]["macos"] == "moved"); // its shaders are prepared again
             ApplyGamesFolder(moveConfig);
 
             // Back again, copied (two volumes): copied, checked, then the old copy deleted; the settings follow.

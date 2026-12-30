@@ -2,6 +2,7 @@
 #include "launcher/android_app.h"
 #include "launcher/env.h"
 #include "launcher/i18n.h"
+#include "launcher/shader_prepare.h"
 #include "launcher/updater.h"
 #include "shared/dir_list.h"
 #include "shared/collection/datadir.h"
@@ -534,6 +535,8 @@ void RecordInstalledGame(LauncherConfig& config, const std::string& xexSha256, c
         section.erase("version");
     else
         section["version"] = gameVersion;
+    if (const std::string system = SystemBuild(); !system.empty())
+        section["macos"] = system; // the install prepared its shaders under this one
 }
 
 void InstallProgress::Apply(std::string_view line, uint64_t now)
