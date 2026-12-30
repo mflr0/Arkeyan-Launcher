@@ -129,6 +129,237 @@
           "SKN"
         ]
       }
+    },
+    {
+      "id": "battlegrounds",
+      "label": "Your Skylanders Battlegrounds 1.3.3 from Android (.xapk, or .apk with its .obb beside it).",
+      "help": "Only version 1.3.3 works. An .apk needs the game's .obb file in the same folder.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "xapk",
+            "apk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lostislands",
+      "label": "Your Skylanders Lost Islands 2.0.2 from Android (.xapk, or .apk with its .obb beside it).",
+      "help": "Only version 2.0.2 works. An .apk needs the game's .obb file in the same folder.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "xapk",
+            "apk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloudpatrol",
+      "label": "Your Skylanders Cloud Patrol 1.9.6 from Android (.xapk, or .apk with its .obb beside it).",
+      "help": "Only version 1.9.6 works. An .apk needs the game's .obb file in the same folder.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "xapk",
+            "apk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssa_wiiu",
+      "label": "Your Skylanders Spyro's Adventure for Wii U, as a .wua file or its decrypted folder.",
+      "help": "The folder is the one that holds code, content and meta. This version came out in Japan only and is in Japanese: your Wii disc, under Add-ons, adds its languages.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "wua"
+          ]
+        },
+        {
+          "type": "folder"
+        }
+      ],
+      "check": {
+        "ids": [
+          "0005000010142D00"
+        ]
+      }
+    },
+    {
+      "id": "languages-ssa_wiiu",
+      "label": "The languages of your Wii disc of Skylanders Spyro's Adventure (.rvz).",
+      "help": "Adds the disc's languages, English included: texts, voices and movies. It takes a few minutes and about 1 GB.",
+      "role": "dlc",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "rvz"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "SSP"
+        ]
+      }
+    },
+    {
+      "id": "superchargers_wiiu",
+      "label": "Your Skylanders SuperChargers for Wii U, as a .wua file or its decrypted folder.",
+      "help": "The folder is the one that holds code, content and meta.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "wua"
+          ]
+        },
+        {
+          "type": "folder"
+        }
+      ]
+    },
+    {
+      "id": "update-superchargers_wiiu",
+      "label": "The update of Skylanders SuperChargers for Wii U, as a .wua file or its decrypted folder.",
+      "help": "Not needed when your .wua already has the update in it.",
+      "role": "update",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "wua"
+          ]
+        },
+        {
+          "type": "folder"
+        }
+      ]
+    },
+    {
+      "id": "imaginators_wiiu",
+      "label": "Your Skylanders Imaginators for Wii U, as a .wua file or its decrypted folder.",
+      "help": "The folder is the one that holds code, content and meta.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "wua"
+          ]
+        },
+        {
+          "type": "folder"
+        }
+      ]
+    },
+    {
+      "id": "update-imaginators_wiiu",
+      "label": "The update of Skylanders Imaginators for Wii U, as a .wua file or its decrypted folder.",
+      "help": "Not needed when your .wua already has the update in it.",
+      "role": "update",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "wua"
+          ]
+        },
+        {
+          "type": "folder"
+        }
+      ]
+    },
+    {
+      "id": "ssa_3ds",
+      "label": "Your Skylanders Spyro's Adventure for 3DS, decrypted (.3ds, .cci, .cia or .cxi).",
+      "help": "An encrypted file can't be read: decrypt it first.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "3ds",
+            "cci",
+            "cia",
+            "cxi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "giants_3ds",
+      "label": "Your Skylanders Giants for 3DS, decrypted (.3ds, .cci, .cia or .cxi).",
+      "help": "An encrypted file can't be read: decrypt it first.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "3ds",
+            "cci",
+            "cia",
+            "cxi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "swapforce_3ds",
+      "label": "Your Skylanders Swap Force for 3DS, decrypted (.3ds, .cci, .cia or .cxi).",
+      "help": "An encrypted file can't be read: decrypt it first.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "3ds",
+            "cci",
+            "cia",
+            "cxi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trapteam_3ds",
+      "label": "Your Skylanders Trap Team for 3DS, decrypted (.3ds, .cci, .cia or .cxi).",
+      "help": "An encrypted file can't be read: decrypt it first.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "3ds",
+            "cci",
+            "cia",
+            "cxi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "racing_3ds",
+      "label": "Your Skylanders SuperChargers Racing for 3DS, decrypted (.3ds, .cci, .cia or .cxi).",
+      "help": "An encrypted file can't be read: decrypt it first.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "3ds",
+            "cci",
+            "cia",
+            "cxi"
+          ]
+        }
+      ]
     }
   ],
   "start": {
@@ -155,9 +386,23 @@
       "--disc-trapteam={input:trapteam}",
       "--disc-superchargers={input:superchargers}",
       "--disc-imaginators={input:imaginators}",
-      "--disc-racing={input:racing}"
+      "--disc-racing={input:racing}",
+      "--disc-battlegrounds={input:battlegrounds}",
+      "--disc-lostislands={input:lostislands}",
+      "--disc-cloudpatrol={input:cloudpatrol}",
+      "--disc-ssa_wiiu={input:ssa_wiiu}",
+      "--languages-ssa_wiiu={input:languages-ssa_wiiu}",
+      "--disc-superchargers_wiiu={input:superchargers_wiiu}",
+      "--update-superchargers_wiiu={input:update-superchargers_wiiu}",
+      "--disc-imaginators_wiiu={input:imaginators_wiiu}",
+      "--update-imaginators_wiiu={input:update-imaginators_wiiu}",
+      "--disc-ssa_3ds={input:ssa_3ds}",
+      "--disc-giants_3ds={input:giants_3ds}",
+      "--disc-swapforce_3ds={input:swapforce_3ds}",
+      "--disc-trapteam_3ds={input:trapteam_3ds}",
+      "--disc-racing_3ds={input:racing_3ds}"
     ],
-    "label": "Building the game from your disc",
+    "label": "Building the game from your copy",
     "env": {
       "ARKEYAN_DATA": "{data}"
     },
@@ -165,7 +410,7 @@
       {
         "id": "compiler",
         "label": "Download the compiler for the build",
-        "note": "Your computer downloads the free compiler that builds the game from your disc, once.",
+        "note": "Your computer downloads the free compiler that builds the game from your copy, once.",
         "os": [
           "windows",
           "linux",
@@ -182,6 +427,50 @@
     "{data}/Collection",
     "{data}/profiles"
   ],
+  "android_saves": [
+    "{storage}/Arkeyan/Collection",
+    "{storage}/Arkeyan/profiles",
+    "{storage}/Arkeyan/SSA/saves",
+    "{storage}/Arkeyan/SSA/portal.txt",
+    "{storage}/Arkeyan/SSA/achievements.txt",
+    "{storage}/Arkeyan/SSA/playtime.txt",
+    "{storage}/Arkeyan/Giants/saves",
+    "{storage}/Arkeyan/Giants/portal.txt",
+    "{storage}/Arkeyan/Giants/achievements.txt",
+    "{storage}/Arkeyan/Giants/playtime.txt",
+    "{storage}/Arkeyan/SwapForce/saves",
+    "{storage}/Arkeyan/SwapForce/portal.txt",
+    "{storage}/Arkeyan/SwapForce/achievements.txt",
+    "{storage}/Arkeyan/SwapForce/playtime.txt",
+    "{storage}/Arkeyan/TrapTeam/saves",
+    "{storage}/Arkeyan/TrapTeam/portal.txt",
+    "{storage}/Arkeyan/TrapTeam/achievements.txt",
+    "{storage}/Arkeyan/TrapTeam/playtime.txt",
+    "{storage}/Arkeyan/SuperChargers/saves",
+    "{storage}/Arkeyan/SuperChargers/portal.txt",
+    "{storage}/Arkeyan/SuperChargers/achievements.txt",
+    "{storage}/Arkeyan/SuperChargers/playtime.txt",
+    "{storage}/Arkeyan/Imaginators/saves",
+    "{storage}/Arkeyan/Imaginators/portal.txt",
+    "{storage}/Arkeyan/Imaginators/achievements.txt",
+    "{storage}/Arkeyan/Imaginators/playtime.txt",
+    "{storage}/Arkeyan/Racing/saves",
+    "{storage}/Arkeyan/Racing/portal.txt",
+    "{storage}/Arkeyan/Racing/achievements.txt",
+    "{storage}/Arkeyan/Racing/playtime.txt",
+    "{storage}/Arkeyan/Battlegrounds/saves",
+    "{storage}/Arkeyan/Battlegrounds/portal.txt",
+    "{storage}/Arkeyan/Battlegrounds/achievements.txt",
+    "{storage}/Arkeyan/Battlegrounds/playtime.txt",
+    "{storage}/Arkeyan/LostIslands/saves",
+    "{storage}/Arkeyan/LostIslands/portal.txt",
+    "{storage}/Arkeyan/LostIslands/achievements.txt",
+    "{storage}/Arkeyan/LostIslands/playtime.txt",
+    "{storage}/Arkeyan/CloudPatrol/saves",
+    "{storage}/Arkeyan/CloudPatrol/portal.txt",
+    "{storage}/Arkeyan/CloudPatrol/achievements.txt",
+    "{storage}/Arkeyan/CloudPatrol/playtime.txt"
+  ],
   "folders": {
     "logs": [
       {
@@ -189,13 +478,38 @@
       }
     ]
   },
+  "system": {
+    "windows": {
+      "version": "10",
+      "minimum": {
+        "os": "Windows 10 or 11 (64-bit)",
+        "gpu": "A graphics card with DirectX 12 or Vulkan"
+      }
+    },
+    "linux": {
+      "glibc": "2.34",
+      "minimum": {
+        "os": "An x86_64 distribution from 2022 or later (glibc 2.34): Ubuntu 22.04, Fedora, Arch, SteamOS",
+        "gpu": "A graphics card with a Vulkan driver (Mesa or NVIDIA)",
+        "storage": "About 6 GB free"
+      }
+    },
+    "macos": {
+      "minimum": {
+        "cpu": "Apple Silicon (M1 or later)"
+      }
+    }
+  },
   "games": [
     {
       "id": "ssa",
       "name": "Skylanders Spyro's Adventure",
+      "console": "x360",
+      "opens": "game",
       "args": [
         "--game=ssa",
-        "--play"
+        "--play",
+        "--disc-ssa={input:ssa}"
       ],
       "title_id": "415608AB",
       "inputs": [
@@ -211,9 +525,12 @@
     {
       "id": "giants",
       "name": "Skylanders Giants",
+      "console": "x360",
+      "opens": "game",
       "args": [
         "--game=giants",
-        "--play"
+        "--play",
+        "--disc-giants={input:giants}"
       ],
       "title_id": "415608DA",
       "inputs": [
@@ -229,9 +546,12 @@
     {
       "id": "swapforce",
       "name": "Skylanders Swap Force",
+      "console": "x360",
+      "opens": "game",
       "args": [
         "--game=swapforce",
-        "--play"
+        "--play",
+        "--disc-swapforce={input:swapforce}"
       ],
       "title_id": "415608E9",
       "inputs": [
@@ -247,9 +567,12 @@
     {
       "id": "trapteam",
       "name": "Skylanders Trap Team",
+      "console": "x360",
+      "opens": "game",
       "args": [
         "--game=trapteam",
-        "--play"
+        "--play",
+        "--disc-trapteam={input:trapteam}"
       ],
       "title_id": "41560911",
       "inputs": [
@@ -265,9 +588,12 @@
     {
       "id": "superchargers",
       "name": "Skylanders SuperChargers",
+      "console": "x360",
+      "opens": "game",
       "args": [
         "--game=superchargers",
-        "--play"
+        "--play",
+        "--disc-superchargers={input:superchargers}"
       ],
       "title_id": "4156091F",
       "inputs": [
@@ -283,9 +609,12 @@
     {
       "id": "imaginators",
       "name": "Skylanders Imaginators",
+      "console": "x360",
+      "opens": "game",
       "args": [
         "--game=imaginators",
-        "--play"
+        "--play",
+        "--disc-imaginators={input:imaginators}"
       ],
       "title_id": "41560930",
       "inputs": [
@@ -301,9 +630,12 @@
     {
       "id": "racing",
       "name": "Skylanders SuperChargers Racing",
+      "console": "wii",
+      "opens": "game",
       "args": [
         "--game=racing",
-        "--play"
+        "--play",
+        "--disc-racing={input:racing}"
       ],
       "inputs": [
         "racing"
@@ -313,8 +645,240 @@
         "{data}/Racing/portal.txt",
         "{data}/Racing/achievements.txt",
         "{data}/Racing/playtime.txt"
+      ]
+    },
+    {
+      "id": "battlegrounds",
+      "name": "Skylanders Battlegrounds",
+      "console": "mobile",
+      "opens": "game",
+      "args": [
+        "--game=battlegrounds",
+        "--play",
+        "--disc-battlegrounds={input:battlegrounds}"
       ],
-      "console": "wii"
+      "inputs": [
+        "battlegrounds"
+      ],
+      "saves": [
+        "{data}/Battlegrounds/saves",
+        "{data}/Battlegrounds/portal.txt",
+        "{data}/Battlegrounds/achievements.txt",
+        "{data}/Battlegrounds/playtime.txt"
+      ]
+    },
+    {
+      "id": "lostislands",
+      "name": "Skylanders Lost Islands",
+      "console": "mobile",
+      "opens": "game",
+      "args": [
+        "--game=lostislands",
+        "--play",
+        "--disc-lostislands={input:lostislands}"
+      ],
+      "inputs": [
+        "lostislands"
+      ],
+      "saves": [
+        "{data}/LostIslands/saves",
+        "{data}/LostIslands/portal.txt",
+        "{data}/LostIslands/achievements.txt",
+        "{data}/LostIslands/playtime.txt"
+      ]
+    },
+    {
+      "id": "cloudpatrol",
+      "name": "Skylanders Cloud Patrol",
+      "console": "mobile",
+      "opens": "game",
+      "args": [
+        "--game=cloudpatrol",
+        "--play",
+        "--disc-cloudpatrol={input:cloudpatrol}"
+      ],
+      "inputs": [
+        "cloudpatrol"
+      ],
+      "saves": [
+        "{data}/CloudPatrol/saves",
+        "{data}/CloudPatrol/portal.txt",
+        "{data}/CloudPatrol/achievements.txt",
+        "{data}/CloudPatrol/playtime.txt"
+      ]
+    },
+    {
+      "id": "ssawu",
+      "name": "Skylanders Spyro's Adventure",
+      "console": "wiiu",
+      "edition_of": "ssa",
+      "opens": "game",
+      "args": [
+        "--game=ssa_wiiu",
+        "--play",
+        "--disc-ssa_wiiu={input:ssa_wiiu}"
+      ],
+      "inputs": [
+        "ssa_wiiu",
+        "languages-ssa_wiiu"
+      ],
+      "saves": [
+        "{data}/SSAWiiU/saves",
+        "{data}/SSAWiiU/portal.txt",
+        "{data}/SSAWiiU/achievements.txt",
+        "{data}/SSAWiiU/playtime.txt"
+      ]
+    },
+    {
+      "id": "superchargerswu",
+      "name": "Skylanders SuperChargers",
+      "console": "wiiu",
+      "edition_of": "superchargers",
+      "opens": "game",
+      "args": [
+        "--game=superchargers_wiiu",
+        "--play",
+        "--disc-superchargers_wiiu={input:superchargers_wiiu}",
+        "--update-superchargers_wiiu={input:update-superchargers_wiiu}"
+      ],
+      "inputs": [
+        "superchargers_wiiu",
+        "update-superchargers_wiiu"
+      ],
+      "saves": [
+        "{data}/SuperChargersWiiU/saves",
+        "{data}/SuperChargersWiiU/portal.txt",
+        "{data}/SuperChargersWiiU/achievements.txt",
+        "{data}/SuperChargersWiiU/playtime.txt"
+      ]
+    },
+    {
+      "id": "imaginatorswu",
+      "name": "Skylanders Imaginators",
+      "console": "wiiu",
+      "edition_of": "imaginators",
+      "opens": "game",
+      "args": [
+        "--game=imaginators_wiiu",
+        "--play",
+        "--disc-imaginators_wiiu={input:imaginators_wiiu}",
+        "--update-imaginators_wiiu={input:update-imaginators_wiiu}"
+      ],
+      "inputs": [
+        "imaginators_wiiu",
+        "update-imaginators_wiiu"
+      ],
+      "saves": [
+        "{data}/ImaginatorsWiiU/saves",
+        "{data}/ImaginatorsWiiU/portal.txt",
+        "{data}/ImaginatorsWiiU/achievements.txt",
+        "{data}/ImaginatorsWiiU/playtime.txt"
+      ]
+    },
+    {
+      "id": "ssa3ds",
+      "name": "Skylanders Spyro's Adventure",
+      "console": "3ds",
+      "edition_of": "ssa",
+      "opens": "game",
+      "args": [
+        "--game=ssa_3ds",
+        "--play",
+        "--disc-ssa_3ds={input:ssa_3ds}"
+      ],
+      "inputs": [
+        "ssa_3ds"
+      ],
+      "saves": [
+        "{data}/SSA3DS/saves",
+        "{data}/SSA3DS/portal.txt",
+        "{data}/SSA3DS/achievements.txt",
+        "{data}/SSA3DS/playtime.txt"
+      ]
+    },
+    {
+      "id": "giants3ds",
+      "name": "Skylanders Giants",
+      "console": "3ds",
+      "edition_of": "giants",
+      "opens": "game",
+      "args": [
+        "--game=giants_3ds",
+        "--play",
+        "--disc-giants_3ds={input:giants_3ds}"
+      ],
+      "inputs": [
+        "giants_3ds"
+      ],
+      "saves": [
+        "{data}/Giants3DS/saves",
+        "{data}/Giants3DS/portal.txt",
+        "{data}/Giants3DS/achievements.txt",
+        "{data}/Giants3DS/playtime.txt"
+      ]
+    },
+    {
+      "id": "swapforce3ds",
+      "name": "Skylanders Swap Force",
+      "console": "3ds",
+      "edition_of": "swapforce",
+      "opens": "game",
+      "args": [
+        "--game=swapforce_3ds",
+        "--play",
+        "--disc-swapforce_3ds={input:swapforce_3ds}"
+      ],
+      "inputs": [
+        "swapforce_3ds"
+      ],
+      "saves": [
+        "{data}/SwapForce3DS/saves",
+        "{data}/SwapForce3DS/portal.txt",
+        "{data}/SwapForce3DS/achievements.txt",
+        "{data}/SwapForce3DS/playtime.txt"
+      ]
+    },
+    {
+      "id": "trapteam3ds",
+      "name": "Skylanders Trap Team",
+      "console": "3ds",
+      "edition_of": "trapteam",
+      "opens": "game",
+      "args": [
+        "--game=trapteam_3ds",
+        "--play",
+        "--disc-trapteam_3ds={input:trapteam_3ds}"
+      ],
+      "inputs": [
+        "trapteam_3ds"
+      ],
+      "saves": [
+        "{data}/TrapTeam3DS/saves",
+        "{data}/TrapTeam3DS/portal.txt",
+        "{data}/TrapTeam3DS/achievements.txt",
+        "{data}/TrapTeam3DS/playtime.txt"
+      ]
+    },
+    {
+      "id": "racing3ds",
+      "name": "Skylanders SuperChargers Racing",
+      "console": "3ds",
+      "edition_of": "racing",
+      "opens": "game",
+      "args": [
+        "--game=racing_3ds",
+        "--play",
+        "--disc-racing_3ds={input:racing_3ds}"
+      ],
+      "inputs": [
+        "racing_3ds"
+      ],
+      "saves": [
+        "{data}/Racing3DS/saves",
+        "{data}/Racing3DS/portal.txt",
+        "{data}/Racing3DS/achievements.txt",
+        "{data}/Racing3DS/playtime.txt"
+      ]
     }
   ]
 }
