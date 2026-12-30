@@ -1736,9 +1736,7 @@ Choose the update	Elige la actualización
 Included in the game's .wua.	Incluida en el .wua del juego.
 In Japanese only	Solo en japonés
 Your own copy: WUA or decrypted folder	Tu propia copia: WUA o carpeta descifrada
-Your own copy: ISO, WUA or decrypted folder	Tu propia copia: ISO, WUA o carpeta descifrada
 Or drop your .wua or the game's folder on this window.	O arrastra tu .wua o la carpeta del juego a esta ventana.
-Or drop your .iso, your .wua or your Wii U game's folder on this window.	O suelta tu .iso, tu .wua o la carpeta de tu juego de Wii U en esta ventana.
 The update isn't there. Choose it again, or remove the update.	La actualización no está. Elígela de nuevo o quítala.
 This is only the update. Choose the game first.	Esto es solo la actualización. Elige primero el juego.
 The game or its update isn't there. Choose it again.	El juego o su actualización no está. Elígelo de nuevo.
@@ -1837,10 +1835,8 @@ Change screens	Cambiar de pantalla
 Touch the bottom screen	Tocar la pantalla inferior
 Select button	Botón Select
 Your own copy: decrypted 3DS file	Tu propia copia: archivo de 3DS descifrado
-Your own copy: ISO or decrypted 3DS file	Tu propia copia: ISO o archivo de 3DS descifrado
 Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Archivo de 3DS descifrado (.3ds, .cci, .cia, .cxi)
 Or drop your 3DS file on this window.	O suelta tu archivo de 3DS en esta ventana.
-Or drop your .iso or your 3DS file on this window.	O suelta tu .iso o tu archivo de 3DS en esta ventana.
 Auto shows more when the window is wide.	Auto muestra más si la ventana es ancha.
 Original (with bars)	Original (con barras)
 Bottom screen	Pantalla inferior
@@ -1856,10 +1852,6 @@ Bottom left	Abajo a la izquierda
 Top right	Arriba a la derecha
 Top left	Arriba a la izquierda
 The small screen's height, in % of the window's.	La altura de la pantalla pequeña, en % de la ventana.
-Or drop your .rvz or your 3DS file on this window.	O suelta tu .rvz o tu archivo de 3DS en esta ventana.
-Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.	O suelta tu .iso, tu .wua, la carpeta de tu juego de Wii U o tu archivo de 3DS en esta ventana.
-Your own copy: RVZ or decrypted 3DS file	Tu propia copia: RVZ o archivo de 3DS descifrado
-Your own copy: ISO, WUA, decrypted folder or 3DS file	Tu propia copia: ISO, WUA, carpeta descifrada o archivo de 3DS
 
 # Before an install: the graphics card.
 The game can't run on this device	El juego no puede funcionar en este dispositivo

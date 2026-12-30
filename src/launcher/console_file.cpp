@@ -275,3 +275,15 @@ std::string NotPlayableText(const std::string& path)
     return Tf(
         "{} on {} isn't playable yet", GameName(file->game->id, GameNameForm::Short), ConsoleName(file->platform));
 }
+
+SourceFileTypes FileTypesOf(GamePlatform platform)
+{
+    switch (platform)
+    {
+    case GamePlatform::Wii: return { N_("Wii disc"), "rvz;wbfs;iso" };
+    case GamePlatform::WiiU: return { N_("Wii U archive (.wua)"), "wua;wux;wud" };
+    case GamePlatform::N3DS: return { N_("Decrypted 3DS file (.3ds, .cci, .cia, .cxi)"), "3ds;cci;cia;cxi" };
+    case GamePlatform::Android: return { N_("Games"), "xapk;apk" };
+    default: return { N_("Xbox 360 disc image (.iso)"), "iso" };
+    }
+}

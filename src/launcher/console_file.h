@@ -18,3 +18,12 @@ std::optional<ConsoleFile> ReadConsoleFile(const std::string& path);
 
 // What to tell the player who gives such a file, translated; empty when the launcher plays it or does not know it.
 std::string NotPlayableText(const std::string& path);
+
+// What the system's dialog offers for a console's edition: the files its kit reads, and the images of that console
+// NotPlayableText refuses with the right one's name.
+struct SourceFileTypes
+{
+    const char* name; // English, for Tr
+    const char* extensions; // SDL_DialogFileFilter's
+};
+SourceFileTypes FileTypesOf(GamePlatform platform);

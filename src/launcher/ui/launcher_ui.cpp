@@ -182,13 +182,11 @@ namespace launcher_ui
 
     ImTextureRef Ref(SDL_Texture* texture) { return ImTextureRef(ImTextureID(intptr_t(texture))); }
 
-    // Every dialog takes any game's file: what it holds says which game's page gets it (GiveSource).
-    const char* const GameFileTypes = "iso;rvz;wua;xapk;apk;wbfs;wux;wud;pkg;3ds;cci;cxi;cia";
-
     // A Wii U game or its update: its .wua, or its folder.
     std::string ChooseWiiUDialog(SDL_Window* window, const char* title, const std::string& previous, bool folder)
     {
-        const SDL_DialogFileFilter filters[] = { { Tr("Games"), GameFileTypes } };
+        const SourceFileTypes types = FileTypesOf(GamePlatform::WiiU);
+        const SDL_DialogFileFilter filters[] = { { Tr(types.name), types.extensions } };
         const std::vector<std::string> chosen =
             ChooseFiles(window, folder ? SDL_FILEDIALOG_OPENFOLDER : SDL_FILEDIALOG_OPENFILE, title,
                 folder ? std::span<const SDL_DialogFileFilter>() : filters, false,
@@ -203,7 +201,8 @@ namespace launcher_ui
         // Android's picker filters by MIME type, and has none for these images: every file is offered.
         const SDL_DialogFileFilter filters[] = { { "", "*" } };
 #else
-        const SDL_DialogFileFilter filters[] = { { Tr("Games"), GameFileTypes } };
+        const SourceFileTypes types = FileTypesOf(game.platform);
+        const SDL_DialogFileFilter filters[] = { { Tr(types.name), types.extensions } };
 #endif
         struct Result
         {
@@ -1911,10 +1910,10 @@ namespace launcher_ui
     void App::Browse()
     {
         // One dialog takes files or folders, never both: asked first only when a folder can be the answer.
-        if ((AnyEditionTaken() && EditionOn(GamePlatform::WiiU)) || m_s->game.platform == GamePlatform::WiiU)
+        if (m_s->game.platform == GamePlatform::WiiU)
             m_sourceAsk = SourceAsk::Game;
         else
-            BrowseFor(m_s->game, false);
+            BrowseFor(false);
     }
 
     bool App::AnyEditionTaken() const
@@ -1931,23 +1930,18 @@ namespace launcher_ui
             Editions(m_s->game, m_config), [&](const GameInfo* each) { return each->platform == platform; });
     }
 
-    void App::BrowseFor(const GameInfo& edition, bool folder)
+    void App::BrowseFor(bool folder)
     {
-        const bool shown = &edition == &m_s->game;
-        const std::string previous =
-            shown && !m_s->discPath.empty() ? m_s->discPath : SettingGet(m_config, edition.id, "iso");
+        const GameInfo& game = m_s->game;
+        const std::string previous = !m_s->discPath.empty() ? m_s->discPath : SettingGet(m_config, game.id, "iso");
         const std::string path =
-            edition.platform == GamePlatform::WiiU
+            game.platform == GamePlatform::WiiU
                 ? ChooseWiiUDialog(m_window,
-                      (folder ? Tf("Choose your {} folder", edition.name) : Tf("Choose your {} file", edition.name))
-                          .c_str(),
+                      (folder ? Tf("Choose your {} folder", game.name) : Tf("Choose your {} file", game.name)).c_str(),
                       previous, folder)
-                : ChooseIsoDialog(m_window, edition, previous);
-        if (path.empty() || RefuseConsoleFile(path))
-            return;
-        if (!shown)
-            SelectGame(edition);
-        GiveSource(path);
+                : ChooseIsoDialog(m_window, game, previous);
+        if (!path.empty() && !RefuseConsoleFile(path))
+            GiveSource(path);
     }
 
     void App::DrawSourceAsk()
@@ -1955,45 +1949,29 @@ namespace launcher_ui
         if (m_sourceAsk == SourceAsk::None)
             return;
         const bool update = m_sourceAsk == SourceAsk::Update;
-        const std::vector<const GameInfo*> editions =
-            !update && AnyEditionTaken() ? Editions(m_s->game, m_config) : std::vector<const GameInfo*>{ &m_s->game };
-        const GameInfo* chosen = nullptr;
-        bool open = true, folder = false;
+        bool open = true, file = false, folder = false;
         if (ui::BeginModal(
                 "##sourceask", update ? Tr("Choose the update") : Tr("Choose your copy"), &open, ui::ModalSize::Small))
         {
-            auto offer = [&](const GameInfo* edition, const char* label, ui::Icon icon, bool asFolder) {
-                if (ui::Button(label, { .icon = icon, .width = -1 }))
-                {
-                    chosen = edition;
-                    folder = asFolder;
-                }
-            };
-            for (const GameInfo* each : editions)
-                if (each->platform == GamePlatform::WiiU)
-                {
-                    offer(each, Tr("Wii U archive (.wua)"), ui::Icon::Disc, false);
-                    offer(each, Tr("Wii U decrypted folder"), ui::Icon::Folder, true);
-                }
-                else if (each->platform == GamePlatform::N3DS)
-                    offer(each, Tr("Decrypted 3DS file (.3ds, .cci, .cia, .cxi)"), ui::Icon::Disc, false);
-                else
-                    offer(each, Tr("Xbox 360 disc image (.iso)"), ui::Icon::Disc, false);
+            file = ui::Button(Tr("Wii U archive (.wua)"), { .icon = ui::Icon::Disc, .width = -1 });
+            folder = ui::Button(Tr("Wii U decrypted folder"), { .icon = ui::Icon::Folder, .width = -1 });
             ImGui::Dummy(ImVec2(0, ui::space::S));
             ui::ModalActions(&open, nullptr, Tr("Cancel"));
             ui::EndModal();
         }
-        if (!open || chosen != nullptr)
+        if (!open || file || folder)
             m_sourceAsk = SourceAsk::None;
-        if (chosen != nullptr && !update)
-            BrowseFor(*chosen, folder);
-        else if (chosen != nullptr)
+        if (!file && !folder)
+            return;
+        if (!update)
         {
-            const std::string path = ChooseWiiUDialog(
-                m_window, Tr("Choose the update"), UpdateFolder().empty() ? m_s->discPath : UpdateFolder(), folder);
-            if (!path.empty())
-                SetUpdateFolder(path);
+            BrowseFor(folder);
+            return;
         }
+        const std::string path = ChooseWiiUDialog(
+            m_window, Tr("Choose the update"), UpdateFolder().empty() ? m_s->discPath : UpdateFolder(), folder);
+        if (!path.empty())
+            SetUpdateFolder(path);
     }
 
     // A game for a console the launcher cannot play yet is named, and nothing changes.
@@ -3676,19 +3654,12 @@ namespace launcher_ui
                 : m_s->game.platform == GamePlatform::Android ? Tr("Choose your .xapk.")
                                                               : Tr("Choose your .iso."),
 #else
-                m_s->game.platform == GamePlatform::Wii
-                    ? (AnyEditionTaken() ? Tr("Or drop your .rvz or your 3DS file on this window.")
-                                         : Tr("Or drop your .rvz on this window."))
+                m_s->game.platform == GamePlatform::Wii ? Tr("Or drop your .rvz on this window.")
                 : m_s->game.platform == GamePlatform::WiiU
                     ? Tr("Or drop your .wua or the game's folder on this window.")
                 : m_s->game.platform == GamePlatform::Android ? Tr("Or drop your .xapk on this window.")
                 : m_s->game.platform == GamePlatform::N3DS    ? Tr("Or drop your 3DS file on this window.")
-                : AnyEditionTaken() && EditionOn(GamePlatform::WiiU) && EditionOn(GamePlatform::N3DS)
-                    ? Tr("Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.")
-                : AnyEditionTaken() && EditionOn(GamePlatform::WiiU)
-                    ? Tr("Or drop your .iso, your .wua or your Wii U game's folder on this window.")
-                : AnyEditionTaken() ? Tr("Or drop your .iso or your 3DS file on this window.")
-                                    : Tr("Or drop your .iso on this window."),
+                                                              : Tr("Or drop your .iso on this window."),
 #endif
                 ui::color::InkSoft, leftW);
         // Without a portal yet, a phone game has nothing to say while it installs or runs.

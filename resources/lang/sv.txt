@@ -1737,9 +1737,7 @@ Choose the update	Välj uppdateringen
 Included in the game's .wua.	Ingår i spelets .wua.
 In Japanese only	Endast på japanska
 Your own copy: WUA or decrypted folder	Din egen kopia: WUA eller dekrypterad mapp
-Your own copy: ISO, WUA or decrypted folder	Din egen kopia: ISO, WUA eller dekrypterad mapp
 Or drop your .wua or the game's folder on this window.	Eller släpp din .wua eller spelets mapp i det här fönstret.
-Or drop your .iso, your .wua or your Wii U game's folder on this window.	Eller släpp din .iso, din .wua eller mappen med ditt Wii U-spel i det här fönstret.
 The update isn't there. Choose it again, or remove the update.	Uppdateringen finns inte där. Välj den igen eller ta bort uppdateringen.
 This is only the update. Choose the game first.	Det här är bara uppdateringen. Välj spelet först.
 The game or its update isn't there. Choose it again.	Spelet eller dess uppdatering finns inte där. Välj det igen.
@@ -1838,10 +1836,8 @@ Change screens	Byt skärm
 Touch the bottom screen	Tryck på den nedre skärmen
 Select button	Select-knapp
 Your own copy: decrypted 3DS file	Din egen kopia: dekrypterad 3DS-fil
-Your own copy: ISO or decrypted 3DS file	Din egen kopia: ISO eller dekrypterad 3DS-fil
 Decrypted 3DS file (.3ds, .cci, .cia, .cxi)	Dekrypterad 3DS-fil (.3ds, .cci, .cia, .cxi)
 Or drop your 3DS file on this window.	Eller släpp din 3DS-fil på det här fönstret.
-Or drop your .iso or your 3DS file on this window.	Eller släpp din .iso eller din 3DS-fil på det här fönstret.
 Auto shows more when the window is wide.	Auto visar mer när fönstret är brett.
 Original (with bars)	Original (med kanter)
 Bottom screen	Nedre skärmen
@@ -1857,10 +1853,6 @@ Bottom left	Nere till vänster
 Top right	Uppe till höger
 Top left	Uppe till vänster
 The small screen's height, in % of the window's.	Den lilla skärmens höjd i % av fönstrets.
-Or drop your .rvz or your 3DS file on this window.	Eller släpp din .rvz eller din 3DS-fil på det här fönstret.
-Or drop your .iso, your .wua, your Wii U game's folder or your 3DS file on this window.	Eller släpp din .iso, din .wua, ditt Wii U-spels mapp eller din 3DS-fil på det här fönstret.
-Your own copy: RVZ or decrypted 3DS file	Din egen kopia: RVZ eller dekrypterad 3DS-fil
-Your own copy: ISO, WUA, decrypted folder or 3DS file	Din egen kopia: ISO, WUA, dekrypterad mapp eller 3DS-fil
 
 # Before an install: the graphics card.
 The game can't run on this device	Spelet kan inte köras på den här enheten

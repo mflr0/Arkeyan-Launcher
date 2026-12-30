@@ -193,6 +193,12 @@ static void ConsoleFileChecks(const std::filesystem::path& scratch)
     text(wux, 0, "WUX0");
     EXPECT(NotPlayableText(given("disc.wux", wux)).find(".wua") != std::string::npos);
 
+    // The dialog of an edition offers its own console's files only.
+    for (const auto& [platform, own] :
+        { std::pair(GamePlatform::Xbox360, "iso"), std::pair(GamePlatform::WiiU, "wua;wux;wud"),
+            std::pair(GamePlatform::N3DS, "3ds;cci;cia;cxi"), std::pair(GamePlatform::Android, "xapk;apk") })
+        EXPECT(std::string_view(FileTypesOf(platform).extensions) == own);
+
     // An Xbox 360 disc, and what is no game at all, are the disc check's to judge.
     WriteDiscImage(root / "xbox.iso", "default.xex", FakeXex(0x415608AB, 0x53CE7B97, 2));
     EXPECT(!ReadConsoleFile(datadir::Text(root / "xbox.iso")));
