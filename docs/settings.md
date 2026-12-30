@@ -212,17 +212,18 @@ written in `[input]` by hand reaches every game.
 - **Reset to defaults** also clears the game's `mouse_` lines and its switch.
 - The game's F3 menu has the same rows (its Commands page) and writes the same lines in the game's section; the Toy Box keys in `[input]`.
 - **Settings > Controls > All games > Toy Box keys**: click a controller picker, then press one physical button for
-  **Swap wheel**, or two different buttons in order for **Open the Toy Box**, **Add a figure**, **Clear the figures**,
-  **Take off your Skylander** and **Game menu** (the in-game F3 menu). Escape cancels. Hold the wheel button to open the wheel; tapping it still
+  **Swap wheel**, or two buttons in order (the same one twice: that button alone) for **Open the Toy Box**,
+  **Add a figure**, **Clear the figures**, **Take off your Skylander** and **Game menu** (the in-game F3 menu). Escape cancels. Hold the wheel button to open the wheel; tapping it still
   performs the game's action. Add a figure, Clear the figures and Take off your Skylander work like their keys while the game plays, and
   show a dash until set; the reset arrow beside a changed shortcut puts its default back (a dash for these three). Keyboard
   bindings remain available beside the controller pickers.
 - These global shortcuts are `[input] pad_wheel=back`, `pad_toybox=back+y`, and `pad_menu=back+start` by default;
-  `pad_toybox_add`, `pad_toybox_clear` and `pad_toybox_takeoff` are `none`, and `none` turns any two-button shortcut off.
-  Missing or invalid values use those defaults. Names are the same sixteen names as controller remaps; chords use `+`
-  between two different names. Game sections cannot override them, and game remaps never move the physical shortcuts.
+  `pad_toybox_add`, `pad_toybox_clear` and `pad_toybox_takeoff` are `none`, and `none` turns any shortcut but the wheel off.
+  Missing or invalid values use those defaults. Names are the same sixteen names as controller remaps, plus `home` (the
+  pad's Home, Xbox or PS button); chords use `+` between two different names, and one name is that button alone, which the
+  games no longer get. A game built before 0.10.2 reads neither and uses the default until it is updated. Game sections cannot override them, and game remaps never move the physical shortcuts.
 - A shortcut is marked red when its physical button performs a game's action in any game, following that game's remaps.
-  Back/View as the wheel or first chord button, Y in Back/View + Y, and Start in Back/View + Start are exempt.
+  Home, Back/View as the wheel or first chord button, Y in Back/View + Y, and Start in Back/View + Start are exempt.
   Conflicting bindings keep working. The help on the game page follows the chosen buttons and pad family.
 - **Reset to defaults** under the All games controller section clears the global remaps, rumble and these three shortcuts;
   resetting one game's Controller tab keeps the global shortcuts. Profiles and portable game remaps exclude the shortcuts.

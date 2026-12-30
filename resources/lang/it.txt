@@ -1268,8 +1268,9 @@ Swap wheel	Ruota di cambio
 Game menu	Menu di gioco
 Hold to open the swap wheel.	Tieni premuto per aprire la ruota di cambio.
 Press a button, or wait to cancel.	Premi un pulsante, o attendi per annullare.
-Press two buttons in order, or wait to cancel.	Premi due pulsanti in ordine, o attendi per annullare.
-Press the second button, or wait to cancel.	Premi il secondo pulsante, o attendi per annullare.
+Press two buttons in order or one twice, or wait to cancel.	Premi due pulsanti in ordine o uno due volte, o attendi per annullare.
+Press a second button, or the same one to use it alone.	Premi un secondo pulsante, o lo stesso per usarlo da solo.
+Game Bar and Steam can open with this button too: turn it off in their settings	Anche Game Bar e Steam possono aprirsi con questo pulsante: disattivalo nelle loro impostazioni
 This button is used by another action	Questo pulsante è usato da un’altra azione
 Hold to reset the controller buttons for all games.	Tieni premuto per ripristinare i pulsanti di tutti i giochi.
 Toy Box in the game: {}, or {} on a controller.	Toy Box nel gioco: {}, oppure {} su un controller.

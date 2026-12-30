@@ -95,6 +95,8 @@ bool MigrateInput(LauncherConfig& config);
 // normal), in [input] for every game and in [<game>.input] for one. The runtime reads both; nothing is copied at PLAY.
 constexpr int PadButtonTotal = 16;
 constexpr int PadSourceTotal = PadButtonTotal + 4;
+// The pad's own Home (Xbox, PS) button: for the physical shortcuts below only, no game reads it.
+constexpr int PadHome = PadSourceTotal;
 // The runtime's names of the pad's buttons, in display order: a b x y lb rb lt rt start back ls rs dpad_up .. dpad_right.
 std::span<const char* const> PadButtons();
 std::span<const char* const> PadSources();
@@ -158,8 +160,8 @@ std::string ToyboxKeyName(const LauncherConfig& config, const ToyboxKey& key);
 // True when another Toy Box key, or a key of any game, has the same key.
 bool ToyboxKeyConflict(const LauncherConfig& config, const ToyboxKey& key);
 
-// Physical controller shortcuts in [input] only: one held button (the wheel) or two in order. A two-button shortcut
-// can be "none", { -1, -1 } (Add and Clear by default).
+// Physical controller shortcuts in [input] only: one held button (the wheel), or one button alone { button, -1 } or two
+// in order. All but the wheel can be "none", { -1, -1 } (Add, Clear and Take off by default).
 struct ToyboxPad
 {
     const char* line;

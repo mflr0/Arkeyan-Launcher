@@ -1268,8 +1268,9 @@ Swap wheel	Skiftehjul
 Game menu	Spilmenu
 Hold to open the swap wheel.	Hold inde for at åbne skiftehjulet.
 Press a button, or wait to cancel.	Tryk på en knap, eller vent for at annullere.
-Press two buttons in order, or wait to cancel.	Tryk på to knapper i rækkefølge, eller vent for at annullere.
-Press the second button, or wait to cancel.	Tryk på den anden knap, eller vent for at annullere.
+Press two buttons in order or one twice, or wait to cancel.	Tryk på to knapper i rækkefølge eller på den samme to gange, eller vent for at annullere.
+Press a second button, or the same one to use it alone.	Tryk på en anden knap, eller på den samme for at bruge den alene.
+Game Bar and Steam can open with this button too: turn it off in their settings	Game Bar og Steam kan også åbne med denne knap: slå det fra i deres indstillinger
 This button is used by another action	En anden handling bruger denne knap
 Hold to reset the controller buttons for all games.	Hold inde for at nulstille controllerknapperne for alle spil.
 Toy Box in the game: {}, or {} on a controller.	Toy Box i spillet: {} eller {} på en controller.

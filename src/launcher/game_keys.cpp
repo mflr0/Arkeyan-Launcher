@@ -371,6 +371,7 @@ std::string PadButtonName(std::string_view pad, PadFamily family)
         { "RT", { "RT", "R2", "R2", "ZR" } },
         { "LS", { "LS", "L3", "L3", "LS" } },
         { "RS", { "RS", "R3", "R3", "RS" } },
+        { "Home", { "Xbox", "PS", "PS", "Home" } },
     };
     if (family != PadFamily::Xbox360)
     {
@@ -483,6 +484,8 @@ std::string PadButtonLabel(int button, PadFamily family)
 {
     if (button >= PadButtonTotal && button < PadSourceTotal)
         return i18n::Tr(PaddleLabels[size_t(button - PadButtonTotal)]);
+    if (button == PadHome)
+        return PadButtonName("Home", family);
     return button >= 0 && button < PadButtonTotal ? PadButtonName(PadXbox[size_t(button)], family) : std::string();
 }
 
@@ -764,6 +767,7 @@ bool ToyboxKeyConflict(const LauncherConfig& config, const ToyboxKey& key)
 
 namespace
 {
+    constexpr const char* HomeName = "home"; // the runtime's name (its host/toybox/pad_bindings.cpp)
     constexpr ToyboxPad PadShortcuts[] = { { "pad_wheel", N_("Swap wheel"), { 9, -1 }, 1 },
         { "pad_toybox", N_("Open the Toy Box"), { 9, 3 } }, { "pad_menu", N_("Game menu"), { 9, 8 } },
         { "pad_toybox_add", N_("Add a figure"), { -1, -1 } },
@@ -772,11 +776,17 @@ namespace
 
     int PhysicalButton(std::string_view name)
     {
+        if (name == HomeName)
+            return PadHome;
         for (int i = 0; i < PadButtonTotal; i++)
             if (name == PadNames[size_t(i)])
                 return i;
         return -1;
     }
+
+    bool IsPhysicalButton(int button) { return (button >= 0 && button < PadButtonTotal) || button == PadHome; }
+
+    std::string PhysicalButtonName(int button) { return button == PadHome ? HomeName : PadNames[size_t(button)]; }
 }
 
 bool IsPadRemapLine(std::string_view line)
@@ -796,30 +806,25 @@ std::array<int, 2> ToyboxPadValue(const LauncherConfig& config, const ToyboxPad&
     const std::string* value = Find(config, "input", binding.line);
     if (value == nullptr)
         return binding.fallback;
-    const size_t plus = value->find('+');
-    if (binding.buttons == 1)
-    {
-        const int button = PhysicalButton(*value);
-        return button < 0 ? binding.fallback : std::array<int, 2>{ button, -1 };
-    }
-    if (*value == "none")
+    if (binding.buttons != 1 && *value == "none")
         return { -1, -1 };
-    if (plus == std::string::npos)
-        return binding.fallback;
+    const size_t plus = binding.buttons == 1 ? std::string::npos : value->find('+');
     const int first = PhysicalButton(std::string_view(*value).substr(0, plus));
+    if (plus == std::string::npos)
+        return first < 0 ? binding.fallback : std::array<int, 2>{ first, -1 };
     const int second = PhysicalButton(std::string_view(*value).substr(plus + 1));
     return first < 0 || second < 0 || first == second ? binding.fallback : std::array<int, 2>{ first, second };
 }
 
 void SetToyboxPad(LauncherConfig& config, const ToyboxPad& binding, std::array<int, 2> buttons)
 {
-    if (buttons[0] < 0 || buttons[0] >= PadButtonTotal ||
-        (binding.buttons == 1 ? buttons[1] != -1
-                              : buttons[1] < 0 || buttons[1] >= PadButtonTotal || buttons[0] == buttons[1]))
+    const bool two = buttons[1] != -1;
+    if (!IsPhysicalButton(buttons[0]) ||
+        (two && (binding.buttons == 1 || !IsPhysicalButton(buttons[1]) || buttons[0] == buttons[1])))
         return;
-    std::string value = PadNames[size_t(buttons[0])];
-    if (buttons[1] >= 0)
-        value += std::string("+") + PadNames[size_t(buttons[1])];
+    std::string value = PhysicalButtonName(buttons[0]);
+    if (two)
+        value += "+" + PhysicalButtonName(buttons[1]);
     config["input"][binding.line] = value;
 }
 
@@ -858,7 +863,10 @@ bool ToyboxPadConflict(const LauncherConfig& config, const ToyboxPad& binding)
     for (size_t i = 0; i < buttons.size(); i++)
     {
         const int button = buttons[i];
-        if (button < 0 || (i == 0 && button == 9) || (i == 1 && buttons[0] == 9 && (button == 3 || button == 8)))
+        // Back/View alone on a shortcut other than the wheel is taken from the games.
+        const bool held = i == 0 && (binding.buttons == 1 || buttons[1] >= 0);
+        if (button < 0 || button == PadHome || (held && button == 9) ||
+            (i == 1 && buttons[0] == 9 && (button == 3 || button == 8)))
             continue;
         for (const GameInfo& game : g_games)
         {

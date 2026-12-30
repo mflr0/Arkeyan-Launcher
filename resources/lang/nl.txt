@@ -1268,8 +1268,9 @@ Swap wheel	Wisselwiel
 Game menu	Spelmenu
 Hold to open the swap wheel.	Houd ingedrukt om het wisselwiel te openen.
 Press a button, or wait to cancel.	Druk op een knop, of wacht om te annuleren.
-Press two buttons in order, or wait to cancel.	Druk na elkaar op twee knoppen, of wacht om te annuleren.
-Press the second button, or wait to cancel.	Druk op de tweede knop, of wacht om te annuleren.
+Press two buttons in order or one twice, or wait to cancel.	Druk na elkaar op twee knoppen of twee keer op dezelfde, of wacht om te annuleren.
+Press a second button, or the same one to use it alone.	Druk op een tweede knop, of op dezelfde om die alleen te gebruiken.
+Game Bar and Steam can open with this button too: turn it off in their settings	Game Bar en Steam kunnen ook openen met deze knop: zet dat uit in hun instellingen
 This button is used by another action	Een andere actie gebruikt deze knop
 Hold to reset the controller buttons for all games.	Houd ingedrukt om de controllerknoppen voor alle spellen te herstellen.
 Toy Box in the game: {}, or {} on a controller.	Toy Box in het spel: {}, of {} op een controller.

@@ -86,6 +86,27 @@ inline void ConfigPersistenceChecks(const std::filesystem::path& scratch)
             ResetToyboxPad(pad, bindings[4]);
             EXPECT(pad["input"].count("pad_toybox_clear") == 0 && ToyboxPadValue(pad, bindings[4]) == none);
             EXPECT(std::string(bindings[5].line) == "pad_toybox_takeoff" && ToyboxPadValue(pad, bindings[5]) == none);
+            // One button alone, and Home (the pad's own button, which only a shortcut can use).
+            const std::array<int, 2> y = { 3, -1 }, homeY = { PadHome, 3 };
+            SetToyboxPad(pad, bindings[1], y);
+            EXPECT(pad["input"]["pad_toybox"] == "y" && ToyboxPadValue(pad, bindings[1]) == y);
+            EXPECT(
+                ToyboxPadName(pad, bindings[1], PadFamily::PlayStation) == PadButtonLabel(3, PadFamily::PlayStation));
+            EXPECT(ToyboxPadConflict(pad, bindings[1])); // the games lose their Y
+            SetToyboxPad(pad, bindings[1], { 9, -1 });
+            EXPECT(ToyboxPadConflict(pad, bindings[1])); // View alone too, not only as the first of two
+            SetToyboxPad(pad, bindings[1], { PadHome, -1 });
+            EXPECT(pad["input"]["pad_toybox"] == "home" && !ToyboxPadConflict(pad, bindings[1]));
+            SetToyboxPad(pad, bindings[1], homeY);
+            EXPECT(pad["input"]["pad_toybox"] == "home+y" && ToyboxPadValue(pad, bindings[1]) == homeY);
+            EXPECT(ToyboxPadName(pad, bindings[1], PadFamily::PlayStation).starts_with("PS + "));
+            for (const std::array<int, 2> refused : { std::array<int, 2>{ 3, 3 }, { PadButtonTotal, -1 }, { -1, 3 } })
+                SetToyboxPad(pad, bindings[1], refused);
+            EXPECT(ToyboxPadValue(pad, bindings[1]) == homeY);
+            SetToyboxPad(pad, bindings[0], { PadHome, -1 });
+            EXPECT(pad["input"]["pad_wheel"] == "home" && !IsPadRemapLine("pad_home"));
+            ResetToyboxPad(pad, bindings[0]);
+            ResetToyboxPad(pad, bindings[1]);
             const std::string portable = PortableKeys(pad, "ssa");
             EXPECT(portable.find("pad_toybox_add=") == std::string::npos);
         }

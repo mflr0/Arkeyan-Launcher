@@ -1269,8 +1269,9 @@ Swap wheel	Byteshjul
 Game menu	Spelmeny
 Hold to open the swap wheel.	Håll inne för att öppna byteshjulet.
 Press a button, or wait to cancel.	Tryck på en knapp, eller vänta för att avbryta.
-Press two buttons in order, or wait to cancel.	Tryck på två knappar i följd, eller vänta för att avbryta.
-Press the second button, or wait to cancel.	Tryck på den andra knappen, eller vänta för att avbryta.
+Press two buttons in order or one twice, or wait to cancel.	Tryck på två knappar i följd eller på samma två gånger, eller vänta för att avbryta.
+Press a second button, or the same one to use it alone.	Tryck på en andra knapp, eller på samma för att använda den ensam.
+Game Bar and Steam can open with this button too: turn it off in their settings	Game Bar och Steam kan också öppnas med den här knappen: stäng av det i deras inställningar
 This button is used by another action	En annan åtgärd använder denna knapp
 Hold to reset the controller buttons for all games.	Håll inne för att återställa kontrollknapparna för alla spel.
 Toy Box in the game: {}, or {} on a controller.	Toy Box i spelet: {} eller {} på en handkontroll.

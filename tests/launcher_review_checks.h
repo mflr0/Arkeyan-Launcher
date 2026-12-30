@@ -72,7 +72,14 @@ namespace launcher_ui
                 expect(app.m_toyboxPadCapturing != nullptr && app.m_toyboxPadFirst == 9,
                     "the first button waits for the second");
                 press(SDL_GAMEPAD_BUTTON_BACK);
-                expect(app.m_toyboxPadCapturing != nullptr, "a repeated button cannot make a chord");
+                expect(app.m_config["input"]["pad_toybox"] == "back" && app.m_toyboxPadCapturing == nullptr,
+                    "the same button twice is used alone");
+                begin(1);
+                press(SDL_GAMEPAD_BUTTON_GUIDE);
+                press(SDL_GAMEPAD_BUTTON_GUIDE);
+                expect(app.m_config["input"]["pad_toybox"] == "home", "Home can be used alone");
+                begin(1);
+                press(SDL_GAMEPAD_BUTTON_BACK);
                 press(SDL_GAMEPAD_BUTTON_NORTH);
                 expect(app.m_config["input"]["pad_toybox"] == "back+y", "buttons are stored in capture order");
                 begin(2);
