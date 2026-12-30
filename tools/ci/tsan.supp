@@ -4,3 +4,8 @@
 # SDL's udev state is created by SDL_hid_init on the portal watcher thread while the UI thread pumps events:
 # arkeyan-forge/forge#551 (init on the UI thread first).
 race:SDL_UDEV_Init
+
+# Mesa's software renderer in the check image destroys its locks and barriers while its own threads still use them, on a
+# busy machine only. In the 13 reports read, both sides were the library's own calls. Mesa also reads the pixels we give
+# it: this line would hide another thread writing them at that moment.
+race:swrast_dri.so
