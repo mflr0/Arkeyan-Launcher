@@ -26,7 +26,7 @@ The launcher finds the kit, runs it, shows its progress and then starts the game
    to finish downloading", and an install already past its disc check waits, then goes on with the kit it finds.
    Arkeyan-Builder never runs on a disc its kit cannot build. A kit the player chose (`ARKEYAN_LAUNCHER_KIT`, `[launcher] kit=`) is never replaced: if it lacks the game, INSTALL
    says "These game tools can't build <game>" and stops. Linux (from 0.3.1) gets
-   `skylanders-kit-linux-x64.zip` the same way: its Arkeyan-Builder downloads zig as the compiler, no root needed. See `docs/updates.md`
+   `skylanders-kit-linux-x64.zip` the same way: its Arkeyan-Builder downloads zig as the compiler, no root needed (macOS too: no Xcode). See `docs/updates.md`
    for the release it comes from.
    Then INSTALL runs `Arkeyan-Builder --iso <iso> --out <game folder> --kit <kit>`. The progress card replaces the logo
    (`ui/install_page.cpp`, its model is `install_checklist.{h,cpp}`):
@@ -372,10 +372,14 @@ started in Game Mode carries Steam's runtime libraries in `LD_LIBRARY_PATH`, whi
 instead of the system's, so no video driver started (issue #22). `GameLibraryPath`: Steam's saved
 `SYSTEM_LD_LIBRARY_PATH` when set, else the path without its `steam-runtime` and `ubuntu12_*` folders; empty: unset.
 
-**macOS, Xcode 26 and later** (issue #67): the Metal shader compiler is a separate download. When Arkeyan-Builder stops on
-"the Metal shader compiler is missing", the install card says so in one line (`MissingMetalToolchain`,
-`install_checklist.cpp`) and shows the steps: open Terminal, paste `xcodebuild -downloadComponent MetalToolchain` (a
-**Copy command** button), wait for it to finish, then Retry.
+**Shaders on macOS** (issue #962). No Xcode is needed: Arkeyan-Builder downloads zig as on Linux, and macOS itself compiles
+the game's shaders, in the install's last step. macOS forgets them at each of its updates, so the launcher has every game
+compile them again when it opens, and after a move of the games folder: macOS keeps them for the app's path
+(`shader_prepare.h`): `<game> --prepare-shaders`, one game after the other, without a
+window, stopped while a game runs or installs. The game's page says how far it is. PLAY before the end puts that game first
+and starts it when it is ready. The macOS a game was prepared for is `macos=` in its `[install.<sha256>]` (`sysctl
+kern.osversion`); a build without the key is from an older kit and needs nothing. A game started without the launcher
+prepares its shaders itself, with a message in its window.
 
 `ARKEYAN_DATA` replaces the root (tests). **Portable mode**: a file `portable.txt` next to the launcher (on macOS next to the `.app`) makes `<that folder>/data` the root; `datadir::ApplyPortable()` sets `ARKEYAN_DATA` to it at the start of `main`, so the games the launcher starts inherit it and no older folder is migrated. `ARKEYAN_LAUNCHER_DATA` still replaces the launcher's part of it
 (the game folder, the kits, the logs). The launcher settings (the gear) > Launcher > **Show in folder** opens the root, and each game's settings > Game > Folders > **Game files** opens its own folder.

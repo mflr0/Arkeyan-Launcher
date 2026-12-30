@@ -133,8 +133,8 @@ bool PrepareAlreadyBuilt(const InstalledGame& built, const InstallKit& kit, std:
 
 bool PrepareNeedsCompilerConsent()
 {
-#if defined(__APPLE__) || defined(__ANDROID__)
-    return false; // Xcode's compiler, or the kit's own
+#if defined(__ANDROID__)
+    return false; // the kit's own
 #else
     return true;
 #endif

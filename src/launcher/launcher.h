@@ -244,8 +244,7 @@ struct LauncherArguments
     std::string editionFile;
     // --prepare --disc-<game>=<disc>: builds those games with no window, for RecompLauncher (prepare.h).
     bool prepare = false;
-    bool downloadCompiler =
-        false; // --download-compiler: the player allowed the build's compiler download (Windows, Linux)
+    bool downloadCompiler = false; // --download-compiler: the player allowed the build's compiler download
     std::vector<std::pair<std::string, std::string>> discs;
     std::vector<std::string> unknown;
 };

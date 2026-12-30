@@ -31,6 +31,7 @@ launcher saves the file (a comment over a key that is removed goes with it).
 | `install.<sha256>` | `runtime` | path | The game the launcher built for the disc whose `default.xex` has this SHA-256 | n/a |
 | `install.<sha256>` | `kit` | text | The kit version it was built with | n/a |
 | `install.<sha256>` | `version` | `0.8.2` | The game's version when it was built (from the kit's `kit.txt`); UPDATE is offered when the release's games line has a higher one | n/a |
+| `install.<sha256>` | `macos` | `26B123` | macOS: the system's build the game's shaders were compiled under; another one, or `moved` (the games folder was moved), has the launcher prepare them again | n/a |
 | `install.<sha256>` | `games_folder` | `1` | Built by a kit whose builder and game read `ARKEYAN_GAMES_DIR` (0.9.9 on). Without it, the build reads `textures-hd/` and `gamedata/` in the data folder only: a move of the Games folder leaves them there | n/a |
 | `install.<sha256>` | `languages` | `1` | Built by a kit whose game reads `languages/` (Spyro's Adventure on Wii U, 0.10.2 on). Without it no language is added: the game asks for a reinstall (`docs/install.md`, "More languages") | n/a |
 | `install.<sha256>` | `state`, `pid` | `running`, `failed`; process id | An install that runs or stopped: shown again after a restart | n/a |

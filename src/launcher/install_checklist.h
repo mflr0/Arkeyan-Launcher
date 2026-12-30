@@ -45,11 +45,8 @@ InstallChecklist MakeInstallChecklist(const InstallProgress& progress, uint64_t 
 // is shown under it.
 std::string InstallFailureHeadline(
     const InstallChecklist& list, const InstallProgress& progress, std::string_view game = {});
-// macOS with Xcode 26 or later: the Metal shader compiler is a separate download Arkeyan-Builder needs (issue #67).
-bool MissingMetalToolchain(const InstallProgress& progress);
 // A version of a Wii U game nobody tried, without all the port needs: a retry changes nothing, the player can ask for it.
 bool UnsupportedVersion(const InstallProgress& progress);
-constexpr const char* MetalToolchainCommand = "xcodebuild -downloadComponent MetalToolchain";
 
 // "about 6 min left", "less than a minute left"; empty when unknown.
 std::string InstallTimeLeft(int64_t ms);

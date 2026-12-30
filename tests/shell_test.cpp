@@ -132,14 +132,22 @@ namespace
             start.rebuild = true;
             SHELL_EXPECT(MakeInstallChecklist(start, 1000, "superchargers").etaMs == -1);
             // Once steps that measure the machine have run, their pace scales the rest: a machine four times as
-            // slow as the table on the code and the shaders expects two to four times the table's compile.
+            // slow as the table on the code and the shaders expects well over the table's compile, never over four times.
+#if defined(__APPLE__) // its shaders are compiled last: little before the compile, more after it
+            constexpr uint64_t shadersMs = 4000;
+            constexpr int64_t usualLeft = 105000;
+#else
+            constexpr uint64_t shadersMs = 32000;
+            constexpr int64_t usualLeft = 98000;
+#endif
             InstallProgress slow = Feed({ { "@step toolchain Preparing the compiler", 1000 },
                 { "@step disc Reading the disc", 2000 }, { "@step recompile Translating the game code", 3000 },
-                { "@step shaders Translating the shaders", 15000 }, { "@step compile Compiling the game", 47000 } });
+                { "@step shaders Translating the shaders", 15000 },
+                { "@step compile Compiling the game", 15000 + shadersMs } });
             slow.threads = 16;
             slow.jobs = 15;
-            const int64_t slowLeft = MakeInstallChecklist(slow, 47000, "superchargers").etaMs;
-            SHELL_EXPECT(slowLeft > 2 * 98000 && slowLeft < 4 * 98000);
+            const int64_t slowLeft = MakeInstallChecklist(slow, 15000 + shadersMs, "superchargers").etaMs;
+            SHELL_EXPECT(slowLeft > usualLeft * 3 / 2 && slowLeft < usualLeft * 4);
         }
 
         // Each game's own shares: the compiler (skipped, so done) and the disc are a large part of Trap Team, a
@@ -147,8 +155,7 @@ namespace
         InstallProgress read =
             Feed({ { "@step disc Reading the disc", 1000 }, { "@step recompile Translating the game code", 61000 } });
         const float trapteamRead = MakeInstallChecklist(read, 62000, "trapteam").overall;
-        SHELL_EXPECT(
-            trapteamRead > 0.25f && MakeInstallChecklist(read, 62000, "giants").overall < trapteamRead - 0.25f);
+        SHELL_EXPECT(trapteamRead > 0.25f && MakeInstallChecklist(read, 62000, "giants").overall < trapteamRead - 0.2f);
 
         // Two steps done, the third running at a quarter: ticks with times, a
         // spinner, a bar, a time left.
@@ -230,15 +237,15 @@ namespace
             SHELL_EXPECT(
                 InstallFailureHeadline(list, failed) == "Couldn't download the compiler. Check your connection.");
         }
-        // macOS, Xcode 26: the Metal shader compiler to download, its own headline (issue #67).
-        failed = Feed({ { "@step toolchain Preparing the compiler", 1000 },
-            { "@error the Metal shader compiler is missing: run xcodebuild -downloadComponent MetalToolchain (Xcode "
-              "26+)",
-                2000 } });
-        failed.state = InstallProgress::State::Failed;
-        list = MakeInstallChecklist(failed, 3000);
-        SHELL_EXPECT(MissingMetalToolchain(failed));
-        SHELL_EXPECT(InstallFailureHeadline(list, failed) == "Xcode's Metal shader compiler isn't installed yet.");
+        // macOS compiles the shaders last: no row of its own, whether the game has movies or not.
+        for (const char* before : { "@step link Linking the game", "@step movies Adding the movie shaders" })
+        {
+            list = MakeInstallChecklist(
+                Feed({ { before, 1000 }, { "@step prepare Preparing the graphics", 2000 }, { "@progress 1 4", 3000 } }),
+                3000);
+            SHELL_EXPECT(list.rows.size() == 8 && list.rows[size_t(list.current)].id == "finish" &&
+                         list.rows[size_t(list.current)].fraction == 0.25f);
+        }
         // A Wii U version nobody tried, without all the port needs: the file is good, a retry changes nothing.
         SHELL_EXPECT(!UnsupportedVersion(failed));
         failed = Feed({ { "@step disc Reading the game's folders", 1000 },

@@ -2526,6 +2526,7 @@ int LevelNameDiscChecks();
 int LuxImageChecks(); // tests/lux_images_test.cpp
 int SingleInstanceChecks(const std::filesystem::path& scratch); // tests/single_instance_test.cpp
 int BuildRoomChecks(const std::filesystem::path& scratch); // tests/build_room_test.cpp
+int ShaderPrepareChecks(const std::filesystem::path& scratch); // tests/shader_prepare_test.cpp
 int ToyboxLinkChecks(const std::filesystem::path& scratch); // tests/toybox_link_test.cpp
 int ExportPortableTool(int argc, char** argv); // tests/portable_test.cpp
 
@@ -3002,9 +3003,7 @@ static void PrepareChecks(const std::filesystem::path& scratch, const std::strin
     EXPECT(arguments.discDigest == "x.iso" && arguments.unknown.size() == 1); // "--disc-giants" with no '='
     const char* consent[] = { "ArkeyanLauncher", "--prepare", "--download-compiler", nullptr };
     EXPECT(ParseLauncherArguments(3, consent).downloadCompiler && !arguments.downloadCompiler);
-#if defined(__APPLE__)
-    EXPECT(!PrepareNeedsCompilerConsent()); // the build below runs without the flag
-#endif
+    EXPECT(PrepareNeedsCompilerConsent());
     EXPECT(PrepareProgressLine(0.5f, "Compiling\nthe game") == "progress 0.500 Compiling the game");
     EXPECT(PrepareProgressLine(1.5f, "x") == "progress 1.000 x" && PrepareProgressLine(-1, "x") == "progress 0.000 x");
 
@@ -3063,8 +3062,8 @@ static void PrepareChecks(const std::filesystem::path& scratch, const std::strin
             (root / "data").string() + "' ARKEYAN_COLLECTION='" + (root / "collection").string() +
             "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() + "' ARKEYAN_LAUNCHER_INI='" +
             (root / "prepare.ini").string() + "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_KIT='" +
-            LAUNCHER_FAKE_KIT + "' FAKE_ARKEYAN_BUILDER_DELAY=0 '" + LAUNCHER_TEST_EXE + "' --prepare " + discs +
-            " > '" + out.string() + "' 2>/dev/null";
+            LAUNCHER_FAKE_KIT + "' FAKE_ARKEYAN_BUILDER_DELAY=0 '" + LAUNCHER_TEST_EXE +
+            "' --prepare --download-compiler " + discs + " > '" + out.string() + "' 2>/dev/null";
         const bool ok = TestRunShell(command);
         std::ifstream in(out);
         std::string line, last;
@@ -4643,6 +4642,7 @@ static int RunChecks(int argc, char** argv)
             SDL_DestroyProcess(process);
         }
     }
+    g_failures += ShaderPrepareChecks(scratch);
     SourceFailureChecks(scratch);
     InstallLifecycleChecks(scratch);
     HdTexturesChecks(scratch);

@@ -119,7 +119,7 @@ its gameplay and real-disc installation still need testing:
 
 - Your own copy of *Skylanders: Spyro's Adventure*, *Skylanders: Giants*, *Skylanders: Swap Force*, *Skylanders: Trap Team*, *Skylanders: SuperChargers* or *Skylanders: Imaginators* for Xbox 360, as a disc image (`.iso`), *Skylanders SuperChargers Racing* for Wii (`.rvz`, Europe), or *Skylanders Battlegrounds* (version 1.3.3) or *Skylanders Lost Islands* (version 2.0.2) for Android (`.xapk`, or `.apk` with its `.obb` beside it).
 - Windows 10 or 11 (64-bit), a Mac with Apple Silicon, a Linux PC or an Android device (below).
-- Apple Silicon Mac required (M1 or later).
+- **macOS:** an Apple Silicon Mac (M1 or later). Xcode is not needed: INSTALL downloads zig (54 MB) as the compiler.
 - An internet connection the first time: INSTALL downloads the game tools (about 30 to 40 MB) and the compiler.
 - **Linux:** an x86_64 PC with a Vulkan driver (Mesa or NVIDIA), about 6 GB free, and a distribution from 2022 or later
   (glibc 2.34+: Ubuntu 22.04+, Fedora, Arch; SteamOS on the Steam Deck). No compiler or root is needed: INSTALL
