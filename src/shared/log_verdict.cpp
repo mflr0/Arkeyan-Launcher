@@ -150,7 +150,9 @@ namespace
         seen.online = seen.online || (line.starts_with("session ") && !Has(line, "refused")) ||
                       line.starts_with("link: round trip");
         seen.desync = seen.desync || Has(line, "session ended: desync");
-        seen.connectionLost = seen.connectionLost || Has(line, "connection lost");
+        // Both games hold a lost connection and go on once it is back.
+        seen.connectionLost =
+            !line.starts_with("reconnected after") && (seen.connectionLost || Has(line, "connection lost"));
         if (line.starts_with("scheduler watchdog: "))
             seen.watchdog = line;
     }
