@@ -232,6 +232,20 @@ static void WiiUChecks(const std::filesystem::path& scratch)
         fs::remove(base / "content" / "disc.iso");
     }
 
+    // Swap Force, its other edition: the first one's look, keys, frame rate, cheats, Nightmare and achievements.
+    {
+        const GameInfo* wiiu = FindGame("swapforce_wiiu");
+        EXPECT(wiiu != nullptr && HasUpdate(*wiiu) && SharesAchievements(*wiiu) && !UpdateAddsLevels(*wiiu));
+        EXPECT(datadir::GameFolderName("swapforce_wiiu") == "SwapForceWiiU");
+        EXPECT(LauncherTheme::StyleOf("swapforce_wiiu").fill == LauncherTheme::SwapForceStyle.fill);
+        EXPECT(GameKeys("swapforce_wiiu").data() == GameKeys("swapforce").data());
+        EXPECT(std::string(DefaultFrameRate("swapforce_wiiu")) == "60");
+        EXPECT(CheatsOffered("swapforce_wiiu") == CheatsOffered("swapforce"));
+        EXPECT(NightmareFromStartOffered("swapforce_wiiu"));
+        EXPECT(
+            std::ranges::find(PlannedConsoles("swapforce"), GamePlatform::WiiU) == PlannedConsoles("swapforce").end());
+    }
+
     // Imaginators, its other edition: the first one's look, keys, chests and cheats, its own update.
     {
         const GameInfo* wiiu = FindGame("imaginators_wiiu");

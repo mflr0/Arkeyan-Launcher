@@ -668,9 +668,9 @@ namespace
                     return key;
             return GameKeys(game)[0];
         };
-        const char* const games[] = { "ssa", "ssa_wiiu", "giants", "swapforce", "trapteam", "trapteam_wiiu",
-            "superchargers", "superchargers_wiiu", "imaginators", "imaginators_wiiu", "ssa_3ds", "giants_3ds",
-            "swapforce_3ds", "trapteam_3ds", "racing_3ds" };
+        const char* const games[] = { "ssa", "ssa_wiiu", "giants", "swapforce", "swapforce_wiiu", "trapteam",
+            "trapteam_wiiu", "superchargers", "superchargers_wiiu", "imaginators", "imaginators_wiiu", "ssa_3ds",
+            "giants_3ds", "swapforce_3ds", "trapteam_3ds", "racing_3ds" };
 
         // "All games": the actions every game has (the moves, Back, Pause), the same words in each but Back's, which the
         // Controls tab calls "Stats / Info".

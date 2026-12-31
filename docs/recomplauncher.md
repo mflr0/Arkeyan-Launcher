@@ -22,9 +22,9 @@ RecompLauncher. A game that came out on several consoles is one tile with editio
   Where nothing is checked there, the setup step does it: the title ids of the other regions are not known here, and
   RecompLauncher refuses an id that is not listed.
 - **Add-ons**, optional rows named after the option that takes them: `languages-ssa_wiiu` (the `.rvz` of the Wii disc, whose
-  languages the Japanese Wii U game gets, [install.md](install.md), "More languages") and `update-superchargers_wiiu`,
-  `update-imaginators_wiiu`, `update-trapteam_wiiu` (a `.wua` or a folder).
-- **Games**: nineteen ids, at most 16 letters and digits, which players keep (never rename one): the Xbox 360 games, `racing`
+  languages the Japanese Wii U game gets, [install.md](install.md), "More languages") and `update-swapforce_wiiu`,
+  `update-trapteam_wiiu`, `update-superchargers_wiiu`, `update-imaginators_wiiu` (a `.wua` or a folder).
+- **Games**: twenty ids, at most 16 letters and digits, which players keep (never rename one): the Xbox 360 games, `racing`
   and the Android games have the launcher's own; `<game>wu` is the Wii U edition and `<game>3ds` the 3DS one, each
   `edition_of` its game. Each plays `--game=<id> --play` (`"opens": "game"`) and names its files again
   (`--disc-<id>={input:<id>}`), which `--play` ignores: a game reads them while it runs, and RecompLauncher asks again

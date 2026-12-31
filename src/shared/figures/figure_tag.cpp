@@ -343,13 +343,13 @@ namespace figures
             static constexpr int SwapForce[] = { 2, 1, 0, -1 };
             static constexpr int TrapTeam[] = { 0, 2, 1, -1 };
             static constexpr int Newest[] = { 3, 2, 1, 0, -1 };
-            if (game == "ssa")
+            if (game == "ssa" || game == "ssa_wiiu")
                 return Ssa;
             if (game == "giants")
                 return Giants;
-            if (game == "swapforce")
+            if (game == "swapforce" || game == "swapforce_wiiu")
                 return SwapForce;
-            if (game == "trapteam")
+            if (game == "trapteam" || game == "trapteam_wiiu")
                 return TrapTeam;
             return Newest;
         }

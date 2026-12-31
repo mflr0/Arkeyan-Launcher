@@ -149,9 +149,10 @@ The Wii, Wii U and 3DS ones were tried on real files. The PS3 and PS4 ones only 
   - Checked by `LanguagesChecks` (`tests/languages_checks.h`, the fake builder) and
     `ARKEYAN_LAUNCHER_TEST_LANGUAGES` (`docs/launcher_ui.md`).
 
-### Trap Team, SuperChargers and Imaginators (Wii U)
+### Swap Force, Trap Team, SuperChargers and Imaginators (Wii U)
 
-- Game IDs and settings sections: `trapteam_wiiu`, `superchargers_wiiu`, `imaginators_wiiu`; built executables: `Skylanders Trap Team Wii U`,
+- Game IDs and settings sections: `swapforce_wiiu`, `trapteam_wiiu`, `superchargers_wiiu`, `imaginators_wiiu`; built executables:
+  `Skylanders Swap Force Wii U`, `Skylanders Trap Team Wii U`,
   `Skylanders SuperChargers Wii U`, `Skylanders Imaginators Wii U` (plus `.app` or `.exe`).
 - The player gives the game's **decrypted folder**, the one that holds `code`, `content` and `meta` (a folder or a file
   inside it works too), or its **`.wua`** archive, and, if they have it, the **update's**, in either form. Nothing is copied or
@@ -175,7 +176,7 @@ The Wii, Wii U and 3DS ones were tried on real files. The PS3 and PS4 ones only 
   record per built executable, so the other version's build is never started by mistake. Dropping the update on the
   page of a game already checked adds it.
 - **Saves.** The game without the update shows the update's saves as damaged, so each version has its own folder,
-  `<saves>/v1` and `<saves>/v97` (Trap Team and Imaginators: `v16`); the update's first start copies the first one. The settings say so before the update is added
+  `<saves>/v1` and `<saves>/v97` (the three others: `v16`); the update's first start copies the first one. The settings say so before the update is added
   or removed. The launcher works on `<saves>` as a whole: backups, Restore, Export, Import and Uninstall cover both folders,
   and changing the version touches none.
 - INSTALL and the **Use HD textures** switch pass `--iso <folder>` and `--update <folder>` to the builder. The game's logo, scenes and portraits are read from

@@ -499,8 +499,8 @@ namespace launcher_ui
 
             // The games whose FXAA pass the runtime knows. Not chosen, the runtime picks Gentle from resolution scale 2 (the automatic
             // scale is 2 on Apple silicon and discrete GPUs, 1 on integrated ones: the page shows Gentle, the runtime may use Game there).
-            if (m_s->game.id == std::string_view("swapforce") || m_s->game.id == std::string_view("trapteam") ||
-                m_s->game.id == std::string_view("trapteam_wiiu"))
+            if (const std::string_view id = m_s->game.id;
+                id == "swapforce" || id == "swapforce_wiiu" || id == "trapteam" || id == "trapteam_wiiu")
             {
                 ui::SettingRow(Tr("Edge smoothing"), Tr("FXAA also softens texture detail; Gentle keeps more of it."));
                 SettingSelect("##edgesmoothing", video, "edge_smoothing", EdgeSmoothingChoices,

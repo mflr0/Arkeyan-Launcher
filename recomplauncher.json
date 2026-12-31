@@ -248,6 +248,40 @@
       }
     },
     {
+      "id": "swapforce_wiiu",
+      "label": "Your Skylanders Swap Force for Wii U, as a .wua file or its decrypted folder.",
+      "help": "The folder is the one that holds code, content and meta.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "wua"
+          ]
+        },
+        {
+          "type": "folder"
+        }
+      ]
+    },
+    {
+      "id": "update-swapforce_wiiu",
+      "label": "The update of Skylanders Swap Force for Wii U, as a .wua file or its decrypted folder.",
+      "help": "Not needed when your .wua already has the update in it.",
+      "role": "update",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "wua"
+          ]
+        },
+        {
+          "type": "folder"
+        }
+      ]
+    },
+    {
       "id": "superchargers_wiiu",
       "label": "Your Skylanders SuperChargers for Wii U, as a .wua file or its decrypted folder.",
       "help": "The folder is the one that holds code, content and meta.",
@@ -426,6 +460,8 @@
       "--disc-cloudpatrol={input:cloudpatrol}",
       "--disc-ssa_wiiu={input:ssa_wiiu}",
       "--languages-ssa_wiiu={input:languages-ssa_wiiu}",
+      "--disc-swapforce_wiiu={input:swapforce_wiiu}",
+      "--update-swapforce_wiiu={input:update-swapforce_wiiu}",
       "--disc-superchargers_wiiu={input:superchargers_wiiu}",
       "--update-superchargers_wiiu={input:update-superchargers_wiiu}",
       "--disc-imaginators_wiiu={input:imaginators_wiiu}",
@@ -786,6 +822,29 @@
         "{data}/SSAWiiU/portal.txt",
         "{data}/SSAWiiU/achievements.txt",
         "{data}/SSAWiiU/playtime.txt"
+      ]
+    },
+    {
+      "id": "swapforcewu",
+      "name": "Skylanders Swap Force",
+      "console": "wiiu",
+      "edition_of": "swapforce",
+      "opens": "game",
+      "args": [
+        "--game=swapforce_wiiu",
+        "--play",
+        "--disc-swapforce_wiiu={input:swapforce_wiiu}",
+        "--update-swapforce_wiiu={input:update-swapforce_wiiu}"
+      ],
+      "inputs": [
+        "swapforce_wiiu",
+        "update-swapforce_wiiu"
+      ],
+      "saves": [
+        "{data}/SwapForceWiiU/saves",
+        "{data}/SwapForceWiiU/portal.txt",
+        "{data}/SwapForceWiiU/achievements.txt",
+        "{data}/SwapForceWiiU/playtime.txt"
       ]
     },
     {
