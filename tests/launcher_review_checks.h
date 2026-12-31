@@ -158,7 +158,9 @@ namespace launcher_ui
                 SDL_Event pressed{};
                 pressed.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN; // ImGui needs a window for the mouse and the keys
                 app.m_portalToysUsedMs = 0;
+                ImGui::CreateContext();
                 app.HandleEvent(pressed);
+                ImGui::DestroyContext();
                 expect(app.m_portalToysUsedMs != 0, "a press counts as use");
                 app.m_portalToysUsedMs = now;
                 app.UpdatePortalToys(now += 1000);
