@@ -767,6 +767,22 @@ LauncherArguments ParseLauncherArguments(int argc, const char* const* argv)
     return arguments;
 }
 
+std::vector<std::string> SystemLanguages()
+{
+    std::vector<std::string> codes;
+    int count = 0;
+    if (SDL_Locale** locales = SDL_GetPreferredLocales(&count))
+    {
+        for (int i = 0; i < count; i++)
+        {
+            std::string code = locales[i]->language != nullptr ? locales[i]->language : "";
+            codes.push_back(code == "nb" || code == "nn" ? "no" : code);
+        }
+        SDL_free(locales);
+    }
+    return codes;
+}
+
 bool ManagedByRecompLauncher()
 {
     const char* value = SDL_getenv("RECOMPLAUNCHER");

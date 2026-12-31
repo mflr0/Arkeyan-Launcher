@@ -251,6 +251,8 @@ struct LauncherArguments
     std::vector<std::string> unknown;
 };
 LauncherArguments ParseLauncherArguments(int argc, const char* const* argv);
+// The system's languages as the launcher's codes, most wanted first ("nb" and "nn" are the disc's "no").
+std::vector<std::string> SystemLanguages();
 // Started by RecompLauncher (RECOMPLAUNCHER=1, docs/recomplauncher.md): it installs our releases, so nothing updates here.
 bool ManagedByRecompLauncher();
 // RecompLauncher with its setup skipped starts the launcher without ARKEYAN_DATA: the data goes in RecompLauncher's folder

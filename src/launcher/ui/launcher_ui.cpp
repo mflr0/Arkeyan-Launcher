@@ -4129,26 +4129,6 @@ namespace launcher_ui
         DrawUninstallSection();
     }
 
-    namespace
-    {
-        // The system's languages as the launcher's codes, most wanted first ("nb" and "nn" are the disc's "no").
-        std::vector<std::string> SystemLanguages()
-        {
-            std::vector<std::string> codes;
-            int count = 0;
-            if (SDL_Locale** locales = SDL_GetPreferredLocales(&count))
-            {
-                for (int i = 0; i < count; i++)
-                {
-                    std::string code = locales[i]->language != nullptr ? locales[i]->language : "";
-                    codes.push_back(code == "nb" || code == "nn" ? "no" : code);
-                }
-                SDL_free(locales);
-            }
-            return codes;
-        }
-    }
-
     // The language of the launcher's text: ARKEYAN_LAUNCHER_LANGUAGE (tests, screenshots), else [launcher] language: a code is that
     // language, and nothing (the default) is the system's. Never the shown game's.
     void App::UpdateLanguage()
