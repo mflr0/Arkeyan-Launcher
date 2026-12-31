@@ -73,7 +73,14 @@ Then (`ManagedByRecompLauncher`):
   `LauncherActivity`, the game's start (`game_run.cpp`) and the game's own activity each pass on. It holds a key: never
   write its value in a log. A figure's progress edited here while the game runs makes that session Casual
   ([toybox_window.md](toybox_window.md));
-- `--play` quits the launcher when the game ends without a crash, so RecompLauncher's play time is the game's.
+- `--play` quits the launcher when the game ends without a crash, so RecompLauncher's play time is the game's;
+- when a game ends, its report (the verdict, the summary, the log without the player's names, the verdict again) goes in
+  `{data}/logs/arkeyan-report.log`, written again as the launcher quits so that it is the newest `.log` there: the one
+  RecompLauncher shows after a crash and sends with its report (`NotePlayEnded`, `PlayExitCode`);
+- after a crash, once its dialog is closed and the launcher quit, the launcher's exit code is no longer 0: `20` the
+  game's files are missing or not the ones it was set up from, `21` no graphics card it can use, `70` anything else.
+  `exit_codes` explains 20 and 21; 70 is left out on purpose, so RecompLauncher shows its crash report. 0 and 1 (the
+  launcher could not start) keep their meaning.
 
 ## Release files
 `tools/release_local.sh --kits` runs `tools/recomplauncher_assets.sh` last, which adds

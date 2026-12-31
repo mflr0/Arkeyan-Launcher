@@ -136,7 +136,7 @@ namespace launcher_ui
             send.kind = saved ? ui::ButtonKind::Primary : ui::ButtonKind::Secondary;
             send.icon = ui::Icon::External;
             if (ui::Button(Tr("Open GitHub"), send) && game != nullptr)
-                OpenProblemIssue(*game, m_reportFile);
+                OpenProblemIssue(*game, m_reportFile, m_reportText);
             ui::SettingRow(Tr("Or join the Discord"), Tr("Post in #bug-reports, with the saved report."));
             if (ui::Button(Tr("Discord"), { .icon = ui::Icon::External }))
                 SDL_OpenURL(discordpresence::DiscordUrl);

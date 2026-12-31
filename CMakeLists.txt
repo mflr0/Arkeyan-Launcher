@@ -178,6 +178,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/launcher/online/discovery.cpp
     src/launcher/online/stun.cpp
     src/shared/log_text.cpp
+    src/shared/log_verdict.cpp
     src/shared/portmap.cpp
     src/shared/secure_random.cpp
     src/launcher/i18n.cpp

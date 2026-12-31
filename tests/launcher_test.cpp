@@ -16,6 +16,7 @@
 #include "launcher/launcher.h"
 #include "launcher/prepare.h"
 #include "launcher/problem_report.h"
+#include "shared/log_text.h"
 #include "launcher/save_transfer.h"
 #include "shared/art/stfs.h"
 #include "shared/collection/datadir.h"
@@ -3024,6 +3025,34 @@ static void RecompLauncherManifestChecks()
     }
 }
 
+// What goes in the address of a prefilled issue, and what RecompLauncher gets after a crash: the report with its verdict
+// at both ends, and the codes recomplauncher.json explains.
+static void VerdictChecks()
+{
+    const std::string crash = "[version] a\n[level] one starts\nFault (signal 11 segv) at host address 0x60\n";
+    const std::string report = logtext::Report(crash, "Game log", {}, {}, {}, 60 * 1024);
+    const std::string shown = PlayReport(report);
+    EXPECT(shown.starts_with("===== Summary =====\nVerdict      Crash (sure): "));
+    const size_t end = shown.rfind("\n===== In short =====\nVerdict      Crash (sure): ");
+    EXPECT(end != std::string::npos && end >= report.size() && shown.find("\nWhat to do ", end) != std::string::npos);
+    EXPECT(CrashExitCode(crash) == 70);
+    EXPECT(CrashExitCode("[disc] ERROR: The game's files are missing\n") == 20);
+    EXPECT(CrashExitCode("[gpu] no Vulkan device\n") == 21);
+    std::ifstream in(LAUNCHER_SOURCE_DIR "/recomplauncher.json", std::ios::binary);
+    collection::Json manifest;
+    std::string error;
+    EXPECT(collection::Json::Parse(std::string(std::istreambuf_iterator<char>(in), {}), manifest, error));
+    EXPECT(!manifest["exit_codes"]["20"].AsString().empty() && !manifest["exit_codes"]["21"].AsString().empty());
+    EXPECT(manifest["exit_codes"]["70"].AsString().empty()); // any other crash: RecompLauncher's own report
+
+    const std::string summary =
+        IssueSummary("Launcher: 1\n===== Summary =====\nVerdict      a\nSystem       203.0.113.5:80\n"
+                     "  x1: [netplay] peer 2001:db8::1\nDriver 32.0.16.2147\n\nNot this\n");
+    EXPECT(summary == "Verdict      a\nSystem       <address>:80\nDriver 32.0.16.2147\n");
+    EXPECT(IssueSummary("Verdict      a\n" + std::string(9000, 'x') + "\n") == "Verdict      a\n");
+    EXPECT(IssueSummary("no summary\n").empty());
+}
+
 // RecompLauncher's setup step (docs/recomplauncher.md): the arguments, its progress lines, when a game counts as built, the
 // kit it finds, and the step itself run as a child launcher on a file that is no disc (and, with a disc, a build with the fake
 // kit, then a second run that finds it built). Scratch folders only.
@@ -3046,6 +3075,7 @@ static void PrepareChecks(const std::filesystem::path& scratch, const std::strin
            more.updates[0].first == "imaginators_wiiu" && more.updates[0].second == "/wii u/update=16.wua" &&
            more.languages[0].first == "ssa_wiiu" && more.languages[0].second == "/discs/wii.rvz");
     RecompLauncherManifestChecks();
+    VerdictChecks();
     EXPECT(PrepareNeedsCompilerConsent());
     EXPECT(PrepareProgressLine(0.5f, "Compiling\nthe game") == "progress 0.500 Compiling the game");
     EXPECT(PrepareProgressLine(1.5f, "x") == "progress 1.000 x" && PrepareProgressLine(-1, "x") == "progress 0.000 x");

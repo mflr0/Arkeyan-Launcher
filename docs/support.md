@@ -41,7 +41,8 @@ tell an old run from the one just played (issue #20). Tests: `tests/shell_test.c
 newest game of several, an older launcher's capture).
 
 **The summary** (`logtext::Report`, `src/shared/log_text.cpp`, the forge's file). Copy game log, the crash dialog's copy and
-the report start with a few lines: the game, how the run ended and why, where in the game, the versions, the system, the
+the report start with the verdict (`src/shared/log_verdict.cpp`, the forge's too: the kind of problem, how sure, what to
+do; the rules are in its `docs/runtime/host/gamemenu.md`), then a few lines: the game, how the run ended and why, where in the game, the versions, the system, the
 speed, the extras, the settings that are not the default, the problems with how often each came. The log follows, made clear
 if an older kit wrote it. Over 60 KB (a GitHub issue holds 65,536 characters) its middle is left out and the text says how
 much, never the start or the end. When the last run went well and the one before crashed, the summary says so and that
@@ -57,7 +58,8 @@ it was and shows "Couldn't copy the game log" (issue #936). Test: `tests/game_se
 close it). The window has **Save to Desktop** (the file goes to the Desktop, or to the logs folder when the Desktop cannot be
 written, and the folder opens in the file manager), **Save as...** (the extension is `.txt`, the name
 `ArkeyanLauncher-report-<yyyymmdd-hhmmss>.txt`) and **Copy**; nothing is uploaded. Under its steps (1. Save the report,
-2. Open GitHub), **Or join the Discord** opens the Discord server's invite, to post in #bug-reports instead; the Credits
+2. Open GitHub: the issue is filled in with the verdict and the summary, `IssueSummary`: at most 5,000 characters once in the
+address, without the online game's lines nor any IP address), **Or join the Discord** opens the Discord server's invite, to post in #bug-reports instead; the Credits
 of Settings > Help have the same **Discord** button beside GitHub and Licenses.
 
 The file is the one the game writes from its own F3 menu (Report a problem), with the same sections: the header has the launcher,

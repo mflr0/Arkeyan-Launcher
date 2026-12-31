@@ -815,7 +815,7 @@ namespace
         // SSARecomp.log: it is read in place.
         // Just played: the capture is the copy, under one heading.
         std::string text = GameLogText();
-        SHELL_EXPECT(text.starts_with("===== Summary =====\nGame ") &&
+        SHELL_EXPECT(text.starts_with("===== Summary =====\nVerdict      ") &&
                      text.find("Ended        stopped with exit code 3") != std::string::npos &&
                      text.find("\n===== Game log: ") != std::string::npos &&
                      text.find(", arkeyan-game.log =====\n") != std::string::npos &&
@@ -824,7 +824,8 @@ namespace
             logs / CaptureLogName, std::filesystem::file_time_type::clock::now() - std::chrono::hours(1));
         std::ofstream(logs / runtime_names::LegacyLog) << "[settings] scale 1\n";
         text = GameLogText();
-        SHELL_EXPECT(text.starts_with("===== Summary =====\nGame         Spyro's Adventure\n") &&
+        SHELL_EXPECT(text.starts_with("===== Summary =====\nVerdict      ") &&
+                     text.find("\nGame         Spyro's Adventure\n") != std::string::npos &&
                      text.find("\n===== Game log: Spyro's Adventure, last written ") != std::string::npos &&
                      text.find(", SSARecomp.log =====\n[settings] changed: scale 1") != std::string::npos);
         std::ofstream(logs / RuntimeLogName) << "[settings] scale 2\n";
