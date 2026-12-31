@@ -1183,6 +1183,15 @@ Xbox portals need libusb-1.0, which Windows doesn't have.	Xbox-Portale brauchen 
 This Xbox portal's driver can't be used: it needs WinUSB.	Der Treiber dieses Xbox-Portals passt nicht: Es braucht WinUSB.
 Windows has no driver for this portal.	Windows hat keinen Treiber für dieses Portal.
 This Xbox 360 portal needs Windows' WinUSB driver, set once: see the README.	Dieses Xbox-360-Portal braucht den WinUSB-Treiber von Windows, einmal eingerichtet: siehe README.
+This Xbox 360 portal needs a Windows driver, set once. Windows will ask for your permission.	Dieses Xbox-360-Portal braucht einmalig einen Windows-Treiber. Windows fragt dich um Erlaubnis.
+Set up the portal	Portal einrichten
+Setting up...	Wird eingerichtet...
+Almost done: unplug the portal, plug it in again, then test it.	Fast fertig: Zieh das Portal ab, steck es wieder ein und teste es dann.
+Windows sees no portal to set up. Plug it in, then test it again.	Windows sieht kein Portal zum Einrichten. Steck es ein und teste es dann erneut.
+This Windows doesn't have the driver. Nothing was changed.	Dieses Windows hat den Treiber nicht. Es wurde nichts geändert.
+Windows didn't get your permission. Nothing was changed.	Windows hat deine Erlaubnis nicht bekommen. Es wurde nichts geändert.
+Windows is taking a long time. Test the portal again in a minute.	Windows braucht lange. Teste das Portal in einer Minute noch einmal.
+Windows refused the driver. The portal isn't set up.	Windows hat den Treiber abgelehnt. Das Portal ist nicht eingerichtet.
 Windows didn't hand the Xbox One portal to the game.	Windows hat das Xbox-One-Portal nicht an das Spiel übergeben.
 Xbox portals need libusb-1.0: install your system's libusb-1.0 package, then test again.	Xbox-Portale brauchen libusb-1.0: Installiere das Paket libusb-1.0 deines Systems und teste dann erneut.
 This portal is on the {} driver, which a tool such as Zadig installed and the game can't use. To give it back to Windows:	Dieses Portal nutzt den Treiber {}, den ein Tool wie Zadig installiert hat und den das Spiel nicht nutzen kann. So bekommt Windows es zurück:

@@ -221,9 +221,12 @@ To use a real portal (Wii, PlayStation, Xbox 360 or Xbox One), plug it in and ch
 Then click **Test the portal**.
 
 **Xbox 360 portal on Windows:** Windows has no driver that lets a program talk to it, so it needs Windows' own WinUSB
-driver, once (nothing to download): in Device Manager, right-click the portal ("Spyro Portal", or an unknown device),
-**Update driver** > **Browse my computer for drivers** > **Let me pick from a list** > **Universal Serial Bus devices** >
-**WinUsb Device**, then unplug the portal and plug it in again. Zadig's WinUSB driver works the same way. The Xbox One
+driver, once (nothing to download). Click **Test the portal**, then **Set up the portal**, and accept Windows' prompt. In
+another USB port, the portal may ask for it again. By hand: in Device Manager, right-click the portal ("Spyro Portal", or an
+unknown device), **Update driver** > **Browse my computer for drivers** > **Let me pick from a list** > **Universal Serial
+Bus devices** > **WinUsb Device**, then unplug the portal and plug it in again. To undo it: in Device Manager, under
+**Universal Serial Bus devices**, right-click **WinUsb Device**, **Uninstall device**, then unplug the portal and plug it in
+again: Windows is back to its own choice. Zadig's WinUSB driver works the same way. The Xbox One
 portal needs nothing: the game reaches it through Windows' own Xbox driver.
 
 **A Wii, PlayStation or PC portal moved to another driver (Zadig) on Windows:** on WinUSB, the game uses it as it is. On

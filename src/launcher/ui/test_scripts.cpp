@@ -1365,7 +1365,7 @@ namespace launcher_ui
     void App::TestScreensScript(uint64_t now)
     {
         if (m_testScreens ==
-            4) // the portal test's two results and the game page's chip with an Xbox 360 portal (0.9.5)
+            4) // the portal test's three results and the game page's chip with an Xbox 360 portal (0.9.5)
         {
             GameSlot& ssa = SlotFor(*FindGame("ssa"));
             // The original Wii portal on Linux, which opens and does not answer; then an Xbox 360 portal that answers
@@ -1383,7 +1383,14 @@ namespace launcher_ui
                 "360)\",\"verdict\":\"works\",\"verdict_reason\":\"\"}\n"
                 "{\"kind\":\"hid\",\"vid\":\"1430\",\"pid\":\"0150\",\"product\":\"Spyro Porta\",\"opened\":false,"
                 "\"status\":\"error: cannot open (Permission denied)\"}\n{\"done\":true,\"count\":2}\n";
-            static const char* const shots[] = { "portal-not-answering", "portal-found", "portal-chip" };
+            // Windows, before the portal's driver is set: the button (never pressed here).
+            static const char* const driver =
+                "{\"kind\":\"usb\",\"vid\":\"1430\",\"pid\":\"1f17\",\"product\":\"Xbox 360 "
+                "portal\",\"opened\":false,\"status\":\"error: an Xbox 360 portal with no driver, through which no "
+                "program can send it commands. To use it, once, in Device Manager: WinUsb Device\"}\n"
+                "{\"done\":true,\"count\":1}\n";
+            static const char* const shots[] = { "portal-not-answering", "portal-found", "portal-driver",
+                "portal-chip" };
             switch (m_testStep)
             {
             case 0:
@@ -1395,16 +1402,17 @@ namespace launcher_ui
                 }
                 [[fallthrough]];
             case 1:
+            case 2:
                 if (ssa.disc == DiscState::Verifying)
                     return;
                 ssa.installed.runtime = "fixture"; // the Test button on (once the disc check is done: it sets the slot)
                 m_page = Page::Settings;
                 m_tab = SettingsTab::Portal;
-                m_probe.result = ParsePortalProbe(m_testStep == 0 ? silent : found);
+                m_probe.result = ParsePortalProbe(m_testStep == 0 ? silent : m_testStep == 1 ? found : driver);
                 m_probe.ran = true;
                 m_probe.done = true;
                 break;
-            case 2:
+            case 3:
                 if (ssa.disc == DiscState::Verifying)
                     return;
                 ssa.installed.runtime = "test-built";
@@ -1415,7 +1423,7 @@ namespace launcher_ui
             default: m_running = false; return;
             }
             m_testShot = shots[m_testStep];
-            m_testAt = now + (m_testStep == 2 ? 2200 : 900);
+            m_testAt = now + (m_testStep == 3 ? 2200 : 900);
             return;
         }
         if (m_testScreens == 3) // the changed Settings and Collection screens, without a release request or a game

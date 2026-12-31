@@ -10,6 +10,7 @@
 #include "launcher/gpu_check.h"
 #include "launcher/install_checklist.h"
 #include "launcher/launcher.h"
+#include "launcher/portal_driver.h"
 #include "launcher/portal_toys_client.h"
 #include "launcher/problem_report.h"
 #include "shared/figures/figure_tag.h"
@@ -25,13 +26,16 @@
 #include <SDL3/SDL.h>
 #include <cstdio>
 #include <miniz.h>
-#if !defined(_WIN32)
+#if defined(_WIN32)
+#include <windows.h>
+#else
 #include <unistd.h>
 #endif
 #include <filesystem>
 #include <fstream>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <thread>
 
@@ -58,6 +62,62 @@ namespace
         for (const auto& [line, at] : lines)
             progress.Apply(line, at);
         return progress;
+    }
+
+    // "Set up the portal": which device it takes, which driver, and what the player reads (portal_driver.h).
+    void PortalDriverChecks()
+    {
+        using namespace portaldriver;
+        const std::string portal = "USB\\VID_1430&PID_1F17\\6&2A1F3C&0&3";
+        for (const char* service : { "", "xusb22", "xusb21", "libusbK", "libusb0" })
+            SHELL_EXPECT(Qualifies(portal, service));
+        SHELL_EXPECT(!Qualifies(portal, "WinUSB") && !Qualifies(portal, "WINUSB")); // it works already
+        SHELL_EXPECT(!Qualifies(portal, "usbccgp")); // its interfaces carry the drivers
+        // Never the HID portal, the Xbox One one, an Activision guitar, a pad, another maker's, or a node that is not USB's.
+        for (const char* other : { "USB\\VID_1430&PID_0150\\5&1", "USB\\VID_1430&PID_09AA\\5&1",
+                 "USB\\VID_1430&PID_4748\\5&1", "USB\\VID_045E&PID_028E\\5&1", "USB\\VID_24C6&PID_FA00\\5&1",
+                 "HID\\VID_1430&PID_1F17\\5&1", "USB\\VID_1430\\5&1", "" })
+            SHELL_EXPECT(!Qualifies(other, "") && !Qualifies(other, "xusb22"));
+
+        SHELL_EXPECT(IsWinUsbDevice(L"WINUSB", L"usb\\ms_comp_winusb"));
+        SHELL_EXPECT(!IsWinUsbDevice(L"ADB", L"usb\\class_ff&subclass_42&prot_01") &&
+                     !IsWinUsbDevice(L"WINUSB_LowerFilter", L"") && !IsWinUsbDevice(L"", L""));
+
+        // The button goes with the message, for that portal only.
+        PortalProbeEntry entry{ "usb", "1430", "1f17", "Xbox 360 portal", false,
+            "error: an Xbox 360 portal with no driver, ... WinUsb Device; then unplug the portal" };
+        SHELL_EXPECT(Offered(entry) && PortalStatusText(entry) ==
+                                           "This Xbox 360 portal needs a Windows driver, set once. Windows will ask "
+                                           "for your permission.");
+        entry.pid = "0150";
+        SHELL_EXPECT(!Offered(entry));
+        entry.pid = "1f17";
+        entry.status = "ok";
+        SHELL_EXPECT(!Offered(entry));
+        entry.status = "error: cannot open (access denied)";
+        SHELL_EXPECT(!Offered(entry));
+
+        // Every outcome has its own words; an exit code that is not ours (Windows' errors, a crash) is a refusal.
+        SHELL_EXPECT(FromExitCode(uint32_t(Result::Done)) == Result::Done && Message(Result::Done).empty());
+        std::set<std::string> messages;
+        for (const Result result :
+            { Result::Replug, Result::Gone, Result::NoDriver, Result::Refused, Result::Declined, Result::Late })
+        {
+            SHELL_EXPECT(FromExitCode(uint32_t(result)) == result && !Message(result).empty());
+            messages.insert(Message(result));
+        }
+        SHELL_EXPECT(messages.size() == 6);
+        for (const uint32_t code : { 0u, 1u, 5u, 0xE000020Bu, 0xC0000005u })
+            SHELL_EXPECT(FromExitCode(code) == Result::Refused);
+#ifdef _WIN32
+        // This Windows' own list, read only (Wine has no such file).
+        wchar_t windows[MAX_PATH] = L"";
+        GetSystemWindowsDirectoryW(windows, MAX_PATH);
+        if (std::filesystem::exists(std::filesystem::path(windows) / "INF" / "winusb.inf"))
+            SHELL_EXPECT(WindowsHasDriver());
+        else
+            fprintf(stderr, "portal driver: no winusb.inf here, its list not read\n");
+#endif
     }
 
     void GpuCheckChecks()
@@ -2271,6 +2331,7 @@ int ShellChecks(const std::filesystem::path& scratch)
         TestUnsetEnv("FAKE_ARKEYAN_BUILDER_CLOSE_OUTPUT");
     }
     GpuCheckChecks();
+    PortalDriverChecks();
     ChecklistChecks(scratch);
     GameRunChecks(scratch);
     GameSessionChecks(scratch);

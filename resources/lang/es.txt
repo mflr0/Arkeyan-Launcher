@@ -1185,6 +1185,15 @@ Xbox portals need libusb-1.0, which Windows doesn't have.	Los portales de Xbox n
 This Xbox portal's driver can't be used: it needs WinUSB.	El controlador de este portal de Xbox no sirve: necesita WinUSB.
 Windows has no driver for this portal.	Windows no tiene controlador para este portal.
 This Xbox 360 portal needs Windows' WinUSB driver, set once: see the README.	Este portal de Xbox 360 necesita el controlador WinUSB de Windows, configurado una vez: consulta el README.
+This Xbox 360 portal needs a Windows driver, set once. Windows will ask for your permission.	Este portal de Xbox 360 necesita un controlador de Windows, solo una vez. Windows te pedirá permiso.
+Set up the portal	Configurar el portal
+Setting up...	Configurando...
+Almost done: unplug the portal, plug it in again, then test it.	Casi listo: desconecta el portal, vuelve a conectarlo y pruébalo.
+Windows sees no portal to set up. Plug it in, then test it again.	Windows no ve ningún portal que configurar. Conéctalo y vuelve a probarlo.
+This Windows doesn't have the driver. Nothing was changed.	Este Windows no tiene el controlador. No se ha cambiado nada.
+Windows didn't get your permission. Nothing was changed.	Windows no ha recibido tu permiso. No se ha cambiado nada.
+Windows is taking a long time. Test the portal again in a minute.	Windows está tardando mucho. Vuelve a probar el portal dentro de un minuto.
+Windows refused the driver. The portal isn't set up.	Windows ha rechazado el controlador. El portal no está configurado.
 Windows didn't hand the Xbox One portal to the game.	Windows no le pasó el portal de Xbox One al juego.
 Xbox portals need libusb-1.0: install your system's libusb-1.0 package, then test again.	Los portales de Xbox necesitan libusb-1.0: instala el paquete libusb-1.0 de tu sistema y vuelve a probar.
 This portal is on the {} driver, which a tool such as Zadig installed and the game can't use. To give it back to Windows:	Este portal usa el controlador {}, que instaló una herramienta como Zadig y que el juego no puede usar. Para devolvérselo a Windows:

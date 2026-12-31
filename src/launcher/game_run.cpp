@@ -9,6 +9,7 @@
 #include "launcher/game_install.h"
 #include "launcher/game_keys.h"
 #include "launcher/game_names.h"
+#include "launcher/portal_driver.h"
 #include "launcher/portal_probe_text.h"
 #include "launcher/game_settings.h"
 #include "launcher/launcher.h"
@@ -1097,6 +1098,8 @@ std::string PortalStatusText(const PortalProbeEntry& entry)
                   "its driver, then plug the portal in again.");
     if (why.find("which Windows does not have") != std::string::npos) // runtimes before 0.9.6
         return Tr("Xbox portals need libusb-1.0, which Windows doesn't have.");
+    if (portaldriver::Offered(entry))
+        return Tr("This Xbox 360 portal needs a Windows driver, set once. Windows will ask for your permission.");
     if (why.find("WinUSB, libusbK or libusb0 devices only") != std::string::npos ||
         why.find("only libusb-1.0.dll opens") != std::string::npos) // before 0.9.6
         return Tr("This Xbox portal's driver can't be used: it needs WinUSB.");
