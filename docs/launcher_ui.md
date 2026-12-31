@@ -663,7 +663,7 @@ GitHub issue) and the GitHub link bottom right. The launcher's own language is i
    sidebar keeps the game selected; B / Escape or **Back** return to its Play page:
    - Picture, in three sections: **Display** (fullscreen, widescreen, frame rate limit and Drop to 30 FPS at 60, VSync, FPS
      counter), **Image quality** (resolution scale, Upscaling (None, FSR 1, FSR 3) with FSR quality shown while one is on (no
-     Native AA under FSR 1) and Frame generation under FSR 3, Original resolution (Swap Force only), texture filtering, edge smoothing (Swap Force, Trap Team)),
+     Native AA under FSR 1) and Frame generation under FSR 3, Original resolution (Swap Force only), texture filtering, edge smoothing (Swap Force, Trap Team, the Wii U editions)),
      **Textures** (**Use HD textures**: every game; hidden on a phone whose GPU has no BC textures; below). Frame generation is greyed and off ("Coming later"); the frame
      rate limit lists 30 and 60 only.
      The game's own copy, `[<game>.video]` (docs/settings.md).

@@ -269,10 +269,9 @@ uint32_t CheatsOffered(std::string_view gameId)
         return cheats::All;
     if (gameId == "swapforce" || gameId == "swapforce_wiiu")
         return cheats::Gold | cheats::Invincible | cheats::Revive | cheats::Multiplier;
-    if (gameId == "ssa_wiiu" || gameId == "superchargers" || FirstEdition(gameId) == "imaginators")
+    if (gameId == "ssa_wiiu" || gameId == "superchargers" || gameId == "superchargers_wiiu" ||
+        FirstEdition(gameId) == "imaginators")
         return cheats::Gold | cheats::Invincible | cheats::Gates | cheats::Revive | cheats::Multiplier;
-    if (gameId == "superchargers_wiiu")
-        return cheats::Gold | cheats::Invincible | cheats::Gates;
     if (gameId == "trapteam_wiiu")
         return cheats::Gold | cheats::Invincible | cheats::Multiplier;
     if (gameId == "giants" || gameId == "trapteam")
