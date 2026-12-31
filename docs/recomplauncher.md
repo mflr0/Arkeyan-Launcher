@@ -94,4 +94,9 @@ set, which the kit lookup reads). RecompLauncher picks a file by the system
 words in its name, and of two that score the same, the last one uploaded; a `skylanders-kit-*.zip` scores as much, so
 these are uploaded after the kits. Android uses the release APK as it is.
 
-Not tried yet in RecompLauncher itself: each system's install, setup and play.
+Tried in RecompLauncher 0.95 Beta 3 on Windows with the 0.10.3 file: install, Easy Setup and Play of Spyro's Adventure (Xbox
+360), Trap Team (Wii U, with its update), Spyro's Adventure and Giants (3DS). On macOS and Linux only `--prepare` and `--play`
+were run from its files. Not tried yet: RecompLauncher itself on macOS, Linux and Android.
+
+The data folder must stay under about 130 characters on Windows: the compiler holds files with long paths, and the setup
+step fails while unpacking it in a deeper one.
