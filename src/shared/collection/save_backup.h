@@ -168,11 +168,15 @@ namespace savebackup
         SavesLock& operator=(const SavesLock&) = delete;
         ~SavesLock() { Release(); }
         // Takes it at once or not at all. False only when another holder has it (another handle of this process
-        // too); true without holding it when there is no saves folder or the file cannot be opened.
+        // too); true without holding it when there is no saves folder, the file cannot be opened or its storage
+        // cannot lock (Android's shared storage).
         bool Acquire(const std::filesystem::path& saveDir = {});
         void Release();
 
     private:
         std::intptr_t m_handle = -1; // a HANDLE on Windows, a file descriptor elsewhere
     };
+
+    // Whether a failed lock (errno, GetLastError on Windows) means another holder, not a storage that cannot lock.
+    bool LockRefused(int error);
 }
