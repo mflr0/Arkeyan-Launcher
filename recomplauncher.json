@@ -594,7 +594,9 @@
       }
     },
     "macos": {
+      "version": "26",
       "minimum": {
+        "os": "macOS 26 or later",
         "cpu": "Apple Silicon (M1 or later)"
       }
     }

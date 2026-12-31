@@ -38,7 +38,7 @@ RecompLauncher. A game that came out on several consoles is one tile with editio
 - **Saves**: each game's `saves`, `portal.txt`, `achievements.txt` and `playtime.txt` in `{data}/<Game>/`; for the
   whole pack, the figures (`{data}/Collection`) and the other profiles (`{data}/profiles`). `android_saves` lists the same
   places in the phone's `Arkeyan` folder, for the games Android has.
-- **System**: what the README asks for. No macOS version yet.
+- **System**: what the README asks for. macOS 26: the kits are built for it (the forge's `tools/ci/kits_local.sh`).
 - `RecompLauncherManifestChecks` (`tests/launcher_test.cpp`) fails when a game of the launcher is missing here.
 - **Settings**, options for the launcher (`"in": "args"`), one choice for the whole pack: "Play Opens" (`--no-play` shows
   the launcher's window in place of the game) and "Display" (`--fullscreen` or `--windowed`, passed to the game for that run,

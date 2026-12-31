@@ -80,7 +80,7 @@ Known so far: `1430:0150` (Wii, Wii U, PlayStation, PC), `1430:1F17` (Xbox 360),
 
 - Your own copy of a game, as one of the files listed under [Supported games](#supported-games).
 - **Windows:** Windows 10 or 11 (64-bit), with a graphics card that has DirectX 12 or Vulkan.
-- **macOS:** an Apple Silicon Mac (M1 or later). Xcode is not needed: INSTALL downloads zig (54 MB)
+- **macOS:** an Apple Silicon Mac (M1 or later) with macOS 26 or later. Xcode is not needed: INSTALL downloads zig (54 MB)
   as the compiler.
 - An internet connection the first time: INSTALL downloads the game tools (70 to 100 MB) and the compiler.
 - **Linux:** an x86_64 PC with a Vulkan driver (Mesa or NVIDIA), about 6 GB free, and a distribution from 2022 or later
