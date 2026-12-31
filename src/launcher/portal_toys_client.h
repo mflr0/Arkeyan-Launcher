@@ -46,8 +46,8 @@ namespace portaltoys
     // The command line that writes `image` to the toy in `slot`.
     std::string WriteCommand(int slot, const FigureData& image);
 
-    // A runtime started at `startedMs` whose portal never answered can be stuck (after a game freed the portal): it is
-    // started again after StatusWaitMs, `restarts` times so far, at most MaxRestarts.
+    // A runtime that ended, or whose portal has not answered StatusWaitMs after `startedMs` (stuck, after a game freed
+    // it), is started again: `restarts` times so far, at most MaxRestarts.
     enum class Watch
     {
         Keep,
@@ -56,7 +56,8 @@ namespace portaltoys
     };
     constexpr uint64_t StatusWaitMs = 3000;
     constexpr int MaxRestarts = 3;
-    Watch CheckStatus(uint64_t startedMs, uint64_t nowMs, bool statusSeen, int restarts);
+    constexpr uint64_t FreedMs = 1000; // a portal just let go can need this long before it answers a new session
+    Watch CheckStatus(uint64_t startedMs, uint64_t nowMs, const State& state, int restarts);
 
     class Client
     {

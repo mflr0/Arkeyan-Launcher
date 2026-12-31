@@ -1281,9 +1281,10 @@ namespace launcher_ui
         // A real portal's toys while no game runs (portal_toys_client.h), for the Collection page; stopped before a game
         // or the portal test opens the portal.
         portaltoys::Client m_portalToys;
-        std::string m_portalToysRefused; // a runtime that ended without serving them (too old): not started again
         uint64_t m_portalToysStartMs = 0, m_portalToysAfterMs = 0; // not started before After (a game just quit)
-        int m_portalToysRestarts = 0; // by the watchdog, since the last game or portal test
+        uint64_t m_portalToysUsedMs = 0; // the launcher last touched, or a toy put on or lifted
+        size_t m_portalToysCount = 0;
+        int m_portalToysRestarts = 0; // by the watchdog, since the page was opened or a game ended
         bool m_portalToysAnswered = false, m_portalToysGaveUp = false;
         void UpdatePortalToys(uint64_t nowMs);
         bool m_reportOpen = false; // "Report a problem" shown (support_page.cpp)

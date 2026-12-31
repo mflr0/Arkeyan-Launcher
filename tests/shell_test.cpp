@@ -424,11 +424,15 @@ namespace
         SHELL_EXPECT(portaltoys::Apply("{\"status\":false}", old) && !old.statusSeen);
         // The watchdog: a helper whose portal never answers is started again, at most MaxRestarts times.
         using portaltoys::Watch;
-        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1000 + portaltoys::StatusWaitMs - 1, false, 0) == Watch::Keep);
-        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1000 + portaltoys::StatusWaitMs, false, 0) == Watch::Restart);
-        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, true, 0) == Watch::Keep);
-        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, false, portaltoys::MaxRestarts - 1) == Watch::Restart);
-        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, false, portaltoys::MaxRestarts) == Watch::GiveUp);
+        portaltoys::State silent, answered, ended;
+        answered.statusSeen = ended.statusSeen = ended.failed = true;
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1000 + portaltoys::StatusWaitMs - 1, silent, 0) == Watch::Keep);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1000 + portaltoys::StatusWaitMs, silent, 0) == Watch::Restart);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, answered, 0) == Watch::Keep);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, silent, portaltoys::MaxRestarts - 1) == Watch::Restart);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, silent, portaltoys::MaxRestarts) == Watch::GiveUp);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1001, ended, 0) == Watch::Restart);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1001, ended, portaltoys::MaxRestarts) == Watch::GiveUp);
         FigureData image{};
         image[5] = 0xAB;
         const std::string command = portaltoys::WriteCommand(7, image);
