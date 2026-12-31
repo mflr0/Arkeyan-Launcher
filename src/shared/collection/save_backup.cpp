@@ -166,13 +166,13 @@ namespace savebackup
             fs::path name = target.filename();
 #if defined(_WIN32)
             name += "." + std::to_string(_getpid()) + "." + std::to_string(serial++) + ".savetmp";
-            const fs::path temp = target.parent_path() / name;
+            fs::path temp = target.parent_path() / name;
             const int fd = _wopen(temp.c_str(), _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY, _S_IREAD | _S_IWRITE);
             if (fd >= 0 && _close(fd) == 0)
                 return temp;
 #else
             name += "." + std::to_string(getpid()) + "." + std::to_string(serial++) + ".savetmp";
-            const fs::path temp = target.parent_path() / name;
+            fs::path temp = target.parent_path() / name;
             const int fd = ::open(temp.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0666);
             if (fd >= 0 && ::close(fd) == 0)
                 return temp;
@@ -768,7 +768,7 @@ namespace savebackup
             ::close(fd);
             if (LockRefused(failure))
                 return false;
-            NoLock(std::strerror(failure));
+            NoLock(std::strerror(failure)); // NOLINT(concurrency-mt-unsafe)
             return true;
         }
         m_handle = fd;
@@ -878,6 +878,7 @@ namespace savebackup
             std::error_code error;
             fs::remove(file, error);
             fs::path relative;
+            // NOLINTNEXTLINE(readability-suspicious-call-argument)
             for (fs::path folder = file.parent_path(); RelativeUnder(folder, saves, relative) && relative != "." &&
                                                        !datadir::IsLink(folder) && fs::remove(folder, error);
                 folder = folder.parent_path())
