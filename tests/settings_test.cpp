@@ -1767,6 +1767,24 @@ namespace
             SETTINGS_EXPECT(!launch.runtime.empty() && HasVariable(launch, "ARKEYAN_GAMES_DIR", datadir::Text(games)));
             SETTINGS_EXPECT(!HasVariable(launch, "ARKEYAN_SAVE_DIR", datadir::Text(games / "SSA" / "saves")));
             SETTINGS_EXPECT(!IsOlderLayoutBuild(runtime, games / "SSA", data / "SSA"));
+            // One run's display: RecompLauncher's Big Picture, or its setting, for the runtimes that take one.
+            auto display = [&](const char* id) {
+                const auto options = PrepareGameLaunch(
+                    *FindGame(id), launchConfig, datadir::Text(scratch / "launch.ini"), datadir::Text(runtime))
+                                         .arguments;
+                return options.empty() ? std::string() : options.back();
+            };
+            SETTINGS_EXPECT(display("ssa").empty() && display("trapteam_wiiu").empty());
+            SetEnv("RECOMPLAUNCHER", "1");
+            SetEnv("RECOMPLAUNCHER_MODE", "bigpicture");
+            for (const char* id : { "ssa", "trapteam_wiiu", "ssa_3ds" })
+                SETTINGS_EXPECT(display(id) == "--fullscreen");
+            SetRunDisplay("--windowed");
+            SETTINGS_EXPECT(
+                display("ssa") == "--windowed" && display("racing").empty() && display("lostislands").empty());
+            SetRunDisplay({});
+            SetEnv("RECOMPLAUNCHER", "");
+            SetEnv("RECOMPLAUNCHER_MODE", "");
             fs::remove_all(games / "SSA");
             fs::remove_all(data / "SSA");
         }
