@@ -224,7 +224,7 @@ namespace
     // Where a crash was, from its report: the game's function and what called it, or the guest thread's registers.
     std::string CrashPlace(const std::string& crash)
     {
-        std::string place;
+        std::string place, where;
         ForLines(crash, [&](std::string_view line, size_t) {
             line = logtext::WithoutTime(line);
             if (!place.empty())
@@ -232,12 +232,13 @@ namespace
             if (const size_t at = line.find("guest function: "); at != std::string_view::npos)
                 place = line.substr(at + 16);
             else if (line.starts_with("[crash] where: "))
-                place = line.substr(15);
+                where = line.substr(15);
             else if (line.starts_with("crash thread ") || line.starts_with("[wiiu] crash thread "))
                 place = line.substr(line.find("thread "));
             if (place.starts_with("none named") || place.starts_with("unknown"))
                 place.clear();
         });
+        Join(place, where);
         return Shortened(place, 260);
     }
 
