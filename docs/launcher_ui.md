@@ -1519,7 +1519,7 @@ Swap Force not opened); with `pad` each page's first stop has its ring and the p
 (`docs/polish_audit.md`, "Model screens").
 `ARKEYAN_LAUNCHER_TEST_SCREENS=portal` (0.9.5; `ARKEYAN_LAUNCHER_TEST_DROP=<SSA disc>`, `ARKEYAN_LAUNCHER_TEST_SIZE=1280x1000` shows the
 whole result) shoots `portal-not-answering` (Settings > Portal, a probe fixture: the original Wii portal on Linux, opened,
-no answer), `portal-found` (an Xbox 360 portal that answers beside a Wii portal that won't open) and `portal-chip` (the game
+no answer), `portal-found` (an Xbox 360 portal that answers beside a Wii portal that won't open), `portal-driver` (Windows, "Set up the portal", never pressed) and `portal-chip` (the game
 page with an Xbox 360 portal on the chip). Nothing runs the game: the probe's output is a fixture.
 `ARKEYAN_LAUNCHER_TEST_EXPERIMENTAL=<id>` (`superchargers`, `imaginators`, `trapteam`...; `1` is SuperChargers, `ARKEYAN_LAUNCHER_TEST_TRAPTEAM=1` Trap Team) with `ARKEYAN_LAUNCHER_TEST_DROP=<that game's disc>` verifies the disc and shoots Home, the game's page and Home again with its card (`<id>-01-home`, `<id>-02-page`, `<id>-03-home`), in its colours.
 `ARKEYAN_LAUNCHER_TEST_INPUT=pad` shoots any script as a pad player sees it: the pad's glyphs and legends, the focus on each page's (or tab's)

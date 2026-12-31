@@ -1185,6 +1185,15 @@ Xbox portals need libusb-1.0, which Windows doesn't have.	Xbox-portaler skal bru
 This Xbox portal's driver can't be used: it needs WinUSB.	Driveren til denne Xbox-portal virker ikke: den skal bruge WinUSB.
 Windows has no driver for this portal.	Windows har ingen driver til denne portal.
 This Xbox 360 portal needs Windows' WinUSB driver, set once: see the README.	Denne Xbox 360-portal skal bruge Windows' WinUSB-driver, valgt én gang: se README.
+This Xbox 360 portal needs a Windows driver, set once. Windows will ask for your permission.	Denne Xbox 360-portal skal bruge en Windows-driver, kun én gang. Windows beder om din tilladelse.
+Set up the portal	Konfigurer portalen
+Setting up...	Konfigurerer...
+Almost done: unplug the portal, plug it in again, then test it.	Næsten færdig: tag portalen ud, sæt den i igen, og test den så.
+Windows sees no portal to set up. Plug it in, then test it again.	Windows kan ikke se nogen portal at konfigurere. Sæt den i, og test den igen.
+This Windows doesn't have the driver. Nothing was changed.	Denne Windows har ikke driveren. Intet blev ændret.
+Windows didn't get your permission. Nothing was changed.	Windows fik ikke din tilladelse. Intet blev ændret.
+Windows is taking a long time. Test the portal again in a minute.	Windows er længe om det. Test portalen igen om et minut.
+Windows refused the driver. The portal isn't set up.	Windows afviste driveren. Portalen er ikke konfigureret.
 Windows didn't hand the Xbox One portal to the game.	Windows gav ikke Xbox One-portalen videre til spillet.
 Xbox portals need libusb-1.0: install your system's libusb-1.0 package, then test again.	Xbox-portaler kræver libusb-1.0: installer systemets libusb-1.0-pakke, og test igen.
 This portal is on the {} driver, which a tool such as Zadig installed and the game can't use. To give it back to Windows:	Denne portal bruger driveren {}, som et værktøj som Zadig har installeret, og som spillet ikke kan bruge. Sådan giver du den tilbage til Windows:

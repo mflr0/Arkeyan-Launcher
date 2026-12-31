@@ -143,12 +143,25 @@ system's own reason left as it is. Then what the game will do given the mode (`P
 use it.", "The portal doesn't answer: ..." (opened, no answer), "The portal can't be opened: ..." (none opened), "No portal
 found: ...", each ending with "the game will wait" (mode real) or "using the virtual portal". **Copy** beside it puts the
 whole result on the clipboard (`PortalProbeText`): the launcher's version and the mode, each portal's line, its model,
-every method's line and the method the game writes with, the notes, the verdict. A USB portal's `details` (the runtime's `; `-separated steps) are split: the interfaces and driver on the `device:` line, then each step and packet on its own line (0.9.6: an Xbox 360 portal's start request and first packets, an Xbox One portal's Windows route). Windows' Xbox portals (0.9.6): "This Xbox 360 portal needs Windows' WinUSB driver, set once: see the README." (the README's "Xbox 360 portal on Windows"), "Windows didn't hand the Xbox One portal to the game.". A portal on libusbK or libusb0 (0.9.6; the runtime's status carries its way back with `pnputil /delete-driver <inf>`): the steps, one per line (`PortalStatusText`: uninstall with "Attempt to remove the driver for this device", replug, then the two `pnputil` commands, the package's `oemNN.inf` filled in when the runtime read it), and a **Copy commands** button (`PortalDriverCommands`: both commands, CRLF). The transport line "libusb-1.0 not found" is never shown on Windows or macOS; on Linux it reads "Xbox portals need libusb-1.0: install your system's libusb-1.0 package, then test again." Each portal line of a newer runtime also
+every method's line and the method the game writes with, the notes, the verdict. A USB portal's `details` (the runtime's `; `-separated steps) are split: the interfaces and driver on the `device:` line, then each step and packet on its own line (0.9.6: an Xbox 360 portal's start request and first packets, an Xbox One portal's Windows route). Windows' Xbox portals (0.9.6): "This Xbox 360 portal needs a Windows driver, set once. Windows will ask for your permission." with a **Set up the portal** button (below; `24C6:FA00` has no button and keeps "This Xbox 360 portal needs Windows' WinUSB driver, set once: see the README."), "Windows didn't hand the Xbox One portal to the game.". A portal on libusbK or libusb0 (0.9.6; the runtime's status carries its way back with `pnputil /delete-driver <inf>`): the steps, one per line (`PortalStatusText`: uninstall with "Attempt to remove the driver for this device", replug, then the two `pnputil` commands, the package's `oemNN.inf` filled in when the runtime read it), and a **Copy commands** button (`PortalDriverCommands`: both commands, CRLF). The transport line "libusb-1.0 not found" is never shown on Windows or macOS; on Linux it reads "Xbox portals need libusb-1.0: install your system's libusb-1.0 package, then test again." Each portal line of a newer runtime also
 carries `id`, `model`, `verdict` and `verdict_reason` (the portal's answer to the game's reset command: "Model: Spyro's
 Adventure portal (Xbox 360) (id 01 28)", then "Spyro's Adventure accepts this portal." or, in red, why the game would
 reject or warn about it; the contract is the runtime's `docs/portal_probe.md`). A runtime without `--portal-probe` exits
 with code 2: "This version of the game doesn't have the portal test yet". Parser, words and tests: `ParsePortalProbe`,
 `PortalStatusText`, `PortalVerdict`, `PortalProbeText`, `tests/shell_test.cpp`.
+
+### An Xbox 360 portal's driver
+**Set up the portal** (Windows, 0.10.3; `src/launcher/portal_driver.{h,cpp}`) does what Device Manager's **WinUsb Device**
+does. The launcher starts itself again with `--portal-driver` through Windows' administrator prompt, on a worker thread; that
+copy sets the driver and nothing else, and its exit code is the answer. It finds the portal itself, by `1430:1F17` and a
+driver the game can't use (the runtime's `host/portal_usb.h`): never a device named on the command line, and no other
+Activision product, since the Xbox 360 guitars share the vendor id and the interface. The driver is the `WINUSB` section of
+Windows' signed `winusb.inf`, chosen by section and hardware id (names are translated). SetupAPI hides it unless
+`DI_FLAGSEX_ALLOWEXCLUDEDDRVS` is set, and lists only drivers of the device's own class: a portal Windows gave to
+another driver changes class first. The copy also names an interface class in the device's `DeviceInterfaceGUIDs`, which this
+driver lacks. If Windows refuses, the class, that value and Windows' own driver are put back. On success the portal is
+tested again. Windows' error is in the launcher's log (`portal driver: ended with 0x...`), the details in Windows'
+`INF\setupapi.dev.log`. Checks: `PortalDriverChecks` in `tests/shell_test.cpp`; no test sets a driver.
 
 The copied model line adds parentheses only when `verdict_reason` is nonempty: for example,
 `model: <id> <model>; Spyro's Adventure: works`, or `Spyro's Adventure: warns (<reason>)`.

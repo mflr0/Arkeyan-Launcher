@@ -1214,6 +1214,15 @@ Xbox portals need libusb-1.0, which Windows doesn't have.	Les portails Xbox ont 
 This Xbox portal's driver can't be used: it needs WinUSB.	Le pilote de ce portail Xbox ne convient pas : il lui faut WinUSB.
 Windows has no driver for this portal.	Windows n'a pas de pilote pour ce portail.
 This Xbox 360 portal needs Windows' WinUSB driver, set once: see the README.	Ce portail Xbox 360 a besoin du pilote WinUSB de Windows, à choisir une fois : voir le README.
+This Xbox 360 portal needs a Windows driver, set once. Windows will ask for your permission.	Ce portail Xbox 360 a besoin d'un pilote Windows, à installer une fois. Windows vous demandera votre accord.
+Set up the portal	Configurer le portail
+Setting up...	Configuration...
+Almost done: unplug the portal, plug it in again, then test it.	Presque fini : débranchez le portail, rebranchez-le, puis testez-le.
+Windows sees no portal to set up. Plug it in, then test it again.	Windows ne voit aucun portail à configurer. Branchez-le, puis refaites le test.
+This Windows doesn't have the driver. Nothing was changed.	Ce Windows n'a pas le pilote. Rien n'a été changé.
+Windows didn't get your permission. Nothing was changed.	Windows n'a pas reçu votre accord. Rien n'a été changé.
+Windows is taking a long time. Test the portal again in a minute.	Windows prend beaucoup de temps. Testez de nouveau le portail dans une minute.
+Windows refused the driver. The portal isn't set up.	Windows a refusé le pilote. Le portail n'est pas configuré.
 Windows didn't hand the Xbox One portal to the game.	Windows n'a pas confié le portail Xbox One au jeu.
 Xbox portals need libusb-1.0: install your system's libusb-1.0 package, then test again.	Les portails Xbox ont besoin de libusb-1.0 : installez le paquet libusb-1.0 de votre système, puis refaites le test.
 This portal is on the {} driver, which a tool such as Zadig installed and the game can't use. To give it back to Windows:	Ce portail est sur le pilote {}, installé par un outil comme Zadig, que le jeu ne peut pas utiliser. Pour le rendre à Windows :

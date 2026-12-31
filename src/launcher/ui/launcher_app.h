@@ -21,6 +21,7 @@
 #include "launcher/game_run.h"
 #include "launcher/game_settings.h"
 #include "launcher/gpu_check.h"
+#include "launcher/portal_driver.h"
 #include "launcher/i18n.h"
 #include "launcher/integrity.h"
 #include "launcher/updater.h"
@@ -335,6 +336,35 @@ namespace launcher_ui
             ran = true;
             thread = std::thread([this, runtime] {
                 result = RunPortalProbe(runtime);
+                done = true;
+            });
+        }
+    };
+
+    // "Set up the portal": an Xbox 360 portal's driver on Windows (portal_driver.h), on a worker thread.
+    struct PortalDriverJob
+    {
+        std::thread thread;
+        std::atomic<bool> done{ true }, stop{ false };
+        portaldriver::Result result = portaldriver::Result::Done;
+        bool ran = false; // a result is there to show, or to test the portal again after
+        ~PortalDriverJob()
+        {
+            stop = true;
+            Join();
+        }
+        void Join()
+        {
+            if (thread.joinable())
+                thread.join();
+        }
+        void Start(void* window)
+        {
+            Join();
+            done = false;
+            ran = true;
+            thread = std::thread([this, window] {
+                result = portaldriver::Run(window, stop);
                 done = true;
             });
         }
@@ -933,6 +963,7 @@ namespace launcher_ui
         void ShowFinding(IntegrityFinding finding); // in front of the others, the dialog opened on it
         bool KitIntact(); // before an install: false, and the dialog, when the kit lost a file
         void DrawPortalTest(); // support_page.cpp: the "Test the portal" row, inside an open settings table
+        void StartPortalTest(const std::string& runtime);
         void DrawPortalResult(); // and what the test found, under the table
         void DrawLogs();
         void OpenProblemReport();
@@ -1285,6 +1316,7 @@ namespace launcher_ui
         bool PresenceOn() const;
         std::string m_sessionIso; // the disc image it was started with (the crash report names it)
         ProbeJob m_probe;
+        PortalDriverJob m_portalDriver;
         GameLog m_lastRun; // Support: the run Copy game log carries (LastGameLog)
         uint64_t m_lastRunLookAt = 0;
         launcher_portal::Watcher m_portal;

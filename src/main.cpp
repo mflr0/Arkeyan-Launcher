@@ -9,6 +9,7 @@
 #include "launcher/gpu_check.h"
 #include "launcher/launcher.h"
 #include "launcher/launcher_log.h"
+#include "launcher/portal_driver.h"
 #include "launcher/portal_toys_client.h"
 #include "launcher/prepare.h"
 #include "launcher/problem_report.h"
@@ -29,6 +30,9 @@ int main(int argc, char** argv)
     // ... and for what this device's graphics card can do (App::GpuWarningFirst).
     if (argc == 2 && std::string(argv[1]) == "--gpu-check")
         return gpucheck::Main();
+    // ... and, as administrator, for an Xbox 360 portal's driver (App::DrawPortalResult).
+    if (argc == 2 && std::string(argv[1]) == "--portal-driver")
+        return portaldriver::Main();
     LauncherArguments arguments = ParseLauncherArguments(argc, argv);
     if (arguments.help)
     {
