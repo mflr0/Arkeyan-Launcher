@@ -1620,6 +1620,8 @@ namespace launcher_ui
             OpenOnlineTab();
             return;
         }
+        if (m_quitAfterPlay)
+            NotePlayEnded(ended->exitCode != 0 && !ended->stopped);
         if (m_quitAfterPlay && !fromRoom && (ended->exitCode == 0 || ended->stopped)) // a crash keeps its dialog
         {
             m_running = false;

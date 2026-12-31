@@ -4,6 +4,7 @@
 #include "launcher/game_names.h"
 #include "launcher/game_run.h"
 #include "shared/log_text.h"
+#include "shared/log_verdict.h"
 #include "shared/collection/datadir.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -637,7 +638,10 @@ std::string launcher_report::BuildReport(const Sources& sources)
         about.launcher = sources.versions.launcher;
         about.kit = sources.versions.kit;
         about.written = lastRun.written;
-        report += "\n===== Summary of the last run =====\n" + logtext::Summary(ReadFile(lastRun.file), about) + "\n";
+        report += "\n===== Summary of the last run =====\n" +
+                  logtext::WithEarlierRun(logtext::Summary(ReadFile(lastRun.file), about),
+                      ReadFile(runtime_names::ReadLog(sources.runtimeFolder, true))) +
+                  "\n";
     }
 
     // The last crash: the fault block of this run's log, else of the run before (the next start moves a crashed log aside).

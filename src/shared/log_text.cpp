@@ -1,4 +1,5 @@
 #include "log_text.h"
+#include "log_verdict.h"
 #include <algorithm>
 #include <array>
 #include <cctype>
@@ -889,14 +890,14 @@ logtext::Ending logtext::HowItEnded(const std::string& log, const About& about)
         return { End::Normal, "closed normally" };
     if (about.running)
         return { End::Running, "still running when this was copied" };
-    return { End::Unknown, "the log stops without an end: the game was killed, or the computer went off" };
+    return { End::Unknown, WithoutEnd(log) };
 }
 
 std::string logtext::Summary(const std::string& log, const About& about)
 {
     const Facts facts = Read(log);
     const Ending ending = HowItEnded(log, about);
-    std::string out;
+    std::string out = VerdictRows(log, about);
 
     std::string game = facts.game.empty() ? about.game : std::string();
     for (const std::string& line : facts.game)
@@ -1035,6 +1036,7 @@ std::string logtext::Report(const std::string& log, const std::string& title, co
         if (const Ending before = HowItEnded(earlier.text); before.end == End::Crash || before.end == End::Stopped)
         {
             const std::string name = earlier.game.empty() ? "the game" : earlier.game;
+            out = WithEarlierRun(out, earlier.text);
             Row(out, "Earlier run", name + ": " + before.text + " (at the end of this text)");
             std::string crash = CrashDetails(earlier.text);
             About other;
