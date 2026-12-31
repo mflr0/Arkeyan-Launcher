@@ -547,8 +547,11 @@ namespace launcher_ui
         // Trap Team's portal has a speaker for the traps' voices; the game reads the switch from [trapteam.audio].
         if (m_s->game.id == std::string_view("trapteam") || m_s->game.id == std::string_view("trapteam_wiiu"))
         {
+            // The Wii U edition never sends them to a real portal (the forge's runtime/host/local_portal.cpp).
             ui::SettingRow(Tr("Portal sound"),
-                Tf("The traps' voices: a Traptanium portal plays them, else the device ({} in game).",
+                Tf(m_s->game.platform == GamePlatform::WiiU
+                        ? "The traps' voices, played by the device ({} in game)."
+                        : "The traps' voices: a Traptanium portal plays them, else the device ({} in game).",
                     ui::Ctx().gameMenu)
                     .c_str());
             bool portalSound = ParseBool(SettingGet(m_config, audioSection.c_str(), "portal_sound", "1"));

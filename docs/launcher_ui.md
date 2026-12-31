@@ -1701,7 +1701,7 @@ On Discord a Wii U edition is its game: the same name and logo, the version alon
 
 ## The Wii U editions
 
-Spyro's Adventure, Trap Team, SuperChargers and Imaginators are **one entry** each (sidebar, Home, LB / RB) for their two editions, Xbox 360 and Wii U
+Spyro's Adventure, Swap Force, Trap Team, SuperChargers and Imaginators are **one entry** each (sidebar, Home, LB / RB) for their two editions, Xbox 360 and Wii U
 (`GameInfo::editionOf`). What goes by game (its colours, keys, chests, install steps) is the first edition's: `FirstEdition(id)`.
 **Edition**, beside Controller on the page, switches between them; hidden while the game runs, like Controller. The page,
 the settings, the build, the saves and the Toy Box are the shown edition's. An edition whose own files were never read shows the other's backdrop and logo

@@ -18,6 +18,7 @@ namespace launcher_ui
         {
             const double gigabytes = game == "ssa_wiiu"                            ? 5.4
                                      : game == "giants" || game == "trapteam_wiiu" ? 4.8
+                                     : game == "swapforce_wiiu"                    ? 2.8
                                      : game == "ssa"                               ? 2.3
                                      : FirstEdition(game) == "swapforce"           ? 2.2
                                      : FirstEdition(game) == "superchargers"

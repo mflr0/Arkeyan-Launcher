@@ -892,6 +892,7 @@ The portal test took too long and was stopped.	De portaltest duurde te lang en i
 The release {} has no {}	De release {} heeft geen {}
 The test failed	De test is mislukt
 The traps' voices: a Traptanium portal plays them, else the device ({} in game).	De stemmen van de Traps: een Traptanium Portal speelt ze af, anders het apparaat ({} in het spel).
+The traps' voices, played by the device ({} in game).	De stemmen van de Traps, afgespeeld door het apparaat ({} in het spel).
 Portal sound output	Uitvoer van portalgeluid
 Where the device plays the traps' voices, such as a controller's speaker.	Waar het apparaat de stemmen van de Traps afspeelt, zoals de luidspreker van een controller.
 Game sound	Spelgeluid

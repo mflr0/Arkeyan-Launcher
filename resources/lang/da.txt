@@ -892,6 +892,7 @@ The portal test took too long and was stopped.	Portaltesten tog for lang tid og 
 The release {} has no {}	Udgivelsen {} har ingen {}
 The test failed	Testen mislykkedes
 The traps' voices: a Traptanium portal plays them, else the device ({} in game).	Fældernes stemmer: En Traptanium Portal afspiller dem, ellers enheden ({} i spillet).
+The traps' voices, played by the device ({} in game).	Fældernes stemmer, afspillet af enheden ({} i spillet).
 Portal sound output	Udgang til portallyd
 Where the device plays the traps' voices, such as a controller's speaker.	Hvor enheden afspiller fældernes stemmer, f.eks. en controllers højttaler.
 Game sound	Spillets lyd
