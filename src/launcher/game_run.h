@@ -59,6 +59,7 @@ struct GameLaunch
     std::vector<std::pair<std::string, std::string>> variables;
     std::vector<std::string> arguments; // after the disc image: --fullscreen in RecompLauncher's Big Picture
     std::string error; // no runtime: what to tell the player
+    std::string kit; // the version of the kit that built the game, for its log; "" when unknown
 };
 // Puts the game's own video settings and keys into [video] and [input] and saves the settings file, then finds the runtime
 // (ARKEYAN_LAUNCHER_RUNTIME, else `installed`: the game the launcher built, else the player's own) and the variables: the portal,

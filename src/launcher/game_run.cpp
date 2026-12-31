@@ -518,8 +518,8 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
     SDL_IOStream* log = OpenCapture(capture);
     if (log != nullptr)
     {
-        const std::string head =
-            fmt::format("# {} {}\n# Arkeyan Launcher {}\n# game {}\n", launch.runtime, iso, LauncherVersion(), game);
+        const std::string head = fmt::format("# {} {}\n# Arkeyan Launcher {}\n# game {}\n{}", launch.runtime, iso,
+            LauncherVersion(), game, launch.kit.empty() ? "" : fmt::format("# kit {}\n", launch.kit));
         SDL_WriteIO(log, head.data(), head.size());
         SDL_FlushIO(log);
     }

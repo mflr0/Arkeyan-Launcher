@@ -33,7 +33,7 @@ The report's copy of launcher.ini keeps the name of a key holding a secret or an
 **The last run** (0.9.5, `LastGameLog`, `src/launcher/game_run.cpp`): `Arkeyan.log` and `arkeyan-game.log` hold the
 same lines, so a copy carries one of them: the newest of `logs/arkeyan-game.log` (or an older launcher's newer `skylauncher-game.log`, `CaptureLog`) and every game's `Arkeyan.log`; the
 capture wins when both were written within 10 s (the same run, with its exit code). The capture names its game on its
-second line (`# game giants`, written when PLAY starts it). Copy game log puts the run under one heading,
+second line (`# game giants`, written when PLAY starts it, then `# kit <version>`, the kit that built the game). Copy game log puts the run under one heading,
 `===== Game log: Giants, last written 2026-11-10 09:12:03 (local time), arkeyan-game.log =====`; the Game log row
 says "Last run: Giants, Today 09:12" (looked up again every second). The game's own log starts with the run's start
 (`[log] <path>, started 2026-11-10 09:12:03 (local time)`). Why: a player pasted two copies of the same run and could not

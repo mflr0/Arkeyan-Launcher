@@ -14,7 +14,8 @@ inline void GameControlChecks(const std::filesystem::path& scratch)
 #endif
     auto launch = [&](const char* name, const char* mode) {
         return GameLaunch{ runtime.string(),
-            { { "ARKEYAN_FAKE_GAME_MODE", mode }, { "ARKEYAN_FAKE_GAME_READY", (root / name).string() } }, {} };
+            { { "ARKEYAN_FAKE_GAME_MODE", mode }, { "ARKEYAN_FAKE_GAME_READY", (root / name).string() } }, {}, {},
+            "v1.2.3" };
     };
     auto ready = [&](const char* name, GameSession& session) {
         uint32_t pid = 0;
@@ -69,6 +70,7 @@ inline void GameControlChecks(const std::filesystem::path& scratch)
     SHELL_EXPECT(session.Ours() && session.Running() == "ssa");
     // The log is read while the game runs (on Windows its writer has to share it).
     SHELL_EXPECT(ReadLogTail(root / "logs" / CaptureLogName).find("fake game running") != std::string::npos);
+    SHELL_EXPECT(GameLogText().find(", kit v1.2.3") != std::string::npos);
     if (offscreen)
         SHELL_EXPECT(CopyGameLog() && clipboard().find("fake game running") != std::string::npos);
     SDL_QuitSubSystem(SDL_INIT_VIDEO);

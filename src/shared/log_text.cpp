@@ -281,7 +281,8 @@ namespace
     // What a log says of its run.
     struct Facts
     {
-        std::string launcher, version, os, cpu, gpu, driver, api, window, display, settings, extras, level, languages;
+        std::string launcher, kit, version, os, cpu, gpu, driver, api, window, display, settings, extras, level,
+            languages;
         std::string console, title, region, memory;
         std::vector<std::string> game, device, pads, before;
         std::vector<Problem> problems;
@@ -317,6 +318,8 @@ namespace
             {
                 if (line.starts_with("Arkeyan Launcher "))
                     facts.launcher = line.substr(17);
+                else if (line.starts_with("kit "))
+                    facts.kit = line.substr(4);
                 return;
             }
             if (after("[log] "))
@@ -922,7 +925,8 @@ std::string logtext::Summary(const std::string& log, const About& about)
     std::string versions;
     const std::string launcher = about.launcher.empty() ? facts.launcher : about.launcher;
     Join(versions, launcher.empty() ? "" : "launcher " + launcher);
-    Join(versions, about.kit.empty() ? "" : "kit " + about.kit);
+    const std::string kit = about.kit.empty() ? facts.kit : about.kit;
+    Join(versions, kit.empty() ? "" : "kit " + kit);
     Join(versions, facts.version);
     Row(out, "Versions", versions);
     Row(out, "System", facts.os);
