@@ -42,7 +42,7 @@ static void WiiUChecks(const std::filesystem::path& scratch)
                    region = root / "other" / "Game";
     title(base, "00050000101BFC00", "0001", "first");
     title(update, "0005000E101BFC00", "0061", "second");
-    title(other, "0005000E10181F00", "0010", "third");
+    title(other, "0005000E10999800", "0010", "third");
     title(region, "00050000101BFD00", "0001", "first");
     const std::string first = hash("first"), second = hash("second");
     const WiiURelease releases[] = { { "1.0", "code/nova-cafe-fin.rpx", first.c_str() },
@@ -232,6 +232,20 @@ static void WiiUChecks(const std::filesystem::path& scratch)
         fs::remove(base / "content" / "disc.iso");
     }
 
+    // Swap Force, its other edition: the first one's look, keys, frame rate, cheats, Nightmare and achievements.
+    {
+        const GameInfo* wiiu = FindGame("swapforce_wiiu");
+        EXPECT(wiiu != nullptr && HasUpdate(*wiiu) && SharesAchievements(*wiiu) && !UpdateAddsLevels(*wiiu));
+        EXPECT(datadir::GameFolderName("swapforce_wiiu") == "SwapForceWiiU");
+        EXPECT(LauncherTheme::StyleOf("swapforce_wiiu").fill == LauncherTheme::SwapForceStyle.fill);
+        EXPECT(GameKeys("swapforce_wiiu").data() == GameKeys("swapforce").data());
+        EXPECT(std::string(DefaultFrameRate("swapforce_wiiu")) == "60");
+        EXPECT(CheatsOffered("swapforce_wiiu") == CheatsOffered("swapforce"));
+        EXPECT(NightmareFromStartOffered("swapforce_wiiu"));
+        EXPECT(
+            std::ranges::find(PlannedConsoles("swapforce"), GamePlatform::WiiU) == PlannedConsoles("swapforce").end());
+    }
+
     // Imaginators, its other edition: the first one's look, keys, chests and cheats, its own update.
     {
         const GameInfo* wiiu = FindGame("imaginators_wiiu");
@@ -246,6 +260,16 @@ static void WiiUChecks(const std::filesystem::path& scratch)
         EXPECT(wiiu != nullptr && UpdateAddsLevels(*wiiu) && !UpdateAddsLevels(*known));
         EXPECT(std::ranges::find(PlannedConsoles("imaginators"), GamePlatform::WiiU) ==
                PlannedConsoles("imaginators").end());
+    }
+
+    // Trap Team, whose achievements are the Xbox 360 edition's.
+    {
+        const GameInfo* wiiu = FindGame("trapteam_wiiu");
+        EXPECT(wiiu != nullptr && HasUpdate(*wiiu) && SharesAchievements(*wiiu) && !UpdateAddsLevels(*wiiu));
+        EXPECT(datadir::GameFolderName("trapteam_wiiu") == "TrapTeamWiiU");
+        EXPECT(LauncherTheme::StyleOf("trapteam_wiiu").fill == LauncherTheme::TrapTeamStyle.fill);
+        EXPECT(GameKeys("trapteam_wiiu").data() == GameKeys("trapteam").data());
+        EXPECT(std::ranges::find(PlannedConsoles("trapteam"), GamePlatform::WiiU) == PlannedConsoles("trapteam").end());
     }
 
     // A game is one entry: the edition picked, else the one the player gave, else the first.

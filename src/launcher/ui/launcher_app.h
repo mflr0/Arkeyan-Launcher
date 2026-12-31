@@ -223,7 +223,7 @@ namespace launcher_ui
         std::vector<Choice> shown = ChoicesOnDisc(all, held.empty() ? fewer : held);
         if (shown.empty()) // a stored list of codes the launcher does not know: as if it were not stored
             shown = ChoicesOnDisc(all, fewer);
-        if (voice && game != "trapteam") // Trap Team has one choice for both
+        if (voice && game != "trapteam" && game != "trapteam_wiiu") // Trap Team has one choice for both
             shown.insert(shown.begin(), SameAsText);
         return shown;
     }

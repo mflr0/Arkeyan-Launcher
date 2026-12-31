@@ -306,6 +306,7 @@ Volume	Volume
 The game's volume ({} in game).	Le volume du jeu ({} en jeu).
 Portal sound	Son du portail
 The traps' voices: a Traptanium portal plays them, else the device ({} in game).	Les voix des pièges : un portail Traptanium les joue, sinon l'appareil ({} en jeu).
+The traps' voices, played by the device ({} in game).	Les voix des pièges, jouées par l'appareil ({} en jeu).
 Portal sound output	Sortie du son du portail
 Where the device plays the traps' voices, such as a controller's speaker.	Où l'appareil joue les voix des pièges, par exemple le haut-parleur d'une manette.
 Game sound	Son du jeu

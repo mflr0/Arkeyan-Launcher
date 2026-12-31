@@ -292,7 +292,11 @@ GameProgress ReadGameProgress(std::string_view game, std::string_view language)
     if (const GameInfo* info = FindGame(game); info != nullptr && SharesAchievements(*info))
     {
         images = AchievementCacheFolder(info->editionOf);
-        achievements::AddRewards(list, achievements::ReadCache(images, language));
+        const achievements::List rewards = achievements::ReadCache(images, language);
+        if (list.items.empty())
+            list = rewards; // Trap Team's Wii U files name none
+        else
+            achievements::AddRewards(list, rewards);
     }
     GameProgress result;
     std::filesystem::path folder = progress::Folder(game);

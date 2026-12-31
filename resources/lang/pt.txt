@@ -892,6 +892,7 @@ The portal test took too long and was stopped.	O teste do portal demorou demasia
 The release {} has no {}	A versão {} não tem {}
 The test failed	O teste falhou
 The traps' voices: a Traptanium portal plays them, else the device ({} in game).	As vozes das armadilhas: um portal Traptanium reproduz-as, senão o dispositivo ({} no jogo).
+The traps' voices, played by the device ({} in game).	As vozes das armadilhas, reproduzidas pelo dispositivo ({} no jogo).
 Portal sound output	Saída do som do portal
 Where the device plays the traps' voices, such as a controller's speaker.	Onde o dispositivo reproduz as vozes das armadilhas, como o altifalante de um comando.
 Game sound	Som do jogo

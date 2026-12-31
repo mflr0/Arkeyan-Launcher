@@ -890,6 +890,7 @@ The portal test took too long and was stopped.	Der Portaltest hat zu lange gedau
 The release {} has no {}	Das Release {} hat kein {}
 The test failed	Der Test ist fehlgeschlagen
 The traps' voices: a Traptanium portal plays them, else the device ({} in game).	Die Stimmen der Fallen: Ein Traptanium-Portal spielt sie ab, sonst das Gerät ({} im Spiel).
+The traps' voices, played by the device ({} in game).	Die Stimmen der Fallen, vom Gerät abgespielt ({} im Spiel).
 Portal sound output	Ausgabe für den Portalton
 Where the device plays the traps' voices, such as a controller's speaker.	Wo das Gerät die Stimmen der Fallen abspielt, etwa im Lautsprecher eines Controllers.
 Game sound	Spielton

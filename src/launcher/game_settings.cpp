@@ -241,14 +241,15 @@ namespace
 const char* DefaultFrameRate(std::string_view gameId)
 {
     // Giants and Swap Force hold 60. SSA stays at 30 until its 60 at scale 2 is merged (the perfparity work); it moves to "60" here then.
-    return gameId == "giants" || gameId == "swapforce" || MadeForSixty(gameId) ? "60" : "30";
+    return gameId == "giants" || FirstEdition(gameId) == "swapforce" || MadeForSixty(gameId) ? "60" : "30";
 }
 
 bool MadeForSixty(std::string_view gameId) { return gameId == "ssa_wiiu" || IsCtrGame(gameId); }
 
 bool NightmareFromStartOffered(std::string_view gameId)
 {
-    return gameId == "swapforce" || gameId == "trapteam" || FirstEdition(gameId) == "imaginators";
+    return FirstEdition(gameId) == "imaginators" || gameId == "swapforce" || gameId == "swapforce_wiiu" ||
+           gameId == "trapteam" || gameId == "trapteam_wiiu";
 }
 
 bool FrameRateOffered(std::string_view gameId)
@@ -266,12 +267,14 @@ uint32_t CheatsOffered(std::string_view gameId)
 {
     if (gameId == "ssa")
         return cheats::All;
-    if (gameId == "swapforce")
+    if (gameId == "swapforce" || gameId == "swapforce_wiiu")
         return cheats::Gold | cheats::Invincible | cheats::Revive | cheats::Multiplier;
     if (gameId == "ssa_wiiu" || gameId == "superchargers" || FirstEdition(gameId) == "imaginators")
         return cheats::Gold | cheats::Invincible | cheats::Gates | cheats::Revive | cheats::Multiplier;
     if (gameId == "superchargers_wiiu")
         return cheats::Gold | cheats::Invincible | cheats::Gates;
+    if (gameId == "trapteam_wiiu")
+        return cheats::Gold | cheats::Invincible | cheats::Multiplier;
     if (gameId == "giants" || gameId == "trapteam")
         return cheats::Multiplier; // their gold, health and gates live in the disc's scripts, not hooked yet
     return 0;

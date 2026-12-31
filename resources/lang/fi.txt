@@ -893,6 +893,7 @@ The portal test took too long and was stopped.	Portaalitesti kesti liian kauan j
 The release {} has no {}	Julkaisussa {} ei ole kohdetta {}
 The test failed	Testi epäonnistui
 The traps' voices: a Traptanium portal plays them, else the device ({} in game).	Ansojen äänet: Traptanium-portaali toistaa ne, muuten laite ({} pelissä).
+The traps' voices, played by the device ({} in game).	Ansojen äänet, laitteen toistamina ({} pelissä).
 Portal sound output	Portaalin äänen ulostulo
 Where the device plays the traps' voices, such as a controller's speaker.	Missä laite toistaa ansojen äänet, esimerkiksi ohjaimen kaiuttimessa.
 Game sound	Pelin ääni

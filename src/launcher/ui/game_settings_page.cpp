@@ -499,7 +499,8 @@ namespace launcher_ui
 
             // The games whose FXAA pass the runtime knows. Not chosen, the runtime picks Gentle from resolution scale 2 (the automatic
             // scale is 2 on Apple silicon and discrete GPUs, 1 on integrated ones: the page shows Gentle, the runtime may use Game there).
-            if (m_s->game.id == std::string_view("swapforce") || m_s->game.id == std::string_view("trapteam"))
+            if (const std::string_view id = m_s->game.id;
+                id == "swapforce" || id == "swapforce_wiiu" || id == "trapteam" || id == "trapteam_wiiu")
             {
                 ui::SettingRow(Tr("Edge smoothing"), Tr("FXAA also softens texture detail; Gentle keeps more of it."));
                 SettingSelect("##edgesmoothing", video, "edge_smoothing", EdgeSmoothingChoices,
@@ -544,11 +545,14 @@ namespace launcher_ui
         SettingSelect("##speakers", audioSection.c_str(), "speakers", SpeakerChoices, 0);
 
         // Trap Team's portal has a speaker for the traps' voices; the game reads the switch from [trapteam.audio].
-        if (m_s->game.id == std::string_view("trapteam"))
+        if (m_s->game.id == std::string_view("trapteam") || m_s->game.id == std::string_view("trapteam_wiiu"))
         {
+            // The Wii U edition never sends them to a real portal (the forge's runtime/host/local_portal.cpp).
+            const std::string& menu = ui::Ctx().gameMenu;
             ui::SettingRow(Tr("Portal sound"),
-                Tf("The traps' voices: a Traptanium portal plays them, else the device ({} in game).",
-                    ui::Ctx().gameMenu)
+                (m_s->game.platform == GamePlatform::WiiU
+                        ? Tf("The traps' voices, played by the device ({} in game).", menu)
+                        : Tf("The traps' voices: a Traptanium portal plays them, else the device ({} in game).", menu))
                     .c_str());
             bool portalSound = ParseBool(SettingGet(m_config, audioSection.c_str(), "portal_sound", "1"));
             if (ui::Toggle("##portalsound", &portalSound))
@@ -584,7 +588,7 @@ namespace launcher_ui
             return;
         // Trap Team's voices come with the text (its language packs hold both), a Wii or 3DS game's with the console's, a phone game's with its:
         // one choice for the two.
-        const bool together = m_s->game.id == std::string_view("trapteam") || GameTabCount(m_s->game) == 0 ||
+        const bool together = FirstEdition(m_s->game) == std::string_view("trapteam") || GameTabCount(m_s->game) == 0 ||
                               m_s->game.platform == GamePlatform::N3DS;
         ui::SettingRow(Tr(together ? strings::GameLanguage : strings::GameText),
             Tr(together ? strings::GameLanguageHint : strings::GameTextHint));
