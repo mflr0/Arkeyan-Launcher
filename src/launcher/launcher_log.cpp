@@ -1,7 +1,9 @@
 #include "launcher/launcher_log.h"
+#include "shared/log_text.h"
 #include <SDL3/SDL.h>
 #include <cstdio>
 #include <ctime>
+#include <fstream>
 #include <mutex>
 
 namespace launcherlog
@@ -14,8 +16,10 @@ namespace launcherlog
         void* g_previousData = nullptr;
 
         // SDL calls it holding its log lock, and it takes g_mutex: so SDL's log calls are never made holding g_mutex.
-        void Output(void*, int category, SDL_LogPriority priority, const char* message)
+        void Output(void*, int category, SDL_LogPriority priority, const char* text)
         {
+            const std::string hidden = logtext::HideAddresses(text); // players share this file
+            const char* const message = hidden.c_str();
             SDL_LogOutputFunction previous = nullptr;
             void* previousData = nullptr;
             {
@@ -69,6 +73,31 @@ namespace launcherlog
             lock.unlock();
         }
         SDL_SetLogOutputFunction(Output, nullptr);
+    }
+
+    std::string LastOnline(const std::filesystem::path& folder)
+    {
+        for (const char* name : { "launcher.log", "launcher.prev.log" })
+        {
+            std::ifstream file(folder / name, std::ios::binary);
+            std::string found;
+            bool any = false;
+            for (std::string line; std::getline(file, line);)
+            {
+                const size_t tag = line.find("[online] ");
+                if (tag == std::string::npos || tag > 9) // after the time
+                    continue;
+                if (line.compare(tag + 9, 9, "attempt: ") == 0)
+                {
+                    found.clear();
+                    any = true;
+                }
+                found += line + "\n";
+            }
+            if (any)
+                return logtext::CutMiddle(found, 16 * 1024);
+        }
+        return {};
     }
 
     void Stop()

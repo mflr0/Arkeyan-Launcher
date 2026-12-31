@@ -382,7 +382,7 @@ namespace netplay::portmap
             Url description;
             if (!ParseUrl(location, description))
             {
-                error = "the router's UPnP address is not usable: " + location;
+                error = "the router's UPnP address is not usable"; // not which one: the room logs this
                 return false;
             }
             std::string response, body;

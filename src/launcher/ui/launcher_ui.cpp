@@ -1606,6 +1606,8 @@ namespace launcher_ui
         const bool fromRoom = m_online.launched || m_online.recovering;
         if (fromRoom)
         {
+            SDL_Log("[online] the game closed after %llu s, exit code %d",
+                static_cast<unsigned long long>((now - m_sessionStart) / 1000), ended->exitCode);
             CloseOnline();
             RecoverOnline();
             if (m_online.recovering && !m_online.error.empty())

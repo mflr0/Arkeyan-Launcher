@@ -121,6 +121,9 @@ namespace logtext
     std::string ChangedSettings(std::string_view settings);
     std::string Extras(std::string_view settings);
 
+    // Every internet address (IPv4, IPv6) as "<address>", its port with it. A log has none; this is the net under it.
+    std::string HideAddresses(std::string_view text);
+
     // "5 min 12 s".
     std::string Duration(double seconds);
 

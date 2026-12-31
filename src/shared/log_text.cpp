@@ -91,7 +91,7 @@ namespace
 
     // What a report is read for: never folded.
     constexpr std::string_view Kept[] = { "# ", "[log] ", "[version] ", "[system] ", "[device] ", "[game] ",
-        "[settings] ", "[extras] ", "[level] ", "[end] ", "[crash] " };
+        "[settings] ", "[extras] ", "[level] ", "[end] ", "[crash] ", "[netplay] end: " };
 
     // The line with each number and address as '#': the lines of one shape differ by those only.
     std::string ShapeOf(std::string_view line, uint32_t& most)
@@ -278,6 +278,54 @@ namespace
         double first = -1;
     };
 
+    // What a log says of its online game: the "[netplay]" lines (netplay/session.cpp, netplay/runtime.cpp).
+    struct Online
+    {
+        std::string mark, side, room, here, there, totals, end;
+        std::vector<std::string> events;
+
+        void See(std::string_view line, const std::string& level)
+        {
+            TakeCount(line);
+            const auto after = [line](std::string_view start) {
+                return line.starts_with(start) ? line.substr(start.size()) : std::string_view();
+            };
+            const auto event = [&](std::string text, std::string_view frame) {
+                const size_t digits = std::min(frame.find_first_not_of("0123456789"), frame.size());
+                text += " at frame " + std::string(frame.substr(0, digits)) + (level.empty() ? "" : " in " + level);
+                if (events.size() < 6 && std::find(events.begin(), events.end(), text) == events.end())
+                    events.push_back(std::move(text));
+            };
+            if (std::string_view text = after("start: "); !text.empty())
+            {
+                side = text.substr(0, text.find(','));
+                here = text.substr(std::min(text.size(), side.size() + 2));
+            }
+            else if (text = after("mark "); !text.empty())
+            {
+                mark = text.substr(0, text.find(':'));
+                const size_t hello = text.find(" s: ");
+                there = hello == std::string_view::npos ? std::string_view() : text.substr(hello + 4);
+            }
+            else if (line.starts_with("room "))
+                room = line;
+            else if (text = after("totals: "); !text.empty())
+                totals = text;
+            else if (text = after("end: "); !text.empty())
+                end = text;
+            else if (text = after("session "); end.empty() && !text.empty())
+                end = text; // an older kit's only word on it
+            if (std::string_view text = after("state repaired at frame "); !text.empty())
+                event("desync repaired", text);
+            else if (text = after("session ended: desync frame "); !text.empty())
+                event("desync", text);
+            else if (text = after("reconnected after "); !text.empty() && Has(text, "(frame "))
+                event("reconnected after " + std::string(text.substr(0, text.find(" ("))),
+                    text.substr(text.find("(frame ") + 7));
+        }
+        void Rows(std::string& out) const;
+    };
+
     // What a log says of its run.
     struct Facts
     {
@@ -289,6 +337,7 @@ namespace
         std::string textures;
         std::vector<float> fps;
         bool emulated = false, real = false, online = false;
+        Online net;
         double last = -1, levelAt = -1; // the time of the last line, and of the level's start
         std::time_t started = 0;
     };
@@ -314,6 +363,9 @@ namespace
                 line = whole.substr(start.size());
                 return true;
             };
+            if (after("[netplay] "))
+                facts.net.See(line, facts.level);
+            line = whole;
             if (after("# "))
             {
                 if (line.starts_with("Arkeyan Launcher "))
@@ -456,6 +508,29 @@ namespace
         out += label + text + "\n";
     }
 
+    void Online::Rows(std::string& out) const
+    {
+        std::string first = side;
+        Join(first, room);
+        Join(first, mark.empty() ? "" : "mark " + mark + " (the same in the other player's log)");
+        const char* name = "Online";
+        const auto row = [&](const std::string& text) {
+            Row(out, text.empty() ? "" : std::exchange(name, ""), Shortened(text, 220));
+        };
+        row(first);
+        row(here.empty() ? "" : "this PC: " + here);
+        row(there.empty() ? "" : "the other PC: " + there);
+        for (size_t at = 0; at < totals.size();)
+        {
+            const size_t next = std::min(totals.find("; ", at), totals.size());
+            row(totals.substr(at, next - at));
+            at = next + 2;
+        }
+        for (const std::string& event : events)
+            row(event);
+        row(end.empty() ? "" : "ended: " + end);
+    }
+
     double Lasted(const Facts& facts, const logtext::About& about)
     {
         if (facts.last >= 0)
@@ -493,6 +568,86 @@ std::string logtext::HeaderLines(const Header& header)
                (header.gameVersion.empty() ? "" : ", port " + header.gameVersion) + "\n";
     if (!header.settings.empty())
         out += "[settings] " + header.settings + "\n";
+    return out;
+}
+
+std::string logtext::HideAddresses(std::string_view text)
+{
+    const auto hex = [](char c) { return Digit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'); };
+    const auto word = [](char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0 || c == '_'; };
+    // The length of the address at `at`, 0 when there is none.
+    const auto v4 = [&](size_t at) -> size_t {
+        size_t end = at;
+        for (int part = 0; part < 4; part++)
+        {
+            if (part > 0 && (end >= text.size() || text[end++] != '.'))
+                return 0;
+            const size_t start = end;
+            int value = 0;
+            for (; end < text.size() && Digit(text[end]) && end - start < 4; end++)
+                value = value * 10 + (text[end] - '0');
+            if (end == start || end - start > 3 || value > 255)
+                return 0;
+        }
+        // "10.0.26100.1" stays by its size; a fifth part is a version too.
+        return end < text.size() &&
+                       (word(text[end]) || (text[end] == '.' && end + 1 < text.size() && Digit(text[end + 1])))
+                   ? 0
+                   : end - at;
+    };
+    const auto v6 = [&](size_t at) -> size_t {
+        size_t end = at, colons = 0, group = 0;
+        bool pair = false, digit = false;
+        for (; end < text.size() && (hex(text[end]) || text[end] == ':'); end++)
+        {
+            group = text[end] == ':' ? 0 : group + 1;
+            digit = digit || Digit(text[end]);
+            colons += text[end] == ':';
+            pair = pair || (text[end] == ':' && end > at && text[end - 1] == ':');
+            if (group > 4)
+                return 0;
+        }
+        while (end > at && text[end - 1] == ':' && !(end - at >= 2 && text[end - 2] == ':')) // "address: why"
+            end--, colons--;
+        if (colons > 7 || colons < 2 || !digit || (!pair && colons != 7) || (end < text.size() && word(text[end])))
+            return 0;
+        if (end < text.size() && text[end] == '.') // ::ffff:192.0.2.1
+        {
+            const size_t last = text.substr(0, end).rfind(':') + 1;
+            if (const size_t tail = v4(last); tail > 0)
+                end = last + tail;
+        }
+        if (end < text.size() && text[end] == '%') // the network card
+            for (end++; end < text.size() && word(text[end]);)
+                end++;
+        return end - at;
+    };
+    std::string out;
+    out.reserve(text.size());
+    for (size_t at = 0; at < text.size();)
+    {
+        const bool starts = at == 0 || (!word(text[at - 1]) && text[at - 1] != '.' && text[at - 1] != ':');
+        const bool opens = at == 0 || (!word(text[at - 1]) && text[at - 1] != '.');
+        size_t length = 0;
+        if (starts && (hex(text[at]) || text[at] == ':'))
+            length = v6(at);
+        if (length == 0 && opens && Digit(text[at]) && !text.substr(0, at).ends_with("driver "))
+            length = v4(at);
+        if (length == 0)
+        {
+            out += text[at++];
+            continue;
+        }
+        at += length;
+        out += "<address>";
+        const size_t port = at + (at < text.size() && text[at] == ']' ? 1 : 0);
+        if (port + 1 < text.size() && text[port] == ':' && Digit(text[port + 1]))
+        {
+            out += text.substr(at, port - at);
+            for (at = port + 1; at < text.size() && Digit(text[at]);)
+                at++;
+        }
+    }
     return out;
 }
 
@@ -921,6 +1076,8 @@ std::string logtext::Summary(const std::string& log, const About& about)
     if (ending.end != End::Normal && ending.end != End::Running)
         for (size_t i = 0; i < facts.before.size(); i++)
             Row(out, i == 0 ? "Just before" : "", Shortened(facts.before[i], 150));
+
+    facts.net.Rows(out);
 
     std::string versions;
     const std::string launcher = about.launcher.empty() ? facts.launcher : about.launcher;

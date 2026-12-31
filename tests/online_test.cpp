@@ -3,6 +3,7 @@
 // start; a wrong room code, another disc, a full room, a guest that leaves, a silent one. Returns the number of failures.
 #include "launcher/launcher_log.h"
 #include "launcher/online/lobby.h"
+#include "launcher/report.h"
 #include "shared/cheats.h"
 #include "test_env.h"
 #include "datagram_fake.h"
@@ -875,10 +876,13 @@ namespace
                 plan.start.port = status.endpoint.port;
             plan.hostPlayer = SamplePlayer("Host", 1);
             plan.guestPlayer = SamplePlayer("Guest", 2);
+            plan.room = status.mark + " " + status.path;
             GameLaunch launch;
             std::string error;
+            ONLINE_EXPECT(status.mark.size() == 8 && status.mark == room.host.Get().mark);
             ONLINE_EXPECT(
                 PrepareSession(*game, plan, scratch / (hosting ? "third-host" : "third-guest"), launch, error));
+            ONLINE_EXPECT(Variable(launch, "ARKEYAN_NETPLAY_ROOM") == plan.room);
             if (hosting)
                 ONLINE_EXPECT(Variable(launch, "ARKEYAN_NETPLAY_PEER") == net::Address(room.host.Get().endpoint));
             else
@@ -1318,9 +1322,13 @@ namespace
         const fs::path folder = scratch / "launcher-log";
         fs::remove_all(folder);
         launcherlog::Start(folder);
-        SDL_Log("[online] first run");
+        SDL_Log("[online] attempt: first run");
         launcherlog::Start(folder);
         SDL_Log("[online] second run");
+        // While the launcher runs; a run without a room does not hide the one before.
+        ONLINE_EXPECT(launcherlog::LastOnline(folder).find("first run") != std::string::npos);
+        SDL_Log("[online] attempt: third run");
+        ONLINE_EXPECT(launcherlog::LastOnline(folder).find("third run") != std::string::npos);
         launcherlog::Stop();
         const auto read = [](const fs::path& path) {
             std::ifstream file(path);
@@ -1329,7 +1337,63 @@ namespace
         const std::string current = read(folder / "launcher.log"), previous = read(folder / "launcher.prev.log");
         ONLINE_EXPECT(
             current.find("[online] second run") != std::string::npos && current.find("first run") == std::string::npos);
-        ONLINE_EXPECT(previous.find("[online] first run") != std::string::npos);
+        ONLINE_EXPECT(previous.find("[online] attempt: first run") != std::string::npos);
+        ONLINE_EXPECT(launcherlog::LastOnline(scratch / "no-such-folder").empty());
+    }
+
+    // Rooms that open, refuse, fail and end, with values that tell who and where the players are: none reaches the
+    // launcher's log or the report made from it.
+    void LogPrivacyChecks(const std::filesystem::path& scratch)
+    {
+        namespace fs = std::filesystem;
+        const fs::path folder = scratch / "online-privacy";
+        fs::remove_all(folder);
+        launcherlog::Start(folder);
+        SDL_Log("[online] attempt: an older one");
+        SDL_Log("[online] attempt: opening a room");
+        std::string code;
+        const auto visit = [&](Hello hello, bool wrong) {
+            Room room;
+            std::static_pointer_cast<online_tests::DatagramFake>(room.io)->address = "198.51.100.44";
+            ONLINE_EXPECT(room.Open());
+            code = EncodeRoomCode(
+                std::array{ net::Endpoint{ "198.51.100.44", room.port }, net::Endpoint{ "2001:db8::44", room.port } },
+                Flipped(room.host.Secret(), wrong));
+            Player player = SamplePlayer("Zebulon", 2);
+            player.xuid = "E0000000000000CD";
+            ONLINE_EXPECT(room.guest.Join({ code, hello, player, false }));
+            room.Until([&] { return room.guest.Get().state == State::InRoom; }, nullptr, 4000);
+            room.guest.Leave();
+            room.Until([] { return false; }, nullptr, 20);
+        };
+        visit(SampleHello(), false);
+        visit(SampleHello(), true);
+        Hello odd = SampleHello();
+        odd.gameVersion = "198.51.100.44";
+        visit(odd, false);
+        Room typo;
+        ONLINE_EXPECT(!typo.guest.Join({ code + "X", SampleHello(), SamplePlayer("Zebulon", 2), false }));
+        SDL_Log("[online] a system error about 198.51.100.44:50123 and [2001:db8::44]:47640");
+        launcherlog::Stop();
+        std::ifstream file(folder / "launcher.log");
+        const std::string log(std::istreambuf_iterator<char>(file), {});
+        launcher_report::Sources sources;
+        sources.settingsFile = folder / "launcher.ini";
+        sources.runtimeFolder = sources.logFolder = folder;
+        const std::string last = launcherlog::LastOnline(folder), report = launcher_report::BuildReport(sources);
+        for (const std::string* text : { &log, &last, &report })
+        {
+            ONLINE_EXPECT(text->find("[online] connected after ") != std::string::npos);
+            ONLINE_EXPECT(text->find("[online] you left the room after ") != std::string::npos);
+            ONLINE_EXPECT(text->find("game version") != std::string::npos);
+            for (const std::string& secret : { std::string("198.51.100"), std::string("2001:db8"), std::string("50123"),
+                     std::string("Zebulon"), code, code.substr(0, 14), std::string("E0000000000000CD") })
+                ONLINE_EXPECT(text->find(secret) == std::string::npos);
+        }
+        ONLINE_EXPECT(last.find("an older one") == std::string::npos && log.find("an older one") != std::string::npos);
+        ONLINE_EXPECT(PathOf({ "192.168.1.4", 1 }, false) == "lan" && PathOf({ "8.8.8.8", 1 }, false) == "ipv4");
+        ONLINE_EXPECT(PathOf({ "fe80::1", 1 }, false) == "lan" && PathOf({ "2600::1", 1 }, false) == "ipv6");
+        ONLINE_EXPECT(PathOf({ "2001::1", 1 }, true) == "tunnel");
     }
 }
 
@@ -1340,6 +1404,7 @@ int OnlineChecks(const std::filesystem::path& scratch)
 {
     g_failures = 0;
     LogFileChecks(scratch);
+    LogPrivacyChecks(scratch);
     CipherChecks();
     MessageChecks();
     g_failures += UdpChecks();
