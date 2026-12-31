@@ -1811,6 +1811,7 @@ Recognised: {}	Gjenkjent: {}
 {} on {} isn't playable yet	{} til {} er ikke spillbart ennå
 The launcher can't play this {} game	Launcheren kan ikke spille dette {}-spillet
 
+This Wii U disc image is encrypted. Choose a .wua or the game's decrypted folder.	Dette Wii U-platebildet er kryptert. Velg en .wua eller den dekrypterte mappen til spillet.
 This 3DS file is encrypted. Choose a decrypted copy.	Denne 3DS-filen er kryptert. Velg en dekryptert kopi.
 Choose the game's decrypted 3DS file (.3ds, .cci, .cia or .cxi).	Velg spillets dekrypterte 3DS-fil (.3ds, .cci, .cia eller .cxi).
 Another region	En annen region

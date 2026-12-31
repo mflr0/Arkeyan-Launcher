@@ -1810,6 +1810,7 @@ Recognised: {}	Riconosciuto: {}
 {} on {} isn't playable yet	{} per {} non è ancora giocabile
 The launcher can't play this {} game	Il launcher non può avviare questo gioco {}
 
+This Wii U disc image is encrypted. Choose a .wua or the game's decrypted folder.	Questa immagine disco Wii U è cifrata. Scegli un file .wua o la cartella decrittata del gioco.
 This 3DS file is encrypted. Choose a decrypted copy.	Questo file 3DS è cifrato. Scegli una copia decifrata.
 Choose the game's decrypted 3DS file (.3ds, .cci, .cia or .cxi).	Scegli il file 3DS decifrato del gioco (.3ds, .cci, .cia o .cxi).
 Another region	Altra regione

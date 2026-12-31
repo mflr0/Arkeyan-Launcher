@@ -191,12 +191,13 @@ static void ConsoleFileChecks(const std::filesystem::path& scratch)
     EXPECT(NotPlayableText(datadir::Text(root / "known")).empty());
     Data wux;
     text(wux, 0, "WUX0");
-    EXPECT(NotPlayableText(given("disc.wux", wux)).find(".wua") != std::string::npos);
+    EXPECT(NotPlayableText(given("disc.wux", wux)) ==
+           "This Wii U disc image is encrypted. Choose a .wua or the game's decrypted folder.");
 
-    // The dialog of an edition offers its own console's files only.
-    for (const auto& [platform, own] :
-        { std::pair(GamePlatform::Xbox360, "iso"), std::pair(GamePlatform::WiiU, "wua;wux;wud"),
-            std::pair(GamePlatform::N3DS, "3ds;cci;cia;cxi"), std::pair(GamePlatform::Android, "xapk;apk") })
+    // The dialog of an edition offers its own console's files only, and only those that install.
+    for (const auto& [platform, own] : { std::pair(GamePlatform::Xbox360, "iso"), std::pair(GamePlatform::Wii, "rvz"),
+             std::pair(GamePlatform::WiiU, "wua"), std::pair(GamePlatform::N3DS, "3ds;cci;cia;cxi"),
+             std::pair(GamePlatform::Android, "xapk;apk") })
         EXPECT(std::string_view(FileTypesOf(platform).extensions) == own);
 
     // An Xbox 360 disc, and what is no game at all, are the disc check's to judge.
