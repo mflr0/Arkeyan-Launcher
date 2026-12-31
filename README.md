@@ -227,7 +227,8 @@ unknown device), **Update driver** > **Browse my computer for drivers** > **Let 
 Bus devices** > **WinUsb Device**, then unplug the portal and plug it in again. To undo it: in Device Manager, under
 **Universal Serial Bus devices**, right-click **WinUsb Device**, **Uninstall device**, then unplug the portal and plug it in
 again: Windows is back to its own choice. Zadig's WinUSB driver works the same way. The Xbox One
-portal needs nothing: the game reaches it through Windows' own Xbox driver.
+portal needs nothing: the game reaches it through Windows' own Xbox driver. Its figures
+show in the games, not in the launcher.
 
 **A Wii, PlayStation or PC portal moved to another driver (Zadig) on Windows:** on WinUSB, the game uses it as it is. On
 libusbK or libusb0, **Test the portal** shows the way back: in Device Manager, right-click the portal, **Uninstall device**,

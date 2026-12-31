@@ -1,6 +1,6 @@
-// shortcut: no Xbox One portal (GIP) in the launcher's --portal-toys on Windows: the forge's host/uwp/winrt_portal.h
-// builds with the MinGW headers only, not the MSVC SDK the launcher's Windows release uses. Upgrade: build that header
-// with both, then compile lib/forge's portal_gip_win.cpp here instead of this file.
+// shortcut: no Xbox One portal (GIP) in the launcher's --portal-toys on Windows: Windows gives that portal's answers only
+// to the program whose window is in front, and --portal-toys has no window. Upgrade: read it in the launcher itself, with
+// lib/forge's portal_gip_win.cpp in place of this file.
 #include "host/portal_gip_win.h"
 
 std::unique_ptr<PortalBackend> CreateGipPortal(unsigned) { return nullptr; }
