@@ -3023,6 +3023,18 @@ static void RecompLauncherManifestChecks()
             EXPECT(holds((*entry)["inputs"], row) == wanted &&
                    holds(build, "--" + row + "={input:" + row + "}") == wanted);
     }
+    // Its settings pass options the launcher knows, before the game's own (--play).
+    EXPECT(!manifest["settings"].Items().empty());
+    for (const collection::Json& setting : manifest["settings"].Items())
+        for (const collection::Json& choice : setting["choices"].Items())
+            for (const collection::Json& option : choice["args"].Items())
+            {
+                const std::string text = option.AsString();
+                const char* argv[] = { "launcher", text.c_str(), "--play" };
+                const LauncherArguments arguments = ParseLauncherArguments(3, argv);
+                EXPECT(arguments.unknown.empty() && arguments.play == (text != "--no-play"));
+                EXPECT(arguments.display == (text == "--no-play" ? "" : text));
+            }
 }
 
 // What goes in the address of a prefilled issue, and what RecompLauncher gets after a crash: the report with its verdict
