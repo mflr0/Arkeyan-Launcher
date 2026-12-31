@@ -210,15 +210,16 @@ Save, writes to the collection's dump and then to the toy.
   installed. That loop is the forge's own portal code (`lib/forge`, a pinned submodule; the contract is the forge's
   `docs/runtime/host/portal_toys.md`, built as `ArkeyanPortalToys` in `CMakeLists.txt`): it reads each toy put on whole,
   and writes the blocks that changed, each read back. `src/launcher/portal_toys_client.{h,cpp}` starts it and reads its
-  lines (`App::UpdatePortalToys`): only while the Collection page is shown (or a save it was sent has not ended), a
-  portal is detected, no game or online session runs and the portal test is not running, and it is stopped before a
-  game starts. Leaving the page stops it: it keeps the portal active, and an active wireless portal runs its battery
-  down (#799); the loop deactivates the portal (`A 00`) as it ends. One that ends without serving is not started again until the
-  launcher restarts; the seats stay then. After a game quits it starts 1 s later. One whose portal sends no status
-  (`{"status":true}`) within 3 s is started again, at most 3 times until the next game or portal test
-  (`portaltoys::CheckStatus`); `launcher.log` gets its `portal toys:` lines (started, first status, restarting, stopped
-  and why). The screenshot and test scripts (`ARKEYAN_LAUNCHER_SHOTS`) never open a real
-  portal, only the fake one (`ARKEYAN_PORTAL=fake-real`). A portal fix in the forge reaches the launcher by moving the
+  lines (`App::UpdatePortalToys`): only while the Collection page or a game's page is shown (or a save it was sent has
+  not ended), a portal is detected, no game or online session runs and the portal test is not running, and it is stopped
+  before a game starts. It keeps the portal active, and an active wireless portal runs its battery down (#799): leaving
+  the page stops it, and so do two minutes on a game's page without a touch of the launcher or a toy put on or lifted
+  (the next touch starts it again). The loop deactivates the portal (`A 00`) as it ends, and a new one starts a second
+  later at the soonest: a portal just let go can stay silent. One that ends by itself, or whose portal sends no status
+  (`{"status":true}`) within 3 s, is started again, at most 3 times until the page is opened again or a game ends
+  (`portaltoys::CheckStatus`); the seats stay then. `launcher.log` gets its `portal toys:` lines (started, first status,
+  restarting, stopped and why). The screenshot and test scripts (`ARKEYAN_LAUNCHER_SHOTS`) never open a real portal,
+  only the fake one (`ARKEYAN_PORTAL=fake-real`). A portal fix in the forge reaches the launcher by moving the
   `lib/forge` pin.
 - **Keep a copy of real toys on** (Settings > Controls > Portal of Power): the toy is synced with its copy
   (`collection::SyncRealCopy`) and the tile is that copy's card, which stays on the shelf. A copy played since gets its

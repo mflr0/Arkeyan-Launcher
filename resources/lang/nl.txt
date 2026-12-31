@@ -892,6 +892,7 @@ The portal test took too long and was stopped.	De portaltest duurde te lang en i
 The release {} has no {}	De release {} heeft geen {}
 The test failed	De test is mislukt
 The traps' voices: a Traptanium portal plays them, else the device ({} in game).	De stemmen van de Traps: een Traptanium Portal speelt ze af, anders het apparaat ({} in het spel).
+The traps' voices, played by the device ({} in game).	De stemmen van de Traps, afgespeeld door het apparaat ({} in het spel).
 Portal sound output	Uitvoer van portalgeluid
 Where the device plays the traps' voices, such as a controller's speaker.	Waar het apparaat de stemmen van de Traps afspeelt, zoals de luidspreker van een controller.
 Game sound	Spelgeluid
@@ -1184,6 +1185,15 @@ Xbox portals need libusb-1.0, which Windows doesn't have.	Xbox-portalen hebben l
 This Xbox portal's driver can't be used: it needs WinUSB.	Het stuurprogramma van dit Xbox-portaal is niet bruikbaar: het heeft WinUSB nodig.
 Windows has no driver for this portal.	Windows heeft geen stuurprogramma voor dit portaal.
 This Xbox 360 portal needs Windows' WinUSB driver, set once: see the README.	Dit Xbox 360-portaal heeft het WinUSB-stuurprogramma van Windows nodig, één keer ingesteld: zie de README.
+This Xbox 360 portal needs a Windows driver, set once. Windows will ask for your permission.	Dit Xbox 360-portaal heeft eenmalig een Windows-stuurprogramma nodig. Windows vraagt je om toestemming.
+Set up the portal	Portaal instellen
+Setting up...	Instellen...
+Almost done: unplug the portal, plug it in again, then test it.	Bijna klaar: koppel het portaal los, sluit het weer aan en test het dan.
+Windows sees no portal to set up. Plug it in, then test it again.	Windows ziet geen portaal om in te stellen. Sluit het aan en test het opnieuw.
+This Windows doesn't have the driver. Nothing was changed.	Deze Windows heeft het stuurprogramma niet. Er is niets veranderd.
+Windows didn't get your permission. Nothing was changed.	Windows heeft je toestemming niet gekregen. Er is niets veranderd.
+Windows is taking a long time. Test the portal again in a minute.	Windows doet er lang over. Test het portaal over een minuut opnieuw.
+Windows refused the driver. The portal isn't set up.	Windows heeft het stuurprogramma geweigerd. Het portaal is niet ingesteld.
 Windows didn't hand the Xbox One portal to the game.	Windows heeft het Xbox One-portaal niet aan het spel doorgegeven.
 Xbox portals need libusb-1.0: install your system's libusb-1.0 package, then test again.	Xbox-portalen hebben libusb-1.0 nodig: installeer het pakket libusb-1.0 van je systeem en test daarna opnieuw.
 This portal is on the {} driver, which a tool such as Zadig installed and the game can't use. To give it back to Windows:	Dit portaal gebruikt het stuurprogramma {}, dat een tool zoals Zadig heeft geïnstalleerd en dat het spel niet kan gebruiken. Zo geef je het terug aan Windows:
@@ -1810,6 +1820,7 @@ Recognised: {}	Herkend: {}
 {} on {} isn't playable yet	{} voor {} is nog niet speelbaar
 The launcher can't play this {} game	De launcher kan dit {}-spel niet spelen
 
+This Wii U disc image is encrypted. Choose a .wua or the game's decrypted folder.	Deze Wii U-schijfkopie is versleuteld. Kies een .wua of de ontsleutelde map van het spel.
 This 3DS file is encrypted. Choose a decrypted copy.	Dit 3DS-bestand is versleuteld. Kies een ontsleutelde kopie.
 Choose the game's decrypted 3DS file (.3ds, .cci, .cia or .cxi).	Kies het ontsleutelde 3DS-bestand van het spel (.3ds, .cci, .cia of .cxi).
 Another region	Andere regio
@@ -1835,6 +1846,11 @@ Show it	Tonen
 In the game, Change screens switches it.	In het spel wissel je met Van scherm wisselen.
 In a corner	In een hoek
 Large, the top screen in a corner	Groot, het bovenste in een hoek
+In its own window	In een eigen venster
+Large, the TV in a corner	Groot, de tv in een hoek
+GamePad screen	GamePad-scherm
+In a corner, it hides when it shows the same as the TV.	In een hoek verdwijnt het als het hetzelfde toont als de tv.
+The GamePad's screen, in the Wii U games.	Het scherm van de GamePad, in de Wii U-spellen.
 Hidden	Verborgen
 Position	Positie
 The corner of the small screen.	De hoek van het kleine scherm.

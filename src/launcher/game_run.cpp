@@ -1,5 +1,6 @@
 #include "launcher/game_run.h"
 #include "launcher/report.h"
+#include "shared/log_text.h"
 #include "shared/runtime_names.h"
 #include "shared/collection/datadir.h"
 #include "shared/collection/save_backup.h"
@@ -8,6 +9,7 @@
 #include "launcher/game_install.h"
 #include "launcher/game_keys.h"
 #include "launcher/game_names.h"
+#include "launcher/portal_driver.h"
 #include "launcher/portal_probe_text.h"
 #include "launcher/game_settings.h"
 #include "launcher/launcher.h"
@@ -314,6 +316,9 @@ std::string GameLanguageToPass(
     return firstHeld ? held.front() : std::string();
 }
 
+static std::string g_runDisplay;
+void SetRunDisplay(std::string option) { g_runDisplay = std::move(option); }
+
 GameLaunch PrepareGameLaunch(
     const GameInfo& game, LauncherConfig& config, const std::string& configPath, const std::string& installed)
 {
@@ -329,8 +334,9 @@ GameLaunch PrepareGameLaunch(
     }
     // The video settings of this game are what the runtime reads from [video] (game_settings.h); its keys it reads from
     // [input] and the game's own [<game>.input] (game_keys.h).
-    if (game.platform == GamePlatform::Xbox360 || game.platform == GamePlatform::WiiU ||
-        game.platform == GamePlatform::N3DS)
+    const bool takesSettings = game.platform == GamePlatform::Xbox360 || game.platform == GamePlatform::WiiU ||
+                               game.platform == GamePlatform::N3DS;
+    if (takesSettings)
     {
         ApplyGameVideo(config, game.id);
         MigrateInput(config);
@@ -387,11 +393,13 @@ GameLaunch PrepareGameLaunch(
         launch.variables.emplace_back("ARKEYAN_PORTRAITS", Utf8(gameFolder / "portraits"));
     }
     // Played from RecompLauncher's Big Picture (a controller, the couch): fullscreen for this run, the setting unchanged.
-    // Not the others: their runtimes take no settings on the command line.
-    if (ManagedByRecompLauncher() && game.platform == GamePlatform::Xbox360)
-        if (const char* mode = SDL_getenv("RECOMPLAUNCHER_MODE");
-            mode != nullptr && std::string_view(mode) == "bigpicture")
-            launch.arguments.emplace_back("--fullscreen");
+    // Not Racing on Wii nor the phone games: their runtimes take no settings on the command line.
+    const char* mode = ManagedByRecompLauncher() ? SDL_getenv("RECOMPLAUNCHER_MODE") : nullptr;
+    std::string display = g_runDisplay;
+    if (display.empty() && mode != nullptr && std::string_view(mode) == "bigpicture")
+        display = "--fullscreen";
+    if (takesSettings && !display.empty())
+        launch.arguments.push_back(display);
     return launch;
 }
 
@@ -517,8 +525,8 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
     SDL_IOStream* log = OpenCapture(capture);
     if (log != nullptr)
     {
-        const std::string head =
-            fmt::format("# {} {}\n# Arkeyan Launcher {}\n# game {}\n", launch.runtime, iso, LauncherVersion(), game);
+        const std::string head = fmt::format("# {} {}\n# Arkeyan Launcher {}\n# game {}\n{}", launch.runtime, iso,
+            LauncherVersion(), game, launch.kit.empty() ? "" : fmt::format("# kit {}\n", launch.kit));
         SDL_WriteIO(log, head.data(), head.size());
         SDL_FlushIO(log);
     }
@@ -840,8 +848,12 @@ void CleanGameLogs(const std::filesystem::path& settingsFile)
     launcher_report::Identity identity = launcher_report::CurrentIdentity("");
     launcher_report::AddSettingsFolders(identity, settingsFile);
     auto clean = [&](const std::filesystem::path& folder) {
-        launcher_report::AnonymiseFile(runtime_names::ReadLog(folder), identity);
-        launcher_report::AnonymiseFile(runtime_names::ReadLog(folder, true), identity);
+        for (const bool previous : { false, true })
+        {
+            const std::filesystem::path log = runtime_names::ReadLog(folder, previous);
+            launcher_report::AnonymiseFile(log, identity);
+            launcher_report::AnonymiseFile(runtime_names::ClearLog(log), identity);
+        }
     };
     bool running = false;
     const char* override = LauncherEnv("ARKEYAN_LAUNCHER_LOG_DIR");
@@ -862,17 +874,44 @@ void CleanGameLogs(const std::filesystem::path& settingsFile)
         launcher_report::AnonymiseFile(folder / name, identity);
 }
 
-GameLog LastGameLog()
+namespace
 {
-    std::vector<std::pair<std::string, std::filesystem::path>> own;
-    if (const char* override = LauncherEnv("ARKEYAN_LAUNCHER_LOG_DIR"); override != nullptr && *override != 0) // tests
-        own.emplace_back(std::string(ActiveGame()), runtime_names::ReadLog(Path(override)));
-    else
-        for (const GameNames& names : g_gameNames)
-            own.emplace_back(
-                names.id, runtime_names::ReadLog(LauncherDataFolder() / datadir::GameFolderName(names.id)));
-    return NewestGameLog(CaptureLog(GameLogFolder()), own);
+    std::vector<std::pair<std::string, std::filesystem::path>> OwnLogs()
+    {
+        std::vector<std::pair<std::string, std::filesystem::path>> own;
+        if (const char* override = LauncherEnv("ARKEYAN_LAUNCHER_LOG_DIR");
+            override != nullptr && *override != 0) // tests
+            own.emplace_back(std::string(ActiveGame()), runtime_names::ReadLog(Path(override)));
+        else
+            for (const GameNames& names : g_gameNames)
+                own.emplace_back(
+                    names.id, runtime_names::ReadLog(LauncherDataFolder() / datadir::GameFolderName(names.id)));
+        return own;
+    }
+
+    std::string LogName(const std::string& game)
+    {
+        const char* name = GameName(game, GameNameForm::Short);
+        return name != nullptr ? name : "unknown game";
+    }
+
+    // A log is read whole up to this size, with its middle left out over it.
+    constexpr size_t LargestLog = 16 * 1024 * 1024;
+
+    std::string ReadWholeLog(const std::filesystem::path& file)
+    {
+        std::error_code error;
+        const auto size = std::filesystem::file_size(file, error);
+        if (error || size <= LargestLog)
+            return ReadLogTail(file, LargestLog);
+        std::ifstream stream(file, std::ios::binary);
+        std::string start(64 * 1024, '\0');
+        stream.read(start.data(), std::streamsize(start.size()));
+        return start.substr(0, start.rfind('\n') + 1) + ReadLogTail(file, LargestLog);
+    }
 }
+
+GameLog LastGameLog() { return NewestGameLog(CaptureLog(GameLogFolder()), OwnLogs()); }
 
 std::string GameLogHeading(const GameLog& log)
 {
@@ -885,19 +924,46 @@ std::string GameLogHeading(const GameLog& log)
 #endif
     if (known)
         std::strftime(when, sizeof(when), "%Y-%m-%d %H:%M:%S", &local);
-    const char* name = GameName(log.game, GameNameForm::Short);
-    return fmt::format("{}, last written {} (local time), {}", name != nullptr ? name : "unknown game", when,
-        log.file.filename().string());
+    return fmt::format("{}, last written {} (local time), {}", LogName(log.game), when, log.file.filename().string());
 }
 
 std::string GameLogText(size_t maxBytes)
 {
     WaitGameLogs();
     const GameLog log = LastGameLog();
-    std::string part = log.file.empty() ? std::string() : ReadLogTail(log.file, maxBytes);
-    if (part.empty())
+    return log.file.empty() ? std::string() : GameLogText(log, {}, maxBytes);
+}
+
+std::string GameLogText(const GameLog& log, const std::string& kit, size_t maxBytes)
+{
+    std::filesystem::path own;
+    for (const auto& [game, file] : OwnLogs())
+        if (game == log.game)
+            own = file;
+    // Started without the launcher, the game kept a clear copy itself, with the times.
+    std::filesystem::path file = log.file;
+    if (const std::filesystem::path clear = runtime_names::ClearLog(file);
+        file == own && WrittenAt(clear) != 0 && WrittenAt(clear) + 10 >= log.written)
+        file = clear;
+    const std::string text = ReadWholeLog(file);
+    if (text.empty())
         return {};
-    return fmt::format("===== Game log: {} =====\n{}\n", GameLogHeading(log), ValidUtf8(part));
+    logtext::About about;
+    about.game = LogName(log.game);
+    about.launcher = LauncherVersion();
+    about.kit = kit;
+    about.written = log.written;
+    about.running = !log.game.empty() && GameIsRunning(FoldersOf(log.game));
+    std::filesystem::path before = log.file;
+    if (before == own)
+        before = own.parent_path() / (own.filename() == runtime_names::LegacyLog ? runtime_names::LegacyPreviousLog
+                                                                                 : runtime_names::PreviousLog);
+    else
+        before.replace_extension(".prev.log");
+    const std::string game =
+        before.parent_path() == own.parent_path() && log.file == own ? log.game : CaptureGame(before);
+    return ValidUtf8(logtext::Report(text, GameLogHeading(log), about,
+        { ReadWholeLog(before), before.filename().string(), LogName(game) }, ReadWholeLog(own), maxBytes));
 }
 
 bool ParseJsonLine(const std::string& line, std::vector<std::pair<std::string, std::string>>& fields)
@@ -1038,6 +1104,8 @@ std::string PortalStatusText(const PortalProbeEntry& entry)
                   "its driver, then plug the portal in again.");
     if (why.find("which Windows does not have") != std::string::npos) // runtimes before 0.9.6
         return Tr("Xbox portals need libusb-1.0, which Windows doesn't have.");
+    if (portaldriver::Offered(entry))
+        return Tr("This Xbox 360 portal needs a Windows driver, set once. Windows will ask for your permission.");
     if (why.find("WinUSB, libusbK or libusb0 devices only") != std::string::npos ||
         why.find("only libusb-1.0.dll opens") != std::string::npos) // before 0.9.6
         return Tr("This Xbox portal's driver can't be used: it needs WinUSB.");

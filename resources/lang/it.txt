@@ -892,6 +892,7 @@ The portal test took too long and was stopped.	La prova del portale ha richiesto
 The release {} has no {}	La versione {} non ha {}
 The test failed	Prova non riuscita
 The traps' voices: a Traptanium portal plays them, else the device ({} in game).	Le voci delle Trappole: le riproduce un portale Traptanium, altrimenti il dispositivo ({} nel gioco).
+The traps' voices, played by the device ({} in game).	Le voci delle Trappole, riprodotte dal dispositivo ({} nel gioco).
 Portal sound output	Uscita del suono del portale
 Where the device plays the traps' voices, such as a controller's speaker.	Dove il dispositivo riproduce le voci delle Trappole, ad esempio l'altoparlante di un controller.
 Game sound	Suono del gioco
@@ -1184,6 +1185,15 @@ Xbox portals need libusb-1.0, which Windows doesn't have.	I portali Xbox richied
 This Xbox portal's driver can't be used: it needs WinUSB.	Il driver di questo portale Xbox non va bene: serve WinUSB.
 Windows has no driver for this portal.	Windows non ha un driver per questo portale.
 This Xbox 360 portal needs Windows' WinUSB driver, set once: see the README.	Questo portale Xbox 360 ha bisogno del driver WinUSB di Windows, da impostare una volta: vedi il README.
+This Xbox 360 portal needs a Windows driver, set once. Windows will ask for your permission.	Questo portale Xbox 360 ha bisogno di un driver di Windows, una volta sola. Windows ti chiederà il permesso.
+Set up the portal	Configura il portale
+Setting up...	Configurazione...
+Almost done: unplug the portal, plug it in again, then test it.	Quasi fatto: scollega il portale, ricollegalo, poi provalo.
+Windows sees no portal to set up. Plug it in, then test it again.	Windows non vede nessun portale da configurare. Collegalo, poi riprova il test.
+This Windows doesn't have the driver. Nothing was changed.	Questo Windows non ha il driver. Non è stato cambiato nulla.
+Windows didn't get your permission. Nothing was changed.	Windows non ha ricevuto il tuo permesso. Non è stato cambiato nulla.
+Windows is taking a long time. Test the portal again in a minute.	Windows ci sta mettendo molto. Prova di nuovo il portale tra un minuto.
+Windows refused the driver. The portal isn't set up.	Windows ha rifiutato il driver. Il portale non è configurato.
 Windows didn't hand the Xbox One portal to the game.	Windows non ha passato il portale Xbox One al gioco.
 Xbox portals need libusb-1.0: install your system's libusb-1.0 package, then test again.	I portali Xbox richiedono libusb-1.0: installa il pacchetto libusb-1.0 del tuo sistema, poi ripeti il test.
 This portal is on the {} driver, which a tool such as Zadig installed and the game can't use. To give it back to Windows:	Questo portale usa il driver {}, installato da uno strumento come Zadig, che il gioco non può usare. Per restituirlo a Windows:
@@ -1810,6 +1820,7 @@ Recognised: {}	Riconosciuto: {}
 {} on {} isn't playable yet	{} per {} non è ancora giocabile
 The launcher can't play this {} game	Il launcher non può avviare questo gioco {}
 
+This Wii U disc image is encrypted. Choose a .wua or the game's decrypted folder.	Questa immagine disco Wii U è cifrata. Scegli un file .wua o la cartella decrittata del gioco.
 This 3DS file is encrypted. Choose a decrypted copy.	Questo file 3DS è cifrato. Scegli una copia decifrata.
 Choose the game's decrypted 3DS file (.3ds, .cci, .cia or .cxi).	Scegli il file 3DS decifrato del gioco (.3ds, .cci, .cia o .cxi).
 Another region	Altra regione
@@ -1835,6 +1846,11 @@ Show it	Mostralo
 In the game, Change screens switches it.	Nel gioco si cambia con Cambia schermo.
 In a corner	In un angolo
 Large, the top screen in a corner	Grande, quello superiore in un angolo
+In its own window	In una finestra propria
+Large, the TV in a corner	Grande, la TV in un angolo
+GamePad screen	Schermo del GamePad
+In a corner, it hides when it shows the same as the TV.	In un angolo, si nasconde quando mostra la stessa cosa della TV.
+The GamePad's screen, in the Wii U games.	Lo schermo del GamePad, nei giochi Wii U.
 Hidden	Nascosto
 Position	Posizione
 The corner of the small screen.	L'angolo dello schermo piccolo.

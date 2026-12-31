@@ -10,6 +10,7 @@
 #include "launcher/gpu_check.h"
 #include "launcher/install_checklist.h"
 #include "launcher/launcher.h"
+#include "launcher/portal_driver.h"
 #include "launcher/portal_toys_client.h"
 #include "launcher/problem_report.h"
 #include "shared/figures/figure_tag.h"
@@ -25,13 +26,16 @@
 #include <SDL3/SDL.h>
 #include <cstdio>
 #include <miniz.h>
-#if !defined(_WIN32)
+#if defined(_WIN32)
+#include <windows.h>
+#else
 #include <unistd.h>
 #endif
 #include <filesystem>
 #include <fstream>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <thread>
 
@@ -58,6 +62,62 @@ namespace
         for (const auto& [line, at] : lines)
             progress.Apply(line, at);
         return progress;
+    }
+
+    // "Set up the portal": which device it takes, which driver, and what the player reads (portal_driver.h).
+    void PortalDriverChecks()
+    {
+        using namespace portaldriver;
+        const std::string portal = "USB\\VID_1430&PID_1F17\\6&2A1F3C&0&3";
+        for (const char* service : { "", "xusb22", "xusb21", "libusbK", "libusb0" })
+            SHELL_EXPECT(Qualifies(portal, service));
+        SHELL_EXPECT(!Qualifies(portal, "WinUSB") && !Qualifies(portal, "WINUSB")); // it works already
+        SHELL_EXPECT(!Qualifies(portal, "usbccgp")); // its interfaces carry the drivers
+        // Never the HID portal, the Xbox One one, an Activision guitar, a pad, another maker's, or a node that is not USB's.
+        for (const char* other : { "USB\\VID_1430&PID_0150\\5&1", "USB\\VID_1430&PID_09AA\\5&1",
+                 "USB\\VID_1430&PID_4748\\5&1", "USB\\VID_045E&PID_028E\\5&1", "USB\\VID_24C6&PID_FA00\\5&1",
+                 "HID\\VID_1430&PID_1F17\\5&1", "USB\\VID_1430\\5&1", "" })
+            SHELL_EXPECT(!Qualifies(other, "") && !Qualifies(other, "xusb22"));
+
+        SHELL_EXPECT(IsWinUsbDevice(L"WINUSB", L"usb\\ms_comp_winusb"));
+        SHELL_EXPECT(!IsWinUsbDevice(L"ADB", L"usb\\class_ff&subclass_42&prot_01") &&
+                     !IsWinUsbDevice(L"WINUSB_LowerFilter", L"") && !IsWinUsbDevice(L"", L""));
+
+        // The button goes with the message, for that portal only.
+        PortalProbeEntry entry{ "usb", "1430", "1f17", "Xbox 360 portal", false,
+            "error: an Xbox 360 portal with no driver, ... WinUsb Device; then unplug the portal" };
+        SHELL_EXPECT(Offered(entry) && PortalStatusText(entry) ==
+                                           "This Xbox 360 portal needs a Windows driver, set once. Windows will ask "
+                                           "for your permission.");
+        entry.pid = "0150";
+        SHELL_EXPECT(!Offered(entry));
+        entry.pid = "1f17";
+        entry.status = "ok";
+        SHELL_EXPECT(!Offered(entry));
+        entry.status = "error: cannot open (access denied)";
+        SHELL_EXPECT(!Offered(entry));
+
+        // Every outcome has its own words; an exit code that is not ours (Windows' errors, a crash) is a refusal.
+        SHELL_EXPECT(FromExitCode(uint32_t(Result::Done)) == Result::Done && Message(Result::Done).empty());
+        std::set<std::string> messages;
+        for (const Result result :
+            { Result::Replug, Result::Gone, Result::NoDriver, Result::Refused, Result::Declined, Result::Late })
+        {
+            SHELL_EXPECT(FromExitCode(uint32_t(result)) == result && !Message(result).empty());
+            messages.insert(Message(result));
+        }
+        SHELL_EXPECT(messages.size() == 6);
+        for (const uint32_t code : { 0u, 1u, 5u, 0xE000020Bu, 0xC0000005u })
+            SHELL_EXPECT(FromExitCode(code) == Result::Refused);
+#ifdef _WIN32
+        // This Windows' own list, read only (Wine has no such file).
+        wchar_t windows[MAX_PATH] = L"";
+        GetSystemWindowsDirectoryW(windows, MAX_PATH);
+        if (std::filesystem::exists(std::filesystem::path(windows) / "INF" / "winusb.inf"))
+            SHELL_EXPECT(WindowsHasDriver());
+        else
+            fprintf(stderr, "portal driver: no winusb.inf here, its list not read\n");
+#endif
     }
 
     void GpuCheckChecks()
@@ -424,11 +484,15 @@ namespace
         SHELL_EXPECT(portaltoys::Apply("{\"status\":false}", old) && !old.statusSeen);
         // The watchdog: a helper whose portal never answers is started again, at most MaxRestarts times.
         using portaltoys::Watch;
-        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1000 + portaltoys::StatusWaitMs - 1, false, 0) == Watch::Keep);
-        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1000 + portaltoys::StatusWaitMs, false, 0) == Watch::Restart);
-        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, true, 0) == Watch::Keep);
-        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, false, portaltoys::MaxRestarts - 1) == Watch::Restart);
-        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, false, portaltoys::MaxRestarts) == Watch::GiveUp);
+        portaltoys::State silent, answered, ended;
+        answered.statusSeen = ended.statusSeen = ended.failed = true;
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1000 + portaltoys::StatusWaitMs - 1, silent, 0) == Watch::Keep);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1000 + portaltoys::StatusWaitMs, silent, 0) == Watch::Restart);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, answered, 0) == Watch::Keep);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, silent, portaltoys::MaxRestarts - 1) == Watch::Restart);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 99999, silent, portaltoys::MaxRestarts) == Watch::GiveUp);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1001, ended, 0) == Watch::Restart);
+        SHELL_EXPECT(portaltoys::CheckStatus(1000, 1001, ended, portaltoys::MaxRestarts) == Watch::GiveUp);
         FigureData image{};
         image[5] = 0xAB;
         const std::string command = portaltoys::WriteCommand(7, image);
@@ -811,22 +875,39 @@ namespace
         // SSARecomp.log: it is read in place.
         // Just played: the capture is the copy, under one heading.
         std::string text = GameLogText();
-        SHELL_EXPECT(text.starts_with("===== Game log: ") &&
-                     text.find(", arkeyan-game.log =====\n") != std::string::npos &&
+        SHELL_EXPECT(text.starts_with("---- Arkeyan Crash Report ----\nDescription: stopped with exit code 3") &&
+                     text.find("\n-- Log: ") != std::string::npos &&
+                     text.find(", arkeyan-game.log --\n") != std::string::npos &&
                      text.find("out line") != std::string::npos);
         std::filesystem::last_write_time(
             logs / CaptureLogName, std::filesystem::file_time_type::clock::now() - std::chrono::hours(1));
         std::ofstream(logs / runtime_names::LegacyLog) << "[settings] scale 1\n";
         text = GameLogText();
-        SHELL_EXPECT(text.starts_with("===== Game log: Spyro's Adventure, last written ") &&
-                     text.find(", SSARecomp.log =====\n[settings] scale 1") != std::string::npos);
+        SHELL_EXPECT(text.starts_with("---- Arkeyan Report ----\nDescription: ") &&
+                     text.find("\nGame: Spyro's Adventure\n") != std::string::npos &&
+                     text.find("\nSettings: scale 1\n") != std::string::npos &&
+                     text.find("\n-- Log: Spyro's Adventure, last written ") != std::string::npos &&
+                     text.find(", SSARecomp.log --\n") != std::string::npos);
         std::ofstream(logs / RuntimeLogName) << "[settings] scale 2\n";
         text = GameLogText();
-        SHELL_EXPECT(text.find(", Arkeyan.log =====\n[settings] scale 2") != std::string::npos);
+        SHELL_EXPECT(text.find("\nSettings: scale 2\n") != std::string::npos &&
+                     text.find(", Arkeyan.log --\n") != std::string::npos);
         SHELL_EXPECT(text.find("SSARecomp.log") == std::string::npos &&
                      std::filesystem::exists(logs / runtime_names::LegacyLog));
         // One copy of a run: never the capture beside it.
         SHELL_EXPECT(text.find("arkeyan-game.log") == std::string::npos && text.find("out line") == std::string::npos);
+        // The clear copy a game started without the launcher keeps, while it is of the same run; the run before's crash.
+        std::ofstream(logs / "Arkeyan.clear.log") << "  0:00.1 [gpu] a card\n";
+        std::ofstream(logs / runtime_names::PreviousLog) << "Fault (signal 11) at guest address 0x4\n";
+        text = GameLogText();
+        SHELL_EXPECT(text.find(" --\n[00:00:00] [gpu/INFO]: a card\n") != std::string::npos);
+        SHELL_EXPECT(text.find("\nDescription: In the run before this one: Crash: signal 11") != std::string::npos);
+        std::filesystem::last_write_time(
+            logs / "Arkeyan.clear.log", std::filesystem::file_time_type::clock::now() - std::chrono::hours(1));
+        std::ofstream(logs / RuntimeLogName) << "[end] closed by the player, after 5 s\n";
+        text = GameLogText();
+        SHELL_EXPECT(text.find("\nEnded: closed by the player, after 5 s\n") != std::string::npos &&
+                     text.find("\n-- The run before: Arkeyan.prev.log --\n") != std::string::npos);
         PortalProbeResult probe = RunPortalProbe(script.string());
         SHELL_EXPECT(probe.ran && probe.portals.size() == 1 && probe.portals[0].product == "Fake");
         SHELL_EXPECT(!RunGame((scratch / "nowhere").string(), "x").started);
@@ -1011,20 +1092,20 @@ namespace
     void DownloadHashChecks(const std::filesystem::path& updates)
     {
         // Binary files around SHA-256 padding and read-buffer boundaries, including an empty file.
-        const auto small = updates / "hash-blocks.bin";
+        const auto block = updates / "hash-blocks.bin";
         for (size_t size : { size_t(0), size_t(1), size_t(55), size_t(56), size_t(63), size_t(64), size_t(65),
                  size_t((1 << 20) - 1), size_t(1 << 20), size_t((1 << 20) + 1) })
         {
             std::string data(size, '\0');
             for (size_t i = 0; i < size; i++)
                 data[i] = char(i % 251);
-            WriteBytes(small, data);
-            SHELL_EXPECT(filelist::Sha256OfFile(small) == Sha(data));
+            WriteBytes(block, data);
+            SHELL_EXPECT(filelist::Sha256OfFile(block) == Sha(data));
         }
         std::atomic<bool> cancel = true;
-        SHELL_EXPECT(filelist::Sha256OfFile(small, &cancel).empty());
-        std::filesystem::remove(small);
-        SHELL_EXPECT(filelist::Sha256OfFile(small).empty());
+        SHELL_EXPECT(filelist::Sha256OfFile(block, &cancel).empty());
+        std::filesystem::remove(block);
+        SHELL_EXPECT(filelist::Sha256OfFile(block).empty());
 
         // A sparse synthetic asset: its expected digest is independent of the implementation under test.
         const auto folder = updates / "large-release";
@@ -1929,19 +2010,18 @@ namespace
         std::string report = launcher_report::BuildReport(sources);
         SHELL_EXPECT(
             report.find("Launcher: 0.4.0\n") != std::string::npos && report.find("Kit: 1.2.3\n") != std::string::npos);
-        SHELL_EXPECT(report.find("Game build: SSARecomp 1.0.0, build abc123\n") != std::string::npos);
+        SHELL_EXPECT(report.find("Version: SSARecomp 1.0.0, build abc123\n") != std::string::npos);
         SHELL_EXPECT(report.find("GPU: Apple M2") != std::string::npos);
         SHELL_EXPECT(report.find("OS: macOS 15\n") != std::string::npos);
-        SHELL_EXPECT(report.find("Graphics: Metal on Apple M2, swapchain output\n") != std::string::npos);
-        SHELL_EXPECT(report.find("===== launcher.ini =====") != std::string::npos);
-        SHELL_EXPECT(report.find("===== migration.log =====") != std::string::npos);
+        SHELL_EXPECT(report.find("\n-- launcher.ini --\n") != std::string::npos);
+        SHELL_EXPECT(report.find("\n-- migration.log --\n") != std::string::npos);
         // One copy of the last run: the capture, written with the game's log (the
         // same run), under one heading; then the run before.
-        SHELL_EXPECT(report.find("===== Game log: unknown game, last written ") != std::string::npos &&
-                     report.find(" (local time), skylauncher-game.log =====\nstarted\n") != std::string::npos);
-        SHELL_EXPECT(report.find("===== SSARecomp.log =====") == std::string::npos &&
-                     report.find("===== skylauncher-game.log =====") == std::string::npos);
-        SHELL_EXPECT(report.find("===== SSARecomp.prev.log =====") != std::string::npos);
+        SHELL_EXPECT(
+            report.find("\n-- Log: unknown game, last written ") != std::string::npos &&
+            report.find(" (local time), skylauncher-game.log --\n[main/INFO]: started\n") != std::string::npos);
+        SHELL_EXPECT(report.find("SSARecomp.log --") == std::string::npos);
+        SHELL_EXPECT(report.find("\n-- The run before: SSARecomp.prev.log --\n") != std::string::npos);
         {
             // The capture of this launcher, newer than an older launcher's beside it, is the one quoted.
             launcher_report::Sources fresh = sources;
@@ -1951,17 +2031,18 @@ namespace
                 std::filesystem::file_time_type::clock::now() - std::chrono::minutes(5));
             WriteBytes(fresh.logFolder / "arkeyan-game.log", "current launcher\n");
             const std::string text = launcher_report::BuildReport(fresh);
-            SHELL_EXPECT(text.find(" (local time), arkeyan-game.log =====\ncurrent launcher\n") != std::string::npos &&
-                         text.find("older launcher") == std::string::npos);
+            SHELL_EXPECT(
+                text.find(" (local time), arkeyan-game.log --\n[main/INFO]: current launcher\n") != std::string::npos &&
+                text.find("older launcher") == std::string::npos);
             SHELL_EXPECT(CaptureLog(fresh.logFolder) == fresh.logFolder / "arkeyan-game.log");
             std::filesystem::remove(fresh.logFolder / "arkeyan-game.log");
             SHELL_EXPECT(CaptureLog(fresh.logFolder) == fresh.logFolder / "skylauncher-game.log");
             std::filesystem::remove(fresh.logFolder / "skylauncher-game.log");
             SHELL_EXPECT(CaptureLog(fresh.logFolder) == fresh.logFolder / "arkeyan-game.log");
         }
-        SHELL_EXPECT(report.find("===== install.log =====") != std::string::npos);
-        SHELL_EXPECT(report.find("===== install.prev.log =====") != std::string::npos);
-        SHELL_EXPECT(report.find("===== install-logs/compile.txt =====") != std::string::npos);
+        SHELL_EXPECT(report.find("\n-- install.log --\n") != std::string::npos);
+        SHELL_EXPECT(report.find("\n-- install.prev.log --\n") != std::string::npos);
+        SHELL_EXPECT(report.find("\n-- install-logs/compile.txt --\n") != std::string::npos);
         SHELL_EXPECT(
             report.find("previous run") != std::string::npos && report.find("previous install") != std::string::npos);
         {
@@ -1974,17 +2055,16 @@ namespace
             WriteBytes(current.runtimeFolder / "Arkeyan.prev.log", "previous new run\n");
             current.versions = launcher_report::ReadVersions("0.7.3", "0.7.3", current.runtimeFolder);
             std::string fresh = launcher_report::BuildReport(current);
-            SHELL_EXPECT(fresh.find("Game build: ArkeyanRuntime 0.7.3, build new\n") != std::string::npos);
-            SHELL_EXPECT(fresh.find("===== Arkeyan.prev.log =====") != std::string::npos);
-            SHELL_EXPECT(fresh.find("===== SSARecomp.log =====") == std::string::npos &&
-                         fresh.find("previous new run") != std::string::npos);
+            SHELL_EXPECT(fresh.find("Version: ArkeyanRuntime 0.7.3, build new\n") != std::string::npos);
+            SHELL_EXPECT(
+                fresh.find("SSARecomp.log --") == std::string::npos && fresh.find("build old") == std::string::npos);
             // A capture an hour older than the game's own log is another run: the
             // game's log is the one quoted.
             std::filesystem::last_write_time(current.logFolder / "skylauncher-game.log",
                 std::filesystem::file_time_type::clock::now() - std::chrono::hours(1));
             fresh = launcher_report::BuildReport(current);
-            SHELL_EXPECT(fresh.find(", Arkeyan.log =====\n[version] ArkeyanRuntime 0.7.3") != std::string::npos &&
-                         fresh.find("\nstarted\n") == std::string::npos);
+            SHELL_EXPECT(
+                fresh.find(", Arkeyan.log --\n") != std::string::npos && fresh.find("started\n") == std::string::npos);
         }
         {
             // The last run, for Copy game log and the report (issue #20): the newest
@@ -2017,12 +2097,11 @@ namespace
             SHELL_EXPECT(NewestGameLog(capture, { { "giants", giants } }).game.empty());
         }
         // Where the game stopped: the last fault block of the log, from this run's
-        // log or else the previous run's, quoted once under its own heading and named
-        // in the header; the CPU line comes from the log.
+        // log or else the previous run's, quoted once under its own heading; the CPU line comes from the log.
         SHELL_EXPECT(report.find("CPU: Test CPU 3000\n") != std::string::npos);
-        SHELL_EXPECT(report.find("Last crash: yes (the previous run), see below\n") != std::string::npos);
-        SHELL_EXPECT(report.find("===== last crash (the previous run) =====\nFault "
-                                 "(signal 11 segv)") != std::string::npos);
+        SHELL_EXPECT(
+            report.find("\nDescription: In the run before this one: Crash: signal 11 segv") != std::string::npos);
+        SHELL_EXPECT(report.find("\nFault (signal 11 segv)") == report.rfind("\nFault (signal 11 segv)"));
         SHELL_EXPECT(
             report.find("[crash] guest function: sub_822A95C0, called from sub_8262D690") != std::string::npos);
         SHELL_EXPECT(launcher_report::CrashDetails("no fault here\n").empty());
@@ -2249,6 +2328,7 @@ int ShellChecks(const std::filesystem::path& scratch)
         TestUnsetEnv("FAKE_ARKEYAN_BUILDER_CLOSE_OUTPUT");
     }
     GpuCheckChecks();
+    PortalDriverChecks();
     ChecklistChecks(scratch);
     GameRunChecks(scratch);
     GameSessionChecks(scratch);

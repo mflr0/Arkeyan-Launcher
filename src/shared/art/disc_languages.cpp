@@ -159,7 +159,7 @@ namespace art
         }
         if (game == "ssa_wiiu") // sold in Japan alone
             return { { "ja" }, { "ja" } };
-        if (game == "trapteam")
+        if (game == "trapteam" || game == "trapteam_wiiu")
             return TrapTeam(files, archive);
         std::set<std::string> text, voice;
         for (const std::string& file : files)
@@ -176,8 +176,8 @@ namespace art
                         voice.insert(folder.code);
                 }
             }
-            else if (game == "swapforce" || game == "superchargers" || game == "superchargers_wiiu" ||
-                     game == "imaginators" || game == "imaginators_wiiu")
+            else if (game == "swapforce" || game == "swapforce_wiiu" || game == "superchargers" ||
+                     game == "superchargers_wiiu" || game == "imaginators" || game == "imaginators_wiiu")
             {
                 // archives/<name>_<code>.pak
                 if (!StartsWith(path, "archives/") || !EndsWith(path, ".pak"))

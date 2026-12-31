@@ -80,7 +80,7 @@ Known so far: `1430:0150` (Wii, Wii U, PlayStation, PC), `1430:1F17` (Xbox 360),
 
 - Your own copy of a game, as one of the files listed under [Supported games](#supported-games).
 - **Windows:** Windows 10 or 11 (64-bit), with a graphics card that has DirectX 12 or Vulkan.
-- **macOS:** an Apple Silicon Mac (M1 or later). Xcode is not needed: INSTALL downloads zig (54 MB)
+- **macOS:** an Apple Silicon Mac (M1 or later) with macOS 26 or later. Xcode is not needed: INSTALL downloads zig (54 MB)
   as the compiler.
 - An internet connection the first time: INSTALL downloads the game tools (70 to 100 MB) and the compiler.
 - **Linux:** an x86_64 PC with a Vulkan driver (Mesa or NVIDIA), about 6 GB free, and a distribution from 2022 or later
@@ -105,7 +105,7 @@ page, switches between the consoles you have and lists the planned ones (PS3, PS
 | Console | Games | Your file |
 |---|---|---|
 | Xbox 360 | Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, Imaginators | Disc image (`.iso`) |
-| Wii U | Spyro's Adventure, SuperChargers, Imaginators | `.wua` archive, or the decrypted folder that holds `code`, `content` and `meta` |
+| Wii U | Spyro's Adventure, Swap Force, Trap Team, SuperChargers, Imaginators | `.wua` archive, or the decrypted folder that holds `code`, `content` and `meta` |
 | Wii | SuperChargers Racing | Disc image (`.rvz`) |
 | Nintendo 3DS | Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers Racing | Decrypted copy (`.3ds`, `.cci`, `.cia` or `.cxi`) |
 | Android | Battlegrounds, Lost Islands, Cloud Patrol | `.xapk`, or `.apk` with its `.obb` beside it |
@@ -114,7 +114,7 @@ On an Android device, the Wii U and 3DS editions can't be installed yet.
 
 - **Spyro's Adventure on Wii U** came out in Japan only, in Japanese. If you also have the Wii disc (`.rvz`), the launcher adds
   its languages to the game: texts, voices and movies.
-- **SuperChargers and Imaginators on Wii U** take their update too if you have it, now or later. Imaginators' adds two levels.
+- **Swap Force, Trap Team, SuperChargers and Imaginators on Wii U** take their update too if you have it, now or later. Imaginators' adds two levels.
   A `.wua` that holds both the game and its update always plays with it.
 - **Nintendo 3DS:** keep your file where it is, the game reads it each time you play.
 - **Another region or update** of a Wii U or 3DS game can be installed too, but the launcher says it was never tested.
@@ -127,9 +127,11 @@ On an Android device, the Wii U and 3DS editions can't be installed yet.
 | Giants | USA, Europe | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | Giants (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
 | Swap Force | USA, Australia, Europe | English, French, Spanish, Italian |
+| Swap Force (Wii U) | Europe, 1.0 and update 16 | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | Swap Force (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
 | Trap Team | Europe, USA | English, German, French, Dutch |
 | Trap Team (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish: chosen in the game |
+| Trap Team (Wii U) | Europe, 1.0 and update 16 | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish |
 | SuperChargers | Europe | English, German, French, Dutch |
 | SuperChargers (Wii U) | Europe, 1.0 and update 97 | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | SuperChargers Racing (Wii) | Europe (`SKNP52`) | English, French, German, Spanish, Italian, Dutch |
@@ -219,10 +221,14 @@ To use a real portal (Wii, PlayStation, Xbox 360 or Xbox One), plug it in and ch
 Then click **Test the portal**.
 
 **Xbox 360 portal on Windows:** Windows has no driver that lets a program talk to it, so it needs Windows' own WinUSB
-driver, once (nothing to download): in Device Manager, right-click the portal ("Spyro Portal", or an unknown device),
-**Update driver** > **Browse my computer for drivers** > **Let me pick from a list** > **Universal Serial Bus devices** >
-**WinUsb Device**, then unplug the portal and plug it in again. Zadig's WinUSB driver works the same way. The Xbox One
-portal needs nothing: the game reaches it through Windows' own Xbox driver.
+driver, once (nothing to download). Click **Test the portal**, then **Set up the portal**, and accept Windows' prompt. In
+another USB port, the portal may ask for it again. By hand: in Device Manager, right-click the portal ("Spyro Portal", or an
+unknown device), **Update driver** > **Browse my computer for drivers** > **Let me pick from a list** > **Universal Serial
+Bus devices** > **WinUsb Device**, then unplug the portal and plug it in again. To undo it: in Device Manager, under
+**Universal Serial Bus devices**, right-click **WinUsb Device**, **Uninstall device**, then unplug the portal and plug it in
+again: Windows is back to its own choice. Zadig's WinUSB driver works the same way. The Xbox One
+portal needs nothing: the game reaches it through Windows' own Xbox driver. Its figures
+show in the games, not in the launcher.
 
 **A Wii, PlayStation or PC portal moved to another driver (Zadig) on Windows:** on WinUSB, the game uses it as it is. On
 libusbK or libusb0, **Test the portal** shows the way back: in Device Manager, right-click the portal, **Uninstall device**,

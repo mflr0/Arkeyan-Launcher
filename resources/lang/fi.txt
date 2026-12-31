@@ -893,6 +893,7 @@ The portal test took too long and was stopped.	Portaalitesti kesti liian kauan j
 The release {} has no {}	Julkaisussa {} ei ole kohdetta {}
 The test failed	Testi epäonnistui
 The traps' voices: a Traptanium portal plays them, else the device ({} in game).	Ansojen äänet: Traptanium-portaali toistaa ne, muuten laite ({} pelissä).
+The traps' voices, played by the device ({} in game).	Ansojen äänet, laitteen toistamina ({} pelissä).
 Portal sound output	Portaalin äänen ulostulo
 Where the device plays the traps' voices, such as a controller's speaker.	Missä laite toistaa ansojen äänet, esimerkiksi ohjaimen kaiuttimessa.
 Game sound	Pelin ääni
@@ -1185,6 +1186,15 @@ Xbox portals need libusb-1.0, which Windows doesn't have.	Xbox-portaalit tarvits
 This Xbox portal's driver can't be used: it needs WinUSB.	Tämän Xbox-portaalin ajuri ei käy: se tarvitsee WinUSB:n.
 Windows has no driver for this portal.	Windowsissa ei ole ajuria tälle portaalille.
 This Xbox 360 portal needs Windows' WinUSB driver, set once: see the README.	Tämä Xbox 360 -portaali tarvitsee Windowsin WinUSB-ajurin, asetettuna kerran: katso README.
+This Xbox 360 portal needs a Windows driver, set once. Windows will ask for your permission.	Tämä Xbox 360 -portaali tarvitsee Windowsin ajurin, vain kerran. Windows pyytää lupaasi.
+Set up the portal	Ota portaali käyttöön
+Setting up...	Otetaan käyttöön...
+Almost done: unplug the portal, plug it in again, then test it.	Melkein valmista: irrota portaali, liitä se uudelleen ja testaa se.
+Windows sees no portal to set up. Plug it in, then test it again.	Windows ei näe käyttöön otettavaa portaalia. Liitä se ja testaa uudelleen.
+This Windows doesn't have the driver. Nothing was changed.	Tässä Windowsissa ei ole ajuria. Mitään ei muutettu.
+Windows didn't get your permission. Nothing was changed.	Windows ei saanut lupaasi. Mitään ei muutettu.
+Windows is taking a long time. Test the portal again in a minute.	Windowsilla kestää kauan. Testaa portaali uudelleen minuutin kuluttua.
+Windows refused the driver. The portal isn't set up.	Windows hylkäsi ajurin. Portaalia ei otettu käyttöön.
 Windows didn't hand the Xbox One portal to the game.	Windows ei antanut Xbox One -portaalia pelille.
 Xbox portals need libusb-1.0: install your system's libusb-1.0 package, then test again.	Xbox-portaalit tarvitsevat libusb-1.0:n: asenna järjestelmäsi libusb-1.0-paketti ja testaa sitten uudelleen.
 This portal is on the {} driver, which a tool such as Zadig installed and the game can't use. To give it back to Windows:	Tämä portaali käyttää ajuria {}, jonka Zadigin kaltainen työkalu asensi ja jota peli ei voi käyttää. Näin palautat sen Windowsille:
@@ -1811,6 +1821,7 @@ Recognised: {}	Tunnistettu: {}
 {} on {} isn't playable yet	{} ({}) ei ole vielä pelattavissa
 The launcher can't play this {} game	Launcher ei voi pelata tätä {}-peliä
 
+This Wii U disc image is encrypted. Choose a .wua or the game's decrypted folder.	Tämä Wii U -levykuva on salattu. Valitse .wua tai pelin purettu kansio.
 This 3DS file is encrypted. Choose a decrypted copy.	Tämä 3DS-tiedosto on salattu. Valitse purettu kopio.
 Choose the game's decrypted 3DS file (.3ds, .cci, .cia or .cxi).	Valitse pelin purettu 3DS-tiedosto (.3ds, .cci, .cia tai .cxi).
 Another region	Muu alue
@@ -1836,6 +1847,11 @@ Show it	Näytä
 In the game, Change screens switches it.	Pelissä sen vaihtaa Vaihda näyttöä.
 In a corner	Kulmassa
 Large, the top screen in a corner	Suurena, ylänäyttö kulmassa
+In its own window	Omassa ikkunassaan
+Large, the TV in a corner	Suurena, TV kulmassa
+GamePad screen	GamePadin näyttö
+In a corner, it hides when it shows the same as the TV.	Kulmassa se piiloutuu, kun siinä näkyy sama kuin TV:ssä.
+The GamePad's screen, in the Wii U games.	GamePadin näyttö Wii U -peleissä.
 Hidden	Piilotettu
 Position	Sijainti
 The corner of the small screen.	Pienen näytön kulma.

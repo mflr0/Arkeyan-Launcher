@@ -104,6 +104,13 @@ inline void LanguagesChecks(const std::filesystem::path& scratch)
     EXPECT(discordpresence::LevelName(AddedNames("ssa_wiiu").Dump(), "invented", "fr") == "Salle" &&
            discordpresence::LevelName(AddedNames("ssa_wiiu").Dump(), "invented", "pt") == "Room" &&
            discordpresence::LevelName(AddedNames("ssa").Dump(), "invented", "fr").empty());
+    // Trap Team's Wii U files name no award: its list is the Xbox 360 edition's, once that disc was read.
+    EXPECT(ReadGameProgress("trapteam_wiiu", "en").rows.empty());
+    achievements::List xbox;
+    xbox.items = { { .id = 3, .name = "Its name", .gamerscore = 10 } };
+    EXPECT(achievements::WriteCache(AchievementCacheFolder("trapteam"), "k", { { "en", xbox } }));
+    const GameProgress shared = ReadGameProgress("trapteam_wiiu", "en");
+    EXPECT(shared.rows.size() == 1 && shared.rows[0].name == "Its name");
     std::ofstream(folder / "base.layer") << "damaged";
     EXPECT(WithAddedLanguages(spyro, own).text == own.text);
     if (dataBefore != nullptr)

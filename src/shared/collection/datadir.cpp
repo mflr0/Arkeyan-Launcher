@@ -119,10 +119,14 @@ namespace datadir
             return "SuperChargers";
         if (id == "superchargers_wiiu")
             return "SuperChargersWiiU";
+        if (id == "swapforce_wiiu")
+            return "SwapForceWiiU";
         if (id == "imaginators_wiiu")
             return "ImaginatorsWiiU";
         if (id == "ssa_wiiu")
             return "SSAWiiU";
+        if (id == "trapteam_wiiu")
+            return "TrapTeamWiiU";
         if (id == "lostislands")
             return "LostIslands";
         if (id == "cloudpatrol")

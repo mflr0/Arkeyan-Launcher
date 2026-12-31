@@ -108,8 +108,10 @@ namespace
         {
             for (const std::string& line : progress.log)
                 Say(OneLine(line));
-            Say(OneLine(
-                InstallFailureHeadline(MakeInstallChecklist(progress, SDL_GetTicks(), game.id), progress, game.id)));
+            // A region the launcher takes but this kit can't build: the file is what the player has to change.
+            Say((UnsupportedVersion(progress) ? "wrong-input " + std::string(game.id) + " " : std::string()) +
+                OneLine(InstallFailureHeadline(
+                    MakeInstallChecklist(progress, SDL_GetTicks(), game.id), progress, game.id)));
             return false;
         }
         return true;
@@ -208,9 +210,8 @@ int RunPrepare(const LauncherArguments& arguments)
     LauncherConfig config = LoadLauncherConfig(configPath);
     MigrateFrameRates(config);
     ApplyGamesFolder(config);
-    // shortcut: the system's language is not looked up here (the window does it), so a first setup speaks English.
     const char* forced = LauncherEnv("ARKEYAN_LAUNCHER_LANGUAGE");
-    i18n::SetLanguage(i18n::Resolve(forced != nullptr ? forced : config["launcher"]["language"], {}));
+    i18n::SetLanguage(i18n::Resolve(forced != nullptr ? forced : config["launcher"]["language"], SystemLanguages()));
     if (GamesFolderMissing())
     {
         Say(GamesFolderMissingMessage());

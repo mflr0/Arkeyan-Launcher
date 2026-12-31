@@ -16,6 +16,7 @@
 #include "launcher/launcher.h"
 #include "launcher/prepare.h"
 #include "launcher/problem_report.h"
+#include "shared/log_text.h"
 #include "launcher/save_transfer.h"
 #include "shared/art/stfs.h"
 #include "shared/collection/datadir.h"
@@ -540,7 +541,7 @@ namespace
 
         EXPECT(fs::path(collection::Folder()) == folder);
         const collection::Catalogue& catalogue = collection::Catalogue::Get();
-        EXPECT(catalogue.Games().size() == 18 && catalogue.Accepts("battlegrounds", 2012) &&
+        EXPECT(catalogue.Games().size() == 20 && catalogue.Accepts("battlegrounds", 2012) &&
                !catalogue.Accepts("battlegrounds", 200) && catalogue.Accepts("lostislands", 450) &&
                !catalogue.Accepts("lostislands", 200) && catalogue.Accepts("cloudpatrol", 200) &&
                !catalogue.Accepts("cloudpatrol", 450) && catalogue.Accepts("ssa", 14) &&
@@ -3022,6 +3023,50 @@ static void RecompLauncherManifestChecks()
             EXPECT(holds((*entry)["inputs"], row) == wanted &&
                    holds(build, "--" + row + "={input:" + row + "}") == wanted);
     }
+    // Its settings pass options the launcher knows, before the game's own (--play).
+    EXPECT(!manifest["settings"].Items().empty());
+    for (const collection::Json& setting : manifest["settings"].Items())
+        for (const collection::Json& choice : setting["choices"].Items())
+            for (const collection::Json& option : choice["args"].Items())
+            {
+                const std::string text = option.AsString();
+                const char* argv[] = { "launcher", text.c_str(), "--play" };
+                const LauncherArguments arguments = ParseLauncherArguments(3, argv);
+                EXPECT(arguments.unknown.empty() && arguments.play == (text != "--no-play"));
+                EXPECT(arguments.display == (text == "--no-play" ? "" : text));
+            }
+}
+
+// What goes in the address of a prefilled issue, and what RecompLauncher gets after a crash: the report with its description
+// at both ends, and the codes recomplauncher.json explains.
+static void VerdictChecks()
+{
+    const std::string crash = "[version] a\n[level] one starts\nFault (signal 11 segv) at host address 0x60\n";
+    const std::string report = logtext::Report(crash, "Game log", {}, {}, {}, 60 * 1024);
+    const std::string shown = PlayReport(report);
+    EXPECT(shown.starts_with("---- Arkeyan Crash Report ----\nDescription: Crash: signal 11 segv"));
+    EXPECT(shown.find("\nDescription: Crash: signal 11 segv", report.size()) == report.size() && shown.back() == '\n');
+    EXPECT(CrashExitCode(crash) == 70);
+    EXPECT(CrashExitCode("[disc] ERROR: The game's files are missing\n") == 20);
+    EXPECT(CrashExitCode("[gpu] no Vulkan device\n") == 21);
+    std::ifstream in(LAUNCHER_SOURCE_DIR "/recomplauncher.json", std::ios::binary);
+    collection::Json manifest;
+    std::string error;
+    EXPECT(collection::Json::Parse(std::string(std::istreambuf_iterator<char>(in), {}), manifest, error));
+    EXPECT(!manifest["exit_codes"]["20"].AsString().empty() && !manifest["exit_codes"]["21"].AsString().empty());
+    EXPECT(manifest["exit_codes"]["70"].AsString().empty()); // any other crash: RecompLauncher's own report
+
+    const std::string summary = IssueSummary(
+        "---- Arkeyan Crash Report ----\nDescription: a\n\n-- Crash --\nFault (signal 11) at 0x4\n[crash] registers: "
+        "rax 1\n"
+        "[crash] guest function: Draw\n\n-- System Details --\nOS: 203.0.113.5:80\nVersion: 32.0.16.2147\n\n"
+        "-- Log: a --\n[18:05:28] [gpu/INFO]: fine\n[18:05:29] [gpu/ERROR]: refused\n"
+        "[18:05:29] [netplay/ERROR]: peer 2001:db8::1\n\n-- launcher.ini --\nnot=this\n");
+    EXPECT(summary == "Description: a\nFault (signal 11) at 0x4\n[crash] guest function: Draw\nOS: <address>:80\n"
+                      "Version: 32.0.16.2147\n[18:05:29] [gpu/ERROR]: refused\n");
+    EXPECT(IssueSummary("---- Arkeyan Report ----\nDescription: a\n" + std::string(9000, 'x') + "\n") ==
+           "Description: a\n");
+    EXPECT(IssueSummary("no summary\n").empty());
 }
 
 // RecompLauncher's setup step (docs/recomplauncher.md): the arguments, its progress lines, when a game counts as built, the
@@ -3046,6 +3091,7 @@ static void PrepareChecks(const std::filesystem::path& scratch, const std::strin
            more.updates[0].first == "imaginators_wiiu" && more.updates[0].second == "/wii u/update=16.wua" &&
            more.languages[0].first == "ssa_wiiu" && more.languages[0].second == "/discs/wii.rvz");
     RecompLauncherManifestChecks();
+    VerdictChecks();
     EXPECT(PrepareNeedsCompilerConsent());
     EXPECT(PrepareProgressLine(0.5f, "Compiling\nthe game") == "progress 0.500 Compiling the game");
     EXPECT(PrepareProgressLine(1.5f, "x") == "progress 1.000 x" && PrepareProgressLine(-1, "x") == "progress 0.000 x");
@@ -4039,9 +4085,11 @@ static void RacingChecks(const std::filesystem::path& scratch, const std::string
            std::string(game->runtime) == "Skylanders SuperChargers Racing" &&
            std::string(game->name) == "Skylanders: SuperChargers Racing" && std::string(game->discId) == "SKNP52");
     EXPECT(std::string(g_games[0].id) == "ssa" && std::string(g_games[1].id) == "ssa_wiiu" &&
-           std::string(g_games[5].id) == "superchargers" && std::string(g_games[6].id) == "superchargers_wiiu" &&
-           std::string(g_games[7].id) == "racing" && std::string(g_games[8].id) == "imaginators" &&
-           std::string(g_games[9].id) == "imaginators_wiiu");
+           std::string(g_games[3].id) == "swapforce" && std::string(g_games[4].id) == "swapforce_wiiu" &&
+           std::string(g_games[5].id) == "trapteam" && std::string(g_games[6].id) == "trapteam_wiiu" &&
+           std::string(g_games[7].id) == "superchargers" && std::string(g_games[8].id) == "superchargers_wiiu" &&
+           std::string(g_games[9].id) == "racing" && std::string(g_games[10].id) == "imaginators" &&
+           std::string(g_games[11].id) == "imaginators_wiiu");
     EXPECT(GameVideoSection("racing") == "racing.video" && datadir::GameFolderName("racing") == "Racing");
     EXPECT(LauncherTheme::StyleOf("racing").fill == LauncherTheme::SuperChargersStyle.fill);
     const auto& catalogue = collection::Catalogue::Get();
@@ -4866,7 +4914,7 @@ static int RunChecks(int argc, char** argv)
                cloud->enabled == battle->enabled && IsPhoneGame("cloudpatrol"));
     }
     const GameInfo* giants = FindGame("giants");
-    EXPECT(g_games.size() == 18 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
+    EXPECT(g_games.size() == 20 && giants != nullptr && std::string(giants->runtime) == "Skylanders Giants" &&
            giants->releases.size() == 1);
     const GameInfo* swapForce = FindGame("swapforce");
     EXPECT(swapForce != nullptr && std::string(swapForce->runtime) == "Skylanders Swap Force" &&

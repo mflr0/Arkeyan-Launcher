@@ -759,12 +759,33 @@ LauncherArguments ParseLauncherArguments(int argc, const char* const* argv)
             arguments.prepare = true;
         else if (argument == "--download-compiler")
             arguments.downloadCompiler = true;
+        else if (argument == "--no-play")
+            arguments.noPlay = true;
+        else if (argument == "--fullscreen" || argument == "--windowed")
+            arguments.display = argument;
         else if (!TakeGameFile(argument, "--disc-", arguments.discs) &&
                  !TakeGameFile(argument, "--update-", arguments.updates) &&
                  !TakeGameFile(argument, "--languages-", arguments.languages))
             arguments.unknown.emplace_back(argument);
     }
+    arguments.play = arguments.play && !arguments.noPlay;
     return arguments;
+}
+
+std::vector<std::string> SystemLanguages()
+{
+    std::vector<std::string> codes;
+    int count = 0;
+    if (SDL_Locale** locales = SDL_GetPreferredLocales(&count))
+    {
+        for (int i = 0; i < count; i++)
+        {
+            std::string code = locales[i]->language != nullptr ? locales[i]->language : "";
+            codes.push_back(code == "nb" || code == "nn" ? "no" : code);
+        }
+        SDL_free(locales);
+    }
+    return codes;
 }
 
 bool ManagedByRecompLauncher()
@@ -799,7 +820,8 @@ const char* LauncherUsage()
     return "Arkeyan Launcher [--game <id>] [--play]\n\n"
            "  --game <id>  open on that game's page: ssa (Spyro's Adventure), ssa_wiiu (its Wii U edition), giants "
            "(Giants),\n"
-           "               swapforce (Swap Force), trapteam (Trap Team),\n"
+           "               swapforce (Swap Force), swapforce_wiiu (its Wii U edition), trapteam (Trap Team),\n"
+           "               trapteam_wiiu (its Wii U edition),\n"
            "               superchargers (SuperChargers), superchargers_wiiu (its Wii U edition), racing "
            "(SuperChargers "
            "Racing),\n"
@@ -808,6 +830,9 @@ const char* LauncherUsage()
            "               or lostislands (Lost Islands); ssa_3ds, giants_3ds, swapforce_3ds, trapteam_3ds and\n"
            "               racing_3ds are 3DS editions\n"
            "  --play       start the game as soon as its disc is checked (what a desktop shortcut runs)\n"
+           "  --no-play    with --play, open the game's page and don't start it\n"
+           "  --fullscreen, --windowed  the games started now, whatever their setting (not Racing on Wii, nor the "
+           "phone games)\n"
            "  --toybox <id> the Toy Box window of that game while it runs (the launcher opens it)\n"
            "  --prepare --disc-<id>=<disc>  build those games from their discs with no window, then exit "
            "(RecompLauncher's "

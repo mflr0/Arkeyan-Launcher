@@ -166,13 +166,13 @@ namespace savebackup
             fs::path name = target.filename();
 #if defined(_WIN32)
             name += "." + std::to_string(_getpid()) + "." + std::to_string(serial++) + ".savetmp";
-            const fs::path temp = target.parent_path() / name;
+            fs::path temp = target.parent_path() / name;
             const int fd = _wopen(temp.c_str(), _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY, _S_IREAD | _S_IWRITE);
             if (fd >= 0 && _close(fd) == 0)
                 return temp;
 #else
             name += "." + std::to_string(getpid()) + "." + std::to_string(serial++) + ".savetmp";
-            const fs::path temp = target.parent_path() / name;
+            fs::path temp = target.parent_path() / name;
             const int fd = ::open(temp.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0666);
             if (fd >= 0 && ::close(fd) == 0)
                 return temp;
@@ -408,7 +408,8 @@ namespace savebackup
         {
             const std::string name = attempt == 0 ? time : time + "-" + std::to_string(attempt + 1);
             destination = root / name / relative;
-            if (!fs::exists(destination))
+            // Refused or broken (a network folder, a denied one) is no reason to throw in a game's thread: the copy fails.
+            if (std::error_code error; !fs::exists(destination, error))
             {
                 backup.stamp = name;
                 break;
@@ -712,6 +713,26 @@ namespace savebackup
             fs::remove(lock, error);
     }
 
+    namespace
+    {
+        // Without the lock, the game's marker (game.lock) still keeps a second copy off the saves.
+        void NoLock(const std::string& why)
+        {
+            static std::atomic<bool> said{ false };
+            if (!said.exchange(true))
+                std::fprintf(stderr, "[saves] no lock on this storage: %s\n", why.c_str());
+        }
+    }
+
+    bool LockRefused(int error)
+    {
+#if defined(_WIN32)
+        return error == ERROR_LOCK_VIOLATION;
+#else
+        return error == EWOULDBLOCK || error == EAGAIN;
+#endif
+    }
+
     bool SavesLock::Acquire(const fs::path& saveDir)
     {
         Release();
@@ -729,8 +750,12 @@ namespace savebackup
         OVERLAPPED at{};
         if (!LockFileEx(handle, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &at))
         {
+            const int failure = int(GetLastError());
             CloseHandle(handle);
-            return false;
+            if (LockRefused(failure))
+                return false;
+            NoLock(std::system_category().message(failure));
+            return true;
         }
         m_handle = reinterpret_cast<std::intptr_t>(handle);
 #else
@@ -739,8 +764,12 @@ namespace savebackup
             return true;
         if (flock(fd, LOCK_EX | LOCK_NB) != 0)
         {
+            const int failure = errno;
             ::close(fd);
-            return false;
+            if (LockRefused(failure))
+                return false;
+            NoLock(std::strerror(failure)); // NOLINT(concurrency-mt-unsafe)
+            return true;
         }
         m_handle = fd;
 #endif
@@ -849,6 +878,7 @@ namespace savebackup
             std::error_code error;
             fs::remove(file, error);
             fs::path relative;
+            // NOLINTNEXTLINE(readability-suspicious-call-argument)
             for (fs::path folder = file.parent_path(); RelativeUnder(folder, saves, relative) && relative != "." &&
                                                        !datadir::IsLink(folder) && fs::remove(folder, error);
                 folder = folder.parent_path())

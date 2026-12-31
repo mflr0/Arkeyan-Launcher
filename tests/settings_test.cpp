@@ -517,9 +517,9 @@ namespace
         for (std::string_view id :
             { "giants", "trapteam" }) // only the multiplier: the rest lives in the disc's scripts
             SETTINGS_EXPECT(CheatsOffered(id) == cheats::Multiplier);
-        // Its adapter's three; the others come with the Xbox 360 game's hooks.
-        SETTINGS_EXPECT(CheatsOffered("superchargers_wiiu") == (cheats::Gold | cheats::Invincible | cheats::Gates));
-        SETTINGS_EXPECT(CheatsOffered("ssa_wiiu") == (cheats::All & ~cheats::Levels));
+        for (std::string_view id : { "ssa_wiiu", "superchargers", "superchargers_wiiu", "imaginators_wiiu" })
+            SETTINGS_EXPECT(CheatsOffered(id) == (cheats::All & ~cheats::Levels));
+        SETTINGS_EXPECT(CheatsOffered("trapteam_wiiu") == (cheats::Gold | cheats::Invincible | cheats::Multiplier));
         SETTINGS_EXPECT(HudEdgeOffered("ssa"));
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!HudEdgeOffered(id));
@@ -667,9 +667,9 @@ namespace
                     return key;
             return GameKeys(game)[0];
         };
-        const char* const games[] = { "ssa", "ssa_wiiu", "giants", "swapforce", "trapteam", "superchargers",
-            "superchargers_wiiu", "imaginators", "imaginators_wiiu", "ssa_3ds", "giants_3ds", "swapforce_3ds",
-            "trapteam_3ds", "racing_3ds" };
+        const char* const games[] = { "ssa", "ssa_wiiu", "giants", "swapforce", "swapforce_wiiu", "trapteam",
+            "trapteam_wiiu", "superchargers", "superchargers_wiiu", "imaginators", "imaginators_wiiu", "ssa_3ds",
+            "giants_3ds", "swapforce_3ds", "trapteam_3ds", "racing_3ds" };
 
         // "All games": the actions every game has (the moves, Back, Pause), the same words in each but Back's, which the
         // Controls tab calls "Stats / Info".
@@ -826,9 +826,10 @@ namespace
             SETTINGS_EXPECT(GameMouseName(mice, "swapforce", find("swapforce", "y")) == "Mouse Middle" &&
                             GameMouseName(mice, "swapforce", find("swapforce", "start")).empty() &&
                             GameMouseName(mice, "giants", find("giants", "start")) == "Mouse Middle");
-            SETTINGS_EXPECT(ToyboxKeys().size() == 4 && ToyboxKeyName(mice, ToyboxKeys()[0]) == "F6" &&
-                            ToyboxKeyName(mice, ToyboxKeys()[2]) == "F8" &&
-                            ToyboxKeyName(mice, ToyboxKeys()[3]) == "F9");
+            SETTINGS_EXPECT(
+                ToyboxKeys().size() == 5 && ToyboxKeyName(mice, ToyboxKeys()[0]) == "F6" &&
+                ToyboxKeyName(mice, ToyboxKeys()[2]) == "F8" && ToyboxKeyName(mice, ToyboxKeys()[3]) == "F9" &&
+                std::string(ToyboxKeys()[4].line) == "key_screens" && ToyboxKeyName(mice, ToyboxKeys()[4]) == "none");
             mice["input"]["key_toybox_add"] = "G";
             SETTINGS_EXPECT(ToyboxKeyName(mice, ToyboxKeys()[1]) == "G");
         }
@@ -1766,6 +1767,24 @@ namespace
             SETTINGS_EXPECT(!launch.runtime.empty() && HasVariable(launch, "ARKEYAN_GAMES_DIR", datadir::Text(games)));
             SETTINGS_EXPECT(!HasVariable(launch, "ARKEYAN_SAVE_DIR", datadir::Text(games / "SSA" / "saves")));
             SETTINGS_EXPECT(!IsOlderLayoutBuild(runtime, games / "SSA", data / "SSA"));
+            // One run's display: RecompLauncher's Big Picture, or its setting, for the runtimes that take one.
+            auto display = [&](const char* id) {
+                const auto options = PrepareGameLaunch(
+                    *FindGame(id), launchConfig, datadir::Text(scratch / "launch.ini"), datadir::Text(runtime))
+                                         .arguments;
+                return options.empty() ? std::string() : options.back();
+            };
+            SETTINGS_EXPECT(display("ssa").empty() && display("trapteam_wiiu").empty());
+            SetEnv("RECOMPLAUNCHER", "1");
+            SetEnv("RECOMPLAUNCHER_MODE", "bigpicture");
+            for (const char* id : { "ssa", "trapteam_wiiu", "ssa_3ds" })
+                SETTINGS_EXPECT(display(id) == "--fullscreen");
+            SetRunDisplay("--windowed");
+            SETTINGS_EXPECT(
+                display("ssa") == "--windowed" && display("racing").empty() && display("lostislands").empty());
+            SetRunDisplay({});
+            SetEnv("RECOMPLAUNCHER", "");
+            SetEnv("RECOMPLAUNCHER_MODE", "");
             fs::remove_all(games / "SSA");
             fs::remove_all(data / "SSA");
         }

@@ -2,8 +2,11 @@
 #include "launcher/atomic_file.h"
 #include "launcher/online/room_code.h"
 #include "launcher/online/room_inputs.h"
+#include "launcher/report.h"
+#include "launcher/updater.h"
 #include "shared/collection/datadir.h"
 #include "shared/collection/save_backup.h"
+#include "shared/log_text.h"
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
@@ -29,6 +32,19 @@ namespace launcher_ui
             case online::InputError::SaveTooManyFiles:
                 return Tr("Your saves hold more than 256 files; remove unused saves first.");
             case online::InputError::None: return "";
+            }
+            return "";
+        }
+        const char* InputErrorName(online::InputError error)
+        {
+            switch (error)
+            {
+            case online::InputError::Picture: return "the profile's picture cannot be read";
+            case online::InputError::Figure: return "a figure cannot be read";
+            case online::InputError::Save: return "the saves cannot be read";
+            case online::InputError::SaveTooLarge: return "the saves are over 64 MB";
+            case online::InputError::SaveTooManyFiles: return "the saves are over 256 files";
+            case online::InputError::None: break;
             }
             return "";
         }
@@ -117,12 +133,16 @@ namespace launcher_ui
             netplay::portmap::Mapping result;
             if (mapPort)
             {
+                const auto asked = steady_clock::now();
                 result = m_map(options);
+                const double took = duration<double>(steady_clock::now() - asked).count();
                 if (result.ok)
-                    SDL_Log("[online] router: port %u opened with %s (outside port %u)", unsigned(options.port),
-                        result.method.c_str(), unsigned(result.externalPort));
+                    SDL_Log("[online] router: port %u opened with %s after %.1f s (%s port outside)",
+                        unsigned(options.port), result.method.c_str(), took,
+                        result.externalPort == options.port ? "the same" : "another");
                 else
-                    SDL_Log("[online] router: port %u not opened: %s", unsigned(options.port), result.error.c_str());
+                    SDL_Log("[online] router: port %u not opened after %.1f s: %s", unsigned(options.port), took,
+                        result.error.c_str());
             }
             lock.lock();
             if (result.ok || !mapping.ok)
@@ -544,8 +564,18 @@ namespace launcher_ui
         const bool replay = std::filesystem::exists(replayFile, exists);
         const bool stopped = reason.empty() && !replay && !std::filesystem::exists(endedFile, exists);
         std::string error;
+        const bool told = m_online.recovering && !m_online.error.empty(); // tried again each second
+        if (!told)
+            SDL_Log("[online] the session ended: %s%s",
+                stopped          ? "the game said no reason (a crash, or killed)"
+                : reason.empty() ? "no reason given"
+                                 : logtext::HideAddresses(reason.substr(0, 40)).c_str(),
+                replay ? "; both play together again" : "");
         if (!online::FinishSession(online_page::Root() / "session", m_online.realSaves, error))
         {
+            if (!told)
+                SDL_Log("[online] the session's saves or figures are not back: %s",
+                    launcher_report::Anonymous(error, launcher_report::CurrentIdentity("")).c_str());
             m_online.recovering = true;
             m_online.error = Tr("Couldn't restore the session's saves or figures; check the data folder and restart.");
             return;
@@ -636,6 +666,9 @@ namespace launcher_ui
             {
                 if (!m_online.lastCode.empty())
                     Toast(Tr("The room code changed: copy it again."));
+                SDL_Log("[online] room code %s after %.1f s: %zu addresses in it",
+                    m_online.lastCode.empty() ? "ready" : "changed", double(SDL_GetTicks() - m_online.begunAt) / 1000.0,
+                    invite.endpoints.size());
                 m_online.lastCode = invite.code;
                 m_online.lobby.Published(invite.code);
             }
@@ -728,6 +761,7 @@ namespace launcher_ui
             return;
         }
         GameLaunch launch = PrepareGameLaunch(slot->game, m_config, GameSettingsPath(), slot->installed.runtime);
+        launch.kit = slot->installed.kitVersion;
         if (GameSettingsPath() != m_configPath)
         {
             launch.variables.emplace_back("ARKEYAN_SETTINGS", GameSettingsPath());
@@ -747,6 +781,7 @@ namespace launcher_ui
         plan.save = status.host ? room.inputs.save : status.save;
         plan.localFigureFiles = room.inputs.localFigureFiles;
         plan.crossPlatform = room.inputs.hello.crossPlatform;
+        plan.room = status.mark + " " + status.path + (status.host && room.router.Get().ok ? "+router" : "");
         std::string error;
         // A PC whose GPU holds this game under 28 FPS starts the session one scale lower; its settings stay as they are.
         const online::PerfHint pace{ room.inputs.player.fps, room.inputs.player.gpuBound };
@@ -764,12 +799,18 @@ namespace launcher_ui
             !online::PrepareSession(*game, plan, online_page::Root() / "session", launch, error) ||
             (m_portalToys.Stop("online game started"), !m_session.Start(room.game, launch, slot->discPath, error)))
         {
+            SDL_Log("[online] the game did not start: %s",
+                launch.runtime.empty() ? "it is not installed"
+                : error.empty() ? "the session's files cannot be written"
+                                : launcher_report::Anonymous(error, launcher_report::CurrentIdentity("")).c_str());
             RecoverOnline();
             CloseOnline();
             room.error = Tr("Couldn't start the online game; check your game installation and try again.");
             Toast(room.error, ui::ToastKind::Error);
             return;
         }
+        SDL_Log("[online] the game started after %.1f s, room %s; what follows is in its own log",
+            double(SDL_GetTicks() - room.begunAt) / 1000.0, status.mark.c_str());
         room.with = status.remote.pseudo;
         m_sessionIso = slot->discPath;
         m_sessionStart = SDL_GetTicks();
@@ -1241,12 +1282,23 @@ namespace launcher_ui
         const bool hosting = room.mode == Mode::Host;
         room.activeAutomatic = room.automatic;
         const auto* game = collection::Catalogue::Get().FindGame(m_s->game.id);
+        // One attempt in the log until the player starts another: not each new try of a guest that waits for its host.
+        if (room.rejoinUntil == 0 || room.rejoinAt == 0)
+        {
+            room.begunAt = SDL_GetTicks();
+            SDL_Log("[online] attempt: %s a room, %s, launcher %s, router opening %s", hosting ? "opening" : "joining",
+                m_s->game.id, LauncherVersion().c_str(), room.automatic ? "automatic" : "off");
+        }
+        const auto refused = [](const char* why) {
+            SDL_Log("[online] the room did not open: %s", why);
+            return false;
+        };
         uint16_t port = 0;
         std::string host;
         if (hosting && !net::ParseAddress(std::string("127.0.0.1:") + room.port, DefaultPort, host, port))
         {
             room.error = Tr("This port isn't valid; choose a number from 1 to 65535.");
-            return false;
+            return refused("the port is not a number from 1 to 65535");
         }
         RoomSecret secret{};
         std::vector<net::Endpoint> endpoints;
@@ -1255,8 +1307,14 @@ namespace launcher_ui
             room.lobby.Join({ room.address, {}, {} });
             return false;
         }
-        if (!game || room.recovering || !DiscStillThere() || !m_session.Running().empty())
-            return false;
+        if (!game)
+            return refused("the game is not in the catalogue");
+        if (room.recovering)
+            return refused("the last session's saves are not back yet");
+        if (!DiscStillThere())
+            return refused("the disc image is gone");
+        if (!m_session.Running().empty())
+            return refused("a game is running");
         room.game = m_s->game.id;
         room.realSaves = FoldersOf(room.game).saves;
         std::error_code replayError;
@@ -1266,7 +1324,7 @@ namespace launcher_ui
         if (room.inputs.error != InputError::None)
         {
             room.error = online_page::InputError(room.inputs.error);
-            return false;
+            return refused(online_page::InputErrorName(room.inputs.error));
         }
         if (hosting)
         {

@@ -34,8 +34,23 @@ SavedReport SaveProblemReport(const std::string& configPath, const LauncherConfi
 SavedReport SaveProblemReportText(const std::string& text, bool show = true, const std::string& name = {});
 
 // Opens a new GitHub issue about the game, for the player to attach the report to; only a button calls it. `reportFile` is
-// the saved report's name without its folder (empty: not saved yet).
-void OpenProblemIssue(const GameInfo& game, const std::string& reportFile);
+// the saved report's name without its folder (empty: not saved yet), `report` its text, whose summary goes in the issue.
+void OpenProblemIssue(const GameInfo& game, const std::string& reportFile, const std::string& report);
+
+// What a report (already without the player's names) says in the text of a public issue: what happened, where it crashed,
+// the system's details and the first errors, whole lines, at most `maxEncoded` characters once in an address, without the
+// online game's lines and any address.
+std::string IssueSummary(const std::string& report, size_t maxEncoded = 5000);
+
+// A game RecompLauncher started ended (docs/recomplauncher.md): its report goes in the logs folder as
+// arkeyan-report.log, the file RecompLauncher shows after a crash.
+void NotePlayEnded(bool crashed);
+// The launcher's own exit code after it: 0, one that recomplauncher.json explains, or 70 for any other crash. Writes the
+// report again, so that it stays the newest log there.
+int PlayExitCode();
+// The two of them without the files: the report with its description again at the end, and the code of a crash's log.
+std::string PlayReport(const std::string& gameLogText);
+int CrashExitCode(const std::string& gameLog);
 
 // The "New disc edition" form, filled in with EditionFile::summary: the player only adds the file.
 std::string EditionIssueUrl(const GameInfo& game, const std::string& summary);

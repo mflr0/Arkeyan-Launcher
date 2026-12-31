@@ -105,6 +105,7 @@ namespace launcher_ui
         int loggedReach = -1;   // the invite's reach last logged
         // "Play together again": the guest joins again until the host's room answers (rejoinUntil, SDL ticks).
         uint64_t rejoinUntil = 0, rejoinAt = 0;
+        uint64_t begunAt = 0; // when the player opened or joined the room, for the log's times
         bool beginPending = false;
         uint16_t joinedPort = online::DefaultPort;
         std::string game, joinedHost, error, with;

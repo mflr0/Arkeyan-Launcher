@@ -155,6 +155,7 @@ launch may replace a session pending recovery. A game's session save marker is c
 | `ARKEYAN_NETPLAY_JOIN` | Guest only: host address and UDP port |
 | `ARKEYAN_NETPLAY_LOCAL_PORT` | Guest only: the launcher socket's local UDP port; the game binds the same port |
 | `ARKEYAN_NETPLAY_PEER` | Host only: the reached guest endpoint, including its public UDP port |
+| `ARKEYAN_NETPLAY_ROOM` | For its log only: the room's mark and the path (`5c2e91aa ipv4+router`) |
 | `ARKEYAN_NETPLAY_PASSWORD` | Hex session key agreed by the room |
 | `ARKEYAN_NETPLAY_DELAY` | Agreed input delay in frames |
 | `ARKEYAN_NETPLAY_CROSS_PLATFORM` | `1` when this player allows cross-platform sessions, else unset; the game checks the systems again |
@@ -322,7 +323,7 @@ back to the real saves, and a stale copy in the real saves is removed before a n
 ## The log
 
 The room writes `[online]` lines to the launcher's output and to `logs/launcher.log` (the run before:
-`launcher.prev.log`), in words and never with an address (players share their logs): the room opening and its port; the router's answer (`port 47640 opened with UPnP (outside port 47640)`, or why
+`launcher.prev.log`), in words and never with an address (players share their logs): the room opening and its port; the router's answer (`port 47640 opened with UPnP after 1.2 s (the same port outside)`, or why
 not); whether STUN found an IPv4 and an IPv6 address; the room code's reach when it changes; a guest joining (IPv4 or
 IPv6) and the other player's launcher, game, version and system; each side's readiness; the round trip and the input
 delay every 10 seconds; a stuck link and its recovery (`no answer for 3 s: the connection is stuck`, `the connection
@@ -334,7 +335,14 @@ Additional path logs contain words and counts, never endpoints: `[online] punchi
 10 s`. A path through an IPv6 tunnel (the peer's address is one, or this computer would send from one:
 `net::TunnelRoute`) is taken by the guest only after a two-second head start for the direct paths
 (`Punch::TunnelGraceMs`); STUN's log says `IPv6, a tunnel's (Teredo or 6to4)` for such an address.
-Room secrets, codes and endpoint addresses are never logged.
+Room secrets, codes, player names and endpoint addresses are never logged; `launcherlog` also replaces any address in a
+line by `<address>`.
+
+Each time the player opens or joins a room, `[online] attempt:` starts a new part of the log, and each step then gives
+its result and the time since. Once the two launchers agree, `room 5c2e91aa` is the same in both players' logs (a hash
+of the hellos' random numbers, `Status::mark`), and the game's own log repeats it. A room that does not open, a game that
+does not start and a session that ends each say why. The report and Copy game log carry the last attempt
+(`launcherlog::LastOnline`), so a game that never started still tells its story.
 
 ## Router lease
 

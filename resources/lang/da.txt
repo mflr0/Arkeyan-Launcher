@@ -892,6 +892,7 @@ The portal test took too long and was stopped.	Portaltesten tog for lang tid og 
 The release {} has no {}	Udgivelsen {} har ingen {}
 The test failed	Testen mislykkedes
 The traps' voices: a Traptanium portal plays them, else the device ({} in game).	Fældernes stemmer: En Traptanium Portal afspiller dem, ellers enheden ({} i spillet).
+The traps' voices, played by the device ({} in game).	Fældernes stemmer, afspillet af enheden ({} i spillet).
 Portal sound output	Udgang til portallyd
 Where the device plays the traps' voices, such as a controller's speaker.	Hvor enheden afspiller fældernes stemmer, f.eks. en controllers højttaler.
 Game sound	Spillets lyd
@@ -1184,6 +1185,15 @@ Xbox portals need libusb-1.0, which Windows doesn't have.	Xbox-portaler skal bru
 This Xbox portal's driver can't be used: it needs WinUSB.	Driveren til denne Xbox-portal virker ikke: den skal bruge WinUSB.
 Windows has no driver for this portal.	Windows har ingen driver til denne portal.
 This Xbox 360 portal needs Windows' WinUSB driver, set once: see the README.	Denne Xbox 360-portal skal bruge Windows' WinUSB-driver, valgt én gang: se README.
+This Xbox 360 portal needs a Windows driver, set once. Windows will ask for your permission.	Denne Xbox 360-portal skal bruge en Windows-driver, kun én gang. Windows beder om din tilladelse.
+Set up the portal	Konfigurer portalen
+Setting up...	Konfigurerer...
+Almost done: unplug the portal, plug it in again, then test it.	Næsten færdig: tag portalen ud, sæt den i igen, og test den så.
+Windows sees no portal to set up. Plug it in, then test it again.	Windows kan ikke se nogen portal at konfigurere. Sæt den i, og test den igen.
+This Windows doesn't have the driver. Nothing was changed.	Denne Windows har ikke driveren. Intet blev ændret.
+Windows didn't get your permission. Nothing was changed.	Windows fik ikke din tilladelse. Intet blev ændret.
+Windows is taking a long time. Test the portal again in a minute.	Windows er længe om det. Test portalen igen om et minut.
+Windows refused the driver. The portal isn't set up.	Windows afviste driveren. Portalen er ikke konfigureret.
 Windows didn't hand the Xbox One portal to the game.	Windows gav ikke Xbox One-portalen videre til spillet.
 Xbox portals need libusb-1.0: install your system's libusb-1.0 package, then test again.	Xbox-portaler kræver libusb-1.0: installer systemets libusb-1.0-pakke, og test igen.
 This portal is on the {} driver, which a tool such as Zadig installed and the game can't use. To give it back to Windows:	Denne portal bruger driveren {}, som et værktøj som Zadig har installeret, og som spillet ikke kan bruge. Sådan giver du den tilbage til Windows:
@@ -1810,6 +1820,7 @@ Recognised: {}	Genkendt: {}
 {} on {} isn't playable yet	{} til {} kan ikke spilles endnu
 The launcher can't play this {} game	Launcheren kan ikke spille dette {}-spil
 
+This Wii U disc image is encrypted. Choose a .wua or the game's decrypted folder.	Dette Wii U-diskbillede er krypteret. Vælg en .wua eller spillets dekrypterede mappe.
 This 3DS file is encrypted. Choose a decrypted copy.	Denne 3DS-fil er krypteret. Vælg en dekrypteret kopi.
 Choose the game's decrypted 3DS file (.3ds, .cci, .cia or .cxi).	Vælg spillets dekrypterede 3DS-fil (.3ds, .cci, .cia eller .cxi).
 Another region	En anden region
@@ -1835,6 +1846,11 @@ Show it	Vis den
 In the game, Change screens switches it.	I spillet skifter Skift skærm den.
 In a corner	I et hjørne
 Large, the top screen in a corner	Stor, den øverste skærm i et hjørne
+In its own window	I sit eget vindue
+Large, the TV in a corner	Stor, tv'et i et hjørne
+GamePad screen	GamePad-skærm
+In a corner, it hides when it shows the same as the TV.	I et hjørne skjules den, når den viser det samme som tv'et.
+The GamePad's screen, in the Wii U games.	GamePad-skærmen i Wii U-spillene.
 Hidden	Skjult
 Position	Placering
 The corner of the small screen.	Den lille skærms hjørne.

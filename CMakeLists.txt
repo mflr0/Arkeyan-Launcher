@@ -177,6 +177,8 @@ add_library(ArkeyanLauncherCore STATIC
     src/launcher/online/punch.cpp
     src/launcher/online/discovery.cpp
     src/launcher/online/stun.cpp
+    src/shared/log_text.cpp
+    src/shared/log_verdict.cpp
     src/shared/portmap.cpp
     src/shared/secure_random.cpp
     src/launcher/i18n.cpp
@@ -314,12 +316,15 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/ui/defender_notice.cpp
     src/launcher/ui/gpu_warning.cpp
     src/launcher/gpu_check.cpp
+    src/launcher/portal_driver.cpp
     src/launcher/ui/game_stopped.cpp)
 # src/shared too: the files shared with the forge include each other from its runtime/ root (disc/, wii/).
 target_include_directories(ArkeyanLauncherCore PUBLIC src src/shared PRIVATE lib/stb lib/miniz)
 target_link_libraries(ArkeyanLauncherCore PUBLIC SDL3::SDL3-static fmt::fmt XenonXex imgui)
 target_link_libraries(ArkeyanLauncherCore PRIVATE libzstd_static)
 target_compile_definitions(ArkeyanLauncherCore PRIVATE LAUNCHER_VERSION_STRING="${LAUNCHER_VERSION}")
+# host/portal_usb.h: which device is an Xbox 360 portal, and which driver keeps it from the game
+set_source_files_properties(src/launcher/portal_driver.cpp PROPERTIES INCLUDE_DIRECTORIES ${CMAKE_SOURCE_DIR}/lib/forge/runtime)
 if(APPLE)
     target_link_libraries(ArkeyanLauncherCore PUBLIC "-framework CoreGraphics" "-framework CoreFoundation" "-framework IOKit")
 endif()

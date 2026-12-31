@@ -136,7 +136,7 @@ namespace launcher_ui
             send.kind = saved ? ui::ButtonKind::Primary : ui::ButtonKind::Secondary;
             send.icon = ui::Icon::External;
             if (ui::Button(Tr("Open GitHub"), send) && game != nullptr)
-                OpenProblemIssue(*game, m_reportFile);
+                OpenProblemIssue(*game, m_reportFile, m_reportText);
             ui::SettingRow(Tr("Or join the Discord"), Tr("Post in #bug-reports, with the saved report."));
             if (ui::Button(Tr("Discord"), { .icon = ui::Icon::External }))
                 SDL_OpenURL(discordpresence::DiscordUrl);
@@ -190,21 +190,31 @@ namespace launcher_ui
     // The "Test the portal" row, drawn inside the open settings table; DrawPortalResult shows what the test found under it.
     void App::DrawPortalTest()
     {
-        const std::string runtime = !m_s->installed.runtime.empty() ? m_s->installed.runtime : m_s->ownRuntime;
+        std::string runtime = !m_s->installed.runtime.empty() ? m_s->installed.runtime : m_s->ownRuntime;
+        for (const auto& slot : m_slots) // any game tests the portal: the one chosen may not be installed
+            if (runtime.empty())
+                runtime = slot->installed.runtime;
+        if (m_portalDriver.ran && m_portalDriver.done && m_portalDriver.result == portaldriver::Result::Done &&
+            !runtime.empty())
+            StartPortalTest(runtime); // the portal's driver was just set
         const bool testing = !m_probe.done;
         ui::SettingRow(Tr("Test"), runtime.empty() ? Tr("Install the game first.")
                                    : !m_probe.ran  ? Tr("Plug in the portal, then test it.")
                                                    : nullptr);
         ui::ButtonOptions options;
         options.loading = testing;
-        options.disabled = runtime.empty();
+        options.disabled = runtime.empty() || !m_portalDriver.done;
         if (ui::Button(testing ? Tr("Testing...") : Tr("Test the portal"), options) && !testing)
-        {
-            m_portalToys.Stop("portal test"); // the test opens the portal itself
-            m_portalToysRestarts = 0;
-            m_portalToysGaveUp = false;
-            m_probe.Start(runtime);
-        }
+            StartPortalTest(runtime);
+    }
+
+    void App::StartPortalTest(const std::string& runtime)
+    {
+        m_portalToys.Stop("portal test"); // the test opens the portal itself
+        m_portalToysRestarts = 0;
+        m_portalToysGaveUp = false;
+        m_portalDriver.ran = false;
+        m_probe.Start(runtime);
     }
 
     void App::DrawPortalResult()
@@ -255,6 +265,20 @@ namespace launcher_ui
             }
             if (!problem.empty())
                 ui::Text(ui::TextStyle::Caption, problem.c_str(), ui::color::Dim);
+            if (portaldriver::Offered(entry))
+            {
+                ImGui::PushID(&entry);
+                ui::ButtonOptions options;
+                options.loading = !m_portalDriver.done;
+                if (ui::Button(options.loading ? Tr("Setting up...") : Tr("Set up the portal"), options) &&
+                    !options.loading)
+                    m_portalDriver.Start(SDL_GetPointerProperty(
+                        SDL_GetWindowProperties(m_window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
+                ImGui::PopID();
+                if (m_portalDriver.ran && m_portalDriver.done)
+                    ui::Text(ui::TextStyle::Caption, portaldriver::Message(m_portalDriver.result).c_str(),
+                        ui::color::InkSoft);
+            }
             if (const std::string commands = PortalDriverCommands(entry); !commands.empty())
             {
                 ImGui::PushID(&entry);

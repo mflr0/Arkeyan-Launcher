@@ -663,7 +663,7 @@ GitHub issue) and the GitHub link bottom right. The launcher's own language is i
    sidebar keeps the game selected; B / Escape or **Back** return to its Play page:
    - Picture, in three sections: **Display** (fullscreen, widescreen, frame rate limit and Drop to 30 FPS at 60, VSync, FPS
      counter), **Image quality** (resolution scale, Upscaling (None, FSR 1, FSR 3) with FSR quality shown while one is on (no
-     Native AA under FSR 1) and Frame generation under FSR 3, Original resolution (Swap Force only), texture filtering, edge smoothing (Swap Force, Trap Team)),
+     Native AA under FSR 1) and Frame generation under FSR 3, Original resolution (Swap Force only), texture filtering, edge smoothing (Swap Force, Trap Team, the Wii U editions)),
      **Textures** (**Use HD textures**: every game; hidden on a phone whose GPU has no BC textures; below). Frame generation is greyed and off ("Coming later"); the frame
      rate limit lists 30 and 60 only.
      The game's own copy, `[<game>.video]` (docs/settings.md).
@@ -1006,7 +1006,7 @@ read from the player's own disc.
   points are the Xbox 360 edition's, once that disc was read too (`achievements::AddRewards`); before, a trophy in place of the picture, no score,
   and the bar counts the achievements. A game that got languages from another disc has the names of its levels and awards in each of them too
   (`languages/names.json`, written with the layers; `AddedNames`): its own are in Japanese alone. Imaginators' awards have the developers' names ("Level_508"): what each asks is its name, until the
-  Xbox 360 edition's disc gives the real one.
+  Xbox 360 edition's disc gives the real one. Trap Team's have no name on the Wii U disc at all: the list appears once the Xbox 360 edition's disc was read.
 - **Spyro's Adventure's Wii U edition** has the game's own 19 titles ("Captain") as achievements, numbered 1 to 19: English names from
   the disc's text keys, what each asks in `AwardLists` too, no points, a trophy for a picture.
 - **What was unlocked and the play time** are written by the game runtime, not the launcher (`achievements.txt`, `playtime.txt`:
@@ -1519,7 +1519,7 @@ Swap Force not opened); with `pad` each page's first stop has its ring and the p
 (`docs/polish_audit.md`, "Model screens").
 `ARKEYAN_LAUNCHER_TEST_SCREENS=portal` (0.9.5; `ARKEYAN_LAUNCHER_TEST_DROP=<SSA disc>`, `ARKEYAN_LAUNCHER_TEST_SIZE=1280x1000` shows the
 whole result) shoots `portal-not-answering` (Settings > Portal, a probe fixture: the original Wii portal on Linux, opened,
-no answer), `portal-found` (an Xbox 360 portal that answers beside a Wii portal that won't open) and `portal-chip` (the game
+no answer), `portal-found` (an Xbox 360 portal that answers beside a Wii portal that won't open), `portal-driver` (Windows, "Set up the portal", never pressed) and `portal-chip` (the game
 page with an Xbox 360 portal on the chip). Nothing runs the game: the probe's output is a fixture.
 `ARKEYAN_LAUNCHER_TEST_EXPERIMENTAL=<id>` (`superchargers`, `imaginators`, `trapteam`...; `1` is SuperChargers, `ARKEYAN_LAUNCHER_TEST_TRAPTEAM=1` Trap Team) with `ARKEYAN_LAUNCHER_TEST_DROP=<that game's disc>` verifies the disc and shoots Home, the game's page and Home again with its card (`<id>-01-home`, `<id>-02-page`, `<id>-03-home`), in its colours.
 `ARKEYAN_LAUNCHER_TEST_INPUT=pad` shoots any script as a pad player sees it: the pad's glyphs and legends, the focus on each page's (or tab's)
@@ -1701,7 +1701,7 @@ On Discord a Wii U edition is its game: the same name and logo, the version alon
 
 ## The Wii U editions
 
-Spyro's Adventure, SuperChargers and Imaginators are **one entry** each (sidebar, Home, LB / RB) for their two editions, Xbox 360 and Wii U
+Spyro's Adventure, Swap Force, Trap Team, SuperChargers and Imaginators are **one entry** each (sidebar, Home, LB / RB) for their two editions, Xbox 360 and Wii U
 (`GameInfo::editionOf`). What goes by game (its colours, keys, chests, install steps) is the first edition's: `FirstEdition(id)`.
 **Edition**, beside Controller on the page, switches between them; hidden while the game runs, like Controller. The page,
 the settings, the build, the saves and the Toy Box are the shown edition's. An edition whose own files were never read shows the other's backdrop and logo
@@ -1715,7 +1715,8 @@ tested" and **Ask for this version** there instead: it can be installed, and its
 used, offers one found beside the game, and has Add, Change and Remove; once the version changed, **Install the game** is under
 them. A game with no update to add (`HasUpdate`, Spyro's Adventure) has none of this; its version line says "In Japanese only"
 (`JapaneseOnly`) with **Add languages (optional)** beside it, until a Wii disc has added some. That button opens Sound and language, whose
-last section, **More languages (optional)**, asks for the disc, shows the work and removes the languages (`DrawAddedLanguages`). The settings have every tab but Online. See
+last section, **More languages (optional)**, asks for the disc, shows the work and removes the languages (`DrawAddedLanguages`). The settings have every tab but Online. **GamePad
+screen**, in Picture, is the 3DS editions' **Bottom screen** (below), hidden by default ([settings.md](settings.md#the-wii-u-editions)). See
 [install.md](install.md#spyros-adventure-wii-u).
 
 ## The 3DS editions
@@ -1724,7 +1725,7 @@ Spyro's Adventure, Giants, Swap Force, Trap Team and SuperChargers Racing have o
 Its Play page is the first edition's; a file of another region or version shows "North America, never tested" and **Ask for this
 version** under the pickers. The settings have four tabs (`GameTabCount`): Picture, Controls, Sound and language, Manage. There is no cheat, achievement, online
 play or HD texture, and no frame rate row: the games run at 60. **Bottom screen**, in Picture, places the console's second screen: in a corner,
-large with the top screen in the corner, or hidden; then its corner and its size ([settings.md](settings.md#the-3ds-editions)).
+large with the top screen in the corner, hidden, or in its own window; then, in a corner, which one and its size ([settings.md](settings.md#the-3ds-editions)).
 The keys are the console's buttons, at the same places on a pad. See [install.md](install.md#3ds-games).
 
 ## SuperChargers Racing

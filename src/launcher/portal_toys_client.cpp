@@ -85,9 +85,9 @@ namespace portaltoys
         return line + "\n";
     }
 
-    Watch CheckStatus(uint64_t startedMs, uint64_t nowMs, bool statusSeen, int restarts)
+    Watch CheckStatus(uint64_t startedMs, uint64_t nowMs, const State& state, int restarts)
     {
-        if (statusSeen || nowMs - startedMs < StatusWaitMs)
+        if (!state.failed && (state.statusSeen || nowMs - startedMs < StatusWaitMs))
             return Watch::Keep;
         return restarts < MaxRestarts ? Watch::Restart : Watch::GiveUp;
     }

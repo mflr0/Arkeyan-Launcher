@@ -22,9 +22,9 @@ RecompLauncher. A game that came out on several consoles is one tile with editio
   Where nothing is checked there, the setup step does it: the title ids of the other regions are not known here, and
   RecompLauncher refuses an id that is not listed.
 - **Add-ons**, optional rows named after the option that takes them: `languages-ssa_wiiu` (the `.rvz` of the Wii disc, whose
-  languages the Japanese Wii U game gets, [install.md](install.md), "More languages") and `update-superchargers_wiiu`,
-  `update-imaginators_wiiu` (a `.wua` or a folder).
-- **Games**: eighteen ids, at most 16 letters and digits, which players keep (never rename one): the Xbox 360 games, `racing`
+  languages the Japanese Wii U game gets, [install.md](install.md), "More languages") and `update-swapforce_wiiu`,
+  `update-trapteam_wiiu`, `update-superchargers_wiiu`, `update-imaginators_wiiu` (a `.wua` or a folder).
+- **Games**: twenty ids, at most 16 letters and digits, which players keep (never rename one): the Xbox 360 games, `racing`
   and the Android games have the launcher's own; `<game>wu` is the Wii U edition and `<game>3ds` the 3DS one, each
   `edition_of` its game. Each plays `--game=<id> --play` (`"opens": "game"`) and names its files again
   (`--disc-<id>={input:<id>}`), which `--play` ignores: a game reads them while it runs, and RecompLauncher asks again
@@ -38,14 +38,17 @@ RecompLauncher. A game that came out on several consoles is one tile with editio
 - **Saves**: each game's `saves`, `portal.txt`, `achievements.txt` and `playtime.txt` in `{data}/<Game>/`; for the
   whole pack, the figures (`{data}/Collection`) and the other profiles (`{data}/profiles`). `android_saves` lists the same
   places in the phone's `Arkeyan` folder, for the games Android has.
-- **System**: what the README asks for. No macOS version yet.
+- **System**: what the README asks for. macOS 26: the kits are built for it (the forge's `tools/ci/kits_local.sh`).
 - `RecompLauncherManifestChecks` (`tests/launcher_test.cpp`) fails when a game of the launcher is missing here.
-- No `config`/`settings` yet: RecompLauncher's settings belong to the whole pack and would write `[video]`, which a
-  game's own `[<game>.video]` overrides. No `dumps`: none verified against Redump yet.
+- **Settings**, options for the launcher (`"in": "args"`), one choice for the whole pack: "Play Opens" (`--no-play` shows
+  the launcher's window in place of the game) and "Display" (`--fullscreen` or `--windowed`, passed to the game for that run,
+  its setting unchanged; Racing on Wii and the Android games take none). No `config`: it would write `[video]`, which
+  a game's own `[<game>.video]` overrides. No `dumps`: none verified against Redump yet.
 
 ## The setup step
 `ArkeyanLauncher --prepare --disc-<id>=<file> ...` (`src/launcher/prepare.cpp`) runs with no window. For each game it
-checks the file (`wrong-input <id> <reason>` and exit 1 for a file that is not that game's, or a damaged one),
+checks the file (`wrong-input <id> <reason>` and exit 1 for a file that is not that game's, a damaged one, or a version
+the kit can't build),
 finds the kit beside the launcher, and builds the game with it as INSTALL does, printing `progress <0..1> <text>`
 (at least once a minute). `--update-<id>=<update>` is a Wii U game's update, kept as if chosen in the launcher;
 `--languages-ssa_wiiu=<disc>` adds the Wii disc's languages at the end of the build, or alone to a game already built (never
@@ -65,15 +68,22 @@ Then (`ManagedByRecompLauncher`):
   folder (`RECOMPLAUNCHER_DATA`, `UseRecompLauncherData`), unless the player already has an Arkeyan folder, which stays in use;
 - nothing is written outside `{data}`: no Games folder elsewhere, no Desktop shortcuts (none made, none refreshed at
   start), and a problem report goes to the logs folder;
-- `RECOMPLAUNCHER_MODE=bigpicture`: an Xbox 360 game starts with `--fullscreen` for that run (the setting is unchanged;
-  the Wii runtime takes no settings on its command line);
+- `RECOMPLAUNCHER_MODE=bigpicture`: an Xbox 360, Wii U or 3DS game starts with `--fullscreen` for that run, unless
+  "Display" says otherwise (the setting is unchanged; the Wii and Android runtimes take no settings on their command line);
 - `RL_SESSION`, the channel of [Recomp Achievements](https://github.com/elripalda/RecompAchievements/blob/main/docs/SPEC.md),
   goes on to the game, which reports its unlocks there itself (the six Xbox 360 games; Racing has no achievements). On a
   PC the game inherits it with the environment; on Android it is an intent extra that `StartActivity`,
   `LauncherActivity`, the game's start (`game_run.cpp`) and the game's own activity each pass on. It holds a key: never
   write its value in a log. A figure's progress edited here while the game runs makes that session Casual
   ([toybox_window.md](toybox_window.md));
-- `--play` quits the launcher when the game ends without a crash, so RecompLauncher's play time is the game's.
+- `--play` quits the launcher when the game ends without a crash, so RecompLauncher's play time is the game's;
+- when a game ends, its report ([support.md](support.md), "What is copied", without the player's names, its description
+  again at the end) goes in `{data}/logs/arkeyan-report.log`, written again as the launcher quits so that it is the newest `.log` there: the one
+  RecompLauncher shows after a crash and sends with its report (`NotePlayEnded`, `PlayExitCode`);
+- after a crash, once its dialog is closed and the launcher quit, the launcher's exit code is no longer 0: `20` the
+  game's files are missing or not the ones it was set up from, `21` no graphics card it can use, `70` anything else.
+  `exit_codes` explains 20 and 21; 70 is left out on purpose, so RecompLauncher shows its crash report. 0 and 1 (the
+  launcher could not start) keep their meaning.
 
 ## Release files
 `tools/release_local.sh --kits` runs `tools/recomplauncher_assets.sh` last, which adds

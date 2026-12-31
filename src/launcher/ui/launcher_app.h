@@ -21,6 +21,7 @@
 #include "launcher/game_run.h"
 #include "launcher/game_settings.h"
 #include "launcher/gpu_check.h"
+#include "launcher/portal_driver.h"
 #include "launcher/i18n.h"
 #include "launcher/integrity.h"
 #include "launcher/updater.h"
@@ -95,9 +96,19 @@ namespace launcher_ui
     // The 3DS games': their host knows no Fill, and 16:9 there is the console's own shape.
     inline constexpr Choice CtrAspectChoices[] = { { "auto", N_("Auto (follows the window)"), "fill" },
         { "16:9", N_("Original (with bars)") } };
-    // [<game>.video] of the 3DS games: where the console's second screen goes (docs/settings.md).
-    inline constexpr Choice CtrScreensChoices[] = { { "inset", N_("In a corner") },
-        { "swapped", N_("Large, the top screen in a corner") }, { "top", N_("Hidden") } };
+    // [<game>.video] of the 3DS and Wii U games: where the console's second screen goes (docs/settings.md).
+    inline constexpr Choice CtrScreensChoices[] = {
+        { "inset", N_("In a corner") }, { "swapped", N_("Large, the top screen in a corner") }, { "top", N_("Hidden") },
+#if !defined(__ANDROID__) // one window there
+        { "window", N_("In its own window") }
+#endif
+    };
+    inline constexpr Choice GamePadScreenChoices[] = {
+        { "top", N_("Hidden") }, { "inset", N_("In a corner") }, { "swapped", N_("Large, the TV in a corner") },
+#if !defined(__ANDROID__)
+        { "window", N_("In its own window") }
+#endif
+    };
     inline constexpr Choice CtrCornerChoices[] = { { "bottom_right", N_("Bottom right") },
         { "bottom_left", N_("Bottom left") }, { "top_right", N_("Top right") }, { "top_left", N_("Top left") } };
     inline constexpr int CtrInsetMin = 10, CtrInsetMax = 50, CtrInsetDefault = 25; // % of the window's height
@@ -223,7 +234,7 @@ namespace launcher_ui
         std::vector<Choice> shown = ChoicesOnDisc(all, held.empty() ? fewer : held);
         if (shown.empty()) // a stored list of codes the launcher does not know: as if it were not stored
             shown = ChoicesOnDisc(all, fewer);
-        if (voice && game != "trapteam") // Trap Team has one choice for both
+        if (voice && game != "trapteam" && game != "trapteam_wiiu") // Trap Team has one choice for both
             shown.insert(shown.begin(), SameAsText);
         return shown;
     }
@@ -325,6 +336,35 @@ namespace launcher_ui
             ran = true;
             thread = std::thread([this, runtime] {
                 result = RunPortalProbe(runtime);
+                done = true;
+            });
+        }
+    };
+
+    // "Set up the portal": an Xbox 360 portal's driver on Windows (portal_driver.h), on a worker thread.
+    struct PortalDriverJob
+    {
+        std::thread thread;
+        std::atomic<bool> done{ true }, stop{ false };
+        portaldriver::Result result = portaldriver::Result::Done;
+        bool ran = false; // a result is there to show, or to test the portal again after
+        ~PortalDriverJob()
+        {
+            stop = true;
+            Join();
+        }
+        void Join()
+        {
+            if (thread.joinable())
+                thread.join();
+        }
+        void Start(void* window)
+        {
+            Join();
+            done = false;
+            ran = true;
+            thread = std::thread([this, window] {
+                result = portaldriver::Run(window, stop);
                 done = true;
             });
         }
@@ -807,7 +847,7 @@ namespace launcher_ui
         const ArtTexture* AchievementIcon(const std::filesystem::path& image);
         void DrawGameVideo();
         bool DrawFrameRate(const char* video); // the Frame rate limit row; true at 60
-        void DrawBottomScreen(const char* video); // a 3DS game's
+        void DrawSecondScreen(const char* video, bool gamePad); // a 3DS or Wii U game's
         void DrawWindowSize(const char* video); // the Video tab's Window size row, and Custom's width and height
         void DrawGameSound();
         void DrawGameKeyboard();
@@ -923,6 +963,7 @@ namespace launcher_ui
         void ShowFinding(IntegrityFinding finding); // in front of the others, the dialog opened on it
         bool KitIntact(); // before an install: false, and the dialog, when the kit lost a file
         void DrawPortalTest(); // support_page.cpp: the "Test the portal" row, inside an open settings table
+        void StartPortalTest(const std::string& runtime);
         void DrawPortalResult(); // and what the test found, under the table
         void DrawLogs();
         void OpenProblemReport();
@@ -1275,15 +1316,17 @@ namespace launcher_ui
         bool PresenceOn() const;
         std::string m_sessionIso; // the disc image it was started with (the crash report names it)
         ProbeJob m_probe;
+        PortalDriverJob m_portalDriver;
         GameLog m_lastRun; // Support: the run Copy game log carries (LastGameLog)
         uint64_t m_lastRunLookAt = 0;
         launcher_portal::Watcher m_portal;
         // A real portal's toys while no game runs (portal_toys_client.h), for the Collection page; stopped before a game
         // or the portal test opens the portal.
         portaltoys::Client m_portalToys;
-        std::string m_portalToysRefused; // a runtime that ended without serving them (too old): not started again
         uint64_t m_portalToysStartMs = 0, m_portalToysAfterMs = 0; // not started before After (a game just quit)
-        int m_portalToysRestarts = 0; // by the watchdog, since the last game or portal test
+        uint64_t m_portalToysUsedMs = 0; // the launcher last touched, or a toy put on or lifted
+        size_t m_portalToysCount = 0;
+        int m_portalToysRestarts = 0; // by the watchdog, since the page was opened or a game ended
         bool m_portalToysAnswered = false, m_portalToysGaveUp = false;
         void UpdatePortalToys(uint64_t nowMs);
         bool m_reportOpen = false; // "Report a problem" shown (support_page.cpp)

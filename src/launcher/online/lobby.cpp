@@ -3,6 +3,9 @@
 #include <limits>
 #include <SDL3/SDL.h>
 #include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include "shared/portmap.h"
 #include "shared/secure_random.h"
 
 namespace online
@@ -15,6 +18,41 @@ namespace online
             return true;
         SDL_Log("[online] the system gave no secure random bytes");
         return false;
+    }
+
+    namespace
+    {
+        // The other player's text, for the log: a version or a system, never a line of its own.
+        std::string Plain(std::string text)
+        {
+            text.resize(std::min<size_t>(text.size(), 40));
+            for (char& c : text)
+                if (std::isalnum(static_cast<unsigned char>(c)) == 0 &&
+                    std::string_view("._+-").find(c) == std::string_view::npos)
+                    c = '?';
+            return text;
+        }
+    }
+
+    std::string PathOf(const net::Endpoint& peer, bool tunnel)
+    {
+        uint32_t ip = 0;
+        if (netplay::portmap::ParseIpv4(peer.ip, ip))
+            return netplay::portmap::IsPublicIpv4(ip) ? "ipv4" : "lan";
+        if (tunnel)
+            return "tunnel";
+        const auto starts = [&](std::string_view start) { return peer.ip.starts_with(start); };
+        return peer.ip == "::1" || starts("fe8") || starts("fe9") || starts("fea") || starts("feb") || starts("fc") ||
+                       starts("fd")
+                   ? "lan"
+                   : "ipv6";
+    }
+
+    std::string Lobby::After(uint64_t since) const
+    {
+        char text[32];
+        snprintf(text, sizeof text, " after %.1f s", double(Now() - since) / 1000.0);
+        return text;
     }
 
     bool Status::CanStart() const { return host && state == State::InRoom && localReady && remoteReady && haveRemote; }
@@ -32,6 +70,8 @@ namespace online
         Leave();
         m_status = {};
         m_status.host = true;
+        m_openedAt = Now();
+        m_stunSilent = false;
         m_rooms.clear();
         m_secret = options.secret;
         bool random = true;
@@ -65,7 +105,9 @@ namespace online
         if (!NewPunch(true))
             return false;
         m_discovery.Start(m_hostOptions.discover);
-        SDL_Log("[online] room open on port %u", m_hostOptions.port);
+        SDL_Log("[online] room open on port %u: game %s %s, %s, %u FPS, other systems %s", m_hostOptions.port,
+            m_mine.gameId.c_str(), m_mine.gameVersion.c_str(), m_mine.platform.c_str(),
+            unsigned(m_hostOptions.settings.fpsLimit), m_mine.crossPlatform ? "allowed" : "not allowed");
         return true;
     }
 
@@ -73,6 +115,8 @@ namespace online
     {
         Leave();
         m_status = {};
+        m_openedAt = Now();
+        m_stunSilent = false;
         options.hello.host = false;
         if (!RandomBytes(options.hello.nonce))
         {
@@ -105,6 +149,9 @@ namespace online
         m_discovery.Start(m_joinOptions.discover);
         m_rooms = { RoomId(endpoints) };
         m_punch->Rooms(m_rooms);
+        SDL_Log("[online] joining: game %s %s, %s, other systems %s; the room code is valid, %zu addresses to try",
+            m_mine.gameId.c_str(), m_mine.gameVersion.c_str(), m_mine.platform.c_str(),
+            m_mine.crossPlatform ? "allowed" : "not allowed", endpoints.size());
         m_punch->Add(endpoints, Now());
         m_status.state = State::Connecting;
         m_startedAt = Now();
@@ -189,11 +236,11 @@ namespace online
         case Mismatch::None: return "";
         case Mismatch::Protocol:
             return both("room protocol", std::to_string(mine.protocol), std::to_string(theirs.protocol));
-        case Mismatch::Launcher: return both("launcher", mine.launcherVersion, theirs.launcherVersion);
-        case Mismatch::Game: return both("game", mine.gameId, theirs.gameId);
+        case Mismatch::Launcher: return both("launcher", mine.launcherVersion, Plain(theirs.launcherVersion));
+        case Mismatch::Game: return both("game", mine.gameId, Plain(theirs.gameId));
         case Mismatch::Disc: return " (disc editions differ)";
-        case Mismatch::GameVersion: return both("game version", mine.gameVersion, theirs.gameVersion);
-        case Mismatch::Platform: return both("system", mine.platform, theirs.platform);
+        case Mismatch::GameVersion: return both("game version", mine.gameVersion, Plain(theirs.gameVersion));
+        case Mismatch::Platform: return both("system", mine.platform, Plain(theirs.platform));
         }
         return "";
     }
@@ -223,7 +270,8 @@ namespace online
     void Lobby::End(Error error, Mismatch mismatch)
     {
         if (error != Error::None)
-            SDL_Log("[online] room ended: %s%s", ErrorName(error), MismatchDetail(mismatch).c_str());
+            SDL_Log("[online] room ended%s: %s%s", After(m_openedAt).c_str(), ErrorName(error),
+                MismatchDetail(mismatch).c_str());
         CloseConnection();
         m_io->Release(m_socket);
         m_socket = net::Invalid;
@@ -308,6 +356,8 @@ namespace online
 
     void Lobby::Leave()
     {
+        if (m_socket != net::Invalid && m_status.state != State::Started)
+            SDL_Log("[online] you left the room%s", After(m_openedAt).c_str());
         if (m_stream && m_connected && m_status.state != State::Started)
         {
             SendBye(ByeReason::Left);
@@ -414,8 +464,8 @@ namespace online
             return;
         }
         m_status.remoteHello = theirs;
-        SDL_Log("[online] the other player: launcher %s, game %s %s, %s", theirs.launcherVersion.c_str(),
-            theirs.gameId.c_str(), theirs.gameVersion.c_str(), theirs.platform.c_str());
+        SDL_Log("[online] the other player: launcher %s, game %s %s, %s", Plain(theirs.launcherVersion).c_str(),
+            Plain(theirs.gameId).c_str(), Plain(theirs.gameVersion).c_str(), Plain(theirs.platform).c_str());
         if (m_status.host)
             Send(MessageType::Hello, Encode(m_mine)); // the guest can then say exactly what differs
         const Mismatch mismatch = Compare(m_mine, theirs);
@@ -431,6 +481,15 @@ namespace online
         }
         const Nonce& hostNonce = m_status.host ? m_mine.nonce : theirs.nonce;
         const Nonce& guestNonce = m_status.host ? theirs.nonce : m_mine.nonce;
+        constexpr std::string_view label = "arkeyan room mark";
+        std::vector<uint8_t> both(hostNonce.begin(), hostNonce.end());
+        both.insert(both.end(), guestNonce.begin(), guestNonce.end());
+        const auto mark = HmacSha256({ reinterpret_cast<const uint8_t*>(label.data()), label.size() }, both);
+        char text[9];
+        snprintf(text, sizeof text, "%02x%02x%02x%02x", mark[0], mark[1], mark[2], mark[3]);
+        m_status.mark = text;
+        SDL_Log(
+            "[online] same launcher, game, version and disc edition; room %s (the same in both players' logs)", text);
         m_keys = DeriveKeys(m_roomKey, hostNonce, guestNonce);
         m_haveKeys = true;
         m_step = Step::AwaitProof;
@@ -470,7 +529,7 @@ namespace online
         m_status.stalled = false;
         m_saveCrossed = false;
         m_testSamples.clear();
-        SDL_Log("[online] %s in the room", m_status.host ? "guest" : "host");
+        SDL_Log("[online] %s in the room%s", m_status.host ? "guest" : "host", After(m_openedAt).c_str());
         SendRoomOpening();
     }
 
@@ -633,6 +692,13 @@ namespace online
     {
         if (!m_punch)
             return;
+        if (!m_stunSilent && !m_probes.empty() && m_status.mapped.v4.ip.empty() && m_status.mapped.v6.ip.empty() &&
+            std::all_of(m_probes.begin(), m_probes.end(),
+                [&](const Probe& probe) { return probe.attempts >= 3 && now >= probe.next; }))
+        {
+            m_stunSilent = true;
+            SDL_Log("[online] public address (STUN): no answer from %zu servers", m_probes.size());
+        }
         const auto servers = m_discovery.StunServers();
         if (m_probes.empty() && !servers.empty())
             for (const auto& server : servers)
@@ -663,6 +729,8 @@ namespace online
         m_status.endpoint = m_punch->Peer();
         m_status.peer = m_status.endpoint.ip;
         m_status.state = State::Greeting;
+        m_status.path = PathOf(m_status.endpoint, m_punch->Tunneled());
+        SDL_Log("[online] connected%s, path: %s", After(m_openedAt).c_str(), m_status.path.c_str());
         m_startedAt = now;
         m_stream = std::make_unique<UdpStream>(now, m_punch->StreamKey(m_status.host),
             m_punch->StreamKey(!m_status.host), [this](auto bytes) { m_io->Send(m_socket, bytes, m_status.endpoint); });
@@ -704,10 +772,11 @@ namespace online
                         if (seen.ip != mapped.ip || seen.port != mapped.port)
                         {
                             seen = mapped;
-                            SDL_Log("[online] public address (STUN): %s found",
+                            SDL_Log("[online] public address (STUN): %s found%s",
                                 mapped.ip.find(':') == std::string::npos ? "IPv4"
                                 : net::Ipv6Tunnel(mapped.ip)             ? "IPv6, a tunnel's (Teredo or 6to4)"
-                                                                         : "IPv6");
+                                                                         : "IPv6",
+                                After(m_openedAt).c_str());
                         }
                         stunAnswer = true;
                         break;
@@ -787,6 +856,7 @@ namespace online
             m_testStart = now;
             m_nextPing = now;
             m_status.rttMs = -1;
+            SDL_Log("[online] the host's save has crossed%s", After(m_startedAt).c_str());
         }
         if (m_status.state == State::InRoom && !m_startQueued && !m_guestStartAt && !m_pingAt && now >= m_nextPing)
         {

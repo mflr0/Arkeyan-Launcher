@@ -9,6 +9,7 @@
 #include "launcher/gpu_check.h"
 #include "launcher/launcher.h"
 #include "launcher/launcher_log.h"
+#include "launcher/portal_driver.h"
 #include "launcher/portal_toys_client.h"
 #include "launcher/prepare.h"
 #include "launcher/problem_report.h"
@@ -29,6 +30,9 @@ int main(int argc, char** argv)
     // ... and for what this device's graphics card can do (App::GpuWarningFirst).
     if (argc == 2 && std::string(argv[1]) == "--gpu-check")
         return gpucheck::Main();
+    // ... and, as administrator, for an Xbox 360 portal's driver (App::DrawPortalResult).
+    if (argc == 2 && std::string(argv[1]) == "--portal-driver")
+        return portaldriver::Main();
     LauncherArguments arguments = ParseLauncherArguments(argc, argv);
     if (arguments.help)
     {
@@ -62,6 +66,7 @@ int main(int argc, char** argv)
     }
     if (arguments.prepare)
         return RunPrepare(arguments);
+    SetRunDisplay(arguments.display);
     UseRecompLauncherData();
     datadir::ApplyPortable(); // portable.txt beside the launcher: its data folder, the games' too
     // The Toy Box window: the launcher started again by itself for the game running, beside the one launcher (it holds no
@@ -144,7 +149,7 @@ int main(int argc, char** argv)
     std::string chosen =
         RunLauncherWindow(*game, configPath, config, config[game->id]["iso"], &installed, &game, options);
     if (chosen.empty())
-        return 0;
+        return PlayExitCode();
 
     // A screenshot script that plays (ARKEYAN_LAUNCHER_TEST_PLAY) returns its choice: the game runs here, the window closed. PLAY
     // itself starts the game from the window, which stays (GameSession).
