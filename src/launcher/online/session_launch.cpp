@@ -228,6 +228,7 @@ namespace online
             launch.variables, [](const auto& entry) { return entry.first == "ARKEYAN_NETPLAY_CROSS_PLATFORM"; });
         if (plan.crossPlatform)
             Set(launch, "ARKEYAN_NETPLAY_CROSS_PLATFORM", "1");
+        Set(launch, "ARKEYAN_NETPLAY_ROOM", plan.room);
         return true;
     }
 

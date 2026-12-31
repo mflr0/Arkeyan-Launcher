@@ -2,6 +2,7 @@
 #include "launcher/game_install.h"
 #include "launcher/game_run.h"
 #include "launcher/i18n.h"
+#include "launcher/launcher_log.h"
 #include "launcher/report.h"
 #include "launcher/shortcut.h"
 #include "launcher/updater.h"
@@ -85,7 +86,10 @@ launcher_report::Sources CurrentReportSources(
 
 bool CopyGameLog()
 {
-    const std::string log = GameLogText();
+    std::string online = launcherlog::LastOnline(GameLogFolder());
+    if (!online.empty())
+        online = "\n===== Last online room (launcher.log) =====\n" + online;
+    const std::string log = GameLogText(60 * 1024 - online.size()) + online; // an issue takes 64 KB
     return !log.empty() &&
            SDL_SetClipboardText(launcher_report::Anonymous(log, launcher_report::CurrentIdentity("")).c_str());
 }

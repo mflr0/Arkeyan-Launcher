@@ -86,6 +86,9 @@ namespace online
         Mismatch mismatch = Mismatch::None;
         bool host = false;
         std::string peer; // the reached endpoint, kept local for the game
+        // For the logs: the room's mark, the same on both sides and made from the hellos' random numbers alone, and how
+        // the other player is reached ("lan", "ipv4", "ipv6", "tunnel").
+        std::string mark, path;
         net::Endpoint endpoint;
         uint16_t localPort = 0;
         stun::Result mapped;
@@ -171,6 +174,7 @@ namespace online
         void CloseConnection();
         uint64_t Now() const;
         std::string MismatchDetail(Mismatch mismatch) const; // both sides' values, for the log
+        std::string After(uint64_t since) const; // " after 1.2 s", for the log
 
         RoomSecret m_secret{};
         CipherKey m_roomKey{}; // RoomKey(m_secret)
@@ -194,6 +198,8 @@ namespace online
             int attempts = 0;
         };
         std::vector<Probe> m_probes;
+        uint64_t m_openedAt = 0; // Host or Join, for the log's times
+        bool m_stunSilent = false; // "no answer" is in the log
         bool m_startQueued = false;
         std::optional<std::pair<Error, Mismatch>> m_failure;
         uint64_t m_guestStartAt = 0;
@@ -217,6 +223,9 @@ namespace online
         bool SaveCrossed() const;
         void FinishTest();
     };
+
+    // How a peer is reached, from its address (Status::path).
+    std::string PathOf(const net::Endpoint& peer, bool tunnel);
 
     // What went wrong, in words, for the log.
     const char* ErrorName(Error error);

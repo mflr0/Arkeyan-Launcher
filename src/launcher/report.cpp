@@ -3,6 +3,7 @@
 #include "launcher/game_install.h"
 #include "launcher/game_names.h"
 #include "launcher/game_run.h"
+#include "launcher/launcher_log.h"
 #include "shared/log_text.h"
 #include "shared/collection/datadir.h"
 #include <SDL3/SDL.h>
@@ -567,7 +568,7 @@ std::string launcher_report::Anonymous(const std::string& text, Identity identit
                 identity.otherFolders.push_back(line.substr(start, slash - start));
         }
     }
-    return HideDrives(HideAccounts(Redact(text, identity)));
+    return logtext::HideAddresses(HideDrives(HideAccounts(Redact(text, identity))));
 }
 
 bool launcher_report::AnonymiseFile(const std::filesystem::path& file, const Identity& identity)
@@ -669,6 +670,8 @@ std::string launcher_report::BuildReport(const Sources& sources)
         report +=
             "===== launcher.ini =====\n" + (settings.empty() ? std::string("(empty or not found)\n") : settings) + "\n";
     }
+    if (const std::string online = launcherlog::LastOnline(sources.logFolder); !online.empty())
+        report += "===== Last online room (launcher.log) =====\n" + online + "\n";
     Section(report, "migration.log", sources.logFolder / "migration.log");
     if (lastRun.file.empty())
         report += "===== Game log =====\n(empty or not found)\n\n";
