@@ -159,7 +159,7 @@ namespace art
         }
         if (game == "ssa_wiiu") // sold in Japan alone
             return { { "ja" }, { "ja" } };
-        if (game == "trapteam")
+        if (game == "trapteam" || game == "trapteam_wiiu")
             return TrapTeam(files, archive);
         std::set<std::string> text, voice;
         for (const std::string& file : files)

@@ -78,6 +78,40 @@
       }
     },
     {
+      "id": "trapteam_wiiu",
+      "label": "Your Skylanders Trap Team for Wii U, as a .wua file or its decrypted folder.",
+      "help": "The folder is the one that holds code, content and meta.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "wua"
+          ]
+        },
+        {
+          "type": "folder"
+        }
+      ]
+    },
+    {
+      "id": "update-trapteam_wiiu",
+      "label": "The update of Skylanders Trap Team for Wii U, as a .wua file or its decrypted folder.",
+      "help": "Not needed when your .wua already has the update in it.",
+      "role": "update",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "wua"
+          ]
+        },
+        {
+          "type": "folder"
+        }
+      ]
+    },
+    {
       "id": "superchargers",
       "label": "Your Skylanders SuperChargers disc image (.iso or .xiso), copied from your Xbox 360 disc.",
       "formats": [
@@ -396,6 +430,8 @@
       "--update-superchargers_wiiu={input:update-superchargers_wiiu}",
       "--disc-imaginators_wiiu={input:imaginators_wiiu}",
       "--update-imaginators_wiiu={input:update-imaginators_wiiu}",
+      "--disc-trapteam_wiiu={input:trapteam_wiiu}",
+      "--update-trapteam_wiiu={input:update-trapteam_wiiu}",
       "--disc-ssa_3ds={input:ssa_3ds}",
       "--disc-giants_3ds={input:giants_3ds}",
       "--disc-swapforce_3ds={input:swapforce_3ds}",
@@ -583,6 +619,29 @@
         "{data}/TrapTeam/portal.txt",
         "{data}/TrapTeam/achievements.txt",
         "{data}/TrapTeam/playtime.txt"
+      ]
+    },
+    {
+      "id": "trapteamwu",
+      "name": "Skylanders Trap Team",
+      "console": "wiiu",
+      "edition_of": "trapteam",
+      "opens": "game",
+      "args": [
+        "--game=trapteam_wiiu",
+        "--play",
+        "--disc-trapteam_wiiu={input:trapteam_wiiu}",
+        "--update-trapteam_wiiu={input:update-trapteam_wiiu}"
+      ],
+      "inputs": [
+        "trapteam_wiiu",
+        "update-trapteam_wiiu"
+      ],
+      "saves": [
+        "{data}/TrapTeamWiiU/saves",
+        "{data}/TrapTeamWiiU/portal.txt",
+        "{data}/TrapTeamWiiU/achievements.txt",
+        "{data}/TrapTeamWiiU/playtime.txt"
       ]
     },
     {

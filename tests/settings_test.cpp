@@ -520,6 +520,7 @@ namespace
         // Its adapter's three; the others come with the Xbox 360 game's hooks.
         SETTINGS_EXPECT(CheatsOffered("superchargers_wiiu") == (cheats::Gold | cheats::Invincible | cheats::Gates));
         SETTINGS_EXPECT(CheatsOffered("ssa_wiiu") == (cheats::All & ~cheats::Levels));
+        SETTINGS_EXPECT(CheatsOffered("trapteam_wiiu") == (cheats::Gold | cheats::Invincible | cheats::Multiplier));
         SETTINGS_EXPECT(HudEdgeOffered("ssa"));
         for (std::string_view id : { "giants", "swapforce", "trapteam", "superchargers", "imaginators", "racing", "" })
             SETTINGS_EXPECT(!HudEdgeOffered(id));
@@ -667,9 +668,9 @@ namespace
                     return key;
             return GameKeys(game)[0];
         };
-        const char* const games[] = { "ssa", "ssa_wiiu", "giants", "swapforce", "trapteam", "superchargers",
-            "superchargers_wiiu", "imaginators", "imaginators_wiiu", "ssa_3ds", "giants_3ds", "swapforce_3ds",
-            "trapteam_3ds", "racing_3ds" };
+        const char* const games[] = { "ssa", "ssa_wiiu", "giants", "swapforce", "trapteam", "trapteam_wiiu",
+            "superchargers", "superchargers_wiiu", "imaginators", "imaginators_wiiu", "ssa_3ds", "giants_3ds",
+            "swapforce_3ds", "trapteam_3ds", "racing_3ds" };
 
         // "All games": the actions every game has (the moves, Back, Pause), the same words in each but Back's, which the
         // Controls tab calls "Stats / Info".

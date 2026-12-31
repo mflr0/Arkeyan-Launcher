@@ -799,7 +799,7 @@ const char* LauncherUsage()
     return "Arkeyan Launcher [--game <id>] [--play]\n\n"
            "  --game <id>  open on that game's page: ssa (Spyro's Adventure), ssa_wiiu (its Wii U edition), giants "
            "(Giants),\n"
-           "               swapforce (Swap Force), trapteam (Trap Team),\n"
+           "               swapforce (Swap Force), trapteam (Trap Team), trapteam_wiiu (its Wii U edition),\n"
            "               superchargers (SuperChargers), superchargers_wiiu (its Wii U edition), racing "
            "(SuperChargers "
            "Racing),\n"

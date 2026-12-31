@@ -248,7 +248,8 @@ bool MadeForSixty(std::string_view gameId) { return gameId == "ssa_wiiu" || IsCt
 
 bool NightmareFromStartOffered(std::string_view gameId)
 {
-    return gameId == "swapforce" || gameId == "trapteam" || FirstEdition(gameId) == "imaginators";
+    return gameId == "swapforce" || gameId == "trapteam" || gameId == "trapteam_wiiu" ||
+           FirstEdition(gameId) == "imaginators";
 }
 
 bool FrameRateOffered(std::string_view gameId)
@@ -272,6 +273,8 @@ uint32_t CheatsOffered(std::string_view gameId)
         return cheats::Gold | cheats::Invincible | cheats::Gates | cheats::Revive | cheats::Multiplier;
     if (gameId == "superchargers_wiiu")
         return cheats::Gold | cheats::Invincible | cheats::Gates;
+    if (gameId == "trapteam_wiiu")
+        return cheats::Gold | cheats::Invincible | cheats::Multiplier;
     if (gameId == "giants" || gameId == "trapteam")
         return cheats::Multiplier; // their gold, health and gates live in the disc's scripts, not hooked yet
     return 0;

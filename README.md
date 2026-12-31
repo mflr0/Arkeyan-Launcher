@@ -105,7 +105,7 @@ page, switches between the consoles you have and lists the planned ones (PS3, PS
 | Console | Games | Your file |
 |---|---|---|
 | Xbox 360 | Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers, Imaginators | Disc image (`.iso`) |
-| Wii U | Spyro's Adventure, SuperChargers, Imaginators | `.wua` archive, or the decrypted folder that holds `code`, `content` and `meta` |
+| Wii U | Spyro's Adventure, Trap Team, SuperChargers, Imaginators | `.wua` archive, or the decrypted folder that holds `code`, `content` and `meta` |
 | Wii | SuperChargers Racing | Disc image (`.rvz`) |
 | Nintendo 3DS | Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers Racing | Decrypted copy (`.3ds`, `.cci`, `.cia` or `.cxi`) |
 | Android | Battlegrounds, Lost Islands, Cloud Patrol | `.xapk`, or `.apk` with its `.obb` beside it |
@@ -114,7 +114,7 @@ On an Android device, the Wii U and 3DS editions can't be installed yet.
 
 - **Spyro's Adventure on Wii U** came out in Japan only, in Japanese. If you also have the Wii disc (`.rvz`), the launcher adds
   its languages to the game: texts, voices and movies.
-- **SuperChargers and Imaginators on Wii U** take their update too if you have it, now or later. Imaginators' adds two levels.
+- **Trap Team, SuperChargers and Imaginators on Wii U** take their update too if you have it, now or later. Imaginators' adds two levels.
   A `.wua` that holds both the game and its update always plays with it.
 - **Nintendo 3DS:** keep your file where it is, the game reads it each time you play.
 - **Another region or update** of a Wii U or 3DS game can be installed too, but the launcher says it was never tested.
@@ -130,6 +130,7 @@ On an Android device, the Wii U and 3DS editions can't be installed yet.
 | Swap Force (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Portuguese: the ones your game has |
 | Trap Team | Europe, USA | English, German, French, Dutch |
 | Trap Team (3DS) | Europe | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish: chosen in the game |
+| Trap Team (Wii U) | Europe, 1.0 and update 16 | English, French, German, Spanish, Italian, Dutch, Swedish, Norwegian, Danish, Finnish |
 | SuperChargers | Europe | English, German, French, Dutch |
 | SuperChargers (Wii U) | Europe, 1.0 and update 97 | English, French, German, Spanish, Italian, Dutch, Portuguese, Swedish, Norwegian, Danish, Finnish |
 | SuperChargers Racing (Wii) | Europe (`SKNP52`) | English, French, German, Spanish, Italian, Dutch |

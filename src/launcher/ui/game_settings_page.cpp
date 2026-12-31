@@ -544,7 +544,7 @@ namespace launcher_ui
         SettingSelect("##speakers", audioSection.c_str(), "speakers", SpeakerChoices, 0);
 
         // Trap Team's portal has a speaker for the traps' voices; the game reads the switch from [trapteam.audio].
-        if (m_s->game.id == std::string_view("trapteam"))
+        if (FirstEdition(m_s->game) == std::string_view("trapteam"))
         {
             ui::SettingRow(Tr("Portal sound"),
                 Tf("The traps' voices: a Traptanium portal plays them, else the device ({} in game).",
@@ -584,7 +584,7 @@ namespace launcher_ui
             return;
         // Trap Team's voices come with the text (its language packs hold both), a Wii or 3DS game's with the console's, a phone game's with its:
         // one choice for the two.
-        const bool together = m_s->game.id == std::string_view("trapteam") || GameTabCount(m_s->game) == 0 ||
+        const bool together = FirstEdition(m_s->game) == std::string_view("trapteam") || GameTabCount(m_s->game) == 0 ||
                               m_s->game.platform == GamePlatform::N3DS;
         ui::SettingRow(Tr(together ? strings::GameLanguage : strings::GameText),
             Tr(together ? strings::GameLanguageHint : strings::GameTextHint));

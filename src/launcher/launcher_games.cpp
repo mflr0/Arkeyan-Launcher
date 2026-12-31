@@ -89,6 +89,12 @@ namespace
         { "1.0", "code/tfbGame_cafe.rpx", "8be8316c9b0518779339c0248abb1dde7baf2c2428eafe6e25ead83e91ec7dd3" },
     };
 
+    // SHA-256 of code/tfbGame_cafe.rpx (Europe): the base game's, then the update's (title version 16).
+    const WiiURelease TrapTeamWiiUReleases[] = {
+        { "1.0", "code/tfbGame_cafe.rpx", "39d435ca08fb8dc95784b62af9351313ace6c87dc0855af9d84376e41b8660af" },
+        { "16", "code/tfbGame_cafe.rpx", "00ba8c3cf0142dfe19d7101a7a11c6694aa09bf909693dd3581ce98dbe17d923" },
+    };
+
     // SHA-256 of code/nova-cafe-fin.rpx (Europe): the base game's, then the update's (title version 97).
     const WiiURelease SuperChargersWiiUReleases[] = {
         { "1.0", "code/nova-cafe-fin.rpx", "8a3e09e72faa0829585d97a85e14ae3de18dd9a92a6610f68070e55a6dad7a69" },
@@ -116,6 +122,8 @@ namespace
         { "giants", GameName("giants"), GiantsReleases, "Skylanders Giants", "SGRecomp" },
         { "swapforce", GameName("swapforce"), SwapForceReleases, "Skylanders Swap Force", "SSFRecomp" },
         { "trapteam", GameName("trapteam"), TrapTeamReleases, "Skylanders Trap Team", "TTRecomp" },
+        { "trapteam_wiiu", GameName("trapteam_wiiu"), {}, "Skylanders Trap Team Wii U", nullptr, GamePlatform::WiiU,
+            "0005000010181F00", nullptr, TrapTeamWiiUReleases, "trapteam", "BK7" },
         { "superchargers", GameName("superchargers"), SuperChargersReleases, "Skylanders SuperChargers" },
         { "superchargers_wiiu", GameName("superchargers_wiiu"), {}, "Skylanders SuperChargers Wii U", nullptr,
             GamePlatform::WiiU, "00050000101BFC00", nullptr, SuperChargersWiiUReleases, "superchargers", "BS5" },
@@ -187,13 +195,16 @@ std::span<const GamePlatform> PlannedConsoles(std::string_view id)
 {
     using enum GamePlatform;
     static constexpr GamePlatform SpyrosAdventure[] = { Wii, PS3 }, Giants[] = { Wii, WiiU, PS3 },
-                                  Middle[] = { Wii, WiiU, PS3, PS4 }, PlayStation[] = { PS3, PS4 };
+                                  SwapForce[] = { Wii, WiiU, PS3, PS4 }, TrapTeam[] = { Wii, PS3, PS4 },
+                                  PlayStation[] = { PS3, PS4 };
     if (id == "ssa")
         return SpyrosAdventure;
     if (id == "giants")
         return Giants;
-    if (id == "swapforce" || id == "trapteam")
-        return Middle;
+    if (id == "swapforce")
+        return SwapForce;
+    if (id == "trapteam")
+        return TrapTeam;
     if (id == "superchargers" || id == "imaginators")
         return PlayStation;
     return {};

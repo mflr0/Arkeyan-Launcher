@@ -1006,7 +1006,7 @@ read from the player's own disc.
   points are the Xbox 360 edition's, once that disc was read too (`achievements::AddRewards`); before, a trophy in place of the picture, no score,
   and the bar counts the achievements. A game that got languages from another disc has the names of its levels and awards in each of them too
   (`languages/names.json`, written with the layers; `AddedNames`): its own are in Japanese alone. Imaginators' awards have the developers' names ("Level_508"): what each asks is its name, until the
-  Xbox 360 edition's disc gives the real one.
+  Xbox 360 edition's disc gives the real one. Trap Team's have no name on the Wii U disc at all: the list appears once the Xbox 360 edition's disc was read.
 - **Spyro's Adventure's Wii U edition** has the game's own 19 titles ("Captain") as achievements, numbered 1 to 19: English names from
   the disc's text keys, what each asks in `AwardLists` too, no points, a trophy for a picture.
 - **What was unlocked and the play time** are written by the game runtime, not the launcher (`achievements.txt`, `playtime.txt`:
@@ -1701,7 +1701,7 @@ On Discord a Wii U edition is its game: the same name and logo, the version alon
 
 ## The Wii U editions
 
-Spyro's Adventure, SuperChargers and Imaginators are **one entry** each (sidebar, Home, LB / RB) for their two editions, Xbox 360 and Wii U
+Spyro's Adventure, Trap Team, SuperChargers and Imaginators are **one entry** each (sidebar, Home, LB / RB) for their two editions, Xbox 360 and Wii U
 (`GameInfo::editionOf`). What goes by game (its colours, keys, chests, install steps) is the first edition's: `FirstEdition(id)`.
 **Edition**, beside Controller on the page, switches between them; hidden while the game runs, like Controller. The page,
 the settings, the build, the saves and the Toy Box are the shown edition's. An edition whose own files were never read shows the other's backdrop and logo

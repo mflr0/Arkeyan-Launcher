@@ -26,6 +26,7 @@ inline constexpr GameNames g_gameNames[] = {
     { "giants", "Skylanders: Giants", "Giants" },
     { "swapforce", "Skylanders: Swap Force", "Swap Force" },
     { "trapteam", "Skylanders: Trap Team", "Trap Team" },
+    { "trapteam_wiiu", "Skylanders: Trap Team (Wii U)", "Trap Team (Wii U)" },
     { "superchargers", "Skylanders: SuperChargers", "SuperChargers" },
     { "superchargers_wiiu", "Skylanders: SuperChargers (Wii U)", "SuperChargers (Wii U)" },
     { "racing", "Skylanders: SuperChargers Racing", "SuperChargers Racing" },

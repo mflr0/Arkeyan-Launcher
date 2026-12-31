@@ -178,8 +178,8 @@ static void ConsoleFileChecks(const std::filesystem::path& scratch)
             << "<menu><longname_en type=\"string\" length=\"512\">" << name << "</longname_en></menu>";
         return datadir::Text(root / folder);
     };
-    EXPECT(NotPlayableText(wiiu("trap", "0005000010181F00", "Skylanders Trap Team")) ==
-           "Trap Team on Wii U isn't playable yet");
+    EXPECT(NotPlayableText(wiiu("giants", "0005000010999800", "Skylanders Giants")) ==
+           "Giants on Wii U isn't playable yet");
     EXPECT(is(wiiu("japan", "0005000010999900", "スカイランダーズ"), WiiU, "ssa"));
     EXPECT(NotPlayableText(wiiu("known", "00050000101BFC00", "Skylanders SuperChargers")).empty());
     EXPECT(NotPlayableText(wiiu("region", "00050000101BFD00", "Skylanders SuperChargers")) ==
