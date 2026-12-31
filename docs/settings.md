@@ -211,18 +211,19 @@ written in `[input]` by hand reaches every game.
 | `input`, `<game>.input` | `mouse` | `1`: the mouse is used. Absent or `0`: off, and the game never hides or holds the pointer. The game's line wins. |
 | `input`, `<game>.input` | `mouse_<action>` | `Mouse Left`, `Mouse Right`, `Mouse Middle`, `Mouse 4`, `Mouse 5`, `Wheel Up`, `Wheel Down`, or `none`. Absent: the game's default (attacks only). |
 | `input` | `key_toybox`, `key_toybox_add`, `key_toybox_clear`, `key_toybox_takeoff` | Open the Toy Box, add the next figure, clear the portal, take off only your own Skylander (the other figures stay): F6, F7, F8, F9 by default (Tab also opens the Toy Box while `key_toybox` is not set), or `none`: no key. Shared by the games, never per game. |
+| `input` | `key_screens` | **Change screens** in the Wii U games: moves the GamePad's screen to its next place (`[<id>.video] screens`, below). `none` by default; the 3DS games have their own `key_lt` for it. |
 
 - The mouse names share the runtime's key list (ArkeyanRuntime's `host/mouse.h`).
 - **Reset to defaults** also clears the game's `mouse_` lines and its switch.
 - The game's F3 menu has the same rows (its Commands page) and writes the same lines in the game's section; the Toy Box keys in `[input]`.
 - **Settings > Controls > All games > Toy Box keys**: click a controller picker, then press one physical button for
   **Swap wheel**, or two buttons in order (the same one twice: that button alone) for **Open the Toy Box**,
-  **Add a figure**, **Clear the figures**, **Take off your Skylander** and **Game menu** (the in-game F3 menu). Escape cancels. Hold the wheel button to open the wheel; tapping it still
+  **Add a figure**, **Clear the figures**, **Take off your Skylander**, **Change screens** (the Wii U games) and **Game menu** (the in-game F3 menu). Escape cancels. Hold the wheel button to open the wheel; tapping it still
   performs the game's action. Add a figure, Clear the figures and Take off your Skylander work like their keys while the game plays, and
-  show a dash until set; the reset arrow beside a changed shortcut puts its default back (a dash for these three). Keyboard
+  show a dash until set, as Change screens does; the reset arrow beside a changed shortcut puts its default back (a dash for these four). Keyboard
   bindings remain available beside the controller pickers.
 - These global shortcuts are `[input] pad_wheel=back`, `pad_toybox=back+y`, and `pad_menu=back+start` by default;
-  `pad_toybox_add`, `pad_toybox_clear` and `pad_toybox_takeoff` are `none`, and `none` turns any shortcut but the wheel off.
+  `pad_toybox_add`, `pad_toybox_clear`, `pad_toybox_takeoff` and `pad_screens` are `none`, and `none` turns any shortcut but the wheel off.
   Missing or invalid values use those defaults. Names are the same sixteen names as controller remaps, plus `home` (the
   pad's Home, Xbox or PS button); chords use `+` between two different names, and one name is that button alone, which the
   games no longer get. A game built before 0.10.2 reads neither and uses the default until it is updated. Game sections cannot override them, and game remaps never move the physical shortcuts.
@@ -386,6 +387,9 @@ file passed as `ARKEYAN_SETTINGS`. There is no FSR 3, frame generation or Online
 is in Japanese, and its `language=` its F3 menu's, until `languages_disc=`, the player's Wii disc of it, has added others: then
 `language=` and `voice_language=` choose among them, `ja` included. See [install.md](install.md#spyros-adventure-wii-u).
 
+The GamePad's screen has the 3DS bottom screen's keys, in `[<id>.video]` (the table below). There `screens` is `top` by default:
+the TV alone. In a corner (`inset`, `swapped`) the GamePad's screen shows only while it differs from the TV's.
+
 ## The 3DS editions
 
 `[<game>] edition=` may name `ssa_3ds`, `giants_3ds`, `swapforce_3ds`, `trapteam_3ds` or `racing_3ds`. `[<id>] iso=` is the
@@ -395,9 +399,10 @@ player's decrypted 3DS file, which the game reads there at each start. `[<id>] l
 
 | Key | Values | Meaning |
 |---|---|---|
-| `screens` | `inset` (default), `swapped`, `top` | The bottom screen in a corner; the bottom screen large and the top one in the corner; the top screen alone. The game writes it too (**Change screens**) |
+| `screens` | `inset` (default), `swapped`, `top`, `window` | The bottom screen in a corner; the bottom screen large and the top one in the corner; the top screen alone; the bottom screen in a window of its own. The game writes it too (**Change screens**, its F3 menu, the window's close button). Where a game has one window only (Android, Xbox, a Steam Deck in game mode), `window` is `inset`; the Android launcher does not offer it |
 | `inset_corner` | `bottom_right` (default), `bottom_left`, `top_right`, `top_left` | The corner |
 | `inset_size` | `10` to `50` (default `25`) | The small screen's height, in % of the window's |
+| `screens_window` | `x,y,WxH` | Where the second window was left; written by the game |
 
 See [install.md](install.md#3ds-games).
 

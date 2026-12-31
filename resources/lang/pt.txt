@@ -1837,6 +1837,11 @@ Show it	Mostrar
 In the game, Change screens switches it.	No jogo, Mudar de ecrã altera-o.
 In a corner	Num canto
 Large, the top screen in a corner	Grande, o superior num canto
+In its own window	Numa janela própria
+Large, the TV in a corner	Grande, a TV num canto
+GamePad screen	Ecrã do GamePad
+In a corner, it hides when it shows the same as the TV.	Num canto, esconde-se quando mostra o mesmo que a TV.
+The GamePad's screen, in the Wii U games.	O ecrã do GamePad, nos jogos da Wii U.
 Hidden	Oculto
 Position	Posição
 The corner of the small screen.	O canto do ecrã pequeno.

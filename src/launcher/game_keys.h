@@ -148,7 +148,7 @@ std::string MouseDisplayName(const std::string& name);
 std::string CapturedMouseName(int sdlButton);
 std::string CapturedWheelName(float y);
 
-// ---- The Toy Box keys: [input] key_toybox, key_toybox_add, key_toybox_clear, key_toybox_takeoff, shared by the games ----------------------------
+// ---- The Toy Box keys: [input] key_toybox, key_toybox_add, key_toybox_clear, key_toybox_takeoff, key_screens, shared by the games ----------------------------
 struct ToyboxKey
 {
     const char* line; // "key_toybox"
@@ -161,7 +161,7 @@ std::string ToyboxKeyName(const LauncherConfig& config, const ToyboxKey& key);
 bool ToyboxKeyConflict(const LauncherConfig& config, const ToyboxKey& key);
 
 // Physical controller shortcuts in [input] only: one held button (the wheel), or one button alone { button, -1 } or two
-// in order. All but the wheel can be "none", { -1, -1 } (Add, Clear and Take off by default).
+// in order. All but the wheel can be "none", { -1, -1 } (Add, Clear, Take off and Change screens by default).
 struct ToyboxPad
 {
     const char* line;

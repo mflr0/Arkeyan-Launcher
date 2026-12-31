@@ -317,15 +317,20 @@ namespace launcher_ui
         return std::string_view(fpsChoices[size_t(fps)].value) == "60";
     }
 
-    // The 3DS's second screen: the game changes the first row too (its Change screens button).
-    void App::DrawBottomScreen(const char* video)
+    // The console's second screen: the game changes the first row too (Change screens, its F3 menu).
+    void App::DrawSecondScreen(const char* video, bool gamePad)
     {
-        ui::SectionHeader(Tr("Bottom screen"));
-        if (!ui::BeginSettings("##bottomscreen"))
+        ui::SectionHeader(gamePad ? Tr("GamePad screen") : Tr("Bottom screen"));
+        if (!ui::BeginSettings("##secondscreen"))
             return;
-        ui::SettingRow(Tr("Show it"), Tr("In the game, Change screens switches it."));
-        SettingSelect("##screens", video, "screens", CtrScreensChoices, 0);
-        if (SettingGet(m_config, video, "screens") != "top")
+        ui::SettingRow(Tr("Show it"), gamePad ? Tr("In a corner, it hides when it shows the same as the TV.")
+                                              : Tr("In the game, Change screens switches it."));
+        const std::span<const Choice> choices =
+            gamePad ? std::span<const Choice>(GamePadScreenChoices) : std::span<const Choice>(CtrScreensChoices);
+        SettingSelect("##screens", video, "screens", choices, 0);
+        const std::string shown =
+            choices[size_t(ChoiceIndex(choices, SettingGet(m_config, video, "screens"), 0))].value;
+        if (shown == "inset" || shown == "swapped")
         {
             ui::SettingRow(Tr("Position"), Tr("The corner of the small screen."));
             SettingSelect("##insetcorner", video, "inset_corner", CtrCornerChoices, 0);
@@ -440,8 +445,8 @@ namespace launcher_ui
             ui::EndSettings();
         }
 
-        if (ctr)
-            DrawBottomScreen(video);
+        if (ctr || m_s->game.platform == GamePlatform::WiiU)
+            DrawSecondScreen(video, !ctr);
 
         // What the 3D scene is drawn at, and how it is smoothed.
         ui::SectionHeader(Tr("Image quality"));

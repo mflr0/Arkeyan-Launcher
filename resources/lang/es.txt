@@ -1837,6 +1837,11 @@ Show it	Mostrarla
 In the game, Change screens switches it.	En el juego, Cambiar de pantalla lo cambia.
 In a corner	En una esquina
 Large, the top screen in a corner	Grande, la superior en una esquina
+In its own window	En su propia ventana
+Large, the TV in a corner	Grande, la tele en una esquina
+GamePad screen	Pantalla del GamePad
+In a corner, it hides when it shows the same as the TV.	En una esquina, se oculta cuando muestra lo mismo que la tele.
+The GamePad's screen, in the Wii U games.	La pantalla del GamePad, en los juegos de Wii U.
 Hidden	Oculta
 Position	Posición
 The corner of the small screen.	La esquina de la pantalla pequeña.

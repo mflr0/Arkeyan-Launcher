@@ -95,9 +95,19 @@ namespace launcher_ui
     // The 3DS games': their host knows no Fill, and 16:9 there is the console's own shape.
     inline constexpr Choice CtrAspectChoices[] = { { "auto", N_("Auto (follows the window)"), "fill" },
         { "16:9", N_("Original (with bars)") } };
-    // [<game>.video] of the 3DS games: where the console's second screen goes (docs/settings.md).
-    inline constexpr Choice CtrScreensChoices[] = { { "inset", N_("In a corner") },
-        { "swapped", N_("Large, the top screen in a corner") }, { "top", N_("Hidden") } };
+    // [<game>.video] of the 3DS and Wii U games: where the console's second screen goes (docs/settings.md).
+    inline constexpr Choice CtrScreensChoices[] = {
+        { "inset", N_("In a corner") }, { "swapped", N_("Large, the top screen in a corner") }, { "top", N_("Hidden") },
+#if !defined(__ANDROID__) // one window there
+        { "window", N_("In its own window") }
+#endif
+    };
+    inline constexpr Choice GamePadScreenChoices[] = {
+        { "top", N_("Hidden") }, { "inset", N_("In a corner") }, { "swapped", N_("Large, the TV in a corner") },
+#if !defined(__ANDROID__)
+        { "window", N_("In its own window") }
+#endif
+    };
     inline constexpr Choice CtrCornerChoices[] = { { "bottom_right", N_("Bottom right") },
         { "bottom_left", N_("Bottom left") }, { "top_right", N_("Top right") }, { "top_left", N_("Top left") } };
     inline constexpr int CtrInsetMin = 10, CtrInsetMax = 50, CtrInsetDefault = 25; // % of the window's height
@@ -807,7 +817,7 @@ namespace launcher_ui
         const ArtTexture* AchievementIcon(const std::filesystem::path& image);
         void DrawGameVideo();
         bool DrawFrameRate(const char* video); // the Frame rate limit row; true at 60
-        void DrawBottomScreen(const char* video); // a 3DS game's
+        void DrawSecondScreen(const char* video, bool gamePad); // a 3DS or Wii U game's
         void DrawWindowSize(const char* video); // the Video tab's Window size row, and Custom's width and height
         void DrawGameSound();
         void DrawGameKeyboard();
