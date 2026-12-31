@@ -1810,6 +1810,7 @@ Recognised: {}	Herkend: {}
 {} on {} isn't playable yet	{} voor {} is nog niet speelbaar
 The launcher can't play this {} game	De launcher kan dit {}-spel niet spelen
 
+This Wii U disc image is encrypted. Choose a .wua or the game's decrypted folder.	Deze Wii U-schijfkopie is versleuteld. Kies een .wua of de ontsleutelde map van het spel.
 This 3DS file is encrypted. Choose a decrypted copy.	Dit 3DS-bestand is versleuteld. Kies een ontsleutelde kopie.
 Choose the game's decrypted 3DS file (.3ds, .cci, .cia or .cxi).	Kies het ontsleutelde 3DS-bestand van het spel (.3ds, .cci, .cia of .cxi).
 Another region	Andere regio

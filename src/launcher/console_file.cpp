@@ -255,7 +255,7 @@ std::string NotPlayableText(const std::string& path)
     if (file->platform == GamePlatform::WiiU && WiiUGameOfFolder(path) != nullptr)
         return {}; // by its identifier: a dump may have no meta.xml
     if (file->platform == GamePlatform::WiiU && file->otherFormat)
-        return Tr("Choose the game's .wua or its decrypted folder, with code, content and meta inside.");
+        return Tr("This Wii U disc image is encrypted. Choose a .wua or the game's decrypted folder.");
     std::string problem;
     if (file->platform == GamePlatform::N3DS && FindEnabledGame("ssa_3ds", {}) != nullptr &&
         (CtrGameOfFile(path, &problem) != nullptr || !problem.empty()))
@@ -280,8 +280,8 @@ SourceFileTypes FileTypesOf(GamePlatform platform)
 {
     switch (platform)
     {
-    case GamePlatform::Wii: return { N_("Wii disc"), "rvz;wbfs;iso" };
-    case GamePlatform::WiiU: return { N_("Wii U archive (.wua)"), "wua;wux;wud" };
+    case GamePlatform::Wii: return { N_("Wii disc"), "rvz" };
+    case GamePlatform::WiiU: return { N_("Wii U archive (.wua)"), "wua" };
     case GamePlatform::N3DS: return { N_("Decrypted 3DS file (.3ds, .cci, .cia, .cxi)"), "3ds;cci;cia;cxi" };
     case GamePlatform::Android: return { N_("Games"), "xapk;apk" };
     default: return { N_("Xbox 360 disc image (.iso)"), "iso" };
