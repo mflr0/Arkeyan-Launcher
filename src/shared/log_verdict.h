@@ -33,13 +33,13 @@ namespace logtext
         const char* rule = ""; // its name in the table: "slow-processor"
         Kind kind = Kind::Nothing;
         Sureness sure = Sureness::NotKnown;
-        std::string cause, next;
+        std::string cause, next; // next: for who reads a report (tools/read_log.cpp), never in it
     };
 
     // Every rule that holds, the one to read first in front; never empty.
     std::vector<Verdict> Verdicts(const std::string& log, const About& about);
 
-    // Summary's first lines: "Verdict", "What to do", what else holds, and the moment a player reported from the game.
+    // Summary's first lines: "Description", what else holds, and the moment a player reported from the game.
     std::string VerdictRows(const std::string& log, const About& about);
 
     // `summary` with the crash of the run before (`earlier`: its log): in front, unless the player reported from the

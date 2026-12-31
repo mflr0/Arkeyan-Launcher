@@ -875,39 +875,39 @@ namespace
         // SSARecomp.log: it is read in place.
         // Just played: the capture is the copy, under one heading.
         std::string text = GameLogText();
-        SHELL_EXPECT(text.starts_with("===== Summary =====\nVerdict      ") &&
-                     text.find("Ended        stopped with exit code 3") != std::string::npos &&
-                     text.find("\n===== Game log: ") != std::string::npos &&
-                     text.find(", arkeyan-game.log =====\n") != std::string::npos &&
+        SHELL_EXPECT(text.starts_with("---- Arkeyan Crash Report ----\nDescription: stopped with exit code 3") &&
+                     text.find("\n-- Log: ") != std::string::npos &&
+                     text.find(", arkeyan-game.log --\n") != std::string::npos &&
                      text.find("out line") != std::string::npos);
         std::filesystem::last_write_time(
             logs / CaptureLogName, std::filesystem::file_time_type::clock::now() - std::chrono::hours(1));
         std::ofstream(logs / runtime_names::LegacyLog) << "[settings] scale 1\n";
         text = GameLogText();
-        SHELL_EXPECT(text.starts_with("===== Summary =====\nVerdict      ") &&
-                     text.find("\nGame         Spyro's Adventure\n") != std::string::npos &&
-                     text.find("\n===== Game log: Spyro's Adventure, last written ") != std::string::npos &&
-                     text.find(", SSARecomp.log =====\n[settings] changed: scale 1") != std::string::npos);
+        SHELL_EXPECT(text.starts_with("---- Arkeyan Report ----\nDescription: ") &&
+                     text.find("\nGame: Spyro's Adventure\n") != std::string::npos &&
+                     text.find("\nSettings: scale 1\n") != std::string::npos &&
+                     text.find("\n-- Log: Spyro's Adventure, last written ") != std::string::npos &&
+                     text.find(", SSARecomp.log --\n") != std::string::npos);
         std::ofstream(logs / RuntimeLogName) << "[settings] scale 2\n";
         text = GameLogText();
-        SHELL_EXPECT(text.find(", Arkeyan.log =====\n[settings] changed: scale 2") != std::string::npos);
+        SHELL_EXPECT(text.find("\nSettings: scale 2\n") != std::string::npos &&
+                     text.find(", Arkeyan.log --\n") != std::string::npos);
         SHELL_EXPECT(text.find("SSARecomp.log") == std::string::npos &&
                      std::filesystem::exists(logs / runtime_names::LegacyLog));
         // One copy of a run: never the capture beside it.
         SHELL_EXPECT(text.find("arkeyan-game.log") == std::string::npos && text.find("out line") == std::string::npos);
         // The clear copy a game started without the launcher keeps, while it is of the same run; the run before's crash.
-        std::ofstream(logs / "Arkeyan.clear.log") << "  0:00.1 [settings] all as by default\n";
+        std::ofstream(logs / "Arkeyan.clear.log") << "  0:00.1 [gpu] a card\n";
         std::ofstream(logs / runtime_names::PreviousLog) << "Fault (signal 11) at guest address 0x4\n";
         text = GameLogText();
-        SHELL_EXPECT(text.find(" =====\n  0:00.1 [settings] all as by default\n") != std::string::npos);
-        SHELL_EXPECT(text.find("Earlier run") == std::string::npos); // this run has no good end
+        SHELL_EXPECT(text.find(" --\n[00:00:00] [gpu/INFO]: a card\n") != std::string::npos);
+        SHELL_EXPECT(text.find("\nDescription: In the run before this one: Crash: signal 11") != std::string::npos);
         std::filesystem::last_write_time(
             logs / "Arkeyan.clear.log", std::filesystem::file_time_type::clock::now() - std::chrono::hours(1));
         std::ofstream(logs / RuntimeLogName) << "[end] closed by the player, after 5 s\n";
         text = GameLogText();
-        SHELL_EXPECT(text.find("Ended        closed by the player, after 5 s\n") != std::string::npos &&
-                     text.find("Earlier run  Spyro's Adventure: crash: signal 11") != std::string::npos &&
-                     text.find("===== The run before: Arkeyan.prev.log =====") != std::string::npos);
+        SHELL_EXPECT(text.find("\nEnded: closed by the player, after 5 s\n") != std::string::npos &&
+                     text.find("\n-- The run before: Arkeyan.prev.log --\n") != std::string::npos);
         PortalProbeResult probe = RunPortalProbe(script.string());
         SHELL_EXPECT(probe.ran && probe.portals.size() == 1 && probe.portals[0].product == "Fake");
         SHELL_EXPECT(!RunGame((scratch / "nowhere").string(), "x").started);
@@ -2010,20 +2010,18 @@ namespace
         std::string report = launcher_report::BuildReport(sources);
         SHELL_EXPECT(
             report.find("Launcher: 0.4.0\n") != std::string::npos && report.find("Kit: 1.2.3\n") != std::string::npos);
-        SHELL_EXPECT(report.find("Game build: SSARecomp 1.0.0, build abc123\n") != std::string::npos);
+        SHELL_EXPECT(report.find("Version: SSARecomp 1.0.0, build abc123\n") != std::string::npos);
         SHELL_EXPECT(report.find("GPU: Apple M2") != std::string::npos);
         SHELL_EXPECT(report.find("OS: macOS 15\n") != std::string::npos);
-        SHELL_EXPECT(report.find("Graphics: Metal on Apple M2, swapchain output\n") != std::string::npos);
-        SHELL_EXPECT(report.find("===== launcher.ini =====") != std::string::npos);
-        SHELL_EXPECT(report.find("===== migration.log =====") != std::string::npos);
-        SHELL_EXPECT(report.find("===== Summary of the last run =====\n") < report.find("===== last crash"));
+        SHELL_EXPECT(report.find("\n-- launcher.ini --\n") != std::string::npos);
+        SHELL_EXPECT(report.find("\n-- migration.log --\n") != std::string::npos);
         // One copy of the last run: the capture, written with the game's log (the
         // same run), under one heading; then the run before.
-        SHELL_EXPECT(report.find("===== Game log: unknown game, last written ") != std::string::npos &&
-                     report.find(" (local time), skylauncher-game.log =====\nstarted\n") != std::string::npos);
-        SHELL_EXPECT(report.find("===== SSARecomp.log =====") == std::string::npos &&
-                     report.find("===== skylauncher-game.log =====") == std::string::npos);
-        SHELL_EXPECT(report.find("===== SSARecomp.prev.log =====") != std::string::npos);
+        SHELL_EXPECT(
+            report.find("\n-- Log: unknown game, last written ") != std::string::npos &&
+            report.find(" (local time), skylauncher-game.log --\n[main/INFO]: started\n") != std::string::npos);
+        SHELL_EXPECT(report.find("SSARecomp.log --") == std::string::npos);
+        SHELL_EXPECT(report.find("\n-- The run before: SSARecomp.prev.log --\n") != std::string::npos);
         {
             // The capture of this launcher, newer than an older launcher's beside it, is the one quoted.
             launcher_report::Sources fresh = sources;
@@ -2033,17 +2031,18 @@ namespace
                 std::filesystem::file_time_type::clock::now() - std::chrono::minutes(5));
             WriteBytes(fresh.logFolder / "arkeyan-game.log", "current launcher\n");
             const std::string text = launcher_report::BuildReport(fresh);
-            SHELL_EXPECT(text.find(" (local time), arkeyan-game.log =====\ncurrent launcher\n") != std::string::npos &&
-                         text.find("older launcher") == std::string::npos);
+            SHELL_EXPECT(
+                text.find(" (local time), arkeyan-game.log --\n[main/INFO]: current launcher\n") != std::string::npos &&
+                text.find("older launcher") == std::string::npos);
             SHELL_EXPECT(CaptureLog(fresh.logFolder) == fresh.logFolder / "arkeyan-game.log");
             std::filesystem::remove(fresh.logFolder / "arkeyan-game.log");
             SHELL_EXPECT(CaptureLog(fresh.logFolder) == fresh.logFolder / "skylauncher-game.log");
             std::filesystem::remove(fresh.logFolder / "skylauncher-game.log");
             SHELL_EXPECT(CaptureLog(fresh.logFolder) == fresh.logFolder / "arkeyan-game.log");
         }
-        SHELL_EXPECT(report.find("===== install.log =====") != std::string::npos);
-        SHELL_EXPECT(report.find("===== install.prev.log =====") != std::string::npos);
-        SHELL_EXPECT(report.find("===== install-logs/compile.txt =====") != std::string::npos);
+        SHELL_EXPECT(report.find("\n-- install.log --\n") != std::string::npos);
+        SHELL_EXPECT(report.find("\n-- install.prev.log --\n") != std::string::npos);
+        SHELL_EXPECT(report.find("\n-- install-logs/compile.txt --\n") != std::string::npos);
         SHELL_EXPECT(
             report.find("previous run") != std::string::npos && report.find("previous install") != std::string::npos);
         {
@@ -2056,17 +2055,16 @@ namespace
             WriteBytes(current.runtimeFolder / "Arkeyan.prev.log", "previous new run\n");
             current.versions = launcher_report::ReadVersions("0.7.3", "0.7.3", current.runtimeFolder);
             std::string fresh = launcher_report::BuildReport(current);
-            SHELL_EXPECT(fresh.find("Game build: ArkeyanRuntime 0.7.3, build new\n") != std::string::npos);
-            SHELL_EXPECT(fresh.find("===== Arkeyan.prev.log =====") != std::string::npos);
-            SHELL_EXPECT(fresh.find("===== SSARecomp.log =====") == std::string::npos &&
-                         fresh.find("previous new run") != std::string::npos);
+            SHELL_EXPECT(fresh.find("Version: ArkeyanRuntime 0.7.3, build new\n") != std::string::npos);
+            SHELL_EXPECT(
+                fresh.find("SSARecomp.log --") == std::string::npos && fresh.find("build old") == std::string::npos);
             // A capture an hour older than the game's own log is another run: the
             // game's log is the one quoted.
             std::filesystem::last_write_time(current.logFolder / "skylauncher-game.log",
                 std::filesystem::file_time_type::clock::now() - std::chrono::hours(1));
             fresh = launcher_report::BuildReport(current);
-            SHELL_EXPECT(fresh.find(", Arkeyan.log =====\n[version] ArkeyanRuntime 0.7.3") != std::string::npos &&
-                         fresh.find("\nstarted\n") == std::string::npos);
+            SHELL_EXPECT(
+                fresh.find(", Arkeyan.log --\n") != std::string::npos && fresh.find("started\n") == std::string::npos);
         }
         {
             // The last run, for Copy game log and the report (issue #20): the newest
@@ -2099,12 +2097,11 @@ namespace
             SHELL_EXPECT(NewestGameLog(capture, { { "giants", giants } }).game.empty());
         }
         // Where the game stopped: the last fault block of the log, from this run's
-        // log or else the previous run's, quoted once under its own heading and named
-        // in the header; the CPU line comes from the log.
+        // log or else the previous run's, quoted once under its own heading; the CPU line comes from the log.
         SHELL_EXPECT(report.find("CPU: Test CPU 3000\n") != std::string::npos);
-        SHELL_EXPECT(report.find("Last crash: yes (the previous run), see below\n") != std::string::npos);
-        SHELL_EXPECT(report.find("===== last crash (the previous run) =====\nFault "
-                                 "(signal 11 segv)") != std::string::npos);
+        SHELL_EXPECT(
+            report.find("\nDescription: In the run before this one: Crash: signal 11 segv") != std::string::npos);
+        SHELL_EXPECT(report.find("\nFault (signal 11 segv)") == report.rfind("\nFault (signal 11 segv)"));
         SHELL_EXPECT(
             report.find("[crash] guest function: sub_822A95C0, called from sub_8262D690") != std::string::npos);
         SHELL_EXPECT(launcher_report::CrashDetails("no fault here\n").empty());

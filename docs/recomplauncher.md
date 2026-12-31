@@ -77,8 +77,8 @@ Then (`ManagedByRecompLauncher`):
   write its value in a log. A figure's progress edited here while the game runs makes that session Casual
   ([toybox_window.md](toybox_window.md));
 - `--play` quits the launcher when the game ends without a crash, so RecompLauncher's play time is the game's;
-- when a game ends, its report (the verdict, the summary, the log without the player's names, the verdict again) goes in
-  `{data}/logs/arkeyan-report.log`, written again as the launcher quits so that it is the newest `.log` there: the one
+- when a game ends, its report ([support.md](support.md), "What is copied", without the player's names, its description
+  again at the end) goes in `{data}/logs/arkeyan-report.log`, written again as the launcher quits so that it is the newest `.log` there: the one
   RecompLauncher shows after a crash and sends with its report (`NotePlayEnded`, `PlayExitCode`);
 - after a crash, once its dialog is closed and the launcher quit, the launcher's exit code is no longer 0: `20` the
   game's files are missing or not the ones it was set up from, `21` no graphics card it can use, `70` anything else.

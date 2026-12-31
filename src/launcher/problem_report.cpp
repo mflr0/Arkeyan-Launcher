@@ -16,6 +16,7 @@
 #include <iterator>
 #include <regex>
 #include <sstream>
+#include <string_view>
 
 namespace
 {
@@ -105,7 +106,7 @@ bool CopyGameLog()
 {
     std::string online = launcherlog::LastOnline(GameLogFolder());
     if (!online.empty())
-        online = "\n===== Last online room (launcher.log) =====\n" + online;
+        online = "\n-- Last online room (launcher.log) --\n" + online;
     const std::string log = GameLogText(60 * 1024 - online.size()) + online; // an issue takes 64 KB
     return !log.empty() &&
            SDL_SetClipboardText(launcher_report::Anonymous(log, launcher_report::CurrentIdentity("")).c_str());
@@ -193,15 +194,25 @@ std::string IssueSummary(const std::string& report, size_t maxEncoded)
     std::istringstream lines(report);
     std::string out;
     size_t encoded = 0;
-    bool inside = false;
+    // What happened, where it crashed, the system's details, the first errors; not the whole log, which is attached.
+    std::string_view part;
+    int errors = 0;
     for (std::string line; std::getline(lines, line);)
     {
-        inside = inside || line.starts_with("Verdict ");
-        if (!inside)
+        if (line.starts_with("-- ") || line.starts_with("---- Arkeyan "))
+        {
+            part = line.starts_with("---- ")        ? "head"
+                   : line == "-- Crash --"          ? "crash"
+                   : line == "-- System Details --" ? "head"
+                   : line.starts_with("-- Log: ")   ? "log"
+                                                    : "";
             continue;
-        if (line.empty() || line.starts_with("====="))
-            break;
-        if (line.find("[netplay]") != std::string::npos)
+        }
+        const bool where = line.starts_with("Fault (") || line.starts_with("[crash] where: ") ||
+                           line.starts_with("[crash] guest function: ");
+        const bool error = part == "log" && line.find("/ERROR]: ") != std::string::npos && errors++ < 10;
+        if (line.empty() || line.find("[netplay") != std::string::npos ||
+            !(part == "head" || (part == "crash" && where) || error))
             continue;
         line = std::regex_replace(line, Address, "<address>") + "\n";
         encoded += UrlEncode(line).size();
@@ -214,11 +225,10 @@ std::string IssueSummary(const std::string& report, size_t maxEncoded)
 
 std::string PlayReport(const std::string& gameLogText)
 {
-    const size_t verdict = gameLogText.find("Verdict ");
-    if (verdict == std::string::npos)
+    const size_t start = gameLogText.find("\nDescription: ");
+    if (start == std::string::npos)
         return gameLogText;
-    const size_t next = gameLogText.find('\n', gameLogText.find('\n', verdict) + 1); // and "What to do"
-    return gameLogText + "\n===== In short =====\n" + gameLogText.substr(verdict, next - verdict) + "\n";
+    return gameLogText + gameLogText.substr(start, gameLogText.find('\n', start + 1) - start) + "\n";
 }
 
 int CrashExitCode(const std::string& gameLog)

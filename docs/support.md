@@ -34,19 +34,19 @@ The report's copy of launcher.ini keeps the name of a key holding a secret or an
 same lines, so a copy carries one of them: the newest of `logs/arkeyan-game.log` (or an older launcher's newer `skylauncher-game.log`, `CaptureLog`) and every game's `Arkeyan.log`; the
 capture wins when both were written within 10 s (the same run, with its exit code). The capture names its game on its
 second line (`# game giants`, written when PLAY starts it, then `# kit <version>`, the kit that built the game). Copy game log puts the run under one heading,
-`===== Game log: Giants, last written 2026-11-10 09:12:03 (local time), arkeyan-game.log =====`; the Game log row
+`-- Log: Giants, last written 2026-11-10 09:12:03 (local time), arkeyan-game.log --`; the Game log row
 says "Last run: Giants, Today 09:12" (looked up again every second). The game's own log starts with the run's start
 (`[log] <path>, started 2026-11-10 09:12:03 (local time)`). Why: a player pasted two copies of the same run and could not
 tell an old run from the one just played (issue #20). Tests: `tests/shell_test.cpp` (the capture, an older game log, the
 newest game of several, an older launcher's capture).
 
-**The summary** (`logtext::Report`, `src/shared/log_text.cpp`, the forge's file). Copy game log, the crash dialog's copy and
-the report start with the verdict (`src/shared/log_verdict.cpp`, the forge's too: the kind of problem, how sure, what to
-do; the rules are in its `docs/runtime/host/gamemenu.md`), then a few lines: the game, how the run ended and why, where in the game, the versions, the system, the
-speed, the extras, the settings that are not the default, the problems with how often each came. The log follows, made clear
-if an older kit wrote it. Over 60 KB (a GitHub issue holds 65,536 characters) its middle is left out and the text says how
-much, never the start or the end. When the last run went well and the one before crashed, the summary says so and that
-crash is added. Tests: `tests/shell_test.cpp`; the format's own are in the forge (`runtime/host/log_text_test.cpp`).
+**What is copied** (`logtext::Report`, `src/shared/log_text.cpp`, the forge's file; its form is in the forge's
+`docs/runtime/host/gamemenu.md`). Copy game log, the crash dialog's copy and both reports give the same text, each thing
+once: `---- Arkeyan Crash Report ----` (or `Report`), a **Description** (`src/shared/log_verdict.cpp`), **Crash**, **System
+Details**, then the log, `[18:05:28] [gpu/WARN]: ...` a line: the time of day, the part of the game, INFO, WARN or ERROR.
+The files on disk keep the game's own form. Over 60 KB (a GitHub issue holds 65,536 characters) the log's middle is left out
+and the text says how much, never the start or the end. When the run before crashed and this one did not, its crash and its
+log are added. Tests: `tests/shell_test.cpp`; the format's own are in the forge (`runtime/host/log_text_test.cpp`).
 
 The capture can be read while the game runs: on Windows `OpenCapture` opens it shared for reading, which SDL's own file
 streams are not. Both copy buttons go through `CopyGameLog`: a log that is empty or can't be read leaves the clipboard as
@@ -58,25 +58,20 @@ it was and shows "Couldn't copy the game log" (issue #936). Test: `tests/game_se
 close it). The window has **Save to Desktop** (the file goes to the Desktop, or to the logs folder when the Desktop cannot be
 written, and the folder opens in the file manager), **Save as...** (the extension is `.txt`, the name
 `ArkeyanLauncher-report-<yyyymmdd-hhmmss>.txt`) and **Copy**; nothing is uploaded. Under its steps (1. Save the report,
-2. Open GitHub: the issue is filled in with the verdict and the summary, `IssueSummary`: at most 5,000 characters once in the
+2. Open GitHub: the issue is filled in with what happened, where it crashed, the system's details and the first errors, `IssueSummary`: at most 5,000 characters once in the
 address, without the online game's lines nor any IP address), **Or join the Discord** opens the Discord server's invite, to post in #bug-reports instead; the Credits
 of Settings > Help have the same **Discord** button beside GitHub and Licenses.
 
-The file is the one the game writes from its own F3 menu (Report a problem), with the same sections: the header has the launcher,
-kit and game build versions, then from the last game log the OS (its first `[system]` line: version and machine; the
-platform alone without a log), the CPU, the GPU adapter and **Graphics**, the backend the game used (`[gpu] <backend> on
-<device>, <output> output`), plus the disc image path; then
-**Summary of the last run** (as above); then **last crash** (the last `Fault (` block of `Arkeyan.log`, else of `Arkeyan.prev.log`: the guest thread, the guest `lr` and
-`ctr`, the guest function `sub_XXXXXXXX` and the host stack; "none in the logs" when there is none); then the files, each under
-a `===== name =====` heading:
+The file starts with the text above, as the game's own F3 menu writes it, then has **Launcher** (when it was made, the disc
+image's path, and what no log says yet: the kit, the OS), then the files, each under a `-- name --` heading; one that is
+missing or empty has none:
 
 - `launcher.ini`;
+- the last online room, from `launcher.log`;
 - `logs/migration.log`;
-- the last run's log, once (`Game log: <game>, last written <time>, <file>`, chosen as above), then
-  `Arkeyan.prev.log` (or `SSARecomp.prev.log`, from an older kit);
 - `SSA/install.log`, `SSA/install.prev.log` and every file in `SSA/install-logs/`.
 
-Missing files are named as empty or not found, never skipped silently. Before it is shown the text is redacted
+Before it is shown the text is redacted
 (`src/launcher/report.cpp`): the account name becomes `<user>`, the computer name `<computer>`, the home folder and
 `/Users/<name>`, `C:\Users\<name>`, `C:/Users/<name>` and `/home/<name>` become `~`, and the folder holding the
 disc image becomes `<iso folder>`. The replacement is case-insensitive, whole names only, one pass; everything else is

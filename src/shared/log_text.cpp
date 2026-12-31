@@ -312,10 +312,9 @@ namespace
                 room = line;
             else if (text = after("totals: "); !text.empty())
                 totals = text;
-            else if (text = after("end: "); !text.empty())
+            // "session ": an older kit's only word on it
+            else if (text = after(line.starts_with("end: ") || !end.empty() ? "end: " : "session "); !text.empty())
                 end = text;
-            else if (text = after("session "); end.empty() && !text.empty())
-                end = text; // an older kit's only word on it
             if (std::string_view text = after("state repaired at frame "); !text.empty())
                 event("desync repaired", text);
             else if (text = after("session ended: desync frame "); !text.empty())
@@ -504,9 +503,7 @@ namespace
     {
         if (text.empty())
             return;
-        char label[24];
-        snprintf(label, sizeof(label), "%-13s", name);
-        out += label + text + "\n";
+        out += (*name == 0 ? std::string("    ") : std::string(name) + ": ") + text + "\n";
     }
 
     void Online::Rows(std::string& out) const
@@ -539,6 +536,181 @@ namespace
         const double seconds =
             facts.started != 0 && about.written != 0 ? std::difftime(about.written, facts.started) : 0;
         return seconds > 0 && seconds < 7 * 86400 ? seconds : 0; // a clock that was set meanwhile
+    }
+
+    // What happened. `alone`: without the log under it, so with the lines a reader would look for there.
+    std::string Head(const std::string& log, const logtext::About& about, const Facts& facts, bool alone)
+    {
+        const logtext::Ending ending = logtext::HowItEnded(log, about);
+        std::string out = logtext::VerdictRows(log, about);
+        if (const std::string_view started = StartedLine(log); started.size() > 29)
+            Row(out, "Started", std::string(started.substr(10, 19)));
+        const double lasted = Lasted(facts, about);
+        const bool told = ending.end == logtext::End::Crash || ending.end == logtext::End::Stopped,
+                   reported = Has(out, "\nReported: "); // from the game, with its time and its level
+        std::string ended = told ? "" : ending.text;
+        if (lasted > 0 && !Has(ended, ", after "))
+            ended += (ended.empty()                            ? "after "
+                         : ending.end == logtext::End::Running ? ", for "
+                                                               : ", after ") +
+                     logtext::Duration(lasted);
+        if (!reported || ending.end != logtext::End::Running)
+            Row(out, "Ended", ended);
+        if (!facts.level.empty() && !reported)
+        {
+            std::string level = facts.level;
+            if (facts.levelAt >= 0 && facts.last > facts.levelAt)
+                level += ", for " + logtext::Duration(facts.last - facts.levelAt);
+            Row(out, "Level", level);
+        }
+        if (!alone)
+            return out;
+        if (ending.end == logtext::End::Crash)
+            Row(out, "Crashed in", CrashPlace(logtext::CrashDetails(log)));
+        if (ending.end != logtext::End::Normal && ending.end != logtext::End::Running)
+            for (size_t i = 0; i < facts.before.size(); i++)
+                Row(out, i == 0 ? "Just before" : "", Shortened(facts.before[i], 150));
+        return out;
+    }
+
+    std::string Details(const Facts& facts, const logtext::About& about)
+    {
+        std::string out, game = facts.game.empty() ? about.game : std::string();
+        for (const std::string& line : facts.game)
+            Join(game, line);
+        Join(game, facts.title);
+        Join(game, facts.region);
+        Row(out, "Game", game);
+        Row(out, "Launcher", about.launcher.empty() ? facts.launcher : about.launcher);
+        Row(out, "Kit", about.kit.empty() ? facts.kit : about.kit);
+        Row(out, "Version", facts.version);
+        Row(out, "OS", facts.os);
+        for (const std::string& device : facts.device)
+            Row(out, "Device", device);
+        Row(out, "CPU", Shortened(facts.cpu, 200));
+        std::string gpu = facts.gpu;
+        Join(gpu, facts.api);
+        Join(gpu, facts.driver);
+        Row(out, "GPU", gpu);
+        std::string screen = facts.window.empty() ? "" : "window " + facts.window;
+        Join(screen, facts.display.empty() ? "" : "display " + facts.display);
+        Row(out, "Screen", screen);
+        Row(out, "Settings", facts.settings);
+        std::string extras = facts.textures;
+        Join(extras, facts.languages);
+        unsigned width = 0, height = 0;
+        if (sscanf(facts.window.c_str(), "%ux%u", &width, &height) == 2 && width * 10 > height * 19 &&
+            !Has(facts.settings, "aspect 16:9"))
+            Join(extras, "wide picture (21:9)");
+        Row(out, "Extras", extras);
+        std::string played = facts.real       ? (facts.emulated ? "real and virtual portal" : "real portal")
+                             : facts.emulated ? "virtual portal"
+                                              : "";
+        for (const std::string& pad : facts.pads)
+            Join(played, pad);
+        Row(out, "Played with", played);
+        if (!facts.fps.empty())
+        {
+            std::vector<float> fps = facts.fps;
+            std::sort(fps.begin(), fps.end());
+            char text[96];
+            snprintf(text, sizeof(text), "%.0f fps, %.0f at the lowest (over 10 s)", fps[fps.size() / 2], fps[0]);
+            Row(out, "Speed", text);
+        }
+        Row(out, "Memory", facts.memory);
+        facts.net.Rows(out);
+        return out;
+    }
+
+    // The errors and warnings, once each, when the log they are in does not come whole.
+    std::string Problems(const Facts& facts)
+    {
+        if (facts.problems.empty())
+            return {};
+        std::vector<Problem> problems = facts.problems;
+        std::stable_sort(
+            problems.begin(), problems.end(), [](const Problem& a, const Problem& b) { return a.kind > b.kind; });
+        constexpr size_t Most = 12;
+        std::string out = "Problems:\n";
+        for (size_t i = 0; i < std::min(Most, problems.size()); i++)
+        {
+            const Problem& problem = problems[i];
+            std::string when = problem.first >= 0 ? Time(problem.first) : "";
+            if (!problem.level.empty())
+                when += (when.empty() ? "in " : " in ") + problem.level;
+            out += "    x" + std::to_string(problem.count) + (when.empty() ? "" : ", " + when) + ": " +
+                   Shortened(problem.line, 160) + "\n";
+        }
+        if (problems.size() > Most)
+            out += "    and " + std::to_string(problems.size() - Most) + " other kinds, in the log\n";
+        return out;
+    }
+
+    // The clear log as it is read: "[18:05:28] [gpu/WARN]: ...", the time of day, the part of the game and the level on
+    // each line. What `above` says already is left out.
+    std::string Styled(const std::string& clear, const std::string& above)
+    {
+        int hour = 0, minute = 0, second = 0;
+        if (sscanf(std::string(StartedLine(clear)).c_str(), ", started %*d-%*d-%*d %d:%d:%d", &hour, &minute,
+                &second) != 3)
+            hour = minute = second = 0;
+        std::string out;
+        ForLines(clear, [&](std::string_view line, size_t) {
+            double seconds = -1;
+            line = logtext::WithoutTime(line, &seconds);
+            const logtext::Level level = logtext::LevelOf(line);
+            std::string_view tag = "main";
+            if (const size_t close = line.find("] ");
+                line.starts_with('[') && close < 20 && line.find_first_of(" /") > close)
+            {
+                tag = line.substr(1, close - 1);
+                line.remove_prefix(close + 2);
+                if ((tag == "log" && Has(line, ", started ")) || tag == "extras")
+                    return; // "Started", "Settings"
+                for (const std::string_view header : { "version"sv, "system"sv, "device"sv, "game"sv, "settings"sv })
+                    if (tag == header)
+                        for (const std::string_view start : { "CPU "sv, "runs in: "sv, "changed: "sv, ""sv })
+                            if (line.starts_with(start) && Has(above, line.substr(start.size())))
+                                return;
+                for (const std::string_view said : { "ERROR: "sv, "WARNING: "sv })
+                    if (line.starts_with(said))
+                        line.remove_prefix(said.size());
+            }
+            else if (line.starts_with("# "))
+            {
+                tag = "launcher";
+                line.remove_prefix(2);
+                for (const std::string_view start : { "Arkeyan Launcher "sv, "kit "sv })
+                    if (line.starts_with(start) && Has(above, line.substr(start.size())))
+                        return;
+            }
+            if (line.empty())
+                return;
+            if (seconds >= 0)
+            {
+                const unsigned at = unsigned(hour * 3600 + minute * 60 + second) + unsigned(seconds);
+                char clock[24];
+                snprintf(clock, sizeof(clock), "[%02u:%02u:%02u] ", at / 3600 % 24, at / 60 % 60, at % 60);
+                out += clock;
+            }
+            out.append("[").append(tag).append(level == logtext::Level::Error     ? "/ERROR]: "
+                                               : level == logtext::Level::Warning ? "/WARN]: "
+                                                                                  : "/INFO]: ");
+            const size_t last = line.rfind(" more, last at "); // the line's own time is close enough
+            if (last != std::string_view::npos && line.ends_with(')'))
+                out.append(line.substr(0, last)).append(" more)");
+            else
+                out += line;
+            out += '\n';
+        });
+        return out;
+    }
+
+    std::string WithoutTimes(const std::string& text)
+    {
+        std::string out;
+        ForLines(text, [&](std::string_view line, size_t) { out.append(logtext::WithoutTime(line)) += '\n'; });
+        return out;
     }
 }
 
@@ -581,8 +753,12 @@ std::string logtext::HideAddresses(std::string_view text)
         size_t end = at;
         for (int part = 0; part < 4; part++)
         {
-            if (part > 0 && (end >= text.size() || text[end++] != '.'))
-                return 0;
+            if (part > 0)
+            {
+                if (end >= text.size() || text[end] != '.')
+                    return 0;
+                end++;
+            }
             const size_t start = end;
             int value = 0;
             for (; end < text.size() && Digit(text[end]) && end - start < 4; end++)
@@ -656,7 +832,7 @@ void logtext::EndLine(char (&line)[160], Reason reason, int code, double seconds
 {
     char game[64], lasted[48];
     snprintf(game, sizeof(game), "ERROR: the game stopped by itself with code %d", code);
-    const char* text = "";
+    const char* text = ""; // NOLINT(clang-analyzer-deadcode.DeadStores)
     switch (reason)
     {
     case Reason::Player: text = "closed by the player"; break;
@@ -716,6 +892,8 @@ logtext::Level logtext::LevelOf(std::string_view line)
                 break; // "10 failed"
             text.erase(at, harmless.size());
         }
+    if (Has(text, "a call to 0x00000000, which is not a function"))
+        return Level::Warning; // every Wii U game: the console's own error and keyboard windows, which are not there
     for (const std::string_view word :
         { "device removed"sv, "device was removed"sv, "device_lost"sv, "device lost"sv, "which is not a function"sv,
             "not a translated function"sv, "outside the translated code"sv, "there is no function"sv,
@@ -1051,102 +1229,13 @@ logtext::Ending logtext::HowItEnded(const std::string& log, const About& about)
 std::string logtext::Summary(const std::string& log, const About& about)
 {
     const Facts facts = Read(log);
-    const Ending ending = HowItEnded(log, about);
-    std::string out = VerdictRows(log, about);
+    return Head(log, about, facts, true) + Details(facts, about) + Problems(facts);
+}
 
-    std::string game = facts.game.empty() ? about.game : std::string();
-    for (const std::string& line : facts.game)
-        Join(game, line);
-    Join(game, facts.title);
-    Join(game, facts.region);
-    Row(out, "Game", game);
-
-    std::string ended = ending.text;
-    if (const double lasted = Lasted(facts, about); lasted > 0 && !Has(ended, ", after "))
-        ended += (ending.end == End::Running ? ", for " : ", after ") + Duration(lasted);
-    Row(out, "Ended", ended);
-    if (!facts.level.empty())
-    {
-        std::string level = facts.level;
-        if (facts.levelAt >= 0 && facts.last > facts.levelAt)
-            level += ", for " + Duration(facts.last - facts.levelAt);
-        Row(out, "Level", level);
-    }
-    if (ending.end == End::Crash)
-        Row(out, "Crashed in", CrashPlace(CrashDetails(log)));
-    if (ending.end != End::Normal && ending.end != End::Running)
-        for (size_t i = 0; i < facts.before.size(); i++)
-            Row(out, i == 0 ? "Just before" : "", Shortened(facts.before[i], 150));
-
-    facts.net.Rows(out);
-
-    std::string versions;
-    const std::string launcher = about.launcher.empty() ? facts.launcher : about.launcher;
-    Join(versions, launcher.empty() ? "" : "launcher " + launcher);
-    const std::string kit = about.kit.empty() ? facts.kit : about.kit;
-    Join(versions, kit.empty() ? "" : "kit " + kit);
-    Join(versions, facts.version);
-    Row(out, "Versions", versions);
-    Row(out, "System", facts.os);
-    for (const std::string& device : facts.device)
-        Row(out, "Device", device);
-    Row(out, "Processor", Shortened(facts.cpu, 200));
-    std::string gpu = facts.gpu;
-    Join(gpu, facts.api);
-    Join(gpu, facts.driver);
-    Row(out, "Graphics", gpu);
-    std::string screen = facts.window.empty() ? "" : "window " + facts.window;
-    Join(screen, facts.display.empty() ? "" : "display " + facts.display);
-    Row(out, "Screen", screen);
-    if (!facts.fps.empty())
-    {
-        std::vector<float> fps = facts.fps;
-        std::sort(fps.begin(), fps.end());
-        char text[96];
-        snprintf(text, sizeof(text), "%.0f fps most of the time, %.0f at the lowest (over 10 s)", fps[fps.size() / 2],
-            fps[0]);
-        Row(out, "Speed", text + (facts.memory.empty() ? "" : "; " + facts.memory + " of memory at the end"));
-    }
-
-    std::string extras = facts.extras;
-    Join(extras, facts.textures);
-    Join(extras, facts.languages);
-    unsigned width = 0, height = 0;
-    if (sscanf(facts.window.c_str(), "%ux%u", &width, &height) == 2 && width * 10 > height * 19 &&
-        !Has(facts.settings, "aspect 16:9"))
-        Join(extras, "wide picture (21:9)");
-    Join(extras, facts.online ? "online" : "");
-    Row(out, "Extras", extras.empty() ? "none" : extras);
-    std::string played = facts.real       ? (facts.emulated ? "real and virtual portal" : "real portal")
-                         : facts.emulated ? "virtual portal"
-                                          : "";
-    for (const std::string& pad : facts.pads)
-        Join(played, pad);
-    Row(out, "Played with", played);
-    Row(out, "Settings", facts.settings);
-
-    if (facts.problems.empty())
-        Row(out, "Problems", "none seen in the log");
-    else
-    {
-        std::vector<Problem> problems = facts.problems;
-        std::stable_sort(
-            problems.begin(), problems.end(), [](const Problem& a, const Problem& b) { return a.kind > b.kind; });
-        constexpr size_t Most = 12;
-        out += "Problems     (how often, when first)\n";
-        for (size_t i = 0; i < std::min(Most, problems.size()); i++)
-        {
-            const Problem& problem = problems[i];
-            std::string when = problem.first >= 0 ? Time(problem.first) : "";
-            if (!problem.level.empty())
-                when += (when.empty() ? "in " : " in ") + problem.level;
-            out += "  x" + std::to_string(problem.count) + (when.empty() ? "" : ", " + when) + ": " +
-                   Shortened(problem.line, 160) + "\n";
-        }
-        if (problems.size() > Most)
-            out += "  and " + std::to_string(problems.size() - Most) + " other kinds, in the log\n";
-    }
-    return out;
+bool logtext::SameRun(const std::string& log, const std::string& other)
+{
+    const std::string_view started = StartedLine(log);
+    return !started.empty() && started == StartedLine(other);
 }
 
 std::string logtext::CutMiddle(const std::string& text, size_t most)
@@ -1188,26 +1277,33 @@ std::string logtext::Report(const std::string& log, const std::string& title, co
         }
     }
 
-    std::string out = "===== Summary =====\n" + Summary(text, about), end;
-    if (ending.end == End::Normal || ending.end == End::Running)
+    const Facts facts = Read(text);
+    const std::string details = Details(facts, about);
+    std::string head = Head(text, about, facts, false), end;
+    if (ending.end != End::Crash && ending.end != End::Stopped)
         if (const Ending before = HowItEnded(earlier.text); before.end == End::Crash || before.end == End::Stopped)
         {
-            const std::string name = earlier.game.empty() ? "the game" : earlier.game;
-            out = WithEarlierRun(out, earlier.text);
-            Row(out, "Earlier run", name + ": " + before.text + " (at the end of this text)");
-            std::string crash = CrashDetails(earlier.text);
+            head = WithEarlierRun(head, earlier.text);
             About other;
             other.game = earlier.game;
-            end = "\n===== The run before: " + earlier.title + " =====\n" + Summary(earlier.text, other) +
-                  (crash.empty() ? "" : "\n" + CutMiddle(crash, most / 6));
+            const std::string crash = CrashDetails(earlier.text);
+            end =
+                "\n-- The run before: " + earlier.title + " --\n" +
+                Head(earlier.text, other, Read(earlier.text), false) + CutMiddle(WithoutTimes(crash), most / 6) +
+                CutMiddle(Styled(Clear(earlier.text.substr(0, earlier.text.size() - crash.size())), details), most / 6);
         }
     if (!lastLines.empty())
-        end += "\n===== The last lines the game wrote =====\n" + lastLines;
-    end = CutMiddle(end, most / 3);
-    out += "\n===== Game log: " + title + " =====\n";
-    std::string clear = Clear(text);
-    if (!clear.empty() && clear.back() != '\n')
-        clear += '\n';
+        end += "\n-- The last lines the game wrote --\n" + Styled(lastLines, "");
+    const std::string crash = CrashDetails(text);
+    const bool crashed = !crash.empty() || Verdicts(text, about)[0].kind == Kind::Crash;
+    std::string out = std::string("---- Arkeyan ") + (crashed ? "Crash " : "") + "Report ----\n" + head +
+                      (crash.empty() ? "" : "\n-- Crash --\n" + CutMiddle(WithoutTimes(crash), most / 4)) +
+                      "\n-- System Details --\n" + details;
+    const std::string heading = "\n-- Log: " + title + " --\n",
+                      lines = Styled(Clear(text.substr(0, text.size() - crash.size())), details);
+    if (out.size() + heading.size() + lines.size() + end.size() > most)
+        out += Problems(facts);
+    out += heading;
     const size_t used = out.size() + end.size();
-    return out + CutMiddle(clear, most > used ? most - used : 0) + end;
+    return out + CutMiddle(lines, most > used ? most - used : 0) + end;
 }

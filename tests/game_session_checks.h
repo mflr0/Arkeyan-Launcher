@@ -70,7 +70,7 @@ inline void GameControlChecks(const std::filesystem::path& scratch)
     SHELL_EXPECT(session.Ours() && session.Running() == "ssa");
     // The log is read while the game runs (on Windows its writer has to share it).
     SHELL_EXPECT(ReadLogTail(root / "logs" / CaptureLogName).find("fake game running") != std::string::npos);
-    SHELL_EXPECT(GameLogText().find(", kit v1.2.3") != std::string::npos);
+    SHELL_EXPECT(GameLogText().find("\nKit: v1.2.3\n") != std::string::npos);
     if (offscreen)
         SHELL_EXPECT(CopyGameLog() && clipboard().find("fake game running") != std::string::npos);
     SDL_QuitSubSystem(SDL_INIT_VIDEO);

@@ -3037,16 +3037,15 @@ static void RecompLauncherManifestChecks()
             }
 }
 
-// What goes in the address of a prefilled issue, and what RecompLauncher gets after a crash: the report with its verdict
+// What goes in the address of a prefilled issue, and what RecompLauncher gets after a crash: the report with its description
 // at both ends, and the codes recomplauncher.json explains.
 static void VerdictChecks()
 {
     const std::string crash = "[version] a\n[level] one starts\nFault (signal 11 segv) at host address 0x60\n";
     const std::string report = logtext::Report(crash, "Game log", {}, {}, {}, 60 * 1024);
     const std::string shown = PlayReport(report);
-    EXPECT(shown.starts_with("===== Summary =====\nVerdict      Crash (sure): "));
-    const size_t end = shown.rfind("\n===== In short =====\nVerdict      Crash (sure): ");
-    EXPECT(end != std::string::npos && end >= report.size() && shown.find("\nWhat to do ", end) != std::string::npos);
+    EXPECT(shown.starts_with("---- Arkeyan Crash Report ----\nDescription: Crash: signal 11 segv"));
+    EXPECT(shown.find("\nDescription: Crash: signal 11 segv", report.size()) == report.size() && shown.back() == '\n');
     EXPECT(CrashExitCode(crash) == 70);
     EXPECT(CrashExitCode("[disc] ERROR: The game's files are missing\n") == 20);
     EXPECT(CrashExitCode("[gpu] no Vulkan device\n") == 21);
@@ -3057,11 +3056,16 @@ static void VerdictChecks()
     EXPECT(!manifest["exit_codes"]["20"].AsString().empty() && !manifest["exit_codes"]["21"].AsString().empty());
     EXPECT(manifest["exit_codes"]["70"].AsString().empty()); // any other crash: RecompLauncher's own report
 
-    const std::string summary =
-        IssueSummary("Launcher: 1\n===== Summary =====\nVerdict      a\nSystem       203.0.113.5:80\n"
-                     "  x1: [netplay] peer 2001:db8::1\nDriver 32.0.16.2147\n\nNot this\n");
-    EXPECT(summary == "Verdict      a\nSystem       <address>:80\nDriver 32.0.16.2147\n");
-    EXPECT(IssueSummary("Verdict      a\n" + std::string(9000, 'x') + "\n") == "Verdict      a\n");
+    const std::string summary = IssueSummary(
+        "---- Arkeyan Crash Report ----\nDescription: a\n\n-- Crash --\nFault (signal 11) at 0x4\n[crash] registers: "
+        "rax 1\n"
+        "[crash] guest function: Draw\n\n-- System Details --\nOS: 203.0.113.5:80\nVersion: 32.0.16.2147\n\n"
+        "-- Log: a --\n[18:05:28] [gpu/INFO]: fine\n[18:05:29] [gpu/ERROR]: refused\n"
+        "[18:05:29] [netplay/ERROR]: peer 2001:db8::1\n\n-- launcher.ini --\nnot=this\n");
+    EXPECT(summary == "Description: a\nFault (signal 11) at 0x4\n[crash] guest function: Draw\nOS: <address>:80\n"
+                      "Version: 32.0.16.2147\n[18:05:29] [gpu/ERROR]: refused\n");
+    EXPECT(IssueSummary("---- Arkeyan Report ----\nDescription: a\n" + std::string(9000, 'x') + "\n") ==
+           "Description: a\n");
     EXPECT(IssueSummary("no summary\n").empty());
 }
 

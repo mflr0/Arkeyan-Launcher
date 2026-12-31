@@ -339,12 +339,12 @@ namespace
 
     void Section(std::string& report, const std::string& title, const fs::path& file)
     {
-        report += "===== " + title + " =====\n";
-        std::string text = ReadFile(file);
-        report += text.empty() ? "(empty or not found)\n" : text;
-        if (!report.empty() && report.back() != '\n')
+        const std::string text = ReadFile(file);
+        if (text.empty())
+            return;
+        report += "\n-- " + title + " --\n" + text;
+        if (report.back() != '\n')
             report += '\n';
-        report += '\n';
     }
 
     std::string Stamp()
@@ -477,15 +477,6 @@ launcher_report::Versions launcher_report::ReadVersions(
         versions.gameBuild = "(no game log yet)";
     if (std::string os = FindLogLine(log, "[system] "); !os.empty() && !os.starts_with("CPU "))
         versions.os = os;
-    for (size_t at = log.find("\n[gpu] "); at != std::string::npos && versions.graphics.empty();
-        at = log.find("\n[gpu] ", at + 1))
-    {
-        std::string line = log.substr(at + 7, log.find('\n', at + 1) - at - 7);
-        if (!line.empty() && line.back() == '\r')
-            line.pop_back();
-        if (line.find(" on ") != std::string::npos && line.ends_with(" output"))
-            versions.graphics = line;
-    }
     versions.cpu = FindLogLine(log, "[system] CPU ");
     versions.gpu = FindLogLine(log, "[gpu] adapter ");
     if (versions.gpu.empty())
@@ -612,26 +603,13 @@ bool launcher_report::AnonymiseFile(const std::filesystem::path& file, const Ide
 
 std::string launcher_report::BuildReport(const Sources& sources)
 {
-    std::string report;
-    report += "Arkeyan Launcher problem report\n";
-    report += "Generated: " + Stamp() + "\n";
-    report += "Launcher: " + (sources.versions.launcher.empty() ? "(unknown)" : sources.versions.launcher) + "\n";
-    report += "Kit: " + (sources.versions.kit.empty() ? "(no kit)" : sources.versions.kit) + "\n";
-    report += "Game build: " + (sources.versions.gameBuild.empty() ? "(unknown)" : sources.versions.gameBuild) + "\n";
-    report += "OS: " + (sources.versions.os.empty() ? "(unknown)" : sources.versions.os) + "\n";
-    report += "CPU: " + (sources.versions.cpu.empty() ? "(unknown)" : sources.versions.cpu) + "\n";
-    report += "GPU: " + (sources.versions.gpu.empty() ? "(unknown)" : sources.versions.gpu) + "\n";
-    if (!sources.versions.graphics.empty())
-        report += "Graphics: " + sources.versions.graphics + "\n";
-    if (!sources.iso.empty())
-        report += "Disc image: " + sources.iso + "\n";
-
-    // The last run's log (the game's own and the launcher's capture hold the same lines), and what it says in a few lines.
+    // The last run's log (the game's own and the launcher's capture hold the same lines), as Copy game log gives it.
     const GameLog lastRun = !sources.lastRun.file.empty() || !sources.lastRun.game.empty()
                                 ? sources.lastRun
                                 : NewestGameLog(CaptureLog(sources.logFolder),
                                       { { std::string(), runtime_names::ReadLog(sources.runtimeFolder) } });
-    if (!lastRun.file.empty())
+    std::string report;
+    if (const std::string log = lastRun.file.empty() ? std::string() : ReadFile(lastRun.file); !log.empty())
     {
         logtext::About about;
         const char* name = GameName(lastRun.game);
@@ -639,23 +617,27 @@ std::string launcher_report::BuildReport(const Sources& sources)
         about.launcher = sources.versions.launcher;
         about.kit = sources.versions.kit;
         about.written = lastRun.written;
-        report += "\n===== Summary of the last run =====\n" +
-                  logtext::WithEarlierRun(logtext::Summary(ReadFile(lastRun.file), about),
-                      ReadFile(runtime_names::ReadLog(sources.runtimeFolder, true))) +
-                  "\n";
+        const fs::path before = runtime_names::ReadLog(sources.runtimeFolder, true);
+        report = logtext::Report(log, GameLogHeading(lastRun), about,
+            { ReadFile(before), before.filename().string(), about.game },
+            ReadFile(runtime_names::ReadLog(sources.runtimeFolder)), size_t(4) * 1024 * 1024);
     }
-
-    // The last crash: the fault block of this run's log, else of the run before (the next start moves a crashed log aside).
-    std::string crash = launcher_report::CrashDetails(ReadFile(runtime_names::ReadLog(sources.runtimeFolder)));
-    std::string crashFrom = "this run";
-    if (crash.empty())
-    {
-        crash = launcher_report::CrashDetails(ReadFile(runtime_names::ReadLog(sources.runtimeFolder, true)));
-        crashFrom = "the previous run";
-    }
-    report += crash.empty() ? "Last crash: none in the logs\n\n" : "Last crash: yes (" + crashFrom + "), see below\n\n";
-    report += crash.empty() ? "===== last crash =====\n(no crash in the logs)\n\n"
-                            : "===== last crash (" + crashFrom + ") =====\n" + crash + "\n\n";
+    else
+        report = "---- Arkeyan Report ----\nDescription: No game log\n";
+    // What the log does not say: before a first run, all of it.
+    std::string launcher = "\n-- Launcher --\nGenerated: " + Stamp() + "\n";
+    const auto row = [&](const char* name, const std::string& value) {
+        if (!value.empty() && report.find("\n" + std::string(name) + ": ") == std::string::npos)
+            launcher += std::string(name) + ": " + value + "\n";
+    };
+    row("Launcher", sources.versions.launcher);
+    row("Kit", sources.versions.kit.empty() ? "(no kit)" : sources.versions.kit);
+    row("Version", sources.versions.gameBuild);
+    row("OS", sources.versions.os);
+    row("CPU", sources.versions.cpu);
+    row("GPU", sources.versions.gpu);
+    row("Disc image", sources.iso);
+    report += launcher;
 
     {
         // Each key holding a secret or where to reach the player keeps its name, never its value.
@@ -671,18 +653,12 @@ std::string launcher_report::BuildReport(const Sources& sources)
                     line = line.substr(0, equals + 1) + "<hidden>";
             settings += line + "\n";
         }
-        report +=
-            "===== launcher.ini =====\n" + (settings.empty() ? std::string("(empty or not found)\n") : settings) + "\n";
+        if (!settings.empty())
+            report += "\n-- launcher.ini --\n" + settings;
     }
     if (const std::string online = launcherlog::LastOnline(sources.logFolder); !online.empty())
-        report += "===== Last online room (launcher.log) =====\n" + online + "\n";
+        report += "\n-- Last online room (launcher.log) --\n" + online;
     Section(report, "migration.log", sources.logFolder / "migration.log");
-    if (lastRun.file.empty())
-        report += "===== Game log =====\n(empty or not found)\n\n";
-    else
-        Section(report, "Game log: " + GameLogHeading(lastRun), lastRun.file);
-    Section(report, runtime_names::ReadLog(sources.runtimeFolder, true).filename().string(),
-        runtime_names::ReadLog(sources.runtimeFolder, true));
     Section(report, "install.log", sources.runtimeFolder / "install.log");
     Section(report, "install.prev.log", sources.runtimeFolder / "install.prev.log");
 

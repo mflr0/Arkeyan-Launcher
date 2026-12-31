@@ -97,15 +97,19 @@ namespace logtext
     };
     Ending HowItEnded(const std::string& log, const About& about = {});
 
-    // The few lines a person reads first: the game, the versions, the system, how it ended and where, the problems once
-    // each with their count and first time, the extras.
+    // A log in a few lines, for where the log itself does not go: what happened, the system's details, the problems once
+    // each with their count and first time.
     std::string Summary(const std::string& log, const About& about);
 
     // At most `most` bytes: whole lines left out of the middle, and said so. The start and the end stay.
     std::string CutMiddle(const std::string& text, size_t most);
 
-    // What to copy or save for a report: the summary, then the clear log under `title`, `most` bytes at most.
-    // `earlier`: the log of the run before; when this one ended well and that one crashed, its crash is added.
+    // Both logs are of one run: they say the same start.
+    bool SameRun(const std::string& log, const std::string& other);
+
+    // What to copy or save for a report, `most` bytes at most: what happened, the crash, the system's details, then the
+    // log under `title`, each thing once. A line of the log: "[18:05:28] [gpu/WARN]: ...".
+    // `earlier`: the log of the run before; when that one crashed and this one did not, its crash and log are added.
     // `own`: the file the game wrote itself; what it holds of an end this log misses is added (a kit whose copy stopped
     // before the crash report, a game that was killed).
     struct Extra

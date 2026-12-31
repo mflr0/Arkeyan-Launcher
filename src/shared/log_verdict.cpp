@@ -333,9 +333,10 @@ namespace
 
     Verdict NotALog(const Seen& seen)
     {
-        if (seen.tagged > 0 || seen.Crashed() || !seen.notInstalled.empty())
+        // A game can stop before its first line: the launcher's exit code is then all there is.
+        if (seen.tagged > 0 || seen.Crashed() || seen.ending.end == logtext::End::Stopped || !seen.notInstalled.empty())
             return {};
-        return { "not-a-log", Kind::Elsewhere, Sureness::Sure, "This text has no line of a game's log.",
+        return { "not-a-log", Kind::Elsewhere, Sureness::Sure, "Not a game log",
             "Ask for the log: Settings > Help > Copy game log, right after the problem." };
     }
 
@@ -344,7 +345,7 @@ namespace
         if (seen.notInstalled.empty())
             return {};
         return { "install-incomplete", Kind::Install, Sureness::Sure,
-            "The install did not finish: the step that collects the movies' shaders found none.",
+            "Install not finished: no shader found for the movies",
             "Install the game again with the latest version; if it stops again, send Settings > Help > Report a "
             "problem, "
             "which has the install log." };
@@ -355,7 +356,7 @@ namespace
         if (!seen.noGpu)
             return {};
         return { "no-graphics-card", Kind::Picture, Sureness::Sure,
-            "The game could not start: no graphics card here runs the graphics API it needs.",
+            "No graphics card runs the graphics API the game needs",
             "Update the graphics driver; on a PC with two cards, ask which one the game used." };
     }
 
@@ -364,7 +365,7 @@ namespace
         if (seen.refusedFile.empty())
             return {};
         return { "wrong-file", Kind::Install, Sureness::Sure,
-            "The game refused its files: they are missing, or not the ones it was installed from.",
+            "Game files missing, or not the ones it was installed from",
             "Choose the disc or file again in the game's settings, or install the game again from it." };
     }
 
@@ -372,8 +373,7 @@ namespace
     {
         if (!seen.Crashed() || !seen.android || !seen.textureRefused)
             return {};
-        return { "phone-textures", Kind::Crash, Sureness::Likely,
-            "The game crashed right after the phone's graphics chip refused one of its textures.",
+        return { "phone-textures", Kind::Crash, Sureness::Likely, "Crash right after the GPU refused a texture",
             Update(seen, "0.10.2", "Send a new report: 0.10.2 has a fix for this, and it still happened.") };
     }
 
@@ -382,8 +382,7 @@ namespace
         if (seen.lacks.empty())
             return {};
         return { "gpu-lacks", seen.Crashed() ? Kind::Crash : Kind::Picture, Sureness::Likely,
-            "This graphics chip lacks what the game's shaders need (" + seen.lacks + "): wrong or missing textures" +
-                (seen.Crashed() ? ", then a crash." : "."),
+            (seen.Crashed() ? "Crash, the GPU lacks " : "Wrong or missing textures, the GPU lacks ") + seen.lacks,
             "Set the resolution scale to 1 and HD textures off; the picture may stay wrong on this chip." };
     }
 
@@ -393,9 +392,8 @@ namespace
             return {};
         return {
             "crash", Kind::Crash, Sureness::Sure,
-            "The game crashed" + (seen.level.empty() ? "" : " in " + seen.level) + " (" +
-                (seen.ending.text.starts_with("crash: ") ? seen.ending.text.substr(7) : "no details in this text") +
-                "); the cause is not known.",
+            seen.ending.text.starts_with("crash: ") ? "Crash: " + seen.ending.text.substr(7)
+                                                    : std::string("Crash, its details are missing"),
             "Search \"Crashed in\" below in the known crashes, and ask what happened just before and if it comes back."
         };
     }
@@ -405,7 +403,7 @@ namespace
         if (!seen.deviceLost)
             return {};
         return { "device-lost", Kind::Picture, Sureness::Sure,
-            "The graphics card or its driver stopped answering: the picture stays frozen or black from there.",
+            "Graphics device lost: the card or its driver stopped answering",
             "Update the graphics driver, lower the resolution scale, and on Windows try the other graphics API." };
     }
 
@@ -413,9 +411,7 @@ namespace
     {
         if (!seen.frozen)
             return {};
-        return { "frozen", Kind::Crash, Sureness::Sure,
-            "The game froze: it showed no new picture until the end" +
-                (seen.level.empty() ? "." : ", in " + seen.level + "."),
+        return { "frozen", Kind::Crash, Sureness::Sure, "Game frozen: no new picture until the end",
             "Ask what happened just before and if it comes back; the [stall] lines say what each thread waited for." };
     }
 
@@ -424,10 +420,9 @@ namespace
         if (seen.ending.end != logtext::End::Stopped)
             return {};
         if (!seen.error.empty())
-            return { "stopped-on-error", Kind::Crash, Sureness::Sure, "The game stopped on an error: " + seen.error,
+            return { "stopped-on-error", Kind::Crash, Sureness::Sure, "Stopped on an error: " + seen.error,
                 "Read the error; search it in the known problems." };
-        return { "stopped", Kind::Crash, Sureness::Sure,
-            "The game stopped by itself (" + seen.ending.text + "); the cause is not known.",
+        return { "stopped", Kind::Crash, Sureness::Sure, seen.ending.text,
             "Ask what happened just before, and if it comes back." };
     }
 
@@ -435,8 +430,7 @@ namespace
     {
         if (seen.lastExit != "low memory")
             return {};
-        return { "phone-memory", Kind::Crash, Sureness::Sure,
-            "Android closed the game the last time because the phone was short of memory.",
+        return { "phone-memory", Kind::Crash, Sureness::Sure, "Closed by Android the last time: low memory",
             "Close the other apps, set the resolution scale to 1 and HD textures off." };
     }
 
@@ -444,14 +438,13 @@ namespace
     {
         const char* both = "Ask both players for their log and their version: they must be the same.";
         if (seen.desync)
-            return { "online-desync", Kind::Online, Sureness::Sure,
-                "The online game ended because the two computers no longer agreed on the game.", both };
+            return { "online-desync", Kind::Online, Sureness::Sure, "Online: desync between the two games", both };
         if (!seen.watchdog.empty())
-            return { "online-stall", Kind::Online, Sureness::Sure, "The online game stopped for long moments, waiting.",
+            return { "online-stall", Kind::Online, Sureness::Sure,
+                "Online: long stalls, one game waiting for the other",
                 seen.Before("0.10.2") ? "Both players update to 0.10.2 or later, which fixes such a stall." : both };
         if (seen.connectionLost)
-            return { "online-lost", Kind::Online, Sureness::Sure, "The connection between the two players was lost.",
-                both };
+            return { "online-lost", Kind::Online, Sureness::Sure, "Online: connection lost", both };
         return {};
     }
 
@@ -459,8 +452,7 @@ namespace
     {
         if (!seen.online || !Online(seen).cause.empty())
             return {};
-        return { "online", Kind::Online, Sureness::NotKnown,
-            "This was an online game, and its log names no error of the connection.",
+        return { "online", Kind::Online, Sureness::NotKnown, "No error in the log (online game)",
             "Ask for the other player's log too, and whether the same happens offline." };
     }
 
@@ -484,9 +476,7 @@ namespace
         }
         if (atThirty >= 3 && atThirty * 4 >= seen.windows.size() && Has(seen.settings, "fallback on"))
             return { "dropped-to-30", Kind::Slowness, Sureness::Likely,
-                Format("The game held 30 FPS for %d of %d periods with its limit at 60: \"Drop to 30 FPS when needed\" "
-                       "does "
-                       "that after a slow moment.",
+                Format("30 fps for %d of %d periods with the limit at 60 (\"Drop to 30 FPS when needed\")",
                     int(atThirty), int(seen.windows.size())),
                 "Turn off \"Drop to 30 FPS when needed\" in the game's settings, or lower the resolution scale." };
         if (!(slow.size() >= 3 && slow.size() * 10 >= seen.windows.size()) && atEnd < 2)
@@ -505,40 +495,37 @@ namespace
             busy += w->gpuBusy;
         }
         const double count = double(slow.size());
-        const std::string how = Format("The game ran at %.0f fps instead of %.0f for %d of %d periods of 10 s",
-                                    fps / count, seen.limit, int(slow.size()), int(seen.windows.size())) +
+        const std::string how = Format("Slow: %.0f fps instead of %.0f for %d of %d periods of 10 s", fps / count,
+                                    seen.limit, int(slow.size()), int(seen.windows.size())) +
                                 InLevel(slow);
         if (seen.vulkan && seen.version == "0.10.0")
-            return { "slow-0.10.0-vulkan", Kind::Slowness, Sureness::Likely, how + ": 0.10.0 draws slowly with Vulkan.",
+            return { "slow-0.10.0-vulkan", Kind::Slowness, Sureness::Likely, how + ", with Vulkan in 0.10.0",
                 Update(seen, "0.10.1", "") };
         if (costs > 0 && busy / count >= 90 && (present + gpuWait) > costs / 2)
-            return { "slow-graphics", Kind::Slowness, Sureness::Likely, how + ": the graphics card was the limit.",
+            return { "slow-graphics", Kind::Slowness, Sureness::Likely, how + ", limited by the GPU",
                 "Lower the resolution scale, HD textures off, and update the graphics driver." };
         if (costs > 0 && gpuWait < costs / 5 && blankWait < costs / 5)
             return { "slow-processor", Kind::Slowness, Sureness::Likely,
-                how + ": the processor was the limit" +
-                    (seen.cores > 0 ? Format(" (%d logical cores).", seen.cores) : std::string(".")),
+                how + ", limited by the CPU" +
+                    (seen.cores > 0 ? Format(" (%d logical cores)", seen.cores) : std::string()),
                 std::string(seen.limit > 30 ? "Set the FPS limit to 30" : "Close other programs") +
                     (seen.Before("0.10.2") ? ", and update: 0.10.2 needs less of the processor."
                                            : "; a lower resolution scale does not help here.") };
-        return { "slow", Kind::Slowness, Sureness::Sure, how + "; what held it back is not known.",
+        return { "slow", Kind::Slowness, Sureness::Sure, how,
             "Ask to try with the resolution scale at 1, then with the FPS limit at 30." };
     }
 
     Verdict Portal(const Seen& seen)
     {
         if (!seen.portalRefused.empty() && !seen.portalAnswered)
-            return { "portal-refused", Kind::Portal, Sureness::Sure,
-                "The game found the portal, but the system did not let it open it.",
+            return { "portal-refused", Kind::Portal, Sureness::Sure, "Portal found, but the system refused to open it",
                 "Close every other program that uses the portal, plug it in again; on Linux, check the USB rule." };
         if (seen.portalAsked && !seen.portalAnswered)
-            return {
-                "portal-silent", Kind::Portal, Sureness::Likely, "The game opened the portal, which never answered.",
-                Update(seen, "0.10.1", "Plug the portal in again and send Settings > Portal > Test the portal > Copy.")
-            };
+            return { "portal-silent", Kind::Portal, Sureness::Likely, "Portal opened, but it never answered",
+                Update(
+                    seen, "0.10.1", "Plug the portal in again and send Settings > Portal > Test the portal > Copy.") };
         if (seen.realPortalAsked && seen.noRealPortal)
-            return { "portal-missing", Kind::Portal, Sureness::Sure,
-                "The game was set to a real portal and found none plugged in.",
+            return { "portal-missing", Kind::Portal, Sureness::Sure, "Set to a real portal, none plugged in",
                 "Plug the portal in before Play, and send Settings > Portal > Test the portal > Copy." };
         return {};
     }
@@ -547,11 +534,10 @@ namespace
     {
         if (seen.underruns >= 20)
             return { "sound-gaps", Kind::Sound, Sureness::Sure,
-                Format("The sound ran dry %.0f times: it crackled or cut.", seen.underruns),
+                Format("Sound cut %.0f times (underruns)", seen.underruns),
                 "Ask for the sound device, and whether it also happens with the FPS limit at 30." };
         if (!seen.audioRefused.empty())
-            return { "sound-device", Kind::Sound, Sureness::Sure,
-                "The system refused to open the sound device, and no other one opened after it.",
+            return { "sound-device", Kind::Sound, Sureness::Sure, "No sound device could be opened",
                 "Choose another sound device in the system's settings, and close programs that hold this one." };
         return {};
     }
@@ -571,7 +557,7 @@ namespace
             return {};
         // An online line can hold a player's address: the verdict goes in a public issue's text.
         return { "error", kind, Sureness::Likely,
-            "The game reported an error" + (kind == Kind::Online ? " of the online game." : ": " + seen.error),
+            kind == Kind::Online ? std::string("Error of the online game") : "Error: " + seen.error,
             "Read the error; search it in the known problems." };
     }
 
@@ -579,8 +565,7 @@ namespace
     {
         if (!seen.part)
             return {};
-        return { "one-part", Kind::Elsewhere, Sureness::Sure,
-            "This is one part of a longer log: its start is missing, and nothing technical shows in this part.",
+        return { "one-part", Kind::Elsewhere, Sureness::Sure, "No error in this part of the log, its start is missing",
             "Read all the parts together: ArkeyanReadLog takes them all at once." };
     }
 
@@ -589,9 +574,7 @@ namespace
         if (seen.played || !seen.moment.empty() || seen.ending.end != logtext::End::Normal || seen.last < 0 ||
             seen.last > 180)
             return {};
-        return { "ended-at-title", Kind::Elsewhere, Sureness::Likely,
-            "This run ended after " + logtext::Duration(seen.last) +
-                " and reached no level: a problem seen in a level is not in it, one seen at the start is not named.",
+        return { "ended-at-title", Kind::Elsewhere, Sureness::Likely, "No error in the log, closed before any level",
             "Ask for a report made right when it happens: F3 > Report a problem, in the game." };
     }
 
@@ -601,34 +584,18 @@ namespace
             return {};
         if (seen.writesEnd)
             return { "cut-short", Kind::Crash, Sureness::NotKnown,
-                "The game stopped without a word: killed, frozen and closed by hand, or the computer went off.",
+                "The log stops without an end: game killed, or computer off",
                 "Ask whether it froze first, and what was on the screen." };
         return { "end-not-told", Kind::Nothing, Sureness::NotKnown,
-            (seen.captured
-                    ? std::string("No error in the log, and no end: the game was still running when it was copied, or "
-                                  "the launcher stopped with it.")
-                    : std::string("No error in the log, but this version does not write how a game ends: a crash "
-                                  "would not show.")) +
-                (seen.background ? " The last line is the game going to the background." : ""),
+            (seen.captured ? std::string("No error in the log, which has no end: copied during the game?")
+                           : std::string("No error in the log; this version does not log how a game ends")) +
+                (seen.background ? ", last line: game sent to the background" : ""),
             "Ask whether the game closed by itself; if so, a log from 0.10.3 or later tells why." + PortalHint(seen) };
     }
 
     Verdict NothingTechnical(const Seen& seen)
     {
-        std::string speed;
-        if (!seen.windows.empty())
-        {
-            std::vector<double> fps;
-            fps.reserve(seen.windows.size());
-            for (const Window& window : seen.windows)
-                fps.push_back(window.fps);
-            std::ranges::sort(fps);
-            speed = Format(", at %.0f fps most of the time", fps[fps.size() / 2]);
-        }
-        return { "nothing", Kind::Nothing, Sureness::Likely,
-            "The game ran without an error" + speed +
-                ": a bug of the game, its picture or its sound, which a log does not show.",
-            AskMoment(seen) };
+        return { "nothing", Kind::Nothing, Sureness::Likely, "No error in the log", AskMoment(seen) };
     }
 
     // The order: what stopped the game first, then what spoilt it, then what the log cannot say.
@@ -636,30 +603,11 @@ namespace
         WeakGpu, Crash, DeviceLost, Stopped, LowMemory, Online, Frozen, Slow, Portal, Sound, OtherError, OnlineGame,
         OnePart, TooShort, NoEnd };
 
-    const char* Name(Kind kind)
-    {
-        switch (kind)
-        {
-        case Kind::Crash: return "Crash";
-        case Kind::Slowness: return "Slowness";
-        case Kind::Picture: return "Picture";
-        case Kind::Portal: return "Portal";
-        case Kind::Online: return "Online";
-        case Kind::Install: return "Install or files";
-        case Kind::Sound: return "Sound";
-        case Kind::Controls: return "Controls";
-        case Kind::Nothing: return "Nothing technical in the log";
-        case Kind::Elsewhere: return "Not in this log";
-        }
-        return "";
-    }
-
     std::string Sentence(const Verdict& verdict)
     {
-        const char* sure = verdict.sure == Sureness::Sure     ? "sure"
-                           : verdict.sure == Sureness::Likely ? "likely"
-                                                              : "not known";
-        return std::string(Name(verdict.kind)) + " (" + sure + "): " + verdict.cause;
+        const bool guess =
+            verdict.sure == Sureness::Likely && verdict.kind != Kind::Nothing && verdict.kind != Kind::Elsewhere;
+        return verdict.cause + (guess ? " (likely)" : "");
     }
 }
 
@@ -678,17 +626,27 @@ std::vector<Verdict> logtext::Verdicts(const std::string& log, const About& abou
 std::string logtext::VerdictRows(const std::string& log, const About& about)
 {
     const std::vector<Verdict> verdicts = Verdicts(log, about);
-    std::string out = "Verdict      " + Sentence(verdicts[0]) + "\nWhat to do   " + verdicts[0].next + "\n";
+    std::string out = "Description: " + Sentence(verdicts[0]) + "\n";
     // One more of another kind: a slow game whose portal was refused too.
     for (const Verdict& other : verdicts)
         if (other.kind != verdicts[0].kind && other.kind != Kind::Nothing && other.kind != Kind::Elsewhere &&
             other.sure != Sureness::NotKnown)
         {
-            out += "Also         " + Sentence(other) + "\n";
+            out += "Also: " + Sentence(other) + "\n";
             break;
         }
-    if (const std::string moment = Look(log, about).moment; !moment.empty())
-        out += "Reported     " + moment + "\n";
+    if (const Seen seen = Look(log, about); !seen.moment.empty())
+    {
+        // Without what the settings say too.
+        std::string moment = seen.moment;
+        if (const size_t limit = moment.find(", FPS limit "), at = moment.find(", cheats ");
+            limit != std::string::npos && at != std::string::npos && limit < at &&
+            Has(seen.settings, "fps" + moment.substr(limit + 5, moment.find(',', limit + 2) - limit - 5)))
+            moment.erase(limit, at - limit);
+        if (const size_t none = moment.find(", cheats none"); none != std::string::npos)
+            moment.erase(none, 13);
+        out += "Reported: " + moment + "\n";
+    }
     return out;
 }
 
@@ -698,13 +656,12 @@ std::string logtext::WithEarlierRun(const std::string& summary, const std::strin
     if (ending.end != End::Crash && ending.end != End::Stopped)
         return summary;
     const std::string said = Sentence(Verdicts(earlier, {})[0]);
-    if (const size_t moment = summary.find("\nReported     "); moment != std::string::npos)
-        return summary.substr(0, moment + 1) + "Run before   " + said + "\n" + summary.substr(moment + 1);
-    const size_t verdict = summary.find("Verdict      ");
-    return verdict == std::string::npos
+    if (const size_t moment = summary.find("\nReported: "); moment != std::string::npos)
+        return summary.substr(0, moment + 1) + "Run before: " + said + "\n" + summary.substr(moment + 1);
+    constexpr std::string_view Start = "Description: ";
+    return !summary.starts_with(Start)
                ? summary
-               : summary.substr(0, verdict) + "Verdict      In the run before this one: " + said + "\nThis run     " +
-                     summary.substr(verdict + 13);
+               : "Description: In the run before this one: " + said + "\nThis run: " + summary.substr(Start.size());
 }
 
 std::string logtext::WithoutEnd(const std::string& log)

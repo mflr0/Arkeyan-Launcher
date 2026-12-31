@@ -43,7 +43,6 @@ namespace launcher_report
         std::string gameBuild; // the [version] line of the last game log, without its tag
         std::string os; // the game log's first [system] line (version, machine), else the platform
         std::string gpu; // the [gpu] adapter line of the last game log
-        std::string graphics; // the [gpu] "<backend> on <device>, <output> output" line: the backend the game used
         std::string cpu; // the [system] CPU line of the last game log
     };
 
@@ -51,7 +50,7 @@ namespace launcher_report
     Versions ReadVersions(
         const std::string& launcherVersion, const std::string& kitVersion, const std::filesystem::path& runtimeFolder);
 
-    // The files the report is made of. Missing files are named in the report, not skipped silently.
+    // The files the report is made of; one that is missing is left out.
     struct Sources
     {
         std::filesystem::path
@@ -68,8 +67,8 @@ namespace launcher_report
     // lr and ctr, the guest function, the host stack). Empty when the log has none.
     std::string CrashDetails(const std::string& log);
 
-    // The whole report, already redacted: the header, the last crash (this run's log, else the previous run's), then the files.
-    // The game's own "Report a problem" (F3 menu) writes the same sections.
+    // The whole report, already redacted: the last run as Copy game log gives it (logtext::Report), then the launcher's part
+    // and its files.
     std::string BuildReport(const Sources& sources);
 
     // Writes `text` as `name` in the first of `folders` that takes it (the Desktop, then the logs folder). Returns the file, or an
