@@ -759,11 +759,16 @@ LauncherArguments ParseLauncherArguments(int argc, const char* const* argv)
             arguments.prepare = true;
         else if (argument == "--download-compiler")
             arguments.downloadCompiler = true;
+        else if (argument == "--no-play")
+            arguments.noPlay = true;
+        else if (argument == "--fullscreen" || argument == "--windowed")
+            arguments.display = argument;
         else if (!TakeGameFile(argument, "--disc-", arguments.discs) &&
                  !TakeGameFile(argument, "--update-", arguments.updates) &&
                  !TakeGameFile(argument, "--languages-", arguments.languages))
             arguments.unknown.emplace_back(argument);
     }
+    arguments.play = arguments.play && !arguments.noPlay;
     return arguments;
 }
 
@@ -825,6 +830,9 @@ const char* LauncherUsage()
            "               or lostislands (Lost Islands); ssa_3ds, giants_3ds, swapforce_3ds, trapteam_3ds and\n"
            "               racing_3ds are 3DS editions\n"
            "  --play       start the game as soon as its disc is checked (what a desktop shortcut runs)\n"
+           "  --no-play    with --play, open the game's page and don't start it\n"
+           "  --fullscreen, --windowed  the games started now, whatever their setting (not Racing on Wii, nor the "
+           "phone games)\n"
            "  --toybox <id> the Toy Box window of that game while it runs (the launcher opens it)\n"
            "  --prepare --disc-<id>=<disc>  build those games from their discs with no window, then exit "
            "(RecompLauncher's "

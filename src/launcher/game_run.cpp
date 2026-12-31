@@ -316,6 +316,9 @@ std::string GameLanguageToPass(
     return firstHeld ? held.front() : std::string();
 }
 
+static std::string g_runDisplay;
+void SetRunDisplay(std::string option) { g_runDisplay = std::move(option); }
+
 GameLaunch PrepareGameLaunch(
     const GameInfo& game, LauncherConfig& config, const std::string& configPath, const std::string& installed)
 {
@@ -331,8 +334,9 @@ GameLaunch PrepareGameLaunch(
     }
     // The video settings of this game are what the runtime reads from [video] (game_settings.h); its keys it reads from
     // [input] and the game's own [<game>.input] (game_keys.h).
-    if (game.platform == GamePlatform::Xbox360 || game.platform == GamePlatform::WiiU ||
-        game.platform == GamePlatform::N3DS)
+    const bool takesSettings = game.platform == GamePlatform::Xbox360 || game.platform == GamePlatform::WiiU ||
+                               game.platform == GamePlatform::N3DS;
+    if (takesSettings)
     {
         ApplyGameVideo(config, game.id);
         MigrateInput(config);
@@ -389,11 +393,13 @@ GameLaunch PrepareGameLaunch(
         launch.variables.emplace_back("ARKEYAN_PORTRAITS", Utf8(gameFolder / "portraits"));
     }
     // Played from RecompLauncher's Big Picture (a controller, the couch): fullscreen for this run, the setting unchanged.
-    // Not the others: their runtimes take no settings on the command line.
-    if (ManagedByRecompLauncher() && game.platform == GamePlatform::Xbox360)
-        if (const char* mode = SDL_getenv("RECOMPLAUNCHER_MODE");
-            mode != nullptr && std::string_view(mode) == "bigpicture")
-            launch.arguments.emplace_back("--fullscreen");
+    // Not Racing on Wii nor the phone games: their runtimes take no settings on the command line.
+    const char* mode = ManagedByRecompLauncher() ? SDL_getenv("RECOMPLAUNCHER_MODE") : nullptr;
+    std::string display = g_runDisplay;
+    if (display.empty() && mode != nullptr && std::string_view(mode) == "bigpicture")
+        display = "--fullscreen";
+    if (takesSettings && !display.empty())
+        launch.arguments.push_back(display);
     return launch;
 }
 

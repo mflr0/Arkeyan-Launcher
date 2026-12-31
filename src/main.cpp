@@ -66,6 +66,7 @@ int main(int argc, char** argv)
     }
     if (arguments.prepare)
         return RunPrepare(arguments);
+    SetRunDisplay(arguments.display);
     UseRecompLauncherData();
     datadir::ApplyPortable(); // portable.txt beside the launcher: its data folder, the games' too
     // The Toy Box window: the launcher started again by itself for the game running, beside the one launcher (it holds no

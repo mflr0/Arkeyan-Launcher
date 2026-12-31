@@ -245,6 +245,8 @@ struct LauncherArguments
     // --prepare --disc-<game>=<disc>: builds those games with no window, for RecompLauncher (prepare.h).
     bool prepare = false;
     bool downloadCompiler = false; // --download-compiler: the player allowed the build's compiler download
+    bool noPlay = false; // --no-play: --play only opens the game's page (RecompLauncher's "Play Opens")
+    std::string display; // --fullscreen or --windowed: the games started now, their setting unchanged
     std::vector<std::pair<std::string, std::string>> discs;
     // --update-<game>=<update> and --languages-<game>=<disc>: what the player adds to a game of `discs`.
     std::vector<std::pair<std::string, std::string>> updates, languages;
