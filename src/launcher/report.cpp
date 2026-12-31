@@ -1,7 +1,9 @@
 #include "shared/runtime_names.h"
 #include "launcher/report.h"
 #include "launcher/game_install.h"
+#include "launcher/game_names.h"
 #include "launcher/game_run.h"
+#include "shared/log_text.h"
 #include "shared/collection/datadir.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -622,6 +624,22 @@ std::string launcher_report::BuildReport(const Sources& sources)
     if (!sources.iso.empty())
         report += "Disc image: " + sources.iso + "\n";
 
+    // The last run's log (the game's own and the launcher's capture hold the same lines), and what it says in a few lines.
+    const GameLog lastRun = !sources.lastRun.file.empty() || !sources.lastRun.game.empty()
+                                ? sources.lastRun
+                                : NewestGameLog(CaptureLog(sources.logFolder),
+                                      { { std::string(), runtime_names::ReadLog(sources.runtimeFolder) } });
+    if (!lastRun.file.empty())
+    {
+        logtext::About about;
+        const char* name = GameName(lastRun.game);
+        about.game = name != nullptr ? name : "";
+        about.launcher = sources.versions.launcher;
+        about.kit = sources.versions.kit;
+        about.written = lastRun.written;
+        report += "\n===== Summary of the last run =====\n" + logtext::Summary(ReadFile(lastRun.file), about) + "\n";
+    }
+
     // The last crash: the fault block of this run's log, else of the run before (the next start moves a crashed log aside).
     std::string crash = launcher_report::CrashDetails(ReadFile(runtime_names::ReadLog(sources.runtimeFolder)));
     std::string crashFrom = "this run";
@@ -652,11 +670,6 @@ std::string launcher_report::BuildReport(const Sources& sources)
             "===== launcher.ini =====\n" + (settings.empty() ? std::string("(empty or not found)\n") : settings) + "\n";
     }
     Section(report, "migration.log", sources.logFolder / "migration.log");
-    // One copy of the last run (the game's own log and the launcher's capture hold the same lines), then the run before.
-    const GameLog lastRun = !sources.lastRun.file.empty() || !sources.lastRun.game.empty()
-                                ? sources.lastRun
-                                : NewestGameLog(CaptureLog(sources.logFolder),
-                                      { { std::string(), runtime_names::ReadLog(sources.runtimeFolder) } });
     if (lastRun.file.empty())
         report += "===== Game log =====\n(empty or not found)\n\n";
     else
@@ -691,13 +704,7 @@ std::string launcher_report::BuildReport(const Sources& sources)
     return Anonymous(ValidUtf8(Sanitise(report)), identity) + "\n";
 }
 
-std::string launcher_report::CrashDetails(const std::string& log)
-{
-    size_t at = std::string::npos;
-    for (size_t found = log.find("Fault ("); found != std::string::npos; found = log.find("Fault (", found + 1))
-        at = found;
-    return at == std::string::npos ? std::string() : log.substr(at);
-}
+std::string launcher_report::CrashDetails(const std::string& log) { return logtext::CrashDetails(log); }
 
 fs::path launcher_report::SaveToFirstFolder(
     const std::string& text, const std::string& name, const std::vector<fs::path>& folders)

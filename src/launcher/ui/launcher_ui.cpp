@@ -1504,6 +1504,7 @@ namespace launcher_ui
             if (!m_s->fromCopy)
                 Set(m_s->game.id, "iso", m_s->discPath);
             GameLaunch launch = PrepareGameLaunch(m_s->game, m_config, GameSettingsPath(), m_s->installed.runtime);
+            launch.kit = m_s->installed.kitVersion;
             if (GameSettingsPath() != m_configPath) // a profile's own settings file (profiles_page.cpp)
             {
                 launch.variables.emplace_back("ARKEYAN_SETTINGS", GameSettingsPath());

@@ -59,6 +59,7 @@ struct GameLaunch
     std::vector<std::pair<std::string, std::string>> variables;
     std::vector<std::string> arguments; // after the disc image: --fullscreen in RecompLauncher's Big Picture
     std::string error; // no runtime: what to tell the player
+    std::string kit; // the version of the kit that built the game, for its log; "" when unknown
 };
 // Puts the game's own video settings and keys into [video] and [input] and saves the settings file, then finds the runtime
 // (ARKEYAN_LAUNCHER_RUNTIME, else `installed`: the game the launcher built, else the player's own) and the variables: the portal,
@@ -173,8 +174,11 @@ GameLog NewestGameLog(
 GameLog LastGameLog();
 // "Giants, last written 2026-11-10 09:12:03 (local time), arkeyan-game.log".
 std::string GameLogHeading(const GameLog& log);
-// What to send for a bug report: the last run's log under its heading (the tail of it).
-std::string GameLogText(size_t maxBytes = 384 * 1024);
+// What to send for a bug report (src/shared/log_text.h): a run's summary, then its clear log under its heading, and the
+// crash of the run before when this one went well. A GitHub issue holds 65,536 characters. `kit`: its version, "" if unknown.
+std::string GameLogText(const GameLog& log, const std::string& kit, size_t maxBytes);
+// The last run's.
+std::string GameLogText(size_t maxBytes = 60 * 1024);
 
 // One portal found by `<runtime> --portal-probe`: a JSON object per line, then {"done":true,"count":N}.
 struct PortalProbeEntry

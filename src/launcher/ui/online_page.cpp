@@ -728,6 +728,7 @@ namespace launcher_ui
             return;
         }
         GameLaunch launch = PrepareGameLaunch(slot->game, m_config, GameSettingsPath(), slot->installed.runtime);
+        launch.kit = slot->installed.kitVersion;
         if (GameSettingsPath() != m_configPath)
         {
             launch.variables.emplace_back("ARKEYAN_SETTINGS", GameSettingsPath());

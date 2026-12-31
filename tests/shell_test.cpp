@@ -815,22 +815,38 @@ namespace
         // SSARecomp.log: it is read in place.
         // Just played: the capture is the copy, under one heading.
         std::string text = GameLogText();
-        SHELL_EXPECT(text.starts_with("===== Game log: ") &&
+        SHELL_EXPECT(text.starts_with("===== Summary =====\nGame ") &&
+                     text.find("Ended        stopped with exit code 3") != std::string::npos &&
+                     text.find("\n===== Game log: ") != std::string::npos &&
                      text.find(", arkeyan-game.log =====\n") != std::string::npos &&
                      text.find("out line") != std::string::npos);
         std::filesystem::last_write_time(
             logs / CaptureLogName, std::filesystem::file_time_type::clock::now() - std::chrono::hours(1));
         std::ofstream(logs / runtime_names::LegacyLog) << "[settings] scale 1\n";
         text = GameLogText();
-        SHELL_EXPECT(text.starts_with("===== Game log: Spyro's Adventure, last written ") &&
-                     text.find(", SSARecomp.log =====\n[settings] scale 1") != std::string::npos);
+        SHELL_EXPECT(text.starts_with("===== Summary =====\nGame         Spyro's Adventure\n") &&
+                     text.find("\n===== Game log: Spyro's Adventure, last written ") != std::string::npos &&
+                     text.find(", SSARecomp.log =====\n[settings] changed: scale 1") != std::string::npos);
         std::ofstream(logs / RuntimeLogName) << "[settings] scale 2\n";
         text = GameLogText();
-        SHELL_EXPECT(text.find(", Arkeyan.log =====\n[settings] scale 2") != std::string::npos);
+        SHELL_EXPECT(text.find(", Arkeyan.log =====\n[settings] changed: scale 2") != std::string::npos);
         SHELL_EXPECT(text.find("SSARecomp.log") == std::string::npos &&
                      std::filesystem::exists(logs / runtime_names::LegacyLog));
         // One copy of a run: never the capture beside it.
         SHELL_EXPECT(text.find("arkeyan-game.log") == std::string::npos && text.find("out line") == std::string::npos);
+        // The clear copy a game started without the launcher keeps, while it is of the same run; the run before's crash.
+        std::ofstream(logs / "Arkeyan.clear.log") << "  0:00.1 [settings] all as by default\n";
+        std::ofstream(logs / runtime_names::PreviousLog) << "Fault (signal 11) at guest address 0x4\n";
+        text = GameLogText();
+        SHELL_EXPECT(text.find(" =====\n  0:00.1 [settings] all as by default\n") != std::string::npos);
+        SHELL_EXPECT(text.find("Earlier run") == std::string::npos); // this run has no good end
+        std::filesystem::last_write_time(
+            logs / "Arkeyan.clear.log", std::filesystem::file_time_type::clock::now() - std::chrono::hours(1));
+        std::ofstream(logs / RuntimeLogName) << "[end] closed by the player, after 5 s\n";
+        text = GameLogText();
+        SHELL_EXPECT(text.find("Ended        closed by the player, after 5 s\n") != std::string::npos &&
+                     text.find("Earlier run  Spyro's Adventure: crash: signal 11") != std::string::npos &&
+                     text.find("===== The run before: Arkeyan.prev.log =====") != std::string::npos);
         PortalProbeResult probe = RunPortalProbe(script.string());
         SHELL_EXPECT(probe.ran && probe.portals.size() == 1 && probe.portals[0].product == "Fake");
         SHELL_EXPECT(!RunGame((scratch / "nowhere").string(), "x").started);
@@ -1939,6 +1955,7 @@ namespace
         SHELL_EXPECT(report.find("Graphics: Metal on Apple M2, swapchain output\n") != std::string::npos);
         SHELL_EXPECT(report.find("===== launcher.ini =====") != std::string::npos);
         SHELL_EXPECT(report.find("===== migration.log =====") != std::string::npos);
+        SHELL_EXPECT(report.find("===== Summary of the last run =====\n") < report.find("===== last crash"));
         // One copy of the last run: the capture, written with the game's log (the
         // same run), under one heading; then the run before.
         SHELL_EXPECT(report.find("===== Game log: unknown game, last written ") != std::string::npos &&
