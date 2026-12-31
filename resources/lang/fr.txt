@@ -1866,6 +1866,11 @@ Show it	L'afficher
 In the game, Change screens switches it.	En jeu, Changer d'écran le modifie.
 In a corner	Dans un coin
 Large, the top screen in a corner	En grand, celui du haut dans un coin
+In its own window	Dans sa propre fenêtre
+Large, the TV in a corner	En grand, la télé dans un coin
+GamePad screen	Écran du GamePad
+In a corner, it hides when it shows the same as the TV.	Dans un coin, il se cache quand il montre la même chose que la télé.
+The GamePad's screen, in the Wii U games.	L'écran du GamePad, dans les jeux Wii U.
 Hidden	Masqué
 Position	Position
 The corner of the small screen.	Le coin du petit écran.

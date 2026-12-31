@@ -1715,7 +1715,8 @@ tested" and **Ask for this version** there instead: it can be installed, and its
 used, offers one found beside the game, and has Add, Change and Remove; once the version changed, **Install the game** is under
 them. A game with no update to add (`HasUpdate`, Spyro's Adventure) has none of this; its version line says "In Japanese only"
 (`JapaneseOnly`) with **Add languages (optional)** beside it, until a Wii disc has added some. That button opens Sound and language, whose
-last section, **More languages (optional)**, asks for the disc, shows the work and removes the languages (`DrawAddedLanguages`). The settings have every tab but Online. See
+last section, **More languages (optional)**, asks for the disc, shows the work and removes the languages (`DrawAddedLanguages`). The settings have every tab but Online. **GamePad
+screen**, in Picture, is the 3DS editions' **Bottom screen** (below), hidden by default ([settings.md](settings.md#the-wii-u-editions)). See
 [install.md](install.md#spyros-adventure-wii-u).
 
 ## The 3DS editions
@@ -1724,7 +1725,7 @@ Spyro's Adventure, Giants, Swap Force, Trap Team and SuperChargers Racing have o
 Its Play page is the first edition's; a file of another region or version shows "North America, never tested" and **Ask for this
 version** under the pickers. The settings have four tabs (`GameTabCount`): Picture, Controls, Sound and language, Manage. There is no cheat, achievement, online
 play or HD texture, and no frame rate row: the games run at 60. **Bottom screen**, in Picture, places the console's second screen: in a corner,
-large with the top screen in the corner, or hidden; then its corner and its size ([settings.md](settings.md#the-3ds-editions)).
+large with the top screen in the corner, hidden, or in its own window; then, in a corner, which one and its size ([settings.md](settings.md#the-3ds-editions)).
 The keys are the console's buttons, at the same places on a pad. See [install.md](install.md#3ds-games).
 
 ## SuperChargers Racing

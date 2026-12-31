@@ -1837,6 +1837,11 @@ Show it	Visa den
 In the game, Change screens switches it.	I spelet ändrar Byt skärm den.
 In a corner	I ett hörn
 Large, the top screen in a corner	Stor, den övre i ett hörn
+In its own window	I ett eget fönster
+Large, the TV in a corner	Stor, tv:n i ett hörn
+GamePad screen	GamePad-skärm
+In a corner, it hides when it shows the same as the TV.	I ett hörn döljs den när den visar samma sak som tv:n.
+The GamePad's screen, in the Wii U games.	GamePad-skärmen i Wii U-spelen.
 Hidden	Dold
 Position	Position
 The corner of the small screen.	Den lilla skärmens hörn.

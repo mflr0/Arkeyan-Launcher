@@ -1837,6 +1837,11 @@ Show it	Näytä
 In the game, Change screens switches it.	Pelissä sen vaihtaa Vaihda näyttöä.
 In a corner	Kulmassa
 Large, the top screen in a corner	Suurena, ylänäyttö kulmassa
+In its own window	Omassa ikkunassaan
+Large, the TV in a corner	Suurena, TV kulmassa
+GamePad screen	GamePadin näyttö
+In a corner, it hides when it shows the same as the TV.	Kulmassa se piiloutuu, kun siinä näkyy sama kuin TV:ssä.
+The GamePad's screen, in the Wii U games.	GamePadin näyttö Wii U -peleissä.
 Hidden	Piilotettu
 Position	Sijainti
 The corner of the small screen.	Pienen näytön kulma.

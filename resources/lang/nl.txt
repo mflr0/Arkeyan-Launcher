@@ -1836,6 +1836,11 @@ Show it	Tonen
 In the game, Change screens switches it.	In het spel wissel je met Van scherm wisselen.
 In a corner	In een hoek
 Large, the top screen in a corner	Groot, het bovenste in een hoek
+In its own window	In een eigen venster
+Large, the TV in a corner	Groot, de tv in een hoek
+GamePad screen	GamePad-scherm
+In a corner, it hides when it shows the same as the TV.	In een hoek verdwijnt het als het hetzelfde toont als de tv.
+The GamePad's screen, in the Wii U games.	Het scherm van de GamePad, in de Wii U-spellen.
 Hidden	Verborgen
 Position	Positie
 The corner of the small screen.	De hoek van het kleine scherm.

@@ -53,7 +53,7 @@ inline void ConfigPersistenceChecks(const std::filesystem::path& scratch)
     {
         LauncherConfig pad;
         const auto bindings = ToyboxPads();
-        EXPECT(bindings.size() == 6);
+        EXPECT(bindings.size() == 7);
         const std::array<int, 2> wheel = { 9, -1 }, toybox = { 9, 3 }, menu = { 9, 8 };
         EXPECT(ToyboxPadValue(pad, bindings[0]) == wheel && ToyboxPadValue(pad, bindings[1]) == toybox &&
                ToyboxPadValue(pad, bindings[2]) == menu);
@@ -86,6 +86,7 @@ inline void ConfigPersistenceChecks(const std::filesystem::path& scratch)
             ResetToyboxPad(pad, bindings[4]);
             EXPECT(pad["input"].count("pad_toybox_clear") == 0 && ToyboxPadValue(pad, bindings[4]) == none);
             EXPECT(std::string(bindings[5].line) == "pad_toybox_takeoff" && ToyboxPadValue(pad, bindings[5]) == none);
+            EXPECT(std::string(bindings[6].line) == "pad_screens" && ToyboxPadValue(pad, bindings[6]) == none);
             // One button alone, and Home (the pad's own button, which only a shortcut can use).
             const std::array<int, 2> y = { 3, -1 }, homeY = { PadHome, 3 };
             SetToyboxPad(pad, bindings[1], y);

@@ -1836,6 +1836,11 @@ Show it	Mostralo
 In the game, Change screens switches it.	Nel gioco si cambia con Cambia schermo.
 In a corner	In un angolo
 Large, the top screen in a corner	Grande, quello superiore in un angolo
+In its own window	In una finestra propria
+Large, the TV in a corner	Grande, la TV in un angolo
+GamePad screen	Schermo del GamePad
+In a corner, it hides when it shows the same as the TV.	In un angolo, si nasconde quando mostra la stessa cosa della TV.
+The GamePad's screen, in the Wii U games.	Lo schermo del GamePad, nei giochi Wii U.
 Hidden	Nascosto
 Position	Posizione
 The corner of the small screen.	L'angolo dello schermo piccolo.
