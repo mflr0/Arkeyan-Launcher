@@ -190,7 +190,10 @@ namespace launcher_ui
     // The "Test the portal" row, drawn inside the open settings table; DrawPortalResult shows what the test found under it.
     void App::DrawPortalTest()
     {
-        const std::string runtime = !m_s->installed.runtime.empty() ? m_s->installed.runtime : m_s->ownRuntime;
+        std::string runtime = !m_s->installed.runtime.empty() ? m_s->installed.runtime : m_s->ownRuntime;
+        for (const auto& slot : m_slots) // any game tests the portal: the one chosen may not be installed
+            if (runtime.empty())
+                runtime = slot->installed.runtime;
         if (m_portalDriver.ran && m_portalDriver.done && m_portalDriver.result == portaldriver::Result::Done &&
             !runtime.empty())
             StartPortalTest(runtime); // the portal's driver was just set
