@@ -1074,6 +1074,17 @@ namespace launcher_ui
             return;
         }
         m_busyFrames = 3;
+        switch (event.type)
+        {
+        case SDL_EVENT_WINDOW_FOCUS_GAINED:
+        case SDL_EVENT_KEY_DOWN:
+        case SDL_EVENT_MOUSE_MOTION:
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        case SDL_EVENT_MOUSE_WHEEL:
+        case SDL_EVENT_FINGER_DOWN:
+        case SDL_EVENT_GAMEPAD_BUTTON_DOWN: m_portalToysUsedMs = SDL_GetTicks(); break; // no stick: a worn one drifts
+        default: break;
+        }
         if (CaptureToyboxPad(event))
             return;
         // A Toy Box key, then a mouse binding, being captured: the next key press, or the next click or wheel tick (after the
@@ -1552,8 +1563,8 @@ namespace launcher_ui
             m_sessionStart = now;
         if (!previous.empty() && m_session.Running().empty())
         {
-            // The portal the game just freed can need a moment before a new session gets its reports.
-            m_portalToysAfterMs = now + 1000;
+            m_portalToysAfterMs = now + portaltoys::FreedMs;
+            m_portalToysUsedMs = now;
             m_portalToysRestarts = 0;
             m_portalToysGaveUp = false;
         }
@@ -1774,50 +1785,61 @@ namespace launcher_ui
         const char* mode = SDL_getenv("ARKEYAN_PORTAL");
         const bool fake = mode != nullptr && std::string(mode) == "fake-real";
         const bool plugged = fake || (m_portal.Current().connected && m_shots.empty());
-        // An active portal keeps streaming (a wireless one's battery): only for the Collection page, or a save to end.
-        const bool used = m_page == Page::Collection || m_s->collection->WritingToys();
-        const bool wanted = plugged && used && !runtime.empty() && m_session.Running().empty() && !m_online.launched &&
-                            !OnlineSessionRunning() && m_probe.done && nowMs >= m_portalToysAfterMs;
+        // An active portal keeps streaming, and a wireless one's battery runs down: only for the pages that show its toys,
+        // or a save to end. A game's page is often left open: there it rests once nobody has touched anything for a while.
+        constexpr uint64_t RestMs = 120000;
         const portaltoys::State state = m_portalToys.Current();
+        if (m_portalToys.Running() && state.toys.size() != m_portalToysCount)
+        {
+            m_portalToysCount = state.toys.size();
+            m_portalToysUsedMs = nowMs;
+        }
+        const bool used = m_page == Page::Collection || m_s->collection->WritingToys() ||
+                          (m_page == Page::Play && nowMs < m_portalToysUsedMs + RestMs);
+        const bool wanted = plugged && used && !runtime.empty() && m_session.Running().empty() && !m_online.launched &&
+                            !OnlineSessionRunning() && m_probe.done;
+        if (!plugged || !used)
+        {
+            m_portalToysRestarts = 0;
+            m_portalToysGaveUp = false;
+        }
+        const auto stop = [&](const char* why) {
+            m_portalToys.Stop(why);
+            m_portalToysCount = 0;
+            m_portalToysAfterMs = nowMs + portaltoys::FreedMs;
+        };
         if (m_portalToys.Running() && state.statusSeen && !m_portalToysAnswered)
         {
             SDL_Log("portal toys: first status after %llu ms", (unsigned long long)(nowMs - m_portalToysStartMs));
             m_portalToysAnswered = true;
         }
-        if (m_portalToys.Running() && wanted && !m_portalToysGaveUp)
+        if (m_portalToys.Running() && !wanted)
+            stop(!plugged ? "portal unplugged" : !used ? "its page left" : "portal needed elsewhere");
+        else if (m_portalToys.Running() && !m_portalToysGaveUp)
         {
+            const char* problem = state.failed ? "ended" : "no status";
             const portaltoys::Watch watch =
-                portaltoys::CheckStatus(m_portalToysStartMs, nowMs, state.statusSeen, m_portalToysRestarts);
+                portaltoys::CheckStatus(m_portalToysStartMs, nowMs, state, m_portalToysRestarts);
             if (watch == portaltoys::Watch::Restart)
             {
                 m_portalToysRestarts++;
-                SDL_Log("portal toys: no status after %llu s, restarting (%d/%d)",
-                    (unsigned long long)(portaltoys::StatusWaitMs / 1000), m_portalToysRestarts,
-                    portaltoys::MaxRestarts);
-                m_portalToys.Stop("no status");
+                SDL_Log("portal toys: %s, restarting (%d/%d)", problem, m_portalToysRestarts, portaltoys::MaxRestarts);
+                stop(problem);
             }
             else if (watch == portaltoys::Watch::GiveUp)
             {
-                SDL_Log("portal toys: still no status after %d restarts; not restarted again", portaltoys::MaxRestarts);
+                SDL_Log("portal toys: %s after %d restarts; not restarted again", problem, portaltoys::MaxRestarts);
                 m_portalToysGaveUp = true;
+                if (state.failed) // the seats come back
+                    stop(problem);
             }
         }
-        if (m_portalToys.Running() && state.failed)
-        {
-            SDL_Log("portal toys: %s ended; not started again", m_portalToys.Runtime().c_str());
-            m_portalToysRefused = m_portalToys.Runtime();
-            m_portalToys.Stop();
-        }
-        if (m_portalToys.Running() && (!wanted || m_portalToys.Runtime() != runtime))
-            m_portalToys.Stop(!plugged ? "portal unplugged"
-                              : !used  ? "not on the Collection page"
-                                       : "portal needed elsewhere");
-        if (wanted && !m_portalToys.Running() && runtime != m_portalToysRefused)
+        if (wanted && !m_portalToys.Running() && !m_portalToysGaveUp && nowMs >= m_portalToysAfterMs)
         {
             m_portalToysStartMs = nowMs;
             m_portalToysAnswered = false;
             if (!m_portalToys.Start(runtime))
-                m_portalToysRefused = runtime;
+                m_portalToysGaveUp = true;
         }
     }
 

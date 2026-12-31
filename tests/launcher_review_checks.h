@@ -120,14 +120,14 @@ namespace launcher_ui
             }
             if (mode == "portal-toys-page")
             {
-                // A wireless portal's battery: the toys helper keeps the portal active, so it runs only while the
-                // Collection page is shown, or until a save it was sent ends.
+                // A wireless portal's battery: the toys helper keeps the portal active, so it runs only while a page
+                // that shows its toys is open and, on a game's page, used; or until a save it was sent ends.
                 TestSetEnv("ARKEYAN_PORTAL", "fake-real");
                 TestSetEnv("ARKEYAN_FAKE_PORTAL_TOYS", "1");
-                const uint64_t now = SDL_GetTicks() + 10000;
-                app.m_page = Page::Home;
+                uint64_t now = SDL_GetTicks() + 10000;
+                app.m_page = Page::Settings;
                 app.UpdatePortalToys(now);
-                expect(!app.m_portalToys.Running(), "no toys helper outside the Collection page");
+                expect(!app.m_portalToys.Running(), "no toys helper on a page without its toys");
                 app.m_page = Page::Collection;
                 app.UpdatePortalToys(now);
                 expect(app.m_portalToys.Running(), "the toys helper runs on the Collection page");
@@ -138,6 +138,59 @@ namespace launcher_ui
                 app.m_s->collection->m_toyWrites.clear();
                 app.UpdatePortalToys(now);
                 expect(!app.m_portalToys.Running(), "the toys helper stops once the save ended");
+
+                app.m_page = Page::Play;
+                app.m_portalToysUsedMs = now;
+                app.UpdatePortalToys(now + 999);
+                expect(!app.m_portalToys.Running(), "a portal just let go has a second to rest");
+                app.UpdatePortalToys(now += 1000);
+                expect(app.m_portalToys.Running(), "the toys helper runs on a game's page");
+                for (int i = 0; i < 300 && app.m_portalToys.Current().toys.empty(); i++)
+                    SDL_Delay(10);
+                app.m_portalToysGaveUp = true; // the fake never says it answered: no restart here
+                app.UpdatePortalToys(now += 60000);
+                expect(app.m_portalToys.Current().toys.size() == 1 && app.m_portalToysUsedMs == now,
+                    "a toy put on the portal counts as use");
+                app.UpdatePortalToys(now + 119999);
+                expect(app.m_portalToys.Running(), "it stays while the page is used");
+                app.UpdatePortalToys(now += 120000);
+                expect(!app.m_portalToys.Running(), "it rests once nobody touched the launcher for two minutes");
+                SDL_Event pressed{};
+                pressed.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN; // ImGui needs a window for the mouse and the keys
+                app.m_portalToysUsedMs = 0;
+                app.HandleEvent(pressed);
+                expect(app.m_portalToysUsedMs != 0, "a press counts as use");
+                app.m_portalToysUsedMs = now;
+                app.UpdatePortalToys(now += 1000);
+                expect(app.m_portalToys.Running(), "it starts again when the launcher is touched");
+
+                // A helper that ends by itself: three more tries, a second apart, then none until the page is opened again.
+                app.m_page = Page::Settings;
+                app.UpdatePortalToys(now);
+                TestUnsetEnv("ARKEYAN_FAKE_PORTAL_TOYS");
+                app.m_page = Page::Collection;
+                int starts = 0;
+                for (int i = 0; i < 8; i++)
+                {
+                    app.UpdatePortalToys(now += 1000);
+                    if (!app.m_portalToys.Running())
+                        continue;
+                    starts++;
+                    for (int j = 0; j < 300 && !app.m_portalToys.Current().failed; j++)
+                        SDL_Delay(10);
+                    app.UpdatePortalToys(now);
+                    if (app.m_portalToysGaveUp)
+                        break;
+                }
+                expect(starts == 1 + portaltoys::MaxRestarts && app.m_portalToysGaveUp && !app.m_portalToys.Running(),
+                    "a helper that ends is started again three times");
+                app.m_page = Page::Settings;
+                app.UpdatePortalToys(now += 1000);
+                TestSetEnv("ARKEYAN_FAKE_PORTAL_TOYS", "1");
+                app.m_page = Page::Collection;
+                app.UpdatePortalToys(now += 1000);
+                expect(app.m_portalToys.Running() && !app.m_portalToysGaveUp, "opening the page again tries again");
+                app.m_portalToys.Stop();
                 TestUnsetEnv("ARKEYAN_PORTAL");
                 TestUnsetEnv("ARKEYAN_FAKE_PORTAL_TOYS");
                 return failures == 0 ? 0 : 1;
