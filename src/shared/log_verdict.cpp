@@ -70,7 +70,7 @@ namespace
         bool android = false, vulkan = false, timed = false, started = false, writesEnd = false, part = false,
              online = false, desync = false, connectionLost = false, deviceLost = false, noGpu = false,
              textureRefused = false, played = false, portalAsked = false, portalAnswered = false,
-             realPortalAsked = false, captured = false, noRealPortal = false, background = false;
+             realPortalAsked = false, captured = false, noRealPortal = false, background = false, frozen = false;
         logtext::Ending ending;
 
         // The version that built the game, else the launcher's (a kit is never newer than its launcher).
@@ -124,6 +124,9 @@ namespace
             if (Has(line, " on ") && line.ends_with(" output"))
                 seen.noGpu = false; // the other graphics API started
         }
+        if (line.starts_with("[stall] no new picture from the game") ||
+            line.starts_with("[stall] the game shows pictures again"))
+            seen.frozen = line.starts_with("[stall] no new");
         seen.textureRefused = seen.textureRefused || line.starts_with("vmaCreateImage failed");
         // A device named after the last one refused opened: the sound came back there.
         if (line.starts_with("[audio] output"))
@@ -406,6 +409,16 @@ namespace
             "Update the graphics driver, lower the resolution scale, and on Windows try the other graphics API." };
     }
 
+    Verdict Frozen(const Seen& seen)
+    {
+        if (!seen.frozen)
+            return {};
+        return { "frozen", Kind::Crash, Sureness::Sure,
+            "The game froze: it showed no new picture until the end" +
+                (seen.level.empty() ? "." : ", in " + seen.level + "."),
+            "Ask what happened just before and if it comes back; the [stall] lines say what each thread waited for." };
+    }
+
     Verdict Stopped(const Seen& seen)
     {
         if (seen.ending.end != logtext::End::Stopped)
@@ -606,6 +619,7 @@ namespace
         if (!seen.windows.empty())
         {
             std::vector<double> fps;
+            fps.reserve(seen.windows.size());
             for (const Window& window : seen.windows)
                 fps.push_back(window.fps);
             std::ranges::sort(fps);
@@ -619,8 +633,8 @@ namespace
 
     // The order: what stopped the game first, then what spoilt it, then what the log cannot say.
     constexpr Verdict (*Rules[])(const Seen&) = { NotALog, NotInstalled, NoGraphicsCard, WrongFile, PhoneTextures,
-        WeakGpu, Crash, DeviceLost, Stopped, LowMemory, Online, Slow, Portal, Sound, OtherError, OnlineGame, OnePart,
-        TooShort, NoEnd };
+        WeakGpu, Crash, DeviceLost, Stopped, LowMemory, Online, Frozen, Slow, Portal, Sound, OtherError, OnlineGame,
+        OnePart, TooShort, NoEnd };
 
     const char* Name(Kind kind)
     {

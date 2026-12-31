@@ -1092,20 +1092,20 @@ namespace
     void DownloadHashChecks(const std::filesystem::path& updates)
     {
         // Binary files around SHA-256 padding and read-buffer boundaries, including an empty file.
-        const auto small = updates / "hash-blocks.bin";
+        const auto block = updates / "hash-blocks.bin";
         for (size_t size : { size_t(0), size_t(1), size_t(55), size_t(56), size_t(63), size_t(64), size_t(65),
                  size_t((1 << 20) - 1), size_t(1 << 20), size_t((1 << 20) + 1) })
         {
             std::string data(size, '\0');
             for (size_t i = 0; i < size; i++)
                 data[i] = char(i % 251);
-            WriteBytes(small, data);
-            SHELL_EXPECT(filelist::Sha256OfFile(small) == Sha(data));
+            WriteBytes(block, data);
+            SHELL_EXPECT(filelist::Sha256OfFile(block) == Sha(data));
         }
         std::atomic<bool> cancel = true;
-        SHELL_EXPECT(filelist::Sha256OfFile(small, &cancel).empty());
-        std::filesystem::remove(small);
-        SHELL_EXPECT(filelist::Sha256OfFile(small).empty());
+        SHELL_EXPECT(filelist::Sha256OfFile(block, &cancel).empty());
+        std::filesystem::remove(block);
+        SHELL_EXPECT(filelist::Sha256OfFile(block).empty());
 
         // A sparse synthetic asset: its expected digest is independent of the implementation under test.
         const auto folder = updates / "large-release";
