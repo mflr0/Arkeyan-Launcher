@@ -40,12 +40,15 @@ RecompLauncher. A game that came out on several consoles is one tile with editio
   places in the phone's `Arkeyan` folder, for the games Android has.
 - **System**: what the README asks for. No macOS version yet.
 - `RecompLauncherManifestChecks` (`tests/launcher_test.cpp`) fails when a game of the launcher is missing here.
-- No `config`/`settings` yet: RecompLauncher's settings belong to the whole pack and would write `[video]`, which a
-  game's own `[<game>.video]` overrides. No `dumps`: none verified against Redump yet.
+- **Settings**, options for the launcher (`"in": "args"`), one choice for the whole pack: "Play Opens" (`--no-play` shows
+  the launcher's window in place of the game) and "Display" (`--fullscreen` or `--windowed`, passed to the game for that run,
+  its setting unchanged; Racing on Wii and the Android games take none). No `config`: it would write `[video]`, which
+  a game's own `[<game>.video]` overrides. No `dumps`: none verified against Redump yet.
 
 ## The setup step
 `ArkeyanLauncher --prepare --disc-<id>=<file> ...` (`src/launcher/prepare.cpp`) runs with no window. For each game it
-checks the file (`wrong-input <id> <reason>` and exit 1 for a file that is not that game's, or a damaged one),
+checks the file (`wrong-input <id> <reason>` and exit 1 for a file that is not that game's, a damaged one, or a version
+the kit can't build),
 finds the kit beside the launcher, and builds the game with it as INSTALL does, printing `progress <0..1> <text>`
 (at least once a minute). `--update-<id>=<update>` is a Wii U game's update, kept as if chosen in the launcher;
 `--languages-ssa_wiiu=<disc>` adds the Wii disc's languages at the end of the build, or alone to a game already built (never
@@ -65,8 +68,8 @@ Then (`ManagedByRecompLauncher`):
   folder (`RECOMPLAUNCHER_DATA`, `UseRecompLauncherData`), unless the player already has an Arkeyan folder, which stays in use;
 - nothing is written outside `{data}`: no Games folder elsewhere, no Desktop shortcuts (none made, none refreshed at
   start), and a problem report goes to the logs folder;
-- `RECOMPLAUNCHER_MODE=bigpicture`: an Xbox 360 game starts with `--fullscreen` for that run (the setting is unchanged;
-  the Wii runtime takes no settings on its command line);
+- `RECOMPLAUNCHER_MODE=bigpicture`: an Xbox 360, Wii U or 3DS game starts with `--fullscreen` for that run, unless
+  "Display" says otherwise (the setting is unchanged; the Wii and Android runtimes take no settings on their command line);
 - `RL_SESSION`, the channel of [Recomp Achievements](https://github.com/elripalda/RecompAchievements/blob/main/docs/SPEC.md),
   goes on to the game, which reports its unlocks there itself (the six Xbox 360 games; Racing has no achievements). On a
   PC the game inherits it with the environment; on Android it is an intent extra that `StartActivity`,
