@@ -765,8 +765,18 @@ namespace launcher_ui
         void CloseOnline();
         void CloseOnlineForDisc();
         void LaunchOnline();
+        void PollRoomLink();
+        void RunRoomAction(const toyboxlink::Message& message);
+        roomlink::Room RoomForGame() const;
+        bool RoomInGame() const; // the running game's menu shows the room
+        void StartRoom(); // host: Start pressed
+        void SendLastSave();
+        void NewRoomCode();
+        void BackToGame();
+        void RoomToast(const std::string& text, ui::ToastKind kind = ui::ToastKind::Info);
         void RecoverOnline();
-        void PlayTogetherAgain(const std::string& game, bool automatic);
+        // `side`: "host" or "join", the side this player was on; "": as the Online tab is set.
+        void PlayTogetherAgain(const std::string& game, bool automatic, const std::string& side);
         void TestOnlineScript(uint64_t now);
         void DrawChests();
         std::string DrawPlayHeading(

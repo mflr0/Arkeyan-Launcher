@@ -74,8 +74,9 @@ Then (`ManagedByRecompLauncher`):
   start), and a problem report goes to the logs folder;
 - `--play` never shows the launcher's window (`App::m_unseen`; not on Android, where nobody reads an exit code): it
   stays hidden behind the game for the portal, Discord and the report, and a game that can't start ends it with an exit
-  code (below). It is shown when the game's "Play online" (F3) needs it, or when the player opens Arkeyan Launcher
-  meanwhile. A second game started while one runs brings that one to the front. On macOS the game compiles its shaders
+  code (below). It is shown when the player opens Arkeyan Launcher
+  meanwhile, or when "Play online" in a game built before the room was in its menu needs it. An online room is opened, joined and started from the game's own menu (F3 > Online,
+  [online.md](online.md)). A second game started while one runs brings that one to the front. On macOS the game compiles its shaders
   itself;
 - a real portal is tested, chosen and, for an Xbox 360 one on Windows, set up from the game's own menu (F3 > Portal);
 - `RECOMPLAUNCHER_MODE=bigpicture`: an Xbox 360, Wii U or 3DS game starts with `--fullscreen` for that run, unless

@@ -926,6 +926,7 @@ namespace launcher_ui
             PollSlots();
             PollGame();
             PollShaders();
+            PollRoomLink();
             PollOnline();
             PollToyboxWindow();
             UpdateTaskbar();
@@ -971,6 +972,8 @@ namespace launcher_ui
         const bool room =
             !m_online.launched && (state == online::State::Connecting || state == online::State::Greeting ||
                                       state == online::State::Waiting || state == online::State::InRoom);
+        if (!room && m_online.link.Connected()) // the game's menu may ask for a room at any time
+            return std::min(wait, 100);
         return room ? std::min(wait, RoomWaitMs) : wait;
     }
 
@@ -1453,6 +1456,10 @@ namespace launcher_ui
                 Set(m_s->game.id, "iso", m_s->discPath);
             GameLaunch launch = PrepareGameLaunch(m_s->game, m_config, GameSettingsPath(), m_s->installed.runtime);
             launch.kit = m_s->installed.kitVersion;
+#if !defined(__ANDROID__) // there the launcher can sleep while the game is in front: "Play online" opens its window
+            if (const std::string link = m_online.link.Open(m_s->game.id); !link.empty())
+                launch.variables.emplace_back(roomlink::Variable, link);
+#endif
             if (GameSettingsPath() != m_configPath) // a profile's own settings file (profiles_page.cpp)
             {
                 launch.variables.emplace_back("ARKEYAN_SETTINGS", GameSettingsPath());
@@ -1560,6 +1567,18 @@ namespace launcher_ui
             RecoverOnline();
             if (m_online.recovering && !m_online.error.empty())
                 Toast(m_online.error, ui::ToastKind::Error);
+            m_online.sessionOver = true;
+        }
+        else if (m_online.fromGame && m_online.game == ended->game)
+        {
+            // The game closed for the session: PollOnline goes on. Else its room closes with it.
+            if (m_online.starting || m_online.lobby.Get().state == online::State::Started)
+            {
+                m_online.closedGame = true;
+                return;
+            }
+            CloseOnline();
+            m_online.fromGame = false;
         }
         const GameInfo* game = FindGame(ended->game);
         // The game's "Play online" (its F3 menu) quit to set online play up: this game's Online tab.
@@ -1582,7 +1601,7 @@ namespace launcher_ui
         }
         if (game != nullptr) // a hang the player ended exits 0 or is stopped here: the movie lines are what tells
             OfferDiscCheck(*game);
-        if (!ended->ours || ended->stopped || ended->exitCode == 0 || game == nullptr)
+        if (!ended->ours || ended->stopped || ended->exitCode == 0 || game == nullptr || (fromRoom && m_unseen))
             return;
         if (!m_shots.empty()) // a screenshot script: no dialog that waits for a click
             m_drawn["stopped"] = fmt::format("{} {}", ended->game, ended->exitCode);
