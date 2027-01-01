@@ -790,6 +790,7 @@ namespace launcher_ui
         if (scale > 0)
         {
             launch.variables.emplace_back("ARKEYAN_RESOLUTION_SCALE", std::to_string(scale));
+            std::erase_if(launch.arguments, [](const std::string& each) { return each.starts_with("--scale="); });
             SDL_Log("[online] this PC's GPU held the game at %u FPS: the session starts at scale %d",
                 unsigned(pace.fps), scale);
         }

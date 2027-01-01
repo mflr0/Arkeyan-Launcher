@@ -1,11 +1,11 @@
 // The launcher window (Dear ImGui on SDL_Renderer): a sidebar of games, then the Home, Play and Settings pages and the
 // launcher's widgets. The collection's pages are in collection_page.cpp; the class is declared in launcher_app.h.
 // Every choice is written to launcher.ini, which the game runtime reads (docs/settings.md lists the keys).
-#include "launcher/android_package.h"
 #include "launcher/ui/launcher_ui.h"
 #include "launcher/shortcut.h"
 #include "launcher/android_app.h"
 #include "launcher/console_file.h"
+#include "launcher/disc_art.h"
 #include "launcher/env.h"
 #include "launcher/game_names.h"
 #include "launcher/online/session_launch.h"
@@ -16,7 +16,6 @@
 #include "launcher/install_checklist.h"
 #include "shared/art/ctr_disc.h"
 #include "shared/art/game_art.h"
-#include "shared/art/game_text.h"
 #include "launcher/problem_report.h"
 #include "launcher/single_instance.h"
 #include "launcher/ui/launcher_app.h"
@@ -353,81 +352,21 @@ namespace launcher_ui
                 stage.assign(text);
             };
             GameSourceCheck result = CheckGameSource(image, game, report, update);
-            TitleMetadata metadata;
-            LauncherAssets::Provider art;
-            if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Xbox360)
+            GameArt art;
+            if (result.status == GameSourceStatus::Ok)
             {
-                report(0.96f, Tr("Reading the title and icon"));
-                DiscFileSystem disc;
-                if (disc.Open(image.c_str()))
-                {
-                    if (std::vector<uint8_t> xex = disc.ReadAll("default.xex"); !xex.empty())
-                    {
-                        metadata = ReadTitleMetadata(xex);
-                        // The achievements: the list, its texts and pictures, cached once for this default.xex (game_progress.h).
-                        if (std::filesystem::path folder = AchievementCacheFolder(game.id);
-                            !folder.empty() && !achievements::CacheIsCurrent(folder, result.xexSha256))
-                            achievements::WriteCache(folder, result.xexSha256, xex);
-                    }
-                    // The game's own art and its toys' portraits, decoded from the player's disc into the game's data
-                    // folder (never shipped); a second time, only what is missing.
-                    report(0.98f, Tr("Reading the game's pictures"));
-                    art.Init(game.id);
-                    art.ExtractFromDisc(disc, metadata);
-                    // Its menu theme, decoded by the kit's Arkeyan-Builder (the launcher has no XMA decoder): once, next to the pictures.
+                report(0.98f, Tr("Reading the game's pictures"));
+                art = ReadGameArt(game, image, result.xexSha256);
+                // Its menu theme, decoded by the kit's Arkeyan-Builder (the launcher has no XMA decoder): once, next to
+                // the pictures.
+                if (game.platform != GamePlatform::N3DS && game.platform != GamePlatform::Wii)
                     gamemusic::Extract(game.id, image, builder, kitVersion);
-                }
-            }
-            if (result.status == GameSourceStatus::Ok &&
-                (game.platform == GamePlatform::Wii || game.platform == GamePlatform::WiiU))
-            {
-                // Its logo, read from its files as an Xbox disc's: before any kit is there.
-                report(0.98f, Tr("Reading the game's pictures"));
-                DiscFileSystem disc;
-                art.Init(game.id);
-                if (disc.Open(image.c_str()))
-                {
-                    art.ExtractFromDisc(disc, metadata);
-                    // The achievements its Xbox 360 edition has: their names (game_progress.h).
-                    if (const std::filesystem::path folder = AchievementCacheFolder(game.id);
-                        game.platform == GamePlatform::WiiU && !folder.empty() &&
-                        !achievements::CacheIsCurrent(folder, result.xexSha256))
-                    {
-                        const art::Disc files = art::ReadFrom(disc);
-                        achievements::WriteCache(folder, result.xexSha256,
-                            AwardLists(
-                                game.id, art::ReadAwardNames(game.id, files), art::ReadLevelNames(game.id, files)));
-                    }
-                }
-                if (game.platform == GamePlatform::WiiU)
-                    gamemusic::Extract(game.id, image, builder, kitVersion);
-            }
-            if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::N3DS)
-            {
-                // Its icon, logo and background, read from the dump's own files; the icon is the card's.
-                report(0.98f, Tr("Reading the game's pictures"));
-                art.Init(game.id);
-                disc::CtrTitle title;
-                if (std::string error; title.Open(image.c_str(), error))
-                {
-                    art.ExtractFrom(art::ReadFrom(title));
-                    std::ifstream icon(
-                        datadir::FromText(art::CachedPath(game.id, art::Role::TitleIcon)), std::ios::binary);
-                    metadata.iconPng.assign(std::istreambuf_iterator<char>(icon), std::istreambuf_iterator<char>());
-                }
-            }
-            if (result.status == GameSourceStatus::Ok && game.platform == GamePlatform::Android)
-            {
-                report(0.98f, Tr("Reading the game's pictures"));
-                art.Init(game.id);
-                art.ExtractFrom(androidpackage::ReadData(image));
-                gamemusic::Extract(game.id, image, builder, kitVersion);
             }
             {
                 std::lock_guard lock(mutex);
                 check = std::move(result);
-                meta = std::move(metadata);
-                assets = std::move(art);
+                meta = std::move(art.meta);
+                assets = std::move(art.assets);
             }
             progress = 1;
             done = true;
@@ -551,7 +490,8 @@ namespace launcher_ui
         UpdateUiScale(true);
         if (ToyboxWindow())
             PlaceToyboxWindow();
-        SDL_ShowWindow(m_window);
+        if (!m_unseen)
+            SDL_ShowWindow(m_window);
         m_renderer = SDL_CreateRenderer(m_window, offscreen ? SDL_SOFTWARE_RENDERER : nullptr);
         if (m_renderer == nullptr)
             m_renderer = SDL_CreateRenderer(m_window, SDL_SOFTWARE_RENDERER);
@@ -676,6 +616,9 @@ namespace launcher_ui
         SetActiveGame(m_s->game.id);
         m_autoPlay = options.play;
         m_quitAfterPlay = options.play && ManagedByRecompLauncher();
+#if !defined(__ANDROID__) // there nobody reads an exit code, and an app is its window
+        m_unseen = m_quitAfterPlay;
+#endif
         m_startGames = options.startGames;
         m_requests = options.requests;
         m_toybox = options.toybox;
@@ -932,7 +875,9 @@ namespace launcher_ui
             return {};
         if (!Init())
         {
-            fprintf(stderr, "launcher: cannot open the window: %s\n", SDL_GetError());
+            SDL_Log("launcher: cannot open the window: %s", SDL_GetError());
+            if (m_unseen)
+                NotePlayRefused(playexit::Other);
             return {};
         }
         if (ToyboxWindow())
@@ -1017,6 +962,8 @@ namespace launcher_ui
     {
         if (!m_shots.empty()) // the screenshot test runs flat out
             return 0;
+        if (m_unseen && m_autoPlay) // the player waits for the game: hidden is no reason to be slow
+            return 10;
         const int wait = VisibilityWait(ContentWait(), SDL_GetWindowFlags(m_window));
         // A room times its pings by the polls of both windows: an idle window's sleep would count as network delay
         // and raise the input delay, so the loop stays awake while a room is open, focused or not.
@@ -1334,7 +1281,8 @@ namespace launcher_ui
         m_s->icon = nullptr;
         m_s->logo.Destroy();
         const std::optional<InstallKit> kit = FindInstallKit(m_config, m_s->game.id);
-        m_s->verify.Start(path, m_s->game, kit ? kit->builder : std::filesystem::path(),
+        // The kit decodes the menu music of this window: unseen, the game doesn't wait for it (24 s for Giants).
+        m_s->verify.Start(path, m_s->game, kit && !m_unseen ? kit->builder : std::filesystem::path(),
             kit ? kit->version : std::string(), UpdateFolder());
     }
 
@@ -1484,7 +1432,7 @@ namespace launcher_ui
             m_launchPending = false;
             return;
         }
-        if (m_shaders.Pending(m_s->installed.runtime))
+        if (!m_unseen && m_shaders.Pending(m_s->installed.runtime)) // unseen: the game compiles them, and says so
         {
             m_launchPending = false;
             m_shaders.First(m_s->installed.runtime);
@@ -1620,11 +1568,14 @@ namespace launcher_ui
             if (m_s->game.id != game->id)
                 SelectGame(*game);
             OpenOnlineTab();
+            if (m_unseen)
+                BringToFront();
             return;
         }
         if (m_quitAfterPlay)
             NotePlayEnded(ended->exitCode != 0 && !ended->stopped);
-        if (m_quitAfterPlay && !fromRoom && (ended->exitCode == 0 || ended->stopped)) // a crash keeps its dialog
+        // A crash keeps its dialog in a window the player sees.
+        if (m_quitAfterPlay && !fromRoom && (m_unseen || ended->exitCode == 0 || ended->stopped))
         {
             m_running = false;
             return;
@@ -1886,7 +1837,8 @@ namespace launcher_ui
     bool App::PresenceOn() const { return m_shots.empty() && SettingGet(m_config, "discord", "presence", "1") != "0"; }
 
     // --play (a desktop shortcut): PLAY as soon as the shown game's disc is checked and the game is built. If it can't
-    // be played (no disc, a disc that fails, nothing built), the window stays as it is and says why on its page.
+    // be played (no disc, a disc that fails, nothing built), the window stays as it is and says why on its page; unseen, the
+    // launcher quits and its exit code says why.
     void App::AutoPlay()
     {
         if (!m_autoPlay || m_s->disc == DiscState::Verifying)
@@ -1895,8 +1847,12 @@ namespace launcher_ui
         // A shortcut started while the launcher runs (PollRequests) comes here too: one game at a time, and not while
         // the game's folder is being built, copied or exported.
         std::string why;
+        int code = playexit::Other;
         if (const std::string& running = m_session.Running(); !running.empty())
+        {
             why = Tf("{} is running", GameName(running, GameNameForm::Short));
+            code = playexit::AlreadyRunning;
+        }
         else if (Installing())
             why = Tr("Wait for the installation to finish");
         else if (m_s->hdJob.Running())
@@ -1908,20 +1864,35 @@ namespace launcher_ui
         else if (m_s->portableJob.Running())
             why = Tr("Wait for the export to finish");
         else if (m_s->disc != DiscState::Ready)
+        {
             why = SourceText(m_s->game, N_("Choose the disc image first"), N_("Choose the game's file first"));
+            code = m_s->disc == DiscState::Failed ? DiscExitCode(m_s->check.status) : playexit::NotSetUp;
+        }
         else if (NeedsInstall())
+        {
             why = Tr("Press INSTALL first");
+            code = playexit::NotSetUp;
+        }
         if (why.empty())
         {
             PlayNow();
-            fprintf(stderr, "launcher: --play: %s\n",
-                !m_session.Running().empty() || m_launchPending || !m_playAfterShaders.empty()
-                    ? "the game starts"
-                    : "the game did not start");
-            return;
+            const bool starts = !m_session.Running().empty() || m_launchPending || !m_playAfterShaders.empty();
+            SDL_Log("launcher: --play: %s", starts ? "the game starts" : "the game did not start");
+            if (starts)
+                return;
+            if (m_s->disc == DiscState::Failed) // moved since it was checked
+                code = DiscExitCode(m_s->check.status);
         }
-        fprintf(stderr, "launcher: --play: %s\n", why.c_str());
-        Toast(why);
+        else
+        {
+            SDL_Log("launcher: --play: %s", why.c_str());
+            Toast(why);
+        }
+        if (m_unseen)
+        {
+            NotePlayRefused(code);
+            m_running = false;
+        }
     }
 
     void App::PollRequests()
@@ -1934,12 +1905,17 @@ namespace launcher_ui
         }
         else if (m_raiseUntil != 0 && now > m_raiseUntil)
             m_raiseUntil = 0;
-        if (!m_requests || m_uninstalled || now < m_requestAt + 200)
+        if (!m_requests || !m_running || m_uninstalled || now < m_requestAt + 200)
             return;
         m_requestAt = now;
         const single_instance::Request request = single_instance::TakeRequest(datadir::Root());
         if (request.kind == single_instance::Request::Kind::None)
             return;
+        if (m_unseen && request.kind == single_instance::Request::Kind::Play) // one game at a time: the one that runs
+        {
+            m_session.Show();
+            return;
+        }
         BringToFront();
         if (request.kind == single_instance::Request::Kind::Focus)
         {
@@ -1960,6 +1936,7 @@ namespace launcher_ui
     // start allowed this process to take the foreground (single_instance::HandOver).
     void App::BringToFront()
     {
+        m_unseen = false;
         const SDL_WindowFlags flags = SDL_GetWindowFlags(m_window);
         if (flags & SDL_WINDOW_HIDDEN)
             SDL_ShowWindow(m_window);

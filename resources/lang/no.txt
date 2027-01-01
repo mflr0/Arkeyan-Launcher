@@ -723,7 +723,6 @@ Reading default.xex	Leser default.xex
 Reading the Xbox 360 disc layout	Leser Xbox 360-platens oppbygning
 Reading the disc	Leser platen
 Reading the game's pictures	Leser spillets bilder
-Reading the title and icon	Leser tittel og ikon
 Ready	Klar
 Ready to install	Klar til installasjon
 Ready to play	Klar til å spille

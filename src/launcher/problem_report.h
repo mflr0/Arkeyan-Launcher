@@ -42,11 +42,21 @@ void OpenProblemIssue(const GameInfo& game, const std::string& reportFile, const
 // online game's lines and any address.
 std::string IssueSummary(const std::string& report, size_t maxEncoded = 5000);
 
+// The launcher's exit codes under RecompLauncher (docs/recomplauncher.md), whose player reads the sentence of its
+// "exit_codes" in recomplauncher.json, or a crash report for Other, which has none.
+namespace playexit
+{
+    inline constexpr int Files = 20, NoGraphics = 21, NotSetUp = 22, DamagedFile = 23, AlreadyRunning = 24, Other = 70;
+    inline constexpr int Explained[] = { Files, NoGraphics, NotSetUp, DamagedFile, AlreadyRunning };
+}
+int DiscExitCode(GameSourceStatus status); // of a file --play can't use
+void NotePlayRefused(int code); // --play started no game: PlayExitCode is this
+
 // A game RecompLauncher started ended (docs/recomplauncher.md): its report goes in the logs folder as
 // arkeyan-report.log, the file RecompLauncher shows after a crash.
 void NotePlayEnded(bool crashed);
-// The launcher's own exit code after it: 0, one that recomplauncher.json explains, or 70 for any other crash. Writes the
-// report again, so that it stays the newest log there.
+// The launcher's own exit code after it: 0, or one of playexit. Writes the report again, so that it stays the newest
+// log there.
 int PlayExitCode();
 // The two of them without the files: the report with its description again at the end, and the code of a crash's log.
 std::string PlayReport(const std::string& gameLogText);

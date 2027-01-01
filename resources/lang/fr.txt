@@ -282,7 +282,6 @@ Reading default.xex	Lecture de default.xex
 Reading the Xbox 360 disc layout	Lecture de la structure du disque Xbox 360
 Reading the disc	Lecture du disque
 Reading the game's pictures	Lecture des images du jeu
-Reading the title and icon	Lecture du titre et de l'icône
 Ready to install	Prêt à installer
 Ready to play	Prêt à jouer
 Real portal (Wii, PlayStation, Xbox)	Vrai portail (Wii, PlayStation, Xbox)

@@ -722,7 +722,6 @@ Reading default.xex	Leyendo default.xex
 Reading the Xbox 360 disc layout	Leyendo la estructura del disco de Xbox 360
 Reading the disc	Leyendo el disco
 Reading the game's pictures	Leyendo las imágenes del juego
-Reading the title and icon	Leyendo el título y el icono
 Ready	Listo
 Ready to install	Listo para instalar
 Ready to play	Listo para jugar

@@ -722,7 +722,6 @@ Reading default.xex	default.xex lezen
 Reading the Xbox 360 disc layout	De indeling van de Xbox 360-schijf lezen
 Reading the disc	De schijf lezen
 Reading the game's pictures	De afbeeldingen van het spel lezen
-Reading the title and icon	De titel en het pictogram lezen
 Ready	Klaar
 Ready to install	Klaar om te installeren
 Ready to play	Klaar om te spelen

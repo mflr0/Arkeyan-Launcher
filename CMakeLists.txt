@@ -291,6 +291,7 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/shortcut.cpp
     src/launcher/single_instance.cpp
     src/launcher/prepare.cpp
+    src/launcher/disc_art.cpp
     src/launcher/shader_prepare.cpp
     src/launcher/uninstall.cpp
     src/launcher/ui/uninstall_page.cpp

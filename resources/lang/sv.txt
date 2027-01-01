@@ -723,7 +723,6 @@ Reading default.xex	Läser default.xex
 Reading the Xbox 360 disc layout	Läser Xbox 360-skivans struktur
 Reading the disc	Läser skivan
 Reading the game's pictures	Läser spelets bilder
-Reading the title and icon	Läser titel och ikon
 Ready	Klar
 Ready to install	Redo att installera
 Ready to play	Redo att spela

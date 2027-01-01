@@ -1292,7 +1292,7 @@ the one standard COM call (`#ifdef _WIN32`, checked to compile with MinGW) and n
 
 ## Command line
 `Arkeyan Launcher [--game <id>] [--play] [--help]`: `--game ssa|giants|swapforce` opens that game's page (else the game shown last),
-`--play` starts it once its disc is checked and it is built. `--after-update` is added by the self-update's restart (below).
+`--play` starts it once its disc is checked and it is built (under RecompLauncher with no window, [recomplauncher.md](recomplauncher.md)). `--after-update` is added by the self-update's restart (below).
 Anything else is ignored with a line on stderr.
 
 ## One launcher at a time
