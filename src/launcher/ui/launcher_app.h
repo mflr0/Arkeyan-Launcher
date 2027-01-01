@@ -728,6 +728,10 @@ namespace launcher_ui
         void DrawHome();
         void DrawCompactHome(); // phone_home.cpp: Home with no sidebar (CompactLayout)
         void DrawCompactBar(); // the Back bar over the other pages, in its place
+        // Started by RecompLauncher on Android: pick a game, choose its file, wait, play. The rest is in the game's own
+        // menu or RecompLauncher's (docs/recomplauncher.md, "On Android").
+        bool BareFlow() const;
+        bool SettingsOnPage() const; // the shown game's page has its settings button
         ui::GameCardOptions GameCardOf(const LauncherGameEntry& entry, const SlotLine& line); // Home's card, no logo
         struct PlayState
         {
@@ -1011,6 +1015,7 @@ namespace launcher_ui
             bool indeterminate = false; // busy with no known end: a sweep in place of the percentage
             ui::Icon icon = ui::Icon::None;
             bool danger = false;
+            bool gear = true;
             float width = ui::height::MainWidth;
         };
         enum class MainActionHit

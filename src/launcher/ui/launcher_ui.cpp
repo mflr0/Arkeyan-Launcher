@@ -3187,7 +3187,8 @@ namespace launcher_ui
         const float left = position.x + margin;
         const float innerW = available.x - 2 * margin;
         const float panelW = std::clamp(innerW * 0.32f, ui::hero::PanelMinWidth, ui::hero::PanelWidth);
-        const float leftW = innerW - panelW - ui::space::L;
+        const bool bare = BareFlow(); // no portal or steps beside the actions
+        const float leftW = bare ? innerW : innerW - panelW - ui::space::L;
         const float foot = position.y + available.y - margin - PlayBandH();
         const SlotLine state = SlotStatus(m_s);
         if (m_testSidebar)
@@ -3272,9 +3273,9 @@ namespace launcher_ui
         DrawPlayDiscActions(play, ImVec2(left, position.y + margin), leftW, pillY);
 
         ui::NavColumn(1);
-        if (noDisc)
+        if (noDisc && !bare)
             DrawHeroSteps(ImVec2(left + leftW + ui::space::L, foot - panelH), ImVec2(panelW, panelH));
-        else
+        else if (!bare)
             m_s->collection->DrawHeroPortal(
                 ImVec2(left + leftW + ui::space::L, foot - panelH), ImVec2(panelW, panelH), running);
         if (m_testInstall)
@@ -3285,7 +3286,7 @@ namespace launcher_ui
 
         DrawPlayProgress(position, available);
         // Y: the game's settings, as the gear beside the main action (none while the game runs).
-        if (!running && ui::PadAction(ui::PadButton::North, Tr("Game settings")))
+        if (!running && SettingsOnPage() && ui::PadAction(ui::PadButton::North, Tr("Game settings")))
             GoTo(Page::GameSettings);
         if (ui::Ctx().glyphs != ui::Glyphs::Keyboard)
         {
@@ -3386,6 +3387,7 @@ namespace launcher_ui
                       : play.update  ? ui::Icon::Update
                                      : ui::Icon::Play;
         action.danger = play.running;
+        action.gear = SettingsOnPage();
         action.width = ActionWidth(leftW);
         ui::ButtonOptions showOptions;
         showOptions.size = ui::Size::Large;
@@ -3470,7 +3472,9 @@ namespace launcher_ui
             !pickEdition ? ActionWidth(leftW) : std::min(ActionWidth(leftW), leftW - ui::space::S - editionW);
         if (m_testHero || m_testRunning)
             m_drawn["hero-pickers"] = running ? "hidden" : "shown";
-        if (!running && m_s->game.platform != GamePlatform::Android) // every controller moves its one pointer
+        // A phone game: every controller moves its one pointer.
+        const bool pickController = m_s->game.platform != GamePlatform::Android && !BareFlow();
+        if (!running && pickController)
         {
             // These are the same device choices as in Settings.
             const std::string device = CurrentDevice();
@@ -3517,7 +3521,7 @@ namespace launcher_ui
         }
         if (!running && pickEdition)
         {
-            const float x = left + width + ui::space::S;
+            const float x = pickController ? left + width + ui::space::S : left;
             ui::PushText(ui::TextStyle::Caption);
             ui::DrawText(ImGui::GetWindowDrawList(), ImVec2(x, pillY), ui::Col(ui::color::InkSoft), Tr("Edition"));
             ui::PopText();
@@ -3654,7 +3658,8 @@ namespace launcher_ui
 #endif
                 ui::color::InkSoft, leftW);
         // Without a portal yet, a phone game has nothing to say while it installs or runs.
-        else if ((play.installing || play.running) && m_s->game.platform == GamePlatform::Android)
+        else if (((play.installing || play.running) && m_s->game.platform == GamePlatform::Android) ||
+                 (play.installing && BareFlow()))
             ImGui::Dummy(ImVec2(leftW, 0));
         else if (play.installing)
             ui::Text(ui::TextStyle::Body, Tr("You can set up your portal while you wait."), ui::color::InkSoft, leftW);
@@ -3789,7 +3794,7 @@ namespace launcher_ui
 
     void App::DrawPlayProgress(ImVec2 position, ImVec2 available)
     {
-        if (m_s->installView)
+        if (m_s->installView || BareFlow())
             return;
         // Over the painting, at its top right, from the right: the speaker, the achievements, Online, the chests. The
         // portal's column (down from them goes to the portal). Buttons as the gear beside the main action: Normal high.
@@ -4316,10 +4321,13 @@ namespace launcher_ui
         for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
             if (entry.enabled && FindGame(entry.id) != nullptr)
                 pages.push_back({ Page::Play, FindGame(entry.id) });
-        if (m_sidebarTasksH > 0 || m_page == Page::Tasks)
+        if ((m_sidebarTasksH > 0 && !BareFlow()) || m_page == Page::Tasks)
             pages.push_back({ Page::Tasks, nullptr });
-        pages.push_back({ Page::Collection, nullptr });
-        pages.push_back({ Page::Settings, nullptr });
+        if (!BareFlow())
+        {
+            pages.push_back({ Page::Collection, nullptr });
+            pages.push_back({ Page::Settings, nullptr });
+        }
         const Page shown = GameSubPage(m_page) ? Page::Play : m_page;
         int at = 0;
         for (size_t i = 0; i < pages.size(); i++)
@@ -4509,6 +4517,10 @@ namespace launcher_ui
             DrawToyboxPage();
         else
         {
+            // RecompLauncher's Play can come while the app is open on any page.
+            const bool wasBare = std::exchange(NoSidebar, BareFlow());
+            if (NoSidebar && !wasBare && m_page != Page::Play && m_page != Page::Online)
+                GoTo(Page::Home);
             DrawBackdrop();
             ImVec2 size = ImGui::GetIO().DisplaySize;
             const bool compact = CompactLayout(size);

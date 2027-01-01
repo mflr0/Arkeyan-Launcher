@@ -97,6 +97,19 @@ Then (`ManagedByRecompLauncher`):
   all but 70, left out on purpose, so RecompLauncher shows its crash report. 0 and 1 (the launcher could not start) keep
   their meaning.
 
+### On Android
+RecompLauncher runs no setup step there: its Play starts our app with the two extras, and doesn't say which game was
+pressed. The app then shows a bare flow (`App::BareFlow`): the games as cards, the one played last first, and a game's
+page with its edition, its file, the install's progress and PLAY. No sidebar at any size, and no Collection, Settings,
+Tasks, portal card, achievements, online menu or controller choice: the game's own menu (F3) and Toy Box have what
+matters there. Player profiles and game music are for the whole launcher only. Two pages are left:
+- a phone game (Battlegrounds, Lost Islands, Cloud Patrol) has no menu of its own, so its page keeps the settings button;
+- "Play online" in a game's menu closes the game and opens the app's Online page: the room can't live behind the game,
+  since Android may stop an app that isn't in front.
+
+The app can be open already: `LauncherActivity.onNewIntent` takes the extras of each start, so RecompLauncher's Play
+brings the bare flow and its own session, and the app's own icon brings the whole launcher back.
+
 ## Release files
 `tools/release_local.sh --kits` runs `tools/recomplauncher_assets.sh` last, which adds
 `ArkeyanLauncher-<version>-windows-x64.zip`, `-macos-arm64.zip` (the launcher, its `skylanders-kit-<system>/` folder,
