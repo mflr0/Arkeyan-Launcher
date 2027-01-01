@@ -354,7 +354,12 @@ namespace ui
             case Icon::Stop:
             case Icon::Monitor:
             case Icon::Chest:
-            case Icon::Globe: break;
+            case Icon::Globe:
+            case Icon::Person:
+            case Icon::Flask:
+            case Icon::Compass:
+            case Icon::Crystal:
+            case Icon::Wheel: break;
             case Icon::Sound: return lucide::Volume2;
             case Icon::Muted: return lucide::VolumeX;
             case Icon::Reset: return lucide::RotateCcw;
@@ -408,6 +413,51 @@ namespace ui
             draw->PathStroke(color, 0, line);
             draw->PathArcTo(ImVec2(c.x - 10.5f * unit, c.y), 14.5f * unit, -half, half);
             draw->PathStroke(color, 0, line);
+            return;
+        }
+        // The seats' silhouettes, unsnapped: snapping their slopes would skew them.
+        const float unit = size / 24, line = size / 12;
+        const auto at = [&](float x, float y) { return ImVec2(c.x + (x - 12) * unit, c.y + (y - 12) * unit); };
+        if (icon == Icon::Person)
+        {
+            draw->AddCircle(at(12, 7.5f), 4.5f * unit, color, 0, line);
+            draw->PathArcTo(at(12, 21), 8 * unit, IM_PI, 2 * IM_PI);
+            draw->PathStroke(color, ImDrawFlags_Closed, line);
+            return;
+        }
+        if (icon == Icon::Flask)
+        {
+            constexpr float Neck = 0.43f; // half the angle the neck takes off the round body
+            draw->PathLineTo(at(14.5f, 3));
+            draw->PathArcTo(at(12, 15), 6.5f * unit, -IM_PI / 2 + Neck, 1.5f * IM_PI - Neck);
+            draw->PathLineTo(at(9.5f, 3));
+            draw->PathStroke(color, 0, line);
+            draw->AddLine(at(8, 3), at(16, 3), color, line);
+            draw->AddLine(at(6, 14), at(18, 14), color, line);
+            return;
+        }
+        if (icon == Icon::Compass)
+        {
+            draw->AddCircle(c, 10 * unit, color, 0, line);
+            draw->AddQuadFilled(at(12, 5.5f), at(14, 12), at(12, 18.5f), at(10, 12), color);
+            draw->AddQuadFilled(at(5.5f, 12), at(12, 10), at(18.5f, 12), at(12, 14), color);
+            return;
+        }
+        if (icon == Icon::Crystal)
+        {
+            const ImVec2 outline[] = { at(12, 2), at(18, 8), at(18, 16), at(12, 22), at(6, 16), at(6, 8) };
+            draw->AddPolyline(outline, IM_ARRAYSIZE(outline), color, ImDrawFlags_Closed, line);
+            const ImVec2 facet[] = { at(6, 8), at(12, 11), at(18, 8) };
+            draw->AddPolyline(facet, IM_ARRAYSIZE(facet), color, 0, line);
+            draw->AddLine(at(12, 11), at(12, 22), color, line);
+            return;
+        }
+        if (icon == Icon::Wheel)
+        {
+            draw->AddCircle(c, 10 * unit, color, 0, line);
+            draw->AddCircleFilled(c, 3 * unit, color);
+            draw->AddLine(at(2, 12), at(22, 12), color, line);
+            draw->AddLine(at(12, 12), at(12, 22), color, line);
             return;
         }
         const unsigned glyph = Glyph(icon);
