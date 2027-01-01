@@ -1632,6 +1632,8 @@ Revive on the portal	Auf dem Portal wiederbeleben
 A Skylander out of health: take it off the portal and put it back.	Ein Skylander ohne Leben: Nimm ihn vom Portal und stell ihn wieder darauf.
 XP and gold	EP und Gold
 Every gain is multiplied. Your figures keep it. Off in online games.	Jeder Gewinn wird vervielfacht. Deine Figuren behalten ihn. Aus in Onlinespielen.
+No XP (level lock)	Keine EP (Levelsperre)
+Figures earn no XP. Gold is not changed. Off in online games. Your save is untouched.	Figuren erhalten keine EP. Das Gold bleibt unverändert. Aus in Onlinespielen. Dein Spielstand bleibt unverändert.
 Blank crystal	Leerer Kristall
 Make its creation in Advanced first	Erstelle zuerst die Kreation unter Erweitert
 Creation's name	Name der Kreation

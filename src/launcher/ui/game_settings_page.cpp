@@ -1201,6 +1201,11 @@ namespace launcher_ui
         const std::vector<const char*> labels = { "x1", "x2", "x5", "x10" };
         if (ui::Segmented("##cheatmultiplier", labels, &at))
             Set(m_s->game.id, "cheat_multiplier", std::to_string(cheats::Multipliers[size_t(at)]));
+        ui::SettingRow(Tr("No XP (level lock)"),
+            Tr("Figures earn no XP. Gold is not changed. Off in online games. Your save is untouched."), Tr("Cheats"));
+        bool locked = ParseBool(SettingGet(m_config, m_s->game.id, "cheat_xp_lock", "0"));
+        if (ui::Toggle("##cheatxplock", &locked))
+            Set(m_s->game.id, "cheat_xp_lock", locked ? "1" : "0");
     }
 
     // Mods (change how the game plays, give nothing) apart from the cheats (change what the game gives or its rules).

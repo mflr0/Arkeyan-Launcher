@@ -1634,6 +1634,8 @@ Revive on the portal	Rianima sul portale
 A Skylander out of health: take it off the portal and put it back.	Uno Skylander senza vita: toglilo dal portale e rimettilo.
 XP and gold	XP e oro
 Every gain is multiplied. Your figures keep it. Off in online games.	Ogni guadagno viene moltiplicato. Le tue statuine lo tengono. Disattivato nelle partite online.
+No XP (level lock)	Niente XP (livello bloccato)
+Figures earn no XP. Gold is not changed. Off in online games. Your save is untouched.	Le statuine non ottengono XP. L'oro non cambia. Disattivato nelle partite online. Il salvataggio non viene modificato.
 Blank crystal	Cristallo vuoto
 Make its creation in Advanced first	Crea prima la sua creazione in Avanzate
 Creation's name	Nome della creazione

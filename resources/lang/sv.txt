@@ -1635,6 +1635,8 @@ Revive on the portal	Återuppliva på portalen
 A Skylander out of health: take it off the portal and put it back.	En Skylander utan liv: ta av den från portalen och sätt tillbaka den.
 XP and gold	XP och guld
 Every gain is multiplied. Your figures keep it. Off in online games.	Varje vinst mångdubblas. Dina figurer behåller den. Av i onlinespel.
+No XP (level lock)	Ingen XP (låst nivå)
+Figures earn no XP. Gold is not changed. Off in online games. Your save is untouched.	Figurer får ingen XP. Guldet ändras inte. Av i onlinespel. Ditt sparade spel ändras inte.
 Blank crystal	Tom kristall
 Make its creation in Advanced first	Gör först skapelsen under Avancerat
 Creation's name	Skapelsens namn

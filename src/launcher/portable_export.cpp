@@ -98,6 +98,8 @@ std::string PortableSettings(const LauncherConfig& config, std::string_view game
         game["cheats"] = cheats;
     if (std::string multiplier = get("cheat_multiplier"); !multiplier.empty())
         game["cheat_multiplier"] = multiplier;
+    if (std::string lock = get("cheat_xp_lock"); !lock.empty())
+        game["cheat_xp_lock"] = lock;
     if (std::string share = get("share_pickups"); !share.empty())
         game["share_pickups"] = share;
     if (std::string four = get("four_players"); !four.empty())

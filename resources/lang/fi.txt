@@ -1635,6 +1635,8 @@ Revive on the portal	Herätä henkiin portaalilla
 A Skylander out of health: take it off the portal and put it back.	Skylander ilman elämää: ota se pois portaalilta ja laita se takaisin.
 XP and gold	XP ja kulta
 Every gain is multiplied. Your figures keep it. Off in online games.	Jokainen ansio kerrotaan. Hahmosi pitävät sen. Pois päältä verkkopeleissä.
+No XP (level lock)	Ei XP:tä (taso lukittu)
+Figures earn no XP. Gold is not changed. Off in online games. Your save is untouched.	Hahmot eivät ansaitse XP:tä. Kulta ei muutu. Pois päältä verkkopeleissä. Tallennuksesi ei muutu.
 Blank crystal	Tyhjä kristalli
 Make its creation in Advanced first	Tee ensin sen luomus kohdassa Lisäasetukset
 Creation's name	Luomuksen nimi

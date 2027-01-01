@@ -123,4 +123,11 @@ namespace cheats
     inline std::atomic<uint32_t> g_multiplier{ 1 };
     inline void SetMultiplier(uint32_t factor) { g_multiplier.store(factor, std::memory_order_relaxed); }
     inline uint32_t ActiveMultiplier() { return g_multiplier.load(std::memory_order_relaxed); }
+
+    // The XP lock ([<game>] cheat_xp_lock): no gain of XP, gold at the multiplier; offered with it, off online too.
+    inline std::atomic<bool> g_xpLock{ false };
+    inline void SetXpLock(bool on) { g_xpLock.store(on, std::memory_order_relaxed); }
+    inline bool XpLocked() { return g_xpLock.load(std::memory_order_relaxed); }
+    inline uint32_t XpFactor() { return XpLocked() ? 0 : ActiveMultiplier(); }
+    inline bool GainsChanged() { return XpLocked() || ActiveMultiplier() != 1; }
 }
