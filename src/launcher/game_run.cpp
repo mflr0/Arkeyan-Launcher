@@ -11,6 +11,7 @@
 #include "launcher/game_names.h"
 #include "launcher/portal_driver.h"
 #include "launcher/portal_probe_text.h"
+#include "launcher/shortcut.h"
 #include "launcher/game_settings.h"
 #include "launcher/launcher.h"
 #include "launcher/updater.h"
@@ -460,6 +461,10 @@ bool GameSession::Start(const std::string& game, const GameLaunch& launch, const
     m_restarted = false;
     // The game exits with GameRestartExitCode instead of starting a new copy of itself: this launcher starts it again.
     m_launch.variables.emplace_back("ARKEYAN_LAUNCHER_RESTARTS", "1");
+#if defined(_WIN32)
+    // "Set up the portal" in the game's own menu starts it with --portal-driver (docs/support.md).
+    m_launch.variables.emplace_back("ARKEYAN_LAUNCHER_EXE", datadir::Text(SelfExecutable()));
+#endif
     return Spawn(game, m_launch, iso, error);
 }
 
