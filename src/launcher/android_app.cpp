@@ -136,6 +136,33 @@ namespace androidapp
         return std::string(volume) + ":" + std::string(slash == std::string_view::npos ? "" : path.substr(slash + 1));
     }
 
+    std::vector<Volume> ParseVolumes(std::string_view text)
+    {
+        std::vector<Volume> volumes;
+        while (!text.empty())
+        {
+            const size_t end = text.find('\n');
+            const std::string_view line = text.substr(0, end);
+            text = end == std::string_view::npos ? std::string_view() : text.substr(end + 1);
+            const size_t tab = line.find('\t');
+            if (tab == std::string_view::npos || !line.starts_with('/'))
+                continue;
+            const std::string_view path = line.substr(0, tab), name = line.substr(tab + 1);
+            volumes.push_back(
+                { std::string(path), std::string(name.empty() ? path.substr(path.rfind('/') + 1) : name) });
+        }
+        return volumes;
+    }
+
+    bool PicksVolumes()
+    {
+#if defined(__ANDROID__)
+        return true;
+#else
+        return LauncherEnv("ARKEYAN_LAUNCHER_TEST_VOLUMES") != nullptr;
+#endif
+    }
+
     GameStart ParseGameStart(std::string_view text)
     {
         GameStart start;
@@ -218,6 +245,25 @@ namespace androidapp
             activity.env->DeleteLocalRef(text);
             return activity.env->ExceptionCheck() ? -1 : version;
         }
+    }
+
+    std::vector<Volume> Volumes()
+    {
+        Activity activity;
+        jmethodID id = activity.Method("volumes", "()Ljava/lang/String;");
+        if (id == nullptr)
+            return {};
+        auto text = static_cast<jstring>(activity.env->CallObjectMethod(activity.object, id));
+        if (text == nullptr || activity.env->ExceptionCheck())
+            return {};
+        std::vector<Volume> volumes;
+        if (const char* chars = activity.env->GetStringUTFChars(text, nullptr); chars != nullptr)
+        {
+            volumes = ParseVolumes(chars);
+            activity.env->ReleaseStringUTFChars(text, chars);
+        }
+        activity.env->DeleteLocalRef(text);
+        return volumes;
     }
 
     int64_t InstalledVersion(const std::string& package) { return Version("installedVersion", package); }
@@ -453,6 +499,12 @@ namespace androidapp
         SDL_Log("[android] SoC: %s, %d cores, %d MB memory, %llu MB available", soc.c_str(),
             SDL_GetNumLogicalCPUCores(), SDL_GetSystemRAM(), (unsigned long long)(AvailableMemoryKb() / 1024));
         SDL_Log("[android] GPU: BC textures %s", GpuReadsBcTextures() ? "yes" : "no (HD textures not offered)");
+    }
+#else
+    std::vector<Volume> Volumes()
+    {
+        const char* test = LauncherEnv("ARKEYAN_LAUNCHER_TEST_VOLUMES");
+        return ParseVolumes(test != nullptr ? test : "");
     }
 #endif
 }

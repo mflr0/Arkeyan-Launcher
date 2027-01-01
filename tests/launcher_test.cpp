@@ -3289,6 +3289,7 @@ static void PhoneChecks(const std::filesystem::path& scratch)
     std::filesystem::path root = scratch / "phone";
     std::filesystem::create_directories(root / "shots");
     std::filesystem::create_directories(root / "home");
+    std::filesystem::create_directories(root / "card");
     std::string command =
         std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
         (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() + "' ARKEYAN_LAUNCHER_DATA='" +
@@ -3296,6 +3297,7 @@ static void PhoneChecks(const std::filesystem::path& scratch)
         "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() + "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() +
         "' ARKEYAN_LOG='" + (root / "game.log").string() +
         "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
+        "' ARKEYAN_LAUNCHER_TEST_VOLUMES='" + (root / "card").string() + "\tSD card" +
         "' ARKEYAN_LAUNCHER_TEST_PHONE=1 '" + LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
     EXPECT(TestRunShell(command));
     std::ifstream in(root / "out.txt");
@@ -3308,8 +3310,9 @@ static void PhoneChecks(const std::filesystem::path& scratch)
         EXPECT(line.find("FAIL") == std::string::npos);
         shots += line.find("launcher: shot") != std::string::npos;
     }
-    EXPECT(shots == 12);
-    printf("Phone layout: %d of 12 shots\n", shots);
+    EXPECT(shots == 15);
+    EXPECT(std::filesystem::is_directory(root / "card" / "Arkeyan")); // made when the card was chosen
+    printf("Phone layout: %d of 15 shots\n", shots);
 }
 
 // Every page, tab and dialog walked with the pad (App::TestPadWalkScript, quick: until every control is reached): no control
@@ -3439,7 +3442,7 @@ static void PadWalkChecks(const std::filesystem::path& scratch, const std::strin
         if (line.starts_with("padwalk: ") && line.find(" views") != std::string::npos)
             views = std::atoi(line.c_str() + 9);
     }
-    EXPECT(views == 65);
+    EXPECT(views == 66);
     // The smallest window: the sidebar fits.
     const std::string smallWindow =
         "ARKEYAN_LAUNCHER_TEST_SIZE=1024x680 ARKEYAN_LAUNCHER_TEST_PADWALK_VIEW=01- " + command;

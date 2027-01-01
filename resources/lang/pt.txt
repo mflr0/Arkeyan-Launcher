@@ -1228,6 +1228,10 @@ Not enough free space: {} needed	Espaço livre insuficiente: são precisos {}
 Wait for the games to move	Aguarda que os jogos sejam movidos
 Quit the game to move the games	Fecha o jogo para mover os jogos
 The games folder isn't there. Plug in the drive, or choose another folder.	A pasta dos jogos não está lá. Liga a unidade ou escolhe outra pasta.
+This device	Este dispositivo
+{} free	{} livres
+No SD card found. Using one needs Android 11 or later.	Nenhum cartão SD encontrado. Para usar um é preciso o Android 11 ou posterior.
+On an SD card, games install and load more slowly. Saves stay on this device.	Num cartão SD, os jogos demoram mais a instalar e a carregar. Os jogos guardados ficam neste dispositivo.
 This folder isn't there	Esta pasta não está lá
 This folder can't be written to	Não é possível escrever nesta pasta
 Choose a folder outside the games	Escolhe uma pasta fora dos jogos

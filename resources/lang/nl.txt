@@ -1228,6 +1228,10 @@ Not enough free space: {} needed	Niet genoeg vrije ruimte: {} nodig
 Wait for the games to move	Wacht tot de spellen verplaatst zijn
 Quit the game to move the games	Sluit het spel af om de spellen te verplaatsen
 The games folder isn't there. Plug in the drive, or choose another folder.	De spellenmap is er niet. Sluit de schijf aan of kies een andere map.
+This device	Dit apparaat
+{} free	{} vrij
+No SD card found. Using one needs Android 11 or later.	Geen SD-kaart gevonden. Daarvoor is Android 11 of nieuwer nodig.
+On an SD card, games install and load more slowly. Saves stay on this device.	Op een SD-kaart installeren en laden spellen langzamer. Opgeslagen spellen blijven op dit apparaat.
 This folder isn't there	Deze map is er niet
 This folder can't be written to	Er kan niet in deze map worden geschreven
 Choose a folder outside the games	Kies een map buiten de spellen

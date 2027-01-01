@@ -1226,6 +1226,10 @@ Not enough free space: {} needed	Nicht genug freier Speicher: {} benötigt
 Wait for the games to move	Warte, bis die Spiele verschoben sind
 Quit the game to move the games	Beende das Spiel, um die Spiele zu verschieben
 The games folder isn't there. Plug in the drive, or choose another folder.	Der Spieleordner ist nicht da. Schließe das Laufwerk an oder wähle einen anderen Ordner.
+This device	Dieses Gerät
+{} free	{} frei
+No SD card found. Using one needs Android 11 or later.	Keine SD-Karte gefunden. Dafür ist Android 11 oder neuer nötig.
+On an SD card, games install and load more slowly. Saves stay on this device.	Auf einer SD-Karte dauern Installation und Laden länger. Spielstände bleiben auf diesem Gerät.
 This folder isn't there	Dieser Ordner ist nicht da
 This folder can't be written to	In diesen Ordner kann nicht geschrieben werden
 Choose a folder outside the games	Wähle einen Ordner außerhalb der Spiele

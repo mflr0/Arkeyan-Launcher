@@ -43,6 +43,21 @@ type, and has none for disc images). It answers with a document URI; `androidapp
 the device's storage (`primary:`), an SD card (`<volume>:`) and a download's `raw:` id into a path. Other providers
 (Recent's media ids, cloud apps) have no path: the launcher says to choose the file in the device's storage.
 
+## Games on an SD card
+Settings > General > **Games folder** > **Choose...** lists **This device** and each SD card or USB drive, with its free
+space (`LauncherActivity.volumes`, `androidapp::Volumes`, asked again every 2 s), since SDL has no folder dialog on
+Android. A card stands for `<card>/Arkeyan`, made when it is chosen; from there it is the desktop's Games folder
+([install.md](install.md), "Games folder"): the games move there and back, the saves, settings and logs stay in the
+shared Arkeyan folder, and a card that is out is asked about at PLAY and INSTALL.
+- The games read the card with their own all files access, through `ARKEYAN_GAMES_DIR`. Nothing runs from the card: the
+  game's library is in its installed app, which Android keeps on the device.
+- A card's root can be written to from Android 11, with all files access. On Android 9 and 10 no card is listed.
+- Android closes the apps that have a file open on a card being ejected: a game that reads its copied game data there
+  (or HD textures), and the launcher while it installs or moves a game. Otherwise the launcher stays open, since
+  `LauncherActivity.apkVersion` lets go of the game's APK once it has read its version.
+- The card's own folder for an app (`Android/data/...`) is not used: a game can't read the launcher's, and Android
+  empties it when the app is removed.
+
 ## Game settings and repair
 
 Android hides what only a computer has: Desktop shortcut and the portable export in Game settings > Manage, and the

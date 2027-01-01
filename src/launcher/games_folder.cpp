@@ -2,6 +2,7 @@
 #include "launcher/game_install.h"
 #include "launcher/i18n.h"
 #include "shared/collection/datadir.h"
+#include "shared/collection/save_backup.h"
 #include "shared/dir_list.h"
 #include <algorithm>
 #include <chrono>
@@ -169,7 +170,8 @@ namespace gamesfolder
                     Report();
                 }
                 out.close();
-                if (!out || in.bad())
+                // On the drive, not only in memory: the old copy goes next, and a card can be pulled out right after.
+                if (!out || in.bad() || !savebackup::SyncFile(to))
                 {
                     error = "can't write " + datadir::Text(to);
                     return false;
@@ -444,6 +446,7 @@ namespace gamesfolder
             if (!done.renamed)
             {
                 std::error_code error;
+                savebackup::SyncFolder(done.entry->to.parent_path());
                 fs::remove_all(done.entry->from, error);
             }
         // A game's folder in the old games folder goes once it is empty; the games folder itself stays.

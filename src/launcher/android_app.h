@@ -29,6 +29,18 @@ namespace androidapp
     // Empty package when the text lacks the APK, the package or the exit file.
     GameStart ParseGameStart(std::string_view text);
 
+    // An SD card or a USB drive the games can go to (the Games folder).
+    struct Volume
+    {
+        std::string path, name;
+    };
+    // "<path>\t<name>" lines, as LauncherActivity.volumes gives them.
+    std::vector<Volume> ParseVolumes(std::string_view text);
+    // Those plugged in now that can be written to. Empty off Android, unless ARKEYAN_LAUNCHER_TEST_VOLUMES holds such lines.
+    std::vector<Volume> Volumes();
+    // The games folder is picked from Volumes() instead of in a folder dialog, which SDL doesn't have on Android.
+    bool PicksVolumes();
+
     // Whether the GPU samples BC textures (the games' DXT), by the rule the games use: some phones' Mali GPUs do not, and
     // the games then ignore HD textures. Asked once; true off Android and when the GPU cannot be asked.
     // ARKEYAN_LAUNCHER_TEST_NO_BC=1: false, on any system.

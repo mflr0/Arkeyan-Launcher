@@ -1228,6 +1228,10 @@ Not enough free space: {} needed	Ikke nok ledig plads: {} kræves
 Wait for the games to move	Vent, til spillene er flyttet
 Quit the game to move the games	Luk spillet for at flytte spillene
 The games folder isn't there. Plug in the drive, or choose another folder.	Spilmappen er der ikke. Tilslut drevet, eller vælg en anden mappe.
+This device	Denne enhed
+{} free	{} ledig
+No SD card found. Using one needs Android 11 or later.	Intet SD-kort fundet. Det kræver Android 11 eller nyere at bruge et.
+On an SD card, games install and load more slowly. Saves stay on this device.	På et SD-kort tager det længere tid at installere og indlæse spil. Gemte spil bliver på denne enhed.
 This folder isn't there	Denne mappe er der ikke
 This folder can't be written to	Der kan ikke skrives i denne mappe
 Choose a folder outside the games	Vælg en mappe uden for spillene

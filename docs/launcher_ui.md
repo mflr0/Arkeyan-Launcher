@@ -784,8 +784,8 @@ display.
   Home, the games, Tasks while the sidebar shows its block, Collection and Settings.
 - **Test**: `ARKEYAN_LAUNCHER_TEST_PHONE` (`App::TestPhoneScript`, run by `ArkeyanLauncherTest` as "Phone layout"):
   portrait 480 x 854 and landscape 1106 x 497 (a 2400 x 1080 phone), no card under the grid's scrollbar, a game opened by
-  a tap and by the pad, Back by a tap, by B and by Android's Back, Settings and Collection by a tap, SuperChargers Racing's
-  name under the bar, then the desktop's 1080 x 800 with its sidebar; shots `phone-*.png`.
+  a tap and by the pad, Back by a tap, by B and by Android's Back, Settings and Collection by a tap, an SD card chosen
+  for the games by a tap, SuperChargers Racing's name under the bar, then the desktop's 1080 x 800 with its sidebar; shots `phone-*.png`.
 
 ## Game page hero
 The page keeps XL margins and an L gap between two columns. The left contains the disc's logo, fitted with its aspect

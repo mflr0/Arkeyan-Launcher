@@ -805,6 +805,7 @@ namespace launcher_ui
         // asked when the folder is missing at Play or Install.
         void DrawGamesFolder();
         void ChooseGamesFolder(const std::filesystem::path& folder);
+        void DrawGamesVolumes(); // Android's Choose...: this device, or an SD card
         void PollGamesMove();
         bool GamesBusy() const; // a game runs or builds: the games can't move now
         bool GamesFolderMissingFirst(std::function<void()> retry);
@@ -1358,6 +1359,7 @@ namespace launcher_ui
         std::function<void()> m_gpuThen; // run on Install anyway
         bool m_gpuAccepted = false; // the player said Install anyway
         gamesfolder::Mover m_gamesMove;
+        bool m_gamesVolumesOpen = false;
         bool m_gamesMissingOpen = false;
         std::function<void()> m_gamesMissingThen; // Play or Install, asked again on Retry
         // A game that stopped unexpectedly (its exit code): the crash dialog, DrawGameStopped (game_stopped.cpp).

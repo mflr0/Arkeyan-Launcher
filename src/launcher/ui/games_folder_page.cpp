@@ -2,6 +2,7 @@
 // their copied game data are, for every game. Choosing another folder moves them there, with a bar and Stop; nothing is
 // rebuilt. Hidden in portable mode. A folder that is missing at Play or Install (an unplugged drive) is asked about, never
 // replaced silently.
+#include "launcher/android_app.h"
 #include "launcher/ui/launcher_app.h"
 #include "shared/collection/datadir.h"
 #include <algorithm>
@@ -16,6 +17,24 @@ namespace launcher_ui
         bool Portable()
         {
             return !datadir::PortableRoot(datadir::ProgramFolder()).empty() || ManagedByRecompLauncher();
+        }
+
+        // The volumes now: asked again every 2 s, a card goes and comes while the launcher is open.
+        const std::vector<androidapp::Volume>& Volumes()
+        {
+            static std::vector<androidapp::Volume> volumes;
+            static uint64_t next = 0;
+            if (const uint64_t now = SDL_GetTicks(); now >= next)
+            {
+                volumes = androidapp::Volumes();
+                next = now + 2000;
+            }
+            return volumes;
+        }
+
+        std::filesystem::path GamesFolderOn(const androidapp::Volume& volume)
+        {
+            return datadir::FromText(volume.path) / "Arkeyan";
         }
     }
 
@@ -55,9 +74,16 @@ namespace launcher_ui
             return;
         }
         // Where they are now: the folder's name, its path in the tooltip (no path in the text).
-        const std::string name = current.empty()
-                                     ? std::string(Tr("Data folder"))
-                                     : datadir::Text(current.filename().empty() ? current : current.filename());
+        std::string name = current.empty() ? std::string(Tr("Data folder"))
+                                           : datadir::Text(current.filename().empty() ? current : current.filename());
+        if (androidapp::PicksVolumes())
+        {
+            if (current.empty())
+                name = Tr("This device");
+            for (const androidapp::Volume& volume : Volumes())
+                if (current == GamesFolderOn(volume))
+                    name = volume.name;
+        }
         const std::string path = datadir::Text(current.empty() ? LauncherDataFolder() : current);
         ui::ButtonOptions choose;
         choose.disabled = busy;
@@ -79,7 +105,10 @@ namespace launcher_ui
         if (ui::Button(Tr("Choose..."), choose))
         {
             const std::string start = datadir::Text(current.empty() ? LauncherDataFolder() : current);
-            SDL_ShowOpenFolderDialog(FolderAnswer::Chosen, &g_gamesFolder, m_window, start.c_str(), false);
+            if (androidapp::PicksVolumes())
+                m_gamesVolumesOpen = true;
+            else
+                SDL_ShowOpenFolderDialog(FolderAnswer::Chosen, &g_gamesFolder, m_window, start.c_str(), false);
         }
         ImGui::SameLine(0, ui::space::S);
         if (ui::Button(Tr("Show in folder"), folder))
@@ -100,6 +129,56 @@ namespace launcher_ui
                 ChooseGamesFolder({});
         }
         ui::EndSettings();
+    }
+
+    void App::DrawGamesVolumes()
+    {
+        if (!m_gamesVolumesOpen)
+            return;
+        std::optional<std::filesystem::path> chosen;
+        if (ui::BeginModal("##gamesvolumes", Tr("Games folder"), &m_gamesVolumesOpen, ui::ModalSize::Small))
+        {
+            const std::filesystem::path current = ChosenGamesFolder(m_config);
+            auto row = [&](const std::string& name, const std::filesystem::path& root,
+                           const std::filesystem::path& folder) {
+                std::error_code error;
+                const auto disk = std::filesystem::space(root, error);
+                const std::string free = error ? std::string() : Tf("{} free", ui::FormatSize(disk.available));
+                ui::ListRowOptions options;
+                options.trailing = free.c_str();
+                options.icon = ui::Icon::Folder;
+                options.selected = folder == current;
+                ImGui::PushID(datadir::Text(root).c_str()); // two cards can have one name
+                if (ui::ListRow(name.c_str(), options))
+                    chosen = folder;
+                if (m_testPhone)
+                {
+                    const ImVec2 min = ImGui::GetItemRectMin(), max = ImGui::GetItemRectMax();
+                    m_drawn["volume:" + name] = fmt::format("{},{}", (min.x + max.x) / 2, (min.y + max.y) / 2);
+                }
+                ImGui::PopID();
+            };
+            row(Tr("This device"), LauncherDataFolder(), {});
+            for (const androidapp::Volume& volume : Volumes())
+                row(volume.name, datadir::FromText(volume.path), GamesFolderOn(volume));
+            ui::Text(ui::TextStyle::Caption,
+                Volumes().empty() ? Tr("No SD card found. Using one needs Android 11 or later.")
+                                  : Tr("On an SD card, games install and load more slowly. Saves stay on this device."),
+                ui::color::Dim);
+            ui::ModalActions(&m_gamesVolumesOpen, nullptr, Tr("Cancel"));
+            if (chosen)
+            {
+                m_gamesVolumesOpen = false;
+                ImGui::CloseCurrentPopup();
+            }
+            ui::EndModal();
+            if (!chosen || *chosen == current)
+                return;
+            std::error_code error;
+            if (!chosen->empty())
+                std::filesystem::create_directory(*chosen, error); // a card just taken out: ChooseGamesFolder says so
+            ChooseGamesFolder(*chosen);
+        }
     }
 
     // A folder the player chose (empty: the data folder): checked, the room counted, then the games move.
