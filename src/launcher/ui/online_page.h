@@ -1,6 +1,7 @@
 #pragma once
 
 #include "launcher/online/room_inputs.h"
+#include "launcher/online/room_server.h"
 #include "launcher/online/session_launch.h"
 #include "launcher/online/stun.h"
 #include "launcher/online/local_addresses.h"
@@ -115,6 +116,15 @@ namespace launcher_ui
         std::filesystem::path realSaves;
         uint64_t refreshAt = 0;
         bool launched = false, recovering = false;
+        // The room in the running game's own menu (App::PollRoomLink).
+        online::RoomServer link;
+        Invite::Reach reach = Invite::Reach::Asking; // of lastCode
+        bool fromGame = false;   // opened or joined from there
+        bool starting = false;   // host: Start pressed, the game closes first
+        bool closedGame = false; // the game closed for the session, which has not started yet
+        bool askOpen = false;    // the game to come opens its Online page
+        bool sessionOver = false; // an online game ended, and this launcher may have nothing left to do
+        uint64_t saidAt = 0;
         online::State lastState = online::State::Idle;
         std::optional<online::Status> preview;
         SDL_Texture* pictures[2] = {};
@@ -126,4 +136,6 @@ namespace launcher_ui
     std::string OnlineEndText(std::string_view reason);
     bool RoomSeatAllowed(const collection::Seat& seat, bool host);
     std::string RoomStatusText(const online::Status& status);
+    const char* ConnectionText(const online::Status& status); // "Perfect", "Slow"...
+    const char* ReachText(Invite::Reach reach); // what to know of a room code's reach, "" for nothing
 }
