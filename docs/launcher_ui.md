@@ -782,10 +782,13 @@ display.
   (a phone in landscape) draws them smaller, under the bar (`HeroHeading` takes the height it is given).
 - **Focus**: what the sidebar would take goes to the page; on Home, the shown game's card. LB / RB still step through
   Home, the games, Tasks while the sidebar shows its block, Collection and Settings.
+- **Started by RecompLauncher on Android** (`App::BareFlow`): this layout at any size, cut down to the games and their pages
+  ([recomplauncher.md](recomplauncher.md), "On Android").
 - **Test**: `ARKEYAN_LAUNCHER_TEST_PHONE` (`App::TestPhoneScript`, run by `ArkeyanLauncherTest` as "Phone layout"):
   portrait 480 x 854 and landscape 1106 x 497 (a 2400 x 1080 phone), no card under the grid's scrollbar, a game opened by
   a tap and by the pad, Back by a tap, by B and by Android's Back, Settings and Collection by a tap, SuperChargers Racing's
-  name under the bar, then the desktop's 1080 x 800 with its sidebar; shots `phone-*.png`.
+  name under the bar, then the desktop's 1080 x 800 with its sidebar; shots `phone-*.png`. With `RECOMPLAUNCHER=1` the
+  script checks the bare flow instead ("Bare flow").
 
 ## Game page hero
 The page keeps XL margins and an L gap between two columns. The left contains the disc's logo, fitted with its aspect

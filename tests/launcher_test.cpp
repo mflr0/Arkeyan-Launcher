@@ -3301,19 +3301,21 @@ static void NavChecks(const std::filesystem::path& scratch, const std::string& i
 // A phone's window (App::TestPhoneScript): no sidebar, Home a grid of the games with Settings and Collection under it,
 // reached by touch and by the pad, a Back bar on the other pages; in portrait, in landscape, then the desktop's sidebar
 // again at the usual size. A child process, as NavChecks; no disc; scratch folders only.
-static void PhoneChecks(const std::filesystem::path& scratch)
+// `bare`: as RecompLauncher starts it on Android, the games and their pages alone.
+static void PhoneChecks(const std::filesystem::path& scratch, bool bare = false)
 {
-    std::filesystem::path root = scratch / "phone";
+    std::filesystem::path root = scratch / (bare ? "phone-bare" : "phone");
     std::filesystem::create_directories(root / "shots");
     std::filesystem::create_directories(root / "home");
-    std::string command =
-        std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
-        (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() + "' ARKEYAN_LAUNCHER_DATA='" +
-        (root / "launcher").string() + "' ARKEYAN_COLLECTION='" + (root / "collection").string() +
-        "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() + "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() +
-        "' ARKEYAN_LOG='" + (root / "game.log").string() +
-        "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
-        "' ARKEYAN_LAUNCHER_TEST_PHONE=1 '" + LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
+    std::string command = std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
+                          (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() +
+                          "' ARKEYAN_LAUNCHER_DATA='" + (root / "launcher").string() + "' ARKEYAN_COLLECTION='" +
+                          (root / "collection").string() + "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() +
+                          "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() + "' ARKEYAN_LOG='" +
+                          (root / "game.log").string() +
+                          "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
+                          "' ARKEYAN_LAUNCHER_TEST_PHONE=1 " + (bare ? "RECOMPLAUNCHER=1 '" : "'") + LAUNCHER_TEST_EXE +
+                          "' > '" + (root / "out.txt").string() + "' 2>&1";
     EXPECT(TestRunShell(command));
     std::ifstream in(root / "out.txt");
     std::string line;
@@ -3325,8 +3327,9 @@ static void PhoneChecks(const std::filesystem::path& scratch)
         EXPECT(line.find("FAIL") == std::string::npos);
         shots += line.find("launcher: shot") != std::string::npos;
     }
-    EXPECT(shots == 12);
-    printf("Phone layout: %d of 12 shots\n", shots);
+    const int expected = bare ? 7 : 12;
+    EXPECT(shots == expected);
+    printf("%s: %d of %d shots\n", bare ? "Bare flow" : "Phone layout", shots, expected);
 }
 
 // Every page, tab and dialog walked with the pad (App::TestPadWalkScript, quick: until every control is reached): no control
@@ -4695,6 +4698,7 @@ static int RunChecks(int argc, char** argv)
         PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
         HideChecks(scratch);
         PhoneChecks(scratch);
+        PhoneChecks(scratch, true);
         return failures + g_failures == 0 ? 0 : 1;
     }
     if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_MUSIC_ONLY") != nullptr) // only the game music (quick to rerun)
@@ -4841,6 +4845,7 @@ static int RunChecks(int argc, char** argv)
     PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
     HideChecks(scratch);
     PhoneChecks(scratch);
+    PhoneChecks(scratch, true);
 #else
     printf(
         "Pad walk: not run on Windows (its child launcher is started through a POSIX shell); macOS and Linux run it\n");
