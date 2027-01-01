@@ -77,6 +77,7 @@ Then (`ManagedByRecompLauncher`):
   code (below). It is shown when the game's "Play online" (F3) needs it, or when the player opens Arkeyan Launcher
   meanwhile. A second game started while one runs brings that one to the front. On macOS the game compiles its shaders
   itself;
+- a real portal is tested, chosen and, for an Xbox 360 one on Windows, set up from the game's own menu (F3 > Portal);
 - `RECOMPLAUNCHER_MODE=bigpicture`: an Xbox 360, Wii U or 3DS game starts with `--fullscreen` for that run, unless
   "Display" says otherwise (the setting is unchanged; the Wii and Android runtimes take no settings on their command line);
 - `RL_SESSION`, the channel of [Recomp Achievements](https://github.com/elripalda/RecompAchievements/blob/main/docs/SPEC.md),

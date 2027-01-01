@@ -26,7 +26,8 @@ namespace fake_game
         const char* mode = std::getenv("ARKEYAN_FAKE_GAME_MODE");
         const bool stubborn = mode != nullptr && std::strcmp(mode, "stubborn") == 0;
         // A game whose Direct3D 12 shows nothing: it exits with the restart code at every start, and writes what it was
-        // started with (<ready>.<n>: ARKEYAN_LAUNCHER_RESTARTS and ARKEYAN_GPU_BACKEND), so the check sees one restart only.
+        // started with (<ready>.<n>: ARKEYAN_LAUNCHER_RESTARTS and ARKEYAN_GPU_BACKEND, then ARKEYAN_LAUNCHER_EXE on its own
+        // line), so the check sees one restart only.
         // A crash: the game's marker written, then left behind.
         if (mode != nullptr && std::strcmp(mode, "crash") == 0)
         {
@@ -38,13 +39,15 @@ namespace fake_game
             const char* ready = std::getenv("ARKEYAN_FAKE_GAME_READY");
             const char* restarts = std::getenv("ARKEYAN_LAUNCHER_RESTARTS");
             const char* backend = std::getenv("ARKEYAN_GPU_BACKEND");
+            const char* launcher = std::getenv("ARKEYAN_LAUNCHER_EXE");
             for (int n = 1; ready != nullptr && n < 10; n++)
             {
                 const std::string file = std::string(ready) + "." + std::to_string(n);
                 if (std::ifstream(file))
                     continue;
                 std::ofstream(file) << (restarts != nullptr ? restarts : "-") << ' '
-                                    << (backend != nullptr ? backend : "-");
+                                    << (backend != nullptr ? backend : "-") << '\n'
+                                    << (launcher != nullptr ? launcher : "-");
                 break;
             }
             return 75;

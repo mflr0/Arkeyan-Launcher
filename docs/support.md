@@ -157,6 +157,9 @@ another driver changes class first. The copy also names an interface class in th
 driver lacks. If Windows refuses, the class, that value and Windows' own driver are put back. On success the portal is
 tested again. Windows' error is in the launcher's log (`portal driver: ended with 0x...`), the details in Windows'
 `INF\setupapi.dev.log`. Checks: `PortalDriverChecks` in `tests/shell_test.cpp`; no test sets a driver.
+A game started here can do the same from its own menu (F3 > Portal, 0.10.4), for a player who never opens this window: it gets
+this launcher's path in `ARKEYAN_LAUNCHER_EXE`, starts it with `--portal-driver` and reads the same exit codes. Keep their
+values (`portaldriver::Result`): games already installed know them.
 
 The copied model line adds parentheses only when `verdict_reason` is nonempty: for example,
 `model: <id> <model>; Spyro's Adventure: works`, or `Spyro's Adventure: warns (<reason>)`.
