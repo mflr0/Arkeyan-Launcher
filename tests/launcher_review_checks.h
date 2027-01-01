@@ -1,5 +1,8 @@
 #pragma once
 
+#include "launcher/problem_report.h"
+#include "launcher/shortcut.h"
+#include "launcher/single_instance.h"
 #include "launcher/ui/launcher_app.h"
 #include "shared/collection/datadir.h"
 #include "shared/env.h"
@@ -116,6 +119,117 @@ namespace launcher_ui
                     "Clear the figures stores its two buttons");
                 expect(LoadLauncherConfig(LauncherConfigPath())["input"]["pad_menu"] == "lt+rt",
                     "the capture saves the settings file");
+                return failures == 0 ? 0 : 1;
+            }
+            if (mode == "recomplauncher")
+            {
+                // PLAY in RecompLauncher never shows this window: why a game didn't start, or that it crashed, is the
+                // exit code.
+                TestSetEnv("RECOMPLAUNCHER", "1");
+                fs::create_directories(root / "data");
+                LauncherOptions play;
+                play.openGame = play.play = play.startGames = true;
+                auto unseen = [](App& each) { return (SDL_GetWindowFlags(each.m_window) & SDL_WINDOW_HIDDEN) != 0; };
+                auto refused = [&](const std::string& iso, int code, const char* what) {
+                    config["ssa"]["iso"] = iso;
+                    App each(*FindGame("ssa"), LauncherConfigPath(), config, play);
+                    // A window that stays is a failure, not a check that never ends.
+                    const SDL_TimerID limit = SDL_AddTimer(
+                        20000,
+                        [](void*, SDL_TimerID, Uint32) -> Uint32 {
+                            SDL_Event quit{};
+                            quit.type = SDL_EVENT_QUIT;
+                            SDL_PushEvent(&quit);
+                            return 0;
+                        },
+                        nullptr);
+                    each.Run();
+                    SDL_RemoveTimer(limit);
+                    expect(unseen(each), "no window when the game can't start");
+                    expect(PlayExitCode() == code, what);
+                };
+                refused("", playexit::NotSetUp, "a game never set up");
+                refused(datadir::Text(root / "gone.iso"), playexit::Files, "a file that is gone");
+                std::ofstream(root / "junk.iso") << "not a disc";
+                refused(datadir::Text(root / "junk.iso"), playexit::Files, "a file that is not the game");
+
+                // What its page sets reaches the game, and the game's own settings stay as they are.
+                {
+                    LauncherConfig own;
+                    own["ssa"] = { { "language", "de" }, { "disc_text_languages", "en,fr,de" } };
+                    own["ssa.video"] = { { "resolution_scale", "1" }, { "fps_limit", "30" } };
+                    own["racing"]["language"] = "de";
+                    const std::string ini = datadir::Text(root / "choices.ini");
+                    auto passed = [&](const char* id, const GameLaunch& launch) {
+                        std::string text = id;
+                        for (const std::string& argument : launch.arguments)
+                            text += " " + argument;
+                        for (const auto& [name, value] : launch.variables)
+                            if (name == "ARKEYAN_LANGUAGE")
+                                text += " " + value;
+                        return text;
+                    };
+                    auto start = [&](const char* id) {
+                        return passed(id, PrepareGameLaunch(*FindGame(id), own, ini, datadir::Text(SelfExecutable())));
+                    };
+                    expect(start("ssa") == "ssa de", "nothing set: the game's own");
+                    const LauncherConfig before = LoadLauncherConfig(ini);
+                    const char* argv[] = { "launcher", "--scale=3", "--fps-limit=60", "--vsync=0", "--language=fr" };
+                    SetRunChoices(ParseLauncherArguments(5, argv).run);
+                    expect(start("ssa") == "ssa --scale=3 --fps-limit=60 --vsync=0 fr", "the page's choices");
+                    expect(start("racing") == "racing fr", "Racing on Wii takes the language alone");
+                    expect(LoadLauncherConfig(ini) == before, "the settings file is unchanged");
+                    SetRunChoices({});
+                }
+
+                // The test binary stands in for the game: it is started with the disc's path, "--fake-game", and crashes.
+                fs::current_path(root);
+                std::ofstream("--fake-game") << "disc";
+                set("ARKEYAN_LAUNCHER_RUNTIME", SelfExecutable());
+                TestSetEnv("ARKEYAN_FAKE_GAME_MODE", "crash");
+                TestSetEnv("ARKEYAN_FAKE_GAME_SAVES", datadir::Text(root / "fake-saves").c_str());
+                auto crashed = [&](App& each) {
+                    expect(each.Init(), "the window opens");
+                    each.m_s->disc = DiscState::Ready;
+                    each.m_s->discPath = "--fake-game";
+                    each.m_s->ownRuntime = datadir::Text(SelfExecutable());
+                    each.AutoPlay();
+                    expect(!each.m_session.Running().empty(), "the game starts");
+                    for (const uint64_t start = SDL_GetTicks();
+                        !each.m_session.Running().empty() && SDL_GetTicks() - start < 20000; SDL_Delay(10))
+                        each.PollGame();
+                };
+                {
+                    App each(*FindGame("ssa"), LauncherConfigPath(), config, play);
+                    crashed(each);
+                    expect(unseen(each) && !each.m_running && !each.m_gameStopped, "no dialog after a crash");
+                    expect(PlayExitCode() == playexit::Other, "a crash's exit code");
+                }
+                {
+                    // "Play online" in the game's menu is set up in this window.
+                    App each(*FindGame("ssa"), LauncherConfigPath(), config, play);
+                    const fs::path saves = FoldersOf("ssa").saves;
+                    fs::create_directories(saves);
+                    std::ofstream(saves / "open-online.txt") << "ssa\n";
+                    crashed(each);
+                    expect(!unseen(each) && each.m_running, "the window opens for online play");
+                }
+                {
+                    // A second start: another game does not show the window, Arkeyan Launcher itself does.
+                    App each(*FindGame("ssa"), LauncherConfigPath(), config, play);
+                    expect(each.Init(), "the window opens");
+                    each.m_requests = true;
+                    auto ask = [&](single_instance::Request::Kind kind) {
+                        expect(single_instance::SendRequest(datadir::Root(), { kind, "giants" }), "a request is left");
+                        each.m_requestAt = 0;
+                        SDL_Delay(210);
+                        each.PollRequests();
+                    };
+                    ask(single_instance::Request::Kind::Play);
+                    expect(unseen(each) && each.m_s->game.id == std::string_view("ssa"), "one game at a time, unseen");
+                    ask(single_instance::Request::Kind::Focus);
+                    expect(!unseen(each), "Arkeyan Launcher asked for is shown");
+                }
                 return failures == 0 ? 0 : 1;
             }
             if (mode == "portal-toys-page")

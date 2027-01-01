@@ -723,7 +723,6 @@ Reading default.xex	Luetaan default.xex
 Reading the Xbox 360 disc layout	Luetaan Xbox 360 -levyn rakennetta
 Reading the disc	Luetaan levyä
 Reading the game's pictures	Luetaan pelin kuvia
-Reading the title and icon	Luetaan nimeä ja kuvaketta
 Ready	Valmis
 Ready to install	Valmis asennettavaksi
 Ready to play	Valmis pelattavaksi

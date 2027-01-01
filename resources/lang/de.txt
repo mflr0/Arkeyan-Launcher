@@ -720,7 +720,6 @@ Reading default.xex	default.xex wird gelesen
 Reading the Xbox 360 disc layout	Xbox-360-Disc-Aufbau wird gelesen
 Reading the disc	Disc wird gelesen
 Reading the game's pictures	Bilder des Spiels werden gelesen
-Reading the title and icon	Titel und Symbol werden gelesen
 Ready	Bereit
 Ready to install	Bereit zur Installation
 Ready to play	Bereit zum Spielen

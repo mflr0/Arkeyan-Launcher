@@ -1779,10 +1779,10 @@ namespace
             SetEnv("RECOMPLAUNCHER_MODE", "bigpicture");
             for (const char* id : { "ssa", "trapteam_wiiu", "ssa_3ds" })
                 SETTINGS_EXPECT(display(id) == "--fullscreen");
-            SetRunDisplay("--windowed");
+            SetRunChoices({ { "--windowed" }, {} });
             SETTINGS_EXPECT(
                 display("ssa") == "--windowed" && display("racing").empty() && display("lostislands").empty());
-            SetRunDisplay({});
+            SetRunChoices({});
             SetEnv("RECOMPLAUNCHER", "");
             SetEnv("RECOMPLAUNCHER_MODE", "");
             fs::remove_all(games / "SSA");
