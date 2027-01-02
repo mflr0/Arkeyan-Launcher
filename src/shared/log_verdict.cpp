@@ -41,7 +41,8 @@ namespace
     constexpr std::pair<std::string_view, std::string_view> Kits[] = { { "dbb73cd", "0.9.9" },
         { "f4bc13a", "0.9.10b1" }, { "3e73bb8", "0.9.10b2" }, { "ab60c1b", "0.10.0b1" }, { "b170751", "0.10.0b2" },
         { "dfaf351", "0.10.0b3" }, { "49b9355", "0.10.0b4" }, { "efee5b0", "0.10.0b5" }, { "8d15dcd", "0.10.0b6" },
-        { "321d4a6", "0.10.0" }, { "945b5dc", "0.10.1" }, { "6e4ddb8", "0.10.2b1" }, { "2bc8fed", "0.10.2" } };
+        { "321d4a6", "0.10.0" }, { "945b5dc", "0.10.1" }, { "6e4ddb8", "0.10.2b1" }, { "2bc8fed", "0.10.2" },
+        { "d4ca7ff", "0.10.3" } };
 
     // "0.10.2b1" as a number that sorts: a beta comes before its release. 0: not a version.
     long Rank(std::string_view version)
