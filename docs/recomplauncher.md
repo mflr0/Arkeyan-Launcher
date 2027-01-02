@@ -5,6 +5,15 @@ works with it as a pack: one tile per game, each set up from the player's own co
 RecompLauncher. A game that came out on several consoles is one tile with editions: Easy Setup asks which one the player has. Its developer guide is `docs/DEVELOPERS.md` in
 [elripalda/RecompLauncher](https://github.com/elripalda/RecompLauncher).
 
+## Who shows what
+A player who uses RecompLauncher needs Arkeyan Launcher's window only for the last row:
+
+| Where | What |
+|---|---|
+| RecompLauncher | the install and its progress, the choices for every game (Settings, below), updates, play time, shortcuts, uninstall, save backups, and why a game can't start or stopped |
+| The game's own menu (F3) and Toy Box | this game's settings, the controls, cheats and extras, achievements, the real portal and its setup, online play (the Xbox 360 games), the figures |
+| Arkeyan Launcher's window only ("Play Opens") | player profiles, HD textures, the copy of the game's data, the portable copy, the Linux export, the game music and the launcher's own look; the settings of Racing on Wii and the Android games, which have no F3 menu |
+
 ## The manifest
 [`recomplauncher.json`](../recomplauncher.json), at the top of each release file RecompLauncher installs:
 
@@ -74,10 +83,11 @@ Then (`ManagedByRecompLauncher`):
   start), and a problem report goes to the logs folder;
 - `--play` never shows the launcher's window (`App::m_unseen`; not on Android, where nobody reads an exit code): it
   stays hidden behind the game for the portal, Discord and the report, and a game that can't start ends it with an exit
-  code (below). It is shown when the player opens Arkeyan Launcher
-  meanwhile, or when "Play online" in a game built before the room was in its menu needs it. An online room is opened, joined and started from the game's own menu (F3 > Online,
-  [online.md](online.md)). A second game started while one runs brings that one to the front. On macOS the game compiles its shaders
-  itself;
+  code (below). It is shown when the player opens Arkeyan Launcher meanwhile, or when "Play online" in a game built before
+  the room was in its menu needs it. An online room is opened, joined and started from the game's own menu (F3 > Online,
+  [online.md](online.md)). A second game started while one runs brings that one to the front. Hidden, it
+  doesn't check the other games' discs: quitting waits for the one being read, and the game would still seem to run. On
+  macOS the game compiles its shaders itself;
 - a real portal is tested, chosen and, for an Xbox 360 one on Windows, set up from the game's own menu (F3 > Portal);
 - `RECOMPLAUNCHER_MODE=bigpicture`: an Xbox 360, Wii U or 3DS game starts with `--fullscreen` for that run, unless
   "Display" says otherwise (the setting is unchanged; the Wii and Android runtimes take no settings on their command line);
@@ -119,4 +129,12 @@ set, which the kit lookup reads). RecompLauncher picks a file by the system
 words in its name, and of two that score the same, the last one uploaded; a `skylanders-kit-*.zip` scores as much, so
 these are uploaded after the kits. Android uses the release APK as it is.
 
-Not tried yet in RecompLauncher itself: each system's install, setup and play.
+## Tried in RecompLauncher itself
+With RecompLauncher 0.95.0-beta.3 (2027-01-01), one game per console set up, played and closed on Windows and on Linux
+(x86_64, drawn in software): Spyro's Adventure (Xbox 360 and Nintendo 3DS), Trap Team with its update (Wii U),
+SuperChargers Racing (Wii) and Battlegrounds (Android). Each game reached its first screens, and the launcher's process
+ended with it. On Windows also: none of our windows was seen, the page's choices reached the game and left its settings
+alone, and a game that can't start showed our sentence in RecompLauncher's own message.
+
+Not tried: macOS, an Android phone, a level played to its end, an online room between two real games opened from F3, a
+real portal.
