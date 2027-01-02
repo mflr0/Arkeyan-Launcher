@@ -136,5 +136,10 @@ SuperChargers Racing (Wii) and Battlegrounds (Android). Each game reached its fi
 ended with it. On Windows also: none of our windows was seen, the page's choices reached the game and left its settings
 alone, and a game that can't start showed our sentence in RecompLauncher's own message.
 
-Not tried: macOS, an Android phone, a level played to its end, an online room between two real games opened from F3, a
-real portal.
+Before it, with the 0.10.3 files on Windows, Giants (Nintendo 3DS) too, and on macOS `--prepare` and `--play` alone.
+
+Not tried: RecompLauncher on macOS, an Android phone, a level played to its end, an online room between two real games
+opened from F3, a real portal.
+
+The data folder must stay under about 130 characters on Windows: the compiler holds files with long paths, and the setup
+step fails while unpacking it in a deeper one.

@@ -81,7 +81,7 @@ case "$job" in
         mkdir -p "$pc/work/build" "$pc/work/src"
         cp -R /work/build/ArkeyanLauncherTest.exe /work/build/ArkeyanLauncher.exe /work/build/fonts \
             /work/build/fake-kit "$pc/work/build/"
-        cp -R src resources "$pc/work/src/"
+        cp -R src resources recomplauncher.json "$pc/work/src/"
         (cd "$pc" && python3 -m zipfile -c /out/ArkeyanLauncherTest-windows.zip work)
         ;;
     *) echo "error: unknown job $job" >&2; exit 2 ;;
