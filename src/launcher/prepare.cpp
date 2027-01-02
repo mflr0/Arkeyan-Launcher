@@ -1,4 +1,5 @@
 #include "launcher/prepare.h"
+#include "launcher/disc_art.h"
 #include "launcher/disc_check.h"
 #include "launcher/env.h"
 #include "launcher/game_settings.h"
@@ -284,17 +285,26 @@ int RunPrepare(const LauncherArguments& arguments)
             Say(Tr("The languages weren't added."));
             return false;
         };
-        auto building = [&](float fraction, std::string_view text) { say(0.1f + 0.9f * fraction, text); };
+        auto building = [&](float fraction, std::string_view text) { say(0.1f + 0.85f * fraction, text); };
+        // Here, not when the first PLAY finds them missing: nothing on the screen would say what it waits for.
+        auto pictures = [&] {
+            say(0.95f, Tr("Reading the game's pictures"));
+            ReadGameArt(game, disc, check.xexSha256);
+        };
         if (PrepareAlreadyBuilt(FindInstalledGame(config, check.xexSha256), *kit, game.id) &&
             (languages.empty() || config["install." + check.xexSha256]["languages"] == "1"))
         {
             SaveLauncherConfig(configPath, config);
             if (languages.empty())
+            {
+                pictures();
                 continue;
+            }
             GameInstaller installer;
             const bool started = installer.StartLanguages(kit, disc, GameDataFolder(game.id), languages, 0, update);
             if (!Follow(installer, started, game, building) || !languagesAdded())
                 return 1;
+            pictures();
             anyBuilt = true;
             continue;
         }
@@ -318,6 +328,7 @@ int RunPrepare(const LauncherArguments& arguments)
         if (!Build(config, configPath, game, disc, languages, check.xexSha256, *kit, building) ||
             (!languages.empty() && !languagesAdded()))
             return 1;
+        pictures();
         anyBuilt = true;
     }
     // RecompLauncher's own words for a step that had nothing to do.

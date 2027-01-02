@@ -112,7 +112,7 @@ turns Lucide's loader. The icons come from `resources/fonts/Lucide.ttf`, Lucide'
 built into the executable (`cmake/embed_fonts.cmake`); to add one, put its Lucide name in `tools/lucide_subset.py`'s list, run
 `python3 tools/lucide_subset.py <the lucide-static npm package, untarred>` (it rewrites the font and
 `components/lucide.h`), then map it in `DrawIcon` (`components/core.cpp`). The speaker uses `volume-2` and `volume-x`; a key or button back to the global one, `rotate-ccw`. Drawn by hand on Lucide's 24-point grid: the chest
-(`Icon::Chest`, Lucide has none), Stop, Monitor and Lucide's globe (`Icon::Globe`, Online; not in the font subset); and the GitHub mark (Lucide has no brand marks).
+(`Icon::Chest`, Lucide has none), Stop, Monitor, Lucide's globe (`Icon::Globe`, Online; not in the font subset) and what an empty portal seat takes (`Icon::Person`, `Flask`, `Compass`, `Crystal`, `Wheel`); and the GitHub mark (Lucide has no brand marks).
 
 **Text lines** (`ui::CapMiddle`, `ui::CapTop`, `ui::Baseline`). What is centred is the capitals: a line of text beside an
 icon or in a control has its capitals' middle on the icon's centre or the control's middle; two sizes on one line share a
@@ -303,14 +303,14 @@ portal names prominent and empty seats as tall as occupied ones, without changin
 | | |
 |---|---|
 | When | One row of a list or a menu-like page: a backup, a trashed figure, a setting that opens a page, a game. |
-| API | `bool ui::ListRow(title, ListRowOptions{subtitle, trailing, icon, chevron, selected, disabled, width, image, imageWidth, note, status, statusIcon, leadWidth, progress, progressColor, dim})`; `Normal` high, `Large` with a subtitle; the whole row is pressable. `image` draws a picture at the row's left, `imageWidth` wide and the row's height less `XXS` above and below (a game's logo, a figure's). `leadWidth`: the leading column (the icon or the image centred in it), one per list, so every row's title starts on one edge. `status`: the subtitle's state, its icon (`statusIcon`, else the status's) on the subtitle's line, at the title's left edge, centred on its capitals. One line: the title's capitals on the row's middle; two: the title and the subtitle centred as a block; `trailing` on the title's baseline. A title too long for its room is set smaller first (down to Caption, on its baseline), then cut. `progress` (an install running): a bar on the row's bottom edge, under the text's column (from the title's left edge to the row's inner right edge), in `progressColor`; across the whole row it looked too long, close under the subtitle it read as its underline. |
+| API | `bool ui::ListRow(title, ListRowOptions{subtitle, trailing, icon, chevron, selected, disabled, width, image, imageWidth, note, status, statusIcon, leadWidth, progress, progressColor, dim, cutTip})`; `Normal` high, `Large` with a subtitle; the whole row is pressable. `image` draws a picture at the row's left, `imageWidth` wide and the row's height less `XXS` above and below (a game's logo, a figure's). `cutTip`: a title or a subtitle cut with "..." shows whole in a bubble (Add a figure's versions). `leadWidth`: the leading column (the icon or the image centred in it), one per list, so every row's title starts on one edge. `status`: the subtitle's state, its icon (`statusIcon`, else the status's) on the subtitle's line, at the title's left edge, centred on its capitals. One line: the title's capitals on the row's middle; two: the title and the subtitle centred as a block; `trailing` on the title's baseline. A title too long for its room is set smaller first (down to Caption, on its baseline), then cut. `progress` (an install running): a bar on the row's bottom edge, under the text's column (from the title's left edge to the row's inner right edge), in `progressColor`; across the whole row it looked too long, close under the subtitle it read as its underline. |
 | States | Hover, pressed, focus ring, disabled; selected: the raised grey, a hairline round it and the bar on its left edge, away from its corners (`selectedColor`: a game's row has its colour, else the accent). Title and subtitle are cut with "..." before the trailing part. |
 
 ### Settings rows
 | | |
 |---|---|
 | When | Every setting: the one settings idiom (the launcher's tabs, the game tabs). |
-| API | `if (ui::BeginSettings(id)) { ui::SettingRow(label, hint, note); <its control>; ...; ui::EndSettings(); }`; the control column is `SettingControl` (320) wide, rows at least `Large`, a hairline between them. The label is drawn once the control is, centred on it (one line: its capitals on the control's middle; with a hint: the two as a block); a hint on two lines moves the control down to the block's middle. `note`: a small word after the label, on its baseline (a key's pad button). The hint is drawn, not an item (a table lowers a row's text items to its fields' baseline). **One alignment rule: every control ends on the column's right edge.** A Select, a field or a slider fills the column; a Button, Pill, IconButton, Toggle, Checkbox, Segmented, KeyButton or KeyCap that starts the column's line moves there by itself (`ui::SettingControl`, which they call); `ui::AlignRight(width)` does it for a group of buttons; `BeginSettings(id, controlWidth)` widens the control column for a row of buttons that needs it (never narrower than 320). The table doesn't clip its columns (`ImGuiTableFlags_NoClip`): a control at a column's edge keeps its whole focus ring. |
+| API | `if (ui::BeginSettings(id)) { ui::SettingRow(label, hint, note, picture); <its control>; ...; ui::EndSettings(); }`; the control column is `SettingControl` (320) wide, rows at least `Large`, a hairline between them. The label is drawn once the control is, centred on it (one line: its capitals on the control's middle; with a hint: the two as a block); a hint on two lines moves the control down to the block's middle. `note`: a small word after the label, on its baseline (a key's pad button). `picture`: draws a `Normal` square before the label (the trash's portraits). The hint is drawn, not an item (a table lowers a row's text items to its fields' baseline). **One alignment rule: every control ends on the column's right edge.** A Select, a field or a slider fills the column; a Button, Pill, IconButton, Toggle, Checkbox, Segmented, KeyButton or KeyCap that starts the column's line moves there by itself (`ui::SettingControl`, which they call); `ui::AlignRight(width)` does it for a group of buttons; `BeginSettings(id, controlWidth)` widens the control column for a row of buttons that needs it (never narrower than 320). The table doesn't clip its columns (`ImGuiTableFlags_NoClip`): a control at a column's edge keeps its whole focus ring. |
 | States | Those of its controls. |
 
 ### Disclosure (fold)
@@ -656,7 +656,7 @@ GitHub issue) and the GitHub link bottom right. The launcher's own language is i
    (Keyboard or Controller), Sound and language, Manage (compact rows: disc, saves, desktop shortcut, portable
    copy, folders, then Repair or uninstall; Disc, Saves and the last unfold in place, and a link to one opens it), Extras
    (**Mods**: Players 3 and 4 and Shared pickups on Spyro's Adventure, skip intro movies, Nightmare from the start where
-   the game offers it; **Cheats**: the game's cheats and its XP and gold row (x1, x2, x5, x10), or "No cheats for this game yet". A mod gives nothing; a cheat changes what
+   the game offers it; **Cheats**: the game's cheats and its XP and gold multipliers, a row each (x0, x1, x2, x5, x10), or "No cheats for this game yet". A mod gives nothing; a cheat changes what
    the game gives or its rules), Online
    ([online.md](online.md)); a Wii game shows its Sound (Volume only: its sound is stereo) and Language (the console's: text and
    voices together) above Manage, without tabs, and keeps its Nightmare and cheats in Manage. The
@@ -782,10 +782,13 @@ display.
   (a phone in landscape) draws them smaller, under the bar (`HeroHeading` takes the height it is given).
 - **Focus**: what the sidebar would take goes to the page; on Home, the shown game's card. LB / RB still step through
   Home, the games, Tasks while the sidebar shows its block, Collection and Settings.
+- **Started by RecompLauncher on Android** (`App::BareFlow`): this layout at any size, cut down to the games and their pages
+  ([recomplauncher.md](recomplauncher.md), "On Android").
 - **Test**: `ARKEYAN_LAUNCHER_TEST_PHONE` (`App::TestPhoneScript`, run by `ArkeyanLauncherTest` as "Phone layout"):
   portrait 480 x 854 and landscape 1106 x 497 (a 2400 x 1080 phone), no card under the grid's scrollbar, a game opened by
   a tap and by the pad, Back by a tap, by B and by Android's Back, Settings and Collection by a tap, an SD card chosen
-  for the games by a tap, SuperChargers Racing's name under the bar, then the desktop's 1080 x 800 with its sidebar; shots `phone-*.png`.
+  for the games by a tap, SuperChargers Racing's name under the bar, then the desktop's 1080 x 800 with its sidebar; shots
+  `phone-*.png`. With `RECOMPLAUNCHER=1` the script checks the bare flow instead ("Bare flow").
 
 ## Game page hero
 The page keeps XL margins and an L gap between two columns. The left contains the disc's logo, fitted with its aspect
@@ -1292,7 +1295,7 @@ the one standard COM call (`#ifdef _WIN32`, checked to compile with MinGW) and n
 
 ## Command line
 `Arkeyan Launcher [--game <id>] [--play] [--help]`: `--game ssa|giants|swapforce` opens that game's page (else the game shown last),
-`--play` starts it once its disc is checked and it is built. `--after-update` is added by the self-update's restart (below).
+`--play` starts it once its disc is checked and it is built (under RecompLauncher with no window, [recomplauncher.md](recomplauncher.md)). `--after-update` is added by the self-update's restart (below).
 Anything else is ignored with a line on stderr.
 
 ## One launcher at a time

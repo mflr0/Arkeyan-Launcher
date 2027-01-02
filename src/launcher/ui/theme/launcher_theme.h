@@ -67,7 +67,9 @@ namespace LauncherTheme
     // The compact layout (phone_home.cpp): a window smaller than WindowMinW x WindowMinH has no sidebar. On Android the
     // scale keeps at least CompactMinW x CompactMinH (a phone's text at a readable size); CompactBarH: its Back bar.
     inline constexpr float CompactMinW = 640, CompactMinH = 480, CompactBarH = 56;
-    inline bool CompactLayout(ImVec2 display) { return display.x < WindowMinW || display.y < WindowMinH; }
+    // NoSidebar: the compact layout at any size (App::BareFlow, which sets it each frame).
+    inline bool NoSidebar = false;
+    inline bool CompactLayout(ImVec2 display) { return NoSidebar || display.x < WindowMinW || display.y < WindowMinH; }
     inline float PageLeft() { return CompactLayout(ImGui::GetIO().DisplaySize) ? 0 : SidebarW; } // the page's left edge
     inline constexpr float SidebarGameRowMinH = 52; // a name and its state, with air around them
     inline constexpr size_t TasksShown =

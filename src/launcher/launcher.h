@@ -226,6 +226,14 @@ void SetGameVariable(const char* currentName, const char* value);
 // Removes a variable under all its names ("SKY_LAUNCHER_SHOTS" also removes SKYLAUNCHER_SHOTS and SSA_LAUNCHER_SHOTS).
 void UnsetGameVariable(const char* currentName);
 
+// What RecompLauncher's page sets for every game it starts, whatever each game's own settings say, which stay unchanged.
+struct RunChoices
+{
+    // --fullscreen, --windowed, --scale=, --fps-limit=, --vsync=: passed on to the games that take settings.
+    std::vector<std::string> options;
+    std::string language; // --language=<code>
+};
+
 // The command line: `--game <id>` opens that game, `--play` starts it once its disc is checked (the desktop shortcut runs
 // `Arkeyan Launcher --game <id> --play`), `--help` shows the options. `--after-update` is what the self-update's restart
 // adds: the new launcher waits for the old one to close (single_instance.h). Anything else is listed in `unknown` and ignored.
@@ -246,7 +254,7 @@ struct LauncherArguments
     bool prepare = false;
     bool downloadCompiler = false; // --download-compiler: the player allowed the build's compiler download
     bool noPlay = false; // --no-play: --play only opens the game's page (RecompLauncher's "Play Opens")
-    std::string display; // --fullscreen or --windowed: the games started now, their setting unchanged
+    RunChoices run;
     std::vector<std::pair<std::string, std::string>> discs;
     // --update-<game>=<update> and --languages-<game>=<disc>: what the player adds to a game of `discs`.
     std::vector<std::pair<std::string, std::string>> updates, languages;

@@ -28,7 +28,9 @@ changes): code runs only from an installed APK's native library folder. So:
    - `ARKEYAN_DATA`: `/sdcard/Arkeyan` (the shared Arkeyan folder, as the games use), else the app's own storage;
    - `ARKEYAN_ANDROID_LIBS`: the native library folder, where `KitIn` finds `libarkeyan-builder.so` for a kit holding a
      `kit.txt`;
-   - `ARKEYAN_LAUNCHER_KIT`: the unpacked kit (a chosen kit: never replaced).
+   - `ARKEYAN_LAUNCHER_KIT`: the unpacked kit (a chosen kit: never replaced);
+   - `RECOMPLAUNCHER` and `RL_SESSION`, when RecompLauncher started it: a bare flow in place of the whole launcher
+     ([recomplauncher.md](recomplauncher.md), "On Android").
 
 ## The phone's layout
 A phone's screen gets the compact layout: no sidebar, Home a grid of the games with Settings and Collection under it, a

@@ -70,8 +70,26 @@ During play, the game page says **Online with <pseudo>**. Your figures' progress
 the host keeps the shared save progress. The guest's previous saves stay their own. If you close the launcher during a
 session, reopening it waits for the game to finish before recovering the session's files.
 
-In a game started alone, **Play online** in the F3 menu closes the game and opens this game's Online tab (the game
-leaves `open-online.txt`, its id, in its saves; the launcher reads and removes it when the game ends).
+## The room in the game's menu
+
+A game started alone has the room in its own menu, F3 > **Online**: open or join, the code to copy, show or type, each
+player's figures, ready, start. The room is the same one: this launcher keeps it (`Lobby`) and the game draws it, over a
+loopback link (`online/room_server.h`, `shared/room_link.h`; the game gets `ARKEYAN_ROOM_LINK`, a port and a token). The
+launcher's own Online tab stays as it is. The port and the tunnel address are only there.
+
+- **Nothing saved changes**: a room opened from the game leaves "How PLAY starts the game" alone. The settings file is read
+  again before a room action writes it, since the running game writes it too.
+- **Start** (`StartRoom`): the game closes first. `SendLastSave` then reads the save, the figures and the settings again and
+  `Lobby::Refresh` sends them if they changed since the room opened; nobody says ready again. The guest's game closes on the
+  host's start. What a game had not saved is lost, so its "I'm ready" asks first.
+- **The room closes with the game** when nothing was started.
+- **The launcher out of sight** (`App::m_unseen`, [recomplauncher.md](recomplauncher.md)): after a session it quits. When both play
+  together again, when the game stopped by itself, or when the start failed (`BackToGame`), it starts the game alone again
+  with its Online page open.
+
+An older game, or one started without this link (Android), has **Play online** in F3 instead: it closes the game and opens
+its Online tab (the game leaves `open-online.txt`, its id, in its saves; the launcher reads and removes it when the
+game ends).
 
 ## Room protocol
 
@@ -135,7 +153,7 @@ answering duplicates for a two-second handoff interval; each launcher closes the
 - `pictures/`: both profile pictures when supplied.
 - `session.txt`: the local write-back manifest, including the local figure files.
 
-`<data>/online/destination.txt` records the local save destination, game id and other player's pseudo for recovery after a launcher restart. No new online
+`<data>/online/destination.txt` records the local save destination, game id, other player's pseudo and this player's side (`host` or `join`) for recovery after a launcher restart. No new online
 launch may replace a session pending recovery. A game's session save marker is checked before recovering it.
 
 | Variable | What the game receives |

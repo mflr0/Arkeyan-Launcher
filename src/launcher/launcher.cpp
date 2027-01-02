@@ -761,8 +761,11 @@ LauncherArguments ParseLauncherArguments(int argc, const char* const* argv)
             arguments.downloadCompiler = true;
         else if (argument == "--no-play")
             arguments.noPlay = true;
-        else if (argument == "--fullscreen" || argument == "--windowed")
-            arguments.display = argument;
+        else if (argument == "--fullscreen" || argument == "--windowed" || argument.starts_with("--scale=") ||
+                 argument.starts_with("--fps-limit=") || argument.starts_with("--vsync="))
+            arguments.run.options.emplace_back(argument);
+        else if (argument.starts_with("--language="))
+            arguments.run.language = argument.substr(11);
         else if (!TakeGameFile(argument, "--disc-", arguments.discs) &&
                  !TakeGameFile(argument, "--update-", arguments.updates) &&
                  !TakeGameFile(argument, "--languages-", arguments.languages))
@@ -831,8 +834,9 @@ const char* LauncherUsage()
            "               racing_3ds are 3DS editions\n"
            "  --play       start the game as soon as its disc is checked (what a desktop shortcut runs)\n"
            "  --no-play    with --play, open the game's page and don't start it\n"
-           "  --fullscreen, --windowed  the games started now, whatever their setting (not Racing on Wii, nor the "
-           "phone games)\n"
+           "  --fullscreen, --windowed, --scale=<auto|1-10>, --fps-limit=<30|60>, --vsync=<0|1>\n"
+           "               the games started now, whatever their setting (not Racing on Wii, nor the phone games)\n"
+           "  --language=<code>  the language of the games started now (en, fr, de...)\n"
            "  --toybox <id> the Toy Box window of that game while it runs (the launcher opens it)\n"
            "  --prepare --disc-<id>=<disc>  build those games from their discs with no window, then exit "
            "(RecompLauncher's "

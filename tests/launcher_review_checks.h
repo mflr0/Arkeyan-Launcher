@@ -1,5 +1,8 @@
 #pragma once
 
+#include "launcher/problem_report.h"
+#include "launcher/shortcut.h"
+#include "launcher/single_instance.h"
 #include "launcher/ui/launcher_app.h"
 #include "shared/collection/datadir.h"
 #include "shared/env.h"
@@ -116,6 +119,123 @@ namespace launcher_ui
                     "Clear the figures stores its two buttons");
                 expect(LoadLauncherConfig(LauncherConfigPath())["input"]["pad_menu"] == "lt+rt",
                     "the capture saves the settings file");
+                return failures == 0 ? 0 : 1;
+            }
+            if (mode == "recomplauncher")
+            {
+                // PLAY in RecompLauncher never shows this window: why a game didn't start, or that it crashed, is the
+                // exit code.
+                TestSetEnv("RECOMPLAUNCHER", "1");
+                fs::create_directories(root / "data");
+                LauncherOptions play;
+                play.openGame = play.play = play.startGames = true;
+                auto unseen = [](App& each) { return (SDL_GetWindowFlags(each.m_window) & SDL_WINDOW_HIDDEN) != 0; };
+                auto refused = [&](const std::string& iso, int code, const char* what) {
+                    config["ssa"]["iso"] = iso;
+                    App each(*FindGame("ssa"), LauncherConfigPath(), config, play);
+                    // A window that stays is a failure, not a check that never ends.
+                    const SDL_TimerID limit = SDL_AddTimer(
+                        20000,
+                        [](void*, SDL_TimerID, Uint32) -> Uint32 {
+                            SDL_Event quit{};
+                            quit.type = SDL_EVENT_QUIT;
+                            SDL_PushEvent(&quit);
+                            return 0;
+                        },
+                        nullptr);
+                    each.Run();
+                    SDL_RemoveTimer(limit);
+                    expect(unseen(each), "no window when the game can't start");
+                    expect(PlayExitCode() == code, what);
+                };
+                refused("", playexit::NotSetUp, "a game never set up");
+                refused(datadir::Text(root / "gone.iso"), playexit::Files, "a file that is gone");
+                std::ofstream(root / "junk.iso") << "not a disc";
+                refused(datadir::Text(root / "junk.iso"), playexit::Files, "a file that is not the game");
+
+                // What its page sets reaches the game, and the game's own settings stay as they are.
+                {
+                    LauncherConfig own;
+                    own["ssa"] = { { "language", "de" }, { "disc_text_languages", "en,fr,de" } };
+                    own["ssa.video"] = { { "resolution_scale", "1" }, { "fps_limit", "30" } };
+                    own["racing"]["language"] = "de";
+                    const std::string ini = datadir::Text(root / "choices.ini");
+                    auto passed = [&](const char* id, const GameLaunch& launch) {
+                        std::string text = id;
+                        for (const std::string& argument : launch.arguments)
+                            text += " " + argument;
+                        for (const auto& [name, value] : launch.variables)
+                            if (name == "ARKEYAN_LANGUAGE")
+                                text += " " + value;
+                        return text;
+                    };
+                    auto start = [&](const char* id) {
+                        return passed(id, PrepareGameLaunch(*FindGame(id), own, ini, datadir::Text(SelfExecutable())));
+                    };
+                    expect(start("ssa") == "ssa de", "nothing set: the game's own");
+                    const LauncherConfig before = LoadLauncherConfig(ini);
+                    const char* argv[] = { "launcher", "--scale=3", "--fps-limit=60", "--vsync=0", "--language=fr" };
+                    SetRunChoices(ParseLauncherArguments(5, argv).run);
+                    expect(start("ssa") == "ssa --scale=3 --fps-limit=60 --vsync=0 fr", "the page's choices");
+                    expect(start("racing") == "racing fr", "Racing on Wii takes the language alone");
+                    expect(LoadLauncherConfig(ini) == before, "the settings file is unchanged");
+                    SetRunChoices({});
+                }
+
+                // The test binary stands in for the game: it is started with the disc's path, "--fake-game", and crashes.
+                fs::current_path(root);
+                std::ofstream("--fake-game") << "disc";
+                set("ARKEYAN_LAUNCHER_RUNTIME", SelfExecutable());
+                TestSetEnv("ARKEYAN_FAKE_GAME_MODE", "crash");
+                TestSetEnv("ARKEYAN_FAKE_GAME_SAVES", datadir::Text(root / "fake-saves").c_str());
+                auto crashed = [&](App& each) {
+                    expect(each.Init(), "the window opens");
+                    each.m_s->disc = DiscState::Ready;
+                    each.m_s->discPath = "--fake-game";
+                    each.m_s->ownRuntime = datadir::Text(SelfExecutable());
+                    each.AutoPlay();
+                    expect(!each.m_session.Running().empty(), "the game starts");
+                    for (const uint64_t start = SDL_GetTicks();
+                        !each.m_session.Running().empty() && SDL_GetTicks() - start < 20000; SDL_Delay(10))
+                        each.PollGame();
+                };
+                {
+                    App each(*FindGame("ssa"), LauncherConfigPath(), config, play);
+                    crashed(each);
+                    expect(unseen(each) && !each.m_running && !each.m_gameStopped, "no dialog after a crash");
+                    expect(PlayExitCode() == playexit::Other, "a crash's exit code");
+                }
+                {
+                    // "Play online" in the game's menu is set up in this window.
+                    App each(*FindGame("ssa"), LauncherConfigPath(), config, play);
+                    const fs::path saves = FoldersOf("ssa").saves;
+                    fs::create_directories(saves);
+                    std::ofstream(saves / "open-online.txt") << "ssa\n";
+                    crashed(each);
+                    expect(!unseen(each) && each.m_running, "the window opens for online play");
+                }
+                {
+                    // A second start: another game does not show the window, Arkeyan Launcher itself does.
+                    App each(*FindGame("ssa"), LauncherConfigPath(), config, play);
+                    expect(each.Init(), "the window opens");
+                    each.m_requests = true;
+                    auto ask = [&](single_instance::Request::Kind kind) {
+                        expect(single_instance::SendRequest(datadir::Root(), { kind, "giants" }), "a request is left");
+                        each.m_requestAt = 0;
+                        SDL_Delay(210);
+                        each.PollRequests();
+                    };
+                    ask(single_instance::Request::Kind::Play);
+                    expect(unseen(each) && each.m_s->game.id == std::string_view("ssa"), "one game at a time, unseen");
+                    // Quitting waits for a disc being read: on a slow drive the game would still seem to run.
+                    each.m_discQueue = { "giants" };
+                    each.CheckQueuedDiscs();
+                    expect(each.m_discQueue.size() == 1, "unseen, the other games' discs are left alone");
+                    ask(single_instance::Request::Kind::Focus);
+                    expect(!unseen(each), "Arkeyan Launcher asked for is shown");
+                    each.CheckQueuedDiscs();
+                    expect(each.m_discQueue.empty(), "shown, it checks them");
+                }
                 return failures == 0 ? 0 : 1;
             }
             if (mode == "portal-toys-page")
@@ -607,6 +727,38 @@ namespace launcher_ui
                     app.Frame();
                     expect(page.m_addShowAll && item("Show all figures") == 0, "Show all figures shows them");
                 }
+                // A version whose name its row cuts shows it whole in a bubble; one that fits has none.
+                page.m_addToy = 201;
+                app.Frame();
+                items.clear();
+                app.Frame();
+                auto bubbleOn = [&](const char* title) {
+                    const uint32_t id = item(title);
+                    expect(id != 0, title);
+                    ImGuiContext& context = *ImGui::GetCurrentContext();
+                    context.NavId = id;
+                    ImGui::SetNavCursorVisible(true);
+                    app.Frame();
+                    app.Frame();
+                    for (const ImGuiWindow* window : context.Windows)
+                        if (window->Active && std::strncmp(window->Name, "##bubble", 8) == 0)
+                            return true;
+                    return false;
+                };
+                expect(bubbleOn("Platinum Hidden Treasure (unreleased)"), "a cut name shows whole in a bubble");
+                expect(!bubbleOn("Hidden Treasure"), "a name that fits has no bubble");
+                // The same on a toy's card, narrow in a phone's window.
+                app.m_testUiScale = app.m_uiScale = 1;
+                SDL_SetWindowMinimumSize(app.m_window, 0, 0);
+                SDL_SetWindowSize(app.m_window, 640, 480);
+                for (const auto& [search, cut] : { std::pair("Lightning Rod", true), std::pair("Zap", false) })
+                {
+                    snprintf(page.m_addSearch, sizeof(page.m_addSearch), "%s", search);
+                    app.Frame();
+                    items.clear();
+                    app.Frame();
+                    expect(bubbleOn("##toy") == cut, search);
+                }
             }
             else if (mode == "sort")
             {
@@ -809,6 +961,21 @@ namespace launcher_ui
                     if (label == "##seat-add")
                         plus = plus == 0 ? id : uint32_t(-1);
                 expect(plus != 0 && plus != uint32_t(-1), "one + for the one empty seat");
+                // Every game's seats: an icon for what goes there.
+                for (const collection::Game& game : collection::Catalogue::Get().Games())
+                    for (const collection::Seat& seat : game.seats)
+                    {
+                        auto takes = [&](collection::Category category) {
+                            return std::find(seat.accepts.begin(), seat.accepts.end(), category) != seat.accepts.end();
+                        };
+                        const ui::Icon icon = takes(collection::Category::Core)        ? ui::Icon::Person
+                                              : takes(collection::Category::MagicItem) ? ui::Icon::Flask
+                                              : takes(collection::Category::Adventure) ? ui::Icon::Compass
+                                              : takes(collection::Category::Trap)      ? ui::Icon::Crystal
+                                              : takes(collection::Category::Vehicle)   ? ui::Icon::Wheel
+                                                                                       : ui::Icon::Person;
+                        expect(SeatIcon(seat) == icon, (game.id + " " + seat.id + ": its seat's icon").c_str());
+                    }
                 std::vector<uint32_t> seats;
                 for (uint32_t id : items)
                     if (ui::Ctx().testNavigationLabels[id] == "##seat")
@@ -941,6 +1108,16 @@ namespace launcher_ui
                 expect(page.m_model.Find(gill) == nullptr && page.m_model.Find(anvil) == nullptr &&
                            page.m_model.Find(spyro) != nullptr && page.m_model.seats[0].empty() && !page.m_selecting,
                     "both picks go to the trash, the seat empties, the mode ends");
+                page.ClearIcons();
+                page.m_overlay = CollectionPage::Overlay::Manage;
+                page.m_manageTab = 0;
+                app.Frame();
+                app.Frame();
+                expect(std::any_of(page.m_icons->textures.begin(), page.m_icons->textures.end(),
+                           [](const auto& icon) { return icon.first.find("icon 14 ") != std::string::npos; }),
+                    "the trash draws the figure's portrait");
+                page.m_overlay = CollectionPage::Overlay::None;
+                app.Frame();
                 // The pad: X on the focused card starts the mode on it, B leaves.
                 app.m_testPadInput = true;
                 page.m_focusCard = true;

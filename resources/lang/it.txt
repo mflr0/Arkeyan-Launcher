@@ -722,7 +722,6 @@ Reading default.xex	Lettura di default.xex
 Reading the Xbox 360 disc layout	Lettura della struttura del disco Xbox 360
 Reading the disc	Lettura del disco
 Reading the game's pictures	Lettura delle immagini del gioco
-Reading the title and icon	Lettura del titolo e dell'icona
 Ready	Pronto
 Ready to install	Pronto per l'installazione
 Ready to play	Pronto per giocare
@@ -1636,8 +1635,10 @@ Only while it is on. Your save is untouched.	Solo finché è attivo. Il salvatag
 Your gold stays full. The gold is kept by your figures.	Il tuo oro resta al massimo. Le tue figure conservano l'oro.
 Revive on the portal	Rianima sul portale
 A Skylander out of health: take it off the portal and put it back.	Uno Skylander senza vita: toglilo dal portale e rimettilo.
-XP and gold	XP e oro
-Every gain is multiplied. Your figures keep it. Off in online games.	Ogni guadagno viene moltiplicato. Le tue statuine lo tengono. Disattivato nelle partite online.
+XP multiplier	Moltiplicatore XP
+Every gain of XP is multiplied. x0: no XP, the level stays. Your figures keep it. Off in online games.	Ogni guadagno di XP viene moltiplicato. x0: niente XP, il livello resta. Le tue statuine lo tengono. Disattivato nelle partite online.
+Gold multiplier	Moltiplicatore oro
+Every gain of gold is multiplied. x0: no gold. Your figures keep it. Off in online games.	Ogni guadagno d'oro viene moltiplicato. x0: niente oro. Le tue statuine lo tengono. Disattivato nelle partite online.
 Blank crystal	Cristallo vuoto
 Make its creation in Advanced first	Crea prima la sua creazione in Avanzate
 Creation's name	Nome della creazione

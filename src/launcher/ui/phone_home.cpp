@@ -26,17 +26,31 @@ namespace launcher_ui
         return card;
     }
 
+    bool App::BareFlow() const
+    {
+#if !defined(__ANDROID__)
+        if (!m_testPhone)
+            return false;
+#endif
+        return ManagedByRecompLauncher();
+    }
+
+    // In the bare flow only a game with no menu of its own (F3) needs it.
+    bool App::SettingsOnPage() const { return !BareFlow() || m_s->game.platform == GamePlatform::Android; }
+
     // Who plays at the top left, the games as cards (six on screen: 2 x 3 in portrait, 3 x 2 in landscape; more scroll),
-    // Settings bottom left and Collection bottom right, then the pad's legend.
+    // Settings bottom left and Collection bottom right, then the pad's legend. In the bare flow the cards alone, the game
+    // played last first.
     void App::DrawCompactHome()
     {
         const ImVec2 display = ImGui::GetIO().DisplaySize, origin = ImGui::GetCursorScreenPos();
         const float width = ImGui::GetContentRegionAvail().x;
         const float legendH = PlayBandH();
         const float bottom = std::min(origin.y + ImGui::GetContentRegionAvail().y, display.y - legendH - ui::space::M);
-        const float footerTop = bottom - ui::height::Large;
-        const std::vector<GameSlot*> tasks = WorkingSlots();
-        const std::vector<TaskResult*> results = NewResults();
+        const bool bare = BareFlow();
+        const float footerTop = bare ? bottom + ui::space::M : bottom - ui::height::Large;
+        const std::vector<GameSlot*> tasks = bare ? std::vector<GameSlot*>{} : WorkingSlots();
+        const std::vector<TaskResult*> results = bare ? std::vector<TaskResult*>{} : NewResults();
         const bool working = !tasks.empty() || !results.empty(), wide = display.x > display.y;
         // The tasks' row: over the two buttons, or between them where a phone held sideways has no height left.
         const float tasksH = working && !wide ? ui::height::Large + ui::space::S : 0;
@@ -48,7 +62,8 @@ namespace launcher_ui
             }
         };
 
-        DrawProfileButton();
+        if (!bare)
+            DrawProfileButton();
 
         const float gridTop = ImGui::GetCursorScreenPos().y + ui::space::S,
                     gridH = footerTop - tasksH - ui::space::M - gridTop;
@@ -63,8 +78,13 @@ namespace launcher_ui
         const ImVec2 cardSize(cell.x, std::max(cell.y - ui::ink::Offset, ui::GameCardBandHeight() + ui::height::Large));
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const ImVec2 start = ImGui::GetCursorScreenPos();
+        std::vector<LauncherGameEntry> games = LauncherGameCatalog(m_config);
+        if (bare)
+            std::stable_partition(games.begin(), games.end(),
+                [last = FirstEdition(m_profiles.Active().lastGame)](
+                    const LauncherGameEntry& entry) { return last == FirstEdition(entry.id); });
         int i = 0;
-        for (const LauncherGameEntry& entry : LauncherGameCatalog(m_config))
+        for (const LauncherGameEntry& entry : games)
         {
             if (!entry.enabled || FindGame(entry.id) == nullptr)
                 continue;
@@ -103,26 +123,29 @@ namespace launcher_ui
             record("phone-tasks");
         }
 
-        ui::ButtonOptions settings, collection;
-        settings.size = collection.size = ui::Size::Large; // a thumb's size
-        settings.icon = ui::Icon::Gear;
-        collection.icon = ui::Icon::Chest;
-        ImGui::SetCursorScreenPos(ImVec2(origin.x, footerTop));
-        if (ui::Button(Tr("Settings"), settings))
-            GoTo(Page::Settings);
-        record("phone-settings");
-        const float collectionX = origin.x + width - ui::ButtonWidth(Tr("Collection"), collection);
-        if (working && wide)
+        if (!bare)
         {
-            const float left = origin.x + ui::ButtonWidth(Tr("Settings"), settings) + ui::space::M;
-            ImGui::SetCursorScreenPos(ImVec2(left, footerTop));
-            DrawPhoneTasks(tasks, results, collectionX - ui::space::M - left);
-            record("phone-tasks");
+            ui::ButtonOptions settings, collection;
+            settings.size = collection.size = ui::Size::Large; // a thumb's size
+            settings.icon = ui::Icon::Gear;
+            collection.icon = ui::Icon::Chest;
+            ImGui::SetCursorScreenPos(ImVec2(origin.x, footerTop));
+            if (ui::Button(Tr("Settings"), settings))
+                GoTo(Page::Settings);
+            record("phone-settings");
+            const float collectionX = origin.x + width - ui::ButtonWidth(Tr("Collection"), collection);
+            if (working && wide)
+            {
+                const float left = origin.x + ui::ButtonWidth(Tr("Settings"), settings) + ui::space::M;
+                ImGui::SetCursorScreenPos(ImVec2(left, footerTop));
+                DrawPhoneTasks(tasks, results, collectionX - ui::space::M - left);
+                record("phone-tasks");
+            }
+            ImGui::SetCursorScreenPos(ImVec2(collectionX, footerTop));
+            if (ui::Button(Tr("Collection"), collection))
+                GoTo(Page::Collection);
+            record("phone-collection");
         }
-        ImGui::SetCursorScreenPos(ImVec2(collectionX, footerTop));
-        if (ui::Button(Tr("Collection"), collection))
-            GoTo(Page::Collection);
-        record("phone-collection");
 
         if (legendH > 0)
         {
@@ -164,7 +187,8 @@ namespace launcher_ui
 
     // A phone's window (ARKEYAN_LAUNCHER_TEST_PHONE), with the pad's glyphs: Home in portrait, a game opened by a tap,
     // Back, the game under it opened with the pad, B, Settings by a tap, Android's Back; then landscape: three columns, the game beside, Back,
-    // Collection, an SD card chosen for the games; then the desktop's size with its sidebar. Shots "phone-<step>-<name>".
+    // Collection, an SD card chosen for the games; then the desktop's size with its sidebar. With RECOMPLAUNCHER=1, the bare
+    // flow instead. Shots "phone-<step>-<name>".
     void App::TestPhoneScript(uint64_t now)
     {
         ImGuiIO& io = ImGui::GetIO();
@@ -211,6 +235,71 @@ namespace launcher_ui
         {
             expect(false, "four games or more");
             m_running = false;
+            return;
+        }
+        if (ManagedByRecompLauncher()) // the bare flow: a big screen first, then the phone's
+        {
+            const std::string last = games[2];
+            auto none = [&](const char* when) {
+                for (const char* key : { "phone-settings", "phone-collection", "phone-tasks" })
+                    expect(m_drawn.count(key) == 0, std::string(key) + " hidden " + when);
+            };
+            switch (m_testStep)
+            {
+            case 0:
+                m_testPadInput = true;
+                RememberProfileGame(last);
+                NoSidebar = false; // the whole launcher, open on its settings when RecompLauncher's Play comes
+                m_page = Page::Settings;
+                resize(int(WindowW), int(WindowH));
+                shoot("bare-home");
+                break;
+            case 1:
+                expect(m_page == Page::Home && m_drawn.count("phone:" + last) != 0, "the games, whatever was open");
+                expect(std::ranges::none_of(m_drawn, [](const auto& kv) { return kv.first.starts_with("sidebar:"); }),
+                    "no sidebar on a big screen");
+                none("on a big screen");
+                expect(at("phone:" + last).y <= at("phone:" + games[0]).y &&
+                           at("phone:" + last).x < at("phone:" + games[0]).x,
+                    "the game played last comes first");
+                resize(1106, 497);
+                shoot("bare-landscape");
+                break;
+            case 2:
+                none("on a phone");
+                tap("phone:" + last);
+                shoot("bare-game");
+                break;
+            case 3:
+                expect(m_page == Page::Play && m_s->game.id == last, "a tap opens the game's page");
+                expect(m_testGearAt.x < 0, "no settings button: the game has its own menu");
+                press(ImGuiKey_GamepadFaceUp);
+                shoot("bare-no-settings");
+                break;
+            case 4:
+                expect(m_page == Page::Play, "Y opens nothing there");
+                SelectGame(*FindGame("battlegrounds"));
+                shoot("bare-phone-game");
+                break;
+            case 5:
+                expect(m_testGearAt.x > 0, "a phone game has its settings button");
+                press(ImGuiKey_GamepadFaceUp);
+                shoot("bare-settings");
+                break;
+            case 6:
+                expect(m_page == Page::GameSettings, "Y opens its settings");
+                tap("compact-back");
+                shoot("bare-settings-back");
+                break;
+            case 7:
+                expect(m_page == Page::Play, "Back to its page");
+                for (size_t i = 0; i < games.size() + 2; i++)
+                    StepMainPage(1);
+                expect(m_page == Page::Play, "RB stops at the last game");
+                m_running = false;
+                break;
+            default: break;
+            }
             return;
         }
         const bool sidebar = std::any_of(

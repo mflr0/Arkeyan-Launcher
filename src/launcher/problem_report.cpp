@@ -234,8 +234,16 @@ std::string PlayReport(const std::string& gameLogText)
 int CrashExitCode(const std::string& gameLog)
 {
     const std::string rule = logtext::Verdicts(gameLog, {})[0].rule;
-    return rule == "wrong-file" ? 20 : rule == "no-graphics-card" ? 21 : 70;
+    return rule == "wrong-file" ? playexit::Files : rule == "no-graphics-card" ? playexit::NoGraphics : playexit::Other;
 }
+
+int DiscExitCode(GameSourceStatus status)
+{
+    return status == GameSourceStatus::Damaged || status == GameSourceStatus::Unreadable ? playexit::DamagedFile
+                                                                                         : playexit::Files;
+}
+
+void NotePlayRefused(int code) { g_playExitCode = code; }
 
 void NotePlayEnded(bool crashed)
 {

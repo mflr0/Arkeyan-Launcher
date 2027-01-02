@@ -723,7 +723,6 @@ Reading default.xex	Leser default.xex
 Reading the Xbox 360 disc layout	Leser Xbox 360-platens oppbygning
 Reading the disc	Leser platen
 Reading the game's pictures	Leser spillets bilder
-Reading the title and icon	Leser tittel og ikon
 Ready	Klar
 Ready to install	Klar til installasjon
 Ready to play	Klar til å spille
@@ -1637,8 +1636,10 @@ Only while it is on. Your save is untouched.	Bare mens det er på. Det lagrede s
 Your gold stays full. The gold is kept by your figures.	Gullet ditt forblir fullt. Figurene dine beholder gullet.
 Revive on the portal	Gjenoppliv på portalen
 A Skylander out of health: take it off the portal and put it back.	En Skylander uten liv: ta den av portalen og sett den på igjen.
-XP and gold	XP og gull
-Every gain is multiplied. Your figures keep it. Off in online games.	Hver gevinst ganges opp. Figurene dine beholder den. Av i nettspill.
+XP multiplier	XP-multiplikator
+Every gain of XP is multiplied. x0: no XP, the level stays. Your figures keep it. Off in online games.	Hver XP-gevinst ganges opp. x0: ingen XP, nivået blir. Figurene dine beholder den. Av i nettspill.
+Gold multiplier	Gullmultiplikator
+Every gain of gold is multiplied. x0: no gold. Your figures keep it. Off in online games.	Hver gullgevinst ganges opp. x0: ikke noe gull. Figurene dine beholder den. Av i nettspill.
 Blank crystal	Tom krystall
 Make its creation in Advanced first	Lag først skapelsen under Avansert
 Creation's name	Skapelsens navn

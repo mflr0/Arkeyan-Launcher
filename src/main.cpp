@@ -66,7 +66,7 @@ int main(int argc, char** argv)
     }
     if (arguments.prepare)
         return RunPrepare(arguments);
-    SetRunDisplay(arguments.display);
+    SetRunChoices(arguments.run);
     UseRecompLauncherData();
     datadir::ApplyPortable(); // portable.txt beside the launcher: its data folder, the games' too
     // The Toy Box window: the launcher started again by itself for the game running, beside the one launcher (it holds no
@@ -127,6 +127,11 @@ int main(int argc, char** argv)
                 shortcutGames.emplace_back(info.id, info.name);
         RefreshShortcuts(DesktopFolder(), shortcutGames, SelfExecutable());
     }
+
+    // RecompLauncher has a tile for a game hidden here too: played there, it is shown again.
+    if (arguments.play && ManagedByRecompLauncher() && FindGame(arguments.game) != nullptr &&
+        FindEnabledGame(arguments.game, config) == nullptr)
+        config["launcher"]["hidden_games"] = HiddenGamesWith(config, arguments.game, false);
 
     // The game last shown ([launcher] game=), else DefaultGame. Picking another game in the sidebar switches the
     // window to it in place; the game that was shown when PLAY was pressed is the one that runs.

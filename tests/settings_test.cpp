@@ -509,7 +509,15 @@ namespace
             SETTINGS_EXPECT((CheatsOffered(id) & cheats::Revive) != 0);
         for (std::string_view id : { "giants", "trapteam", "racing", "" })
             SETTINGS_EXPECT((CheatsOffered(id) & cheats::Revive) == 0);
-        // The XP and gold multiplier where the game's hooks know the gains.
+        // The XP and gold multipliers: 0.10.3's one key stands for both until each is chosen.
+        LauncherConfig gains;
+        SETTINGS_EXPECT(CheatFactor(gains, "ssa", "cheat_xp") == 1);
+        gains["ssa"]["cheat_multiplier"] = "5";
+        gains["ssa"]["cheat_xp"] = "0";
+        SETTINGS_EXPECT(CheatFactor(gains, "ssa", "cheat_xp") == 0 && CheatFactor(gains, "ssa", "cheat_gold") == 5);
+        gains["ssa"]["cheat_gold"] = "3"; // not a choice
+        SETTINGS_EXPECT(CheatFactor(gains, "ssa", "cheat_gold") == 5 && CheatFactor(gains, "giants", "cheat_xp") == 1);
+        // They are offered where the game's hooks know the gains.
         for (std::string_view id : { "ssa", "giants", "swapforce", "trapteam", "superchargers", "imaginators" })
             SETTINGS_EXPECT((CheatsOffered(id) & cheats::Multiplier) != 0);
         for (std::string_view id : { "racing", "" })
@@ -1779,10 +1787,10 @@ namespace
             SetEnv("RECOMPLAUNCHER_MODE", "bigpicture");
             for (const char* id : { "ssa", "trapteam_wiiu", "ssa_3ds" })
                 SETTINGS_EXPECT(display(id) == "--fullscreen");
-            SetRunDisplay("--windowed");
+            SetRunChoices({ { "--windowed" }, {} });
             SETTINGS_EXPECT(
                 display("ssa") == "--windowed" && display("racing").empty() && display("lostislands").empty());
-            SetRunDisplay({});
+            SetRunChoices({});
             SetEnv("RECOMPLAUNCHER", "");
             SetEnv("RECOMPLAUNCHER_MODE", "");
             fs::remove_all(games / "SSA");

@@ -489,6 +489,7 @@ namespace launcher_ui
             return false;
         }
         CloseOnline();
+        m_online.fromGame = false;
         m_online.game = m_s->game.id;
         GoTo(Page::Online);
         return true;
@@ -507,6 +508,7 @@ namespace launcher_ui
         if (!m_online.recovering)
             m_online.error.clear();
         m_online.launched = false;
+        m_online.starting = m_online.closedGame = false;
         m_online.beginPending = false;
         m_online.rejoinUntil = m_online.rejoinAt = 0;
         m_online.preview.reset();
@@ -530,9 +532,10 @@ namespace launcher_ui
         std::string path;
         if (!std::getline(recovery, path) || path.empty())
             return;
-        std::string game, peer;
+        std::string game, peer, side;
         std::getline(recovery, game);
         std::getline(recovery, peer);
+        std::getline(recovery, side);
         recovery.close();
         m_online.realSaves = datadir::FromText(path);
         // The session's game, or the same game on the real saves (a copy started outside the launcher): its saves come
@@ -592,7 +595,7 @@ namespace launcher_ui
         {
             SDL_Log("[online] %s: setting the room up again with the same code",
                 replay ? "play together again" : "the game stopped during the session");
-            PlayTogetherAgain(game, replay);
+            PlayTogetherAgain(game, replay, side);
             return;
         }
         if (!m_online.launched && m_session.Running().empty())
@@ -605,7 +608,7 @@ namespace launcher_ui
     // The same room again after a session that stopped: the host reopens it with the last code at once; the guest
     // joins with the code it has, again every 3 seconds for 2 minutes, while the host's launcher sets it up. A crash
     // (`automatic` false) waits for the player's "Play together again" on the room's help card.
-    void App::PlayTogetherAgain(const std::string& game, bool automatic)
+    void App::PlayTogetherAgain(const std::string& game, bool automatic, const std::string& side)
     {
         auto& room = m_online;
         room.game.clear();
@@ -613,7 +616,8 @@ namespace launcher_ui
             SelectGame(*info);
         LoadOnlineFields();
         const auto settings = online::ReadGameOnline(m_config, game);
-        room.mode = settings.mode;
+        // The side this player was on: a room opened from the game's menu leaves "How PLAY starts the game" alone.
+        room.mode = side == "host" ? online::Mode::Host : side == "join" ? online::Mode::Join : settings.mode;
         room.rejoinUntil = room.mode == online::Mode::Join ? SDL_GetTicks() + 120000 : 0;
         // At startup (a launcher reopened after the session) the window and its focus are not there yet.
         if (ImGui::GetCurrentContext())
@@ -624,6 +628,9 @@ namespace launcher_ui
         room.beginPending = automatic;
         if (!automatic)
             room.error = Tr("Your game stopped during the session. Play together again from where you saved.");
+        room.fromGame = m_unseen;
+        if (m_unseen)
+            BackToGame();
     }
 
     void App::PollOnline()
@@ -632,7 +639,7 @@ namespace launcher_ui
             return;
         // Recovery can run before the selected disc has been verified at startup.
         if (m_online.beginPending && m_s->game.id == m_online.game && m_s->disc == DiscState::Ready &&
-            m_session.Running().empty())
+            (m_online.fromGame ? RoomInGame() : m_session.Running().empty()))
         {
             m_online.beginPending = false;
             LoadOnlineFields();
@@ -665,11 +672,12 @@ namespace launcher_ui
             if (!invite.code.empty() && invite.code != m_online.lastCode)
             {
                 if (!m_online.lastCode.empty())
-                    Toast(Tr("The room code changed: copy it again."));
+                    RoomToast(Tr("The room code changed: copy it again."));
                 SDL_Log("[online] room code %s after %.1f s: %zu addresses in it",
                     m_online.lastCode.empty() ? "ready" : "changed", double(SDL_GetTicks() - m_online.begunAt) / 1000.0,
                     invite.endpoints.size());
                 m_online.lastCode = invite.code;
+                m_online.reach = invite.reach;
                 m_online.lobby.Published(invite.code);
             }
         }
@@ -687,17 +695,17 @@ namespace launcher_ui
                 BeginRoom();
             }
         }
-        if (m_page != Page::Online)
+        if (m_page != Page::Online || RoomInGame())
         {
             if (status.state == online::State::InRoom && status.haveRemote && !m_online.hadRemote)
-                Toast(Tf("{} joined the room", status.remote.pseudo), ui::ToastKind::Success);
+                RoomToast(Tf("{} joined the room", status.remote.pseudo), ui::ToastKind::Success);
             if (status.state == online::State::InRoom && status.haveRemote && status.remoteReady &&
                 !m_online.wasRemoteReady)
-                Toast(Tf("{} is ready", status.remote.pseudo), ui::ToastKind::Success);
+                RoomToast(Tf("{} is ready", status.remote.pseudo), ui::ToastKind::Success);
             if (!status.haveRemote && m_online.hadRemote && status.state != online::State::Ended)
-                Toast(Tf("{} left the room", m_online.remoteName));
+                RoomToast(Tf("{} left the room", m_online.remoteName));
             if (status.state == online::State::Started && m_online.lastState != online::State::Started)
-                Toast(Tr("The host started the session"));
+                RoomToast(Tr("The host started the session"));
         }
         m_online.hadRemote = status.haveRemote;
         m_online.wasRemoteReady = status.haveRemote && status.remoteReady;
@@ -714,13 +722,42 @@ namespace launcher_ui
         }
         if (status.state == online::State::Ended)
             m_online.router.Close();
+        const bool running = !m_session.Running().empty();
+        if (m_online.starting && !running)
+        {
+            m_online.starting = false;
+            SendLastSave();
+            if (!m_online.lobby.StartGame())
+            {
+                SDL_Log("[online] the session did not start: the other player is not ready any more, or left");
+                BackToGame();
+            }
+        }
         if (status.state == online::State::Started && !m_online.launched)
         {
             ResolveRoomLeave(false);
             m_online.picker = false;
-            LaunchOnline();
+            if (!running)
+                LaunchOnline();
+            else if (!m_session.Stopping())
+                m_session.Stop(SDL_GetTicks()); // the guest's own game, before the session's
         }
-        if (m_online.launched || m_online.game.empty() || SDL_GetTicks() < m_online.refreshAt)
+        // The friend left or was lost while the game closed: no session to start.
+        else if (m_online.closedGame && !running && status.state != online::State::InRoom &&
+                 status.state != online::State::Started)
+            BackToGame();
+        // Out of sight, the launcher ends with the session it started, unless the game comes back with the room.
+        if (m_online.sessionOver && !running && (!m_online.recovering || !m_online.error.empty()))
+        {
+            m_online.sessionOver = false;
+            if (m_unseen && !m_autoPlay)
+            {
+                if (m_online.recovering)
+                    NotePlayRefused(playexit::Other);
+                m_running = false;
+            }
+        }
+        if (m_online.launched || m_online.starting || m_online.game.empty() || SDL_GetTicks() < m_online.refreshAt)
             return;
         m_online.refreshAt = SDL_GetTicks() + 1000;
         if (status.state != online::State::Waiting && status.state != online::State::InRoom)
@@ -730,6 +767,11 @@ namespace launcher_ui
             return;
         auto inputs = online::ReadRoomInputs(m_config, m_profiles.Active(), *game, m_online.inputs.hello.xexSha256,
             status.host, SessionFile(*game), m_online.realSaves, false);
+        if (running) // its pace, read from its log, changes all the time: not news for the room
+        {
+            inputs.player.fps = m_online.inputs.player.fps;
+            inputs.player.gpuBound = m_online.inputs.player.gpuBound;
+        }
         if (inputs.error != online::InputError::None)
         {
             m_online.error = online_page::InputError(inputs.error);
@@ -750,6 +792,7 @@ namespace launcher_ui
         auto& room = m_online;
         const auto status = room.lobby.Get();
         room.launched = true;
+        const bool closedGame = room.closedGame;
         GameSlot* slot = nullptr;
         for (auto& each : m_slots)
             if (each->game.id == room.game)
@@ -790,12 +833,14 @@ namespace launcher_ui
         if (scale > 0)
         {
             launch.variables.emplace_back("ARKEYAN_RESOLUTION_SCALE", std::to_string(scale));
+            std::erase_if(launch.arguments, [](const std::string& each) { return each.starts_with("--scale="); });
             SDL_Log("[online] this PC's GPU held the game at %u FPS: the session starts at scale %d",
                 unsigned(pace.fps), scale);
         }
         if (launch.runtime.empty() ||
             !launcher_files::WriteAtomic(online_page::Root() / "destination.txt",
-                datadir::Text(room.realSaves) + "\n" + room.game + "\n" + status.remote.pseudo + "\n") ||
+                datadir::Text(room.realSaves) + "\n" + room.game + "\n" + status.remote.pseudo + "\n" +
+                    (status.host ? "host" : "join") + "\n") ||
             !online::PrepareSession(*game, plan, online_page::Root() / "session", launch, error) ||
             (m_portalToys.Stop("online game started"), !m_session.Start(room.game, launch, slot->discPath, error)))
         {
@@ -807,11 +852,14 @@ namespace launcher_ui
             CloseOnline();
             room.error = Tr("Couldn't start the online game; check your game installation and try again.");
             Toast(room.error, ui::ToastKind::Error);
+            if (closedGame)
+                BackToGame();
             return;
         }
         SDL_Log("[online] the game started after %.1f s, room %s; what follows is in its own log",
             double(SDL_GetTicks() - room.begunAt) / 1000.0, status.mark.c_str());
         room.with = status.remote.pseudo;
+        room.closedGame = false;
         m_sessionIso = slot->discPath;
         m_sessionStart = SDL_GetTicks();
         RememberProfileGame(room.game);
@@ -1057,6 +1105,40 @@ namespace launcher_ui
         return seat.player == 1 || (host && seat.player == 0);
     }
 
+    const char* ConnectionText(const online::Status& status)
+    {
+        const double measured = status.testRttMs >= 0 ? status.testRttMs : status.rttMs;
+        const int verdict = online::ConnectionVerdict(measured, status.testJitterMs);
+        return verdict == 0   ? Tr("Perfect")
+               : verdict == 1 ? Tr("Playable")
+               : verdict == 2 ? Tr("Slow")
+                              : Tr("Very slow");
+    }
+
+    const char* ReachText(Invite::Reach reach)
+    {
+        using Reach = Invite::Reach;
+        switch (reach)
+        {
+        case Reach::Ipv6:
+            return Tr("Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 "
+                      "too.");
+        case Reach::Shared:
+            return Tr("Your internet provider shares your address with other homes, so a friend elsewhere can't reach "
+                      "you this way.");
+        case Reach::Refused:
+            return Tr("Your router didn't let your friend in by itself, so a friend elsewhere can't join over the "
+                      "internet yet.");
+        case Reach::Manual:
+            return Tr("Your router isn't opened automatically: to join over the internet, a friend elsewhere needs "
+                      "the "
+                      "port opened.");
+        case Reach::Asking:
+        case Reach::Anywhere: break;
+        }
+        return "";
+    }
+
     std::string RoomStatusText(const online::Status& status)
     {
         using online::State;
@@ -1081,6 +1163,8 @@ namespace launcher_ui
 
     bool App::ConfirmRoomLeave(std::function<void()> action)
     {
+        if (m_online.askOpen) // the game comes back with its room
+            return false;
         if (!RoomOpen())
             return false;
         if (!m_afterRoomLeave)
@@ -1249,6 +1333,218 @@ namespace launcher_ui
         }
     }
 
+    // ---- The room in the running game's menu (F3 > Online): shared/room_link.h -----------------------------------------
+
+    bool App::RoomInGame() const { return m_online.link.Connected() && m_session.Running() == m_s->game.id; }
+
+    void App::RoomToast(const std::string& text, ui::ToastKind kind)
+    {
+        Toast(text, kind);
+        m_online.link.Toast(text);
+    }
+
+    void App::PollRoomLink()
+    {
+        auto& room = m_online;
+        const uint64_t now = SDL_GetTicks();
+        bool asked = false;
+        for (const toyboxlink::Message& message : room.link.Poll(now))
+        {
+            RunRoomAction(message);
+            asked = true;
+        }
+        if (!room.link.Connected())
+            return;
+        if (std::exchange(room.askOpen, false))
+            room.link.AskOpen();
+        if (!asked && now < room.saidAt)
+            return;
+        room.saidAt = now + 250;
+        room.link.Say(RoomForGame());
+    }
+
+    void App::RunRoomAction(const toyboxlink::Message& message)
+    {
+        auto& room = m_online;
+        const GameInfo* game = FindGame(m_session.Running());
+        if (game == nullptr || m_session.Stopping() || room.launched || room.starting)
+            return;
+        const std::string& verb = message.verb;
+        const bool on = !message.fields.empty() && message.fields[0] == "1";
+        if (verb == "ready")
+            return room.lobby.SetReady(on);
+        if (verb == "start")
+            return StartRoom();
+        if (verb == "leave")
+            return CloseOnline();
+        // The others save a setting: the game writes the same file, so its last changes are read first.
+        if (GameSettingsPath() == m_configPath)
+            m_config = LoadLauncherConfig(m_configPath);
+        if (m_s->game.id != game->id)
+        {
+            if (RoomOpen())
+                return;
+            SelectGame(*game);
+        }
+        if (verb == "newcode")
+        {
+            if (RoomOpen() && room.lobby.Get().host && !room.lobby.Get().haveRemote)
+                NewRoomCode();
+            return;
+        }
+        if (RoomOpen())
+            return;
+        room.fieldsFor.clear();
+        LoadOnlineFields();
+        if (verb == "router" || verb == "cross")
+        {
+            (verb == "router" ? room.automatic : room.crossPlatform) = on;
+            SaveOnlineFields();
+            return;
+        }
+        if (verb == "join")
+            PasteRoomCode(message.fields[0]);
+        RecoverOnline();
+        if (room.recovering)
+            return;
+        CloseOnline();
+        room.fromGame = true;
+        room.mode = verb == "host" ? online::Mode::Host : online::Mode::Join;
+        BeginRoom();
+    }
+
+    roomlink::Room App::RoomForGame() const
+    {
+        using online::State;
+        const auto& room = m_online;
+        const online::Status& status = room.lobby.Get();
+        const auto saved = online::ReadGameOnline(m_config, m_session.Running());
+        roomlink::Room said;
+        said.router = saved.automatic;
+        said.cross = saved.crossPlatform;
+        said.host = status.host;
+        said.note = room.error;
+        const auto add = [&said](const std::string& text) {
+            if (text.empty())
+                return;
+            if (!said.note.empty()) // a title has no full stop
+                said.note += std::string_view(".!?:").find(said.note.back()) != std::string_view::npos ? " " : ". ";
+            said.note += text;
+        };
+        if (room.starting || room.launched || status.state == State::Started)
+            said.state = roomlink::Room::State::Starting;
+        else if (room.beginPending || room.rejoinUntil != 0 ||
+                 (!status.host && (status.state == State::Connecting || status.state == State::Greeting)))
+            said.state = roomlink::Room::State::Connecting;
+        else if (status.state == State::Idle || status.state == State::Ended)
+        {
+            said.code = saved.address;
+            if (status.state == State::Ended && status.error != online::Error::None && said.note.empty())
+            {
+                const OnlineHelp help =
+                    OnlineHelpFor(status.error, status.mismatch, room.inputs.hello, status.remoteHello);
+                add(help.title);
+                for (const std::string& line : help.lines)
+                    add(line);
+            }
+        }
+        else
+        {
+            said.state = roomlink::Room::State::Open;
+            said.friendHere = status.haveRemote;
+            said.ready = status.localReady;
+            said.friendReady = status.remoteReady;
+            said.canStart = status.CanStart() && room.error.empty();
+            if (status.host)
+                said.code = room.lastCode;
+            if (status.haveRemote)
+            {
+                said.friendName = status.remote.pseudo;
+                for (const online::Figure& figure : status.remote.figures)
+                    said.friendFigures += (said.friendFigures.empty() ? "" : ", ") + figure.name;
+                if (status.stalled)
+                    said.connection = Tr("Very slow");
+                else if (!status.testDone)
+                    said.connection = "...";
+                else if (status.rttMs >= 0)
+                    // Tens of milliseconds: a line that changes at each ping is noise.
+                    said.connection = fmt::format(
+                        "{}, {} ms", ConnectionText(status), std::max(10, int(std::lround(status.rttMs / 10)) * 10));
+            }
+            else
+            {
+                if (status.lastRefusal.error != online::Error::None)
+                    add(status.lastRefusal.error == online::Error::Left
+                            ? Tr("Your friend left the room.")
+                            : Tf("A player couldn't join: {}", OnlineHelpFor(status.lastRefusal.error,
+                                                                   status.lastRefusal.mismatch, room.inputs.hello, {})
+                                                                   .title));
+                if (status.host && !room.lastCode.empty())
+                    add(ReachText(room.reach));
+            }
+        }
+        return said;
+    }
+
+    // The host's save goes to the guest as it is once the game is closed: what the player saved while waiting counts.
+    void App::SendLastSave()
+    {
+        auto& room = m_online;
+        const auto* game = collection::Catalogue::Get().FindGame(room.game);
+        if (game == nullptr)
+            return;
+        auto inputs = online::ReadRoomInputs(m_config, m_profiles.Active(), *game, room.inputs.hello.xexSha256, true,
+            SessionFile(*game), room.realSaves);
+        if (inputs.error != online::InputError::None)
+        {
+            room.error = online_page::InputError(inputs.error);
+            SDL_Log("[online] the session can't start: %s", online_page::InputErrorName(inputs.error));
+            room.lobby.SetReady(false);
+            return;
+        }
+        room.lobby.Refresh(inputs.player, inputs.settings, inputs.save);
+        room.inputs = std::move(inputs);
+    }
+
+    void App::StartRoom()
+    {
+        if (!m_online.lobby.Get().CanStart() || !m_online.error.empty())
+            return;
+        if (m_session.Running().empty())
+        {
+            m_online.lobby.StartGame();
+            return;
+        }
+        SDL_Log("[online] the host starts: the game closes first");
+        m_online.starting = true;
+        m_session.Stop(SDL_GetTicks());
+    }
+
+    void App::NewRoomCode()
+    {
+        auto& room = m_online;
+        auto saved = online::ReadGameOnline(m_config, room.game);
+        saved.secret = {};
+        online::WriteGameOnline(m_config, room.game, saved);
+        room.lobby.Leave();
+        room.router.Close();
+        BeginRoom();
+    }
+
+    // The game closed for a session that does not start, or comes back from one to play together again: the room, in the
+    // game's menu when this window is out of sight, else here.
+    void App::BackToGame()
+    {
+        m_online.closedGame = false;
+        if (!m_unseen)
+        {
+            GoTo(Page::Online);
+            return;
+        }
+        m_online.askOpen = true;
+        m_autoPlay = true;
+    }
+
     void App::StartOnline()
     {
         if (RoomOpen())
@@ -1313,7 +1609,7 @@ namespace launcher_ui
             return refused("the last session's saves are not back yet");
         if (!DiscStillThere())
             return refused("the disc image is gone");
-        if (!m_session.Running().empty())
+        if (!m_session.Running().empty() && !(room.fromGame && RoomInGame()))
             return refused("a game is running");
         room.game = m_s->game.id;
         room.realSaves = FoldersOf(room.game).saves;
@@ -1488,14 +1784,7 @@ namespace launcher_ui
             {
                 ImGui::SameLine(0, ui::space::XS);
                 if (ui::Button(Tr("New code"), { .size = ui::Size::Small }) && !room.preview)
-                {
-                    auto saved = online::ReadGameOnline(m_config, room.game);
-                    saved.secret = {};
-                    online::WriteGameOnline(m_config, room.game, saved);
-                    room.lobby.Leave();
-                    room.router.Close();
-                    BeginRoom();
-                }
+                    NewRoomCode();
             }
             TakeFocus(FocusTo::Page);
             ui::Text(ui::TextStyle::Caption, invite.paths.c_str(), ui::color::InkSoft, width);
@@ -1513,29 +1802,10 @@ namespace launcher_ui
                 break;
             }
             case Reach::Ipv6:
-                ui::Text(ui::TextStyle::Caption,
-                    Tr("Your router didn't open, so this code uses IPv6. It works if your friend's internet has IPv6 "
-                       "too."),
-                    ui::color::Warning, width);
-                break;
             case Reach::Shared:
-                ui::Text(ui::TextStyle::Caption,
-                    Tr("Your internet provider shares your address with other homes, so a friend elsewhere can't reach "
-                       "you this way."),
-                    ui::color::Warning, width);
-                break;
             case Reach::Refused:
-                ui::Text(ui::TextStyle::Caption,
-                    Tr("Your router didn't let your friend in by itself, so a friend elsewhere can't join over the "
-                       "internet yet."),
-                    ui::color::Warning, width);
-                break;
             case Reach::Manual:
-                ui::Text(ui::TextStyle::Caption,
-                    Tr("Your router isn't opened automatically: to join over the internet, a friend elsewhere needs "
-                       "the "
-                       "port opened."),
-                    ui::color::Warning, width);
+                ui::Text(ui::TextStyle::Caption, ReachText(invite.reach), ui::color::Warning, width);
                 break;
             case Reach::Asking: break;
             }
@@ -1831,10 +2101,7 @@ namespace launcher_ui
                 {
                     static constexpr ui::Status Tones[] = { ui::Status::Success, ui::Status::Info, ui::Status::Warning,
                         ui::Status::Warning };
-                    const char* quality = verdict == 0   ? Tr("Perfect")
-                                          : verdict == 1 ? Tr("Playable")
-                                          : verdict == 2 ? Tr("Slow")
-                                                         : Tr("Very slow");
+                    const char* quality = ConnectionText(status);
                     ui::AlignRight(ui::StatusPillWidth(quality));
                     ui::StatusPill(Tones[verdict], quality);
                 }
@@ -1924,7 +2191,7 @@ namespace launcher_ui
             {
                 ImGui::SameLine(0, ui::space::S);
                 if (ui::Button(Tr("Start"), start) && !room.preview)
-                    room.lobby.StartGame();
+                    StartRoom();
             }
         }
         EndCard();

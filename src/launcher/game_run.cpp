@@ -11,6 +11,7 @@
 #include "launcher/game_names.h"
 #include "launcher/portal_driver.h"
 #include "launcher/portal_probe_text.h"
+#include "launcher/shortcut.h"
 #include "launcher/game_settings.h"
 #include "launcher/launcher.h"
 #include "launcher/updater.h"
@@ -316,8 +317,8 @@ std::string GameLanguageToPass(
     return firstHeld ? held.front() : std::string();
 }
 
-static std::string g_runDisplay;
-void SetRunDisplay(std::string option) { g_runDisplay = std::move(option); }
+static RunChoices g_run;
+void SetRunChoices(RunChoices choices) { g_run = std::move(choices); }
 
 GameLaunch PrepareGameLaunch(
     const GameInfo& game, LauncherConfig& config, const std::string& configPath, const std::string& installed)
@@ -371,7 +372,8 @@ GameLaunch PrepareGameLaunch(
     // Nothing chosen: the launcher's own language when the disc holds it (the Language tab shows that too), else the game's;
     // for the voices ("Same as text"), the text's.
     const art::DiscLanguages onDisc = StoredDiscLanguages(config, game.id);
-    const std::string text = GameLanguageToPass(setting(game.id, "language"), onDisc.text, true, i18n::Current());
+    const std::string chosen = g_run.language.empty() ? setting(game.id, "language") : g_run.language;
+    const std::string text = GameLanguageToPass(chosen, onDisc.text, true, i18n::Current());
     const std::string voice = GameLanguageToPass(setting(game.id, "voice_language"), onDisc.voice, false, text);
     if (!text.empty())
         launch.variables.emplace_back("ARKEYAN_LANGUAGE", text);
@@ -394,12 +396,12 @@ GameLaunch PrepareGameLaunch(
     }
     // Played from RecompLauncher's Big Picture (a controller, the couch): fullscreen for this run, the setting unchanged.
     // Not Racing on Wii nor the phone games: their runtimes take no settings on the command line.
+    if (!takesSettings)
+        return launch;
     const char* mode = ManagedByRecompLauncher() ? SDL_getenv("RECOMPLAUNCHER_MODE") : nullptr;
-    std::string display = g_runDisplay;
-    if (display.empty() && mode != nullptr && std::string_view(mode) == "bigpicture")
-        display = "--fullscreen";
-    if (takesSettings && !display.empty())
-        launch.arguments.push_back(display);
+    if (mode != nullptr && std::string_view(mode) == "bigpicture")
+        launch.arguments.emplace_back("--fullscreen");
+    launch.arguments.insert(launch.arguments.end(), g_run.options.begin(), g_run.options.end()); // the last one wins
     return launch;
 }
 
@@ -459,6 +461,10 @@ bool GameSession::Start(const std::string& game, const GameLaunch& launch, const
     m_restarted = false;
     // The game exits with GameRestartExitCode instead of starting a new copy of itself: this launcher starts it again.
     m_launch.variables.emplace_back("ARKEYAN_LAUNCHER_RESTARTS", "1");
+#if defined(_WIN32)
+    // "Set up the portal" in the game's own menu starts it with --portal-driver (docs/support.md).
+    m_launch.variables.emplace_back("ARKEYAN_LAUNCHER_EXE", datadir::Text(SelfExecutable()));
+#endif
     return Spawn(game, m_launch, iso, error);
 }
 
@@ -571,8 +577,8 @@ bool GameSession::Spawn(const std::string& game, const GameLaunch& launch, const
     m_forceAt = 0;
 #if defined(_WIN32)
     // SDL doesn't report the exit code of a background process: read it from a handle of our own.
-    m_handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE,
-        DWORD(SDL_GetNumberProperty(SDL_GetProcessProperties(process), SDL_PROP_PROCESS_PID_NUMBER, 0)));
+    m_handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, DWORD(Pid()));
+    AllowSetForegroundWindow(DWORD(Pid())); // its window comes to the front, also when none of ours had it
 #endif
     fprintf(stderr, "launcher: %s started (process %lld)\n", game.c_str(),
         (long long)SDL_GetNumberProperty(SDL_GetProcessProperties(process), SDL_PROP_PROCESS_PID_NUMBER, 0));
