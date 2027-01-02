@@ -739,8 +739,9 @@ namespace launcher_ui
     // in place, then the shown one comes back.
     void App::CheckQueuedDiscs()
     {
-        // One check at a time: the next starts when no disc is being read (the shown game's first).
-        if (m_discQueue.empty() || AnyVerifying())
+        // One check at a time: the next starts when no disc is being read (the shown game's first). Unseen, none: quitting
+        // waits for the one being read, and RecompLauncher would say the game still runs.
+        if (m_unseen || m_discQueue.empty() || AnyVerifying())
             return;
         const GameInfo* game = FindGame(m_discQueue.front());
         m_discQueue.erase(m_discQueue.begin());

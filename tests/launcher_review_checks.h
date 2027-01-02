@@ -227,8 +227,14 @@ namespace launcher_ui
                     };
                     ask(single_instance::Request::Kind::Play);
                     expect(unseen(each) && each.m_s->game.id == std::string_view("ssa"), "one game at a time, unseen");
+                    // Quitting waits for a disc being read: on a slow drive the game would still seem to run.
+                    each.m_discQueue = { "giants" };
+                    each.CheckQueuedDiscs();
+                    expect(each.m_discQueue.size() == 1, "unseen, the other games' discs are left alone");
                     ask(single_instance::Request::Kind::Focus);
                     expect(!unseen(each), "Arkeyan Launcher asked for is shown");
+                    each.CheckQueuedDiscs();
+                    expect(each.m_discQueue.empty(), "shown, it checks them");
                 }
                 return failures == 0 ? 0 : 1;
             }
