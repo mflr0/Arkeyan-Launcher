@@ -187,7 +187,8 @@ namespace launcher_ui
 
     // A phone's window (ARKEYAN_LAUNCHER_TEST_PHONE), with the pad's glyphs: Home in portrait, a game opened by a tap,
     // Back, the game under it opened with the pad, B, Settings by a tap, Android's Back; then landscape: three columns, the game beside, Back,
-    // Collection; then the desktop's size with its sidebar. With RECOMPLAUNCHER=1, the bare flow instead. Shots "phone-<step>-<name>".
+    // Collection, an SD card chosen for the games; then the desktop's size with its sidebar. With RECOMPLAUNCHER=1, the bare
+    // flow instead. Shots "phone-<step>-<name>".
     void App::TestPhoneScript(uint64_t now)
     {
         ImGuiIO& io = ImGui::GetIO();
@@ -392,6 +393,25 @@ namespace launcher_ui
             break;
         case 11:
             expect(m_page == Page::Collection, "a tap on Collection opens it");
+            GoTo(Page::Settings);
+            m_tab = SettingsTab::General;
+            m_gamesVolumesOpen = true;
+            shoot("landscape-volumes");
+            break;
+        case 12:
+            tap("volume:SD card");
+            shoot("landscape-volume-chosen");
+            break;
+        case 13:
+            expect(!m_gamesVolumesOpen && ChosenGamesFolder(m_config).filename() == "Arkeyan",
+                "a tap on the SD card makes it the games folder");
+            m_gamesVolumesOpen = true;
+            press(ImGuiKey_GamepadDpadUp); // from Cancel to the card, then to the device
+            press(ImGuiKey_GamepadDpadUp);
+            shoot("landscape-volume-pad");
+            break;
+        case 14:
+            press(ImGuiKey_GamepadFaceRight);
             resize(int(WindowW), int(WindowH));
             m_page = Page::Home;
             shoot("desktop-home");

@@ -208,6 +208,7 @@ namespace launcher_ui
             { "58-room-leave", BackTo::Closes, false },
             { "59-source-ask", BackTo::Closes, false },
             { "60-tasks", BackTo::Home, true },
+            { "61-games-volumes", BackTo::Closes, false },
         };
         ImGuiContext& g = *ImGui::GetCurrentContext();
         ImGuiIO& io = ImGui::GetIO();
@@ -339,6 +340,7 @@ namespace launcher_ui
             m_findings.clear();
             m_profileEditor.open = false;
             m_profilesOpen = false;
+            m_gamesVolumesOpen = name.starts_with("61-");
             if (name == "00-first-start")
                 ; // as the launcher opens: Home, the focus in the sidebar
             else if (name == "01-home")
@@ -465,6 +467,11 @@ namespace launcher_ui
             {
                 game(name.starts_with("40-") ? "trapteam" : name.starts_with("41-") ? "superchargers" : "imaginators");
                 GoTo(Page::Play);
+            }
+            else if (name.starts_with("61-"))
+            {
+                GoTo(Page::Settings);
+                m_tab = SettingsTab::General;
             }
             else if (name.starts_with("59-"))
             {

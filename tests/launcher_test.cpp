@@ -3307,6 +3307,7 @@ static void PhoneChecks(const std::filesystem::path& scratch, bool bare = false)
     std::filesystem::path root = scratch / (bare ? "phone-bare" : "phone");
     std::filesystem::create_directories(root / "shots");
     std::filesystem::create_directories(root / "home");
+    std::filesystem::create_directories(root / "card");
     std::string command = std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
                           (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() +
                           "' ARKEYAN_LAUNCHER_DATA='" + (root / "launcher").string() + "' ARKEYAN_COLLECTION='" +
@@ -3314,6 +3315,7 @@ static void PhoneChecks(const std::filesystem::path& scratch, bool bare = false)
                           "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() + "' ARKEYAN_LOG='" +
                           (root / "game.log").string() +
                           "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
+                          "' ARKEYAN_LAUNCHER_TEST_VOLUMES='" + (root / "card").string() + "\tSD card" +
                           "' ARKEYAN_LAUNCHER_TEST_PHONE=1 " + (bare ? "RECOMPLAUNCHER=1 '" : "'") + LAUNCHER_TEST_EXE +
                           "' > '" + (root / "out.txt").string() + "' 2>&1";
     EXPECT(TestRunShell(command));
@@ -3327,8 +3329,10 @@ static void PhoneChecks(const std::filesystem::path& scratch, bool bare = false)
         EXPECT(line.find("FAIL") == std::string::npos);
         shots += line.find("launcher: shot") != std::string::npos;
     }
-    const int expected = bare ? 7 : 12;
+    const int expected = bare ? 7 : 15;
     EXPECT(shots == expected);
+    if (!bare)
+        EXPECT(std::filesystem::is_directory(root / "card" / "Arkeyan")); // made when the card was chosen
     printf("%s: %d of %d shots\n", bare ? "Bare flow" : "Phone layout", shots, expected);
 }
 
@@ -3459,7 +3463,7 @@ static void PadWalkChecks(const std::filesystem::path& scratch, const std::strin
         if (line.starts_with("padwalk: ") && line.find(" views") != std::string::npos)
             views = std::atoi(line.c_str() + 9);
     }
-    EXPECT(views == 65);
+    EXPECT(views == 66);
     // The smallest window: the sidebar fits.
     const std::string smallWindow =
         "ARKEYAN_LAUNCHER_TEST_SIZE=1024x680 ARKEYAN_LAUNCHER_TEST_PADWALK_VIEW=01- " + command;

@@ -1322,6 +1322,14 @@ namespace
                          DocumentIdFromPath("/sdcardx/a").empty() &&
                          DocumentIdFromPath("/storage/emulated/10/a").empty() &&
                          DocumentIdFromPath("/storage/self/primary/a").empty());
+
+            // The SD cards and USB drives LauncherActivity.volumes lists; a card without a name shows its folder's.
+            const auto volumes =
+                androidapp::ParseVolumes("/storage/1A2B-3C4D\tSD card\n/storage/5E6F-7A8B\t\nno-path\tX\n/storage/cut");
+            SHELL_EXPECT(volumes.size() == 2);
+            SHELL_EXPECT(volumes[0].path == "/storage/1A2B-3C4D" && volumes[0].name == "SD card");
+            SHELL_EXPECT(volumes[1].path == "/storage/5E6F-7A8B" && volumes[1].name == "5E6F-7A8B");
+            SHELL_EXPECT(androidapp::ParseVolumes("").empty());
         }
 
         // Android: Arkeyan-Builder's @run-game request (movies/run.txt), the game the launcher installs and starts.

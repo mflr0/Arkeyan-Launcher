@@ -8,6 +8,8 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.storage.StorageManager;
+import android.os.storage.StorageVolume;
 import android.provider.DocumentsContract;
 import android.system.ErrnoException;
 import android.system.Os;
@@ -98,6 +100,10 @@ public class LauncherActivity extends SDLActivity {
 
     public long apkVersion(String path) {
         PackageInfo info = getPackageManager().getPackageArchiveInfo(path, 0);
+        // Android's parser keeps the APK open until its objects are collected, and Android closes an app that has a file
+        // open on an SD card being ejected.
+        Runtime.getRuntime().gc();
+        System.runFinalization();
         return info != null ? info.getLongVersionCode() : -1;
     }
 
@@ -232,6 +238,21 @@ public class LauncherActivity extends SDLActivity {
         } catch (RuntimeException e) {
             return false;
         }
+    }
+
+    // The SD cards and USB drives the games can go to, "<path>\t<name>" lines (androidapp::ParseVolumes). All files access
+    // covers their root from Android 11; before, it can't be written to and the card is left out.
+    public String volumes() {
+        StringBuilder text = new StringBuilder();
+        for (StorageVolume volume : getSystemService(StorageManager.class).getStorageVolumes()) {
+            if (volume.isPrimary() || volume.getUuid() == null ||
+                !Environment.MEDIA_MOUNTED.equals(volume.getState()))
+                continue;
+            File root = new File("/storage", volume.getUuid());
+            if (root.canWrite())
+                text.append(root.getPath()).append('\t').append(volume.getDescription(this)).append('\n');
+        }
+        return text.toString();
     }
 
     @Override

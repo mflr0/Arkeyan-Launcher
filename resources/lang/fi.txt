@@ -1228,6 +1228,10 @@ Not enough free space: {} needed	Ei tarpeeksi vapaata tilaa: tarvitaan {}
 Wait for the games to move	Odota, että pelit on siirretty
 Quit the game to move the games	Lopeta peli siirtääksesi pelit
 The games folder isn't there. Plug in the drive, or choose another folder.	Pelikansiota ei löydy. Liitä asema tai valitse toinen kansio.
+This device	Tämä laite
+{} free	{} vapaana
+No SD card found. Using one needs Android 11 or later.	SD-korttia ei löytynyt. Sen käyttö vaatii Android 11:n tai uudemman.
+On an SD card, games install and load more slowly. Saves stay on this device.	SD-kortilla pelit asentuvat ja latautuvat hitaammin. Tallennukset pysyvät tässä laitteessa.
 This folder isn't there	Tätä kansiota ei löydy
 This folder can't be written to	Tähän kansioon ei voi kirjoittaa
 Choose a folder outside the games	Valitse kansio pelien ulkopuolelta

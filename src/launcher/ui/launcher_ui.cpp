@@ -4582,6 +4582,7 @@ namespace launcher_ui
             DrawQuitPrompt();
             DrawDefenderNotice();
             DrawGpuWarning();
+            DrawGamesVolumes();
             DrawGamesFolderMissing();
             DrawGameStopped();
             DrawDiscOffer();
@@ -4592,7 +4593,7 @@ namespace launcher_ui
             m_pagesTaken = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel) ||
                            ImGui::IsAnyItemActive() || m_toasts.HasFocus() || m_reportOpen || m_whatsNewOpen ||
                            m_downgradeOpen || m_integrityOpen || m_quitPrompt || m_defenderNoticeOpen ||
-                           m_gpuWarningOpen || m_gamesMissingOpen || m_gameStopped.has_value() ||
+                           m_gpuWarningOpen || m_gamesVolumesOpen || m_gamesMissingOpen || m_gameStopped.has_value() ||
                            m_discOffer.has_value() || m_sourceAsk != SourceAsk::None || m_online.picker ||
                            bool(m_afterRoomLeave);
             m_backTaken = m_pagesTaken || (m_page == Page::Collection && m_s->collection->TakesBack());
