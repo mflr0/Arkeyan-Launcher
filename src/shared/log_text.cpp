@@ -1151,7 +1151,7 @@ std::string logtext::ChangedSettings(std::string_view settings)
 
 std::string logtext::Extras(std::string_view settings)
 {
-    static constexpr std::array<std::pair<std::string_view, std::string_view>, 15> Names = { {
+    static constexpr std::array<std::pair<std::string_view, std::string_view>, 16> Names = { {
         { "fps limit 60", "60 FPS" },
         { "intro movies skipped", "start-up movies skipped" },
         { "real toy copies", "copies of the real toys" },
@@ -1163,7 +1163,8 @@ std::string logtext::Extras(std::string_view settings)
         { "four players", "four players" },
         { "hud edge ", "player panels moved to " },
         { "cheats ", "cheats: " },
-        { "xp and gold ", "XP and gold " },
+        { "xp ", "XP " },
+        { "gold ", "gold " },
         { "upscaler ", "upscaler " },
         { "frame generation", "frame generation" },
         { "debug screen", "debug screen" },
