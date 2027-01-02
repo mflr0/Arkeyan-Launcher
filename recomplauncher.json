@@ -552,30 +552,100 @@
   },
   "settings": [
     {
-      "id": "opens",
-      "label": "Play Opens",
-      "help": "Arkeyan Launcher's window has the collection, the portal setup and each game's own settings.",
-      "in": "args",
-      "choices": [
-        { "label": "The Game", "args": [] },
-        { "label": "Arkeyan Launcher", "args": ["--no-play"] }
-      ]
-    },
-    {
       "id": "display",
       "label": "Display",
-      "help": "Racing on Wii and the phone games keep their own setting.",
+      "help": "Every game starts with it, whatever its own menu (F3) says. Racing on Wii and the phone games keep their own setting.",
       "in": "args",
       "choices": [
         { "label": "As Set in the Game", "args": [] },
         { "label": "Fullscreen", "args": ["--fullscreen"] },
         { "label": "Window", "args": ["--windowed"] }
       ]
+    },
+    {
+      "id": "resolution",
+      "label": "Resolution",
+      "help": "Every game starts with it, whatever its own menu (F3) says. 2x and more need a dedicated graphics card. Racing on Wii and the phone games keep their own setting.",
+      "in": "args",
+      "choices": [
+        { "label": "As Set in the Game", "args": [] },
+        { "label": "Automatic", "args": ["--scale=auto"] },
+        { "label": "The Console's Own", "args": ["--scale=1"] },
+        { "label": "2x", "args": ["--scale=2"] },
+        { "label": "3x", "args": ["--scale=3"] },
+        { "label": "4x", "args": ["--scale=4"] }
+      ]
+    },
+    {
+      "id": "frame-rate",
+      "label": "Frame Rate",
+      "help": "Every game starts with it, whatever its own menu (F3) says. The 3DS games always run at 60. Racing on Wii and the phone games keep their own setting.",
+      "in": "args",
+      "choices": [
+        { "label": "As Set in the Game", "args": [] },
+        { "label": "30 FPS", "args": ["--fps-limit=30"] },
+        { "label": "60 FPS", "args": ["--fps-limit=60"] }
+      ]
+    },
+    {
+      "id": "vsync",
+      "label": "VSync",
+      "help": "Every game starts with it, whatever its own menu (F3) says. Racing on Wii and the phone games keep their own setting.",
+      "in": "args",
+      "choices": [
+        { "label": "As Set in the Game", "args": [] },
+        { "label": "On", "args": ["--vsync=1"] },
+        { "label": "Off", "args": ["--vsync=0"] }
+      ]
+    },
+    {
+      "id": "language",
+      "label": "Language",
+      "help": "Every game starts with it, whatever its own menu (F3) says. A game without this language uses its first one.",
+      "in": "args",
+      "choices": [
+        { "label": "As Set in the Game", "args": [] },
+        { "label": "English", "args": ["--language=en"] },
+        { "label": "Français", "args": ["--language=fr"] },
+        { "label": "Deutsch", "args": ["--language=de"] },
+        { "label": "Español", "args": ["--language=es"] },
+        { "label": "Español (Latinoamérica)", "args": ["--language=es-419"] },
+        { "label": "Italiano", "args": ["--language=it"] },
+        { "label": "Nederlands", "args": ["--language=nl"] },
+        { "label": "Português", "args": ["--language=pt"] },
+        { "label": "Svenska", "args": ["--language=sv"] },
+        { "label": "Norsk", "args": ["--language=no"] },
+        { "label": "Dansk", "args": ["--language=da"] },
+        { "label": "Suomi", "args": ["--language=fi"] },
+        { "label": "Polski", "args": ["--language=pl"] },
+        { "label": "Russian", "args": ["--language=ru"] },
+        { "label": "Čeština", "args": ["--language=cs"] },
+        { "label": "Magyar", "args": ["--language=hu"] },
+        { "label": "Türkçe", "args": ["--language=tr"] },
+        { "label": "Greek", "args": ["--language=el"] },
+        { "label": "Japanese", "args": ["--language=ja"] },
+        { "label": "Korean", "args": ["--language=ko"] },
+        { "label": "Chinese", "args": ["--language=zh"] }
+      ]
+    },
+    {
+      "id": "opens",
+      "label": "Play Opens",
+      "help": "Arkeyan Launcher's window has the collection, the portal setup and each game's own settings.",
+      "in": "args",
+      "advanced": true,
+      "choices": [
+        { "label": "The Game", "args": [] },
+        { "label": "Arkeyan Launcher", "args": ["--no-play"] }
+      ]
     }
   ],
   "exit_codes": {
     "20": "The game's files are missing, or are not the ones it was set up from. Choose your copy again on the game's page.",
-    "21": "The game found no graphics card it can use. Update your graphics driver, then try again."
+    "21": "The game found no graphics card it can use. Update your graphics driver, then try again.",
+    "22": "This game is not set up yet, or has to be set up again. Run Easy Setup on the game's page.",
+    "23": "Your copy of the game is damaged or can't be read. Choose another one on the game's page.",
+    "24": "One of these games is already running. Quit it, then try again."
   },
   "system": {
     "windows": {

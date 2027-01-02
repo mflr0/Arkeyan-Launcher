@@ -152,7 +152,7 @@ namespace launcher_ui
     void CollectionPage::DrawTrash()
     {
         const std::vector<collection::TrashEntry> trash = m_trash; // a copy: the buttons below reload it
-        const std::vector<std::string> names = m_trashNames;
+        const std::vector<Figure> figures = m_trashFigures;
         ui::Text(ui::TextStyle::Caption, Tr("Deleted figures are kept 30 days."), ui::color::Dim);
         if (trash.empty())
         {
@@ -172,13 +172,18 @@ namespace launcher_ui
         {
             const collection::TrashEntry& entry = trash[i];
             ImGui::PushID(entry.id.c_str());
-            ui::SettingRow(names[i].c_str(),
-                Tf("{} · {}", When(entry.deleted), entry.reason == "tidy" ? Tr("tidied") : Tr("deleted")).c_str());
+            const Figure& figure = figures[i];
+            const std::string name = figure.toy != nullptr ? figure.DisplayName() : entry.file;
+            ui::SettingRow(name.c_str(),
+                Tf("{} · {}", When(entry.deleted), entry.reason == "tidy" ? Tr("tidied") : Tr("deleted")).c_str(),
+                nullptr, [this, &figure](ImDrawList* draw, ImVec2 at) {
+                    DrawSeatPicture(draw, figure, at, ui::height::Normal, false);
+                });
             ui::AlignRight(buttons);
             if (ui::Button(Tr("Put back")))
             {
                 const bool failed = collection::Undelete(entry.id).empty();
-                Toast(failed ? Tr("Couldn't put it back") : Tr("Put back: ") + names[i],
+                Toast(failed ? Tr("Couldn't put it back") : Tr("Put back: ") + name,
                     failed ? ui::ToastKind::Error : ui::ToastKind::Success);
                 Reload();
             }

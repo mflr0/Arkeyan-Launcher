@@ -46,14 +46,23 @@ public class LauncherActivity extends SDLActivity {
         File kit = StartActivity.kitFolder(this);
         if (kit.isDirectory())
             set("ARKEYAN_LAUNCHER_KIT", kit.getAbsolutePath());
-        for (String name : RECOMPLAUNCHER_EXTRAS) {
-            String value = getIntent().getStringExtra(name);
-            if (value != null)
-                set(name, value);
-        }
+        for (String name : RECOMPLAUNCHER_EXTRAS)
+            set(name, getIntent().getStringExtra(name));
         set("SDL_ORIENTATIONS", "LandscapeLeft LandscapeRight"); // SDL sets it, over the manifest's
         super.onCreate(state);
     }
+
+    // Started again while it is open, by RecompLauncher (another session) or from its own icon (no extras). SDL copied the
+    // environment at the start: the new values go in its copy.
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        for (String name : RECOMPLAUNCHER_EXTRAS)
+            nativeSetVariable(name, intent.getStringExtra(name));
+    }
+
+    private static native void nativeSetVariable(String name, String value); // android_app.cpp
 
     @Override
     protected void onResume() {
@@ -232,7 +241,10 @@ public class LauncherActivity extends SDLActivity {
 
     private static void set(String name, String value) {
         try {
-            Os.setenv(name, value, true);
+            if (value != null)
+                Os.setenv(name, value, true);
+            else
+                Os.unsetenv(name);
         } catch (ErrnoException ignored) {
         }
     }

@@ -723,7 +723,6 @@ Reading default.xex	Luetaan default.xex
 Reading the Xbox 360 disc layout	Luetaan Xbox 360 -levyn rakennetta
 Reading the disc	Luetaan levyä
 Reading the game's pictures	Luetaan pelin kuvia
-Reading the title and icon	Luetaan nimeä ja kuvaketta
 Ready	Valmis
 Ready to install	Valmis asennettavaksi
 Ready to play	Valmis pelattavaksi
@@ -1633,8 +1632,10 @@ Only while it is on. Your save is untouched.	Vain kun se on päällä. Tallennuk
 Your gold stays full. The gold is kept by your figures.	Kultasi pysyy täynnä. Figuurisi pitävät kullan.
 Revive on the portal	Herätä henkiin portaalilla
 A Skylander out of health: take it off the portal and put it back.	Skylander ilman elämää: ota se pois portaalilta ja laita se takaisin.
-XP and gold	XP ja kulta
-Every gain is multiplied. Your figures keep it. Off in online games.	Jokainen ansio kerrotaan. Hahmosi pitävät sen. Pois päältä verkkopeleissä.
+XP multiplier	XP-kerroin
+Every gain of XP is multiplied. x0: no XP, the level stays. Your figures keep it. Off in online games.	Jokainen XP-ansio kerrotaan. x0: ei XP:tä, taso pysyy. Hahmosi pitävät sen. Pois päältä verkkopeleissä.
+Gold multiplier	Kultakerroin
+Every gain of gold is multiplied. x0: no gold. Your figures keep it. Off in online games.	Jokainen kulta-ansio kerrotaan. x0: ei kultaa. Hahmosi pitävät sen. Pois päältä verkkopeleissä.
 Blank crystal	Tyhjä kristalli
 Make its creation in Advanced first	Tee ensin sen luomus kohdassa Lisäasetukset
 Creation's name	Luomuksen nimi

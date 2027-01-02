@@ -61,6 +61,7 @@ namespace launcher_ui
     // An Imaginators toy's signature for its Details: "factory", or "none (...)" for one made here; empty for other toys.
     std::string SignatureLabel(const collection::Figure& figure);
     std::string SeatTagText(const collection::Seat& seat);
+    ui::Icon SeatIcon(const collection::Seat& seat); // what an empty seat takes
     // Where the pointer pressed a `size` square picture at `picture`, kept inside it: the dragged picture stays that far
     // from the pointer.
     ImVec2 GrabOffset(ImVec2 pointer, ImVec2 picture, float size);
@@ -68,8 +69,8 @@ namespace launcher_ui
     std::string FigureCountText(int count);
     unsigned ElementInk(collection::Element element); // 0xRRGGBB
     std::string Lower(std::string text);
-    // A line of text at `at`, drawn without an item, cut to `room` with "...".
-    void PutText(ImDrawList* draw, ImVec2 at, ui::TextStyle style, bool bold, unsigned color, const std::string& text,
+    // A line of text at `at`, drawn without an item, cut to `room` with "..."; true when it was cut.
+    bool PutText(ImDrawList* draw, ImVec2 at, ui::TextStyle style, bool bold, unsigned color, const std::string& text,
         float room);
     // What scrolls inside an overlay is this tall: the window less the dialog's margins and `chrome` (its title, footer...),
     // between `least` and `most`.
@@ -527,7 +528,7 @@ namespace launcher_ui
         int m_addSeat = -1; // Add a figure opened from this seat's +, -1: from elsewhere
         int m_diskGeneration = -1;
         std::vector<collection::TrashEntry> m_trash;
-        std::vector<std::string> m_trashNames; // the figure each trashed dump is (by m_trash's order)
+        std::vector<collection::Figure> m_trashFigures; // the figure each trashed dump is (by m_trash's order)
         size_t m_starters = 0; // untouched starters (Manage > Tidy)
         std::map<std::string, std::vector<BackupRow>> m_backups; // per figure, filled as asked
         int m_manageTab = 0;

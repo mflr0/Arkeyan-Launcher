@@ -294,12 +294,13 @@ namespace launcher_ui
         m_diskGeneration = m_generation;
         m_trash = collection::Trash();
         // What each trashed dump is, by its toy: the trash lists file names ("012 Zap.sky"), the player knows figures.
-        m_trashNames.clear();
+        m_trashFigures.clear();
         for (const collection::TrashEntry& entry : m_trash)
         {
             Figure trashed;
-            m_trashNames.push_back(
-                collection::Read(entry.path, trashed) && trashed.toy != nullptr ? trashed.DisplayName() : entry.file);
+            if (!collection::Read(entry.path, trashed))
+                trashed = {};
+            m_trashFigures.push_back(std::move(trashed));
         }
         m_starters = size_t(std::count_if(m_model.figures.begin(), m_model.figures.end(),
             [&](const Figure& f) { return collection::UntouchedStarter(f) && m_model.SeatOf(f.path) < 0; }));
@@ -826,6 +827,7 @@ namespace launcher_ui
         const int seated = m_model.SeatOf(path);
         // 1. Put on the portal (of the next start), on a seat it fits.
         ui::ButtonOptions put;
+        put.kind = ui::ButtonKind::Primary;
         put.trailing = ui::Icon::ChevronDown;
         put.disabled = !m_model.CanEditSeats();
         // A toy on the real portal is there already.

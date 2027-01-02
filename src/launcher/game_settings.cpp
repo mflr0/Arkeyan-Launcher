@@ -279,6 +279,16 @@ uint32_t CheatsOffered(std::string_view gameId)
     return 0;
 }
 
+uint32_t CheatFactor(const LauncherConfig& config, const std::string& gameId, const std::string& key)
+{
+    if (const auto game = config.find(gameId); game != config.end())
+        for (const std::string& name : { key, std::string("cheat_multiplier") })
+            if (const auto value = game->second.find(name); value != game->second.end())
+                if (const std::optional<uint32_t> factor = cheats::ParseMultiplier(value->second))
+                    return *factor;
+    return 1;
+}
+
 bool FrameGenerationOffered(std::string_view gameId)
 {
     (void)gameId;

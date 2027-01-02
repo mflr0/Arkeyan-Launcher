@@ -728,6 +728,10 @@ namespace launcher_ui
         void DrawHome();
         void DrawCompactHome(); // phone_home.cpp: Home with no sidebar (CompactLayout)
         void DrawCompactBar(); // the Back bar over the other pages, in its place
+        // Started by RecompLauncher on Android: pick a game, choose its file, wait, play. The rest is in the game's own
+        // menu or RecompLauncher's (docs/recomplauncher.md, "On Android").
+        bool BareFlow() const;
+        bool SettingsOnPage() const; // the shown game's page has its settings button
         ui::GameCardOptions GameCardOf(const LauncherGameEntry& entry, const SlotLine& line); // Home's card, no logo
         struct PlayState
         {
@@ -765,8 +769,18 @@ namespace launcher_ui
         void CloseOnline();
         void CloseOnlineForDisc();
         void LaunchOnline();
+        void PollRoomLink();
+        void RunRoomAction(const toyboxlink::Message& message);
+        roomlink::Room RoomForGame() const;
+        bool RoomInGame() const; // the running game's menu shows the room
+        void StartRoom(); // host: Start pressed
+        void SendLastSave();
+        void NewRoomCode();
+        void BackToGame();
+        void RoomToast(const std::string& text, ui::ToastKind kind = ui::ToastKind::Info);
         void RecoverOnline();
-        void PlayTogetherAgain(const std::string& game, bool automatic);
+        // `side`: "host" or "join", the side this player was on; "": as the Online tab is set.
+        void PlayTogetherAgain(const std::string& game, bool automatic, const std::string& side);
         void TestOnlineScript(uint64_t now);
         void DrawChests();
         std::string DrawPlayHeading(
@@ -1001,6 +1015,7 @@ namespace launcher_ui
             bool indeterminate = false; // busy with no known end: a sweep in place of the percentage
             ui::Icon icon = ui::Icon::None;
             bool danger = false;
+            bool gear = true;
             float width = ui::height::MainWidth;
         };
         enum class MainActionHit
@@ -1282,6 +1297,7 @@ namespace launcher_ui
         char m_windowSizeText[2][6] = {};
         bool m_autoPlay = false; // --play: start the game as soon as it is ready (a desktop shortcut)
         bool m_quitAfterPlay = false; // --play from RecompLauncher: it counts the game as running until we quit
+        bool m_unseen = false; // ... and this window stays hidden: an exit code says what went wrong (playexit)
         bool m_startGames = false; // PLAY starts the game and the window stays (LauncherOptions)
         bool m_requests = false; // LauncherOptions::requests
         uint64_t m_requestAt = 0; // when the request file was last looked for

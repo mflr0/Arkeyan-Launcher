@@ -209,7 +209,7 @@ namespace launcher_ui
         return accent;
     }
 
-    bool App::GameMusicOn() const { return SettingGet(m_config, "launcher", "game_music", "1") != "0"; }
+    bool App::GameMusicOn() const { return !BareFlow() && SettingGet(m_config, "launcher", "game_music", "1") != "0"; }
 
     int GameMusicVolume(const LauncherConfig& config)
     {
@@ -640,6 +640,7 @@ namespace launcher_ui
         options.icon = action.icon;
         options.danger = action.danger;
         options.width = action.width;
+        options.gear = action.gear;
         const std::string tooltip = Tf("{} settings", m_s->game.name);
         options.gearTooltip = tooltip.c_str();
         options.takeFocus = m_focusTo == FocusTo::Page && (!action.danger || action.enabled);

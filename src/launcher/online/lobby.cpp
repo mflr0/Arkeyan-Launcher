@@ -65,6 +65,17 @@ namespace online
 
     uint64_t Lobby::Now() const { return m_clock ? m_clock() : SDL_GetTicks(); }
 
+    namespace
+    {
+        void CountSave(Settings& settings, const std::vector<SaveFile>& save)
+        {
+            settings.saveFiles = uint16_t(save.size());
+            settings.saveBytes = 0;
+            for (const SaveFile& file : save)
+                settings.saveBytes += uint32_t(file.bytes.size());
+        }
+    }
+
     bool Lobby::Host(HostOptions options)
     {
         Leave();
@@ -84,10 +95,7 @@ namespace online
         }
         m_roomKey = RoomKey(m_secret);
         options.hello.host = true;
-        options.settings.saveFiles = uint16_t(options.save.size());
-        options.settings.saveBytes = 0;
-        for (const SaveFile& file : options.save)
-            options.settings.saveBytes += uint32_t(file.bytes.size());
+        CountSave(options.settings, options.save);
         std::string error;
         m_socket = m_io->Bind(options.port, error);
         if (m_socket == net::Invalid)
@@ -387,6 +395,24 @@ namespace online
         return true;
     }
 
+    void Lobby::Refresh(const Player& player, Settings settings, std::vector<SaveFile> save)
+    {
+        if (!m_status.host || m_startQueued || m_status.state != State::InRoom)
+            return;
+        CountSave(settings, save);
+        const bool same =
+            Encode(player) == Encode(m_player) && Encode(settings) == Encode(m_hostOptions.settings) &&
+            std::equal(save.begin(), save.end(), m_hostOptions.save.begin(), m_hostOptions.save.end(),
+                [](const SaveFile& a, const SaveFile& b) { return a.path == b.path && a.bytes == b.bytes; });
+        if (same)
+            return;
+        SDL_Log("[online] the save or the figures changed since the room opened: sent again");
+        m_player = player;
+        m_hostOptions.settings = std::move(settings);
+        m_hostOptions.save = std::move(save);
+        SendRoomOpening();
+    }
+
     void Lobby::SetReady(bool ready)
     {
         if (m_startQueued || m_guestStartAt || m_status.state != State::InRoom || m_status.localReady == ready)
@@ -550,8 +576,11 @@ namespace online
             break;
         }
         case MessageType::Settings:
-            ok = !m_status.host && !m_status.haveSettings && Decode(frame.payload, m_status.settings);
+            // Again when the host starts from its game's menu: the save it goes with replaces the first one.
+            ok = !m_status.host && Decode(frame.payload, m_status.settings);
             m_status.haveSettings = ok;
+            m_status.save.clear();
+            m_status.saveReceived = 0;
             break;
         case MessageType::SaveChunk:
         {

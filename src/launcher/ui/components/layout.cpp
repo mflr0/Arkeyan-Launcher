@@ -290,6 +290,7 @@ namespace ui
         DrawText(draw, ImVec2(x, std::round(baseline - Baseline(titleStyle, titleBold, titleSize))), Col(titleInk),
             shown.c_str());
         ImGui::PopFont();
+        bool cut = shown != title;
         if (options.subtitle != nullptr)
         {
             // The state's icon on the subtitle's line, centred on its capitals, at the title's left edge.
@@ -303,9 +304,10 @@ namespace ui
                 subX += icon::Small + space::XXS;
             }
             PushText(subtitleStyle);
-            DrawText(
-                draw, ImVec2(subX, subTop), Col(color::Dim), Ellipsize(options.subtitle, room - (subX - x)).c_str());
+            const std::string subtitle = Ellipsize(options.subtitle, room - (subX - x));
+            DrawText(draw, ImVec2(subX, subTop), Col(color::Dim), subtitle.c_str());
             PopText();
+            cut |= subtitle != options.subtitle;
         }
         if (options.progress >= 0)
         {
@@ -322,6 +324,9 @@ namespace ui
         }
         ImGui::EndDisabled();
         FocusRingIf(state, radius::Control);
+        if (options.cutTip && cut && WantsTooltip(state))
+            Bubble(
+                options.subtitle != nullptr ? (std::string(title) + "\n" + options.subtitle).c_str() : title, min, max);
         return pressed && !options.disabled;
     }
 
@@ -365,6 +370,7 @@ namespace ui
             float controlTop = 0;
             float controlX = 0; // the control column's left edge
             bool grouped = false; // AlignRight placed a group: its controls stay where they are put
+            std::function<void(ImDrawList*, ImVec2)> picture;
         };
         PendingLabel g_row;
 
@@ -381,6 +387,8 @@ namespace ui
                    (SizeOf(TextStyle::Caption) - Baseline(TextStyle::Caption));
         }
 
+        constexpr float PictureRoom = height::Normal + space::S;
+
         // The label (and its note, its hint) in the first column, centred on what the second column holds: one line's
         // capitals on its middle, a label and its hint as a block.
         void FlushSettingRow()
@@ -392,8 +400,14 @@ namespace ui
                 std::max(g_row.controlTop, ImGui::GetCursorScreenPos().y - ImGui::GetStyle().ItemSpacing.y);
             const float centre = (g_row.controlTop + controlBottom) / 2;
             ImGui::TableSetColumnIndex(0);
-            const ImVec2 at = ImGui::GetCursorScreenPos();
-            const float width = ImGui::GetContentRegionAvail().x;
+            ImVec2 at = ImGui::GetCursorScreenPos();
+            float width = ImGui::GetContentRegionAvail().x;
+            if (g_row.picture)
+            {
+                g_row.picture(ImGui::GetWindowDrawList(), ImVec2(at.x, std::round(centre - height::Normal / 2)));
+                at.x += PictureRoom;
+                width -= PictureRoom;
+            }
             const char* hint = g_row.hint.empty() ? nullptr : g_row.hint.c_str();
             const float top = hint != nullptr ? std::round(centre - LabelInk(hint, width) / 2 - CapTop(TextStyle::Body))
                                               : std::round(centre - CapMiddle(TextStyle::Body));
@@ -425,19 +439,20 @@ namespace ui
         }
     }
 
-    void SettingRow(const char* label, const char* hint, const char* note)
+    void SettingRow(
+        const char* label, const char* hint, const char* note, std::function<void(ImDrawList*, ImVec2 at)> picture)
     {
         FlushSettingRow();
         ImGui::TableNextRow(ImGuiTableRowFlags_None, height::Large);
         ImGui::TableSetColumnIndex(0);
-        const float block = LabelBlockHeight(hint, ImGui::GetContentRegionAvail().x);
+        const float block = LabelBlockHeight(hint, ImGui::GetContentRegionAvail().x - (picture ? PictureRoom : 0));
         ImGui::TableSetColumnIndex(1);
         // A label taller than a control (a hint on two lines) moves the control down to its middle.
         const float lower = std::max(0.0f, std::round((block - height::Normal) / 2));
         if (lower > 0)
             ImGui::SetCursorPosY(ImGui::GetCursorPosY() + lower);
         g_row = { true, label, hint != nullptr ? hint : "", note != nullptr ? note : "", ImGui::GetCursorScreenPos().y,
-            ImGui::GetCursorScreenPos().x };
+            ImGui::GetCursorScreenPos().x, false, std::move(picture) };
     }
 
     namespace

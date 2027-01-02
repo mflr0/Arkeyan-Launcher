@@ -722,7 +722,6 @@ Reading default.xex	A ler o default.xex
 Reading the Xbox 360 disc layout	A ler a estrutura do disco Xbox 360
 Reading the disc	A ler o disco
 Reading the game's pictures	A ler as imagens do jogo
-Reading the title and icon	A ler o título e o ícone
 Ready	Pronto
 Ready to install	Pronto para instalar
 Ready to play	Pronto para jogar
@@ -1632,8 +1631,10 @@ Only while it is on. Your save is untouched.	Só enquanto estiver ligado. O teu 
 Your gold stays full. The gold is kept by your figures.	O teu ouro fica no máximo. As tuas figuras guardam o ouro.
 Revive on the portal	Reanimar no portal
 A Skylander out of health: take it off the portal and put it back.	Um Skylander sem vida: tira-o do portal e volta a pô-lo.
-XP and gold	XP e ouro
-Every gain is multiplied. Your figures keep it. Off in online games.	Cada ganho é multiplicado. As tuas figuras ficam com ele. Desligado nos jogos online.
+XP multiplier	Multiplicador de XP
+Every gain of XP is multiplied. x0: no XP, the level stays. Your figures keep it. Off in online games.	Cada ganho de XP é multiplicado. x0: sem XP, o nível não muda. As tuas figuras ficam com ele. Desligado nos jogos online.
+Gold multiplier	Multiplicador de ouro
+Every gain of gold is multiplied. x0: no gold. Your figures keep it. Off in online games.	Cada ganho de ouro é multiplicado. x0: sem ouro. As tuas figuras ficam com ele. Desligado nos jogos online.
 Blank crystal	Cristal vazio
 Make its creation in Advanced first	Crie primeiro a criação em Avançado
 Creation's name	Nome da criação

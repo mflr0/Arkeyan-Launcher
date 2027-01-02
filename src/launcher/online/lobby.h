@@ -137,6 +137,9 @@ namespace online
         bool Join(JoinOptions options);
         // The local player's figures or profile changed: sent again, and this side is no longer ready.
         bool UpdatePlayer(const Player& player);
+        // Host only, in the room: the save, the settings and the figures as they are now, sent again if they changed since
+        // the room opened. Nobody has to say Ready again: the host starts right after, and the guest gets both in order.
+        void Refresh(const Player& player, Settings settings, std::vector<SaveFile> save);
         void SetReady(bool ready);
         // Host only, when Status::CanStart(): tells the guest and moves both to State::Started.
         bool StartGame();
