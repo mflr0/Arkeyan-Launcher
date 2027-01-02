@@ -57,16 +57,16 @@ struct GameLaunch
 {
     std::string runtime;
     std::vector<std::pair<std::string, std::string>> variables;
-    std::vector<std::string> arguments; // after the disc image: --fullscreen or --windowed (SetRunDisplay)
+    std::vector<std::string> arguments; // after the disc image: --fullscreen, --scale=2... (SetRunChoices)
     std::string error; // no runtime: what to tell the player
     std::string kit; // the version of the kit that built the game, for its log; "" when unknown
 };
 // Puts the game's own video settings and keys into [video] and [input] and saves the settings file, then finds the runtime
 // (ARKEYAN_LAUNCHER_RUNTIME, else `installed`: the game the launcher built, else the player's own) and the variables: the portal,
 // the languages the disc holds, an older build's folders (docs/settings.md).
-// The window arguments include --fullscreen or --windowed for that run, the setting unchanged: the one set here, else
-// fullscreen from RecompLauncher's Big Picture.
-void SetRunDisplay(std::string option);
+// The choices set here win over the game's settings for that run, which stay unchanged; RecompLauncher's Big Picture is
+// fullscreen unless they say otherwise.
+void SetRunChoices(RunChoices choices);
 GameLaunch PrepareGameLaunch(
     const GameInfo& game, LauncherConfig& config, const std::string& configPath, const std::string& installed);
 // The language code a game is started in, for its text (firstHeld) or its voices: the one saved, else `unsaved` (the

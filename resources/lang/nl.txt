@@ -722,7 +722,6 @@ Reading default.xex	default.xex lezen
 Reading the Xbox 360 disc layout	De indeling van de Xbox 360-schijf lezen
 Reading the disc	De schijf lezen
 Reading the game's pictures	De afbeeldingen van het spel lezen
-Reading the title and icon	De titel en het pictogram lezen
 Ready	Klaar
 Ready to install	Klaar om te installeren
 Ready to play	Klaar om te spelen
@@ -1632,10 +1631,10 @@ Only while it is on. Your save is untouched.	Alleen zolang het aan staat. Je opg
 Your gold stays full. The gold is kept by your figures.	Je goud blijft vol. Je figuren houden het goud.
 Revive on the portal	Weer tot leven op het portaal
 A Skylander out of health: take it off the portal and put it back.	Een Skylander zonder leven: haal hem van het portaal en zet hem terug.
-XP and gold	XP en goud
-Every gain is multiplied. Your figures keep it. Off in online games.	Elke winst wordt vermenigvuldigd. Je figuren houden het. Uit in onlinegames.
-No XP (level lock)	Geen XP (level vergrendeld)
-Figures earn no XP. Gold is not changed. Off in online games. Your save is untouched.	Figuren verdienen geen XP. Goud verandert niet. Uit in onlinegames. Je opgeslagen spel blijft ongewijzigd.
+XP multiplier	XP-vermenigvuldiger
+Every gain of XP is multiplied. x0: no XP, the level stays. Your figures keep it. Off in online games.	Elke XP-winst wordt vermenigvuldigd. x0: geen XP, het level blijft. Je figuren houden het. Uit in onlinegames.
+Gold multiplier	Goudvermenigvuldiger
+Every gain of gold is multiplied. x0: no gold. Your figures keep it. Off in online games.	Elke goudwinst wordt vermenigvuldigd. x0: geen goud. Je figuren houden het. Uit in onlinegames.
 Blank crystal	Leeg kristal
 Make its creation in Advanced first	Maak eerst de creatie onder Geavanceerd
 Creation's name	Naam van de creatie

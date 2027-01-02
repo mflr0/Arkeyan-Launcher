@@ -282,7 +282,6 @@ Reading default.xex	Lecture de default.xex
 Reading the Xbox 360 disc layout	Lecture de la structure du disque Xbox 360
 Reading the disc	Lecture du disque
 Reading the game's pictures	Lecture des images du jeu
-Reading the title and icon	Lecture du titre et de l'icône
 Ready to install	Prêt à installer
 Ready to play	Prêt à jouer
 Real portal (Wii, PlayStation, Xbox)	Vrai portail (Wii, PlayStation, Xbox)
@@ -1662,10 +1661,10 @@ Only while it is on. Your save is untouched.	Seulement quand c'est activé. Votr
 Your gold stays full. The gold is kept by your figures.	Votre or reste au maximum. Vos figurines gardent cet or.
 Revive on the portal	Réanimer sur le portail
 A Skylander out of health: take it off the portal and put it back.	Un Skylander sans vie : retirez-le du portail et remettez-le.
-XP and gold	XP et or
-Every gain is multiplied. Your figures keep it. Off in online games.	Chaque gain est multiplié. Vos figurines le gardent. Désactivé en ligne.
-No XP (level lock)	Pas d'XP (niveau bloqué)
-Figures earn no XP. Gold is not changed. Off in online games. Your save is untouched.	Les figurines ne gagnent pas d'XP. L'or ne change pas. Désactivé en ligne. Votre sauvegarde n'est pas modifiée.
+XP multiplier	Multiplicateur d'XP
+Every gain of XP is multiplied. x0: no XP, the level stays. Your figures keep it. Off in online games.	Chaque gain d'XP est multiplié. x0 : pas d'XP, le niveau ne bouge pas. Vos figurines le gardent. Désactivé en ligne.
+Gold multiplier	Multiplicateur d'or
+Every gain of gold is multiplied. x0: no gold. Your figures keep it. Off in online games.	Chaque gain d'or est multiplié. x0 : pas d'or. Vos figurines le gardent. Désactivé en ligne.
 Blank crystal	Cristal vierge
 Make its creation in Advanced first	Faites d'abord sa création dans Avancé
 Creation's name	Nom de la création

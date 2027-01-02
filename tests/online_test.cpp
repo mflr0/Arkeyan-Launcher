@@ -12,6 +12,7 @@
 #include "launcher/online/room_code.h"
 #include "launcher/online/local_addresses.h"
 #include "launcher/online/room_inputs.h"
+#include "launcher/online/room_server.h"
 #include "launcher/online/stun.h"
 #include "launcher/online/session_launch.h"
 #include "launcher/ui/collection_model.h"
@@ -908,6 +909,76 @@ namespace
         g_randomSource = securerandom::Fill;
     }
 
+    // The launcher's end of the room in the game's menu (online/room_server.h), with a game's end of the test.
+    void RoomServerChecks()
+    {
+        using Lines = std::vector<toyboxlink::Message>;
+        RoomServer server;
+        int port = 0;
+        std::string token;
+        const auto connect = [&](const std::string& with, const std::string& game, const std::string& more = {}) {
+            const toyboxsocket::Handle handle = toyboxsocket::Connect(port, 1000);
+            toyboxsocket::Send(
+                handle, toyboxlink::Format({ "hello", { std::to_string(roomlink::Version), with, game } }) + more);
+            return handle;
+        };
+        const auto poll = [&](auto done) {
+            Lines all;
+            for (int i = 0; i < 300 && !done(all); ++i)
+            {
+                for (auto& each : server.Poll(uint64_t(i) * 5))
+                    all.push_back(std::move(each));
+                SDL_Delay(5);
+            }
+            return all;
+        };
+        ONLINE_EXPECT(server.Poll(0).empty() && !server.Connected()); // nothing listens before a game starts
+        ONLINE_EXPECT(roomlink::ParseAddress(server.Open("ssa"), port, token));
+        for (const auto& [with, game] : { std::pair<std::string, std::string>{ "wrong", "ssa" }, { token, "giants" } })
+        {
+            const auto refused = connect(with, game, toyboxlink::Format({ "host", {} }));
+            ONLINE_EXPECT(poll([&](const Lines&) { return toyboxsocket::Wait(&refused, 1, 0) != 0; }).empty());
+            ONLINE_EXPECT(!server.Connected());
+            toyboxsocket::Close(refused);
+        }
+        const auto game = connect(token, "ssa",
+            toyboxlink::Format({ "host", {} }) + toyboxlink::Format({ "format", { "c" } }) +
+                toyboxlink::Format({ "ready", { "2" } }) + toyboxlink::Format({ "join", {} }) +
+                toyboxlink::Format({ "ready", { "1" } }) + toyboxlink::Format({ "join", { "ABCD" } }));
+        const Lines asked = poll([](const Lines& all) { return all.size() >= 3; });
+        ONLINE_EXPECT(server.Connected() && asked.size() == 3 && asked[0].verb == "host" && asked[1].verb == "ready" &&
+                      asked[2].verb == "join" && asked[2].fields[0] == "ABCD"); // a verb or a value of its own: dropped
+        roomlink::Room room;
+        room.state = roomlink::Room::State::Open;
+        room.code = "ABCD-EFGH";
+        server.Say(room);
+        server.Say(room); // the same: not sent twice
+        server.Toast("Sam\tis ready");
+        toyboxlink::LineBuffer buffer;
+        Lines got;
+        for (int i = 0; i < 300 && got.size() < 2; ++i)
+        {
+            char data[1024];
+            if (toyboxsocket::Wait(&game, 1, 10) != 0)
+                if (const long size = toyboxsocket::Receive(game, data, sizeof data); size > 0)
+                    buffer.Append(data, size_t(size));
+            std::string line;
+            toyboxlink::Message message;
+            while (buffer.Next(line))
+                if (toyboxlink::Parse(line, message))
+                    got.push_back(message);
+        }
+        roomlink::Room read;
+        ONLINE_EXPECT(got.size() == 2 && roomlink::ParseRoom(got[0], read) && read == room && got[1].verb == "toast" &&
+                      got[1].fields[0] == "Sam is ready");
+        toyboxsocket::Close(game);
+        poll([&](const Lines&) { return !server.Connected(); });
+        ONLINE_EXPECT(!server.Connected());
+        int again = 0;
+        std::string other;
+        ONLINE_EXPECT(roomlink::ParseAddress(server.Open("ssa"), again, other) && again == port && other != token);
+    }
+
     void RoomChecks()
     {
         {
@@ -987,6 +1058,29 @@ namespace
             room.host.Leave();
             room.guest.Leave();
             ONLINE_EXPECT(room.host.Get().state != State::Started && room.guest.Get().state != State::Started);
+        }
+        {
+            // The host starts from its game's menu: the save it just wrote replaces the one sent when the room opened, and
+            // nobody has to say Ready again.
+            Room room;
+            ONLINE_EXPECT(room.Open({ { "slot0/save.bin", std::vector<uint8_t>(90000, 1) }, { "old.cfg", { 1 } } }));
+            room.Join(room.guest);
+            ONLINE_EXPECT(room.Until([&] { return room.guest.Get().saveReceived == 90001; }));
+            room.host.SetReady(true);
+            room.guest.SetReady(true);
+            ONLINE_EXPECT(room.Until([&] { return room.host.Get().CanStart(); }));
+            Settings settings;
+            settings.fpsLimit = 60;
+            settings.language = "de";
+            room.host.Refresh(
+                SamplePlayer("Host", 5), settings, { { "slot0/save.bin", std::vector<uint8_t>(120000, 2) } });
+            ONLINE_EXPECT(room.host.Get().CanStart() && room.host.StartGame());
+            ONLINE_EXPECT(room.Until(
+                [&] { return room.guest.Get().state == State::Started && room.host.Get().state == State::Started; }));
+            const Status& g = room.guest.Get();
+            ONLINE_EXPECT(g.save.size() == 1 && g.save[0].bytes == std::vector<uint8_t>(120000, 2) &&
+                          g.saveReceived == 120000 && g.settings.language == "de" && g.settings.fpsLimit == 60 &&
+                          g.remote.figures[0].dump[0] == 5);
         }
         {
             Room room;
@@ -1412,6 +1506,7 @@ int OnlineChecks(const std::filesystem::path& scratch)
     LocalAddressChecks();
     ThirdEndpointChecks(scratch);
     NoRandomChecks();
+    RoomServerChecks();
     RoomChecks();
     SecurityChecks();
     LossyRoomChecks();

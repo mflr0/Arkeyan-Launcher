@@ -456,3 +456,20 @@ namespace androidapp
     }
 #endif
 }
+
+#if defined(__ANDROID__)
+// LauncherActivity.onNewIntent, on Java's own thread: SDL's copy of the environment has a lock of its own.
+extern "C" JNIEXPORT void JNICALL Java_org_arkeyan_launcher_LauncherActivity_nativeSetVariable(
+    JNIEnv* env, jclass, jstring name, jstring value)
+{
+    const char* key = env->GetStringUTFChars(name, nullptr);
+    const char* text = value != nullptr ? env->GetStringUTFChars(value, nullptr) : nullptr;
+    if (text != nullptr)
+        SDL_SetEnvironmentVariable(SDL_GetEnvironment(), key, text, true);
+    else
+        SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), key);
+    if (text != nullptr)
+        env->ReleaseStringUTFChars(value, text);
+    env->ReleaseStringUTFChars(name, key);
+}
+#endif

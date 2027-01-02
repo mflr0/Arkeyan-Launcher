@@ -123,6 +123,13 @@ inline void GameControlChecks(const std::filesystem::path& scratch)
         return restarts + " " + backend;
     };
     SHELL_EXPECT(started(1) == "1 -" && started(2) == "1 vulkan" && !fs::exists(root / "gpu.3"));
+#if defined(_WIN32)
+    // The game can ask this launcher for the portal's setup.
+    std::string line, launcher;
+    std::ifstream gpu(root / "gpu.1");
+    std::getline(std::getline(gpu, line), launcher);
+    SHELL_EXPECT(!launcher.empty() && launcher == datadir::Text(SelfExecutable()));
+#endif
 
     // A crash leaves the marker; the launcher that saw its game end removes it (Windows reuses process numbers).
     const fs::path saves = FoldersOf("ssa").saves;

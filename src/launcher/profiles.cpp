@@ -317,9 +317,10 @@ namespace profiles
             return false;
         if (part == "input" || part == "pad")
             return true;
-        return part.empty() && (key == "language" || key == "voice_language" || key == "nightmare_from_start" ||
-                                   key == "cheats" || key == "cheat_multiplier" || key == "cheat_xp_lock" ||
-                                   key == "share_pickups" || key == "four_players" || key == "hud_edge");
+        return part.empty() &&
+               (key == "language" || key == "voice_language" || key == "nightmare_from_start" || key == "cheats" ||
+                   key == "cheat_multiplier" || key == "cheat_xp" || key == "cheat_gold" || key == "share_pickups" ||
+                   key == "four_players" || key == "hud_edge");
     }
 
     void Split(const LauncherConfig& config, LauncherConfig& computer, LauncherConfig& personal)

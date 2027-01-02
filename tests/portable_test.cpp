@@ -109,7 +109,8 @@ int PortableChecks(const fs::path& scratch)
     config["video"]["fps_limit"] = "60"; // the last game PLAY started, not this one
     config["ssa.video"]["resolution_scale"] = "2";
     config["ssa"]["nightmare_from_start"] = "1";
-    config["ssa"]["cheat_xp_lock"] = "1";
+    config["ssa"]["cheat_xp"] = "0";
+    config["ssa"]["cheat_gold"] = "5";
     config["ssa"]["language"] = "fr";
     PortableSpec spec;
     spec.gameId = "ssa";
@@ -131,7 +132,8 @@ int PortableChecks(const fs::path& scratch)
     EXPECT(settings.count("ssa.video") == 1 && settings.at("ssa.video").at("resolution_scale") == "2");
     EXPECT(settings.at("ssa.video").at("fps_limit") == DefaultFrameRate("ssa"));
     EXPECT(settings.at("ssa").at("language") == "fr" && settings.at("ssa").at("hd_textures") == "1" &&
-           settings.at("ssa").at("nightmare_from_start") == "1" && settings.at("ssa").at("cheat_xp_lock") == "1");
+           settings.at("ssa").at("nightmare_from_start") == "1" && settings.at("ssa").at("cheat_xp") == "0" &&
+           settings.at("ssa").at("cheat_gold") == "5");
     EXPECT(settings.at("input").at("glyphs") == "playstation" && settings.count("video") == 0);
     EXPECT(portable::ParseIni(PortableSettings(config, "ssa", false)).at("ssa").at("hd_textures") == "0");
     EXPECT(PortableHdTexturesBytes(hd) == (3u << 20) + 1000 && PortableHdTexturesBytes(root / "none") == 0);

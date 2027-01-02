@@ -112,7 +112,8 @@ int ProfilesChecks(const std::filesystem::path& scratch)
     config["ssa.video"]["fps_limit"] = "60";
     config["swapforce"]["nightmare_from_start"] = "1";
     config["swapforce"]["cheat_multiplier"] = "5";
-    config["swapforce"]["cheat_xp_lock"] = "1";
+    config["swapforce"]["cheat_xp"] = "0";
+    config["swapforce"]["cheat_gold"] = "2";
     LauncherConfig computer, personal;
     profiles::Split(config, computer, personal);
     PROFILES_EXPECT(computer["launcher"]["language"] == "fr" && computer["ssa"]["iso"] == "/discs/ssa.iso" &&
@@ -120,8 +121,8 @@ int ProfilesChecks(const std::filesystem::path& scratch)
                     !computer.contains("ssa.input"));
     PROFILES_EXPECT(personal["ssa"]["language"] == "de" && personal["ssa.input"]["key_jump"] == "space" &&
                     personal["swapforce"]["nightmare_from_start"] == "1" &&
-                    personal["swapforce"]["cheat_multiplier"] == "5" && personal["swapforce"]["cheat_xp_lock"] == "1" &&
-                    !personal.contains("launcher"));
+                    personal["swapforce"]["cheat_multiplier"] == "5" && personal["swapforce"]["cheat_xp"] == "0" &&
+                    personal["swapforce"]["cheat_gold"] == "2" && !personal.contains("launcher"));
     PROFILES_EXPECT(profiles::Merge(computer, personal) == config);
 
     if (hadData)

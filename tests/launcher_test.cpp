@@ -3023,8 +3023,14 @@ static void RecompLauncherManifestChecks()
             EXPECT(holds((*entry)["inputs"], row) == wanted &&
                    holds(build, "--" + row + "={input:" + row + "}") == wanted);
     }
-    // Its settings pass options the launcher knows, before the game's own (--play).
-    EXPECT(!manifest["settings"].Items().empty());
+    // Its settings pass options the launcher knows, before the game's own (--play), and values the games take.
+    auto offered = [](std::span<const launcher_ui::Choice> choices, const std::string& value) {
+        return std::ranges::any_of(choices, [&](const launcher_ui::Choice& choice) { return value == choice.value; });
+    };
+    std::set<std::string> ids;
+    for (const collection::Json& setting : manifest["settings"].Items())
+        ids.insert(setting["id"].AsString());
+    EXPECT((ids == std::set<std::string>{ "display", "frame-rate", "language", "opens", "resolution", "vsync" }));
     for (const collection::Json& setting : manifest["settings"].Items())
         for (const collection::Json& choice : setting["choices"].Items())
             for (const collection::Json& option : choice["args"].Items())
@@ -3033,7 +3039,13 @@ static void RecompLauncherManifestChecks()
                 const char* argv[] = { "launcher", text.c_str(), "--play" };
                 const LauncherArguments arguments = ParseLauncherArguments(3, argv);
                 EXPECT(arguments.unknown.empty() && arguments.play == (text != "--no-play"));
-                EXPECT(arguments.display == (text == "--no-play" ? "" : text));
+                const std::string value = text.substr(text.find('=') + 1);
+                if (text.starts_with("--language="))
+                    EXPECT(arguments.run.language == value && offered(launcher_ui::AllLanguageChoices, value));
+                else if (text != "--no-play")
+                    EXPECT(arguments.run.options == std::vector<std::string>{ text });
+                if (text.starts_with("--scale="))
+                    EXPECT(offered(launcher_ui::ScaleChoices, value));
             }
 }
 
@@ -3053,8 +3065,11 @@ static void VerdictChecks()
     collection::Json manifest;
     std::string error;
     EXPECT(collection::Json::Parse(std::string(std::istreambuf_iterator<char>(in), {}), manifest, error));
-    EXPECT(!manifest["exit_codes"]["20"].AsString().empty() && !manifest["exit_codes"]["21"].AsString().empty());
+    for (const int code : playexit::Explained)
+        EXPECT(!manifest["exit_codes"][std::to_string(code)].AsString().empty());
     EXPECT(manifest["exit_codes"]["70"].AsString().empty()); // any other crash: RecompLauncher's own report
+    EXPECT(DiscExitCode(GameSourceStatus::NotFound) == 20 && DiscExitCode(GameSourceStatus::WrongGame) == 20);
+    EXPECT(DiscExitCode(GameSourceStatus::Damaged) == 23 && DiscExitCode(GameSourceStatus::Unreadable) == 23);
 
     const std::string summary = IssueSummary(
         "---- Arkeyan Crash Report ----\nDescription: a\n\n-- Crash --\nFault (signal 11) at 0x4\n[crash] registers: "
@@ -3207,6 +3222,8 @@ static void PrepareChecks(const std::filesystem::path& scratch, const std::strin
         return; // the build needs Spyro's Adventure's disc
     auto [builtOk, builtLast] = prepare("build", "'--disc-ssa=" + iso + "'");
     EXPECT(builtOk && builtLast.starts_with("progress 1"));
+    // The pictures are read here: the first PLAY starts the game at once.
+    EXPECT(fs::exists(root / "data" / "SSA" / "launcher-cache" / "logo.png"));
     auto [againOk, againLast] = prepare("again", "'--disc-ssa=" + iso + "'");
     EXPECT(againOk && againLast == "progress 1 Already built");
 #else
@@ -3284,19 +3301,21 @@ static void NavChecks(const std::filesystem::path& scratch, const std::string& i
 // A phone's window (App::TestPhoneScript): no sidebar, Home a grid of the games with Settings and Collection under it,
 // reached by touch and by the pad, a Back bar on the other pages; in portrait, in landscape, then the desktop's sidebar
 // again at the usual size. A child process, as NavChecks; no disc; scratch folders only.
-static void PhoneChecks(const std::filesystem::path& scratch)
+// `bare`: as RecompLauncher starts it on Android, the games and their pages alone.
+static void PhoneChecks(const std::filesystem::path& scratch, bool bare = false)
 {
-    std::filesystem::path root = scratch / "phone";
+    std::filesystem::path root = scratch / (bare ? "phone-bare" : "phone");
     std::filesystem::create_directories(root / "shots");
     std::filesystem::create_directories(root / "home");
-    std::string command =
-        std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
-        (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() + "' ARKEYAN_LAUNCHER_DATA='" +
-        (root / "launcher").string() + "' ARKEYAN_COLLECTION='" + (root / "collection").string() +
-        "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() + "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() +
-        "' ARKEYAN_LOG='" + (root / "game.log").string() +
-        "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
-        "' ARKEYAN_LAUNCHER_TEST_PHONE=1 '" + LAUNCHER_TEST_EXE + "' > '" + (root / "out.txt").string() + "' 2>&1";
+    std::string command = std::string(ClearedTestEnv) + "SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy HOME='" +
+                          (root / "home").string() + "' ARKEYAN_DATA='" + (root / "data").string() +
+                          "' ARKEYAN_LAUNCHER_DATA='" + (root / "launcher").string() + "' ARKEYAN_COLLECTION='" +
+                          (root / "collection").string() + "' ARKEYAN_SAVE_DIR='" + (root / "saves").string() +
+                          "' ARKEYAN_LAUNCHER_INI='" + (root / "x.ini").string() + "' ARKEYAN_LOG='" +
+                          (root / "game.log").string() +
+                          "' ARKEYAN_LAUNCHER_NO_UPDATE_CHECK=1 ARKEYAN_LAUNCHER_SHOTS='" + (root / "shots").string() +
+                          "' ARKEYAN_LAUNCHER_TEST_PHONE=1 " + (bare ? "RECOMPLAUNCHER=1 '" : "'") + LAUNCHER_TEST_EXE +
+                          "' > '" + (root / "out.txt").string() + "' 2>&1";
     EXPECT(TestRunShell(command));
     std::ifstream in(root / "out.txt");
     std::string line;
@@ -3308,8 +3327,9 @@ static void PhoneChecks(const std::filesystem::path& scratch)
         EXPECT(line.find("FAIL") == std::string::npos);
         shots += line.find("launcher: shot") != std::string::npos;
     }
-    EXPECT(shots == 12);
-    printf("Phone layout: %d of 12 shots\n", shots);
+    const int expected = bare ? 7 : 12;
+    EXPECT(shots == expected);
+    printf("%s: %d of %d shots\n", bare ? "Bare flow" : "Phone layout", shots, expected);
 }
 
 // Every page, tab and dialog walked with the pad (App::TestPadWalkScript, quick: until every control is reached): no control
@@ -4678,6 +4698,7 @@ static int RunChecks(int argc, char** argv)
         PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
         HideChecks(scratch);
         PhoneChecks(scratch);
+        PhoneChecks(scratch, true);
         return failures + g_failures == 0 ? 0 : 1;
     }
     if (arkeyanenv::Get("ARKEYAN_LAUNCHER_TEST_MUSIC_ONLY") != nullptr) // only the game music (quick to rerun)
@@ -4824,6 +4845,7 @@ static int RunChecks(int argc, char** argv)
     PadWalkChecks(scratch, noDisc ? std::string() : iso.string());
     HideChecks(scratch);
     PhoneChecks(scratch);
+    PhoneChecks(scratch, true);
 #else
     printf(
         "Pad walk: not run on Windows (its child launcher is started through a POSIX shell); macOS and Linux run it\n");
@@ -5059,7 +5081,7 @@ static int RunChecks(int argc, char** argv)
     {
         for (const char* mode : { "backups", "sheet", "drag", "trophy", "vehicle", "swapper-edit", "seat-add",
                  "add-later", "sort", "pictures", "notes", "migration", "catalogue", "data", "uninstall", "paths",
-                 "select", "shelf-refresh", "portal-toys-page" })
+                 "select", "shelf-refresh", "portal-toys-page", "recomplauncher" })
         {
             const std::string root = (scratch / "review-ui" / mode).string();
             const char* arguments[] = { argv[0], "--review-ui", root.c_str(), mode, nullptr };

@@ -170,6 +170,7 @@ add_library(ArkeyanLauncherCore STATIC
     src/launcher/online/lobby_protocol.cpp
     src/launcher/online/net_socket.cpp
     src/launcher/online/room_code.cpp
+    src/launcher/online/room_server.cpp
     src/launcher/online/local_addresses.cpp
     src/launcher/online/room_inputs.cpp
     src/launcher/online/session_launch.cpp
@@ -291,6 +292,7 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/shortcut.cpp
     src/launcher/single_instance.cpp
     src/launcher/prepare.cpp
+    src/launcher/disc_art.cpp
     src/launcher/shader_prepare.cpp
     src/launcher/uninstall.cpp
     src/launcher/ui/uninstall_page.cpp
@@ -307,6 +309,7 @@ target_sources(ArkeyanLauncherCore PRIVATE
     src/launcher/android_app.cpp
     src/shared/toybox_link.cpp
     src/shared/toybox_socket.cpp
+    src/shared/room_link.cpp
     src/launcher/toybox_link_client.cpp
     src/launcher/ui/toybox_window.cpp
     src/launcher/ui/install_page.cpp

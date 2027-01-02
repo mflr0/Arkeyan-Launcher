@@ -722,7 +722,6 @@ Reading default.xex	Læser default.xex
 Reading the Xbox 360 disc layout	Læser Xbox 360-diskens opbygning
 Reading the disc	Læser disken
 Reading the game's pictures	Læser spillets billeder
-Reading the title and icon	Læser titel og ikon
 Ready	Klar
 Ready to install	Klar til installation
 Ready to play	Klar til at spille
@@ -1632,10 +1631,10 @@ Only while it is on. Your save is untouched.	Kun mens det er slået til. Dit gem
 Your gold stays full. The gold is kept by your figures.	Dit guld forbliver fuldt. Dine figurer beholder guldet.
 Revive on the portal	Genopliv på portalen
 A Skylander out of health: take it off the portal and put it back.	En Skylander uden liv: tag den af portalen, og sæt den på igen.
-XP and gold	XP og guld
-Every gain is multiplied. Your figures keep it. Off in online games.	Hver gevinst ganges op. Dine figurer beholder den. Slået fra i onlinespil.
-No XP (level lock)	Ingen XP (låst niveau)
-Figures earn no XP. Gold is not changed. Off in online games. Your save is untouched.	Figurer får ingen XP. Guldet ændres ikke. Slået fra i onlinespil. Dit gemte spil ændres ikke.
+XP multiplier	XP-multiplikator
+Every gain of XP is multiplied. x0: no XP, the level stays. Your figures keep it. Off in online games.	Hver XP-gevinst ganges op. x0: ingen XP, niveauet bliver. Dine figurer beholder den. Slået fra i onlinespil.
+Gold multiplier	Guldmultiplikator
+Every gain of gold is multiplied. x0: no gold. Your figures keep it. Off in online games.	Hver guldgevinst ganges op. x0: intet guld. Dine figurer beholder den. Slået fra i onlinespil.
 Blank crystal	Tomt krystal
 Make its creation in Advanced first	Lav først skabelsen under Avanceret
 Creation's name	Skabelsens navn
