@@ -727,6 +727,38 @@ namespace launcher_ui
                     app.Frame();
                     expect(page.m_addShowAll && item("Show all figures") == 0, "Show all figures shows them");
                 }
+                // A version whose name its row cuts shows it whole in a bubble; one that fits has none.
+                page.m_addToy = 201;
+                app.Frame();
+                items.clear();
+                app.Frame();
+                auto bubbleOn = [&](const char* title) {
+                    const uint32_t id = item(title);
+                    expect(id != 0, title);
+                    ImGuiContext& context = *ImGui::GetCurrentContext();
+                    context.NavId = id;
+                    ImGui::SetNavCursorVisible(true);
+                    app.Frame();
+                    app.Frame();
+                    for (const ImGuiWindow* window : context.Windows)
+                        if (window->Active && std::strncmp(window->Name, "##bubble", 8) == 0)
+                            return true;
+                    return false;
+                };
+                expect(bubbleOn("Platinum Hidden Treasure (unreleased)"), "a cut name shows whole in a bubble");
+                expect(!bubbleOn("Hidden Treasure"), "a name that fits has no bubble");
+                // The same on a toy's card, narrow in a phone's window.
+                app.m_testUiScale = app.m_uiScale = 1;
+                SDL_SetWindowMinimumSize(app.m_window, 0, 0);
+                SDL_SetWindowSize(app.m_window, 640, 480);
+                for (const auto& [search, cut] : { std::pair("Lightning Rod", true), std::pair("Zap", false) })
+                {
+                    snprintf(page.m_addSearch, sizeof(page.m_addSearch), "%s", search);
+                    app.Frame();
+                    items.clear();
+                    app.Frame();
+                    expect(bubbleOn("##toy") == cut, search);
+                }
             }
             else if (mode == "sort")
             {
@@ -929,6 +961,21 @@ namespace launcher_ui
                     if (label == "##seat-add")
                         plus = plus == 0 ? id : uint32_t(-1);
                 expect(plus != 0 && plus != uint32_t(-1), "one + for the one empty seat");
+                // Every game's seats: an icon for what goes there.
+                for (const collection::Game& game : collection::Catalogue::Get().Games())
+                    for (const collection::Seat& seat : game.seats)
+                    {
+                        auto takes = [&](collection::Category category) {
+                            return std::find(seat.accepts.begin(), seat.accepts.end(), category) != seat.accepts.end();
+                        };
+                        const ui::Icon icon = takes(collection::Category::Core)        ? ui::Icon::Person
+                                              : takes(collection::Category::MagicItem) ? ui::Icon::Flask
+                                              : takes(collection::Category::Adventure) ? ui::Icon::Compass
+                                              : takes(collection::Category::Trap)      ? ui::Icon::Crystal
+                                              : takes(collection::Category::Vehicle)   ? ui::Icon::Wheel
+                                                                                       : ui::Icon::Person;
+                        expect(SeatIcon(seat) == icon, (game.id + " " + seat.id + ": its seat's icon").c_str());
+                    }
                 std::vector<uint32_t> seats;
                 for (uint32_t id : items)
                     if (ui::Ctx().testNavigationLabels[id] == "##seat")
@@ -1061,6 +1108,16 @@ namespace launcher_ui
                 expect(page.m_model.Find(gill) == nullptr && page.m_model.Find(anvil) == nullptr &&
                            page.m_model.Find(spyro) != nullptr && page.m_model.seats[0].empty() && !page.m_selecting,
                     "both picks go to the trash, the seat empties, the mode ends");
+                page.ClearIcons();
+                page.m_overlay = CollectionPage::Overlay::Manage;
+                page.m_manageTab = 0;
+                app.Frame();
+                app.Frame();
+                expect(std::any_of(page.m_icons->textures.begin(), page.m_icons->textures.end(),
+                           [](const auto& icon) { return icon.first.find("icon 14 ") != std::string::npos; }),
+                    "the trash draws the figure's portrait");
+                page.m_overlay = CollectionPage::Overlay::None;
+                app.Frame();
                 // The pad: X on the focused card starts the mode on it, B leaves.
                 app.m_testPadInput = true;
                 page.m_focusCard = true;

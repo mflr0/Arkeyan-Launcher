@@ -164,8 +164,11 @@ At the first visit to the page (`CollectionPage::Open`):
   back, as F3 and Y do) and Cancel; the shelf then shows only what goes there and the game reads; click a figure: it
   goes on the seat ("Player 1: Splash's"), and the choosing ends. Click the seat again, Cancel, B or Escape stops
   choosing. Dragging a card onto a seat also works; a figure already on the other seat moves (it is on one seat only).
-- **An empty seat's `+`** (#258): its own `ui::Hit` over the picture (after the tile's, which allows the overlap, like the
-  X; tooltip "Add a figure") opens Add a figure for that seat (`OpenAdd(seat)`, `m_addSeat`); the rest of the tile still
+- **An empty seat's picture** is an icon of what goes there (`SeatIcon`, #1): a person (a Skylander), a flask (a magic item,
+  Giants' "Item or adventure" too), a compass (an adventure), a crystal (a trap) or a wheel (a vehicle); a seat whose figure is
+  missing shows it too.
+- **Its `+`** (#258), in the icon's place under the pointer: its own `ui::Hit` over the picture (after the tile's, which
+  allows the overlap, like the X; tooltip "Add a figure") opens Add a figure for that seat (`OpenAdd(seat)`, `m_addSeat`); the rest of the tile still
   chooses. The figure **Create** makes there goes straight onto the seat and Add a figure closes; one the seat refuses
   (`Refusal`) stays off it, with the footer's "Put it on ..." as before. Add a figure opened any other way puts nothing
   on a seat. The pad's X on a focused empty seat does the same. The list opens on what the seat takes (#254): the Type
@@ -317,7 +320,7 @@ Save, writes to the collection's dump and then to the toy.
   its Swap Zone name ("Speed"); magic items, adventure packs and trophies: their family's mark in its colour), in a Modal (Large, titled with the figure's name, the cross at the top right; B and Escape close it); the toy's
   name when the title is a label, then its version and the game it came with ("Series · Giants", when the catalogue knows
   them), where it sits (a status pill "On Player 1 at the next start of Spyro's Adventure", "Not on the portal") or which
-  game holds it (a warning pill); **three actions** in a row: **Put on the portal** (Secondary with a chevron; a menu of the seats: "(replaces
+  game holds it (a warning pill); **three actions** in a row: **Put on the portal** (Primary, the sheet's one, with a chevron; a menu of the seats: "(replaces
   Bash)", a check on its own seat, disabled where it doesn't fit; Take it off), **Edit**, **Favorite** (a star), and a
   "More actions" icon: On the wheel, Move (the Custom sort), Duplicate, Back up now, Restore a backup... (opens Manage > Backups on this figure),
   Show in folder, then Reset to new... and Delete... (red menu rows: a danger dialog asks first, the focus on Cancel;
@@ -390,7 +393,7 @@ Save, writes to the collection's dump and then to the toy.
   characters (the Type menu already picks the other kinds), wrapped onto as many rows as it needs; a chip scrolls the grid
   to its element's section. One wide
   card per character, as the Toy Box's: the element and type icons in a column, the picture, the name with the versions'
-  "+3" badge, then "Trap Master · owned x2" ("not owned", "owned"). The toys the game reads first, under "Works in <game>",
+  "+3" badge, then "Trap Master · owned x2" ("not owned", "owned"). A name cut with "..." there or in the versions' rows shows whole in a bubble (#1). The toys the game reads first, under "Works in <game>",
   in the Toy Box's sections (each element, Kaos, then Minis, Traps, Vehicles, Creation Crystals, Magic Items, Adventure
   Packs, Trophies), then a last "Show all figures" button that adds "Later games" in one section (until the dialog closes), each card labelled "needs Giants" in place of the owned line until that
   game is installed, then with the owned line as above (a SectionHeader each, with its count). Every category keeps the full "needs <game>" label; the grid's minimum card width
@@ -427,7 +430,7 @@ Save, writes to the collection's dump and then to the toy.
 - **Texts** (2026-10-26): one short sentence per help line, no path or file name in running text, no help when the
   label is clear, errors as what happened then what to do. The intro of Add a figure, the Edit sheet's backup note,
   the empty-state bodies and the portal selector's tooltip were removed; the rules are in `launcher_ui.md`, "Writing".
-- **Manage** (a Modal with `ui::Tabs`; the counts in the tab names): Trash (a settings row per figure: its **name** (read
+- **Manage** (a Modal with `ui::Tabs`; the counts in the tab names): Trash (a settings row per figure: its portrait (#1), its **name** (both read
   from the dump, not the file name), when and why, Put back and Delete for good (Danger, held); 30 days), Backups (a
   ListRow per figure with its count, opening its copies: when, level and gold, Restore (Danger, held)), Import and export
   (files, a folder, drop files or a folder on the window; export everything; show in folder), Unknown toys (name one:

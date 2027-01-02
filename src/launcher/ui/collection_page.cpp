@@ -945,6 +945,17 @@ namespace launcher_ui
         return card.Swapper() ? CardLevelLabel(card, m_model.gameId) : LevelLabel(figure, m_model.gameId);
     }
 
+    ui::Icon SeatIcon(const collection::Seat& seat)
+    {
+        if (seat.id == "item")
+            return ui::Icon::Flask;
+        if (seat.id == "adventure")
+            return ui::Icon::Compass;
+        if (seat.id == "trap")
+            return ui::Icon::Crystal;
+        return seat.id.rfind("vehicle", 0) == 0 ? ui::Icon::Wheel : ui::Icon::Person;
+    }
+
     std::string CollectionPage::SeatName(size_t seat) const
     {
         const collection::Game* game = m_model.Game();
@@ -1307,12 +1318,14 @@ namespace launcher_ui
 
     }
 
-    void PutText(ImDrawList* draw, ImVec2 at, ui::TextStyle style, bool bold, unsigned color, const std::string& text,
+    bool PutText(ImDrawList* draw, ImVec2 at, ui::TextStyle style, bool bold, unsigned color, const std::string& text,
         float room)
     {
         ui::PushText(style, bold);
-        ui::DrawText(draw, at, ui::Col(color), ui::Ellipsize(text.c_str(), room).c_str());
+        const std::string shown = ui::Ellipsize(text.c_str(), room);
+        ui::DrawText(draw, at, ui::Col(color), shown.c_str());
         ui::PopText();
+        return shown != text;
     }
 
     void CollectionPage::Draw()
@@ -2174,7 +2187,8 @@ namespace launcher_ui
             else
             {
                 // Empty, or a figure the collection no longer has (deleted, moved): the seat can still be emptied.
-                // An empty seat's +: Add a figure for it (the rest of the seat chooses among the shelf's figures).
+                // An empty seat's picture, a + under the pointer: Add a figure for it (the rest of the seat chooses among
+                // the shelf's figures).
                 bool plus = false;
                 if (!occupied && editable)
                 {
@@ -2189,7 +2203,8 @@ namespace launcher_ui
                     ImGui::PopID();
                 }
                 const bool lit = choosing || plus;
-                ui::DrawFigurePlaceholder(draw, picture, SeatPicture, ui::Icon::Plus, true, lit);
+                ui::DrawFigurePlaceholder(
+                    draw, picture, SeatPicture, plus ? ui::Icon::Plus : SeatIcon(game->seats[i]), true, lit);
                 PutText(draw, ImVec2(tx, second), ui::TextStyle::Body, true,
                     occupied ? ui::color::Danger : ui::color::InkSoft, occupied ? Tr("Missing figure") : Tr("Empty"),
                     room);

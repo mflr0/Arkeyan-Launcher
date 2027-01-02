@@ -308,9 +308,11 @@ namespace launcher_ui
         const std::string more = versions > 0 ? "+" + std::to_string(versions) : std::string();
         const float textX = at.x + AddTextX, room = end.x - ui::space::XS - textX;
         const float nameY = at.y + ui::space::XS;
-        PutText(draw, ImVec2(textX, nameY), ui::TextStyle::Body, true, ui::color::Ink,
-            IsSwapper(toy) ? WithoutHalf(toy.name) : toy.name,
-            room - (more.empty() ? 0 : ui::BadgeSize(more.c_str()).x + ui::space::XS));
+        const std::string name = IsSwapper(toy) ? WithoutHalf(toy.name) : toy.name;
+        if (PutText(draw, ImVec2(textX, nameY), ui::TextStyle::Body, true, ui::color::Ink, name,
+                room - (more.empty() ? 0 : ui::BadgeSize(more.c_str()).x + ui::space::XS)) &&
+            ui::WantsTooltip(state))
+            ui::Bubble(name.c_str(), at, end);
         const float lineY = end.y - ui::space::XS - ui::type::Caption;
         PutText(draw, ImVec2(textX, lineY), ui::TextStyle::Caption, false,
             !AddToyNeedsGame(toy, pass) && CountAddOwned(toy.type, -1, {}) > 0 ? ui::color::Success : ui::color::Dim,
@@ -475,6 +477,7 @@ namespace launcher_ui
                 options.subtitle = kind.c_str();
                 options.trailing = owns.empty() ? nullptr : owns.c_str();
                 options.selected = m_addVersion == int(i);
+                options.cutTip = true;
                 options.imageWidth = VersionArt;
                 options.image = [&](ImDrawList* draw, ImVec2 art, ImVec2) {
                     const uint16_t versionId =

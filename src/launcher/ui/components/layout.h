@@ -55,6 +55,7 @@ namespace ui
         float progress = -1; // 0..1: a thin bar along the row's foot (an install running)
         unsigned progressColor = 0; // its fill; 0: the accent
         bool dim = false; // the title in the dim ink (a game not out yet)
+        bool cutTip = false; // a title or a subtitle cut with "..." shows whole in a bubble
         TextStyle titleStyle = TextStyle::Body, subtitleStyle = TextStyle::Caption;
         float minHeight = 0;
         float exactHeight = 0; // > 0: the row is this tall even with a subtitle (a list that must fit a fixed box)
@@ -70,7 +71,10 @@ namespace ui
     // `controlWidth` wider for a row of buttons that needs it; `secondWidth` > 0: two control columns of these widths (a
     // row's second control after ImGui::TableSetColumnIndex(2)), the first as narrow as asked.
     bool BeginSettings(const char* id, float controlWidth = height::SettingControl, float secondWidth = 0);
-    void SettingRow(const char* label, const char* hint = nullptr, const char* note = nullptr);
+    // `picture`: called with the top left of a height::Normal square before the label (a figure's portrait), by EndSettings
+    // at the latest.
+    void SettingRow(const char* label, const char* hint = nullptr, const char* note = nullptr,
+        std::function<void(ImDrawList*, ImVec2 at)> picture = {});
     void EndSettings();
     // Moves the cursor so that a control (or a group) `width` wide ends at the available room's right edge: a settings row's
     // buttons end on the column's edge.
